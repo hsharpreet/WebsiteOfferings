@@ -1,0 +1,44 @@
+import { BookingProvider } from "@/components/booking/BookingContext";
+import { Hero } from "@/components/site/Hero";
+import { MobileBookBar } from "@/components/site/MobileBookBar";
+import { BarberPoleProgress } from "@/components/site/motion";
+import { About, Faq, Footer, Reviews, Services, Team, Visit } from "@/components/site/Sections";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import type { TenantSite } from "@/lib/site/types";
+
+/**
+ * The whole one-page tenant site. Section order follows docs/10-design-direction.md.
+ * Gallery is skipped until the tenant has photos (none in the demo).
+ */
+export function TenantSitePage({ site }: { site: TenantSite }) {
+  return (
+    <BookingProvider site={site}>
+      <div className="backdrop" aria-hidden>
+        <div className="glow glow-red" />
+        <div className="glow glow-blue" />
+      </div>
+      <div className="grain" aria-hidden />
+      <BarberPoleProgress />
+      <SiteHeader site={site} />
+
+      <main id="top" className="relative z-10">
+        {site.isDemo && (
+          <p className="absolute inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)] z-20 m-0 text-center text-xs text-chrome">
+            Demo shop. Names, prices and reviews are samples.
+          </p>
+        )}
+        <Hero site={site} />
+        <About site={site} />
+        <Services site={site} />
+        <Team site={site} />
+        <Reviews site={site} />
+        <Visit site={site} />
+        <Faq site={site} />
+      </main>
+      <div className="relative z-10">
+        <Footer site={site} />
+      </div>
+      <MobileBookBar site={site} />
+    </BookingProvider>
+  );
+}

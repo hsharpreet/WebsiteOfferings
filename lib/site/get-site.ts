@@ -1,0 +1,19 @@
+import { northline } from "@/lib/demo/northline";
+import type { TenantSite } from "@/lib/site/types";
+
+/**
+ * Tenant lookup. Today: an in-memory registry of demo tenants.
+ * Week 2 (docs/07): replace with a Supabase read of the published site, resolved from the
+ * request hostname in proxy.ts, and keep this function's signature.
+ */
+const DEMO_TENANTS: Record<string, TenantSite> = {
+  [northline.slug]: northline,
+};
+
+export async function getSite(slug: string): Promise<TenantSite | null> {
+  return DEMO_TENANTS[slug] ?? null;
+}
+
+export function listDemoSlugs(): string[] {
+  return Object.keys(DEMO_TENANTS);
+}
