@@ -29,9 +29,51 @@ export function FrostIn({
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   // 0 = top of pane at bottom of viewport, 1 = bottom of pane at top of viewport
-  const y = useTransform(scrollYProgress, [0, 0.22, 0.85, 1], [56, 0, 0, -24]);
+  const y = useTransform(scrollYProgress, [0, 0.22, 0.85, 1], [60, 0, 0, -24]);
   const opacity = useTransform(scrollYProgress, [0, 0.18, 0.9, 1], [0, 1, 1, 0.35]);
-  const scale = useTransform(scrollYProgress, [0, 0.22], [0.96, 1]);
+  const scale = useTransform(scrollYProgress, [0, 0.22], [0.9, 1]);
+
+  const Tag = motion[as];
+  if (reduce) {
+    return (
+      <Tag ref={ref as never} id={id} className={className}>
+        {children}
+      </Tag>
+    );
+  }
+  return (
+    <Tag
+      ref={ref as never}
+      id={id}
+      className={className}
+      style={{ y, opacity, scale }}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+/**
+ * Zoom-in: more dramatic than FrostIn — elements scale from 80% and travel further.
+ * Use for hero quotes, section intros, and any content that should command attention.
+ */
+export function ZoomIn({
+  children,
+  className,
+  as = "div",
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: "div" | "section" | "li" | "article";
+  id?: string;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 0.28, 0.85, 1], [90, 0, 0, -28]);
+  const opacity = useTransform(scrollYProgress, [0, 0.22, 0.9, 1], [0, 1, 1, 0.2]);
+  const scale = useTransform(scrollYProgress, [0, 0.28], [0.8, 1]);
 
   const Tag = motion[as];
   if (reduce) {

@@ -99,10 +99,24 @@ export default function PortalHome() {
               <span className="portal-demo-link">Explore demo →</span>
             </Link>
             <Link href="/s/brentwood-dental" className="pane portal-demo-card">
-              <div className="portal-demo-badge portal-demo-badge-blue">Dental office</div>
+              <div className="portal-demo-badge portal-demo-badge-teal">Dental office</div>
               <h3 className="portal-demo-name">Brentwood Dental Centre</h3>
               <p className="portal-demo-location">Calgary, AB</p>
               <p className="portal-demo-desc">2 dentists · 5 services · emergency slots</p>
+              <span className="portal-demo-link">Explore demo →</span>
+            </Link>
+            <Link href="/s/velvet-nails" className="pane portal-demo-card">
+              <div className="portal-demo-badge portal-demo-badge-rose">Nail studio</div>
+              <h3 className="portal-demo-name">Velvet Nail Studio</h3>
+              <p className="portal-demo-location">St. Albert, AB</p>
+              <p className="portal-demo-desc">2 nail techs · 6 services · appointment-only</p>
+              <span className="portal-demo-link">Explore demo →</span>
+            </Link>
+            <Link href="/s/apex-auto" className="pane portal-demo-card">
+              <div className="portal-demo-badge portal-demo-badge-orange">Auto detailing</div>
+              <h3 className="portal-demo-name">Apex Auto Detailing</h3>
+              <p className="portal-demo-location">Red Deer, AB</p>
+              <p className="portal-demo-desc">2 detailers · 6 services · ceramic coating</p>
               <span className="portal-demo-link">Explore demo →</span>
             </Link>
           </div>

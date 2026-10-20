@@ -10,16 +10,16 @@ Model changed from **self-serve wizard** to **done-for-you website factory**. Ne
 |---|---|---|
 | App scaffold | Next.js 16.4 (App Router, Cache Components on), TypeScript strict, Tailwind v4, pnpm, ESLint, Vitest | repo root |
 | Glass theme | "Shop window" tokens, glass panes, neon barber-pole backdrop, Unbounded + Onest self-hosted | `app/globals.css`, `docs/11-glass-theme.md` |
+| Per-kind accent themes | `.theme-dental` (teal/mint), `.theme-nail` (rose/gold), `.theme-auto` (orange/steel) via CSS variable override on the page wrapper | `app/globals.css` |
 | Tenant site template | Hero, about, services menu board, team, reviews, hours + location, FAQ, footer, phone booking bar | `components/site/` |
-| Scroll motion | Barber-pole scroll progress, hero exit, rise-in panes, frosting header; all reverse on scroll up; off under reduced motion | `components/site/motion.tsx`, `Hero.tsx`, `SiteHeader.tsx` |
+| Scroll motion | Barber-pole scroll progress, hero exit, FrostIn panes (scale 0.9→1), ZoomIn (scale 0.8→1) for hero quote, CSS hero-in entrance animation; all reverse on scroll up; off under reduced motion | `components/site/motion.tsx`, `Hero.tsx`, `SiteHeader.tsx` |
 | Live status | "Open now until 7 pm" from shop hours in the shop's timezone, one shared minute clock | `lib/site/open-status.ts`, `lib/time/use-clock.ts` |
 | Booking flow (demo) | Bottom sheet: service, barber (skipped if only one), day + time, details with validation, confirmation | `components/booking/` |
 | Slot engine (pure) | 15-minute grid, buffers, busy times, staff hours clipped to shop hours, holidays, "any barber" merge | `lib/booking/slots.ts` |
 | Tests | 24 unit tests: slots, open status, time helpers incl. Edmonton DST | `lib/**/*.test.ts` |
-| Demo tenant | Northline Barber Co. (fictional, labelled as demo on the page) | `lib/demo/northline.ts` |
-| Marketing portal homepage | Glass-themed portal: demo showcase (barbershop + dental), how it works, pricing, add-ons, AI receptionist section | `app/page.tsx` |
+| Demo tenants (4) | Northline Barber Co., Brentwood Dental Centre, Velvet Nail Studio, Apex Auto Detailing | `lib/demo/`, `/s/northline`, `/s/brentwood-dental`, `/s/velvet-nails`, `/s/apex-auto` |
+| Marketing portal homepage | Glass-themed portal: 4 demo cards, how it works, pricing, add-ons, AI receptionist section | `app/page.tsx` |
 | Request intake form | 6-step intake form with localStorage state + Stripe payment stub | `components/intake/` |
-| Dental demo tenant | Brentwood Dental Centre — shows glass template works across verticals | `lib/demo/dental.ts`, `/s/brentwood-dental` |
 | ZIP backup | Full project snapshot before pivot | `WebsiteOfferings_backup_2026-10-18.zip` (one level up) |
 
 Routes: `/` marketing portal, `/request` intake form, `/s/northline` barbershop demo, `/s/brentwood-dental` dental demo. `/s/[slug]` is temporary until hostname routing (week 4).

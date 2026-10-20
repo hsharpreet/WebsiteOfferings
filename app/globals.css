@@ -1464,6 +1464,74 @@
   }
 }
 
+/* ---------- per-kind accent overrides ------------------------------------- */
+/* Apply to the page wrapper div to override glass-theme accents. CSS custom  */
+/* properties cascade to all DOM descendants, including position:fixed nodes. */
+
+.theme-dental {
+  --pole-red: #0ecdb0;
+  --pole-red-strong: #0ab89d;
+  --pole-blue: #38bdf8;
+  --lamp: #b8f5eb;
+  --night: #071820;
+  --night-deep: #030f16;
+}
+
+.theme-nail {
+  --pole-red: #e879a8;
+  --pole-red-strong: #d5699a;
+  --pole-blue: #d97706;
+  --lamp: #fde8f0;
+  --night: #130b18;
+  --night-deep: #0a0610;
+}
+
+.theme-auto {
+  --pole-red: #f97316;
+  --pole-red-strong: #ea6c0d;
+  --pole-blue: #0ea5e9;
+  --lamp: #fde8d8;
+  --night: #0f1014;
+  --night-deep: #080a0c;
+}
+
+/* Extra badge colours for the portal demo cards */
+@layer components {
+  .portal-demo-badge-teal {
+    background: rgba(14, 205, 176, 0.15);
+    border-color: rgba(14, 205, 176, 0.3);
+    color: #0ecdb0;
+  }
+
+  .portal-demo-badge-rose {
+    background: rgba(232, 121, 168, 0.15);
+    border-color: rgba(232, 121, 168, 0.3);
+    color: #e879a8;
+  }
+
+  .portal-demo-badge-orange {
+    background: rgba(249, 115, 22, 0.15);
+    border-color: rgba(249, 115, 22, 0.3);
+    color: #f97316;
+  }
+}
+
+/* Hero entrance: text rises in as the page loads (CSS animation avoids JS hydration flash) */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hero-in {
+  animation: hero-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
 /* ---------- motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1472,7 +1540,8 @@
   .glow,
   .pole-anim,
   .text-shimmer,
-  .journey-node {
+  .journey-node,
+  .hero-in {
     animation: none !important;
   }
 

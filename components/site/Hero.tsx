@@ -6,9 +6,16 @@ import { BookButton } from "@/components/booking/BookingContext";
 import { OpenStatusPill } from "@/components/site/OpenStatus";
 import type { TenantSite } from "@/lib/site/types";
 
+function callLabel(kind: TenantSite["kind"]) {
+  if (kind === "dental") return "Call the clinic";
+  if (kind === "auto_detailing") return "Get a quote";
+  return "Call us";
+}
+
 /**
- * Window lettering over a glowing barber pole. On scroll the lettering lifts, shrinks and
- * blurs away, and the pole slides behind the glass; scrolling back up reverses it.
+ * Window lettering over a glowing backdrop. On scroll the lettering lifts, shrinks and
+ * blurs away; scrolling back up reverses it. Barbershops get the animated pole;
+ * all other kinds get a soft radial glow using the theme's accent colours.
  */
 export function Hero({ site }: { site: TenantSite }) {
   const ref = useRef<HTMLElement>(null);
@@ -29,21 +36,30 @@ export function Hero({ site }: { site: TenantSite }) {
 
   return (
     <section ref={ref} className="relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-28 text-center">
-      {/* The neon pole, sitting behind the glass */}
+      {/* Backdrop: animated pole for barbershops, soft accent glow for all other kinds */}
       <motion.div
         aria-hidden
         className="absolute left-1/2 top-[8%] -z-10 h-[78%] w-[clamp(5rem,16vw,9rem)] -translate-x-1/2"
         style={still ? undefined : { y: poleY, rotate: poleRotate }}
       >
-        <div className="pole-stripes pole-anim absolute inset-0 rounded-full opacity-90 blur-[14px] [animation:pole-spin_3.5s_linear_infinite]" />
-        <div className="pole-stripes pole-anim absolute inset-[18%] rounded-full opacity-70 blur-[34px] [animation:pole-spin_3.5s_linear_infinite]" />
+        {site.kind === "barbershop" ? (
+          <>
+            <div className="pole-stripes pole-anim absolute inset-0 rounded-full opacity-90 blur-[14px] [animation:pole-spin_3.5s_linear_infinite]" />
+            <div className="pole-stripes pole-anim absolute inset-[18%] rounded-full opacity-70 blur-[34px] [animation:pole-spin_3.5s_linear_infinite]" />
+          </>
+        ) : (
+          <>
+            <div className="absolute inset-0 rounded-full opacity-80 blur-[40px]" style={{ background: "radial-gradient(ellipse, var(--pole-red) 0%, transparent 65%)" }} />
+            <div className="absolute inset-[15%] rounded-full opacity-55 blur-[60px]" style={{ background: "radial-gradient(ellipse, var(--pole-blue) 0%, transparent 70%)" }} />
+          </>
+        )}
       </motion.div>
 
       <motion.div
         className="relative"
         style={still ? undefined : { y: letterY, scale: letterScale, opacity: letterOpacity, filter: letterFilter }}
       >
-        <h1 className="display m-0 text-[clamp(3rem,15.5vw,10rem)] font-extrabold leading-[0.9] [text-shadow:0_0_42px_rgba(255,77,94,0.35),0_0_2px_rgba(255,255,255,0.6)]">
+        <h1 className="hero-in display m-0 text-[clamp(3rem,15.5vw,10rem)] font-extrabold leading-[0.9] [text-shadow:0_0_42px_rgba(255,77,94,0.35),0_0_2px_rgba(255,255,255,0.6)]">
           {site.wordmark}
         </h1>
         {rest && (
@@ -65,7 +81,7 @@ export function Hero({ site }: { site: TenantSite }) {
         <div className="mt-6 flex flex-wrap gap-3">
           <BookButton className="btn btn-primary flex-1 sm:flex-none">{site.content.hero.ctaLabel}</BookButton>
           <a className="btn btn-glass flex-1 sm:flex-none" href={`tel:${site.content.contact.phone.replace(/\D/g, "")}`}>
-            Call the shop
+            {callLabel(site.kind)}
           </a>
         </div>
       </motion.div>

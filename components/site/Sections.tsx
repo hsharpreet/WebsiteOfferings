@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BookButton } from "@/components/booking/BookingContext";
-import { FrostIn, StaggerRow } from "@/components/site/motion";
+import { FrostIn, StaggerRow, ZoomIn } from "@/components/site/motion";
 import { HoursTable } from "@/components/site/HoursTable";
 import { MapPane } from "@/components/site/MapPane";
 import { formatPrice } from "@/lib/site/format";
@@ -18,22 +18,28 @@ function Section({ id, children }: { id?: string; children: React.ReactNode }) {
 export function About({ site }: { site: TenantSite }) {
   return (
     <Section>
-      <FrostIn className="mx-auto max-w-3xl text-center">
+      <ZoomIn className="mx-auto max-w-3xl text-center">
         <p className="m-0 font-[family-name:var(--font-display)] text-[clamp(1.1rem,0.85rem+1.5vw,1.9rem)] font-medium leading-[1.4] sm:leading-snug text-ice/95">
           {site.content.about.body}
         </p>
-      </FrostIn>
+      </ZoomIn>
     </Section>
   );
 }
 
+const SERVICES_LEAD: Partial<Record<TenantSite["kind"], string>> = {
+  dental: "Tap a service to book online. Prices are estimates; confirmed before treatment.",
+  auto_detailing: "Tap a service to check availability. Prices in Canadian dollars, before GST.",
+};
+
 /** Menu board: one row per service, tap a row to book it. */
 export function Services({ site }: { site: TenantSite }) {
+  const lead = SERVICES_LEAD[site.kind] ?? "Tap a service to see open times. Prices in Canadian dollars, before GST.";
   return (
     <Section id="services">
       <div className="mb-8 md:mb-10">
         <h2 className="section-title">Services and prices</h2>
-        <p className="section-lead">Tap a service to see open times. Prices in Canadian dollars, before GST.</p>
+        <p className="section-lead">{lead}</p>
       </div>
       <FrostIn className="pane p-2 sm:p-3">
         <ul className="m-0 list-none p-0">
@@ -59,13 +65,28 @@ export function Services({ site }: { site: TenantSite }) {
   );
 }
 
+const TEAM_HEADING: Partial<Record<TenantSite["kind"], string>> = {
+  dental: "Meet the team",
+  salon: "Your stylists",
+  nail_studio: "Your nail techs",
+  auto_detailing: "Your detailers",
+};
+
+const TEAM_LEAD: Partial<Record<TenantSite["kind"], string>> = {
+  dental: "Pick your dentist, or let us match you with whoever is available.",
+  nail_studio: "Pick your nail tech, or let us match you with the next free slot.",
+  auto_detailing: "Pick your detailer, or let us match you with the first available.",
+};
+
 export function Team({ site }: { site: TenantSite }) {
   if (site.staff.length === 0) return null;
+  const heading = TEAM_HEADING[site.kind] ?? "Your barbers";
+  const lead = TEAM_LEAD[site.kind] ?? "Pick someone you know, or let us match you with the first free chair.";
   return (
     <Section id="team">
       <div className="mb-8 md:mb-10">
-        <h2 className="section-title">Your barbers</h2>
-        <p className="section-lead">Pick someone you know, or let us match you with the first free chair.</p>
+        <h2 className="section-title">{heading}</h2>
+        <p className="section-lead">{lead}</p>
       </div>
       <ul className="snap-row list-none">
         {site.staff.map((m) => (

@@ -7,12 +7,22 @@ import { About, Faq, Footer, Reviews, Services, Team, Visit } from "@/components
 import { SiteHeader } from "@/components/site/SiteHeader";
 import type { TenantSite } from "@/lib/site/types";
 
+const KIND_THEME: Partial<Record<TenantSite["kind"], string>> = {
+  dental: "theme-dental",
+  nail_studio: "theme-nail",
+  auto_detailing: "theme-auto",
+};
+
 /**
  * The whole one-page tenant site. Section order follows docs/10-design-direction.md.
  * Gallery is skipped until the tenant has photos (none in the demo).
+ * The outer div applies per-kind CSS variable overrides so accent colours cascade to
+ * every child including position:fixed elements (backdrop, progress bar, booking sheet).
  */
 export function TenantSitePage({ site }: { site: TenantSite }) {
+  const themeClass = KIND_THEME[site.kind] ?? "";
   return (
+    <div className={themeClass}>
     <BookingProvider site={site}>
       <div className="backdrop" aria-hidden>
         <div className="glow glow-red" />
@@ -44,5 +54,6 @@ export function TenantSitePage({ site }: { site: TenantSite }) {
       </div>
       <MobileBookBar site={site} />
     </BookingProvider>
+    </div>
   );
 }
