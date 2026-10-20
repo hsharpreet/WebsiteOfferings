@@ -1,10 +1,13 @@
 # 4. Data model
 
-Ten tables cover the MVP; every tenant-owned table carries `tenant_id` and an RLS policy, and Postgres itself blocks double-bookings. Draft SQL: `supabase/migrations/0001_init.sql` (review before applying).
+Thirteen tables cover the MVP; every tenant-owned table carries `tenant_id` and an RLS policy,
+and Postgres itself blocks double-bookings. Draft SQL: `supabase/migrations/0001_init.sql`.
+
+## Core tables
 
 | Table | Holds | Key columns |
 |---|---|---|
-| `tenants` | One row per shop | `slug`, `name`, `timezone`, `plan`, `stripe_customer_id`, `status` |
+| `tenants` | One row per shop (created by Harry after intake) | `slug`, `name`, `kind`, `timezone`, `plan`, `stripe_customer_id`, `status` |
 | `tenant_members` | Who may manage a shop | `tenant_id`, `user_id`, `role` (owner, staff) |
 | `domains` | Custom hostnames | `tenant_id`, `hostname`, `cf_hostname_id`, `ssl_status` |
 | `sites` | The website as data | `tenant_id`, `theme`, `content` (JSONB), `seo`, `published_at` |
@@ -13,7 +16,15 @@ Ten tables cover the MVP; every tenant-owned table carries `tenant_id` and an RL
 | `services` | Menu | `tenant_id`, `name`, `duration_min`, `price_cents`, `buffer_min` |
 | `staff_services` | Who does what | `staff_id`, `service_id`, optional overrides |
 | `availability_rules` | Weekly hours + exceptions | `staff_id`, `weekday`, `start_time`, `end_time`; or `on_date` + `closed` |
-| `appointments` | Bookings | `tenant_id`, `staff_id`, `service_id`, client name/phone/email, `during` (tstzrange), `status`, `source`, `manage_token` |
+| `appointments` | Bookings | `tenant_id`, `staff_id`, `service_id`, client name/phone/email, `during` (tstzrange), `status`, `manage_token` |
+
+## New tables (done-for-you model)
+
+| Table | Holds | Key columns |
+|---|---|---|
+| `site_requests` | Intake form submissions before a tenant is created | `id`, `business_type`, `business_name`, `contact_email`, `contact_phone`, `intake_json` (JSONB), `stripe_payment_intent_id`, `payment_status`, `status` (pending/building/live/rejected), `tenant_id` (null until Harry creates the tenant), `created_at` |
+| `revision_requests` | Revision requests from tenants | `id`, `tenant_id`, `description`, `status` (open/in_progress/done), `revision_number` (per-tenant counter), `created_at` |
+| `addon_subscriptions` | Which add-ons a tenant has active | `id`, `tenant_id`, `addon_type` (ai_receptionist/google_calendar), `stripe_subscription_item_id`, `config` (JSONB), `active`, `created_at` |
 
 ## Double-booking guard
 ```sql
@@ -24,19 +35,23 @@ ALTER TABLE appointments ADD CONSTRAINT no_overlap
 
 ## RLS approach
 - Owners/staff: policies check membership in `tenant_members` for the row's `tenant_id`.
-- Public visitors: no direct table access. Two server-side functions return only safe fields: published site content, open slots.
+- Public visitors: no direct table access. Two server-side functions return only safe fields.
 - Booking creation: server route validates the slot, inserts with the service role, returns a `manage_token` link.
-- Client data minimal: name, phone, email, appointment history. No health notes. No card data (Stripe holds cards).
+- `site_requests`: anon INSERT allowed (intake form); SELECT/UPDATE only via service role (admin panel).
+- `revision_requests`: tenant member INSERT; SELECT/UPDATE via service role (admin panel).
+- `addon_subscriptions`: service role only (set by Harry or Stripe webhook).
 
 ## Allowed service-role call sites (adding one needs an ADR)
 1. `POST /api/bookings` (create) and manage-token reschedule/cancel
 2. Stripe webhook handler
 3. Reminder cron route
-4. Tenant resolution lookup for public site rendering (read-only, published data)
+4. Tenant resolution lookup for public site rendering (read-only)
 5. Cloudflare hostname status sync
+6. `POST /api/intake` (create site_request after Stripe payment confirmed)
+7. Admin panel routes (create tenant, publish site, manage revisions)
 
 ## Time handling
-Store UTC. Keep each tenant's IANA zone (`America/Edmonton`). Compute slots in the tenant zone so DST does not shift hours.
+Store UTC. Keep each tenant's IANA zone (`America/Edmonton`). Compute slots in the tenant zone.
 
 ## `sites.content` shape (v1)
 ```json

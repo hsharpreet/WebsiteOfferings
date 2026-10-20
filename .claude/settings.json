@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "expo-app-design@expo-plugins": true,
+    "postgres-best-practices@supabase-agent-skills": true,
+    "agent-skills@addy-agent-skills": true
+  }
+}

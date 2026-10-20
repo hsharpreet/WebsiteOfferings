@@ -37,7 +37,7 @@ create table domains (
 
 create table sites (
   tenant_id uuid primary key references tenants(id) on delete cascade,
-  theme text not null default 'modern' check (theme in ('classic','modern','luxe','street')),
+  theme text not null default 'glass' check (theme in ('glass','classic','modern','luxe','street')),
   content jsonb not null default '{"version":1}',
   seo jsonb not null default '{}',
   published_at timestamptz,
@@ -107,6 +107,49 @@ create table appointments (
 );
 create index on appointments (tenant_id, during);
 
+-- ---------- done-for-you tables ----------
+
+-- Intake form submissions; become tenants once Harry builds the site.
+create table site_requests (
+  id uuid primary key default gen_random_uuid(),
+  business_type text not null,
+  business_name text not null,
+  contact_name text not null,
+  contact_email text not null,
+  contact_phone text not null,
+  city text not null,
+  intake_json jsonb not null default '{}',
+  addons jsonb not null default '[]',
+  stripe_payment_intent_id text unique,
+  payment_status text not null default 'pending' check (payment_status in ('pending','paid','refunded')),
+  status text not null default 'pending' check (status in ('pending','building','live','rejected')),
+  tenant_id uuid references tenants(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+-- Revision requests from tenants (2 per month included, then $25 each).
+create table revision_requests (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null references tenants(id) on delete cascade,
+  description text not null,
+  status text not null default 'open' check (status in ('open','in_progress','done')),
+  revision_month text not null,    -- 'YYYY-MM' for per-month counting
+  created_at timestamptz not null default now()
+);
+create index on revision_requests (tenant_id, revision_month);
+
+-- Add-ons active per tenant.
+create table addon_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null references tenants(id) on delete cascade,
+  addon_type text not null check (addon_type in ('ai_receptionist','google_calendar')),
+  stripe_subscription_item_id text,
+  config jsonb not null default '{}',
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  unique (tenant_id, addon_type)
+);
+
 -- ---------- RLS ----------
 create or replace function is_member(t uuid) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -135,3 +178,16 @@ alter table tenant_members enable row level security;
 create policy self_read on tenant_members for select using (user_id = auth.uid());
 
 -- No anon policies on purpose: public site content and slots are served by server routes.
+
+-- site_requests: anon can insert (intake form); reads/updates via service role only.
+alter table site_requests enable row level security;
+create policy anon_insert on site_requests for insert with check (true);
+
+-- revision_requests: tenant member can insert; reads via service role (admin panel).
+alter table revision_requests enable row level security;
+create policy member_insert on revision_requests for insert with check (is_member(tenant_id));
+create policy member_read   on revision_requests for select using (is_member(tenant_id));
+
+-- addon_subscriptions: service role only (set by Harry or Stripe webhook).
+alter table addon_subscriptions enable row level security;
+create policy member_read on addon_subscriptions for select using (is_member(tenant_id));

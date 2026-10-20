@@ -42,3 +42,25 @@ next-env.d.ts
 
 # design preview build output
 /preview/dist/
+
+# --- added by claude-team-kit ---
+node_modules/
+.expo/
+dist/
+build/
+web-build/
+coverage/
+.venv/
+__pycache__/
+*.log
+Thumbs.db
+# secrets (keep .env.example committed)
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.jks
+*.keystore
+# Claude Code: personal settings stay local
+.claude/settings.local.json

@@ -3,16 +3,22 @@
 Read this fully on every run. It is deliberately short; details live in `docs/`.
 
 ## What we are building
-A multi-tenant SaaS: each barber/salon ("tenant") gets a one-page website with built-in
-booking, created through a 7-step self-serve wizard. One Next.js app serves every tenant;
-a site is JSON in Postgres rendered by shared templates. **Adding a customer never needs a deploy.**
+A **done-for-you website factory + digital services marketplace** for small service businesses
+(barbershops, salons, dental, nail, auto, and more). A business owner fills a short intake form
+and pays a one-time setup fee; Harry builds and publishes their site from an admin panel.
+One Next.js app serves every tenant; a site is JSON in Postgres rendered by shared templates.
+**Adding a customer never needs a deploy.**
+
+**Business model:** $199 CAD onboarding (one-time) + $50 CAD/month subscription.
+2 revision requests included per month; extra revisions at $25 CAD each.
+Add-ons: AI receptionist, Google Calendar sync (see `docs/06-pricing.md`).
 
 Launch target: first paying shop by **Nov 27, 2026**. Market: Alberta, Canada. Currency: CAD.
 
 ## Non-negotiable rules
 1. **Scope guard.** Only build what `docs/02-mvp-scope.md` lists under "MVP". Anything else:
-   add a line to `docs/tickets/parking-lot.md` and move on. Rule: *if it does not help a shop
-   go live or take a booking, it waits.*
+   add a line to `docs/tickets/parking-lot.md` and move on. Rule: *if it does not help a business
+   go live or take a booking, or help Harry onboard them, it waits.*
 2. **Tenant isolation lives in Postgres.** Every tenant-owned table has `tenant_id` + RLS.
    Never rely on app code alone. Service-role key is used only in server routes listed in
    `docs/04-data-model.md`.
@@ -54,6 +60,35 @@ The **main Claude Code session is the orchestrator** (subagents cannot call othe
 
 ## Where things are
 Current state and gotchas: `STATUS.md` (read it at the start of every session) · Next.js 16 docs: `node_modules/next/dist/docs/`
-Brief `docs/01` · Scope `docs/02` · Architecture `docs/03` · Data model `docs/04` · Wizard `docs/05`
+Brief `docs/01` · Scope `docs/02` · Architecture `docs/03` · Data model `docs/04` · Request form `docs/05`
 · Pricing `docs/06` · Build plan `docs/07` · Risks/compliance `docs/08` · GTM `docs/09` · Design direction `docs/10`
 · Glass theme `docs/11`
+
+
+## Team setup
+<!-- team-kit:start -->
+> One or two sentences: what this project is and who it's for. Details live in `docs/PROJECT.md`.
+
+## Commands
+<!-- Fill these in so every agent runs the same checks. -->
+- Install: `npm install`
+- Run dev: `npm run dev`
+- Test: `npm test`
+- Lint / typecheck: `npm run lint` · `npx tsc --noEmit`
+
+## Card prefix
+`WEB` (cards are `WEB-001`, `WEB-002`, …)
+
+## Ownership map
+Agents edit only their own paths. Anything not listed (root config, `package.json`, CI) is owned by the lead.
+
+| Area | Owner | Paths |
+|---|---|---|
+| Frontend / UI | frontend-dev | `src/app/**`, `src/components/**`, `src/hooks/**` |
+| Backend / data | backend-dev | `supabase/**`, `src/api/**`, `server/**` |
+| Tests | qa-tester | `tests/**`, `**/*.test.*`, `docs/test-reports/**` |
+| Specs | business-analyst | `docs/specs/**`, Backlog column of `docs/BOARD.md` |
+| Board & status | lead (main session) | `docs/BOARD.md`, `docs/STATUS.md`, `docs/decisions/**` |
+
+<!-- Adjust the paths above to match this project's real folder layout. -->
+<!-- team-kit:end -->

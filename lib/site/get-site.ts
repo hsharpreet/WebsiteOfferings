@@ -1,4 +1,5 @@
 import { northline } from "@/lib/demo/northline";
+import { brentwoodDental } from "@/lib/demo/dental";
 import type { TenantSite } from "@/lib/site/types";
 
 /**
@@ -8,6 +9,7 @@ import type { TenantSite } from "@/lib/site/types";
  */
 const DEMO_TENANTS: Record<string, TenantSite> = {
   [northline.slug]: northline,
+  [brentwoodDental.slug]: brentwoodDental,
 };
 
 export async function getSite(slug: string): Promise<TenantSite | null> {

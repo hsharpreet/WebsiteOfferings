@@ -1,6 +1,9 @@
 # Status
 
-Last updated: Oct 18, 2026 (built in a cloud session from Harry's phone)
+Last updated: Oct 18, 2026
+
+## Pivot note (Oct 18)
+Model changed from **self-serve wizard** to **done-for-you website factory**. New pricing: $199 onboarding + $50/month. All docs updated. Existing code (glass theme, slot engine, booking flow) is reusable — nothing deleted.
 
 ## Done
 | Area | What exists | Where |
@@ -14,21 +17,30 @@ Last updated: Oct 18, 2026 (built in a cloud session from Harry's phone)
 | Slot engine (pure) | 15-minute grid, buffers, busy times, staff hours clipped to shop hours, holidays, "any barber" merge | `lib/booking/slots.ts` |
 | Tests | 24 unit tests: slots, open status, time helpers incl. Edmonton DST | `lib/**/*.test.ts` |
 | Demo tenant | Northline Barber Co. (fictional, labelled as demo on the page) | `lib/demo/northline.ts` |
-| Phone preview | Self-contained HTML build of the demo site | `pnpm build && pnpm preview:html` -> `preview/dist/` |
+| Marketing portal homepage | Glass-themed portal: demo showcase (barbershop + dental), how it works, pricing, add-ons, AI receptionist section | `app/page.tsx` |
+| Request intake form | 6-step intake form with localStorage state + Stripe payment stub | `components/intake/` |
+| Dental demo tenant | Brentwood Dental Centre — shows glass template works across verticals | `lib/demo/dental.ts`, `/s/brentwood-dental` |
+| ZIP backup | Full project snapshot before pivot | `WebsiteOfferings_backup_2026-10-18.zip` (one level up) |
 
-Routes: `/` placeholder marketing page, `/s/northline` demo shop. `/s/[slug]` is temporary until hostname routing (week 2).
+Routes: `/` marketing portal, `/request` intake form, `/s/northline` barbershop demo, `/s/brentwood-dental` dental demo. `/s/[slug]` is temporary until hostname routing (week 4).
 
 ## Not done yet (in plan order)
-- Supabase project, migration 0001, RLS tests (T-1.2, T-1.3, T-1.4)
+- Prettier config, Playwright + one phone-viewport e2e test (T-1.1 remainder)
+- Supabase project, migration 0001 (with new tables: site_requests, revision_requests, addon_subscriptions), RLS tests (T-1.2, T-1.3)
 - CI, Docker + VPS deploy, Sentry (T-1.5 to T-1.7)
-- Hostname routing via `proxy.ts` (Next 16 renamed middleware to proxy), real tenant reads (week 2)
-- Real bookings: replace `lib/demo/busy.ts` with `appointments` queries and the booking API (week 5)
-- Other themes (Classic, Modern, Luxe, Street) - glass is first; same components, new tokens
-- Gallery section (needs tenant photos)
-- Playwright e2e at phone width (Chromium path differs per machine; see README)
+- Real intake form Stripe payment (needs Stripe keys)
+- Admin panel (week 3): view requests, create tenant, publish site
+- Hostname routing via `proxy.ts`, real tenant reads (week 4)
+- Real bookings: replace `lib/demo/busy.ts` with `appointments` queries and the booking API (week 4)
+- Revision request system (week 5)
+- Owner dashboard (week 5)
+- AI receptionist add-on via Retell (week 6)
+- Google Calendar sync (week 6)
+- Other themes (Classic, Modern, Luxe, Street) — glass is first
 
 ## Things to know before changing code
-- **Next.js 16.4 is newer than most model training data.** Read `node_modules/next/dist/docs/` before using an API you're unsure of (see `AGENTS.md`).
-- **CSS layers:** custom classes (`.pane`, `.btn`, `.menu-row`, `.snap-row`) live in `@layer components`, so Tailwind utilities override them. Don't add a utility that fights the component's own job (for example `m-0` on `.snap-row` cancels its edge-to-edge scroll).
-- **No clock on the server.** Read time only through `useLocalNow()`; the page must stay static and cacheable (CLAUDE.md rule 6).
-- **Demo-only code** is in `lib/demo/` and `preview/`. Nothing else should import from `lib/demo` once Supabase is wired, except the demo route.
+- **Next.js 16.4 is newer than most model training data.** Read `node_modules/next/dist/docs/` before using an API you're unsure of.
+- **CSS layers:** custom classes (`.pane`, `.btn`, `.menu-row`, `.snap-row`) live in `@layer components`. Tailwind utilities override them.
+- **No clock on the server.** Read time only through `useLocalNow()`; the page must stay static and cacheable.
+- **Demo-only code** is in `lib/demo/`. Nothing else should import from `lib/demo` once Supabase is wired, except the demo route.
+- **`sites.theme`** CHECK constraint in `0001_init.sql` needs `'glass'` added before migration is applied.

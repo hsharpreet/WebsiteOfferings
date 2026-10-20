@@ -1,2 +1,31 @@
 # Parking lot
 Ideas that are out of MVP scope. One line each: date - idea - who raised it.
+
+## Near-term (add to Week 3-4 once core is stable)
+- 2026-10-18 · Google Reviews widget: show star rating + top 3 reviews from Google Places API on tenant site · Harry
+- 2026-10-18 · Contact form on tenant site: sends lead to owner email via Resend, honeypot anti-spam · Harry
+- 2026-10-18 · Hero particle/constellation animation on portal marketing site · Harry (wants "unreal" feel)
+- 2026-10-18 · Mouse-parallax 3D tilt on portal hero pane · Harry
+- 2026-10-18 · Video background option for tenant site hero (owner uploads or licensed stock) · Harry
+
+## Add-ons pipeline (Phase 2 products)
+- 2026-10-18 · AI chat widget on tenant sites: Claude-powered, knows services/hours/prices, captures leads, $29/month · Harry
+- 2026-10-18 · Instagram feed embed on tenant site: last 6 posts via Instagram Basic Display API, $15/month · Harry
+- 2026-10-18 · SMS marketing to past clients (CASL opt-in): $29/month + Twilio costs · Harry
+- 2026-10-18 · Online gift cards via Stripe: $15/month + 2% transaction fee · Harry (big for salons at holidays)
+- 2026-10-18 · Ambient sound toggle (user-initiated, not autoplay): subtle shop atmosphere audio · Harry
+- 2026-10-18 · Digital menu board (in-shop display mode, full-screen services list): $10/month · Harry
+
+## Ruled out (with reason)
+- 2026-10-18 · Autoplay audio/AI voice greeting on page load: blocked by all major browsers; hurts SEO; 78% of users close/mute immediately. Replaced with ambient sound toggle (user-initiated) above · Harry/Claude
+
+## Future / post-50-shops
+- 2026-10-18 · Self-serve revision system: clients update own text/prices/hours without emailing Harry (critical at 30+ shops) · Claude
+- 2026-10-18 · Google Business Profile import: pre-fill intake form from GBP data · Harry
+- 2026-10-18 · Typewriter/reveal headline effect on portal hero · Harry
+- 2026-10-18 · Live stats on portal: "X sites built, X bookings taken this month" · Harry
+- 2026-10-18 · White-label / agency accounts (resell Bookfront under another brand) · TRUAgenticAi fit
+- 2026-10-18 · Deposits + no-show fees via Stripe · Harry
+- 2026-10-18 · Waitlist feature · Harry
+- 2026-10-18 · 4 additional themes (Classic, Modern, Luxe, Street) — glass is first · planned
+- 2026-10-18 · Gallery section with tenant photos · planned

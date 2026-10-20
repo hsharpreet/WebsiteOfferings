@@ -1,16 +1,18 @@
 # 8. Risks and compliance
 
-The largest risk is commercial, not technical: barbers already have Booksy, Fresha and Square. The legal items are a checklist to review with a lawyer before launch, not legal advice.
+The legal items are a checklist to review with a lawyer before launch, not legal advice.
 
 | Risk | Why it matters | Mitigation |
 |---|---|---|
-| Entrenched booking apps | Switching means moving clients and habits | Lead with the website + own-your-customers angle; client list import; target shops with no site |
-| Self-serve quality | Thin wizard => generic sites that do not sell | Strong defaults, stock photo sets per theme, AI copy rules, Harry reviews first 50 sites |
-| Single VPS | One failure takes every site down | Cloudflare cache; DB off-box; rebuild script tested monthly; managed hosting at ~100 shops |
-| Crossed-out pricing | Competition Act restricts ordinary-price claims never really charged | Capped founding price; show $79 as list only once actually sold at $79 |
-| CASL | Commercial emails/texts need consent, sender ID, unsubscribe | Confirmations + reminders only by default; marketing blasts are later and opt-in |
-| Privacy (Alberta PIPA, PIPEDA) | We process client names and phones for shops | Minimum data, privacy policy, processing clause in terms, breach process, delete on cancellation |
-| SMS sender rules | Carriers filter unregistered business texting | Register number + use case early; plain templates; per-tenant and per-number caps |
-| AI calls (phase 2) | Callers should know it is an AI and that calls are recorded | Opening line discloses both; recording toggle; easy human transfer |
-| Solo-founder support load | 50 shops can mean daily questions | Support playbook, in-app help per wizard step, office hours not a phone line |
-| Payment disputes | Surprise trial conversions create chargebacks | Email 3 days before trial ends; one-click cancel in Stripe portal |
+| Harry is the bottleneck | Done-for-you means every new customer needs Harry's time | Cap intake volume at ~5 new sites/week; raise price if demand exceeds capacity |
+| 2-day turnaround missed | Customer expects site in 2 days; Harry is busy | Intake confirmation email sets "2 business days" expectation, not 2 calendar days; admin panel shows age of each request |
+| Revision scope creep | "$50/month with changes" sounds unlimited to some customers | Written policy in ToS: 2 minor text/image changes/month; redesign = new onboarding fee |
+| Onboarding fee chargebacks | Customer disputes $199 after site is live | Non-refundable policy in ToS; email record of request + delivery; Stripe Radar for fraud |
+| Retell/Twilio outage | AI receptionist goes down; shop misses calls | Fallback voicemail with callback promise; SLA in ToS ("best effort") |
+| CASL | Commercial emails/texts need consent, sender ID, unsubscribe | Transactional only by default; intake form consent checkbox; unsubscribe in footer |
+| Privacy (Alberta PIPA, PIPEDA) | We store client names, phones, emails for shops | Minimum data; privacy policy; processing clause in ToS; delete on cancellation |
+| SMS sender rules | Carriers filter unregistered business texting | Register number + use case early; plain templates |
+| AI calls (CRTC) | Callers should know it is an AI and that calls may be recorded | Opening disclosure in Retell prompt; recording toggle; human transfer option |
+| Single VPS | One failure takes every site down | Cloudflare cache; DB off-box; rebuild script tested monthly |
+| Crossed-out pricing (Competition Act) | Ordinary-price claims that were never real | List $50 as the current price; use "founding rate" framing, not crossed-out higher price |
+| Solo-founder support load | 50 shops can mean daily questions | Support playbook, FAQ on portal, office hours not a phone line; revision system is async |

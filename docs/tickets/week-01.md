@@ -1,24 +1,26 @@
 # Week 1 (Sep 21-27) - Foundations
 Goal: repo, tooling, schema + RLS, CI, deploy pipeline. Exit test: RLS suite passes; hello-world deploys from Git to the VPS.
+Progress (Oct 18): scaffold + glass theme + tests done; Prettier + Playwright, Supabase, CI, deploy, Sentry remain.
 These are starter tickets; lead-architect may refine them before work begins.
 
 ### T-1.1 Scaffold the app
 Owner: backend-engineer
 Reads: CLAUDE.md, docs/03 (repo layout)
-Files: package.json, tsconfig.json, next.config.*, tailwind config, app/ skeleton, .gitignore, .nvmrc
-Do: create Next.js App Router + TS strict + Tailwind with pnpm; add ESLint + Prettier; add scripts `lint`, `typecheck`, `test`, `e2e`; add Vitest + Playwright (phone viewport 380x800 as default project); route groups (marketing), (dashboard), (tenant) with placeholder pages.
-Acceptance: `pnpm lint && pnpm typecheck && pnpm test` green on a fresh clone; one sample unit test and one sample e2e test pass.
+Files: .prettierrc, playwright.config.ts, tests/e2e/smoke.spec.ts, package.json (add `e2e` script if missing)
+Do: (DONE, Oct 18 - Next.js App Router + TS strict + Tailwind + pnpm + ESLint scaffold, scripts `lint`/`typecheck`/`test`, Vitest with 24 passing tests, route groups and placeholder pages.) Remaining: (a) add Prettier config (`.prettierrc`); (b) install Playwright and add `playwright.config.ts` with phone viewport 380x800 as the default project; (c) add one smoke e2e test (`tests/e2e/smoke.spec.ts`) that loads `/s/northline` and asserts the heading "Northline Barber Co." is visible.
+Acceptance: `pnpm lint && pnpm typecheck && pnpm test` green on a fresh clone; `.prettierrc` exists; `playwright.config.ts` has a default project at 380x800; the smoke e2e test passes (heading "Northline Barber Co." visible on `/s/northline`).
 Out of scope: any real UI.
-Status: partly done (Oct 18) - scaffold, lint, typecheck, Vitest done. Still to do: Prettier config, Playwright setup and one phone-viewport e2e test.
+Status: partly done (Oct 18) - scaffold, lint, typecheck, Vitest done. Still to do: Prettier config (`.prettierrc`), Playwright install + `playwright.config.ts` (default project 380x800), one smoke e2e test on `/s/northline`.
 
 ### T-1.2 Local Supabase + first migration
 Owner: backend-engineer
 Reads: docs/04, supabase/migrations/0001_init.sql (DRAFT)
 Files: supabase/config.toml, supabase/migrations/0001_init.sql, lib/supabase/{server,client}.ts, types/db.ts
 Do: init Supabase CLI for local dev; review and fix the draft migration; apply locally; generate TS types; create server and browser clients.
+Gotcha: esbuild@0.28.2 build script is blocked by pnpm - run `pnpm approve-builds` if it is needed at build time (check after migration script runs).
 Acceptance: `supabase db reset` applies cleanly; exclusion constraint exists; every tenant table has RLS enabled.
 Out of scope: seed UI, auth screens.
-Status: todo
+Status: todo - gotcha noted
 
 ### T-1.3 RLS test suite
 Owner: backend-engineer

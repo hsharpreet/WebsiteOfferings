@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BookingProvider } from "@/components/booking/BookingContext";
 import { Hero } from "@/components/site/Hero";
 import { MobileBookBar } from "@/components/site/MobileBookBar";
@@ -23,9 +24,12 @@ export function TenantSitePage({ site }: { site: TenantSite }) {
 
       <main id="top" className="relative z-10">
         {site.isDemo && (
-          <p className="absolute inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)] z-20 m-0 text-center text-xs text-chrome">
-            Demo shop. Names, prices and reviews are samples.
-          </p>
+          <div className="demo-banner">
+            <span>Demo site — names, prices and reviews are samples.</span>
+            <Link href="/request" className="demo-banner-cta">
+              Want one like this? →
+            </Link>
+          </div>
         )}
         <Hero site={site} />
         <About site={site} />
