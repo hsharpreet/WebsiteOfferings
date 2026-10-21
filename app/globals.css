@@ -1286,6 +1286,50 @@
     font-style: italic;
   }
 
+  /* ---------- stats strip ---------- */
+  .portal-stats-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .portal-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 1.25rem 1rem;
+    background: var(--frost);
+    border: 1px solid var(--frost-edge);
+    border-radius: var(--radius-pane);
+    text-align: center;
+  }
+
+  .portal-stat-value {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--pole-red);
+    line-height: 1;
+  }
+
+  .portal-stat-label {
+    font-size: 0.8rem;
+    color: var(--chrome);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  @media (min-width: 640px) {
+    .portal-stats-row {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
   /* ---------- demo showcase ---------- */
   .portal-demo-grid {
     display: grid;

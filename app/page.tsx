@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Stars } from "@/components/portal/Stars";
 import { ScrollReveal } from "@/components/portal/ScrollReveal";
 import { JourneyTimeline } from "@/components/portal/JourneyTimeline";
+import { DemoGrid } from "@/components/portal/DemoGrid";
 
 export const metadata: Metadata = {
   title: "Bookfront — Done-for-you websites for service businesses",
@@ -82,44 +83,34 @@ export default function PortalHome() {
           <JourneyTimeline />
         </section>
 
+        {/* ── Stats strip ── */}
+        <section className="portal-section portal-strip">
+          <div className="portal-stats-row">
+            {[
+              { value: "4", label: "demo verticals" },
+              { value: "2", label: "business days to go live" },
+              { value: "$199", label: "one-time setup" },
+              { value: "$50", label: "per month, all-in" },
+            ].map((s, i) => (
+              <ScrollReveal key={s.label} delay={i * 0.07}>
+                <div className="portal-stat">
+                  <span className="portal-stat-value">{s.value}</span>
+                  <span className="portal-stat-label">{s.label}</span>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        </section>
+
         {/* ── Live demos ── */}
         <section className="portal-section">
           <ScrollReveal>
             <h2 className="section-title text-center">See real examples</h2>
             <p className="section-lead text-center mx-auto mb-8">
-              Tap to explore — fully working demos with live booking.
+              Four completely different designs — tap any to explore with live booking.
             </p>
           </ScrollReveal>
-          <div className="portal-demo-grid">
-            <Link href="/s/northline" className="pane portal-demo-card">
-              <div className="portal-demo-badge">Barbershop</div>
-              <h3 className="portal-demo-name">Northline Barber Co.</h3>
-              <p className="portal-demo-location">Chestermere, AB</p>
-              <p className="portal-demo-desc">3 barbers · 6 services · live booking</p>
-              <span className="portal-demo-link">Explore demo →</span>
-            </Link>
-            <Link href="/s/brentwood-dental" className="pane portal-demo-card">
-              <div className="portal-demo-badge portal-demo-badge-teal">Dental office</div>
-              <h3 className="portal-demo-name">Brentwood Dental Centre</h3>
-              <p className="portal-demo-location">Calgary, AB</p>
-              <p className="portal-demo-desc">2 dentists · 5 services · emergency slots</p>
-              <span className="portal-demo-link">Explore demo →</span>
-            </Link>
-            <Link href="/s/velvet-nails" className="pane portal-demo-card">
-              <div className="portal-demo-badge portal-demo-badge-rose">Nail studio</div>
-              <h3 className="portal-demo-name">Velvet Nail Studio</h3>
-              <p className="portal-demo-location">St. Albert, AB</p>
-              <p className="portal-demo-desc">2 nail techs · 6 services · appointment-only</p>
-              <span className="portal-demo-link">Explore demo →</span>
-            </Link>
-            <Link href="/s/apex-auto" className="pane portal-demo-card">
-              <div className="portal-demo-badge portal-demo-badge-orange">Auto detailing</div>
-              <h3 className="portal-demo-name">Apex Auto Detailing</h3>
-              <p className="portal-demo-location">Red Deer, AB</p>
-              <p className="portal-demo-desc">2 detailers · 6 services · ceramic coating</p>
-              <span className="portal-demo-link">Explore demo →</span>
-            </Link>
-          </div>
+          <DemoGrid />
         </section>
 
         {/* ── What's included ── */}

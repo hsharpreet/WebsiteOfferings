@@ -4,6 +4,7 @@ import { Hero } from "@/components/site/Hero";
 import { MobileBookBar } from "@/components/site/MobileBookBar";
 import { BarberPoleProgress } from "@/components/site/motion";
 import { About, Faq, Footer, Reviews, Services, Team, Visit } from "@/components/site/Sections";
+import { SignatureReveal } from "@/components/site/SignatureReveal";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import type { TenantSite } from "@/lib/site/types";
 
@@ -42,6 +43,7 @@ export function TenantSitePage({ site }: { site: TenantSite }) {
           </div>
         )}
         <Hero site={site} />
+        <SignatureReveal site={site} />
         <About site={site} />
         <Services site={site} />
         <Team site={site} />
