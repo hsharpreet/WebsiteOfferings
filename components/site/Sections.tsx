@@ -28,11 +28,99 @@ export function About({ site }: { site: TenantSite }) {
 }
 
 const SERVICES_LEAD: Partial<Record<TenantSite["kind"], string>> = {
-  dental: "Tap a service to book online. Prices are estimates; confirmed before treatment.",
-  auto_detailing: "Tap a service to check availability. Prices in Canadian dollars, before GST.",
+  dental: "Tap a service to book. Prices are estimates and confirmed before treatment begins.",
+  nail_studio: "Tap a service to see available times. Prices in Canadian dollars, before GST.",
+  auto_detailing: "Tap a service to check availability. Large vehicles and extra condition may affect price.",
 };
 
-/** Menu board: one row per service, tap a row to book it. */
+/** Card grid layout: dental and nail studio */
+function ServiceCards({ site }: { site: TenantSite }) {
+  return (
+    <ul className="m-0 list-none p-0 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {site.services.map((s, i) => (
+        <FrostIn as="li" key={s.id}>
+          <BookButton
+            className="service-card"
+            preset={{ serviceId: s.id }}
+            aria-label={`Book ${s.name}, ${formatPrice(s.priceCents)}`}
+          >
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <span className="font-[family-name:var(--font-display)] text-[1.05rem] font-semibold leading-snug">
+                {s.name}
+              </span>
+              <span className="shrink-0 font-[family-name:var(--font-display)] text-lg font-bold tabular-nums text-pole-red">
+                {formatPrice(s.priceCents)}
+              </span>
+            </div>
+            {s.blurb && <p className="m-0 text-sm leading-relaxed text-chrome">{s.blurb}</p>}
+            <p className="m-0 mt-3 text-xs text-chrome/60">{s.durationMin} min · Tap to book →</p>
+          </BookButton>
+        </FrostIn>
+      ))}
+    </ul>
+  );
+}
+
+/** Horizontal bar layout: auto detailing */
+function ServiceBars({ site }: { site: TenantSite }) {
+  return (
+    <ul className="m-0 list-none p-0 flex flex-col gap-2">
+      {site.services.map((s, i) => (
+        <li key={s.id}>
+          <StaggerRow index={i}>
+            <BookButton
+              className="service-bar"
+              preset={{ serviceId: s.id }}
+              aria-label={`Book ${s.name}, ${formatPrice(s.priceCents)}`}
+            >
+              <span className="service-bar-num">0{i + 1}</span>
+              <div className="min-w-0 flex-1 text-left">
+                <p className="m-0 font-[family-name:var(--font-display)] text-lg font-semibold">{s.name}</p>
+                {s.blurb && (
+                  <p className="m-0 mt-0.5 truncate text-sm text-chrome">{s.blurb}</p>
+                )}
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="m-0 font-[family-name:var(--font-display)] text-lg font-bold tabular-nums">
+                  {formatPrice(s.priceCents)}
+                </p>
+                <p className="m-0 text-xs text-chrome">{s.durationMin} min</p>
+              </div>
+            </BookButton>
+          </StaggerRow>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Classic menu board: barbershop */
+function ServiceMenu({ site }: { site: TenantSite }) {
+  return (
+    <FrostIn className="pane p-2 sm:p-3">
+      <ul className="m-0 list-none p-0">
+        {site.services.map((s, i) => (
+          <li key={s.id}>
+            <StaggerRow index={i}>
+              <BookButton className="menu-row" preset={{ serviceId: s.id }} aria-label={`Book ${s.name}, ${formatPrice(s.priceCents)}`}>
+                <span className="leader">
+                  <span className="font-[family-name:var(--font-display)] text-[1.05rem] font-semibold sm:text-lg">{s.name}</span>
+                </span>
+                <span className="font-[family-name:var(--font-display)] text-lg font-semibold tabular-nums">
+                  {formatPrice(s.priceCents)}
+                </span>
+                <span className="text-sm text-chrome">{s.blurb}</span>
+                <span className="text-right text-sm text-chrome tabular-nums">{s.durationMin} min</span>
+              </BookButton>
+            </StaggerRow>
+          </li>
+        ))}
+      </ul>
+    </FrostIn>
+  );
+}
+
+/** Dispatcher: picks the right service list variant based on business kind. */
 export function Services({ site }: { site: TenantSite }) {
   const lead = SERVICES_LEAD[site.kind] ?? "Tap a service to see open times. Prices in Canadian dollars, before GST.";
   return (
@@ -41,26 +129,11 @@ export function Services({ site }: { site: TenantSite }) {
         <h2 className="section-title">Services and prices</h2>
         <p className="section-lead">{lead}</p>
       </div>
-      <FrostIn className="pane p-2 sm:p-3">
-        <ul className="m-0 list-none p-0">
-          {site.services.map((s, i) => (
-            <li key={s.id}>
-              <StaggerRow index={i}>
-                <BookButton className="menu-row" preset={{ serviceId: s.id }} aria-label={`Book ${s.name}, ${formatPrice(s.priceCents)}`}>
-                  <span className="leader">
-                    <span className="font-[family-name:var(--font-display)] text-[1.05rem] font-semibold sm:text-lg">{s.name}</span>
-                  </span>
-                  <span className="font-[family-name:var(--font-display)] text-lg font-semibold tabular-nums">
-                    {formatPrice(s.priceCents)}
-                  </span>
-                  <span className="text-sm text-chrome">{s.blurb}</span>
-                  <span className="text-right text-sm text-chrome tabular-nums">{s.durationMin} min</span>
-                </BookButton>
-              </StaggerRow>
-            </li>
-          ))}
-        </ul>
-      </FrostIn>
+      {(site.kind === "dental" || site.kind === "nail_studio") && <ServiceCards site={site} />}
+      {site.kind === "auto_detailing" && <ServiceBars site={site} />}
+      {site.kind !== "dental" && site.kind !== "nail_studio" && site.kind !== "auto_detailing" && (
+        <ServiceMenu site={site} />
+      )}
     </Section>
   );
 }

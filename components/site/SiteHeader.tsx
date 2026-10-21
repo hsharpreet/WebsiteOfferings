@@ -10,15 +10,30 @@ const LINKS = [
   { href: "#visit", label: "Hours" },
 ];
 
+/** Header background RGB, derived per-kind so light themes get a matching frosted bar. */
+function headerRgb(kind: TenantSite["kind"]) {
+  if (kind === "dental") return "220, 242, 255";
+  if (kind === "nail_studio") return "255, 240, 247";
+  return "14, 22, 38";
+}
+
+function headerBorderRgb(kind: TenantSite["kind"]) {
+  if (kind === "dental") return "2, 132, 199";
+  if (kind === "nail_studio") return "201, 79, 122";
+  return "255, 255, 255";
+}
+
 /** Floating glass bar. It frosts over as you leave the hero and clears when you return to the top. */
 export function SiteHeader({ site }: { site: TenantSite }) {
   const { scrollY } = useScroll();
-  const bg = useTransform(scrollY, [0, 220], [0.0, 0.62]);
-  const edge = useTransform(scrollY, [0, 220], [0.0, 0.14]);
+  const bg = useTransform(scrollY, [0, 220], [0.0, 0.72]);
+  const edge = useTransform(scrollY, [0, 220], [0.0, 0.2]);
   const blur = useTransform(scrollY, [0, 220], [0, 22]);
   const saturate = useTransform(scrollY, [0, 220], [100, 150]);
-  const background = useMotionTemplate`rgba(14, 22, 38, ${bg})`;
-  const borderColor = useMotionTemplate`rgba(255, 255, 255, ${edge})`;
+  const rgb = headerRgb(site.kind);
+  const borderRgb = headerBorderRgb(site.kind);
+  const background = useMotionTemplate`rgba(${rgb}, ${bg})`;
+  const borderColor = useMotionTemplate`rgba(${borderRgb}, ${edge})`;
   const backdrop = useMotionTemplate`blur(${blur}px) saturate(${saturate}%)`;
   const wordmarkOpacity = useTransform(scrollY, [120, 320], [0, 1]);
 

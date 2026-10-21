@@ -27,6 +27,10 @@
   --font-body: "Onest Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Overrideable per-kind vars (used in backdrop + hero pane) */
+  --pane-hero-bg: rgba(12, 20, 34, 0.5);
+  --backdrop-mid: #101d33;
 }
 
 @theme inline {
@@ -126,9 +130,9 @@
     backdrop-filter: blur(28px) saturate(160%);
   }
 
-  /* Hero pane sits on the brightest part of the pole glow, so it frosts harder */
+  /* Hero pane sits on the brightest part of the backdrop, so it frosts harder */
   .pane-hero {
-    background: rgba(12, 20, 34, 0.5);
+    background: var(--pane-hero-bg);
     -webkit-backdrop-filter: blur(26px) saturate(140%);
     backdrop-filter: blur(26px) saturate(140%);
   }
@@ -202,7 +206,7 @@
     overflow: hidden;
     pointer-events: none;
     background:
-      radial-gradient(120% 80% at 50% 120%, #101d33 0%, transparent 60%),
+      radial-gradient(120% 80% at 50% 120%, var(--backdrop-mid) 0%, transparent 60%),
       var(--night);
   }
 
@@ -1465,34 +1469,143 @@
 }
 
 /* ---------- per-kind accent overrides ------------------------------------- */
-/* Apply to the page wrapper div to override glass-theme accents. CSS custom  */
-/* properties cascade to all DOM descendants, including position:fixed nodes. */
+/* Full theme overrides: colours, backgrounds, glass, and hero pane values.   */
+/* All cascade to position:fixed children (backdrop, progress bar, sheet).    */
 
+/* ── Dental: clean clinical light theme ── */
 .theme-dental {
-  --pole-red: #0ecdb0;
-  --pole-red-strong: #0ab89d;
-  --pole-blue: #38bdf8;
-  --lamp: #b8f5eb;
-  --night: #071820;
-  --night-deep: #030f16;
+  --pole-red: #0cbbaa;
+  --pole-red-strong: #0aa899;
+  --pole-blue: #0284c7;
+  --lamp: #bae6fd;
+
+  --night: #f0f9ff;
+  --night-deep: #e0f2fe;
+  --ice: #0c4a6e;
+  --chrome: #0369a1;
+
+  --frost: rgba(255, 255, 255, 0.72);
+  --frost-strong: rgba(255, 255, 255, 0.92);
+  --frost-edge: rgba(2, 132, 199, 0.2);
+  --frost-highlight: rgba(255, 255, 255, 0.95);
+
+  --pane-hero-bg: rgba(224, 242, 254, 0.68);
+  --backdrop-mid: #bae6fd;
 }
 
+/* Muted glows and lighter grain on the pale dental background */
+.theme-dental .glow        { opacity: 0.18; }
+.theme-dental .grain       { opacity: 0.025; mix-blend-mode: multiply; }
+
+/* ── Nail Studio: warm cream / rose-gold elegant theme ── */
 .theme-nail {
-  --pole-red: #e879a8;
-  --pole-red-strong: #d5699a;
-  --pole-blue: #d97706;
-  --lamp: #fde8f0;
-  --night: #130b18;
-  --night-deep: #0a0610;
+  --pole-red: #c94f7a;
+  --pole-red-strong: #b44069;
+  --pole-blue: #b45309;
+  --lamp: #fbcfe8;
+
+  --night: #fff8f9;
+  --night-deep: #fff0f4;
+  --ice: #4a0520;
+  --chrome: #9f1239;
+
+  --frost: rgba(255, 255, 255, 0.76);
+  --frost-strong: rgba(255, 255, 255, 0.93);
+  --frost-edge: rgba(201, 79, 122, 0.18);
+  --frost-highlight: rgba(255, 255, 255, 0.97);
+
+  --pane-hero-bg: rgba(255, 228, 240, 0.65);
+  --backdrop-mid: #fbcfe8;
 }
 
+.theme-nail .glow          { opacity: 0.16; }
+.theme-nail .grain         { opacity: 0.02; mix-blend-mode: multiply; }
+
+/* ── Auto Detailing: ultra-dark industrial charcoal with orange ── */
 .theme-auto {
   --pole-red: #f97316;
   --pole-red-strong: #ea6c0d;
   --pole-blue: #0ea5e9;
-  --lamp: #fde8d8;
-  --night: #0f1014;
-  --night-deep: #080a0c;
+  --lamp: #fed7aa;
+
+  --night: #09090b;
+  --night-deep: #050506;
+  --ice: #f4f4f5;
+  --chrome: #a1a1aa;
+
+  --pane-hero-bg: rgba(9, 9, 11, 0.75);
+  --backdrop-mid: #1c0700;
+}
+
+/* Service layout variants used in Sections.tsx */
+@layer components {
+  /* ── Card grid (dental, nail) ── */
+  .service-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 1.4rem;
+    background: var(--frost);
+    border: 1px solid var(--frost-edge);
+    border-radius: var(--radius-pane);
+    box-shadow: inset 0 1px 0 var(--frost-highlight), 0 8px 24px -12px rgba(0,0,0,0.2);
+    -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(150%);
+    backdrop-filter: blur(var(--frost-blur)) saturate(150%);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+    text-decoration: none;
+    transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  }
+
+  .service-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(160deg, rgba(255,255,255,0.1), transparent 40%);
+    mix-blend-mode: soft-light;
+  }
+
+  .service-card:hover {
+    border-color: var(--frost-highlight);
+    box-shadow: inset 0 1px 0 var(--frost-highlight), 0 20px 40px -12px rgba(0,0,0,0.28);
+  }
+
+  /* ── Horizontal bars (auto detailing) ── */
+  .service-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    width: 100%;
+    padding: 1.25rem 1.4rem;
+    background: transparent;
+    border: 1px solid var(--frost-edge);
+    border-radius: var(--radius-row);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: background 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+
+  .service-bar:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(249, 115, 22, 0.35);
+  }
+
+  .service-bar-num {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 900;
+    color: var(--pole-red);
+    opacity: 0.55;
+    min-width: 2.75rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
 }
 
 /* Extra badge colours for the portal demo cards */
