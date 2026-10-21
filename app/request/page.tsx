@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { IntakeForm } from "@/components/intake/IntakeForm";
+import { OfferBar } from "@/components/portal/OfferBar";
+import { PortalNav } from "@/components/portal/PortalNav";
 
 export const metadata: Metadata = {
   title: "Request your website — Bookfront",
   description:
-    "Fill out our short form and we'll build your business website in 2 business days.",
+    "Launch rate $199 to set up and $50 a month. The form does not take payment. We email a contract and a Stripe link. The 7 business days start after both.",
 };
 
 export default function RequestPage() {
@@ -17,14 +18,10 @@ export default function RequestPage() {
       </div>
 
       {/* Nav */}
-      <header className="portal-nav">
-        <Link href="/" className="display text-xl text-ice">
-          Bookfront
-        </Link>
-        <Link href="/s/northline" className="btn btn-glass text-sm py-2">
-          See a demo
-        </Link>
-      </header>
+      <div className="portal-top">
+        <OfferBar />
+        <PortalNav demoHref="/#demos" showRequest={false} />
+      </div>
 
       <div className="intake-wrap">
         <IntakeForm />

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { money, PRICING } from "@/lib/pricing";
 
 // ── Types ──────────────────────────────────────────────────────────
 interface Service {
@@ -34,6 +35,8 @@ interface IntakeData {
   staff: StaffMember[];
   hours: Record<DayKey, DayHours>;
   addons: string[];
+  delivery: "standard" | "priority";
+  referrer: string;
 }
 
 const BUSINESS_TYPES = [
@@ -108,6 +111,8 @@ const defaultData = (): IntakeData => ({
   staff: [{ name: "" }],
   hours: { ...DEFAULT_HOURS },
   addons: [],
+  delivery: "standard",
+  referrer: "",
 });
 
 // ── Component ──────────────────────────────────────────────────────
@@ -151,7 +156,7 @@ export function IntakeForm() {
     localStorage.removeItem(STORAGE_KEY + "_step");
   };
 
-  if (submitted) return <ConfirmationScreen name={data.businessName} email={data.email} />;
+  if (submitted) return <ConfirmationScreen data={data} />;
 
   return (
     <div className="pane intake-pane">
@@ -185,7 +190,7 @@ export function IntakeForm() {
             onClick={next}
             disabled={!stepIsValid(step, data)}
           >
-            {step === TOTAL_STEPS - 1 ? "Review & pay →" : "Continue →"}
+            {step === TOTAL_STEPS - 1 ? "Review request →" : "Continue →"}
           </button>
         </div>
       )}
@@ -237,7 +242,7 @@ function StepBusinessInfo({ data, patch }: StepProps) {
   return (
     <>
       <h2 className="display text-2xl mb-1 text-ice">Tell us about your business</h2>
-      <p className="text-chrome mb-6 text-sm">We&apos;ll use this to build your site and contact you when it&apos;s ready.</p>
+      <p className="text-chrome mb-6 text-sm">We&apos;ll use this for the draft, and to email you the contract and the Stripe link.</p>
 
       <div className="intake-field">
         <label className="intake-label" htmlFor="biz-name">Business name *</label>
@@ -412,13 +417,21 @@ function StepAddons({ data, patch, onSubmit, onBack }: StepProps & { onSubmit: (
   };
 
   const hasAI = data.addons.includes("ai_receptionist");
-  const monthlyTotal = 50 + (hasAI ? 99 : 0);
+  const [agreed, setAgreed] = useState(false);
+  const referred = data.referrer.trim().length > 1;
+  const setup = referred ? PRICING.referralSetup : PRICING.setupLaunch;
+  const monthBase = referred ? PRICING.referralMonthly : PRICING.monthlyLaunch;
+  const priority = data.delivery === "priority" ? PRICING.priorityFee : 0;
+  const dueNow = setup + priority;
+  const monthlyTotal = monthBase + (hasAI ? 99 : 0);
+  const days = data.delivery === "priority" ? PRICING.priorityDays : PRICING.standardDays;
 
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Add-ons + payment</h2>
+      <h2 className="display text-2xl mb-1 text-ice">Add-ons and your quote</h2>
       <p className="text-chrome mb-6 text-sm">
         Optionally add services now. You can add them any time after launch too.
+        This form does not charge a card. After you send it, we email a contract and a Stripe payment link.
       </p>
 
       {/* AI Receptionist */}
@@ -431,12 +444,15 @@ function StepAddons({ data, patch, onSubmit, onBack }: StepProps & { onSubmit: (
           <div>
             <p className="text-ice font-semibold text-sm mb-1">📞 AI Receptionist</p>
             <p className="text-chrome text-sm">
-              Dedicated phone number staffed by AI. Books appointments, answers FAQs, 24/7.
-              250 minutes included.
+              An Alberta number, day and night, in English, French or Spanish.
+              It books visits and answers prices and hours. 250 minutes included.
+              The $99 holiday rate is with your website, until 31 December.
+              On its own, call us for a price.
             </p>
           </div>
           <div className="text-right shrink-0">
             <p className="text-pole-red font-semibold text-sm">+$99/mo</p>
+            <p className="text-chrome text-xs">With your website</p>
             <div className={`mt-2 w-5 h-5 rounded border flex items-center justify-center text-xs
               ${hasAI ? "bg-pole-red border-pole-red text-white" : "border-chrome"}`}
               style={hasAI ? { background: "var(--pole-red)", borderColor: "var(--pole-red)" } : { borderColor: "var(--chrome)" }}>
@@ -455,52 +471,109 @@ function StepAddons({ data, patch, onSubmit, onBack }: StepProps & { onSubmit: (
         <p className="text-chrome text-sm font-semibold shrink-0">Free — included</p>
       </div>
 
-      {/* Summary */}
-      <div className="pane p-4 mb-6">
-        <div className="flex justify-between mb-2">
-          <span className="text-chrome text-sm">One-time setup</span>
-          <span className="text-ice font-semibold">$199</span>
-        </div>
-        <div className="flex justify-between mb-2">
-          <span className="text-chrome text-sm">Monthly (after launch)</span>
-          <span className="text-ice font-semibold">${monthlyTotal}/mo</span>
-        </div>
-        {hasAI && (
-          <p className="text-chrome text-xs mt-2">Includes AI Receptionist (+$99/mo)</p>
-        )}
+      <h3 className="text-ice font-semibold text-sm mb-2">When should it go live?</h3>
+      <div className="grid gap-3 mb-4">
+        <button
+          type="button"
+          className={`pane p-4 text-left${data.delivery === "standard" ? " border-pole-red/40" : ""}`}
+          onClick={() => patch({ delivery: "standard" })}
+        >
+          <p className="text-ice font-semibold text-sm">7 business days · included</p>
+          <p className="text-chrome text-sm m-0">The usual pace. No extra fee.</p>
+        </button>
+        <button
+          type="button"
+          className={`pane p-4 text-left${data.delivery === "priority" ? " border-pole-red/40" : ""}`}
+          onClick={() => patch({ delivery: "priority" })}
+        >
+          <p className="text-ice font-semibold text-sm">2 business days · {money(PRICING.priorityFee)} once</p>
+          <p className="text-chrome text-sm m-0">Priority build, on top of the setup fee.</p>
+        </button>
       </div>
 
-      {/* Submit */}
+      <label className="block mb-6">
+        <span className="text-ice font-semibold text-sm">Referred by another shop?</span>
+        <input
+          className="intake-input mt-2"
+          value={data.referrer}
+          placeholder="Their business name"
+          onChange={(e) => patch({ referrer: e.target.value })}
+        />
+        <span className="text-chrome text-xs">
+          A confirmed referral is another 15% off: {money(PRICING.referralSetup)} to set up and {money(PRICING.referralMonthly)} a month.
+        </span>
+      </label>
+
+      <div className="pane p-4 mb-4">
+        <div className="flex justify-between mb-2">
+          <span className="text-chrome text-sm">Setup, launch rate</span>
+          <span className="text-ice font-semibold">{money(setup)}</span>
+        </div>
+        {priority > 0 && (
+          <div className="flex justify-between mb-2">
+            <span className="text-chrome text-sm">Priority</span>
+            <span className="text-ice font-semibold">{money(priority)}</span>
+          </div>
+        )}
+        <div className="flex justify-between mb-2">
+          <span className="text-chrome text-sm">Quoted, paid later by Stripe</span>
+          <span className="text-ice font-semibold">{money(dueNow)}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-chrome text-sm">Monthly, after go-live</span>
+          <span className="text-ice font-semibold">{money(monthlyTotal)}/mo</span>
+        </div>
+        <p className="text-chrome text-xs mt-2 m-0">
+          Regular rate after this offer: {money(PRICING.setupRegular)} and {money(PRICING.monthlyRegular)}/mo.
+          The {days} business days start after the contract is accepted and Stripe confirms payment.
+        </p>
+      </div>
+
+      <label className="flex items-start gap-3 mb-4 text-sm text-chrome">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+        />
+        <span>
+          I agree to the <Link href="/terms" className="text-ice underline">terms</Link> and the{" "}
+          <Link href="/privacy" className="text-ice underline">privacy policy</Link>.
+        </span>
+      </label>
+
       <div className="intake-nav flex-col gap-3">
-        <button className="btn btn-primary w-full text-base py-4" onClick={onSubmit}>
-          Submit request + pay $199 →
+        <button className="btn btn-primary w-full text-base py-4" onClick={onSubmit} disabled={!agreed}>
+          Submit request
         </button>
         <button className="btn btn-glass w-full" onClick={onBack}>
           ← Back
         </button>
         <p className="text-chrome text-xs text-center">
-          Secure payment via Stripe. $199 one-time setup, then ${monthlyTotal}/month after your site is live.
-          2-business-day turnaround. Non-refundable once site is published.
+          Questions: <a className="text-ice underline" href={PRICING.phoneHref}>{PRICING.phoneDisplay}</a>.
+          No payment is taken here. The setup is not refundable once the build has started.
         </p>
       </div>
     </>
   );
 }
 
-// ── Confirmation ───────────────────────────────────────────────────
-function ConfirmationScreen({ name, email }: { name: string; email: string }) {
+function ConfirmationScreen({ data }: { data: IntakeData }) {
+  const days = data.delivery === "priority" ? PRICING.priorityDays : PRICING.standardDays;
   return (
     <div className="pane intake-pane text-center">
       <div className="text-5xl mb-4">🎉</div>
       <h2 className="display text-2xl mb-3 text-ice">Request received!</h2>
       <p className="text-chrome mb-2">
-        We&apos;ve received your request for <strong className="text-ice">{name}</strong>.
+        We&apos;ve received your request for <strong className="text-ice">{data.businessName}</strong>.
       </p>
       <p className="text-chrome mb-6">
-        We&apos;ll send a confirmation to <strong className="text-ice">{email}</strong> and have
-        your site live within 2 business days.
+        This is a request only. No payment was taken, and it is not a contract.
+        We will email a contract and a Stripe payment link to <strong className="text-ice">{data.email}</strong>.
+        {" "}The {days} business days start after you accept the contract and Stripe confirms the payment.
+        Call <a className="text-ice underline" href={PRICING.phoneHref}>{PRICING.phoneDisplay}</a> if you want to talk it through.
       </p>
-      <Link href="/s/northline" className="btn btn-glass">
+      <Link href="/#demos" className="btn btn-glass">
         See a demo site while you wait
       </Link>
     </div>

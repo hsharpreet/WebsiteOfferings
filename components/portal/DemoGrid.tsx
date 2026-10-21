@@ -6,86 +6,68 @@
  */
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useRef } from "react";
+import { usePortalCopy } from "@/lib/i18n/context";
+import type { PortalCopy } from "@/lib/i18n/portal";
 
-interface Card {
-  href: string;
-  badge: string;
-  badgeClass: string;
-  name: string;
-  location: string;
-  desc: string;
-}
-
-const CARDS: Card[] = [
-  {
-    href: "/s/northline",
-    badge: "Barbershop",
-    badgeClass: "portal-demo-badge",
-    name: "Northline Barber Co.",
-    location: "Chestermere, AB",
-    desc: "3 barbers · 6 services · live booking",
-  },
-  {
-    href: "/s/brentwood-dental",
-    badge: "Dental office",
-    badgeClass: "portal-demo-badge portal-demo-badge-teal",
-    name: "Brentwood Dental Centre",
-    location: "Calgary, AB",
-    desc: "2 dentists · 5 services · emergency slots",
-  },
-  {
-    href: "/s/velvet-nails",
-    badge: "Nail studio",
-    badgeClass: "portal-demo-badge portal-demo-badge-rose",
-    name: "Velvet Nail Studio",
-    location: "St. Albert, AB",
-    desc: "2 nail techs · 6 services · appointment-only",
-  },
-  {
-    href: "/s/apex-auto",
-    badge: "Auto detailing",
-    badgeClass: "portal-demo-badge portal-demo-badge-orange",
-    name: "Apex Auto Detailing",
-    location: "Red Deer, AB",
-    desc: "2 detailers · 6 services · ceramic coating",
-  },
-];
+type Card = PortalCopy["demos"][number];
 
 /* Each card flies in from a different corner */
 const ORIGINS = [
-  { x: -80, y: -60 }, // top-left
-  { x: 80,  y: -60 }, // top-right
-  { x: -80, y: 60  }, // bottom-left
-  { x: 80,  y: 60  }, // bottom-right
+  { x: -36, y: 28 },
+  { x: -12, y: 28 },
+  { x: 12, y: 28 },
+  { x: 36, y: 28 },
+  { x: 0, y: 40 },
 ];
 
 export function DemoGrid() {
+  const t = usePortalCopy();
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "start 0.4"],
+  });
 
   return (
-    <div className="portal-demo-grid">
-      {CARDS.map((card, i) => (
-        <motion.div
-          key={card.href}
-          initial={reduce ? {} : { opacity: 0, x: ORIGINS[i].x, y: ORIGINS[i].y, scale: 0.88 }}
-          whileInView={reduce ? {} : { opacity: 1, x: 0, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{
-            duration: 0.75,
-            delay: i * 0.09,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-        >
-          <Link href={card.href} className="pane portal-demo-card">
-            <div className={card.badgeClass}>{card.badge}</div>
-            <h3 className="portal-demo-name">{card.name}</h3>
-            <p className="portal-demo-location">{card.location}</p>
-            <p className="portal-demo-desc">{card.desc}</p>
-            <span className="portal-demo-link">Explore demo →</span>
-          </Link>
-        </motion.div>
+    <div ref={ref} className="portal-demo-grid">
+      {t.demos.map((card, i) => (
+        <DemoCard key={card.href} card={card} index={i} progress={scrollYProgress} still={!!reduce} explore={t.explore} />
       ))}
     </div>
   );
+}
+
+function DemoCard({
+  card,
+  index,
+  progress,
+  still,
+  explore,
+}: {
+  card: Card;
+  index: number;
+  progress: MotionValue<number>;
+  still: boolean;
+  explore: string;
+}) {
+  const start = index * 0.08;
+  const x = useTransform(progress, [start, 1], [ORIGINS[index].x, 0]);
+  const y = useTransform(progress, [start, 1], [ORIGINS[index].y, 0]);
+  const opacity = useTransform(progress, [start, Math.min(start + 0.35, 1)], [0, 1]);
+  const scale = useTransform(progress, [start, 1], [0.9, 1]);
+  const link = (
+    <Link href={card.href} className="pane portal-demo-card">
+      <div className={card.badgeClass}>{card.badge}</div>
+      <h3 className="portal-demo-name">{card.name}</h3>
+      <p className="portal-demo-location">{card.location}</p>
+      <p className="portal-demo-desc">{card.desc}</p>
+      <span className="portal-demo-link">{explore}</span>
+    </Link>
+  );
+
+  if (still) return link;
+  return <motion.div style={{ x, y, opacity, scale }}>{link}</motion.div>;
 }

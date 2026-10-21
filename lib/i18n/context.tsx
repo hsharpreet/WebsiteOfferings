@@ -1,0 +1,69 @@
+"use client";
+
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { siteChrome, type SiteChrome } from "@/lib/i18n/chrome";
+import { legalCopy, type LegalDocCopy } from "@/lib/i18n/legal";
+import { portalCopy, type PortalCopy } from "@/lib/i18n/portal";
+import { type Locale } from "@/lib/i18n/types";
+
+const KEY = "bookfront_locale";
+const EVENT = "bookfront-locale";
+
+interface LocaleState {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+}
+
+const LocaleContext = createContext<LocaleState>({
+  locale: "en",
+  setLocale: () => {},
+});
+
+function isLocale(value: string | null): value is Locale {
+  return value === "en" || value === "fr" || value === "es";
+}
+
+function readLocale(): Locale {
+  const saved = localStorage.getItem(KEY);
+  return isLocale(saved) ? saved : "en";
+}
+
+function subscribe(onStoreChange: () => void) {
+  window.addEventListener(EVENT, onStoreChange);
+  return () => window.removeEventListener(EVENT, onStoreChange);
+}
+
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const locale = useSyncExternalStore(subscribe, readLocale, () => "en" as Locale);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === "fr" ? "fr-CA" : locale === "es" ? "es" : "en-CA";
+  }, [locale]);
+
+  const setLocale = (next: Locale) => {
+    localStorage.setItem(KEY, next);
+    window.dispatchEvent(new Event(EVENT));
+  };
+
+  return (
+    <LocaleContext.Provider value={{ locale, setLocale }}>
+      {children}
+    </LocaleContext.Provider>
+  );
+}
+
+export function useLocale(): LocaleState {
+  return useContext(LocaleContext);
+}
+
+export function usePortalCopy(): PortalCopy {
+  return portalCopy[useLocale().locale];
+}
+
+export function useSiteChrome(): SiteChrome {
+  return siteChrome[useLocale().locale];
+}
+
+export function useLegalCopy(): LegalDocCopy {
+  return legalCopy[useLocale().locale];
+}

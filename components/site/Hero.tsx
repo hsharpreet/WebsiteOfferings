@@ -4,12 +4,15 @@ import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } 
 import { useRef } from "react";
 import { BookButton } from "@/components/booking/BookingContext";
 import { OpenStatusPill } from "@/components/site/OpenStatus";
+import { useSiteChrome } from "@/lib/i18n/context";
+import type { SiteChrome } from "@/lib/i18n/chrome";
 import type { TenantSite } from "@/lib/site/types";
 
-function callLabel(kind: TenantSite["kind"]) {
-  if (kind === "dental") return "Call the clinic";
-  if (kind === "auto_detailing") return "Get a quote";
-  return "Call us";
+function callLabel(kind: TenantSite["kind"], chrome: SiteChrome) {
+  if (kind === "dental") return chrome.callClinic;
+  if (kind === "auto_detailing") return chrome.getQuote;
+  if (kind === "real_estate") return chrome.bookShowing;
+  return chrome.callUs;
 }
 
 const SCROLL_ARROW = (
@@ -62,6 +65,8 @@ function HeroPhoto({ kind, scrollYProgress }: { kind: TenantSite["kind"]; scroll
  * Every layout includes a parallax photo background.
  */
 export function Hero({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
+  const phoneLabel = callLabel(site.kind, chrome);
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -109,7 +114,7 @@ export function Hero({ site }: { site: TenantSite }) {
           <p className="m-0 mt-3 max-w-prose text-chrome">{site.content.hero.subheadline}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <BookButton className="btn btn-primary">{site.content.hero.ctaLabel}</BookButton>
-            <a className="btn btn-glass" href={tel}>{callLabel(site.kind)}</a>
+            <a className="btn btn-glass" href={tel}>{phoneLabel}</a>
           </div>
         </div>
 
@@ -178,7 +183,7 @@ export function Hero({ site }: { site: TenantSite }) {
           <p className="m-0 mt-3 max-w-lg text-chrome">{site.content.hero.subheadline}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <BookButton className="btn btn-primary">{site.content.hero.ctaLabel}</BookButton>
-            <a className="btn btn-glass" href={tel}>{callLabel(site.kind)}</a>
+            <a className="btn btn-glass" href={tel}>{phoneLabel}</a>
           </div>
         </motion.div>
 
@@ -238,7 +243,7 @@ export function Hero({ site }: { site: TenantSite }) {
         <p className="m-0 mt-2 text-chrome">{site.content.hero.subheadline}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <BookButton className="btn btn-primary flex-1 sm:flex-none">{site.content.hero.ctaLabel}</BookButton>
-          <a className="btn btn-glass flex-1 sm:flex-none" href={tel}>{callLabel(site.kind)}</a>
+          <a className="btn btn-glass flex-1 sm:flex-none" href={tel}>{phoneLabel}</a>
         </div>
       </motion.div>
 

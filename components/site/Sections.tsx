@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { BookButton } from "@/components/booking/BookingContext";
+import { useSiteChrome } from "@/lib/i18n/context";
 import { FrostIn, StaggerRow, ZoomIn } from "@/components/site/motion";
 import { HoursTable } from "@/components/site/HoursTable";
 import { MapPane } from "@/components/site/MapPane";
@@ -27,17 +30,12 @@ export function About({ site }: { site: TenantSite }) {
   );
 }
 
-const SERVICES_LEAD: Partial<Record<TenantSite["kind"], string>> = {
-  dental: "Tap a service to book. Prices are estimates and confirmed before treatment begins.",
-  nail_studio: "Tap a service to see available times. Prices in Canadian dollars, before GST.",
-  auto_detailing: "Tap a service to check availability. Large vehicles and extra condition may affect price.",
-};
-
 /** Card grid layout: dental and nail studio */
 function ServiceCards({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
   return (
     <ul className="m-0 list-none p-0 grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {site.services.map((s, i) => (
+      {site.services.map((s) => (
         <FrostIn as="li" key={s.id}>
           <BookButton
             className="service-card"
@@ -53,7 +51,7 @@ function ServiceCards({ site }: { site: TenantSite }) {
               </span>
             </div>
             {s.blurb && <p className="m-0 text-sm leading-relaxed text-chrome">{s.blurb}</p>}
-            <p className="m-0 mt-3 text-xs text-chrome/60">{s.durationMin} min · Tap to book →</p>
+            <p className="m-0 mt-3 text-xs text-chrome/60">{s.durationMin} {chrome.min} · {chrome.tap}</p>
           </BookButton>
         </FrostIn>
       ))}
@@ -63,6 +61,7 @@ function ServiceCards({ site }: { site: TenantSite }) {
 
 /** Horizontal bar layout: auto detailing */
 function ServiceBars({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
   return (
     <ul className="m-0 list-none p-0 flex flex-col gap-2">
       {site.services.map((s, i) => (
@@ -84,7 +83,7 @@ function ServiceBars({ site }: { site: TenantSite }) {
                 <p className="m-0 font-[family-name:var(--font-display)] text-lg font-bold tabular-nums">
                   {formatPrice(s.priceCents)}
                 </p>
-                <p className="m-0 text-xs text-chrome">{s.durationMin} min</p>
+                <p className="m-0 text-xs text-chrome">{s.durationMin} {chrome.min}</p>
               </div>
             </BookButton>
           </StaggerRow>
@@ -96,6 +95,7 @@ function ServiceBars({ site }: { site: TenantSite }) {
 
 /** Classic menu board: barbershop */
 function ServiceMenu({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
   return (
     <FrostIn className="pane p-2 sm:p-3">
       <ul className="m-0 list-none p-0">
@@ -110,7 +110,7 @@ function ServiceMenu({ site }: { site: TenantSite }) {
                   {formatPrice(s.priceCents)}
                 </span>
                 <span className="text-sm text-chrome">{s.blurb}</span>
-                <span className="text-right text-sm text-chrome tabular-nums">{s.durationMin} min</span>
+                <span className="text-right text-sm text-chrome tabular-nums">{s.durationMin} {chrome.min}</span>
               </BookButton>
             </StaggerRow>
           </li>
@@ -122,39 +122,27 @@ function ServiceMenu({ site }: { site: TenantSite }) {
 
 /** Dispatcher: picks the right service list variant based on business kind. */
 export function Services({ site }: { site: TenantSite }) {
-  const lead = SERVICES_LEAD[site.kind] ?? "Tap a service to see open times. Prices in Canadian dollars, before GST.";
+  const chrome = useSiteChrome();
   return (
     <Section id="services">
       <div className="mb-8 md:mb-10">
-        <h2 className="section-title">Services and prices</h2>
-        <p className="section-lead">{lead}</p>
+        <h2 className="section-title">{chrome.servicesTitle}</h2>
+        <p className="section-lead">{chrome.servicesLead}</p>
       </div>
-      {(site.kind === "dental" || site.kind === "nail_studio") && <ServiceCards site={site} />}
+      {(site.kind === "dental" || site.kind === "nail_studio" || site.kind === "real_estate") && <ServiceCards site={site} />}
       {site.kind === "auto_detailing" && <ServiceBars site={site} />}
-      {site.kind !== "dental" && site.kind !== "nail_studio" && site.kind !== "auto_detailing" && (
+      {site.kind !== "dental" && site.kind !== "nail_studio" && site.kind !== "auto_detailing" && site.kind !== "real_estate" && (
         <ServiceMenu site={site} />
       )}
     </Section>
   );
 }
 
-const TEAM_HEADING: Partial<Record<TenantSite["kind"], string>> = {
-  dental: "Meet the team",
-  salon: "Your stylists",
-  nail_studio: "Your nail techs",
-  auto_detailing: "Your detailers",
-};
-
-const TEAM_LEAD: Partial<Record<TenantSite["kind"], string>> = {
-  dental: "Pick your dentist, or let us match you with whoever is available.",
-  nail_studio: "Pick your nail tech, or let us match you with the next free slot.",
-  auto_detailing: "Pick your detailer, or let us match you with the first available.",
-};
-
 export function Team({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
   if (site.staff.length === 0) return null;
-  const heading = TEAM_HEADING[site.kind] ?? "Your barbers";
-  const lead = TEAM_LEAD[site.kind] ?? "Pick someone you know, or let us match you with the first free chair.";
+  const heading = chrome.teamTitle[site.kind] ?? chrome.teamTitle.other;
+  const lead = chrome.teamLead;
   return (
     <Section id="team">
       <div className="mb-8 md:mb-10">
@@ -178,7 +166,7 @@ export function Team({ site }: { site: TenantSite }) {
             </div>
             {m.bio && <p className="m-0 mt-4 flex-1 text-[0.95rem] text-ice/85">{m.bio}</p>}
             <BookButton className="btn btn-glass mt-5 w-full" preset={{ staffId: m.id }}>
-              Book with {m.name}
+              {chrome.bookWith} {m.name}
             </BookButton>
           </FrostIn>
         ))}
@@ -188,11 +176,12 @@ export function Team({ site }: { site: TenantSite }) {
 }
 
 export function Reviews({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
   const items = site.content.reviews.items;
   if (items.length === 0) return null;
   return (
     <Section>
-      <h2 className="section-title mb-8 md:mb-10">What clients say</h2>
+      <h2 className="section-title mb-8 md:mb-10">{chrome.reviews}</h2>
       <ul className="snap-row list-none">
         {items.map((r, i) => (
           <FrostIn as="li" key={i} className="pane p-6">
@@ -211,10 +200,11 @@ export function Reviews({ site }: { site: TenantSite }) {
 }
 
 export function Visit({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
   const { contact } = site.content;
   return (
     <Section id="visit">
-      <h2 className="section-title mb-8 md:mb-10">Hours and location</h2>
+      <h2 className="section-title mb-8 md:mb-10">{chrome.visit}</h2>
       <div className="grid gap-4 md:grid-cols-[1fr_1.15fr]">
         <FrostIn className="pane p-6 sm:p-7">
           <HoursTable site={site} />
@@ -230,7 +220,7 @@ export function Visit({ site }: { site: TenantSite }) {
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                @{contact.instagram} on Instagram
+                @{contact.instagram} {chrome.onInstagram}
               </a>
             )}
           </div>
@@ -244,11 +234,12 @@ export function Visit({ site }: { site: TenantSite }) {
 }
 
 export function Faq({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
   const items = site.content.faq.items;
   if (items.length === 0) return null;
   return (
     <Section>
-      <h2 className="section-title mb-8 md:mb-10">Good to know</h2>
+      <h2 className="section-title mb-8 md:mb-10">{chrome.faq}</h2>
       <FrostIn className="pane divide-y divide-white/10 px-5 sm:px-7">
         {items.map((f) => (
           <details key={f.q} className="faq group py-1">
@@ -266,7 +257,25 @@ export function Faq({ site }: { site: TenantSite }) {
   );
 }
 
+export function ContactBand({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
+  if (site.kind !== "real_estate") return null;
+  return (
+    <Section id="contact">
+      <div className="pane mx-auto max-w-xl p-8 text-center">
+        <p className="m-0 text-xs font-bold uppercase tracking-[0.18em] text-pole-red">Sample desk</p>
+        <h2 className="section-title mt-2">{chrome.contactUs}</h2>
+        <p className="section-lead mx-auto mt-3">
+          Try the booking sheet, or use {site.content.contact.phone}. That number is fictional. These homes are not for sale.
+        </p>
+        <BookButton className="btn btn-primary mt-6">{chrome.contactUs}</BookButton>
+      </div>
+    </Section>
+  );
+}
+
 export function Footer({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
   return (
     <footer className="relative mx-auto w-full max-w-5xl px-4 pb-32 pt-10 sm:px-6 md:pb-14">
       <div className="pane flex flex-col gap-6 p-7 md:flex-row md:items-end md:justify-between">
@@ -279,8 +288,9 @@ export function Footer({ site }: { site: TenantSite }) {
         <BookButton className="btn btn-primary self-start md:self-auto">{site.content.hero.ctaLabel}</BookButton>
       </div>
       <p className="m-0 mt-6 text-center text-xs text-chrome/80">
-        Website and booking by <Link href="/" className="text-chrome underline underline-offset-2">Bookfront</Link>
+        {chrome.by} <Link href="/" className="text-chrome underline underline-offset-2">Bookfront</Link>
       </p>
+      <p className="m-0 mt-2 text-center text-xs text-chrome/70">{chrome.draftNote}</p>
     </footer>
   );
 }

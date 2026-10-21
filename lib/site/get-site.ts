@@ -2,6 +2,7 @@ import { northline } from "@/lib/demo/northline";
 import { brentwoodDental } from "@/lib/demo/dental";
 import { velvetNails } from "@/lib/demo/nail-studio";
 import { apexAuto } from "@/lib/demo/auto-detailing";
+import { rowanCourt } from "@/lib/demo/rowan-court";
 import type { TenantSite } from "@/lib/site/types";
 
 /**
@@ -14,6 +15,7 @@ const DEMO_TENANTS: Record<string, TenantSite> = {
   [brentwoodDental.slug]: brentwoodDental,
   [velvetNails.slug]: velvetNails,
   [apexAuto.slug]: apexAuto,
+  [rowanCourt.slug]: rowanCourt,
 };
 
 export async function getSite(slug: string): Promise<TenantSite | null> {

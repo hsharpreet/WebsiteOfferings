@@ -52,7 +52,7 @@ export interface TenantSite {
   name: string;
   /** Short form used in the wordmark when the name is long */
   wordmark: string;
-  kind: "barbershop" | "salon" | "dental" | "nail_studio" | "auto_detailing" | "other";
+  kind: "barbershop" | "salon" | "dental" | "nail_studio" | "auto_detailing" | "real_estate" | "other";
   timezone: string;
   theme: "glass";
   isDemo: boolean;

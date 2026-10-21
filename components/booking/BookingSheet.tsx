@@ -36,6 +36,7 @@ export function BookingSheet({
   onClose: () => void;
 }) {
   const reduce = useReducedMotion();
+  const advisor = site.kind === "real_estate";
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -135,7 +136,7 @@ export function BookingSheet({
                 <span className="w-10" aria-hidden />
               )}
               <h2 id={titleId} className="flex-1 text-center font-[family-name:var(--font-display)] text-lg font-semibold">
-                {STEP_TITLES[step]}
+                {step === "staff" && advisor ? "Choose an advisor" : STEP_TITLES[step]}
               </h2>
               <button type="button" onClick={onClose} className="btn btn-glass h-10 min-h-0 w-10 px-0" aria-label="Close">
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
@@ -147,7 +148,7 @@ export function BookingSheet({
             {step !== "service" && step !== "done" && service && (
               <p className="px-4 pb-3 text-center text-sm text-chrome sm:px-6">
                 {service.name}, {service.durationMin} min
-                {barber ? ` with ${barber.name}` : staffId === "any" ? " with any barber" : ""}
+                {barber ? ` with ${barber.name}` : staffId === "any" ? (advisor ? " with any advisor" : " with any barber") : ""}
                 {when && step === "details" ? `, ${when}` : ""}
               </p>
             )}
@@ -203,8 +204,8 @@ export function BookingSheet({
                       {qualified.length > 1 && (
                         <li>
                           <ChoiceButton
-                            title="Any barber"
-                            detail="First chair that's free"
+                            title={advisor ? "Any advisor" : "Any barber"}
+                            detail={advisor ? "First open time" : "First chair that's free"}
                             onClick={() => {
                               setStaffId("any");
                               setDate(null);
@@ -258,7 +259,7 @@ export function BookingSheet({
                         autoComplete="name"
                         value={form.name}
                         onChange={(v) => setForm((f) => ({ ...f, name: v }))}
-                        error={touched && !nameOk ? "Enter your name so your barber knows who's next." : undefined}
+                        error={touched && !nameOk ? (advisor ? "Enter your name so the desk knows who is coming." : "Enter your name so your barber knows who's next.") : undefined}
                       />
                       <Field
                         label="Mobile number"
@@ -298,7 +299,7 @@ export function BookingSheet({
                       <div>
                         <p className="m-0 font-[family-name:var(--font-display)] text-xl font-semibold">{when}</p>
                         <p className="m-0 mt-1 text-chrome">
-                          {service.name} with {barber?.name ?? "your barber"}, {formatPrice(service.priceCents)}
+                          {service.name} with {barber?.name ?? (advisor ? "an advisor" : "your barber")}, {formatPrice(service.priceCents)}
                         </p>
                       </div>
                       <p className="m-0 text-sm text-chrome">

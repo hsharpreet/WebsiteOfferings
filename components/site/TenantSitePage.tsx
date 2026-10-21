@@ -1,9 +1,15 @@
+"use client";
+
+import { useMemo } from "react";
 import Link from "next/link";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { BookingProvider } from "@/components/booking/BookingContext";
+import { useLocale, useSiteChrome } from "@/lib/i18n/context";
+import { demoHasLocale, localizeDemo } from "@/lib/i18n/demo";
 import { Hero } from "@/components/site/Hero";
 import { MobileBookBar } from "@/components/site/MobileBookBar";
 import { BarberPoleProgress } from "@/components/site/motion";
-import { About, Faq, Footer, Reviews, Services, Team, Visit } from "@/components/site/Sections";
+import { About, ContactBand, Faq, Footer, Reviews, Services, Team, Visit } from "@/components/site/Sections";
 import { SignatureReveal } from "@/components/site/SignatureReveal";
 import { ParallaxDivider } from "@/components/site/ParallaxDivider";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -13,6 +19,7 @@ const KIND_THEME: Partial<Record<TenantSite["kind"], string>> = {
   dental: "theme-dental",
   nail_studio: "theme-nail",
   auto_detailing: "theme-auto",
+  real_estate: "theme-realty",
 };
 
 /**
@@ -22,41 +29,50 @@ const KIND_THEME: Partial<Record<TenantSite["kind"], string>> = {
  * every child including position:fixed elements (backdrop, progress bar, booking sheet).
  */
 export function TenantSitePage({ site }: { site: TenantSite }) {
-  const themeClass = KIND_THEME[site.kind] ?? "";
+  const { locale } = useLocale();
+  const chrome = useSiteChrome();
+  const shown = useMemo(() => localizeDemo(site, locale), [site, locale]);
+  const partial = !demoHasLocale(site.slug, locale);
+  const themeClass = KIND_THEME[shown.kind] ?? "";
   return (
     <div className={themeClass}>
-    <BookingProvider site={site}>
+    <BookingProvider site={shown}>
       <div className="backdrop" aria-hidden>
         <div className="glow glow-red" />
         <div className="glow glow-blue" />
       </div>
       <div className="grain" aria-hidden />
       <BarberPoleProgress />
-      <SiteHeader site={site} />
+      <SiteHeader site={shown} />
 
       <main id="top" className="relative z-10">
-        {site.isDemo && (
+        {shown.isDemo && (
           <div className="demo-banner">
-            <span>Demo site — names, prices and reviews are samples.</span>
+            <span>
+              {chrome.demo}
+              {partial ? ` ${chrome.demoPartial}` : ""}
+            </span>
+            <LanguageSwitch />
             <Link href="/request" className="demo-banner-cta">
-              Want one like this? →
+              {chrome.want}
             </Link>
           </div>
         )}
-        <Hero site={site} />
-        <SignatureReveal site={site} />
-        <About site={site} />
-        <ParallaxDivider kind={site.kind} />
-        <Services site={site} />
-        <Team site={site} />
-        <Reviews site={site} />
-        <Visit site={site} />
-        <Faq site={site} />
+        <Hero site={shown} />
+        <SignatureReveal site={shown} />
+        <About site={shown} />
+        <ParallaxDivider kind={shown.kind} />
+        <Services site={shown} />
+        <Team site={shown} />
+        <Reviews site={shown} />
+        <Visit site={shown} />
+        <Faq site={shown} />
+        <ContactBand site={shown} />
       </main>
       <div className="relative z-10">
-        <Footer site={site} />
+        <Footer site={shown} />
       </div>
-      <MobileBookBar site={site} />
+      <MobileBookBar site={shown} />
     </BookingProvider>
     </div>
   );

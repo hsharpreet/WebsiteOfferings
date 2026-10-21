@@ -2,29 +2,32 @@
 
 import { motion, useMotionTemplate, useScroll, useTransform } from "motion/react";
 import { BookButton } from "@/components/booking/BookingContext";
+import { useSiteChrome } from "@/lib/i18n/context";
 import type { TenantSite } from "@/lib/site/types";
-
-const LINKS = [
-  { href: "#services", label: "Services" },
-  { href: "#team", label: "Team" },
-  { href: "#visit", label: "Hours" },
-];
 
 /** Header background RGB, derived per-kind so light themes get a matching frosted bar. */
 function headerRgb(kind: TenantSite["kind"]) {
   if (kind === "dental") return "220, 242, 255";
   if (kind === "nail_studio") return "255, 240, 247";
+  if (kind === "real_estate") return "20, 16, 12";
   return "14, 22, 38";
 }
 
 function headerBorderRgb(kind: TenantSite["kind"]) {
   if (kind === "dental") return "2, 132, 199";
   if (kind === "nail_studio") return "201, 79, 122";
+  if (kind === "real_estate") return "196, 162, 101";
   return "255, 255, 255";
 }
 
 /** Floating glass bar. It frosts over as you leave the hero and clears when you return to the top. */
 export function SiteHeader({ site }: { site: TenantSite }) {
+  const chrome = useSiteChrome();
+  const links = [
+    { href: "#services", label: chrome.services },
+    { href: "#team", label: chrome.team },
+    { href: "#visit", label: chrome.hours },
+  ];
   const { scrollY } = useScroll();
   const bg = useTransform(scrollY, [0, 220], [0.0, 0.72]);
   const edge = useTransform(scrollY, [0, 220], [0.0, 0.2]);
@@ -52,7 +55,7 @@ export function SiteHeader({ site }: { site: TenantSite }) {
           {site.wordmark}
         </motion.a>
         <ul className="m-0 hidden list-none items-center gap-1 p-0 sm:flex">
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <li key={l.href}>
               <a
                 href={l.href}
@@ -63,7 +66,7 @@ export function SiteHeader({ site }: { site: TenantSite }) {
             </li>
           ))}
         </ul>
-        <BookButton className="btn btn-primary h-10 min-h-0 px-4 text-sm">Book</BookButton>
+        <BookButton className="btn btn-primary h-10 min-h-0 px-4 text-sm">{chrome.book}</BookButton>
       </motion.nav>
     </header>
   );

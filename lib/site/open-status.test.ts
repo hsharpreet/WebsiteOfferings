@@ -37,6 +37,12 @@ describe("openStatus", () => {
     );
   });
 
+  it("says the same facts in French", () => {
+    expect(openStatus(northline, { date: "2026-10-22", weekday: 4, minutes: 1230 }, "fr").label).toBe(
+      "Fermé. Ouvre demain à 9 am",
+    );
+  });
+
   it("skips a holiday", () => {
     // Christmas Eve Thursday after close -> Dec 25 and 26 closed -> Sun, Mon closed -> Tue Dec 29
     expect(openStatus(northline, { date: "2026-12-24", weekday: 4, minutes: 1230 }).label).toBe(
