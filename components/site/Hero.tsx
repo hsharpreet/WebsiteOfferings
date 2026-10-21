@@ -18,46 +18,79 @@ const SCROLL_ARROW = (
   </svg>
 );
 
+/** Unsplash CDN photos — one per business kind. Replace with licensed photos before going live. */
+const HERO_PHOTOS: Partial<Record<TenantSite["kind"], string>> = {
+  nail_studio:    "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=1920&q=85&auto=format&fit=crop",
+  barbershop:     "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1920&q=85&auto=format&fit=crop",
+  dental:         "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=1920&q=85&auto=format&fit=crop",
+  auto_detailing: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=85&auto=format&fit=crop",
+};
+
+/** Gradient overlay applied over the photo — tuned per theme (dark vs light). */
+const HERO_OVERLAYS: Partial<Record<TenantSite["kind"], string>> = {
+  nail_studio:    "linear-gradient(to bottom, rgba(255,245,247,0.82) 0%, rgba(255,225,235,0.55) 45%, rgba(255,245,247,0.80) 100%)",
+  barbershop:     "linear-gradient(to bottom, rgba(7,13,24,0.82) 0%, rgba(7,13,24,0.58) 45%, rgba(7,13,24,0.80) 100%)",
+  dental:         "linear-gradient(to bottom, rgba(240,249,255,0.85) 0%, rgba(224,242,254,0.58) 45%, rgba(240,249,255,0.83) 100%)",
+  auto_detailing: "linear-gradient(to bottom, rgba(9,9,11,0.90) 0%, rgba(9,9,11,0.68) 45%, rgba(9,9,11,0.88) 100%)",
+};
+
 /**
- * Hero section. Each business kind gets its own layout and backdrop so the four
- * demo sites feel like genuinely different products:
- *   barbershop  → centred, neon barber pole, glass pane panel
- *   dental      → split two-column: left content / right "why us" panel
- *   nail_studio → centred but elegant (rose/gold glow, softer scale)
- *   auto        → bottom-left, ghost wordmark, orange glow upper-right
+ * Parallax photo background layer. Image moves at 28% of the scroll speed
+ * so it appears to float behind the content. Works on all devices.
+ */
+function HeroPhoto({ kind, scrollYProgress }: { kind: TenantSite["kind"]; scrollYProgress: ReturnType<typeof useScroll>["scrollYProgress"] }) {
+  const reduce = useReducedMotion();
+  const photo   = HERO_PHOTOS[kind];
+  const overlay = HERO_OVERLAYS[kind];
+  const imgY    = useTransform(scrollYProgress, [0, 1], ["0%", "28%"]);
+
+  if (!photo) return null;
+
+  return (
+    <div aria-hidden className="absolute inset-0 -z-30 overflow-hidden">
+      <motion.div
+        className="absolute inset-[-15%] bg-cover bg-center"
+        style={{ backgroundImage: `url(${photo})`, y: reduce ? 0 : imgY }}
+      />
+      {overlay && <div className="absolute inset-0" style={{ background: overlay }} />}
+    </div>
+  );
+}
+
+/**
+ * Hero section — four distinct layouts, one per business kind.
+ * Every layout includes a parallax photo background.
  */
 export function Hero({ site }: { site: TenantSite }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
 
-  const letterY        = useTransform(scrollYProgress, [0, 1],      [0, -120]);
-  const letterScale    = useTransform(scrollYProgress, [0, 1],      [1, 0.82]);
-  const letterOpacity  = useTransform(scrollYProgress, [0, 0.75],   [1, 0]);
-  const letterBlur     = useTransform(scrollYProgress, [0, 0.75],   [0, 10]);
-  const letterFilter   = useMotionTemplate`blur(${letterBlur}px)`;
-  const poleY          = useTransform(scrollYProgress, [0, 1],      [0, 160]);
-  const poleRotate     = useTransform(scrollYProgress, [0, 1],      [-8, 4]);
-  const paneY          = useTransform(scrollYProgress, [0, 1],      [0, -40]);
+  const letterY       = useTransform(scrollYProgress, [0, 1],    [0, -120]);
+  const letterScale   = useTransform(scrollYProgress, [0, 1],    [1, 0.82]);
+  const letterOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const letterBlur    = useTransform(scrollYProgress, [0, 0.75], [0, 10]);
+  const letterFilter  = useMotionTemplate`blur(${letterBlur}px)`;
+  const poleY         = useTransform(scrollYProgress, [0, 1],    [0, 160]);
+  const poleRotate    = useTransform(scrollYProgress, [0, 1],    [-8, 4]);
+  const paneY         = useTransform(scrollYProgress, [0, 1],    [0, -40]);
 
   const still = !!reduce;
   const rest  = site.name.replace(site.wordmark, "").trim();
   const tel   = `tel:${site.content.contact.phone.replace(/\D/g, "")}`;
 
-  /* ── Dental: clean split layout ──────────────────────────────────────── */
+  /* ── Dental: split two-column layout ─────────────────────────────────── */
   if (site.kind === "dental") {
     return (
       <section
         ref={ref}
         className="relative isolate flex min-h-[100svh] flex-col items-start justify-center gap-8 overflow-hidden px-5 pb-16 pt-28 sm:px-8 md:flex-row md:items-center md:gap-12 md:px-12"
       >
-        {/* Soft teal ambient glow */}
+        <HeroPhoto kind={site.kind} scrollYProgress={scrollYProgress} />
         <div aria-hidden className="pointer-events-none absolute left-[30%] top-[20%] -z-10 h-[60%] w-[60%] -translate-x-1/2 -translate-y-1/2">
           <div className="absolute inset-0 rounded-full opacity-35 blur-[100px]" style={{ background: "radial-gradient(ellipse, var(--pole-red) 0%, transparent 60%)" }} />
-          <div className="absolute right-0 top-0 h-3/4 w-3/4 rounded-full opacity-2 blur-[100px]" style={{ background: "radial-gradient(ellipse, var(--pole-blue) 0%, transparent 60%)" }} />
         </div>
 
-        {/* Left: identity + headline + CTAs */}
         <div className="flex-1 max-w-xl">
           <p className="m-0 mb-4 text-xs font-bold uppercase tracking-[0.22em] text-pole-red">
             Dental care · {site.content.contact.address}
@@ -80,7 +113,6 @@ export function Hero({ site }: { site: TenantSite }) {
           </div>
         </div>
 
-        {/* Right: trust panel */}
         <div className="pane pane-hero w-full p-5 sm:p-6 md:w-80 md:shrink-0">
           <OpenStatusPill site={site} />
           <p className="m-0 mt-4 font-[family-name:var(--font-display)] text-sm font-semibold uppercase tracking-widest text-ice/60">
@@ -106,21 +138,19 @@ export function Hero({ site }: { site: TenantSite }) {
     );
   }
 
-  /* ── Auto Detailing: bottom-left with ghost wordmark ─────────────────── */
+  /* ── Auto Detailing: bottom-left, ghost wordmark ─────────────────────── */
   if (site.kind === "auto_detailing") {
     return (
       <section
         ref={ref}
         className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden px-5 pb-16 pt-28 sm:px-8"
       >
-        {/* Giant ghost wordmark as background texture */}
+        <HeroPhoto kind={site.kind} scrollYProgress={scrollYProgress} />
         <div aria-hidden className="pointer-events-none absolute inset-0 flex select-none items-center justify-center overflow-hidden">
-          <span className="display whitespace-nowrap font-black leading-none text-ice/[0.035] [font-size:clamp(6rem,22vw,18rem)]">
+          <span className="display whitespace-nowrap font-black leading-none text-ice/[0.03] [font-size:clamp(6rem,22vw,18rem)]">
             {site.wordmark}
           </span>
         </div>
-
-        {/* Orange glow: upper-right, parallax on scroll */}
         <motion.div
           aria-hidden
           className="pointer-events-none absolute -z-10 -right-[8%] top-[4%] h-[55%] w-[50%]"
@@ -128,15 +158,7 @@ export function Hero({ site }: { site: TenantSite }) {
         >
           <div className="absolute inset-0 rounded-full opacity-55 blur-[70px]" style={{ background: "radial-gradient(ellipse, var(--pole-red) 0%, transparent 65%)" }} />
         </motion.div>
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute -z-10 left-[5%] bottom-[15%] h-[30%] w-[30%]"
-          style={still ? undefined : { y: poleY }}
-        >
-          <div className="absolute inset-0 rounded-full opacity-30 blur-[80px]" style={{ background: "radial-gradient(ellipse, var(--pole-blue) 0%, transparent 65%)" }} />
-        </motion.div>
 
-        {/* Bottom-left content */}
         <motion.div
           className="relative max-w-2xl"
           style={still ? undefined : { y: letterY, opacity: letterOpacity }}
@@ -167,10 +189,12 @@ export function Hero({ site }: { site: TenantSite }) {
     );
   }
 
-  /* ── Default: centred (barbershop + nail studio + others) ────────────── */
+  /* ── Default: centred — barbershop, nail studio, others ──────────────── */
   return (
     <section ref={ref} className="relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-28 text-center">
-      {/* Backdrop: animated pole for barbershops, soft accent glow for all other kinds */}
+      <HeroPhoto kind={site.kind} scrollYProgress={scrollYProgress} />
+
+      {/* Pole for barbershop, soft glow for nail/others */}
       <motion.div
         aria-hidden
         className="absolute left-1/2 top-[8%] -z-10 h-[78%] w-[clamp(5rem,16vw,9rem)] -translate-x-1/2"

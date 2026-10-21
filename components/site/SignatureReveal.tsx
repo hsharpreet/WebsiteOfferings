@@ -1,17 +1,19 @@
 "use client";
 
 /**
- * SignatureReveal — a full-viewport sticky scroll animation unique to each business kind.
- * Each vertical gets a thematic object that assembles itself as you scroll through the section.
+ * SignatureReveal — each business kind gets a unique scroll-triggered animation
+ * that plays once when the section enters the viewport, using spring physics for
+ * a natural, premium feel (not mechanical scroll-linked movement).
  *
- *  auto_detailing  → car parts fly in from outside the screen, wheels spin, car assembles
- *  barbershop      → scissors halves slice in from opposite corners, comb slides from right
- *  dental          → tooth outline draws itself stroke by stroke as you scroll
- *  nail_studio     → six petals bloom outward from centre to form a mandala
+ * Spring values chosen per element:
+ *   stiffness 55–75: slower, more deliberate settle (furniture, not feathers)
+ *   damping 12–16: a single gentle overshoot then lock — satisfying snap
+ *   delay: staggered so parts arrive in logical assembly order
+ *
+ * Each kind is visually, structurally, and thematically distinct.
  */
 
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import type { TenantSite } from "@/lib/site/types";
 
 export function SignatureReveal({ site }: { site: TenantSite }) {
@@ -24,431 +26,396 @@ export function SignatureReveal({ site }: { site: TenantSite }) {
   }
 }
 
-/* ── Shared sticky scaffold ─────────────────────────────────────────────── */
-
-function StickyStage({ children, label }: { children: React.ReactNode; label: string }) {
+/** Shared label above each reveal section */
+function RevealLabel({ children }: { children: string }) {
   return (
-    <div className="relative h-[200vh]" aria-hidden>
-      <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden gap-8">
-        <p className="text-[0.68rem] font-bold uppercase tracking-[0.28em] text-chrome/40">{label}</p>
-        {children}
-      </div>
-    </div>
+    <motion.p
+      className="text-[0.68rem] font-bold uppercase tracking-[0.28em] text-chrome/40"
+      initial={{ opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+    >
+      {children}
+    </motion.p>
   );
 }
 
-/* ── AUTO DETAILING — car assembly ──────────────────────────────────────── */
+/** Label that appears at the bottom once the animation completes */
+function RevealTag({ children }: { children: string }) {
+  return (
+    <motion.p
+      className="font-[family-name:var(--font-display)] text-sm font-semibold uppercase tracking-[0.18em] text-pole-red"
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ type: "spring", stiffness: 80, damping: 18, delay: 0.85 }}
+    >
+      {children}
+    </motion.p>
+  );
+}
+
+/* ── AUTO DETAILING — car parts snap into place ─────────────────────────── */
 
 function CarAssembly() {
-  const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  /* Each part animates from scattered → assembled as p 0→1 */
-  const chassisY     = useTransform(p, [0.05, 0.42], [140, 0]);
-  const bodyY        = useTransform(p, [0.08, 0.45], [-170, 0]);
-  const leftX        = useTransform(p, [0.12, 0.50], [-300, 0]);
-  const rightX       = useTransform(p, [0.12, 0.50], [300, 0]);
-  const wheelSpin    = useTransform(p, [0.12, 0.50], [-720, 0]);   // two full rotations
-  const windY        = useTransform(p, [0.18, 0.52], [-220, 0]);
-  const windX        = useTransform(p, [0.18, 0.52], [80, 0]);
-  const lightOp      = useTransform(p, [0.50, 0.70], [0, 1]);
-  const speedOp      = useTransform(p, [0.55, 0.80], [0, 1]);
-  const speedX1      = useTransform(p, [0.55, 0.80], [-30, 0]);
-  const glowOp       = useTransform(p, [0.52, 0.75], [0, 0.7]);
-  const tagOp        = useTransform(p, [0.62, 0.85], [0, 1]);
-  const tagY         = useTransform(p, [0.62, 0.85], [18, 0]);
+  const spring = (delay: number) => ({
+    type: "spring" as const,
+    stiffness: 60,
+    damping: 14,
+    delay,
+  });
 
   if (reduce) return null;
 
   return (
-    <div ref={ref} className="relative h-[200vh]" aria-hidden>
-      <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden">
-        <p className="mb-6 text-[0.68rem] font-bold uppercase tracking-[0.28em] text-chrome/40">
-          Assembled on demand
-        </p>
+    <section className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 py-16">
+      <RevealLabel>Assembled on demand</RevealLabel>
 
-        <div className="relative w-full max-w-[520px] px-6">
-          {/* Orange glow once assembled */}
-          <motion.div
-            className="pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[80px]"
-            style={{ background: "radial-gradient(ellipse, var(--pole-red) 0%, transparent 65%)", opacity: glowOp }}
-          />
+      <div className="relative w-full max-w-[520px]">
+        {/* Glow — appears last */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[70px]"
+          style={{ background: "radial-gradient(ellipse, var(--pole-red) 0%, transparent 65%)" }}
+          initial={{ opacity: 0, scale: 0.4 }}
+          whileInView={{ opacity: 0.65, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ type: "spring", stiffness: 40, damping: 12, delay: 0.9 }}
+        />
 
-          <svg viewBox="0 0 280 130" className="w-full" fill="none" aria-label="Car assembling as you scroll">
+        <svg viewBox="0 0 280 130" className="w-full" fill="none" aria-label="Car assembling">
 
-            {/* ── Chassis base ── */}
-            <motion.g style={{ y: chassisY }}>
-              <rect x="14" y="96" width="252" height="18" rx="5"
-                stroke="currentColor" strokeWidth="2" className="text-ice/20" />
-              <path d="M40,96 Q40,75 60,75 Q80,75 80,96"
-                stroke="currentColor" strokeWidth="2" className="text-ice/20" />
-              <path d="M200,96 Q200,75 220,75 Q240,75 240,96"
-                stroke="currentColor" strokeWidth="2" className="text-ice/20" />
-            </motion.g>
+          {/* Chassis — rises from below */}
+          <motion.g
+            initial={{ y: 90, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={spring(0)}
+          >
+            <rect x="14" y="96" width="252" height="18" rx="5" stroke="currentColor" strokeWidth="2" className="text-ice/20" />
+            <path d="M40,96 Q40,75 60,75 Q80,75 80,96" stroke="currentColor" strokeWidth="2" className="text-ice/20" />
+            <path d="M200,96 Q200,75 220,75 Q240,75 240,96" stroke="currentColor" strokeWidth="2" className="text-ice/20" />
+          </motion.g>
 
-            {/* ── Left wheel ── */}
-            <motion.g
-              className="[transform-box:fill-box] [transform-origin:center]"
-              style={{ x: leftX, rotate: wheelSpin }}
-            >
-              <circle cx="60" cy="104" r="20" stroke="currentColor" strokeWidth="2.5" className="text-ice/30" />
-              <circle cx="60" cy="104" r="10"  stroke="var(--pole-red)" strokeWidth="2" />
-              <circle cx="60" cy="104" r="3.5" fill="var(--pole-red)" />
-              <line x1="60" y1="84"  x2="60" y2="124" stroke="var(--pole-red)" strokeWidth="1.5" opacity="0.45" />
-              <line x1="40" y1="104" x2="80" y2="104" stroke="var(--pole-red)" strokeWidth="1.5" opacity="0.45" />
-              <line x1="46" y1="90"  x2="74" y2="118" stroke="var(--pole-red)" strokeWidth="1" opacity="0.28" />
-              <line x1="74" y1="90"  x2="46" y2="118" stroke="var(--pole-red)" strokeWidth="1" opacity="0.28" />
-            </motion.g>
+          {/* Left wheel — flies from left, spinning */}
+          <motion.g
+            className="[transform-box:fill-box] [transform-origin:50%_50%]"
+            initial={{ x: -260, rotate: -720, opacity: 0 }}
+            whileInView={{ x: 0, rotate: 0, opacity: 1 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={spring(0.18)}
+          >
+            <circle cx="60" cy="104" r="20" stroke="currentColor" strokeWidth="2.5" className="text-ice/30" />
+            <circle cx="60" cy="104" r="10" stroke="var(--pole-red)" strokeWidth="2" />
+            <circle cx="60" cy="104" r="3.5" fill="var(--pole-red)" />
+            <line x1="60" y1="84" x2="60" y2="124" stroke="var(--pole-red)" strokeWidth="1.5" opacity="0.45" />
+            <line x1="40" y1="104" x2="80" y2="104" stroke="var(--pole-red)" strokeWidth="1.5" opacity="0.45" />
+            <line x1="46" y1="90" x2="74" y2="118" stroke="var(--pole-red)" strokeWidth="1" opacity="0.28" />
+            <line x1="74" y1="90" x2="46" y2="118" stroke="var(--pole-red)" strokeWidth="1" opacity="0.28" />
+          </motion.g>
 
-            {/* ── Right wheel ── */}
-            <motion.g
-              className="[transform-box:fill-box] [transform-origin:center]"
-              style={{ x: rightX, rotate: wheelSpin }}
-            >
-              <circle cx="220" cy="104" r="20" stroke="currentColor" strokeWidth="2.5" className="text-ice/30" />
-              <circle cx="220" cy="104" r="10"  stroke="var(--pole-red)" strokeWidth="2" />
-              <circle cx="220" cy="104" r="3.5" fill="var(--pole-red)" />
-              <line x1="220" y1="84"  x2="220" y2="124" stroke="var(--pole-red)" strokeWidth="1.5" opacity="0.45" />
-              <line x1="200" y1="104" x2="240" y2="104" stroke="var(--pole-red)" strokeWidth="1.5" opacity="0.45" />
-              <line x1="206" y1="90"  x2="234" y2="118" stroke="var(--pole-red)" strokeWidth="1" opacity="0.28" />
-              <line x1="234" y1="90"  x2="206" y2="118" stroke="var(--pole-red)" strokeWidth="1" opacity="0.28" />
-            </motion.g>
+          {/* Right wheel — flies from right, spinning */}
+          <motion.g
+            className="[transform-box:fill-box] [transform-origin:50%_50%]"
+            initial={{ x: 260, rotate: 720, opacity: 0 }}
+            whileInView={{ x: 0, rotate: 0, opacity: 1 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={spring(0.18)}
+          >
+            <circle cx="220" cy="104" r="20" stroke="currentColor" strokeWidth="2.5" className="text-ice/30" />
+            <circle cx="220" cy="104" r="10" stroke="var(--pole-red)" strokeWidth="2" />
+            <circle cx="220" cy="104" r="3.5" fill="var(--pole-red)" />
+            <line x1="220" y1="84" x2="220" y2="124" stroke="var(--pole-red)" strokeWidth="1.5" opacity="0.45" />
+            <line x1="200" y1="104" x2="240" y2="104" stroke="var(--pole-red)" strokeWidth="1.5" opacity="0.45" />
+            <line x1="206" y1="90" x2="234" y2="118" stroke="var(--pole-red)" strokeWidth="1" opacity="0.28" />
+            <line x1="234" y1="90" x2="206" y2="118" stroke="var(--pole-red)" strokeWidth="1" opacity="0.28" />
+          </motion.g>
 
-            {/* ── Car body ── */}
-            <motion.g style={{ y: bodyY }}>
-              <path
-                d="M25,96 L25,70 Q27,54 50,47 L85,36 Q97,28 115,27 L165,27 Q183,28 195,36 L230,47 Q253,54 255,70 L255,96"
-                stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" className="text-ice/50"
-              />
-              {/* Door seam */}
-              <line x1="140" y1="96" x2="140" y2="47" stroke="currentColor" strokeWidth="1" opacity="0.15" className="text-ice" />
-              {/* Door handle */}
-              <rect x="150" y="64" width="14" height="4.5" rx="2.25"
-                fill="currentColor" className="text-chrome" opacity="0.5" />
-            </motion.g>
+          {/* Car body — drops from above */}
+          <motion.g
+            initial={{ y: -130, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={spring(0.36)}
+          >
+            <path
+              d="M25,96 L25,70 Q27,54 50,47 L85,36 Q97,28 115,27 L165,27 Q183,28 195,36 L230,47 Q253,54 255,70 L255,96"
+              stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" className="text-ice/50"
+            />
+            <line x1="140" y1="96" x2="140" y2="47" stroke="currentColor" strokeWidth="1" opacity="0.15" className="text-ice" />
+            <rect x="150" y="64" width="14" height="4.5" rx="2.25" fill="currentColor" className="text-chrome" opacity="0.5" />
+          </motion.g>
 
-            {/* ── Windshield ── */}
-            <motion.g style={{ y: windY, x: windX }}>
-              <path d="M85,36 L93,13 L187,13 L195,36"
-                stroke="var(--pole-blue)" strokeWidth="2" strokeLinejoin="round" opacity="0.65" />
-              <path d="M85,36 L93,13 L187,13 L195,36 Z"
-                fill="var(--pole-blue)" opacity="0.07" />
-            </motion.g>
+          {/* Windshield — drops and slides in */}
+          <motion.g
+            initial={{ y: -100, x: 50, opacity: 0 }}
+            whileInView={{ y: 0, x: 0, opacity: 1 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={spring(0.52)}
+          >
+            <path d="M85,36 L93,13 L187,13 L195,36" stroke="var(--pole-blue)" strokeWidth="2" strokeLinejoin="round" opacity="0.65" />
+            <path d="M85,36 L93,13 L187,13 L195,36 Z" fill="var(--pole-blue)" opacity="0.07" />
+          </motion.g>
 
-            {/* ── Headlights ── */}
-            <motion.g style={{ opacity: lightOp }}>
-              <ellipse cx="250" cy="72" rx="7" ry="5.5" fill="var(--pole-red)" opacity="0.75" />
-              <ellipse cx="250" cy="72" rx="13" ry="10" fill="var(--pole-red)" opacity="0.18" />
-              <ellipse cx="30"  cy="72" rx="7" ry="5.5" fill="var(--lamp)" opacity="0.55" />
-              <ellipse cx="30"  cy="72" rx="13" ry="10" fill="var(--lamp)" opacity="0.12" />
-            </motion.g>
+          {/* Headlights — pulse on */}
+          <motion.g
+            initial={{ opacity: 0, scale: 0.3 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 120, damping: 10, delay: 0.72 }}
+            className="[transform-box:fill-box] [transform-origin:50%_50%]"
+          >
+            <ellipse cx="250" cy="72" rx="7" ry="5.5" fill="var(--pole-red)" opacity="0.8" />
+            <ellipse cx="250" cy="72" rx="13" ry="10" fill="var(--pole-red)" opacity="0.2" />
+            <ellipse cx="30"  cy="72" rx="7" ry="5.5" fill="var(--lamp)" opacity="0.6" />
+            <ellipse cx="30"  cy="72" rx="13" ry="10" fill="var(--lamp)" opacity="0.15" />
+          </motion.g>
 
-            {/* ── Speed lines (after assembly) ── */}
-            <motion.g style={{ opacity: speedOp, x: speedX1 }}>
-              <line x1="-10" y1="68" x2="18" y2="68" stroke="var(--pole-red)" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-              <line x1="-10" y1="78" x2="12" y2="78" stroke="var(--pole-red)" strokeWidth="1.5" strokeLinecap="round" opacity="0.4" />
-              <line x1="-10" y1="88" x2="20" y2="88" stroke="var(--pole-red)" strokeWidth="1" strokeLinecap="round" opacity="0.25" />
-            </motion.g>
-
-          </svg>
-        </div>
-
-        <motion.p
-          className="font-[family-name:var(--font-display)] text-sm font-semibold uppercase tracking-[0.18em] text-pole-red"
-          style={{ opacity: tagOp, y: tagY }}
-        >
-          Book a detail. Drop off. Done.
-        </motion.p>
+        </svg>
       </div>
-    </div>
+
+      <RevealTag>Book a detail. Drop off. Done.</RevealTag>
+    </section>
   );
 }
 
-/* ── BARBERSHOP — scissors + comb ───────────────────────────────────────── */
+/* ── BARBERSHOP — scissors slice in from corners ────────────────────────── */
 
 function ScissorsReveal() {
-  const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
-
-  /* Upper blade flies from upper-left */
-  const upX      = useTransform(p, [0.05, 0.50], [-320, 0]);
-  const upY      = useTransform(p, [0.05, 0.50], [-240, 0]);
-  const upRot    = useTransform(p, [0.05, 0.50], [25, 0]);
-
-  /* Lower blade flies from lower-left */
-  const downX    = useTransform(p, [0.10, 0.50], [-320, 0]);
-  const downY    = useTransform(p, [0.10, 0.50], [240, 0]);
-  const downRot  = useTransform(p, [0.10, 0.50], [-25, 0]);
-
-  /* Comb slides from right */
-  const combX    = useTransform(p, [0.30, 0.65], [320, 0]);
-  const combOp   = useTransform(p, [0.30, 0.55], [0, 1]);
-
-  /* Glow + tag */
-  const glowOp   = useTransform(p, [0.50, 0.75], [0, 0.65]);
-  const tagOp    = useTransform(p, [0.60, 0.85], [0, 1]);
-  const tagY     = useTransform(p, [0.60, 0.85], [16, 0]);
 
   if (reduce) return null;
 
   return (
-    <div ref={ref} className="relative h-[200vh]" aria-hidden>
-      <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden">
-        <p className="mb-6 text-[0.68rem] font-bold uppercase tracking-[0.28em] text-chrome/40">
-          Precision in every cut
-        </p>
+    <section className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 py-16">
+      <RevealLabel>Precision in every cut</RevealLabel>
 
-        <div className="relative w-full max-w-[420px] px-6">
-          <motion.div
-            className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[80px]"
-            style={{ background: "radial-gradient(circle, var(--pole-red) 0%, transparent 65%)", opacity: glowOp }}
+      <div className="relative w-full max-w-[380px]">
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[80px]"
+          style={{ background: "radial-gradient(circle, var(--pole-red) 0%, transparent 65%)" }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 0.55 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.85 }}
+        />
+
+        <svg viewBox="0 0 240 220" className="w-full" fill="none">
+
+          {/* Upper blade: from upper-left */}
+          <motion.g
+            initial={{ x: -240, y: -180, rotate: 20, opacity: 0 }}
+            whileInView={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ type: "spring", stiffness: 58, damping: 13, delay: 0.05 }}
+          >
+            <path d="M32,57 L148,108 L152,99 L42,44 Z" fill="currentColor" className="text-ice/35" />
+            <line x1="37" y1="52" x2="150" y2="104" stroke="var(--pole-red)" strokeWidth="1.2" opacity="0.6" />
+            <circle cx="24" cy="47" r="22" stroke="currentColor" strokeWidth="2.5" className="text-ice/40" />
+            <circle cx="24" cy="47" r="13" stroke="currentColor" strokeWidth="1.5" className="text-ice/20" />
+            <circle cx="24" cy="47" r="4" fill="var(--pole-red)" opacity="0.7" />
+          </motion.g>
+
+          {/* Lower blade: from lower-left */}
+          <motion.g
+            initial={{ x: -240, y: 180, rotate: -20, opacity: 0 }}
+            whileInView={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ type: "spring", stiffness: 58, damping: 13, delay: 0.12 }}
+          >
+            <path d="M32,163 L148,112 L152,121 L42,176 Z" fill="currentColor" className="text-ice/35" />
+            <line x1="37" y1="168" x2="150" y2="116" stroke="var(--pole-red)" strokeWidth="1.2" opacity="0.6" />
+            <circle cx="24" cy="173" r="22" stroke="currentColor" strokeWidth="2.5" className="text-ice/40" />
+            <circle cx="24" cy="173" r="13" stroke="currentColor" strokeWidth="1.5" className="text-ice/20" />
+            <circle cx="24" cy="173" r="4" fill="var(--pole-red)" opacity="0.7" />
+          </motion.g>
+
+          {/* Pivot screw — pops in at centre */}
+          <motion.circle
+            cx="149" cy="110" r="6"
+            fill="var(--night)" stroke="var(--pole-red)" strokeWidth="1.5"
+            initial={{ scale: 0, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 180, damping: 12, delay: 0.4 }}
+            className="[transform-box:fill-box] [transform-origin:50%_50%]"
           />
 
-          <svg viewBox="0 0 240 220" className="w-full" fill="none">
+          {/* Comb slides from right */}
+          <motion.g
+            initial={{ x: 200, opacity: 0 }}
+            whileInView={{ x: 0, opacity: 1 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ type: "spring", stiffness: 55, damping: 14, delay: 0.48 }}
+          >
+            <rect x="172" y="72" width="50" height="76" rx="5" stroke="currentColor" strokeWidth="2" className="text-chrome/50" />
+            {[84, 95, 106, 117, 128, 139].map(y => (
+              <line key={y} x1="222" y1={y} x2="238" y2={y} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-chrome/40" />
+            ))}
+          </motion.g>
 
-            {/* ── Upper blade (from upper-left) ── */}
-            <motion.g
-              className="[transform-box:fill-box] [transform-origin:center]"
-              style={{ x: upX, y: upY, rotate: upRot }}
-            >
-              {/* Blade */}
-              <path d="M30,55 L145,108 L150,100 L40,42 Z"
-                fill="currentColor" className="text-ice/35" />
-              {/* Cutting edge bevel */}
-              <line x1="35" y1="50" x2="148" y2="104"
-                stroke="var(--pole-red)" strokeWidth="1" opacity="0.6" />
-              {/* Handle ring */}
-              <circle cx="22" cy="45" r="22" stroke="currentColor" strokeWidth="2.5" className="text-ice/40" />
-              <circle cx="22" cy="45" r="14" stroke="currentColor" strokeWidth="1.5" className="text-ice/20" />
-              <circle cx="22" cy="45" r="4"  fill="var(--pole-red)" opacity="0.7" />
-            </motion.g>
-
-            {/* ── Lower blade (from lower-left) ── */}
-            <motion.g
-              className="[transform-box:fill-box] [transform-origin:center]"
-              style={{ x: downX, y: downY, rotate: downRot }}
-            >
-              <path d="M30,165 L145,112 L150,120 L40,178 Z"
-                fill="currentColor" className="text-ice/35" />
-              <line x1="35" y1="170" x2="148" y2="116"
-                stroke="var(--pole-red)" strokeWidth="1" opacity="0.6" />
-              <circle cx="22" cy="175" r="22" stroke="currentColor" strokeWidth="2.5" className="text-ice/40" />
-              <circle cx="22" cy="175" r="14" stroke="currentColor" strokeWidth="1.5" className="text-ice/20" />
-              <circle cx="22" cy="175" r="4"  fill="var(--pole-red)" opacity="0.7" />
-            </motion.g>
-
-            {/* ── Pivot screw ── */}
-            <motion.g style={{ opacity: useTransform(p, [0.45, 0.60], [0, 1]) as MotionValue<number> }}>
-              <circle cx="147" cy="110" r="6" fill="var(--night)" stroke="var(--pole-red)" strokeWidth="1.5" />
-            </motion.g>
-
-            {/* ── Comb (from right) ── */}
-            <motion.g style={{ x: combX, opacity: combOp }}>
-              {/* Spine */}
-              <rect x="170" y="68" width="52" height="84" rx="5"
-                stroke="currentColor" strokeWidth="2" className="text-chrome/50" />
-              {/* Teeth */}
-              {[80, 90, 100, 110, 120, 130, 140].map(y => (
-                <line key={y} x1="222" y1={y} x2="240" y2={y}
-                  stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-chrome/40" />
-              ))}
-            </motion.g>
-
-          </svg>
-        </div>
-
-        <motion.p
-          className="font-[family-name:var(--font-display)] text-sm font-semibold uppercase tracking-[0.18em] text-pole-red"
-          style={{ opacity: tagOp, y: tagY }}
-        >
-          Book your chair. We'll be ready.
-        </motion.p>
+        </svg>
       </div>
-    </div>
+
+      <RevealTag>Book your chair. We'll be ready.</RevealTag>
+    </section>
   );
 }
 
-/* ── DENTAL — tooth drawing itself ──────────────────────────────────────── */
+/* ── DENTAL — tooth outline draws itself on entry ───────────────────────── */
 
-const TOOTH_PATH =
-  "M50,108 Q44,90 40,70 Q34,44 42,28 Q50,12 68,10 Q84,6 95,14 Q108,6 124,10 Q142,12 148,28 Q156,44 150,70 Q146,90 140,108 Q134,130 128,148 Q120,168 115,160 Q110,152 105,162 Q100,170 95,162 Q90,152 85,162 Q80,172 75,162 Q70,152 62,148 Q56,130 50,108 Z";
-
-const TOOTH_PATH_LENGTH = 560; // approximate
+const TOOTH_PATH = "M50,108 Q44,90 40,70 Q34,44 42,28 Q50,12 68,10 Q84,6 95,14 Q108,6 124,10 Q142,12 148,28 Q156,44 150,70 Q146,90 140,108 Q134,130 128,148 Q120,168 115,160 Q110,152 105,162 Q100,170 95,162 Q90,152 85,162 Q80,172 75,162 Q70,152 62,148 Q56,130 50,108 Z";
+const TOOTH_LENGTH = 560;
 
 function ToothDraw() {
-  const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
-
-  const dashOffset = useTransform(p, [0.05, 0.72], [TOOTH_PATH_LENGTH, 0]);
-  const fillOp     = useTransform(p, [0.68, 0.88], [0, 0.12]);
-  const glowOp     = useTransform(p, [0.68, 0.88], [0, 0.7]);
-  const sparkleOp  = useTransform(p, [0.72, 0.90], [0, 1]);
-  const sparkleS   = useTransform(p, [0.72, 0.90], [0.4, 1]);
-  const tagOp      = useTransform(p, [0.75, 0.92], [0, 1]);
-  const tagY       = useTransform(p, [0.75, 0.92], [16, 0]);
 
   if (reduce) return null;
 
   return (
-    <div ref={ref} className="relative h-[200vh]" aria-hidden>
-      <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden">
-        <p className="mb-6 text-[0.68rem] font-bold uppercase tracking-[0.28em] text-chrome/40">
-          Clean. Confident. Cared for.
-        </p>
+    <section className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 py-16">
+      <RevealLabel>Clean. Confident. Cared for.</RevealLabel>
 
-        <div className="relative w-full max-w-[280px] px-4">
-          <motion.div
-            className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[80px]"
-            style={{ background: "radial-gradient(circle, var(--pole-red) 0%, transparent 65%)", opacity: glowOp }}
+      <div className="relative w-full max-w-[260px]">
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[80px]"
+          style={{ background: "radial-gradient(circle, var(--pole-red) 0%, transparent 65%)" }}
+          initial={{ opacity: 0, scale: 0.5 }}
+          whileInView={{ opacity: 0.6, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: 0.9 }}
+        />
+
+        <svg viewBox="0 0 190 185" className="w-full" fill="none">
+
+          {/* Fill — fades in after drawing completes */}
+          <motion.path
+            d={TOOTH_PATH}
+            fill="var(--pole-red)"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 0.12 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 1.1 }}
           />
 
-          <svg viewBox="0 0 190 185" className="w-full" fill="none">
-            {/* Fill appears once drawn */}
-            <motion.path d={TOOTH_PATH} fill="var(--pole-red)" style={{ opacity: fillOp }} />
-            {/* The drawing stroke */}
-            <motion.path
-              d={TOOTH_PATH}
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="text-ice"
-              style={{
-                strokeDasharray: TOOTH_PATH_LENGTH,
-                strokeDashoffset: dashOffset,
-              }}
-            />
-            {/* Sparkle cross at top of tooth */}
-            <motion.g
-              style={{ opacity: sparkleOp, scale: sparkleS }}
-              className="[transform-box:fill-box] [transform-origin:center]"
-            >
-              <line x1="95" y1="0"  x2="95" y2="8"  stroke="var(--pole-blue)" strokeWidth="2" strokeLinecap="round" />
-              <line x1="91" y1="4"  x2="99" y2="4"  stroke="var(--pole-blue)" strokeWidth="2" strokeLinecap="round" />
-              <line x1="110" y1="4" x2="117" y2="11" stroke="var(--pole-blue)" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
-              <line x1="73" y1="4"  x2="80" y2="11"  stroke="var(--pole-blue)" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
-            </motion.g>
-          </svg>
-        </div>
+          {/* Stroke draws itself: strokeDashoffset from full length to 0 */}
+          <motion.path
+            d={TOOTH_PATH}
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-ice"
+            strokeDasharray={TOOTH_LENGTH}
+            initial={{ strokeDashoffset: TOOTH_LENGTH, opacity: 0.9 }}
+            whileInView={{ strokeDashoffset: 0, opacity: 1 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+          />
 
-        <motion.p
-          className="font-[family-name:var(--font-display)] text-sm font-semibold uppercase tracking-[0.18em] text-pole-red"
-          style={{ opacity: tagOp, y: tagY }}
-        >
-          Book a checkup. No phone tag.
-        </motion.p>
+          {/* Sparkle — pops on once tooth is complete */}
+          <motion.g
+            className="[transform-box:fill-box] [transform-origin:50%_50%]"
+            initial={{ scale: 0, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 200, damping: 12, delay: 1.25 }}
+          >
+            <line x1="95" y1="0"  x2="95" y2="9"  stroke="var(--pole-blue)" strokeWidth="2" strokeLinecap="round" />
+            <line x1="90" y1="4"  x2="100" y2="4" stroke="var(--pole-blue)" strokeWidth="2" strokeLinecap="round" />
+            <line x1="111" y1="2" x2="118" y2="9" stroke="var(--pole-blue)" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+            <line x1="72" y1="2"  x2="79" y2="9"  stroke="var(--pole-blue)" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+          </motion.g>
+
+        </svg>
       </div>
-    </div>
+
+      <RevealTag>Book a checkup. No phone tag.</RevealTag>
+    </section>
   );
 }
 
-/* ── NAIL STUDIO — mandala bloom ────────────────────────────────────────── */
+/* ── NAIL STUDIO — mandala petals bloom outward ─────────────────────────── */
 
-const PETAL_D = "M0,-44 Q12,-28 0,0 Q-12,-28 0,-44 Z";
-
-function Petal({ angle, delay, p }: { angle: number; delay: number; p: MotionValue<number> }) {
-  const scale   = useTransform(p, [delay, delay + 0.22], [0, 1]);
-  const opacity = useTransform(p, [delay, delay + 0.18], [0, 0.9]);
-  return (
-    <motion.g
-      className="[transform-box:fill-box] [transform-origin:center]"
-      style={{ rotate: angle, scale, opacity }}
-    >
-      <path
-        d={PETAL_D}
-        fill="var(--pole-red)"
-        transform="translate(0, 0)"
-      />
-    </motion.g>
-  );
-}
+const PETAL_PATH = "M0,-44 Q13,-28 0,0 Q-13,-28 0,-44 Z";
+const INNER_PETAL = "M0,-24 Q7,-15 0,0 Q-7,-15 0,-24 Z";
 
 function MandalaBloom() {
-  const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
-
-  const glowOp   = useTransform(p, [0.50, 0.80], [0, 0.65]);
-  const bottleOp = useTransform(p, [0.55, 0.80], [0, 1]);
-  const bottleS  = useTransform(p, [0.55, 0.80], [0.3, 1]);
-  const tagOp    = useTransform(p, [0.65, 0.88], [0, 1]);
-  const tagY     = useTransform(p, [0.65, 0.88], [16, 0]);
 
   if (reduce) return null;
 
-  const petals = [0, 60, 120, 180, 240, 300];
-  const delays = [0.05, 0.12, 0.19, 0.26, 0.33, 0.40];
-
   return (
-    <div ref={ref} className="relative h-[200vh]" aria-hidden>
-      <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden">
-        <p className="mb-6 text-[0.68rem] font-bold uppercase tracking-[0.28em] text-chrome/40">
-          Every set, a work of art
-        </p>
+    <section className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 py-16">
+      <RevealLabel>Every set, a work of art</RevealLabel>
 
-        <div className="relative w-full max-w-[300px] px-4">
-          <motion.div
-            className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[80px]"
-            style={{ background: "radial-gradient(circle, var(--pole-red) 0%, transparent 65%)", opacity: glowOp }}
-          />
+      <div className="relative w-full max-w-[280px]">
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[80px]"
+          style={{ background: "radial-gradient(circle, var(--pole-red) 0%, transparent 65%)" }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 0.5 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.7 }}
+        />
 
-          <svg viewBox="0 0 200 200" className="w-full" fill="none">
-            {/* Petals centred at (100,100) */}
-            <g transform="translate(100 100)">
-              {petals.map((angle, i) => (
-                <Petal key={angle} angle={angle} delay={delays[i]} p={p} />
-              ))}
+        <svg viewBox="0 0 200 200" className="w-full" fill="none">
+          <g transform="translate(100 100)">
 
-              {/* Outer ring of smaller petals */}
-              {petals.map((angle, i) => (
-                <motion.g
-                  key={`inner-${angle}`}
-                  className="[transform-box:fill-box] [transform-origin:center]"
-                  style={{
-                    rotate: angle + 30,
-                    scale: useTransform(p, [delays[i] + 0.2, delays[i] + 0.38], [0, 1]) as MotionValue<number>,
-                    opacity: useTransform(p, [delays[i] + 0.2, delays[i] + 0.34], [0, 0.55]) as MotionValue<number>,
-                  }}
-                >
-                  <path
-                    d="M0,-24 Q7,-15 0,0 Q-7,-15 0,-24 Z"
-                    fill="var(--pole-blue)"
-                  />
-                </motion.g>
-              ))}
-
-              {/* Centre nail polish bottle icon */}
+            {/* 6 outer petals — bloom one by one */}
+            {[0, 60, 120, 180, 240, 300].map((angle, i) => (
               <motion.g
-                style={{
-                  opacity: bottleOp,
-                  scale: bottleS,
-                }}
-                className="[transform-box:fill-box] [transform-origin:center]"
+                key={`petal-${angle}`}
+                className="[transform-box:fill-box] [transform-origin:50%_50%]"
+                style={{ rotate: angle }}
+                initial={{ scale: 0, opacity: 0 }}
+                whileInView={{ scale: 1, opacity: 0.88 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ type: "spring", stiffness: 65, damping: 12, delay: 0.08 + i * 0.09 }}
               >
-                {/* Bottle body */}
-                <rect x="-8" y="-14" width="16" height="26" rx="4"
-                  fill="var(--pole-red)" opacity="0.9" />
-                {/* Cap */}
-                <rect x="-5" y="-22" width="10" height="10" rx="2"
-                  fill="var(--pole-red)" opacity="0.7" />
-                {/* Brush */}
-                <line x1="0" y1="12" x2="0" y2="22"
-                  stroke="var(--pole-blue)" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
+                <path d={PETAL_PATH} fill="var(--pole-red)" />
               </motion.g>
-            </g>
-          </svg>
-        </div>
+            ))}
 
-        <motion.p
-          className="font-[family-name:var(--font-display)] text-sm font-semibold uppercase tracking-[0.18em] text-pole-red"
-          style={{ opacity: tagOp, y: tagY }}
-        >
-          Book your next set online.
-        </motion.p>
+            {/* 6 inner petals — smaller, different colour, offset 30° */}
+            {[30, 90, 150, 210, 270, 330].map((angle, i) => (
+              <motion.g
+                key={`inner-${angle}`}
+                className="[transform-box:fill-box] [transform-origin:50%_50%]"
+                style={{ rotate: angle }}
+                initial={{ scale: 0, opacity: 0 }}
+                whileInView={{ scale: 1, opacity: 0.55 }}
+                viewport={{ once: true }}
+                transition={{ type: "spring", stiffness: 70, damping: 13, delay: 0.55 + i * 0.07 }}
+              >
+                <path d={INNER_PETAL} fill="var(--pole-blue)" />
+              </motion.g>
+            ))}
+
+            {/* Centre nail polish bottle */}
+            <motion.g
+              className="[transform-box:fill-box] [transform-origin:50%_50%]"
+              initial={{ scale: 0, rotate: -30, opacity: 0 }}
+              whileInView={{ scale: 1, rotate: 0, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ type: "spring", stiffness: 90, damping: 14, delay: 0.9 }}
+            >
+              <rect x="-8" y="-14" width="16" height="26" rx="4" fill="var(--pole-red)" opacity="0.95" />
+              <rect x="-5" y="-22" width="10" height="10" rx="2" fill="var(--pole-red)" opacity="0.75" />
+              <line x1="0" y1="12" x2="0" y2="22" stroke="var(--pole-blue)" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+            </motion.g>
+
+          </g>
+        </svg>
       </div>
-    </div>
+
+      <RevealTag>Book your next set online.</RevealTag>
+    </section>
   );
 }
