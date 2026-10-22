@@ -3,6 +3,15 @@
 _Last updated: 2026-10-22 by lead_
 
 ## Shipped recently
+- **Pricing + layout pass:** included checklist moved **above** the "how fast / worked example"
+  blocks. New readable **price-lock notice** under Simple Pricing — "Price locked for 5 years*"
+  with a backing panel for legibility over the colourful bg; Christmas mention removed from the
+  hero price line (now only in Simple Pricing). 5-year lock clause added to Terms (EN/FR/ES) —
+  **needs lawyer review (ADR 0009)**. Add-ons now sorted (featured → available → soon → contact).
+  Official **Google** and **Instagram** logos on their add-on tiles (nominative use — keep
+  unmodified). All verified with `pnpm build`.
+  TODO (next): rebuild the customer journey **horizontal** (diagonal zig-zag, animated S-arrows,
+  less scroll) — deferred because it needs 380px mobile care + your eyes.
 - **Homepage IA refinement:** "what's included" is now a scannable ✓ **checklist** (not tiles)
   with Google reviews (free: stars + fixed testimonials) and calendar feed moved *into* it.
   "Additional services" renamed **Add-ons** and now holds only paid/optional items. New paid

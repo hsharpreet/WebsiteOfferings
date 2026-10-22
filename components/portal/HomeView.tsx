@@ -14,8 +14,17 @@ import { Stars } from "@/components/portal/Stars";
 import { RiseIn, SettleRow, TradeMarquee } from "@/components/portal/StageMotion";
 import { usePortalCopy } from "@/lib/i18n/context";
 
+/** Order add-ons: featured first, then available, then coming soon, then "contact us". */
+function addonRank(a: { featured: boolean; soon: boolean; contact: boolean }): number {
+  if (a.featured) return 0;
+  if (a.contact) return 3;
+  if (a.soon) return 2;
+  return 1;
+}
+
 export function HomeView() {
   const t = usePortalCopy();
+  const sortedAddons = [...t.addons].sort((a, b) => addonRank(a) - addonRank(b));
 
   return (
     <>
@@ -112,8 +121,36 @@ export function HomeView() {
                   }
                 />
               </div>
+              <div className="portal-price-notice">
+                <p className="portal-lock">🔒 {t.priceLock}</p>
+                <p className="portal-price-fine">{t.priceLockNote}</p>
+              </div>
             </div>
+          </div>
+        </section>
 
+        <section className="portal-section portal-spread">
+          <ScrollReveal>
+            <h2 className="section-title text-center">{t.featuresTitle}</h2>
+            <p className="section-lead text-center mx-auto mb-8">{t.featuresLead}</p>
+          </ScrollReveal>
+          <ScrollReveal>
+            <ul className="portal-included">
+              {t.features.map((f) => (
+                <li key={f.title} className="portal-included-item">
+                  <span className="portal-included-check" aria-hidden>✓</span>
+                  <span>
+                    <span className="portal-included-title">{f.title}</span>
+                    <span className="portal-included-body">{f.body}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </ScrollReveal>
+        </section>
+
+        <section className="portal-open">
+          <div className="portal-quad">
             <div className="pane portal-quad-box portal-priority">
               <h2 className="section-title">{t.priorityTitle}</h2>
               <p>{t.priorityStandard}</p>
@@ -140,26 +177,6 @@ export function HomeView() {
 
         <section className="portal-section portal-spread">
           <ScrollReveal>
-            <h2 className="section-title text-center">{t.featuresTitle}</h2>
-            <p className="section-lead text-center mx-auto mb-8">{t.featuresLead}</p>
-          </ScrollReveal>
-          <ScrollReveal>
-            <ul className="portal-included">
-              {t.features.map((f) => (
-                <li key={f.title} className="portal-included-item">
-                  <span className="portal-included-check" aria-hidden>✓</span>
-                  <span>
-                    <span className="portal-included-title">{f.title}</span>
-                    <span className="portal-included-body">{f.body}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </ScrollReveal>
-        </section>
-
-        <section className="portal-section portal-spread">
-          <ScrollReveal>
             <h2 className="section-title text-center">{t.journeyTitle}</h2>
             <p className="section-lead text-center mx-auto mb-8">{t.journeyLead}</p>
           </ScrollReveal>
@@ -172,7 +189,7 @@ export function HomeView() {
             <p className="section-lead text-center mx-auto mb-8">{t.addonsLead}</p>
           </ScrollReveal>
           <SettleRow>
-            {t.addons.map((a) => (
+            {sortedAddons.map((a) => (
               <FlipCard
                 key={a.title}
                 autoCloseMs={5000}

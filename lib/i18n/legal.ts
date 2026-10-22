@@ -64,7 +64,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Price, in Canadian dollars",
-      p: "While the launch offer is on the homepage, setup is $199 and the monthly fee is $50. The regular rate, which applies when that offer ends, is $499 to set up and $125 a month. The launch price is 60% off those regular rates, and the setup figure is rounded down from $199.60 to $199. A referral we confirm, meaning another shop signs up and names you, takes another 15% off the launch price: $169 to set up and $42.50 a month. This Christmas holiday rate runs until 31 December 2026 and applies to a Bookfront website. Add-on prices shown at 60% off apply only with that website. A receptionist without a website is quoted on its own. We do not sell it at $99 a month alone.",
+      p: "While the launch offer is on the homepage, setup is $199 and the monthly fee is $50. The regular rate, which applies when that offer ends, is $499 to set up and $125 a month. The launch price is 60% off those regular rates, and the setup figure is rounded down from $199.60 to $199. A referral we confirm, meaning another shop signs up and names you, takes another 15% off the launch price: $169 to set up and $42.50 a month. This Christmas holiday rate runs until 31 December 2026 and applies to a Bookfront website. Add-on prices shown at 60% off apply only with that website. A receptionist without a website is quoted on its own. We do not sell it at $99 a month alone. Your setup and monthly rate are locked for 5 years from the day your site goes live: we will not raise them during that period. After 5 years, renewal is at the then-current rate, and you may cancel before any change.",
     },
     {
       h: "How fast",
@@ -143,7 +143,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Prix, en dollars canadiens",
-      p: "Pendant que l'offre de lancement est sur la page d'accueil, la mise en place est 199 $ et le mois est 50 $. Le tarif régulier, qui s'applique quand l'offre se termine, est 499 $ pour la mise en place et 125 $ par mois. Le prix de lancement est 60 % de moins, et la mise en place est arrondie de 199,60 $ à 199 $. Une référence que nous confirmons, soit un autre commerce qui s'inscrit et vous nomme, enlève encore 15 % au prix de lancement : 169 $ et 42,50 $ par mois. Ce rabais des Fêtes court jusqu'au 31 décembre 2026 et vise un site Bookfront. Les prix d'options à 60 % de rabais s'appliquent seulement avec ce site. Une réceptionniste sans site est devisée à part. Nous ne la vendons pas à 99 $ par mois seule.",
+      p: "Pendant que l'offre de lancement est sur la page d'accueil, la mise en place est 199 $ et le mois est 50 $. Le tarif régulier, qui s'applique quand l'offre se termine, est 499 $ pour la mise en place et 125 $ par mois. Le prix de lancement est 60 % de moins, et la mise en place est arrondie de 199,60 $ à 199 $. Une référence que nous confirmons, soit un autre commerce qui s'inscrit et vous nomme, enlève encore 15 % au prix de lancement : 169 $ et 42,50 $ par mois. Ce rabais des Fêtes court jusqu'au 31 décembre 2026 et vise un site Bookfront. Les prix d'options à 60 % de rabais s'appliquent seulement avec ce site. Une réceptionniste sans site est devisée à part. Nous ne la vendons pas à 99 $ par mois seule. Votre tarif d'installation et mensuel est bloqué pendant 5 ans à compter de la mise en ligne de votre site : nous ne l'augmenterons pas durant cette période. Après 5 ans, le renouvellement se fait au tarif alors en vigueur, et vous pouvez annuler avant tout changement.",
     },
     {
       h: "Le délai",
@@ -222,7 +222,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Precio, en dólares canadienses",
-      p: "Mientras la oferta de lanzamiento está en la página de inicio, la apertura es $199 y el mes es $50. La tarifa regular, que aplica cuando esa oferta termina, es $499 de apertura y $125 al mes. El precio de lanzamiento es 60% menos, y la apertura se redondea de $199.60 a $199. Una recomendación que confirmemos, o sea otro negocio que se inscribe y lo nombra, quita otro 15% al precio de lanzamiento: $169 y $42.50 al mes. Este descuento de Navidad corre hasta el 31 de diciembre de 2026 y aplica a un sitio de Bookfront. Los precios de complementos con 60% de descuento aplican solo con ese sitio. Una recepcionista sin sitio se cotiza aparte. No la vendemos a $99 al mes sola.",
+      p: "Mientras la oferta de lanzamiento está en la página de inicio, la apertura es $199 y el mes es $50. La tarifa regular, que aplica cuando esa oferta termina, es $499 de apertura y $125 al mes. El precio de lanzamiento es 60% menos, y la apertura se redondea de $199.60 a $199. Una recomendación que confirmemos, o sea otro negocio que se inscribe y lo nombra, quita otro 15% al precio de lanzamiento: $169 y $42.50 al mes. Este descuento de Navidad corre hasta el 31 de diciembre de 2026 y aplica a un sitio de Bookfront. Los precios de complementos con 60% de descuento aplican solo con ese sitio. Una recepcionista sin sitio se cotiza aparte. No la vendemos a $99 al mes sola. Su tarifa de instalación y mensual queda fija por 5 años desde que su sitio se publica: no la subiremos durante ese período. Después de 5 años, la renovación es a la tarifa vigente, y usted puede cancelar antes de cualquier cambio.",
     },
     {
       h: "El plazo",

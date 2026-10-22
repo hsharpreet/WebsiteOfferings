@@ -2040,6 +2040,37 @@
     padding: 1rem 1.25rem;
   }
 
+  /* ---------- price lock-in notice ---------- */
+  .portal-price-notice {
+    margin-top: 0.9rem;
+    padding: 0.8rem 1rem;
+    border-radius: 0.75rem;
+    background: rgba(8, 12, 22, 0.6);
+    border: 1px solid var(--frost-edge);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .portal-lock {
+    color: var(--ice);
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin: 0 0 0.25rem;
+  }
+
+  .portal-price-fine {
+    color: var(--chrome);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .addon-ico-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   /* ---------- customer journey ---------- */
   .portal-journey {
     display: flex;
