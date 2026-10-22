@@ -7,5 +7,10 @@
 | 0004 | Build the booking engine in-house |
 | 0005 | Host on the existing VPS with a planned exit |
 | 0006 | Glass theme first, scroll motion with the motion library |
+| 0007 | Launch rate and supported languages |
+| 0008 | Christmas rate and add-on prices |
+| 0009 | AI draft and contract |
+| 0010 | Calendar sync: portal is the source of truth (iCal feed free, two-way is an add-on) |
+| 0011 | Take payment at intake, with a public discount code (CHRISTMAS) |
 
 New decision: copy the format, 10 lines max, add a row here.
