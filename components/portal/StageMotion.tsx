@@ -21,13 +21,13 @@ import { usePortalCopy } from "@/lib/i18n/context";
 
 /**
  * A full-width row of equal cards, centred like the example shops.
- * When the row reaches the reader the cards give a short shuffle, then sit still
- * so a flip inside a card is not fighting a transform.
+ * The first time the row reaches the reader the cards do a single 360° spin
+ * together, then sit still so a flip inside a card is not fighting a transform.
  */
 export function SettleRow({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [shuffle, setShuffle] = useState(false);
+  const [spin, setSpin] = useState(false);
 
   useEffect(() => {
     if (reduce) return;
@@ -36,7 +36,7 @@ export function SettleRow({ children }: { children: ReactNode }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
-        setShuffle(true);
+        setSpin(true);
         observer.disconnect();
       },
       { threshold: 0.45 },
@@ -46,7 +46,7 @@ export function SettleRow({ children }: { children: ReactNode }) {
   }, [reduce]);
 
   return (
-    <div ref={ref} className={`portal-hrow${shuffle ? " is-shuffling" : ""}`}>
+    <div ref={ref} className={`portal-hrow${spin ? " is-spinning" : ""}`}>
       <div className="portal-hrow-track">{children}</div>
     </div>
   );

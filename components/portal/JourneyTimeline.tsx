@@ -3,36 +3,41 @@
 import { ScrollReveal } from "@/components/portal/ScrollReveal";
 import { usePortalCopy } from "@/lib/i18n/context";
 
-/** The customer path, as a casual connected pathway with curved dashed arrows between steps. */
+/**
+ * The customer path as a horizontal zig-zag of scattered blocks joined by
+ * animated arrows. Steps alternate high/low for a relaxed diagonal scatter;
+ * the arrows swing down then up (an S) between them. On a phone the whole thing
+ * stacks into a single vertical column with plain down arrows.
+ */
 export function JourneyTimeline() {
   const t = usePortalCopy();
   const last = t.journey.length - 1;
 
   return (
-    <div className="portal-path">
-      {t.journey.map((step, i) => (
-        <ScrollReveal key={step.title}>
-          <div
+    <div className="portal-flow">
+      <div className="portal-flow-track">
+        {t.journey.map((step, i) => (
+          <ScrollReveal
+            key={step.title}
+            delay={i * 0.06}
             className={
-              "portal-path-row" +
-              (i % 2 ? " is-alt" : "") +
+              "portal-flow-step" +
+              (i % 2 ? " is-low" : " is-high") +
               (i < last ? " has-next" : "") +
               (step.soon ? " portal-card-soon" : "")
             }
           >
-            <div className="portal-path-node">
-              <span className="portal-path-icon" aria-hidden>{step.icon}</span>
-            </div>
-            <div className="portal-path-card pane">
+            <div className="portal-flow-card pane">
+              <span className="portal-flow-icon" aria-hidden>{step.icon}</span>
               {step.when ? <p className="portal-card-kicker">{step.when}</p> : null}
               <h3 className="portal-feature-title">{step.title}</h3>
               {step.body ? <p className="portal-feature-body">{step.body}</p> : null}
               {step.sms ? <p className="portal-feature-body portal-card-sms">{step.sms}</p> : null}
               {step.soon ? <p className="portal-addon-soon">{t.comingSoon}</p> : null}
             </div>
-          </div>
-        </ScrollReveal>
-      ))}
+          </ScrollReveal>
+        ))}
+      </div>
     </div>
   );
 }

@@ -130,23 +130,25 @@ export function HomeView() {
         </section>
 
         <section className="portal-section portal-spread">
-          <ScrollReveal>
-            <h2 className="section-title text-center">{t.featuresTitle}</h2>
-            <p className="section-lead text-center mx-auto mb-8">{t.featuresLead}</p>
-          </ScrollReveal>
-          <ScrollReveal>
-            <ul className="portal-included">
-              {t.features.map((f) => (
-                <li key={f.title} className="portal-included-item">
-                  <span className="portal-included-check" aria-hidden>✓</span>
-                  <span>
-                    <span className="portal-included-title">{f.title}</span>
-                    <span className="portal-included-body">{f.body}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </ScrollReveal>
+          <div className="portal-included-wrap pane">
+            <ScrollReveal>
+              <h2 className="section-title text-center">{t.featuresTitle}</h2>
+              <p className="section-lead text-center mx-auto mb-8">{t.featuresLead}</p>
+            </ScrollReveal>
+            <ScrollReveal>
+              <ul className="portal-included">
+                {t.features.map((f) => (
+                  <li key={f.title} className="portal-included-item">
+                    <span className="portal-included-check" aria-hidden>✓</span>
+                    <span>
+                      <span className="portal-included-title">{f.title}</span>
+                      <span className="portal-included-body">{f.body}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </ScrollReveal>
+          </div>
         </section>
 
         <section className="portal-open">

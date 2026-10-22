@@ -3,6 +3,17 @@
 _Last updated: 2026-10-22 by lead_
 
 ## Shipped recently
+- **Journey horizontal + readability + add-on spin:**
+  - "Everything in every site" checklist now sits inside a **solid-backed glass panel**
+    (`.portal-included-wrap`) so the copy reads over the colourful photo background.
+  - Customer journey rebuilt **horizontal**: scattered zig-zag blocks (odd ones dropped lower)
+    on a horizontal scroll track, joined by **animated dashed arrows** that swing down then up
+    (an S) and drift/brighten on a loop. Collapses to a vertical column with plain down arrows at
+    ≤640px (mobile-first rule kept). Old vertical `.portal-path` markup/CSS removed.
+  - Add-on cards now do a **single 360° spin together** the first time the row scrolls into focus
+    (`SettleRow` → `is-spinning`, `portal-spin-once`); the old shuffle is gone. Click-to-flip +
+    5s auto-close still work. Reduced-motion disables the spin and arrow loops.
+  - Verified: `tsc` clean, 47/47 tests, full `pnpm build` (all pages, CSS data-URIs parse fine).
 - **Pricing + layout pass:** included checklist moved **above** the "how fast / worked example"
   blocks. New readable **price-lock notice** under Simple Pricing — "Price locked for 5 years*"
   with a backing panel for legibility over the colourful bg; Christmas mention removed from the
@@ -10,8 +21,6 @@ _Last updated: 2026-10-22 by lead_
   **needs lawyer review (ADR 0009)**. Add-ons now sorted (featured → available → soon → contact).
   Official **Google** and **Instagram** logos on their add-on tiles (nominative use — keep
   unmodified). All verified with `pnpm build`.
-  TODO (next): rebuild the customer journey **horizontal** (diagonal zig-zag, animated S-arrows,
-  less scroll) — deferred because it needs 380px mobile care + your eyes.
 - **Homepage IA refinement:** "what's included" is now a scannable ✓ **checklist** (not tiles)
   with Google reviews (free: stars + fixed testimonials) and calendar feed moved *into* it.
   "Additional services" renamed **Add-ons** and now holds only paid/optional items. New paid

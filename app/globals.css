@@ -829,6 +829,7 @@
     width: max-content;
     min-width: 100%;
     margin-inline: auto;
+    perspective: 1200px;
   }
 
   .portal-hrow-track > * {
@@ -1935,6 +1936,25 @@
   }
 
   /* ---------- included checklist ---------- */
+  /* Solid-backed panel so the list reads over the colourful photo background. */
+  .portal-included-wrap {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 2.25rem 2rem;
+    border-radius: 1.25rem;
+    background: rgba(8, 12, 22, 0.72);
+    border: 1px solid var(--frost-edge);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  @media (max-width: 640px) {
+    .portal-included-wrap {
+      padding: 1.5rem 1.1rem;
+    }
+  }
+
   .portal-included {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
@@ -1982,62 +2002,110 @@
     margin-top: 0.1rem;
   }
 
-  /* ---------- customer journey: casual connected path ---------- */
-  .portal-path {
-    display: flex;
-    flex-direction: column;
-    gap: 2.75rem;
-    max-width: 44rem;
-    margin: 0 auto;
+  /* ---------- customer journey: scattered horizontal flow ---------- */
+  .portal-flow {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .portal-path-row {
-    display: grid;
-    grid-template-columns: 3.25rem 1fr;
-    gap: 1rem;
-    align-items: start;
+  .portal-flow-track {
+    display: flex;
+    align-items: flex-start;
+    gap: 3rem;
+    width: max-content;
+    min-width: 100%;
+    /* top/bottom room for the zig-zag offset + the connecting arrows */
+    padding: 3rem 1.25rem 3.5rem;
+    margin-inline: auto;
+  }
+
+  .portal-flow-step {
     position: relative;
+    flex: 0 0 min(72vw, 224px);
+    width: min(72vw, 224px);
+    scroll-snap-align: center;
   }
 
-  .portal-path-node {
-    position: relative;
-    display: flex;
-    justify-content: center;
+  /* scatter the blocks diagonally: odd ones sit lower */
+  .portal-flow-step.is-low {
+    margin-top: 3.25rem;
   }
 
-  .portal-path-icon {
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 50%;
-    display: flex;
+  .portal-flow-card {
+    height: 100%;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .portal-flow-icon {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.4rem;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.65rem;
+    border-radius: 50%;
+    font-size: 1.35rem;
     background: var(--frost);
     border: 1px solid var(--frost-edge);
     box-shadow: 0 4px 18px rgba(255, 77, 94, 0.18);
   }
 
-  /* curved dashed arrow pointing down to the next step */
-  .portal-path-row.has-next .portal-path-node::after {
+  /* animated arrow swinging DOWN from a high block to the next (low) block */
+  .portal-flow-step.has-next::after {
     content: "";
     position: absolute;
     top: 3.4rem;
-    left: 50%;
-    width: 2rem;
-    height: 2.9rem;
-    transform: translateX(-55%);
-    background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='48'%20viewBox='0%200%2024%2048'%20fill='none'%3E%3Cpath%20d='M12%202%20C%202%2014%2022%2022%2012%2034'%20stroke='%23ff4d5e'%20stroke-width='2'%20stroke-dasharray='3%205'%20stroke-linecap='round'/%3E%3Cpath%20d='M7%2029%20L12%2036%20L17%2029'%20stroke='%23ff4d5e'%20stroke-width='2'%20fill='none'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
-    opacity: 0.85;
+    right: -3.3rem;
+    width: 3.2rem;
+    height: 3.4rem;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='48'%20height='52'%20viewBox='0%200%2048%2052'%20fill='none'%3E%3Cpath%20d='M4%206%20C%2022%2010%2024%2038%2042%2044'%20stroke='%23ff4d5e'%20stroke-width='2.4'%20stroke-dasharray='3%206'%20stroke-linecap='round'/%3E%3Cpath%20d='M33%2043%20L43%2045%20L39%2035'%20stroke='%23ff4d5e'%20stroke-width='2.4'%20fill='none'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+    opacity: 0.9;
+    animation: portal-flow-arrow 2.2s ease-in-out infinite;
   }
 
-  /* alternate rows mirror the curve for a relaxed S-shaped zig-zag */
-  .portal-path-row.is-alt.has-next .portal-path-node::after {
-    transform: translateX(-55%) scaleX(-1);
+  /* from a low block the arrow swings UP to the next (high) block */
+  .portal-flow-step.is-low.has-next::after {
+    top: auto;
+    bottom: 3.4rem;
+    animation-name: portal-flow-arrow-up;
   }
 
-  .portal-path-card {
-    padding: 1rem 1.25rem;
+  @media (max-width: 640px) {
+    .portal-flow {
+      overflow-x: visible;
+    }
+
+    .portal-flow-track {
+      flex-direction: column;
+      align-items: stretch;
+      width: auto;
+      min-width: 0;
+      gap: 2.9rem;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .portal-flow-step,
+    .portal-flow-step.is-low {
+      flex: none;
+      width: auto;
+      margin-top: 0;
+    }
+
+    /* plain vertical down arrow between stacked cards on a phone */
+    .portal-flow-step.has-next::after,
+    .portal-flow-step.is-low.has-next::after {
+      top: auto;
+      bottom: -2.95rem;
+      right: auto;
+      left: 2.1rem;
+      width: 1.9rem;
+      height: 2.4rem;
+      transform: none;
+      animation: none;
+      background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='48'%20viewBox='0%200%2024%2048'%20fill='none'%3E%3Cpath%20d='M12%202%20C%202%2014%2022%2022%2012%2034'%20stroke='%23ff4d5e'%20stroke-width='2'%20stroke-dasharray='3%205'%20stroke-linecap='round'/%3E%3Cpath%20d='M7%2029%20L12%2036%20L17%2029'%20stroke='%23ff4d5e'%20stroke-width='2'%20fill='none'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+    }
   }
 
   /* ---------- price lock-in notice ---------- */
@@ -2674,23 +2742,34 @@
   pointer-events: none;
 }
 
-@keyframes portal-shuffle {
-  0% { transform: translateY(8px) rotate(-1.1deg); }
-  38% { transform: translateY(-5px) rotate(0.85deg); }
-  70% { transform: translateY(2px) rotate(-0.3deg); }
-  100% { transform: none; }
+@keyframes portal-spin-once {
+  0% { transform: rotateY(0); }
+  100% { transform: rotateY(360deg); }
 }
 
-.portal-hrow.is-shuffling .portal-hrow-track > * {
-  animation: portal-shuffle 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* journey arrows drift toward the next block and brighten, then settle */
+@keyframes portal-flow-arrow {
+  0%, 100% { transform: translateX(0); opacity: 0.5; }
+  50% { transform: translateX(7px); opacity: 1; }
 }
 
-.portal-hrow.is-shuffling .portal-hrow-track > *:nth-child(2) { animation-delay: 0.05s; }
-.portal-hrow.is-shuffling .portal-hrow-track > *:nth-child(3) { animation-delay: 0.1s; }
-.portal-hrow.is-shuffling .portal-hrow-track > *:nth-child(4) { animation-delay: 0.15s; }
-.portal-hrow.is-shuffling .portal-hrow-track > *:nth-child(5) { animation-delay: 0.08s; }
-.portal-hrow.is-shuffling .portal-hrow-track > *:nth-child(6) { animation-delay: 0.13s; }
-.portal-hrow.is-shuffling .portal-hrow-track > *:nth-child(7) { animation-delay: 0.18s; }
+@keyframes portal-flow-arrow-up {
+  0%, 100% { transform: scaleY(-1) translateX(0); opacity: 0.5; }
+  50% { transform: scaleY(-1) translateX(7px); opacity: 1; }
+}
+
+/* One-time 360° spin together when the add-ons row enters view. */
+.portal-hrow.is-spinning .portal-hrow-track > * {
+  animation: portal-spin-once 0.9s cubic-bezier(0.34, 1.1, 0.64, 1) both;
+  backface-visibility: visible;
+}
+
+.portal-hrow.is-spinning .portal-hrow-track > *:nth-child(2) { animation-delay: 0.04s; }
+.portal-hrow.is-spinning .portal-hrow-track > *:nth-child(3) { animation-delay: 0.08s; }
+.portal-hrow.is-spinning .portal-hrow-track > *:nth-child(4) { animation-delay: 0.12s; }
+.portal-hrow.is-spinning .portal-hrow-track > *:nth-child(5) { animation-delay: 0.16s; }
+.portal-hrow.is-spinning .portal-hrow-track > *:nth-child(6) { animation-delay: 0.2s; }
+.portal-hrow.is-spinning .portal-hrow-track > *:nth-child(7) { animation-delay: 0.24s; }
 
 @keyframes realty-sheen {
   0%, 55% { transform: translateX(-120%); }
@@ -2831,7 +2910,8 @@
   .addon-ico-mega,
   .addon-ico-ads i,
   .realty-tile::after,
-  .portal-hrow.is-shuffling .portal-hrow-track > * {
+  .portal-hrow.is-spinning .portal-hrow-track > *,
+  .portal-flow-step.has-next::after {
     animation: none !important;
   }
 
