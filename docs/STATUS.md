@@ -17,7 +17,20 @@ _Last updated: 2026-10-22 by lead_
     + `app/onboarding/page.tsx`.
   - `.env.example` Stripe vars corrected (were stale $49/$79).
 
+## Board reconciled (2026-10-22)
+- `docs/BOARD.md` is now accurate (it was stale): moved **WEB-004** (lead scraper),
+  **WEB-005** (CRM schema), **WEB-007** (i18n) to Done — they were built but still in Backlog.
+  Reframed **WEB-015** to the deferred two-way sync add-on. Added **WEB-016** (checkout),
+  **WEB-017** (intake slim, done), **WEB-018** (calendar feed), **WEB-019** (demo animations),
+  **WEB-020** (onboarding doc). Added a header there explaining where each kind of info lives.
+- Most `docs/specs/*.md` referenced by cards do **not** exist yet; ADRs + CLAUDE.md hold the
+  acceptance expectations until written. `docs/specs/WEB-018-calendar-feed.md` written as a model.
+
 ## In progress
+- **WEB-018 Calendar feed (ADR 0010).** Slice A done & verified: `lib/calendar/ical.ts`
+  (RFC 5545 generator, UTC, escaping, 75-octet folding) + 10 tests. Slice B (token-signed
+  `/api/feed/[token].ics` serving real `appointments`) is next — needs WEB-010 (Supabase) +
+  a security review + DST-aware local→UTC conversion.
 - **Checkout build.** Slices 1 & 2 done and verified (tsc/lint/37 tests green). Slice 2 code:
   `stripe` SDK installed, `lib/stripe.ts` (lazy client), `lib/checkout.ts` (pure, unit-tested
   session builder) + `lib/checkout.test.ts`, `POST /api/checkout` (501 until configured),
