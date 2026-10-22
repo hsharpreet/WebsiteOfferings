@@ -143,15 +143,19 @@ export function HomeView() {
             <h2 className="section-title text-center">{t.featuresTitle}</h2>
             <p className="section-lead text-center mx-auto mb-8">{t.featuresLead}</p>
           </ScrollReveal>
-          <SettleRow>
-            {t.features.map((f, i) => (
-              <div key={f.title} className="pane portal-feature">
-                <span className="portal-feature-icon" style={{ animationDelay: `${i * 0.15}s` }}>{f.icon}</span>
-                <h3 className="portal-feature-title">{f.title}</h3>
-                <p className="portal-feature-body">{f.body}</p>
-              </div>
-            ))}
-          </SettleRow>
+          <ScrollReveal>
+            <ul className="portal-included">
+              {t.features.map((f) => (
+                <li key={f.title} className="portal-included-item">
+                  <span className="portal-included-check" aria-hidden>✓</span>
+                  <span>
+                    <span className="portal-included-title">{f.title}</span>
+                    <span className="portal-included-body">{f.body}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </ScrollReveal>
         </section>
 
         <section className="portal-section portal-spread">

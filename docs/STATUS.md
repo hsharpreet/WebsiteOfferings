@@ -3,6 +3,12 @@
 _Last updated: 2026-10-22 by lead_
 
 ## Shipped recently
+- **Homepage IA refinement:** "what's included" is now a scannable ✓ **checklist** (not tiles)
+  with Google reviews (free: stars + fixed testimonials) and calendar feed moved *into* it.
+  "Additional services" renamed **Add-ons** and now holds only paid/optional items. New paid
+  **Live Google reviews** add-on ($10/mo launch, $25 reg — refreshes nightly; free tier is static).
+  Customer journey rebuilt as a **casual connected path** with curved dashed S-arrows (EN/FR/ES).
+  Verified with a full `pnpm build` (16 pages, CSS clean).
 - **Tools & recommendations doc** `docs/13-tools-and-recommendations.md` (Stripe setup, Twilio
   SMS + toll-free numbers, Retell, ad-creative direction for camera-shy 30s ads, calendar).
 - **Hero polish:** stronger animated shimmer on the headline (darker base, vivid red/white sweep,
