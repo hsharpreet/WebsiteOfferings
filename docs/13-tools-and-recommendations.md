@@ -63,6 +63,39 @@ Skip paid AI-video generators — they look generic and cost money; real screen 
 better here. The same demo recordings double as the live client demo. (Animation upgrades for the
 demos themselves are WEB-019, using GSAP + Lottie.)
 
+### WEB-021 — the "AI agent" voiceover ad (~28s, vertical 9:16)
+Concept: two voices. A warm **narrator** and a distinct **AI-agent voice** (brighter, slightly
+synthetic). The agent "answers" the viewer, then the narrator carries the features. All visuals are
+screen recordings of our own site + demos — nothing filmed. Target 1080×1920, captions burned in
+(most people watch muted, so the text must stand alone).
+
+| Time | On screen (our visuals) | Voice | Line |
+|---|---|---|---|
+| 0–3s | Bookfront homepage hero, the "BOOKFRONT" wordmark shimmering | Narrator | "Want a website built *for* your business — by AI?" |
+| 3–6s | Cursor taps the chat/AI bubble; a soft chime | **AI agent** | "Hi! How can I help you today?" |
+| 6–9s | Type "I run a barbershop in Calgary" → agent "thinking" dots | **AI agent** | "Perfect. Let's get you online." |
+| 9–15s | Fast screen-record: the Northline barber demo assembling, then the 4-tap booking flow | Narrator | "A real site. Online booking. Reminders by text. All done for you." |
+| 15–20s | Confirmation SMS pops up; the add-on cards do their 360° spin | Narrator | "Add an AI receptionist that answers your calls — in any province." |
+| 20–25s | The horizontal customer-journey arrows animate across | Narrator | "From found-you to booked to a 5-star review — automatic." |
+| 25–28s | Simple-pricing panel + code CHRISTMAS | Narrator | "$199 to launch, $50 a month. 60% off with code CHRISTMAS." |
+| last frame | CTA button "Get my website" + bookfront URL | — | (caption only) |
+
+Production, all free/no-camera:
+1. **Record** each beat with Xbox Game Bar / OBS at the phone width (DevTools 390 px), then drop into
+   a phone frame (shots.so). Our hero shimmer, add-on spin and journey arrows are already animated,
+   so screen capture is enough — no motion-graphics work needed.
+2. **Two voices** in ElevenLabs free tier: pick a natural voice for the narrator and a brighter/"assistant"
+   voice for the agent, so the switch is obvious even muted (the captions reinforce it — colour the
+   agent's caption differently).
+3. **Assemble** in Clipchamp: lay voice tracks first, cut visuals to match, add a short chime on the
+   agent's first line, burn in captions, export 1080×1920.
+4. **Hook rule:** the agent's "How can I help you today?" should land by ~4s — that question is the
+   scroll-stopper. Keep total under 30s for Reels/feed.
+
+Note: the orphan `public/bookfront-intro.mp4` (6.8 MB) is **not** referenced by the app and not yet
+in git — decide whether it's an ad draft to keep (and if so, store outside git / use Git LFS rather
+than committing a binary) or delete it.
+
 ## Calendar (ADR 0010)
 Free one-way **iCal feed** (bookings → owner's Apple/Google/Outlook) included; two-way sync is an
 on-request Cronofy/Nylas add-on (WEB-015). No Google verification needed for the feed.

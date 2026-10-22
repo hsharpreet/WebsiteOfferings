@@ -25,6 +25,7 @@ kanban-plugin: basic
 - [ ] WEB-015 Two-way calendar sync (Cronofy/Nylas) — on-request paid add-on, deferred (ADR 0010)
 - [ ] WEB-019 Demo animation upgrades: GSAP + Lottie (barber assembly, auto/Roadster, nail drip + price contrast, Rowan Court scroll) — ref: inspiration/collections27towns (ADR 0006)
 - [ ] WEB-020 Onboarding/subscription setup doc (steps once a client lands) — write when checkout is live (ADR 0011)
+- [ ] WEB-021 Ad creative: ~30s vertical demo video for Instagram/Facebook (screen-recorded site + demo visuals, AI-voice "How can I help you?" hook, no on-camera presenter). Script + tool choice + first cut. See docs/13-tools-and-recommendations.md
 
 ## Ready
 
@@ -48,6 +49,11 @@ kanban-plugin: basic
 - [x] WEB-005 Lead CRM schema + call tracker data model (supabase/migrations/0002_leads.sql)
 - [x] WEB-007 Multi-language support (EN / FR / ES) — lib/i18n/ (portal, legal, chrome, demo)
 - [x] WEB-017 Slim intake to 4 steps + post-payment onboarding form (ADR 0011) — this session
+- [x] WEB-022 Homepage design-refinement pass — included-checklist readability panel, pricing
+  moved above priority/sample, 5-year price-lock notice + Terms clause (EN/FR/ES), hero shimmer +
+  BOOKFRONT wordmark, add-ons sorted + official Google/Instagram logos, **horizontal zig-zag
+  customer journey with animated S-arrows** (vertical fallback ≤640px), add-ons **360° spin on
+  scroll-into-focus**. Verified tsc + 47 tests + build.
 
 
 
