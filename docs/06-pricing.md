@@ -8,7 +8,8 @@ Done-for-you model with a one-time onboarding fee + monthly subscription.
 | Monthly subscription | $50 / month | Includes 2 revision requests/month. Stripe subscription, starts on go-live date. |
 | Extra revision | $25 each | After 2/month; Stripe payment link generated per request. |
 | AI receptionist add-on | $99 / month | Includes 250 Retell call minutes; $0.35/min after. Stripe subscription item. |
-| Google Calendar sync | Free | Included in base plan. OAuth setup by Harry during onboarding. |
+| Google Calendar sync (one-way, bookings → owner's calendar) | Free | Included in base plan. Confirmed bookings appear in the owner's Google Calendar. See ADR 0010. |
+| Google Calendar sync (two-way read, owner's blocks → website) | Add-on | Via Cronofy/Nylas; priced once a paying client needs it. See ADR 0010. |
 | Custom domain setup | Free | CNAME instructions provided; Harry sets up Cloudflare for SaaS entry. |
 | Subdomain | Free | `<slug>.ROOT_DOMAIN` provisioned immediately on go-live. |
 
