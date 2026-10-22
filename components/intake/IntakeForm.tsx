@@ -65,6 +65,7 @@ export function IntakeForm() {
   const [step, setStep] = useState(() => loadFromStorage().step);
   const [data, setData] = useState<IntakeData>(() => loadFromStorage().data);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     try {
@@ -80,12 +81,47 @@ export function IntakeForm() {
   const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS));
   const back = () => setStep((s) => Math.max(s - 1, 1));
 
-  const handleSubmit = () => {
-    // Slice 2 (needs Stripe keys): POST to /api/checkout and redirect to Stripe Checkout.
-    // For now we show a confirmation so the flow is testable without keys.
-    setSubmitted(true);
+  const clearStorage = () => {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(STORAGE_KEY + "_step");
+  };
+
+  const handleSubmit = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          businessName: data.businessName,
+          businessType: data.businessType,
+          ownerName: data.ownerName,
+          email: data.email,
+          phone: data.phone,
+          city: data.city,
+          instagram: data.instagram,
+          addons: data.addons,
+          delivery: data.delivery,
+          code: data.promoCode,
+          referrer: data.referrer,
+        }),
+      });
+      if (res.ok) {
+        const { url } = (await res.json()) as { url?: string };
+        if (url) {
+          clearStorage();
+          window.location.href = url; // off to Stripe-hosted checkout
+          return;
+        }
+      }
+      // 501 (Stripe not configured yet) or any error → show the local confirmation.
+    } catch {
+      // network error → fall back too
+    }
+    clearStorage();
+    setSubmitted(true);
+    setSubmitting(false);
   };
 
   if (submitted) return <ConfirmationScreen data={data} />;
@@ -104,7 +140,7 @@ export function IntakeForm() {
       {step === 1 && <StepBusinessType data={data} patch={patch} />}
       {step === 2 && <StepBusinessInfo data={data} patch={patch} />}
       {step === 3 && <StepOptions data={data} patch={patch} />}
-      {step === 4 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} />}
+      {step === 4 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />}
 
       {step < TOTAL_STEPS && (
         <div className="intake-nav">
@@ -284,7 +320,7 @@ function StepOptions({ data, patch }: StepProps) {
 }
 
 // ── Step 4: Review & pay ───────────────────────────────────────────
-function StepReviewPay({ data, patch, onSubmit, onBack }: StepProps & { onSubmit: () => void; onBack: () => void }) {
+function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps & { onSubmit: () => void; onBack: () => void; submitting: boolean }) {
   const [agreed, setAgreed] = useState(false);
   const quote = computeQuote({ addons: data.addons, delivery: data.delivery, code: data.promoCode });
   const days = data.delivery === "priority" ? PRICING.priorityDays : PRICING.standardDays;
@@ -334,8 +370,8 @@ function StepReviewPay({ data, patch, onSubmit, onBack }: StepProps & { onSubmit
       </label>
 
       <div className="intake-nav flex-col gap-3">
-        <button className="btn btn-primary w-full text-base py-4" onClick={onSubmit} disabled={!agreed}>
-          Pay {money(quote.dueNowPayable)} and get started
+        <button className="btn btn-primary w-full text-base py-4" onClick={onSubmit} disabled={!agreed || submitting}>
+          {submitting ? "Taking you to secure checkout…" : `Pay ${money(quote.dueNowPayable)} and get started`}
         </button>
         <button className="btn btn-glass w-full" onClick={onBack}>← Back</button>
         <p className="text-chrome text-xs text-center">

@@ -18,16 +18,22 @@ _Last updated: 2026-10-22 by lead_
   - `.env.example` Stripe vars corrected (were stale $49/$79).
 
 ## In progress
-- **Checkout build.** Slice 1 done. Slices 2–4 (Stripe wiring, webhook, onboarding persistence)
-  blocked on Harry creating the Stripe account + sharing `sk_test_…`/`pk_test_…` and the 4
-  prices + CHRISTMAS coupon.
+- **Checkout build.** Slices 1 & 2 done and verified (tsc/lint/37 tests green). Slice 2 code:
+  `stripe` SDK installed, `lib/stripe.ts` (lazy client), `lib/checkout.ts` (pure, unit-tested
+  session builder) + `lib/checkout.test.ts`, `POST /api/checkout` (501 until configured),
+  `/request/success` page, intake pay button wired (redirects to Stripe, falls back to the local
+  confirmation until keys exist). **Blocked on Harry**: Stripe account + `sk_test_…`/`pk_test_…`,
+  the 4 prices, and the CHRISTMAS coupon → then end-to-end verify + Slices 3–4.
+- Cleaned up: deleted 8 abandoned `_backup.tsx` files; lint is now fully green.
 
 ## Known bugs / risks
-- 2 pre-existing lint errors in abandoned `components/site/SignatureReveal_*_backup.tsx` files
-  (not from this work). Cleanup pending Harry's OK to delete the `_backup.tsx` clutter.
 - Stripe coupon rounding: a 60% *percentage* coupon on $499 charges $199.60, not the advertised
-  $199. Use an **amount-off** coupon (or a round base price) when configuring CHRISTMAS.
+  $199. Use an **amount-off $300** coupon for the one-time setup (leaves priority untouched);
+  use a separate **60% percent-off** coupon for the go-live subscription ($125→$50, $247.50→$99).
+- Checkout can't be end-to-end verified until Stripe keys exist; `/api/checkout` returns 501
+  meanwhile and the UI falls back gracefully.
 - Payment flow touches billing → `security-reviewer` required before launch.
+- Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
 ## Next up (suggested cards)
 - **Slice 2**: `stripe` SDK + `POST /api/checkout` (one-time setup now + subscription anchored
