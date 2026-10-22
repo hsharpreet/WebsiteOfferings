@@ -3,6 +3,16 @@
 _Last updated: 2026-10-22 by lead_
 
 ## Shipped recently
+- **Tools & recommendations doc** `docs/13-tools-and-recommendations.md` (Stripe setup, Twilio
+  SMS + toll-free numbers, Retell, ad-creative direction for camera-shy 30s ads, calendar).
+- **Hero polish:** stronger animated shimmer on the headline (darker base, vivid red/white sweep,
+  glow) and the "BOOKFRONT" wordmark now uppercase, bold and shimmering.
+- **Intake Step 3 reworked:** clear "Included with every plan" section vs priced "Optional
+  add-ons" (AI receptionist selectable + chat/instagram/SMS shown as after-launch), and Priority
+  (+$99, 2-day) reframed as a selectable option that lands in the total. AI copy now says "a local
+  number in your province" (not Alberta) across intake + marketing (EN/FR/ES).
+- **Revision copy** now gives examples (new team member, price/colour change, holiday hours) EN/FR/ES.
+
 - **Calendar sync model decided (ADR 0010).** Portal/`appointments` table is the source of
   truth for availability — not the owner's calendar. Free one-way **iCal feed** (bookings →
   owner's Apple/Google/Outlook); two-way read sync is an on-request Cronofy/Nylas add-on.

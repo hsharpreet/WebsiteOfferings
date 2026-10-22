@@ -30,6 +30,22 @@ const BUSINESS_TYPES = [
   { id: "other", label: "Other", icon: "🏪" },
 ];
 
+// Add-ons not yet live — shown with pricing for transparency, not selectable at checkout.
+const ADDONS_SOON = [
+  { id: "chat", title: "💬 AI chat on the site", price: "+$29/mo", body: "A chat bubble that knows your services, prices and hours, and takes a message when you're busy." },
+  { id: "instagram", title: "📸 Instagram feed", price: "+$15/mo", body: "Your latest posts on the site, without you updating a gallery." },
+  { id: "sms", title: "📣 SMS re-engagement", price: "+$29/mo", body: "A text to clients who haven't visited in 30 days — only if they opted in." },
+];
+
+// What every plan includes, shown on the add-ons step so it's clear what the base covers.
+const INCLUDED_ITEMS: [string, string, string][] = [
+  ["🪟", "Your website", "Hero, services, team, hours and reviews — built for you."],
+  ["📅", "Online booking", "Clients book any time. The customer list stays yours."],
+  ["✉️", "Reminder texts & email", "Confirmation, day-before and morning-of reminders."],
+  ["📆", "Calendar feed", "Every booking appears in your own phone calendar."],
+  ["✏️", "2 revisions a month", "A new team member, a price or colour change, holiday hours — extra ones $25."],
+];
+
 const TOTAL_STEPS = 4;
 const STORAGE_KEY = "bookfront_intake_v1";
 
@@ -242,10 +258,29 @@ function StepOptions({ data, patch }: StepProps) {
 
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Add-ons and delivery</h2>
-      <p className="text-chrome mb-6 text-sm">Optional. You can add any of these after launch too.</p>
+      <h2 className="display text-2xl mb-1 text-ice">Your plan and add-ons</h2>
+      <p className="text-chrome mb-6 text-sm">Here&apos;s what every plan includes, plus anything optional you&apos;d like.</p>
 
-      {/* AI Receptionist */}
+      {/* Included with every plan */}
+      <h3 className="text-ice font-semibold text-sm mb-2">Included with every plan</h3>
+      <div className="pane p-4 mb-6">
+        <ul className="flex flex-col gap-2 m-0 list-none p-0">
+          {INCLUDED_ITEMS.map(([icon, title, body]) => (
+            <li key={title} className="flex items-start gap-3">
+              <span aria-hidden>{icon}</span>
+              <span className="text-sm">
+                <span className="text-ice font-semibold">{title}</span>
+                <span className="text-chrome"> — {body}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Optional add-ons */}
+      <h3 className="text-ice font-semibold text-sm mb-2">Optional add-ons</h3>
+
+      {/* AI Receptionist — selectable, affects the total */}
       <div
         className="pane p-4 mb-3 cursor-pointer"
         style={hasAI ? { borderColor: "rgba(255,77,94,0.4)" } : undefined}
@@ -255,15 +290,14 @@ function StepOptions({ data, patch }: StepProps) {
           <div>
             <p className="text-ice font-semibold text-sm mb-1">📞 AI Receptionist</p>
             <p className="text-chrome text-sm">
-              An Alberta number, day and night, in English, French or Spanish. It books visits
-              and answers prices and hours. 250 minutes included.
+              A local number in your province, day and night, in English, French or Spanish.
+              It books visits and answers prices and hours. 250 minutes included.
             </p>
           </div>
           <div className="text-right shrink-0">
             <p className="text-pole-red font-semibold text-sm">+$99/mo</p>
-            <p className="text-chrome text-xs">with code</p>
             <div
-              className="mt-2 w-5 h-5 rounded border flex items-center justify-center text-xs"
+              className="mt-2 w-5 h-5 rounded border flex items-center justify-center text-xs ml-auto"
               style={hasAI ? { background: "var(--pole-red)", borderColor: "var(--pole-red)", color: "#fff" } : { borderColor: "var(--chrome)" }}
             >
               {hasAI && "✓"}
@@ -272,16 +306,22 @@ function StepOptions({ data, patch }: StepProps) {
         </div>
       </div>
 
-      {/* Calendar feed — free */}
-      <div className="pane p-4 mb-6 flex items-center justify-between">
-        <div>
-          <p className="text-ice font-semibold text-sm mb-1">📆 Calendar feed</p>
-          <p className="text-chrome text-sm">Every booking appears in your own phone calendar — Apple, Google or Outlook.</p>
+      {/* Coming soon — shown with pricing, not selectable yet */}
+      {ADDONS_SOON.map((a) => (
+        <div key={a.id} className="pane p-4 mb-3 opacity-70 flex items-start justify-between gap-3">
+          <div>
+            <p className="text-ice font-semibold text-sm mb-1">{a.title}</p>
+            <p className="text-chrome text-sm">{a.body}</p>
+          </div>
+          <div className="text-right shrink-0">
+            <p className="text-pole-red font-semibold text-sm">{a.price}</p>
+            <p className="text-chrome text-xs">After launch</p>
+          </div>
         </div>
-        <p className="text-chrome text-sm font-semibold shrink-0">Free — included</p>
-      </div>
+      ))}
 
-      <h3 className="text-ice font-semibold text-sm mb-2">When should it go live?</h3>
+      {/* Faster delivery — priority adds to the total now */}
+      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">How fast should it go live?</h3>
       <div className="grid gap-3 mb-6">
         <button
           type="button"
@@ -289,17 +329,20 @@ function StepOptions({ data, patch }: StepProps) {
           style={data.delivery === "standard" ? { borderColor: "rgba(255,77,94,0.4)" } : undefined}
           onClick={() => patch({ delivery: "standard" })}
         >
-          <p className="text-ice font-semibold text-sm">7 business days · included</p>
+          <p className="text-ice font-semibold text-sm">Standard · 7 business days · included</p>
           <p className="text-chrome text-sm m-0">The usual pace. No extra fee.</p>
         </button>
         <button
           type="button"
-          className="pane p-4 text-left"
+          className="pane p-4 text-left flex items-center justify-between gap-3"
           style={data.delivery === "priority" ? { borderColor: "rgba(255,77,94,0.4)" } : undefined}
           onClick={() => patch({ delivery: "priority" })}
         >
-          <p className="text-ice font-semibold text-sm">2 business days · {money(PRICING.priorityFee)} once</p>
-          <p className="text-chrome text-sm m-0">Priority build, on top of the setup fee.</p>
+          <span>
+            <span className="text-ice font-semibold text-sm block">Priority · 2 business days</span>
+            <span className="text-chrome text-sm">Added to your total now.</span>
+          </span>
+          <span className="text-pole-red font-semibold text-sm shrink-0">+{money(PRICING.priorityFee)}</span>
         </button>
       </div>
 

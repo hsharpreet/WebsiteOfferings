@@ -9,7 +9,7 @@ export function PortalNav({ demoHref, showRequest = true }: { demoHref: string; 
 
   return (
     <header className="portal-nav">
-      <Link href="/" className="display text-xl text-ice portal-nav-brand">
+      <Link href="/" className="display text-xl text-ice portal-nav-brand text-shimmer">
         Bookfront
       </Link>
       <div className="portal-nav-tools">

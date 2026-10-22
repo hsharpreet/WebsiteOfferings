@@ -599,6 +599,9 @@
   .portal-nav-brand {
     text-decoration: none;
     margin-right: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 800;
   }
 
   .portal-nav-tools,
@@ -1913,11 +1916,13 @@
   .text-shimmer {
     background: linear-gradient(
       90deg,
-      var(--ice)       0%,
-      var(--ice)       25%,
-      var(--pole-red)  50%,
-      var(--ice)       75%,
-      var(--ice)       100%
+      #cdd7e6          0%,
+      #cdd7e6          18%,
+      var(--pole-red)  42%,
+      #ffffff          50%,
+      var(--pole-red)  58%,
+      #cdd7e6          82%,
+      #cdd7e6          100%
     );
     background-size: 200% auto;
     -webkit-background-clip: text;
@@ -1925,6 +1930,8 @@
     -webkit-text-fill-color: transparent;
     animation: shimmer 3.5s linear infinite;
     display: inline;
+    font-weight: 800;
+    filter: drop-shadow(0 2px 16px rgba(255, 77, 94, 0.3));
   }
 
   /* ---------- customer journey ---------- */
