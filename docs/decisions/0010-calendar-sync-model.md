@@ -18,15 +18,24 @@ of our owners (barbers, nail techs) also don't use Google Calendar at all.
    There is no global slot-size setting; duration comes from the service.
 2. **Day-to-day changes happen in a dead-simple mobile page** (tap a date → block time /
    day off; add a phone booking). No OAuth required for the core product.
-3. **Confirmed bookings are pushed one-way *out* to the owner's Google Calendar** so they
-   appear in their phone. Writing events is easy and needs no sensitive-scope verification.
-   This is **free / included**.
-4. **Two-way read sync** (owner blocks in Google, we subtract it) is the **paid add-on**,
-   implemented via **Cronofy or Nylas** — vendors that have already passed Google's
-   assessment — so we never run the verification ourselves or hit the 7-day-token trap.
+3. **Confirmed bookings are published one-way *out* as a per-shop iCal feed** (a signed,
+   read-only `.ics` URL the owner subscribes to once). It appears in whatever calendar they
+   already use — **Apple, Google or Outlook** — with no OAuth, no Google verification, no
+   vendor cost. This is strictly simpler and more universal than the Google Calendar API and
+   is **free / included**. Marketed as "Calendar feed", not "Google Calendar sync".
+4. **Two-way read sync** (owner blocks in their own calendar, we subtract it) is **not built
+   for MVP**. It is a **paid add-on, quoted on request**, implemented via **Cronofy or
+   Nylas** — vendors that have already passed Google's assessment — so we never run the
+   verification ourselves or hit the 7-day-token trap. Build only when a paying client asks.
 
-**Consequences.** Core booking works for owners who use paper or nothing. We avoid Google
-verification until a paying client justifies Cronofy/Nylas cost. Docs reconciled: one-way
-push = free; two-way read = add-on (supersedes the "Google Calendar sync: Free" line in
-`docs/06-pricing.md`). `addon_subscriptions.addon_type = 'google_calendar'` now means the
-two-way Cronofy/Nylas sync specifically.
+**The owner's contract (train every owner on this):** enter bookings and time-off in ONE
+place — the portal. Their phone calendar is a read-only mirror, not an input. A booking taken
+only in their personal calendar will not reach the site (that is exactly what the two-way
+add-on would buy them).
+
+**Consequences.** Core booking works for owners who use paper, Apple Calendar, or nothing. We
+avoid Google verification until a paying client justifies Cronofy/Nylas cost. Docs reconciled:
+iCal feed = free/included; two-way read = on-request add-on (supersedes the "Google Calendar
+sync: Free" line in `docs/06-pricing.md`). `addon_subscriptions.addon_type = 'google_calendar'`
+now means the two-way Cronofy/Nylas sync specifically. Website copy updated in
+`lib/i18n/portal.ts` (EN/FR/ES): the calendar tile now reads "Calendar feed".

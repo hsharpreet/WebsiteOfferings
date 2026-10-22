@@ -15,6 +15,6 @@ Voice AI and Google Calendar sync are add-ons targeted for launch; everything el
 | Booking | Services, staff, weekly hours, holidays, buffers, double-booking guard, email + SMS reminder | Deposits (Stripe), waitlist, recurring | Multi-location, packages |
 | Client side | Book / reschedule / cancel by link; email + SMS confirmation | Client accounts, one-tap rebook | Loyalty, review collection |
 | Revision system | Client submits request via portal (2/month); Harry receives email; marks done | In-app revision chat thread | Automated revisions (AI) |
-| Add-ons | AI receptionist (Retell); one-way Google Calendar push (free, included) | Two-way Google Calendar read sync via Cronofy/Nylas (paid add-on); live chat widget; deposits; waitlist | Outbound sales calls |
+| Add-ons | AI receptionist (Retell); one-way iCal calendar feed (free, included) | Two-way calendar read sync via Cronofy/Nylas (on-request add-on); live chat widget; deposits; waitlist | Outbound sales calls |
 | Domains | Instant subdomain; bring-your-own domain by CNAME | Buy domain inside app | Email hosting |
 | Billing | Stripe: $199 onboarding (payment intent) + $50/month subscription; $25 per extra revision | Metered voice minutes, annual plan | Reseller accounts |
