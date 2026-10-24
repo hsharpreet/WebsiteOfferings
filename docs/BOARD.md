@@ -20,7 +20,7 @@ kanban-plugin: basic
 - [ ] WEB-010 Wire Supabase: apply migration 0001, generate types, server/browser clients, RLS tests — spec: docs/specs/WEB-010-supabase.md
 - [ ] WEB-011 Email delivery via Resend (booking confirmations + reminders, Stripe receipts) — spec: docs/specs/WEB-011-email.md
 - [ ] WEB-012 SMS notifications via Twilio (booking reminders, follow-ups) — spec: docs/specs/WEB-012-sms.md
-- [ ] WEB-013 Full working demo setup guide (SMS + AI receptionist end-to-end) — spec: docs/specs/WEB-013-demo-guide.md
+- [ ] WEB-013 Realistic live demo: wire ONE demo shop end-to-end (toll-free → Retell AI receptionist + Twilio SMS confirmation → real booking) so it can be shown to prospects and screen-recorded for the ad. Track A deliverable — see docs/14-next-steps.md §A4. spec: docs/specs/WEB-013-demo-guide.md
 - [ ] WEB-014 AI receptionist integration (Retell) — spec: docs/specs/WEB-014-ai-receptionist.md
 - [ ] WEB-015 Two-way calendar sync (Cronofy/Nylas) — on-request paid add-on, deferred (ADR 0010)
 - [ ] WEB-019 Demo animation upgrades: GSAP + Lottie (barber assembly, auto/Roadster, nail drip + price contrast, Rowan Court scroll) — ref: inspiration/collections27towns (ADR 0006)

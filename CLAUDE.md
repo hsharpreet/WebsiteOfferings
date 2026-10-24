@@ -39,10 +39,10 @@ Next.js (App Router) + TypeScript strict + Tailwind · Supabase (Postgres/RLS/Au
 ## How work flows
 The **main Claude Code session is the orchestrator** (subagents cannot call other subagents).
 1. `lead-architect` turns the week's goal (`docs/07-build-plan.md`) into tickets in `docs/tickets/week-NN.md`.
-2. Orchestrator hands ONE ticket to the right builder: `frontend-designer`, `backend-engineer` or `booking-engineer`.
+2. Orchestrator hands ONE ticket to the right builder: `frontend-dev`, `backend-dev` or `booking-engineer`.
 3. `test-runner` runs after every ticket. Red tests => back to the builder.
 4. `security-reviewer` runs at the end of each phase and on any change touching auth, RLS, public endpoints or billing.
-5. `doc-syncer` logs the result (Notion + repo docs). Then `/clear` and take the next ticket.
+5. The lead updates the board/status and hooks log activity (`docs/ACTIVITY.md`). Then `/clear` and take the next ticket.
 
 ## Definition of done (every ticket)
 - Acceptance criteria in the ticket pass, proven by tests where testable
@@ -62,7 +62,8 @@ The **main Claude Code session is the orchestrator** (subagents cannot call othe
 Current state and gotchas: `STATUS.md` (read it at the start of every session) · Next.js 16 docs: `node_modules/next/dist/docs/`
 Brief `docs/01` · Scope `docs/02` · Architecture `docs/03` · Data model `docs/04` · Request form `docs/05`
 · Pricing `docs/06` · Build plan `docs/07` · Risks/compliance `docs/08` · GTM `docs/09` · Design direction `docs/10`
-· Glass theme `docs/11`
+· Glass theme `docs/11` · AI receptionist `docs/12` · Tools & vendors `docs/13` · **Next steps roadmap `docs/14`**
+· Project overview `docs/PROJECT.md`
 
 
 ## Team setup
@@ -82,13 +83,21 @@ Brief `docs/01` · Scope `docs/02` · Architecture `docs/03` · Data model `docs
 ## Ownership map
 Agents edit only their own paths. Anything not listed (root config, `package.json`, CI) is owned by the lead.
 
+> This repo uses root-level `app/`, `components/`, `lib/` — **not** a `src/` prefix. Paths below are real.
+
 | Area | Owner | Paths |
 |---|---|---|
-| Frontend / UI | frontend-dev | `src/app/**`, `src/components/**`, `src/hooks/**` |
-| Backend / data | backend-dev | `supabase/**`, `src/api/**`, `server/**` |
-| Tests | qa-tester | `tests/**`, `**/*.test.*`, `docs/test-reports/**` |
+| Frontend / UI | frontend-dev | `app/**` (except `app/api/**`), `components/**`, `lib/i18n/**`, `lib/site/**`, `lib/demo/**` |
+| Backend / data | backend-dev | `app/api/**`, `supabase/**`, `lib/stripe.ts`, `lib/checkout.ts`, `lib/pricing.ts` |
+| Booking engine | booking-engineer | `lib/booking/**`, `lib/calendar/**`, `lib/time/**` |
+| Tests | qa-tester | `**/*.test.*`, `docs/test-reports/**` |
 | Specs | business-analyst | `docs/specs/**`, Backlog column of `docs/BOARD.md` |
 | Board & status | lead (main session) | `docs/BOARD.md`, `docs/STATUS.md`, `docs/decisions/**` |
+
+Agent names are canonical: **frontend-dev, backend-dev, booking-engineer, qa-tester, business-analyst,
+test-runner, security-reviewer, lead-architect** (all defined — builder/QA at `~/.claude/agents/`, the
+rest in `.claude/agents/`). Older docs that say `frontend-designer`/`backend-engineer` mean
+frontend-dev/backend-dev.
 
 <!-- Adjust the paths above to match this project's real folder layout. -->
 <!-- team-kit:end -->

@@ -1,5 +1,9 @@
 # 5. Request intake form
 
+> ⚠️ **SUPERSEDED (2026-10-22) by ADR 0011 + WEB-017.** The shipped flow is a **4-step
+> checkout-at-intake** (type → contact → add-ons/delivery → review & pay), with services/team/hours
+> moved to a post-payment onboarding form. Kept for history; do not build from this.
+
 Six phone-friendly steps take an owner from "I want a website" to a submitted request + paid onboarding fee.
 This is a **request form**, not a self-serve wizard — Harry builds and publishes the site after reviewing the submission.
 

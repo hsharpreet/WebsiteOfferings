@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-10-22 by lead_
+_Last updated: 2026-10-24 by lead_
 
 ## Shipped recently
 - **Journey horizontal + readability + add-on spin:**
@@ -82,16 +82,30 @@ _Last updated: 2026-10-22 by lead_
 - Payment flow touches billing → `security-reviewer` required before launch.
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
-## Next up (suggested cards)
-- **Slice 2**: `stripe` SDK + `POST /api/checkout` (one-time setup now + subscription anchored
-  to go-live, `allow_promotion_codes`) + success/cancel pages.
-- **Slice 3**: `POST /api/stripe/webhook` → flip `site_requests.payment_status`, store IDs,
-  email Harry; enable Stripe-emailed invoices (business + GST/HST info).
-- **Slice 4**: tie onboarding form to the paid request by token, persist to Supabase; security review.
-- **Demo upgrades** (GSAP + Lottie): barber tool-assembly, auto Roadster silhouette, nail drip +
-  stronger price-card contrast, Rowan Court scroll animation (ref: `inspiration/collections27towns`).
-- **Onboarding/subscription setup doc** (write once payment flow is wired).
-- Research done: toll-free number via **Twilio ~$2.15/mo** (cheapest; same account as SMS).
+## Planning sync (2026-10-24)
+- **`docs/PROJECT.md` filled** (was a blank template); memory-only facts now in git — **TRUAgenticAi
+  is the parent business, Bookfront the child product**, shared Hostinger VPS as a separate Coolify
+  app (≥2 GB free RAM), Cloudflare DNS per domain, don't disturb the TRUAgenticAi site.
+- **`docs/14-next-steps.md` written** — the two-track roadmap to launch (below).
+- **Agents confirmed real & runnable:** frontend-dev / backend-dev / qa-tester / business-analyst
+  (at `~/.claude/agents/`) + booking-engineer / test-runner / security-reviewer / lead-architect.
+  **Fixed `CLAUDE.md` ownership map** — the old `src/**` globs didn't match this repo's root
+  `app/` · `components/` · `lib/`; added a booking-engineer row and aligned role names.
+- Marked the two stale intake docs (`05-request-form.md`, `05-signup-wizard.md`) **SUPERSEDED** by
+  ADR 0011 + WEB-017.
+- **Notion:** connector offline this session → board not mirrored; `docs/BOARD.md` stays source of
+  truth, reconnect via `/mcp` to re-sync.
+
+## Next up — two tracks in parallel (full detail in `docs/14-next-steps.md`)
+- **Track A (Harry — accounts + live demo):** open **Stripe** (test keys + 4 prices + 2 coupons /
+  `CHRISTMAS`), **Twilio** (SMS + toll-free **~$2.15/mo**, number approval takes days — start now),
+  **Retell**; then wire **one** demo shop end-to-end (WEB-013) as a showable realistic demo.
+- **Track B (dev team — backend):** **WEB-010 Supabase** first (unblocks the rest) → **WEB-016**
+  checkout slices 3–4 (webhook/persist/subscription, needs keys) → **WEB-018** feed route →
+  **WEB-011** Resend → **WEB-012** Twilio SMS → **WEB-014** Retell. `security-reviewer` gates
+  WEB-016 + WEB-018 before launch.
+- **Decisions pending:** orphan `public/bookfront-intro.mp4` (keep via LFS / move / delete?); Terms
+  5-yr lock clause needs **lawyer review** (ADR 0009).
 
 ## Decisions made
 - See `docs/decisions/` (through ADR 0011).

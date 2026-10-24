@@ -1,5 +1,10 @@
 # 5. Signup wizard and intake
 
+> ⚠️ **SUPERSEDED (2026-10-22) by ADR 0011 + WEB-017.** This describes an earlier **self-serve
+> 7-step wizard with a 14-day trial** — a model we dropped when Bookfront pivoted to done-for-you
+> (ADR, Oct 18). The live flow is 4-step checkout-at-intake; Harry builds the site after payment.
+> Kept for history; do not build from this.
+
 Seven phone-friendly steps take an owner from email to a live site. The card is asked for only at publish, after they have seen their site. Steps 1-6 save as a draft; the owner can return by magic link.
 
 | Step | Collected | Required | Smart default |
