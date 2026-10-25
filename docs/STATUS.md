@@ -82,6 +82,16 @@ _Last updated: 2026-10-24 by lead_
 - Payment flow touches billing → `security-reviewer` required before launch.
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
+## Shipped 2026-10-24
+- **WEB-006 Cookie consent + CASL banner (EN/FR/ES)** — a fixed glass consent bar mounted globally
+  in `app/layout.tsx`. Essential cookies always on; optional **analytics defaults OFF** (decline is
+  one tap, as easy as accept — privacy-preserving). Choice persists per-visitor in localStorage via
+  pure, unit-tested helpers (`lib/consent.ts` + `lib/consent.test.ts`, 8 tests); trilingual copy in
+  `lib/i18n/consent.ts`; component `components/legal/ConsentBanner.tsx`. Reduced-motion safe, links to
+  `/privacy`. Verified: tsc clean, **55/55 tests**, full build, and in-browser at 375px (decline sets
+  `analytics:false` and survives reload). No analytics is wired yet, so the banner is honest: it gates
+  future analytics only. Added `.claude/launch.json` (dev preview config).
+
 ## Planning sync (2026-10-24)
 - **`docs/PROJECT.md` filled** (was a blank template); memory-only facts now in git — **TRUAgenticAi
   is the parent business, Bookfront the child product**, shared Hostinger VPS as a separate Coolify

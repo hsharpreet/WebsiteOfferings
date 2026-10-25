@@ -14,7 +14,6 @@ kanban-plugin: basic
 
 ## Backlog
 
-- [ ] WEB-006 Cookie consent + CASL compliance (EN/FR/ES banner) — spec: docs/specs/WEB-006-privacy.md
 - [ ] WEB-008 Client preview path (/preview/[slug]) for demo handoff — spec: docs/specs/WEB-008-preview-path.md
 - [ ] WEB-009 Admin portal MVP (view intake requests, create tenant, publish site) — spec: docs/specs/WEB-009-admin.md
 - [ ] WEB-010 Wire Supabase: apply migration 0001, generate types, server/browser clients, RLS tests — spec: docs/specs/WEB-010-supabase.md
@@ -48,6 +47,7 @@ kanban-plugin: basic
 - [x] WEB-004 Web scraper for business lead generation (scripts/find-leads.mjs)
 - [x] WEB-005 Lead CRM schema + call tracker data model (supabase/migrations/0002_leads.sql)
 - [x] WEB-007 Multi-language support (EN / FR / ES) — lib/i18n/ (portal, legal, chrome, demo)
+- [x] WEB-006 Cookie consent + CASL banner (EN/FR/ES) — fixed glass bar, essential-only default, choice stored in localStorage (`lib/consent.ts` + 8 tests), mounted globally. Verified tsc + 55 tests + build + browser (mobile 375px, decline persists).
 - [x] WEB-017 Slim intake to 4 steps + post-payment onboarding form (ADR 0011) — this session
 - [x] WEB-022 Homepage design-refinement pass — included-checklist readability panel, pricing
   moved above priority/sample, 5-year price-lock notice + Terms clause (EN/FR/ES), hero shimmer +

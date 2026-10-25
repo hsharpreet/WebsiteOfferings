@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/unbounded";
 import "@fontsource-variable/onest";
+import { ConsentBanner } from "@/components/legal/ConsentBanner";
 import { LocaleProvider } from "@/lib/i18n/context";
 import "./globals.css";
 
@@ -19,7 +20,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-CA">
-      <body><LocaleProvider>{children}</LocaleProvider></body>
+      <body><LocaleProvider>{children}<ConsentBanner /></LocaleProvider></body>
     </html>
   );
 }
