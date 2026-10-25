@@ -83,6 +83,13 @@ _Last updated: 2026-10-24 by lead_
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
 ## Shipped 2026-10-24
+- **WEB-019 Demo signature animation (real-estate)** — rebuilt `components/site/TownhomeTiles.tsx`
+  (Rowan Court) from a flat fade-in grid into a scroll-linked scene matching the other four trades:
+  three townhomes rise along the street in sequence, brass windows glow, an outlined-number watermark
+  drifts, and a sample-price chip settles in. Reduced-motion stands them still. Built with the existing
+  `motion` library (not GSAP/Lottie — those would duplicate it, against the dependency rule). The barber,
+  auto, nail and dental scenes were already strong and were left as-is. Verified: tsc clean, tests green,
+  build, and browser scroll-through at two scroll positions.
 - **WEB-006 Cookie consent + CASL banner (EN/FR/ES)** — a fixed glass consent bar mounted globally
   in `app/layout.tsx`. Essential cookies always on; optional **analytics defaults OFF** (decline is
   one tap, as easy as accept — privacy-preserving). Choice persists per-visitor in localStorage via
