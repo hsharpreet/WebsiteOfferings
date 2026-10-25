@@ -83,6 +83,13 @@ _Last updated: 2026-10-24 by lead_
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
 ## Shipped 2026-10-25
+- **First client example site + hidden /clients gallery** — `lib/clients/royal-fades.ts`, a barber
+  prospect in Chelsea, Chestermere AB (tagline "Look good. Feel good. Be royal.", shaves/beard/fresh
+  fades, map pinned to Chelsea Chestermere, real phone). Rendered at `/s/royal-fades` with
+  `isDemo:false` (clean client look). Added a client registry to `lib/site/get-site.ts`
+  (`listClientSites`, `listAllSlugs`) so client sites render + pre-render but **do not** appear on the
+  public homepage. New hidden, **noindex** `/clients` index lists them (share by link only).
+  PLACEHOLDERS to confirm with the owner: shop name, barber name ("Sam"), exact address, reviews.
 - **WEB-020 Customer onboarding flow runbook** — `docs/15-onboarding-flow.md`: the full journey
   (intake → pay → onboarding → Harry builds → live → subscription → revisions), an automated-vs-by-hand
   table, and a by-hand runbook to onboard the first client before the admin panel exists.
