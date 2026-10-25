@@ -22,7 +22,6 @@ kanban-plugin: basic
 - [ ] WEB-013 Realistic live demo: wire ONE demo shop end-to-end (toll-free → Retell AI receptionist + Twilio SMS confirmation → real booking) so it can be shown to prospects and screen-recorded for the ad. Track A deliverable — see docs/14-next-steps.md §A4. spec: docs/specs/WEB-013-demo-guide.md
 - [ ] WEB-014 AI receptionist integration (Retell) — spec: docs/specs/WEB-014-ai-receptionist.md
 - [ ] WEB-015 Two-way calendar sync (Cronofy/Nylas) — on-request paid add-on, deferred (ADR 0010)
-- [ ] WEB-020 Onboarding/subscription setup doc (steps once a client lands) — write when checkout is live (ADR 0011)
 - [ ] WEB-021 Ad creative: ~30s vertical demo video for Instagram/Facebook (screen-recorded site + demo visuals, AI-voice "How can I help you?" hook, no on-camera presenter). Script + tool choice + first cut. See docs/13-tools-and-recommendations.md
 
 ## Ready
@@ -46,6 +45,7 @@ kanban-plugin: basic
 - [x] WEB-004 Web scraper for business lead generation (scripts/find-leads.mjs)
 - [x] WEB-005 Lead CRM schema + call tracker data model (supabase/migrations/0002_leads.sql)
 - [x] WEB-007 Multi-language support (EN / FR / ES) — lib/i18n/ (portal, legal, chrome, demo)
+- [x] WEB-020 Customer onboarding flow runbook (`docs/15-onboarding-flow.md`) — full journey intake → pay → onboarding → build → live → subscription; automated-vs-manual table; by-hand runbook for the first client. Plus fixed the intake→onboarding **business-type handoff** (`lib/onboarding.ts` + 4 tests) so starter services pre-fill. Verified tsc + 59 tests + build.
 - [x] WEB-019 Demo signature animations — the four trade scenes (barber tool-assembly, auto frames, nail drip, dental sparkle) were already built; this pass rebuilt the weak **real-estate (Rowan Court) scene** into a scroll-linked "townhomes rise along the street" scene (brass windows, outlined-number watermark, sample-price reveal, reduced-motion safe). Built with the existing `motion` lib (not GSAP/Lottie — would duplicate it). Verified tsc + build + browser scroll-through. ref: inspiration/collections27towns.
 - [x] WEB-006 Cookie consent + CASL banner (EN/FR/ES) — fixed glass bar, essential-only default, choice stored in localStorage (`lib/consent.ts` + 8 tests), mounted globally. Verified tsc + 55 tests + build + browser (mobile 375px, decline persists).
 - [x] WEB-017 Slim intake to 4 steps + post-payment onboarding form (ADR 0011) — this session

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { ONBOARDING_SEED_KEY, parseBusinessTypeSeed } from "@/lib/onboarding";
 
 /**
  * Post-payment onboarding. After a client pays at intake (ADR 0011), we collect the detail
@@ -82,15 +83,11 @@ const DAY_LABELS: Record<DayKey, string> = {
 };
 
 const STORAGE_KEY = "bookfront_onboarding_v1";
-const INTAKE_KEY = "bookfront_intake_v1";
 
 function readIntakeBusinessType(): string {
   if (typeof window === "undefined") return "other";
   try {
-    const raw = localStorage.getItem(INTAKE_KEY);
-    if (!raw) return "other";
-    const parsed = JSON.parse(raw) as { businessType?: string };
-    return parsed.businessType || "other";
+    return parseBusinessTypeSeed(localStorage.getItem(ONBOARDING_SEED_KEY));
   } catch {
     return "other";
   }

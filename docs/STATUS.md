@@ -82,6 +82,15 @@ _Last updated: 2026-10-24 by lead_
 - Payment flow touches billing → `security-reviewer` required before launch.
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
+## Shipped 2026-10-25
+- **WEB-020 Customer onboarding flow runbook** — `docs/15-onboarding-flow.md`: the full journey
+  (intake → pay → onboarding → Harry builds → live → subscription → revisions), an automated-vs-by-hand
+  table, and a by-hand runbook to onboard the first client before the admin panel exists.
+- **Intake → onboarding handoff fixed** — the intake cleared its storage on submit, so the onboarding
+  form never pre-filled the business type (always "other"). Now the non-sensitive business type is
+  carried via `lib/onboarding.ts` (`ONBOARDING_SEED_KEY` + `parseBusinessTypeSeed`, 4 unit tests);
+  personal details are still cleared. Verified tsc + 59 tests + build.
+
 ## Shipped 2026-10-24
 - **WEB-019 Demo signature animation (real-estate)** — rebuilt `components/site/TownhomeTiles.tsx`
   (Rowan Court) from a flat fade-in grid into a scroll-linked scene matching the other four trades:

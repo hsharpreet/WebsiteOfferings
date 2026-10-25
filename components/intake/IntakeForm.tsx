@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
 import { money, PRICING, computeQuote, type Delivery, type Quote } from "@/lib/pricing";
 
 // ── Types ──────────────────────────────────────────────────────────
@@ -105,6 +106,13 @@ export function IntakeForm() {
   const handleSubmit = async () => {
     if (submitting) return;
     setSubmitting(true);
+    // Carry only the (non-sensitive) business type to the onboarding form, which pre-fills
+    // starter services from it. The intake draft (with personal details) is cleared below.
+    try {
+      localStorage.setItem(ONBOARDING_SEED_KEY, JSON.stringify({ businessType: data.businessType }));
+    } catch {
+      // storage blocked — onboarding just falls back to its generic default
+    }
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
