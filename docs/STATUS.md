@@ -83,6 +83,13 @@ _Last updated: 2026-10-24 by lead_
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
 ## Shipped 2026-10-25
+- **AI-receptionist strategy locked in (ADR/docs 12):** the **Bookfront** toll-free number runs the AI
+  receptionist — it *is* the live demo of the add-on. Royal Fades (and other demo shops) get **no**
+  receptionist; SMS (booking confirm/reschedule/cancel) is what ties to Royal Fades.
+  - `docs/retell-bookfront-agent.md` + a generated **PDF** (mini-model, guardrails, system prompt) to
+    upload to the Bookfront Retell agent. (`docs/retell-royal-fades-agent.md` kept as a per-client template.)
+  - **SMS templates** `lib/sms-templates.ts` (+ 7 tests): confirmation / day-before / morning / reschedule
+    / cancel / review, tenant-agnostic, ready for WEB-012 to send via Twilio. Verified tsc + 66 tests + build.
 - **First client example site + hidden /clients gallery** — `lib/clients/royal-fades.ts`, a barber
   prospect in Chelsea, Chestermere AB (tagline "Look good. Feel good. Be royal.", shaves/beard/fresh
   fades, map pinned to Chelsea Chestermere, real phone). Rendered at `/s/royal-fades` with
