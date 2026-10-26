@@ -82,6 +82,18 @@ _Last updated: 2026-10-24 by lead_
 - Payment flow touches billing → `security-reviewer` required before launch.
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
+## Shipped 2026-10-25 (later)
+- **Toll-free SMS compliance (Twilio verification):** new public **`/messaging`** page (opt-in policy
+  proof: program description, opt-in, frequency, "msg & data rates may apply", STOP/HELP, privacy),
+  linked from the footer. Booking form now shows an **SMS consent line** at the phone field (the opt-in
+  point) linking to /messaging. Privacy "Texts and email" expanded (EN/FR/ES) with opt-in + STOP/HELP +
+  rates + no-marketing-sharing. Confirmation SMS already carries the STOP line. URLs for the form:
+  /terms, /privacy, /messaging.
+- **Phone set to toll-free (877) 798-5566** across nav/legal (EN/FR/ES).
+- **Pricing de-duplicated on the homepage:** removed the hero price line and the pricing restated in the
+  features lead (EN/FR/ES); price now lives only in **Simple Pricing**. (Stats row + CTA button still
+  say $199/$50 — left as conversion elements; can strip on request.)
+
 ## Shipped 2026-10-25
 - **AI-receptionist strategy locked in (ADR/docs 12):** the **Bookfront** toll-free number runs the AI
   receptionist — it *is* the live demo of the add-on. Royal Fades (and other demo shops) get **no**

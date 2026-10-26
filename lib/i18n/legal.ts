@@ -34,7 +34,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Texts and email",
-      p: "Booking messages are about a visit the person requested. A marketing text, including a win-back offer, goes out only with separate consent, and it includes who it is from and a way to stop. That is our reading of Canada's anti-spam law.",
+      p: "Booking messages are service texts about a visit the person requested: a confirmation, reminders the day before and the morning of, and a notice if they reschedule or cancel. A person opts in by giving their mobile number when they book, and can reply STOP to stop or HELP for help; message and data rates may apply. We do not share mobile numbers with third parties for marketing. A marketing text, like a win-back offer, goes out only with separate consent and always says who it is from and how to stop. Full details are on our Messaging terms page at bookfront.ca/messaging. This follows Canada's anti-spam law.",
     },
     {
       h: "Who helps us",
@@ -113,7 +113,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Textos et courriels",
-      p: "Les messages de rendez-vous concernent une visite que la personne a demandée. Un texto commercial, y compris une offre de retour, part seulement avec un consentement distinct, et il indique l'expéditeur et un moyen d'arrêter. C'est notre lecture de la Loi canadienne anti-pourriel.",
+      p: "Les messages de rendez-vous sont des textos de service pour une visite demandée : une confirmation, des rappels la veille et le matin même, et un avis en cas de report ou d'annulation. La personne consent en donnant son numéro de mobile au moment de réserver, et peut répondre STOP pour arrêter ou HELP pour de l'aide; des frais de messagerie et de données peuvent s'appliquer. Nous ne partageons pas les numéros avec des tiers à des fins commerciales. Un texto commercial, comme une offre de retour, part seulement avec un consentement distinct et indique toujours l'expéditeur et comment arrêter. Les détails sont sur notre page des conditions de messagerie à bookfront.ca/messaging. C'est conforme à la Loi canadienne anti-pourriel.",
     },
     {
       h: "Qui nous aide",
@@ -192,7 +192,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Mensajes y correo",
-      p: "Los mensajes de una cita son sobre una visita que la persona pidió. Un mensaje comercial, incluida una oferta para volver, sale solo con un consentimiento aparte, y dice quién lo envía y cómo detenerlo. Así leemos la ley canadiense contra el spam.",
+      p: "Los mensajes de una cita son textos de servicio sobre una visita que la persona pidió: una confirmación, recordatorios el día antes y la mañana del día, y un aviso si cambia o cancela. La persona da su consentimiento al poner su número de móvil al reservar, y puede responder STOP para parar o HELP para ayuda; pueden aplicar tarifas de mensajes y datos. No compartimos números con terceros para marketing. Un mensaje comercial, como una oferta para volver, sale solo con un consentimiento aparte e indica siempre quién lo envía y cómo detenerlo. Los detalles están en nuestra página de términos de mensajería en bookfront.ca/messaging. Esto sigue la ley canadiense contra el spam.",
     },
     {
       h: "Quién nos ayuda",

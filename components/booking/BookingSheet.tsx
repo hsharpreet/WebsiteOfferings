@@ -280,8 +280,13 @@ export function BookingSheet({
                         onChange={(v) => setForm((f) => ({ ...f, email: v }))}
                         error={touched && !emailOk ? "Check the email address." : undefined}
                       />
-                      <p className="m-0 text-sm text-chrome">
-                        We&apos;ll text you a confirmation and a reminder the day before. Nothing else.
+                      <p className="m-0 text-xs text-chrome">
+                        By booking, you agree to receive appointment text messages (a confirmation and
+                        reminders) at this number. Msg &amp; data rates may apply. Reply STOP to opt out,
+                        HELP for help. See our{" "}
+                        <a href="/messaging" className="underline" target="_blank" rel="noopener noreferrer">
+                          Messaging terms
+                        </a>.
                       </p>
                       <button type="submit" className="btn btn-primary mt-1 w-full">
                         Book {when}

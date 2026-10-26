@@ -64,7 +64,7 @@ const en = {
     { href: "/s/rowan-court", badge: "Townhomes", badgeClass: "portal-demo-badge portal-demo-badge-brass", name: "Rowan Court Towns", location: "Edmonton, AB", desc: "Sample plans · animated tiles · not for sale" },
   ],
   featuresTitle: "Everything in every site",
-  featuresLead: "Christmas rate until 31 December 2026: $199, then $50 a month, for a website. After that, $499 and $125. The 60% is only with the website.",
+  featuresLead: "Everything below comes with every website — no extra fees and no tiers. The price is in Simple Pricing.",
   features: [
     { icon: "🪟", title: "A site that looks custom", body: "One page with a hero, services, team, hours, questions and reviews." },
     { icon: "📅", title: "Online booking built in", body: "Clients book any time. No marketplace. The customer list stays yours." },
@@ -189,7 +189,7 @@ const fr: typeof en = {
     { href: "/s/rowan-court", badge: "Maisons de ville", badgeClass: "portal-demo-badge portal-demo-badge-brass", name: "Rowan Court Towns", location: "Edmonton, AB", desc: "Plans d'exemple · tuiles animées · pas à vendre" },
   ],
   featuresTitle: "Tout est inclus",
-  featuresLead: "Tarif des Fêtes jusqu'au 31 décembre 2026 : 199 $, puis 50 $ par mois, pour un site. Ensuite, 499 $ et 125 $. Le 60 % vaut seulement avec le site.",
+  featuresLead: "Tout ce qui suit vient avec chaque site — sans frais ni paliers. Le prix est dans la section Tarif simple.",
   features: [
     { icon: "🪟", title: "Un site qui a l'air sur mesure", body: "Une page : accueil, services, équipe, heures, questions et avis." },
     { icon: "📅", title: "Réservation en ligne", body: "Les clients réservent en tout temps. Aucune place de marché. La liste vous appartient." },
@@ -314,7 +314,7 @@ const es: typeof en = {
     { href: "/s/rowan-court", badge: "Casas adosadas", badgeClass: "portal-demo-badge portal-demo-badge-brass", name: "Rowan Court Towns", location: "Edmonton, AB", desc: "Planos de ejemplo · fichas animadas · no está a la venta" },
   ],
   featuresTitle: "Todo entra en cada sitio",
-  featuresLead: "Tarifa de Navidad hasta el 31 de diciembre de 2026: $199 y luego $50 al mes, por un sitio. Después, $499 y $125. El 60% vale solo con el sitio.",
+  featuresLead: "Todo lo de abajo viene con cada sitio — sin cargos extra ni niveles. El precio está en Precios simples.",
   features: [
     { icon: "🪟", title: "Un sitio que parece a medida", body: "Una página con inicio, servicios, equipo, horarios, preguntas y reseñas." },
     { icon: "📅", title: "Reservas en línea", body: "Los clientes reservan a cualquier hora. Sin marketplace. La lista es suya." },

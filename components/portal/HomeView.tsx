@@ -63,15 +63,6 @@ export function HomeView() {
                 <Link href="/request" className="btn btn-primary portal-cta">{t.cta}</Link>
                 <a href="#demos" className="btn btn-glass portal-cta-secondary">{t.ctaSecondary}</a>
               </div>
-              <p className="portal-hero-price">
-                <span className="portal-price-was">{t.priceWasSetup}</span>
-                {t.priceSetup}
-                {" · "}
-                <span className="portal-price-was">{t.priceWasMonth}</span>
-                {t.priceMonth}
-                {" · "}
-                {t.priceTail}
-              </p>
             </div>
 
             <div className="pane portal-quad-box portal-quad-price" id="pricing">
@@ -267,6 +258,8 @@ export function HomeView() {
           <Link href="/privacy" className="underline">{t.privacy}</Link>
           {" · "}
           <Link href="/terms" className="underline">{t.terms}</Link>
+          {" · "}
+          <Link href="/messaging" className="underline">Messaging</Link>
         </p>
         <p className="text-chrome/80 text-xs mt-3 mx-auto max-w-xl">{t.footerNote}</p>
       </footer>
