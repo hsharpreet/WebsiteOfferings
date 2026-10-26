@@ -82,6 +82,17 @@ _Last updated: 2026-10-24 by lead_
 - Payment flow touches billing → `security-reviewer` required before launch.
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
+## 🚀 LIVE — 2026-10-26
+**bookfront.ca is deployed and live** on the shared Hostinger VPS (72.61.11.37) as the `bookfront`
+Docker app on Traefik's `proxy` network, beside TruAgenticAI (untouched). Valid Let's Encrypt cert
+(auto via `mytlschallenge`). All public routes 200: `/`, `/messaging`, `/privacy`, `/terms`, `/clients`,
+`/s/royal-fades`. Cloned to `/opt/bookfront` via a read-only GitHub **deploy key**. Update flow:
+`cd /opt/bookfront && git pull && docker compose up -d --build`.
+- **Twilio verification can now use the real public URLs** (bookfront.ca/messaging, /privacy, /terms)
+  instead of screenshots.
+- Next: WEB-010 Supabase (real bookings + Royal Fades SMS); migrate DNS to Cloudflare before tenant
+  subdomains; pass `NEXT_PUBLIC_*` as build args when the Supabase/Stripe client code lands.
+
 ## Deploy prep 2026-10-25
 - **Domain bought:** bookfront.ca (whc.ca, activating). Decision: own domain, **same VPS** as
   TruAgenticAI, separate app. Subpath rejected (breaks tenant subdomains + branding).
