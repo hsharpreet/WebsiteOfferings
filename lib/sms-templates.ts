@@ -27,7 +27,8 @@ function manageLine(manageUrl?: string): string {
 }
 
 export function bookingConfirmationSms(b: BookingSms): string {
-  return `Booked! ${serviceWithWho(b.service, b.staffName)} at ${b.shopName}\n${b.whenText}.${manageLine(b.manageUrl)}`;
+  // The confirmation is usually the first message a customer gets, so it carries the opt-out line.
+  return `Booked! ${serviceWithWho(b.service, b.staffName)} at ${b.shopName}\n${b.whenText}.${manageLine(b.manageUrl)}\nReply STOP to opt out.`;
 }
 
 export function reminderDayBeforeSms(b: BookingSms): string {

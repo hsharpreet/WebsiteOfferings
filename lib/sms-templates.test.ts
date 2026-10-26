@@ -24,6 +24,7 @@ describe("booking SMS templates", () => {
     expect(msg).toContain("Royal Fades");
     expect(msg).toContain("Tue Oct 27, 2:00 pm");
     expect(msg).toContain("https://bookfront.ca/b/abc");
+    expect(msg).toContain("Reply STOP to opt out.");
   });
 
   it("omits the person when no staff is given, and the manage line when no URL", () => {
