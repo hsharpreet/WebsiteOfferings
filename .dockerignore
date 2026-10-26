@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.git
+.github
+.env
+.env.*
+!.env.example
+npm-debug.log*
+*.md
+docs
+inspiration
+.claude
+coverage
+.vscode

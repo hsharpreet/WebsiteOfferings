@@ -9,7 +9,8 @@ const previewExport = process.env.PREVIEW_EXPORT === "1";
 const nextConfig: NextConfig = {
   cacheComponents: !previewExport,
   partialPrefetching: !previewExport,
-  ...(previewExport ? { output: "export" as const, images: { unoptimized: true } } : {}),
+  // Normal production build emits a standalone server (small Docker image); preview exports static HTML.
+  ...(previewExport ? { output: "export" as const, images: { unoptimized: true } } : { output: "standalone" as const }),
   turbopack: {
     rules: {
       "*.css": {

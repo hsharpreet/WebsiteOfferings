@@ -82,6 +82,19 @@ _Last updated: 2026-10-24 by lead_
 - Payment flow touches billing → `security-reviewer` required before launch.
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
 
+## Deploy prep 2026-10-25
+- **Domain bought:** bookfront.ca (whc.ca, activating). Decision: own domain, **same VPS** as
+  TruAgenticAI, separate app. Subpath rejected (breaks tenant subdomains + branding).
+- **Inspected the VPS (read-only):** srv1138035.hstgr.cloud, **IP 72.61.11.37**, Ubuntu 24.04, KVM 2,
+  low load. Runs **Hostinger Docker Manager** (not Coolify). Existing `root` compose stack (6 containers:
+  **Traefik 80/443**, n8n, postgres, wordpress, lovable, db) serves TruAgenticAI — **do not touch**.
+- **Prep done:** `Dockerfile` (Next 16 standalone, pnpm), `.dockerignore`, `output: "standalone"` in
+  `next.config.ts` (standalone `server.js` builds ✓). Full plan in **`docs/16-deploy.md`**: Bookfront
+  deploys as a separate Compose app joining Traefik's network with routing labels; DNS bookfront.ca →
+  72.61.11.37 (Cloudflare recommended for the `*.bookfront.ca` wildcard).
+- **Still to confirm on the box:** Traefik's network name + certresolver name (two read-only commands in
+  docs/16) → fill the compose placeholders. Then DNS when the domain activates.
+
 ## Shipped 2026-10-25 (later)
 - **Toll-free SMS compliance (Twilio verification):** new public **`/messaging`** page (opt-in policy
   proof: program description, opt-in, frequency, "msg & data rates may apply", STOP/HELP, privacy),
