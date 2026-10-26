@@ -1,0 +1,34 @@
+# Bookfront production deploy — joins the existing Traefik on the shared Hostinger VPS.
+# Mirrors the working label pattern from the TruAgenticAI (lovable) service exactly:
+#   entrypoint "websecure", certresolver "mytlschallenge", external network "proxy".
+# Nothing in the existing `root` stack is touched — Bookfront is its own project.
+#
+# Deploy on the VPS (web console / SSH):
+#   git clone https://github.com/hsharpreet/WebsiteOfferings.git /opt/bookfront
+#   cd /opt/bookfront
+#   cp .env.example .env   # then set at least NEXT_PUBLIC_APP_URL / NEXT_PUBLIC_ROOT_DOMAIN
+#   docker compose up -d --build
+#
+# Note: Next.js inlines NEXT_PUBLIC_* at BUILD time. The marketing site + demos build fine
+# without them; when the Supabase/Stripe client code lands (WEB-010+), pass those NEXT_PUBLIC_*
+# as build args (see docs/16-deploy.md) and rebuild.
+
+services:
+  bookfront:
+    build: .
+    image: bookfront:latest
+    container_name: bookfront
+    restart: unless-stopped
+    env_file: .env
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.bookfront.entrypoints=websecure"
+      - "traefik.http.routers.bookfront.rule=Host(`bookfront.ca`) || Host(`www.bookfront.ca`)"
+      - "traefik.http.routers.bookfront.tls.certresolver=mytlschallenge"
+      - "traefik.http.services.bookfront.loadbalancer.server.port=3000"
+
+networks:
+  proxy:
+    external: true

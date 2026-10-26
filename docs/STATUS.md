@@ -92,8 +92,11 @@ _Last updated: 2026-10-24 by lead_
   `next.config.ts` (standalone `server.js` builds ✓). Full plan in **`docs/16-deploy.md`**: Bookfront
   deploys as a separate Compose app joining Traefik's network with routing labels; DNS bookfront.ca →
   72.61.11.37 (Cloudflare recommended for the `*.bookfront.ca` wildcard).
-- **Still to confirm on the box:** Traefik's network name + certresolver name (two read-only commands in
-  docs/16) → fill the compose placeholders. Then DNS when the domain activates.
+- **Compose finalized** (`compose.yml`): confirmed Traefik pattern from TruAgenticAI (`lovable`) —
+  external network **`proxy`**, entrypoint **`websecure`**, cert-resolver **`mytlschallenge`**, port 3000.
+  Ready to deploy. **Only blocker:** DNS — change `A @` at whc.ca to **72.61.11.37**, then on the VPS
+  `git clone → cp .env → docker compose up -d --build` (steps in docs/16). TruAgenticAI = lovable
+  container; `root` stack untouched.
 
 ## Shipped 2026-10-25 (later)
 - **Toll-free SMS compliance (Twilio verification):** new public **`/messaging`** page (opt-in policy

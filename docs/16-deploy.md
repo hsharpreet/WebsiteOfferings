@@ -80,7 +80,29 @@ Point the domain at the VPS. Two options:
 5. Verify https://bookfront.ca loads; check the Traefik cert issued.
 6. `security-reviewer` before taking real payments/bookings.
 
+## Confirmed & finalized (2026-10-25)
+Inspected the working TruAgenticAI service (`root_lovable_1`, an nginx container serving
+`truagenticai.com`). Bookfront mirrors its Traefik pattern exactly:
+- **External network to join:** `proxy`
+- **Entrypoint:** `websecure` · **Cert-resolver:** `mytlschallenge` · **Container port:** 3000
+- The finished compose is committed as **`compose.yml`** at the repo root (no placeholders left).
+
+**Deploy steps (VPS web console / SSH):**
+```
+git clone https://github.com/hsharpreet/WebsiteOfferings.git /opt/bookfront
+cd /opt/bookfront
+cp .env.example .env     # set NEXT_PUBLIC_APP_URL=https://bookfront.ca, NEXT_PUBLIC_ROOT_DOMAIN=bookfront.ca
+docker compose up -d --build
+```
+Then open https://bookfront.ca — Traefik requests the cert via `mytlschallenge` on first hit (DNS must
+already resolve to 72.61.11.37). Check `docker logs bookfront` and the Docker Manager for the new app.
+
+**Build-time env (later):** Next.js inlines `NEXT_PUBLIC_*` during `pnpm build`. The marketing site +
+demos build without them. When the Supabase/Stripe **client** code lands, pass those `NEXT_PUBLIC_*` as
+Docker **build args** (add `ARG`/`ENV` in the Dockerfile + `args:` in compose) and rebuild.
+
 ## Notes
 - Public pages can sit behind Cloudflare's cache later; **availability/booking endpoints must never be
   cached** (CLAUDE.md rule 6).
-- Keep the Bookfront app isolated from the `root` stack — shared Traefik network only, no shared db.
+- Keep the Bookfront app isolated from the `root` stack — shared Traefik `proxy` network only, no shared db.
+- TruAgenticAI.com = the `lovable` nginx container; don't change the `root` compose.
