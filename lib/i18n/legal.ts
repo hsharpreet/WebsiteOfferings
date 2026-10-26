@@ -22,7 +22,7 @@ const en: LegalDocCopy = {
   privacy: [
     {
       h: "Who we are",
-      p: "Bookfront is a Canadian business in Alberta. We build and host websites with online booking for local service shops. Email hello@bookfront.ca or call 365-300-5095. This policy follows the Personal Information Protection and Electronic Documents Act and Alberta's Personal Information Protection Act.",
+      p: "Bookfront is a Canadian business in Alberta. We build and host websites with online booking for local service shops. Email hello@bookfront.ca or call (877) 798-5566. This policy follows the Personal Information Protection and Electronic Documents Act and Alberta's Personal Information Protection Act.",
     },
     {
       h: "What we collect",
@@ -46,7 +46,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Your choices",
-      p: "You can ask to see your information, correct it, or withdraw consent. Some information is required to run the booking, so withdrawing it may close the service. Write to hello@bookfront.ca or call 365-300-5095.",
+      p: "You can ask to see your information, correct it, or withdraw consent. Some information is required to run the booking, so withdrawing it may close the service. Write to hello@bookfront.ca or call (877) 798-5566.",
     },
     {
       h: "Cookies",
@@ -88,7 +88,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Liability and law",
-      p: "We are not liable for lost profit, lost bookings or indirect loss. If we are liable, the limit is the fees you paid us in the month before the claim. Alberta law applies, and the courts of Alberta hear disputes. Questions: hello@bookfront.ca or 365-300-5095.",
+      p: "We are not liable for lost profit, lost bookings or indirect loss. If we are liable, the limit is the fees you paid us in the month before the claim. Alberta law applies, and the courts of Alberta hear disputes. Questions: hello@bookfront.ca or (877) 798-5566.",
     },
   ],
 };
@@ -101,7 +101,7 @@ const fr: LegalDocCopy = {
   privacy: [
     {
       h: "Qui nous sommes",
-      p: "Bookfront est une entreprise canadienne en Alberta. Nous bâtissons et hébergeons des sites avec réservation en ligne pour des commerces de services locaux. Écrivez à hello@bookfront.ca ou appelez le 365-300-5095. Cette politique suit la Loi sur la protection des renseignements personnels et les documents électroniques et la Personal Information Protection Act de l'Alberta.",
+      p: "Bookfront est une entreprise canadienne en Alberta. Nous bâtissons et hébergeons des sites avec réservation en ligne pour des commerces de services locaux. Écrivez à hello@bookfront.ca ou appelez le (877) 798-5566. Cette politique suit la Loi sur la protection des renseignements personnels et les documents électroniques et la Personal Information Protection Act de l'Alberta.",
     },
     {
       h: "Ce que nous recueillons",
@@ -125,7 +125,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Vos choix",
-      p: "Vous pouvez demander à voir vos renseignements, les corriger ou retirer votre consentement. Certains renseignements sont nécessaires pour la réservation : les retirer peut fermer le service. Écrivez à hello@bookfront.ca ou appelez le 365-300-5095.",
+      p: "Vous pouvez demander à voir vos renseignements, les corriger ou retirer votre consentement. Certains renseignements sont nécessaires pour la réservation : les retirer peut fermer le service. Écrivez à hello@bookfront.ca ou appelez le (877) 798-5566.",
     },
     {
       h: "Témoins",
@@ -167,7 +167,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Responsabilité et droit",
-      p: "Nous ne sommes pas responsables du profit perdu, des rendez-vous perdus ou d'un dommage indirect. Si nous sommes responsables, le plafond est les frais payés le mois précédant la réclamation. Le droit de l'Alberta s'applique, et les tribunaux de l'Alberta entendent les différends. Questions : hello@bookfront.ca ou 365-300-5095.",
+      p: "Nous ne sommes pas responsables du profit perdu, des rendez-vous perdus ou d'un dommage indirect. Si nous sommes responsables, le plafond est les frais payés le mois précédant la réclamation. Le droit de l'Alberta s'applique, et les tribunaux de l'Alberta entendent les différends. Questions : hello@bookfront.ca ou (877) 798-5566.",
     },
   ],
 };
@@ -180,7 +180,7 @@ const es: LegalDocCopy = {
   privacy: [
     {
       h: "Quiénes somos",
-      p: "Bookfront es un negocio canadiense en Alberta. Armamos y alojamos sitios con reservas en línea para negocios de servicios locales. Escriba a hello@bookfront.ca o llame al 365-300-5095. Esta política sigue la ley federal de protección de datos personales de Canadá y la Personal Information Protection Act de Alberta.",
+      p: "Bookfront es un negocio canadiense en Alberta. Armamos y alojamos sitios con reservas en línea para negocios de servicios locales. Escriba a hello@bookfront.ca o llame al (877) 798-5566. Esta política sigue la ley federal de protección de datos personales de Canadá y la Personal Information Protection Act de Alberta.",
     },
     {
       h: "Qué recogemos",
@@ -204,7 +204,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Sus opciones",
-      p: "Puede pedir ver su información, corregirla o retirar el consentimiento. Algunos datos hacen falta para las reservas, así que retirarlos puede cerrar el servicio. Escriba a hello@bookfront.ca o llame al 365-300-5095.",
+      p: "Puede pedir ver su información, corregirla o retirar el consentimiento. Algunos datos hacen falta para las reservas, así que retirarlos puede cerrar el servicio. Escriba a hello@bookfront.ca o llame al (877) 798-5566.",
     },
     {
       h: "Cookies",
@@ -246,7 +246,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Responsabilidad y ley",
-      p: "No respondemos por lucro perdido, citas perdidas o daño indirecto. Si respondemos, el tope es lo que nos pagó el mes anterior al reclamo. Rige la ley de Alberta, y los tribunales de Alberta ven los conflictos. Preguntas: hello@bookfront.ca o 365-300-5095.",
+      p: "No respondemos por lucro perdido, citas perdidas o daño indirecto. Si respondemos, el tope es lo que nos pagó el mes anterior al reclamo. Rige la ley de Alberta, y los tribunales de Alberta ven los conflictos. Preguntas: hello@bookfront.ca o (877) 798-5566.",
     },
   ],
 };

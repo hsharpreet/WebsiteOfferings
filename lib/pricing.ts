@@ -17,8 +17,8 @@ export const PRICING = {
   priorityDays: 2,
   launchOffPercent: 60,
   referralOffPercent: 15,
-  phoneDisplay: "365-300-5095",
-  phoneHref: "tel:+13653005095",
+  phoneDisplay: "(877) 798-5566",
+  phoneHref: "tel:+18777985566",
   email: "hello@bookfront.ca",
 } as const;
 
