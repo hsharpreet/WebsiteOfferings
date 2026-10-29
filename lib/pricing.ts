@@ -25,25 +25,61 @@ export const PRICING = {
   legalName: "Tru Agentic AI Inc.",
 } as const;
 
+/**
+ * AI receptionist (Retell). Our cost is per minute, so the price defines what is included
+ * (ADR 0012). Regular $250/mo. CHRISTMAS: 60% off with a Bookfront website → $99 (rounded
+ * down in the customer's favour, like $499 → $199); 50% off on its own → $125. One-time setup
+ * covers building the agent and is waived with a website. Premium and overage are never
+ * discounted. Cancel anytime.
+ */
+export const AI_RECEPTIONIST = {
+  regularMonthly: 250,
+  launchWithWebsite: 99,
+  launchAlone: 125,
+  setupFee: 99,
+  includedMinutes: 250,
+  /** Upgrade to a top-tier model (latest GPT / Claude) for complex calls. */
+  premiumMonthly: 50,
+  overageStandard: 0.35,
+  overagePremium: 0.6,
+} as const;
+
+/** Reminder texts included with a website plan; extras are sold in blocks. ~1¢ each to us. */
+export const SMS_ALLOWANCE = {
+  includedMonthly: 500,
+  extraBlockSize: 1000,
+  extraBlockPrice: 15,
+} as const;
+
+export const EXTRAS = {
+  /** We register and manage the customer's own domain. */
+  managedDomainMonthly: 5,
+  /** Languages included in a website; more are quoted. */
+  includedLanguages: 2,
+  extraRevision: 25,
+  guaranteeDays: 30,
+  priceLockYears: 5,
+  /** The CHRISTMAS code ends; new customers then pay the regular price (Competition Act). */
+  promoEnds: "31 December 2026",
+} as const;
+
 export function money(amount: number): string {
   return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
 }
 
-/**
- * Chargeable add-ons and their regular vs launch (Christmas) monthly price.
- * The launch figures are authoritative (they match the homepage); we do not re-derive
- * them from the 60% headline, which would leave $199.60-style rounding artefacts.
- * See ADR 0011 (CHRISTMAS discounts the core package and the add-ons).
- */
-export const ADDON_PRICES = {
-  ai_receptionist: { regularMonthly: 247.5, launchMonthly: 99 },
-} as const;
-
 export type Delivery = "standard" | "priority";
+/** "website" = the website package (AI optional); "ai_only" = the AI receptionist on its own. */
+export type Plan = "website" | "ai_only";
+/** Free bookfront.ca subdomain, a domain the customer owns, or one we register and manage. */
+export type DomainChoice = "subdomain" | "own" | "managed";
 
 export interface QuoteInput {
+  /** Defaults to "website". */
+  plan?: Plan;
+  /** "ai_receptionist" (website plan only — implied on ai_only) and "ai_premium". */
   addons: string[];
   delivery: Delivery;
+  domain?: DomainChoice;
   /** Promo code the customer typed. "CHRISTMAS" (any case) applies the launch rate. */
   code: string;
 }
@@ -74,43 +110,66 @@ export function isChristmasCode(code: string): boolean {
 
 /**
  * The single source of truth for what the checkout shows and charges.
- * Due now = one-time items (setup, optional priority build).
- * Monthly = recurring items (subscription, optional AI receptionist), billed from go-live.
- * Priority is a flat rush fee and is never discounted. Referral pricing is applied by
- * Harry after the referral is confirmed (ADR 0011), not in self-serve checkout.
+ * Due now = one-time items (setup, optional priority build, AI setup).
+ * Monthly = recurring items, billed from go-live.
+ * Priority, Premium AI, the managed domain and overage are flat and never discounted.
+ * Referral pricing is applied by Harry after the referral is confirmed (ADR 0011).
  */
 export function computeQuote(input: QuoteInput): Quote {
   const codeApplied = isChristmasCode(input.code);
+  const plan: Plan = input.plan ?? "website";
+  const withWebsite = plan === "website";
+  const wantsAI = !withWebsite || input.addons.includes("ai_receptionist");
+  const ai = AI_RECEPTIONIST;
 
-  const dueNowLines: QuoteLine[] = [
-    {
+  const dueNowLines: QuoteLine[] = [];
+  const monthlyLines: QuoteLine[] = [];
+
+  if (withWebsite) {
+    dueNowLines.push({
       label: "Website setup",
       regular: PRICING.setupRegular,
       payable: codeApplied ? PRICING.setupLaunch : PRICING.setupRegular,
-    },
-  ];
-  if (input.delivery === "priority") {
-    dueNowLines.push({
-      label: "Priority build (2 business days)",
-      regular: PRICING.priorityFee,
-      payable: PRICING.priorityFee,
     });
-  }
-
-  const monthlyLines: QuoteLine[] = [
-    {
-      label: "Monthly subscription",
+    if (input.delivery === "priority") {
+      dueNowLines.push({
+        label: "Priority build (2 business days)",
+        regular: PRICING.priorityFee,
+        payable: PRICING.priorityFee,
+      });
+    }
+    monthlyLines.push({
+      label: "Website monthly",
       regular: PRICING.monthlyRegular,
       payable: codeApplied ? PRICING.monthlyLaunch : PRICING.monthlyRegular,
-    },
-  ];
-  if (input.addons.includes("ai_receptionist")) {
-    const addon = ADDON_PRICES.ai_receptionist;
-    monthlyLines.push({
-      label: "AI receptionist",
-      regular: addon.regularMonthly,
-      payable: codeApplied ? addon.launchMonthly : addon.regularMonthly,
     });
+    if (input.domain === "managed") {
+      monthlyLines.push({
+        label: "Domain registered and managed for you",
+        regular: EXTRAS.managedDomainMonthly,
+        payable: EXTRAS.managedDomainMonthly,
+      });
+    }
+  }
+
+  if (wantsAI) {
+    dueNowLines.push({
+      label: withWebsite ? "AI receptionist setup (waived with a website)" : "AI receptionist setup",
+      regular: ai.setupFee,
+      payable: withWebsite ? 0 : ai.setupFee,
+    });
+    monthlyLines.push({
+      label: `AI receptionist (${ai.includedMinutes} min a month)`,
+      regular: ai.regularMonthly,
+      payable: codeApplied ? (withWebsite ? ai.launchWithWebsite : ai.launchAlone) : ai.regularMonthly,
+    });
+    if (input.addons.includes("ai_premium")) {
+      monthlyLines.push({
+        label: "Premium AI model",
+        regular: ai.premiumMonthly,
+        payable: ai.premiumMonthly,
+      });
+    }
   }
 
   return {

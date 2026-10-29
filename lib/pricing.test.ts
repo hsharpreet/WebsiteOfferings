@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeQuote, isChristmasCode, PRICING } from "@/lib/pricing";
+import { AI_RECEPTIONIST, computeQuote, EXTRAS, isChristmasCode, PRICING } from "@/lib/pricing";
 
 describe("isChristmasCode", () => {
   it("matches regardless of case and surrounding space", () => {
@@ -31,9 +31,9 @@ describe("computeQuote", () => {
     expect(q.monthlyRegular).toBe(PRICING.monthlyRegular);
   });
 
-  it("discounts the AI receptionist add-on too", () => {
+  it("discounts the AI receptionist 60% with a website: $250 → $99", () => {
     const q = computeQuote({ addons: ["ai_receptionist"], delivery: "standard", code: "CHRISTMAS" });
-    expect(q.monthlyRegular).toBe(125 + 247.5);
+    expect(q.monthlyRegular).toBe(125 + 250);
     expect(q.monthlyPayable).toBe(50 + 99);
   });
 
@@ -45,8 +45,52 @@ describe("computeQuote", () => {
     expect(priorityLine?.payable).toBe(PRICING.priorityFee);
   });
 
-  it("keeps the AI add-on out of the one-time total", () => {
+  it("waives the AI setup fee with a website but still shows it struck through", () => {
     const q = computeQuote({ addons: ["ai_receptionist"], delivery: "standard", code: "CHRISTMAS" });
-    expect(q.dueNowPayable).toBe(PRICING.setupLaunch); // AI is recurring only
+    expect(q.dueNowPayable).toBe(PRICING.setupLaunch); // AI setup is $0 with a website
+    expect(q.dueNowRegular).toBe(PRICING.setupRegular + AI_RECEPTIONIST.setupFee);
+    const setup = q.dueNowLines.find((l) => l.label.startsWith("AI receptionist setup"));
+    expect(setup?.payable).toBe(0);
+  });
+
+  it("charges nothing for the AI receptionist unless it is chosen", () => {
+    const q = computeQuote({ addons: [], delivery: "standard", code: "CHRISTMAS" });
+    expect(q.monthlyLines.map((l) => l.label)).toEqual(["Website monthly"]);
+    expect(q.dueNowLines.map((l) => l.label)).toEqual(["Website setup"]);
+  });
+
+  it("adds the managed domain at $5/mo, never discounted", () => {
+    const q = computeQuote({ addons: [], delivery: "standard", domain: "managed", code: "CHRISTMAS" });
+    expect(q.monthlyPayable).toBe(PRICING.monthlyLaunch + EXTRAS.managedDomainMonthly);
+    const own = computeQuote({ addons: [], delivery: "standard", domain: "own", code: "CHRISTMAS" });
+    expect(own.monthlyPayable).toBe(PRICING.monthlyLaunch); // connecting your own domain is free
+  });
+});
+
+describe("computeQuote — AI receptionist on its own", () => {
+  it("is 50% off with CHRISTMAS ($250 → $125) and charges the $99 setup", () => {
+    const q = computeQuote({ plan: "ai_only", addons: [], delivery: "standard", code: "CHRISTMAS" });
+    expect(q.monthlyPayable).toBe(AI_RECEPTIONIST.launchAlone); // 125
+    expect(q.monthlyRegular).toBe(AI_RECEPTIONIST.regularMonthly); // 250
+    expect(q.dueNowPayable).toBe(AI_RECEPTIONIST.setupFee); // 99, not waived without a website
+  });
+
+  it("has no website lines, and ignores priority / domain choices", () => {
+    const q = computeQuote({ plan: "ai_only", addons: [], delivery: "priority", domain: "managed", code: "" });
+    const labels = [...q.dueNowLines, ...q.monthlyLines].map((l) => l.label);
+    expect(labels.some((l) => l.startsWith("Website"))).toBe(false);
+    expect(labels.some((l) => l.startsWith("Priority"))).toBe(false);
+    expect(labels.some((l) => l.startsWith("Domain"))).toBe(false);
+    expect(q.monthlyPayable).toBe(AI_RECEPTIONIST.regularMonthly); // no code → regular
+  });
+
+  it("adds Premium AI at full price on top of the discounted plan", () => {
+    const q = computeQuote({ plan: "ai_only", addons: ["ai_premium"], delivery: "standard", code: "CHRISTMAS" });
+    expect(q.monthlyPayable).toBe(AI_RECEPTIONIST.launchAlone + AI_RECEPTIONIST.premiumMonthly); // 125 + 50
+  });
+
+  it("ignores ai_premium when no AI receptionist is chosen", () => {
+    const q = computeQuote({ addons: ["ai_premium"], delivery: "standard", code: "" });
+    expect(q.monthlyLines.some((l) => l.label.startsWith("Premium"))).toBe(false);
   });
 });

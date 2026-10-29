@@ -1,14 +1,18 @@
 import type Stripe from "stripe";
-import { isChristmasCode } from "@/lib/pricing";
+import { isChristmasCode, type DomainChoice, type Plan } from "@/lib/pricing";
 
 /**
  * Builds the Stripe Checkout Session for a new shop (ADR 0011).
  *
  * We charge the ONE-TIME setup (+ optional priority) now, in `payment` mode, and save the
  * card (`setup_future_usage`) so the monthly subscription can be started at go-live — not at
- * signup. The chosen plan (monthly + AI add-on) rides along in `metadata` so the go-live step
- * knows what subscription to create. Priority is a flat fee and is never discounted; configure
- * the CHRISTMAS coupon in Stripe to apply only to setup/monthly/AI products.
+ * signup. The chosen plan (monthly, AI receptionist, Premium AI, managed domain) rides along in
+ * `metadata` so the go-live step knows what subscription to create.
+ * - Website plan: due now = website setup (+ priority). The AI setup fee is waived.
+ * - AI-only plan: due now = the $99 AI setup (never discounted).
+ * Priority, Premium AI and the managed domain are never discounted; restrict the CHRISTMAS
+ * setup coupon to the website-setup product in Stripe. The monthly CHRISTMAS rate (60% with a
+ * website, 50% alone) is applied when the go-live subscription is created.
  *
  * This is a pure function (no network, no env reads) so the money logic is unit-tested.
  */
@@ -20,8 +24,11 @@ export interface CheckoutInput {
   phone: string;
   city: string;
   instagram?: string;
+  /** Defaults to "website". */
+  plan?: Plan;
   addons: string[];
   delivery: "standard" | "priority";
+  domain?: DomainChoice;
   code: string;
   referrer?: string;
 }
@@ -31,6 +38,10 @@ export interface CheckoutConfig {
   pricePriority: string;
   priceMonthly: string;
   priceAiReceptionist: string;
+  /** One-time AI receptionist setup (charged on the AI-only plan). */
+  priceAiSetup: string;
+  priceAiPremium: string;
+  priceManagedDomain: string;
   /** Stripe coupon id for the one-time setup discount. If absent, Stripe's promo field is shown. */
   couponChristmas?: string;
   appUrl: string;
@@ -40,13 +51,17 @@ export function buildCheckoutSessionParams(
   input: CheckoutInput,
   config: CheckoutConfig,
 ): Stripe.Checkout.SessionCreateParams {
-  const hasAI = input.addons.includes("ai_receptionist");
+  const plan: Plan = input.plan ?? "website";
+  const withWebsite = plan === "website";
+  const hasAI = !withWebsite || input.addons.includes("ai_receptionist");
+  const hasPremium = hasAI && input.addons.includes("ai_premium");
+  const managedDomain = withWebsite && input.domain === "managed";
   const christmas = isChristmasCode(input.code);
 
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
-    { price: config.priceSetup, quantity: 1 },
-  ];
-  if (input.delivery === "priority") {
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = withWebsite
+    ? [{ price: config.priceSetup, quantity: 1 }]
+    : [{ price: config.priceAiSetup, quantity: 1 }];
+  if (withWebsite && input.delivery === "priority") {
     lineItems.push({ price: config.pricePriority, quantity: 1 });
   }
 
@@ -65,21 +80,29 @@ export function buildCheckoutSessionParams(
       phone: input.phone,
       city: input.city,
       instagram: input.instagram ?? "",
-      delivery: input.delivery,
+      plan,
+      delivery: withWebsite ? input.delivery : "",
+      domain: withWebsite ? (input.domain ?? "subdomain") : "",
       addons: input.addons.join(","),
       referrer: input.referrer ?? "",
       christmas: christmas ? "yes" : "no",
       // Carried for the go-live subscription step:
-      plan_monthly_price: config.priceMonthly,
+      plan_monthly_price: withWebsite ? config.priceMonthly : "",
       plan_ai_price: hasAI ? config.priceAiReceptionist : "",
+      plan_ai_premium_price: hasPremium ? config.priceAiPremium : "",
+      plan_domain_price: managedDomain ? config.priceManagedDomain : "",
     },
   };
 
+  // The AI-only setup is never discounted, so it gets no coupon and no promo field
+  // (CHRISTMAS for that plan is recorded in metadata and applied to the monthly at go-live).
   // Stripe forbids `discounts` together with `allow_promotion_codes`.
-  if (christmas && config.couponChristmas) {
-    params.discounts = [{ coupon: config.couponChristmas }];
-  } else {
-    params.allow_promotion_codes = true;
+  if (withWebsite) {
+    if (christmas && config.couponChristmas) {
+      params.discounts = [{ coupon: config.couponChristmas }];
+    } else {
+      params.allow_promotion_codes = true;
+    }
   }
 
   return params;

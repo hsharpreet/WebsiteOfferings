@@ -6,6 +6,9 @@ const config: CheckoutConfig = {
   pricePriority: "price_priority",
   priceMonthly: "price_monthly",
   priceAiReceptionist: "price_ai",
+  priceAiSetup: "price_ai_setup",
+  priceAiPremium: "price_ai_premium",
+  priceManagedDomain: "price_domain",
   couponChristmas: "coupon_xmas",
   appUrl: "https://app.bookfront.ca",
 };
@@ -66,5 +69,44 @@ describe("buildCheckoutSessionParams", () => {
 
     const withoutAI = buildCheckoutSessionParams(base, config);
     expect(withoutAI.metadata?.plan_ai_price).toBe("");
+  });
+
+  it("does not charge the AI setup on the website plan (it is waived)", () => {
+    const p = buildCheckoutSessionParams({ ...base, addons: ["ai_receptionist"] }, config);
+    expect(p.line_items).toEqual([{ price: "price_setup", quantity: 1 }]);
+  });
+
+  it("records Premium AI and the managed domain for the go-live subscription", () => {
+    const p = buildCheckoutSessionParams(
+      { ...base, addons: ["ai_receptionist", "ai_premium"], domain: "managed" },
+      config,
+    );
+    expect(p.metadata?.plan_ai_premium_price).toBe("price_ai_premium");
+    expect(p.metadata?.plan_domain_price).toBe("price_domain");
+    expect(p.metadata?.domain).toBe("managed");
+  });
+});
+
+describe("buildCheckoutSessionParams — AI receptionist on its own", () => {
+  const aiOnly: CheckoutInput = { ...base, plan: "ai_only", delivery: "priority", domain: "managed" };
+
+  it("charges only the one-time AI setup now — no website setup, no priority", () => {
+    const p = buildCheckoutSessionParams(aiOnly, config);
+    expect(p.line_items).toEqual([{ price: "price_ai_setup", quantity: 1 }]);
+  });
+
+  it("never discounts the AI setup: no coupon and no promo field", () => {
+    const p = buildCheckoutSessionParams(aiOnly, config);
+    expect(p.discounts).toBeUndefined();
+    expect(p.allow_promotion_codes).toBeUndefined();
+    expect(p.metadata?.christmas).toBe("yes"); // monthly 50% applied at go-live
+  });
+
+  it("carries the AI plan, with no website or domain prices", () => {
+    const p = buildCheckoutSessionParams(aiOnly, config);
+    expect(p.metadata?.plan).toBe("ai_only");
+    expect(p.metadata?.plan_ai_price).toBe("price_ai");
+    expect(p.metadata?.plan_monthly_price).toBe("");
+    expect(p.metadata?.plan_domain_price).toBe("");
   });
 });
