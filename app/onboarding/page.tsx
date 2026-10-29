@@ -18,7 +18,7 @@ export default function OnboardingPage() {
 
       <div className="portal-top">
         <OfferBar />
-        <PortalNav demoHref="/#demos" showRequest={false} />
+        <PortalNav showRequest={false} />
       </div>
 
       <div className="intake-wrap">

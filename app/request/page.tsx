@@ -20,7 +20,7 @@ export default function RequestPage() {
       {/* Nav */}
       <div className="portal-top">
         <OfferBar />
-        <PortalNav demoHref="/#demos" showRequest={false} />
+        <PortalNav showRequest={false} />
       </div>
 
       <div className="intake-wrap">

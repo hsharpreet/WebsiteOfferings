@@ -148,7 +148,7 @@ export function OnboardingForm() {
         <p className="text-chrome mb-6">
           We&apos;ll use these details to build your site and come back to you with the first draft.
         </p>
-        <Link href="/#demos" className="btn btn-glass">See a demo while you wait</Link>
+        <Link href="/demos" className="btn btn-glass">See a demo while you wait</Link>
       </div>
     );
   }

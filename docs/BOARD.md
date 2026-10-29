@@ -39,6 +39,7 @@ kanban-plugin: basic
 
 ## Done
 
+- [x] WEB-023 Multi-page site + pricing overhaul (ADR 0012) — Home, Services, AI receptionist, Pricing, Demos, About/Contact pages; legal links in footer; AI receptionist sold alone ($250→$125) or with a website ($250→$99, setup waived), Standard/Premium/Custom tiers with defined minutes; 500 texts/mo; free subdomain / own domain / managed domain +$5; 2 languages free; 30-day money-back guarantee; agreement checkbox before pay; Terms EN/FR/ES updated. Verified tsc + 79 tests + lint + build + 375px pass.
 - [x] WEB-001 Project scaffold (Next.js 16, TypeScript strict, Tailwind v4, Vitest)
 - [x] WEB-002 Demo colour differentiation: dental (teal), nail (rose), auto (orange) accent themes
 - [x] WEB-003 Enhanced scroll animations: ZoomIn component, hero-in entrance, deeper FrostIn scale

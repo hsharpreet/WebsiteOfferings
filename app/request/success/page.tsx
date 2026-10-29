@@ -18,7 +18,7 @@ export default function CheckoutSuccessPage() {
 
       <div className="portal-top">
         <OfferBar />
-        <PortalNav demoHref="/#demos" showRequest={false} />
+        <PortalNav showRequest={false} />
       </div>
 
       <div className="intake-wrap">
@@ -32,7 +32,7 @@ export default function CheckoutSuccessPage() {
           </p>
           <Link href="/onboarding" className="btn btn-primary mb-3">Add my details →</Link>
           <div>
-            <Link href="/#demos" className="btn btn-glass">See a demo while you wait</Link>
+            <Link href="/demos" className="btn btn-glass">See a demo while you wait</Link>
           </div>
         </div>
       </div>

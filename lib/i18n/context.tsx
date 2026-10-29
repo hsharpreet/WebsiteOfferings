@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useSyncExternalStore, type ReactN
 import { siteChrome, type SiteChrome } from "@/lib/i18n/chrome";
 import { consentCopy, type ConsentCopy } from "@/lib/i18n/consent";
 import { legalCopy, type LegalDocCopy } from "@/lib/i18n/legal";
+import { pagesCopy, type PagesCopy } from "@/lib/i18n/pages";
 import { portalCopy, type PortalCopy } from "@/lib/i18n/portal";
 import { type Locale } from "@/lib/i18n/types";
 
@@ -71,4 +72,8 @@ export function useLegalCopy(): LegalDocCopy {
 
 export function useConsentCopy(): ConsentCopy {
   return consentCopy[useLocale().locale];
+}
+
+export function usePagesCopy(): PagesCopy {
+  return pagesCopy[useLocale().locale];
 }

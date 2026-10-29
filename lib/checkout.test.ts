@@ -85,6 +85,15 @@ describe("buildCheckoutSessionParams", () => {
     expect(p.metadata?.plan_domain_price).toBe("price_domain");
     expect(p.metadata?.domain).toBe("managed");
   });
+
+  it("records the customer's own domain and chosen languages for the build", () => {
+    const p = buildCheckoutSessionParams(
+      { ...base, domain: "own", ownDomain: "northlinebarber.ca", languages: ["English", "French"] },
+      config,
+    );
+    expect(p.metadata?.own_domain).toBe("northlinebarber.ca");
+    expect(p.metadata?.languages).toBe("English,French");
+  });
 });
 
 describe("buildCheckoutSessionParams — AI receptionist on its own", () => {

@@ -11,7 +11,8 @@ One Next.js app serves every tenant; a site is JSON in Postgres rendered by shar
 
 **Business model:** $199 CAD onboarding (one-time) + $50 CAD/month subscription.
 2 revision requests included per month; extra revisions at $25 CAD each.
-Add-ons: AI receptionist, Google Calendar sync (see `docs/06-pricing.md`).
+Add-ons: AI receptionist (sold alone or with a website), Premium AI, extra texts, managed domain
+(see `docs/06-pricing.md`, ADR 0012). 30-day money-back guarantee; cancel anytime.
 
 Launch target: first paying shop by **Nov 27, 2026**. Market: Alberta, Canada. Currency: CAD.
 

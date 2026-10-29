@@ -1,14 +1,27 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
-import { money, PRICING, computeQuote, type Delivery, type Quote } from "@/lib/pricing";
+import {
+  AI_RECEPTIONIST as AI,
+  computeQuote,
+  EXTRAS,
+  money,
+  PRICING,
+  SMS_ALLOWANCE,
+  type Delivery,
+  type DomainChoice,
+  type Plan,
+  type Quote,
+} from "@/lib/pricing";
 
 // ── Types ──────────────────────────────────────────────────────────
-// The paid intake collects only what we need to sign the shop up and charge them.
+// The paid intake collects only what we need to sign the business up and charge them.
 // Services, team and hours are gathered after payment, in the onboarding form (ADR 0011).
+// Two plans: the website package (AI receptionist optional) or the AI receptionist alone (ADR 0012).
 interface IntakeData {
+  plan: Plan;
   businessType: string;
   businessName: string;
   ownerName: string;
@@ -16,8 +29,14 @@ interface IntakeData {
   phone: string;
   city: string;
   instagram: string;
+  /** "ai_receptionist" (website plan) and "ai_premium". */
   addons: string[];
   delivery: Delivery;
+  domain: DomainChoice;
+  ownDomain: string;
+  /** Up to two included; "Other" asks which. */
+  languages: string[];
+  otherLanguage: string;
   referrer: string;
   promoCode: string;
 }
@@ -31,26 +50,33 @@ const BUSINESS_TYPES = [
   { id: "other", label: "Other", icon: "🏪" },
 ];
 
-// Add-ons not yet live — shown with pricing for transparency, not selectable at checkout.
-const ADDONS_SOON = [
-  { id: "chat", title: "💬 AI chat on the site", price: "+$29/mo", body: "A chat bubble that knows your services, prices and hours, and takes a message when you're busy." },
-  { id: "instagram", title: "📸 Instagram feed", price: "+$15/mo", body: "Your latest posts on the site, without you updating a gallery." },
-  { id: "sms", title: "📣 SMS re-engagement", price: "+$29/mo", body: "A text to clients who haven't visited in 30 days — only if they opted in." },
+const LANGUAGES = ["English", "French", "Spanish", "Other"];
+
+// Add-ons not yet live — listed so nothing is a surprise later, not selectable.
+const ADDONS_SOON = ["💬 AI chat on your site", "📸 Instagram feed", "📣 Win-back texts"];
+
+// What the website package includes, shown before they choose extras.
+const INCLUDED_WEBSITE: [string, string, string][] = [
+  ["🪟", "A custom-built website", "Hand-finished for your business: services, team, prices, photos and reviews."],
+  ["📍", "Google Maps", "Your address pinned on the map with one-tap directions."],
+  ["📅", "Online booking", "Set up with your services, hours and staff. The client list stays yours."],
+  ["✉️", "Reminders", `Confirmation, day-before and morning-of reminders. ${SMS_ALLOWANCE.includedMonthly} texts a month included.`],
+  ["🌐", "Two languages + a free web address", "Hosting, security and backups included."],
+  ["✏️", "Two change requests a month", `A new team member, a price or colour change, holiday hours. Extra ones ${money(EXTRAS.extraRevision)}.`],
 ];
 
-// What every plan includes, shown on the add-ons step so it's clear what the base covers.
-const INCLUDED_ITEMS: [string, string, string][] = [
-  ["🪟", "Your website", "Hero, services, team, hours and reviews — built for you."],
-  ["📅", "Online booking", "Clients book any time. The customer list stays yours."],
-  ["✉️", "Reminder texts & email", "Confirmation, day-before and morning-of reminders."],
-  ["📆", "Calendar feed", "Every booking appears in your own phone calendar."],
-  ["✏️", "2 revisions a month", "A new team member, a price or colour change, holiday hours — extra ones $25."],
+const INCLUDED_AI: [string, string, string][] = [
+  ["📞", "A phone number answered by AI, 24/7", "Books, moves and cancels appointments and answers your FAQs."],
+  ["⏱️", `${AI.includedMinutes} minutes of calls a month`, `Standard model. Extra minutes ${money(AI.overageStandard)}/min.`],
+  ["🗣️", "English, French or Spanish", "It always tells callers it's an automated assistant."],
+  ["🔓", "Cancel anytime", "No contract. 30-day money-back guarantee on setup and your first month."],
 ];
 
 const TOTAL_STEPS = 4;
 const STORAGE_KEY = "bookfront_intake_v1";
 
 const defaultData = (): IntakeData => ({
+  plan: "website",
   businessType: "",
   businessName: "",
   ownerName: "",
@@ -60,6 +86,10 @@ const defaultData = (): IntakeData => ({
   instagram: "",
   addons: [],
   delivery: "standard",
+  domain: "subdomain",
+  ownDomain: "",
+  languages: ["English"],
+  otherLanguage: "",
   referrer: "",
   promoCode: "CHRISTMAS",
 });
@@ -71,6 +101,8 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     const raw = localStorage.getItem(STORAGE_KEY);
     const rawStep = localStorage.getItem(STORAGE_KEY + "_step");
     const data = raw ? { ...defaultData(), ...(JSON.parse(raw) as Partial<IntakeData>) } : defaultData();
+    // /request?plan=ai (from the AI receptionist and Pricing pages) pre-selects the AI-only plan.
+    if (new URLSearchParams(window.location.search).get("plan") === "ai") data.plan = "ai_only";
     const step = rawStep ? Number(rawStep) : 1;
     return { data, step };
   } catch {
@@ -78,7 +110,25 @@ function loadFromStorage(): { data: IntakeData; step: number } {
   }
 }
 
+/** The languages that will be built, with "Other" replaced by what they typed. */
+function chosenLanguages(data: IntakeData): string[] {
+  return data.languages.map((l) => (l === "Other" ? data.otherLanguage.trim() || "Other" : l));
+}
+
+const subscribeNoop = () => () => {};
+
+/**
+ * The form reads its saved draft and the ?plan= link from the browser, so it mounts only after
+ * hydration. The server (and the first client paint) render an empty pane, which avoids a
+ * server/client mismatch that would otherwise ignore ?plan=ai and saved drafts.
+ */
 export function IntakeForm() {
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  if (!mounted) return <div className="pane intake-pane" aria-busy="true" style={{ minHeight: 480 }} />;
+  return <IntakeFormBody />;
+}
+
+function IntakeFormBody() {
   const [step, setStep] = useState(() => loadFromStorage().step);
   const [data, setData] = useState<IntakeData>(() => loadFromStorage().data);
   const [submitted, setSubmitted] = useState(false);
@@ -118,6 +168,7 @@ export function IntakeForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          plan: data.plan,
           businessName: data.businessName,
           businessType: data.businessType,
           ownerName: data.ownerName,
@@ -127,6 +178,9 @@ export function IntakeForm() {
           instagram: data.instagram,
           addons: data.addons,
           delivery: data.delivery,
+          domain: data.domain,
+          ownDomain: data.ownDomain,
+          languages: chosenLanguages(data),
           code: data.promoCode,
           referrer: data.referrer,
         }),
@@ -161,9 +215,9 @@ export function IntakeForm() {
 
       <p className="text-chrome text-sm mb-1">Step {step} of {TOTAL_STEPS}</p>
 
-      {step === 1 && <StepBusinessType data={data} patch={patch} />}
+      {step === 1 && <StepPlanAndType data={data} patch={patch} />}
       {step === 2 && <StepBusinessInfo data={data} patch={patch} />}
-      {step === 3 && <StepOptions data={data} patch={patch} />}
+      {step === 3 && (data.plan === "website" ? <StepWebsiteOptions data={data} patch={patch} /> : <StepAIOptions data={data} patch={patch} />)}
       {step === 4 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />}
 
       {step < TOTAL_STEPS && (
@@ -187,16 +241,63 @@ function stepIsValid(step: number, data: IntakeData): boolean {
   switch (step) {
     case 1: return !!data.businessType;
     case 2: return !!(data.businessName && data.ownerName && data.email && data.phone && data.city);
+    case 3: return data.plan === "ai_only" || data.languages.length > 0;
     default: return true;
   }
 }
 
-// ── Step 1: Business type ──────────────────────────────────────────
-function StepBusinessType({ data, patch }: StepProps) {
+// ── Shared bits ────────────────────────────────────────────────────
+function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      className="pane p-4 text-left w-full"
+      style={selected ? { borderColor: "rgba(255,77,94,0.55)", boxShadow: "0 0 0 1px rgba(255,77,94,0.35)" } : undefined}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+function IncludedList({ items }: { items: [string, string, string][] }) {
+  return (
+    <div className="pane p-4 mb-2">
+      <ul className="flex flex-col gap-2 m-0 list-none p-0">
+        {items.map(([icon, title, body]) => (
+          <li key={title} className="flex items-start gap-3">
+            <span aria-hidden>{icon}</span>
+            <span className="text-sm">
+              <span className="text-ice font-semibold">{title}</span>
+              <span className="text-chrome"> — {body}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// ── Step 1: Plan + business type ───────────────────────────────────
+function StepPlanAndType({ data, patch }: StepProps) {
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">What type of business?</h2>
-      <p className="text-chrome mb-6 text-sm">Choose the one that best fits your shop.</p>
+      <h2 className="display text-2xl mb-1 text-ice">What would you like?</h2>
+      <p className="text-chrome mb-4 text-sm">You can add the AI receptionist to a website later, too.</p>
+      <div className="grid gap-3 mb-6">
+        <Choice selected={data.plan === "website"} onClick={() => patch({ plan: "website" })}>
+          <span className="text-ice font-semibold text-sm block">🪟 A website with online booking</span>
+          <span className="text-chrome text-sm">Built for you, with reminders. Add the AI receptionist if you like.</span>
+        </Choice>
+        <Choice selected={data.plan === "ai_only"} onClick={() => patch({ plan: "ai_only" })}>
+          <span className="text-ice font-semibold text-sm block">📞 The AI receptionist only</span>
+          <span className="text-chrome text-sm">A phone line answered by AI, 24/7. No website needed.</span>
+        </Choice>
+      </div>
+
+      <h3 className="text-ice font-semibold mb-1">What type of business?</h3>
+      <p className="text-chrome mb-4 text-sm">Choose the one that fits best.</p>
       <div className="intake-type-grid">
         {BUSINESS_TYPES.map((t) => (
           <button
@@ -254,133 +355,205 @@ function StepBusinessInfo({ data, patch }: StepProps) {
   );
 }
 
-// ── Step 3: Options (add-ons, delivery, referral) ──────────────────
-function StepOptions({ data, patch }: StepProps) {
+// ── Step 3a: Website options ───────────────────────────────────────
+function StepWebsiteOptions({ data, patch }: StepProps) {
   const hasAI = data.addons.includes("ai_receptionist");
+  const hasPremium = data.addons.includes("ai_premium");
   const toggle = (id: string) => {
-    const addons = data.addons.includes(id)
-      ? data.addons.filter((a) => a !== id)
-      : [...data.addons, id];
+    let addons = data.addons.includes(id) ? data.addons.filter((a) => a !== id) : [...data.addons, id];
+    if (id === "ai_receptionist" && !addons.includes("ai_receptionist")) addons = addons.filter((a) => a !== "ai_premium");
     patch({ addons });
+  };
+  const toggleLanguage = (lang: string) => {
+    if (data.languages.includes(lang)) {
+      patch({ languages: data.languages.filter((l) => l !== lang) });
+    } else if (data.languages.length < EXTRAS.includedLanguages) {
+      patch({ languages: [...data.languages, lang] });
+    }
   };
 
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Your plan and add-ons</h2>
-      <p className="text-chrome mb-6 text-sm">Here&apos;s what every plan includes, plus anything optional you&apos;d like.</p>
+      <h2 className="display text-2xl mb-1 text-ice">Your website</h2>
+      <p className="text-chrome mb-4 text-sm">
+        Here&apos;s what&apos;s included, then a few choices.{" "}
+        <Link href="/services" target="_blank" className="text-ice underline">See everything included</Link>
+      </p>
+      <IncludedList items={INCLUDED_WEBSITE} />
 
-      {/* Included with every plan */}
-      <h3 className="text-ice font-semibold text-sm mb-2">Included with every plan</h3>
-      <div className="pane p-4 mb-6">
-        <ul className="flex flex-col gap-2 m-0 list-none p-0">
-          {INCLUDED_ITEMS.map(([icon, title, body]) => (
-            <li key={title} className="flex items-start gap-3">
-              <span aria-hidden>{icon}</span>
-              <span className="text-sm">
-                <span className="text-ice font-semibold">{title}</span>
-                <span className="text-chrome"> — {body}</span>
+      {/* Languages */}
+      <h3 className="text-ice font-semibold text-sm mb-1 mt-6">Languages (two included)</h3>
+      <p className="text-chrome text-xs mb-2">Need more than two? Tell us after checkout and we&apos;ll quote it.</p>
+      <div className="flex flex-wrap gap-2 mb-2">
+        {LANGUAGES.map((lang) => {
+          const on = data.languages.includes(lang);
+          const full = !on && data.languages.length >= EXTRAS.includedLanguages;
+          return (
+            <button key={lang} type="button" aria-pressed={on} disabled={full}
+              className={`btn text-sm ${on ? "btn-primary" : "btn-glass"}`} onClick={() => toggleLanguage(lang)}>
+              {on ? "✓ " : ""}{lang}
+            </button>
+          );
+        })}
+      </div>
+      {data.languages.includes("Other") && (
+        <input className="intake-input mb-2" placeholder="Which language? (e.g. Punjabi)" value={data.otherLanguage}
+          onChange={(e) => patch({ otherLanguage: e.target.value })} />
+      )}
+
+      {/* Web address */}
+      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Your web address</h3>
+      <div className="grid gap-3 mb-2">
+        <Choice selected={data.domain === "subdomain"} onClick={() => patch({ domain: "subdomain" })}>
+          <span className="text-ice font-semibold text-sm block">Free address · yourbusiness.bookfront.ca</span>
+          <span className="text-chrome text-sm">Ready on day one. You can switch to your own domain later.</span>
+        </Choice>
+        <Choice selected={data.domain === "own"} onClick={() => patch({ domain: "own" })}>
+          <span className="text-ice font-semibold text-sm block">Use a domain I already own · free</span>
+          <span className="text-chrome text-sm">We connect it for you. You keep paying your domain company as usual.</span>
+        </Choice>
+        <Choice selected={data.domain === "managed"} onClick={() => patch({ domain: "managed" })}>
+          <span className="flex items-center justify-between gap-3">
+            <span>
+              <span className="text-ice font-semibold text-sm block">Register and manage one for me</span>
+              <span className="text-chrome text-sm">We buy it, renew it and look after it, in one bill.</span>
+            </span>
+            <span className="text-pole-red font-semibold text-sm shrink-0">+{money(EXTRAS.managedDomainMonthly)}/mo</span>
+          </span>
+        </Choice>
+      </div>
+      {data.domain === "own" && (
+        <input className="intake-input mb-2" placeholder="yourbusiness.ca" value={data.ownDomain}
+          onChange={(e) => patch({ ownDomain: e.target.value })} />
+      )}
+
+      {/* AI receptionist */}
+      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Optional add-ons</h3>
+      <Choice selected={hasAI} onClick={() => toggle("ai_receptionist")}>
+        <span className="flex items-start justify-between gap-3">
+          <span>
+            <span className="text-ice font-semibold text-sm block">📞 AI receptionist</span>
+            <span className="text-chrome text-sm">
+              Answers every call 24/7, books visits, answers prices and hours. {AI.includedMinutes} minutes a month.
+              Setup included with a website.
+            </span>
+          </span>
+          <span className="text-right shrink-0">
+            <span className="text-pole-red font-semibold text-sm block">+{money(AI.launchWithWebsite)}/mo</span>
+            <span className="text-chrome text-xs line-through">{money(AI.regularMonthly)}</span>
+          </span>
+        </span>
+      </Choice>
+      <p className="text-xs mt-2 mb-0">
+        <Link href="/ai-receptionist" target="_blank" className="text-ice underline">How the AI receptionist works</Link>
+      </p>
+      {hasAI && (
+        <div className="mt-3">
+          <Choice selected={hasPremium} onClick={() => toggle("ai_premium")}>
+            <span className="flex items-start justify-between gap-3">
+              <span>
+                <span className="text-ice font-semibold text-sm block">Premium AI model</span>
+                <span className="text-chrome text-sm">Top-tier models for complex calls. Extra minutes {money(AI.overagePremium)}/min.</span>
               </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Optional add-ons */}
-      <h3 className="text-ice font-semibold text-sm mb-2">Optional add-ons</h3>
-
-      {/* AI Receptionist — selectable, affects the total */}
-      <div
-        className="pane p-4 mb-3 cursor-pointer"
-        style={hasAI ? { borderColor: "rgba(255,77,94,0.4)" } : undefined}
-        onClick={() => toggle("ai_receptionist")}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-ice font-semibold text-sm mb-1">📞 AI Receptionist</p>
-            <p className="text-chrome text-sm">
-              A local number in your province, day and night, in English, French or Spanish.
-              It books visits and answers prices and hours. 250 minutes included.
-            </p>
-          </div>
-          <div className="text-right shrink-0">
-            <p className="text-pole-red font-semibold text-sm">+$99/mo</p>
-            <div
-              className="mt-2 w-5 h-5 rounded border flex items-center justify-center text-xs ml-auto"
-              style={hasAI ? { background: "var(--pole-red)", borderColor: "var(--pole-red)", color: "#fff" } : { borderColor: "var(--chrome)" }}
-            >
-              {hasAI && "✓"}
-            </div>
-          </div>
+              <span className="text-pole-red font-semibold text-sm shrink-0">+{money(AI.premiumMonthly)}/mo</span>
+            </span>
+          </Choice>
         </div>
-      </div>
+      )}
+      <p className="text-chrome text-xs mt-3 mb-0">Coming soon: {ADDONS_SOON.join(" · ")}</p>
 
-      {/* Coming soon — shown with pricing, not selectable yet */}
-      {ADDONS_SOON.map((a) => (
-        <div key={a.id} className="pane p-4 mb-3 opacity-70 flex items-start justify-between gap-3">
-          <div>
-            <p className="text-ice font-semibold text-sm mb-1">{a.title}</p>
-            <p className="text-chrome text-sm">{a.body}</p>
-          </div>
-          <div className="text-right shrink-0">
-            <p className="text-pole-red font-semibold text-sm">{a.price}</p>
-            <p className="text-chrome text-xs">After launch</p>
-          </div>
-        </div>
-      ))}
-
-      {/* Faster delivery — priority adds to the total now */}
+      {/* Delivery */}
       <h3 className="text-ice font-semibold text-sm mb-2 mt-6">How fast should it go live?</h3>
       <div className="grid gap-3 mb-6">
-        <button
-          type="button"
-          className="pane p-4 text-left"
-          style={data.delivery === "standard" ? { borderColor: "rgba(255,77,94,0.4)" } : undefined}
-          onClick={() => patch({ delivery: "standard" })}
-        >
-          <p className="text-ice font-semibold text-sm">Standard · 7 business days · included</p>
-          <p className="text-chrome text-sm m-0">The usual pace. No extra fee.</p>
-        </button>
-        <button
-          type="button"
-          className="pane p-4 text-left flex items-center justify-between gap-3"
-          style={data.delivery === "priority" ? { borderColor: "rgba(255,77,94,0.4)" } : undefined}
-          onClick={() => patch({ delivery: "priority" })}
-        >
-          <span>
-            <span className="text-ice font-semibold text-sm block">Priority · 2 business days</span>
-            <span className="text-chrome text-sm">Added to your total now.</span>
+        <Choice selected={data.delivery === "standard"} onClick={() => patch({ delivery: "standard" })}>
+          <span className="text-ice font-semibold text-sm block">Standard · {PRICING.standardDays} business days · included</span>
+          <span className="text-chrome text-sm">The usual pace. No extra fee.</span>
+        </Choice>
+        <Choice selected={data.delivery === "priority"} onClick={() => patch({ delivery: "priority" })}>
+          <span className="flex items-center justify-between gap-3">
+            <span>
+              <span className="text-ice font-semibold text-sm block">Priority · {PRICING.priorityDays} business days</span>
+              <span className="text-chrome text-sm">Added to your total now.</span>
+            </span>
+            <span className="text-pole-red font-semibold text-sm shrink-0">+{money(PRICING.priorityFee)}</span>
           </span>
-          <span className="text-pole-red font-semibold text-sm shrink-0">+{money(PRICING.priorityFee)}</span>
-        </button>
+        </Choice>
       </div>
 
-      <label className="block">
-        <span className="text-ice font-semibold text-sm">Referred by another shop?</span>
-        <input
-          className="intake-input mt-2"
-          value={data.referrer}
-          placeholder="Their business name"
-          onChange={(e) => patch({ referrer: e.target.value })}
-        />
-        <span className="text-chrome text-xs">
-          If we confirm the referral, we apply another 15% off before billing.
-        </span>
-      </label>
+      <Referral data={data} patch={patch} />
     </>
+  );
+}
+
+// ── Step 3b: AI receptionist only ──────────────────────────────────
+function StepAIOptions({ data, patch }: StepProps) {
+  const hasPremium = data.addons.includes("ai_premium");
+  return (
+    <>
+      <h2 className="display text-2xl mb-1 text-ice">Your AI receptionist</h2>
+      <p className="text-chrome mb-4 text-sm">
+        Here&apos;s what&apos;s included.{" "}
+        <Link href="/ai-receptionist" target="_blank" className="text-ice underline">How it works</Link>
+      </p>
+      <IncludedList items={INCLUDED_AI} />
+
+      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Model</h3>
+      <div className="grid gap-3 mb-6">
+        <Choice selected={!hasPremium} onClick={() => patch({ addons: data.addons.filter((a) => a !== "ai_premium") })}>
+          <span className="text-ice font-semibold text-sm block">Standard · included</span>
+          <span className="text-chrome text-sm">Fast and efficient. Great for bookings, hours, prices and everyday questions.</span>
+        </Choice>
+        <Choice selected={hasPremium} onClick={() => patch({ addons: [...data.addons.filter((a) => a !== "ai_premium"), "ai_premium"] })}>
+          <span className="flex items-center justify-between gap-3">
+            <span>
+              <span className="text-ice font-semibold text-sm block">Premium</span>
+              <span className="text-chrome text-sm">Top-tier models for complex calls. Extra minutes {money(AI.overagePremium)}/min.</span>
+            </span>
+            <span className="text-pole-red font-semibold text-sm shrink-0">+{money(AI.premiumMonthly)}/mo</span>
+          </span>
+        </Choice>
+      </div>
+      <p className="text-chrome text-xs mb-6">
+        Want it cheaper? With a Bookfront website it&apos;s {money(AI.launchWithWebsite)}/mo and the setup is free —
+        go back to step 1 and choose a website.
+      </p>
+
+      <Referral data={data} patch={patch} />
+    </>
+  );
+}
+
+function Referral({ data, patch }: StepProps) {
+  return (
+    <label className="block">
+      <span className="text-ice font-semibold text-sm">Referred by another business?</span>
+      <input
+        className="intake-input mt-2"
+        value={data.referrer}
+        placeholder="Their business name"
+        onChange={(e) => patch({ referrer: e.target.value })}
+      />
+      <span className="text-chrome text-xs">
+        If we confirm the referral, we apply another {PRICING.referralOffPercent}% off before billing.
+      </span>
+    </label>
   );
 }
 
 // ── Step 4: Review & pay ───────────────────────────────────────────
 function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps & { onSubmit: () => void; onBack: () => void; submitting: boolean }) {
   const [agreed, setAgreed] = useState(false);
-  const quote = computeQuote({ addons: data.addons, delivery: data.delivery, code: data.promoCode });
+  const website = data.plan === "website";
+  const quote = computeQuote({ plan: data.plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
   const days = data.delivery === "priority" ? PRICING.priorityDays : PRICING.standardDays;
 
   return (
     <>
       <h2 className="display text-2xl mb-1 text-ice">Review and pay</h2>
       <p className="text-chrome mb-6 text-sm">
-        You pay the one-time setup now. The monthly starts when your site goes live, in {days} business days.
+        {website
+          ? `You pay the one-time setup now. The monthly starts when your site goes live, in ${days} business days.`
+          : "You pay the one-time setup now. The monthly starts when your AI line is set up and live."}
       </p>
 
       {/* Promo code */}
@@ -396,27 +569,38 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
         />
         <span className="text-chrome text-xs">
           {quote.codeApplied
-            ? "✓ 60% holiday discount applied."
-            : "Enter CHRISTMAS for 60% off, until 31 December."}
+            ? website ? "✓ 60% holiday discount applied." : "✓ 50% holiday discount applied to the monthly."
+            : `Enter CHRISTMAS for the holiday discount, until ${EXTRAS.promoEnds}.`}
         </span>
       </div>
 
       {/* Quote */}
       <div className="pane p-4 mb-4">
-        <QuoteBlock title="Due now (one-time)" lines={quote.dueNowLines} regular={quote.dueNowRegular} payable={quote.dueNowPayable} codeApplied={quote.codeApplied} suffix="" />
+        <QuoteBlock title="Due now (one-time)" lines={quote.dueNowLines} regular={quote.dueNowRegular} payable={quote.dueNowPayable} suffix="" />
         <div className="h-px bg-white/10 my-3" />
-        <QuoteBlock title={`Monthly, from go-live`} lines={quote.monthlyLines} regular={quote.monthlyRegular} payable={quote.monthlyPayable} codeApplied={quote.codeApplied} suffix="/mo" />
+        <QuoteBlock title={website ? "Monthly, from go-live" : "Monthly, from your AI line going live"} lines={quote.monthlyLines} regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
         <p className="text-chrome text-xs mt-3 m-0">
-          Regular rate without a code: {money(PRICING.setupRegular)} setup and {money(PRICING.monthlyRegular)}/mo.
-          2 revision requests a month are included; extra revisions are {money(25)} each.
+          Prices in CAD, before GST. Crossed-out amounts are the regular prices.
+          {website && ` Two change requests a month are included; extra ones are ${money(EXTRAS.extraRevision)} each.`}
+          {website && data.languages.length > 0 && ` Languages: ${chosenLanguages(data).join(" and ")}.`}
+        </p>
+      </div>
+
+      <div className="pane p-4 mb-4 text-sm text-chrome">
+        <p className="m-0">
+          <strong className="text-ice">30-day money-back guarantee.</strong> Not happy within 30 days of going live?
+          We refund your setup and first month in full.
         </p>
       </div>
 
       <label className="flex items-start gap-3 mb-4 text-sm text-chrome">
         <input type="checkbox" className="mt-1" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
         <span>
-          I agree to the <Link href="/terms" className="text-ice underline">terms</Link> and the{" "}
-          <Link href="/privacy" className="text-ice underline">privacy policy</Link>.
+          I&apos;ve read{" "}
+          <Link href={website ? "/services" : "/ai-receptionist"} target="_blank" className="text-ice underline">what&apos;s included</Link>{" "}
+          and <Link href="/pricing" target="_blank" className="text-ice underline">what isn&apos;t</Link>, and I agree to the{" "}
+          <Link href="/terms" target="_blank" className="text-ice underline">Terms</Link> and the{" "}
+          <Link href="/privacy" target="_blank" className="text-ice underline">Privacy policy</Link>.
         </span>
       </label>
 
@@ -426,9 +610,8 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
         </button>
         <button className="btn btn-glass w-full" onClick={onBack}>← Back</button>
         <p className="text-chrome text-xs text-center">
-          Secure payment by Stripe. Questions:{" "}
+          Secure payment by Stripe. Cancel the monthly anytime. Questions:{" "}
           <a className="text-ice underline" href={PRICING.phoneHref}>{PRICING.phoneDisplay}</a>.
-          The setup is not refundable once the build has started.
         </p>
       </div>
     </>
@@ -436,23 +619,22 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 }
 
 function QuoteBlock({
-  title, lines, regular, payable, codeApplied, suffix,
+  title, lines, regular, payable, suffix,
 }: {
   title: string;
   lines: Quote["dueNowLines"];
   regular: number;
   payable: number;
-  codeApplied: boolean;
   suffix: string;
 }) {
   return (
     <>
       <p className="text-ice font-semibold text-sm mb-2">{title}</p>
       {lines.map((line) => (
-        <div key={line.label} className="flex justify-between mb-1 text-sm">
+        <div key={line.label} className="flex justify-between gap-3 mb-1 text-sm">
           <span className="text-chrome">{line.label}</span>
-          <span className="text-ice">
-            {codeApplied && line.payable !== line.regular && (
+          <span className="text-ice shrink-0">
+            {line.payable !== line.regular && (
               <span className="text-chrome line-through mr-2">{money(line.regular)}</span>
             )}
             {money(line.payable)}{suffix}
@@ -462,7 +644,7 @@ function QuoteBlock({
       <div className="flex justify-between mt-2 pt-2 border-t border-white/10">
         <span className="text-ice font-semibold text-sm">Total</span>
         <span className="text-ice font-semibold">
-          {codeApplied && payable !== regular && (
+          {payable !== regular && (
             <span className="text-chrome line-through mr-2 font-normal">{money(regular)}</span>
           )}
           {money(payable)}{suffix}
@@ -474,6 +656,7 @@ function QuoteBlock({
 
 function ConfirmationScreen({ data }: { data: IntakeData }) {
   const days = data.delivery === "priority" ? PRICING.priorityDays : PRICING.standardDays;
+  const website = data.plan === "website";
   return (
     <div className="pane intake-pane text-center">
       <div className="text-5xl mb-4">🎉</div>
@@ -482,13 +665,16 @@ function ConfirmationScreen({ data }: { data: IntakeData }) {
         Thanks — we&apos;ve got your request for <strong className="text-ice">{data.businessName}</strong>.
       </p>
       <p className="text-chrome mb-6">
-        Next, we&apos;ll collect your services, team and hours, then build your site. We&apos;ll email
-        <strong className="text-ice"> {data.email}</strong> your receipt and the first draft within {days} business days.
+        {website
+          ? <>Next, we&apos;ll collect your services, team and hours, then build your site. We&apos;ll email
+            <strong className="text-ice"> {data.email}</strong> your receipt and the first draft within {days} business days.</>
+          : <>Next, we&apos;ll collect your hours, services and common questions to set up your AI receptionist. We&apos;ll email
+            <strong className="text-ice"> {data.email}</strong> your receipt and next steps.</>}{" "}
         Call <a className="text-ice underline" href={PRICING.phoneHref}>{PRICING.phoneDisplay}</a> if you want to talk it through.
       </p>
       <Link href="/onboarding" className="btn btn-primary mb-3">Add my details now →</Link>
       <div>
-        <Link href="/#demos" className="btn btn-glass">See a demo while you wait</Link>
+        <Link href="/demos" className="btn btn-glass">See a demo while you wait</Link>
       </div>
     </div>
   );

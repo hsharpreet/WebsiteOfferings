@@ -3,6 +3,21 @@
 _Last updated: 2026-10-29 by lead_
 
 ## Shipped recently
+- **Multi-page site + pricing overhaul (WEB-023, ADR 0012), 2026-10-29:**
+  - New pages: `/services`, `/ai-receptionist`, `/pricing`, `/demos`, `/about` (contact form +
+    email/call). Shared `PortalShell` (nav with mobile menu, footer with Privacy/Terms/Messaging/
+    Manage subscription). Home no longer shows prices.
+  - Prices in `lib/pricing.ts` only: AI receptionist $250 reg → $99 with a website (setup $99
+    waived) or $125 alone (+$99 setup); Premium +$50; 250 min included, $0.35/$0.60 over;
+    500 texts/mo, $15 per extra 1,000; managed domain $5/mo; 2 languages free.
+  - Intake: plan choice (website / AI only, `?plan=ai`), languages, domain choice, required
+    agreement before Pay; client-only mount fixes the hydration mismatch.
+  - Terms EN/FR/ES: 30-day money-back guarantee (setup + 1st month) replaces no-refund clause.
+  - **Harry to do:** redeploy on VPS; create Stripe prices `STRIPE_PRICE_AI_SETUP`,
+    `STRIPE_PRICE_AI_PREMIUM`, `STRIPE_PRICE_MANAGED_DOMAIN` and the $250 AI price; enable the
+    Stripe Customer Portal and set `NEXT_PUBLIC_STRIPE_PORTAL_URL` (build-time — needs a Docker
+    build arg); flip `PRICING.textUsEnabled` once inbound texts are forwarded; lawyer review of
+    guarantee + struck-through CHRISTMAS prices.
 - **Journey horizontal + readability + add-on spin:**
   - "Everything in every site" checklist now sits inside a **solid-backed glass panel**
     (`.portal-included-wrap`) so the copy reads over the colourful photo background.

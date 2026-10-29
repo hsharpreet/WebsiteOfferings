@@ -51,6 +51,34 @@ export function AddonIcon({ kind }: { kind: string }) {
       </span>
     );
   if (kind === "megaphone") return <span className="addon-ico addon-ico-mega" aria-hidden />;
+  if (kind === "sms")
+    return (
+      <span className="addon-ico addon-ico-brand" aria-hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+          <path d="M9.5 8.5h5M9.5 11.5h3.5" />
+          <circle cx="12" cy="18" r="0.9" fill="currentColor" stroke="none" />
+        </svg>
+      </span>
+    );
+  if (kind === "globe")
+    return (
+      <span className="addon-ico addon-ico-brand" aria-hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18" />
+        </svg>
+      </span>
+    );
+  if (kind === "lang")
+    return (
+      <span className="addon-ico addon-ico-brand" aria-hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 5h9M7.5 3v2M5 5c.6 3.5 3 6.5 6 8M10 5c-.8 3.6-3.4 6.8-6.5 8.2" />
+          <path d="M13 21l4-9 4 9M14.4 18h5.2" />
+        </svg>
+      </span>
+    );
   return (
     <span className="addon-ico addon-ico-ads" aria-hidden>
       <i /><i /><i />

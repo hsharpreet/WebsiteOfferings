@@ -23,6 +23,11 @@ export const PRICING = {
   email: "hello@bookfront.ca",
   /** Legal entity behind the Bookfront brand — must match carrier/payment registrations. */
   legalName: "Tru Agentic AI Inc.",
+  /**
+   * Show "Text us" on the About page only once inbound texts to the toll-free number are
+   * actually read (Twilio forwarding to Harry's phone/email). Until then a text could go unseen.
+   */
+  textUsEnabled: false,
 } as const;
 
 /**
@@ -59,6 +64,9 @@ export const EXTRAS = {
   extraRevision: 25,
   guaranteeDays: 30,
   priceLockYears: 5,
+  /** Nightly-refreshed Google reviews; regular vs CHRISTMAS. Added by Harry on request. */
+  liveReviewsRegular: 25,
+  liveReviewsLaunch: 10,
   /** The CHRISTMAS code ends; new customers then pay the regular price (Competition Act). */
   promoEnds: "31 December 2026",
 } as const;

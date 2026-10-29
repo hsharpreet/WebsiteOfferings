@@ -29,6 +29,10 @@ export interface CheckoutInput {
   addons: string[];
   delivery: "standard" | "priority";
   domain?: DomainChoice;
+  /** The domain they already own, when domain === "own" (we connect it). */
+  ownDomain?: string;
+  /** Site languages chosen at intake (two included). */
+  languages?: string[];
   code: string;
   referrer?: string;
 }
@@ -83,6 +87,8 @@ export function buildCheckoutSessionParams(
       plan,
       delivery: withWebsite ? input.delivery : "",
       domain: withWebsite ? (input.domain ?? "subdomain") : "",
+      own_domain: withWebsite && input.domain === "own" ? (input.ownDomain ?? "").slice(0, 200) : "",
+      languages: withWebsite ? (input.languages ?? []).join(",").slice(0, 200) : "",
       addons: input.addons.join(","),
       referrer: input.referrer ?? "",
       christmas: christmas ? "yes" : "no",
