@@ -3,13 +3,15 @@ import Link from "next/link";
 import { PRICING } from "@/lib/pricing";
 
 /**
- * SMS / text-messaging program terms. Public page used as the opt-in policy proof for toll-free
- * SMS verification (Twilio / carriers) and linked from the booking form, Privacy and the footer.
- * Kept in English — it's the compliance disclosure a carrier reviewer reads.
+ * SMS program terms + opt-in proof for the Bookfront toll-free number (Twilio / carrier review).
+ * One named sender throughout: Bookfront, a service of Tru Agentic AI Inc. — the business on the
+ * toll-free verification. Shows the exact opt-in checkbox from the booking form so a reviewer
+ * can see the consent capture at this URL. Kept in English: it is the carrier-facing disclosure.
  */
 export const metadata: Metadata = {
   title: "Messaging terms — Bookfront",
-  description: "How Bookfront booking text messages work: opt-in, message types, frequency, rates, and how to stop.",
+  description:
+    "Bookfront appointment text messages, sent by Tru Agentic AI Inc.: how to opt in, what we send, frequency, rates, and how to stop.",
 };
 
 export default function MessagingPage() {
@@ -25,54 +27,78 @@ export default function MessagingPage() {
       </header>
 
       <main className="legal-wrap">
-        <p className="portal-eyebrow">Updated 25 October 2026</p>
+        <p className="portal-eyebrow">Updated 29 October 2026</p>
         <h1 className="display text-3xl text-ice mb-6">Messaging terms</h1>
 
         <section className="legal-section">
-          <h2>Booking text messages</h2>
+          <h2>Who sends these texts</h2>
           <p>
-            Businesses built on Bookfront send text messages about your appointment when you book online:
-            a booking confirmation, a reminder the day before and the morning of your visit, and a
-            confirmation if you reschedule or cancel. These are service messages about a visit you asked
-            for — they are not marketing.
+            <strong>Bookfront</strong> is a service of <strong>{PRICING.legalName}</strong>, a Canadian
+            corporation based in Alberta. Bookfront appointment alerts are sent from our toll-free number{" "}
+            <strong>{PRICING.phoneDisplay}</strong>, and every message starts with &ldquo;Bookfront:&rdquo;.
+            Questions: {PRICING.email} or {PRICING.phoneDisplay}.
+          </p>
+        </section>
+
+        <section className="legal-section">
+          <h2>What we send</h2>
+          <p>
+            Transactional messages about an appointment you booked through a Bookfront booking page: a
+            booking confirmation, a reminder the day before and the morning of your visit, and a notice if
+            your appointment is rescheduled or cancelled. We do not send marketing messages.
           </p>
         </section>
 
         <section className="legal-section">
           <h2>How you opt in</h2>
           <p>
-            You opt in by entering your mobile number when you book an appointment on a business&apos;s
-            Bookfront website. A note at booking tells you that you will receive appointment text messages
-            at that number, so giving your number to book is your consent. Consent to receive texts is not
-            a condition of any purchase.
+            When you book on a Bookfront booking page, you enter your name and mobile number. Below them is
+            an <strong>optional checkbox that is not ticked by default</strong>. You receive texts only if you
+            tick it. You can book without ticking it. This is the exact checkbox:
+          </p>
+          <div className="pane mt-3 p-4" aria-label="Example of the opt-in checkbox on the booking form">
+            <p className="m-0 mb-2 text-xs uppercase tracking-widest text-chrome">On the booking form</p>
+            <label className="flex items-start gap-3 text-sm text-chrome">
+              <input type="checkbox" disabled className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                Text me appointment confirmations and reminders from Bookfront ({PRICING.legalName}). Msg
+                frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.
+                Optional — you can book without it. Terms · Privacy · Messaging
+              </span>
+            </label>
+          </div>
+          <p className="mt-3">
+            If you previously replied STOP, you can opt back in by texting <strong>START</strong> to{" "}
+            {PRICING.phoneDisplay}.
           </p>
         </section>
 
         <section className="legal-section">
           <h2>Message frequency and rates</h2>
           <p>
-            Message frequency depends on your bookings — typically a confirmation and one or two reminders
-            per appointment. <strong>Message and data rates may apply</strong>, depending on your mobile plan.
+            Message frequency varies with your bookings: usually a confirmation and one or two reminders per
+            appointment. <strong>Message and data rates may apply.</strong>
           </p>
         </section>
 
         <section className="legal-section">
-          <h2>How to stop or get help</h2>
+          <h2>Keywords: stop, start, help</h2>
           <p>
-            Reply <strong>STOP</strong> to any message to stop receiving texts, or <strong>HELP</strong> for
-            help. You can also contact us at hello@bookfront.ca or {PRICING.phoneDisplay}. After you reply
-            STOP, you will get one message confirming you have been unsubscribed, and no further texts unless
-            you opt in again.
+            Reply <strong>STOP</strong> (or STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT) at any time to stop all
+            texts. You will get one message confirming you are unsubscribed and nothing after that. Reply{" "}
+            <strong>START</strong> to opt back in. Reply <strong>HELP</strong> for help, or contact{" "}
+            {PRICING.email} / {PRICING.phoneDisplay}. Carriers are not liable for delayed or undelivered
+            messages.
           </p>
         </section>
 
         <section className="legal-section">
           <h2>Your privacy</h2>
           <p>
-            We do not sell your mobile number or share it for marketing. No mobile information is shared with
-            third parties or affiliates for marketing or promotional purposes. See our{" "}
-            <Link href="/privacy" className="text-ice underline">Privacy Policy</Link> and{" "}
-            <Link href="/terms" className="text-ice underline">Terms</Link> for how we handle your information.
+            No mobile information will be shared with third parties or affiliates for marketing or
+            promotional purposes. Text-message opt-in data and consent will not be shared with any third
+            party. See our <Link href="/privacy" className="text-ice underline">Privacy policy</Link> and{" "}
+            <Link href="/terms" className="text-ice underline">Terms</Link>.
           </p>
         </section>
 

@@ -48,7 +48,7 @@ export function BookingSheet({
   const [date, setDate] = useState<string | null>(null);
   const [slot, setSlot] = useState<{ start: number; staffId: string } | null>(null);
   const now = useLocalNow(site.timezone);
-  const [form, setForm] = useState({ name: "", phone: "", email: "" });
+  const [form, setForm] = useState({ name: "", phone: "", email: "", sms: false });
   const [touched, setTouched] = useState(false);
 
   const step = history[history.length - 1];
@@ -280,14 +280,25 @@ export function BookingSheet({
                         onChange={(v) => setForm((f) => ({ ...f, email: v }))}
                         error={touched && !emailOk ? "Check the email address." : undefined}
                       />
-                      <p className="m-0 text-xs text-chrome">
-                        By booking, you agree to receive appointment text messages (a confirmation and
-                        reminders) at this number. Msg &amp; data rates may apply. Reply STOP to opt out,
-                        HELP for help. See our{" "}
-                        <a href="/messaging" className="underline" target="_blank" rel="noopener noreferrer">
-                          Messaging terms
-                        </a>.
-                      </p>
+                      {/* SMS opt-in: optional and unchecked — booking never requires it (carrier rule). */}
+                      <label className="flex items-start gap-3 text-xs text-chrome">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-pole-red"
+                          checked={form.sms}
+                          onChange={(e) => setForm((f) => ({ ...f, sms: e.target.checked }))}
+                        />
+                        <span>
+                          Text me appointment confirmations and reminders from Bookfront (Tru Agentic AI Inc.).
+                          Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for
+                          help. Optional — you can book without it.{" "}
+                          <a href="/terms" className="underline" target="_blank" rel="noopener noreferrer">Terms</a>
+                          {" · "}
+                          <a href="/privacy" className="underline" target="_blank" rel="noopener noreferrer">Privacy</a>
+                          {" · "}
+                          <a href="/messaging" className="underline" target="_blank" rel="noopener noreferrer">Messaging</a>
+                        </span>
+                      </label>
                       <button type="submit" className="btn btn-primary mt-1 w-full">
                         Book {when}
                       </button>
@@ -308,7 +319,9 @@ export function BookingSheet({
                         </p>
                       </div>
                       <p className="m-0 text-sm text-chrome">
-                        A confirmation would go to {form.phone}. Use the link in it to move or cancel.
+                        {form.sms
+                          ? `A confirmation text would go to ${form.phone}. Use the link in it to move or cancel.`
+                          : "You chose not to get texts, so keep this screen or your email for the details."}
                       </p>
                       {site.isDemo && (
                         <p className="m-0 rounded-2xl border border-lamp/30 bg-lamp/10 px-4 py-3 text-sm text-lamp">

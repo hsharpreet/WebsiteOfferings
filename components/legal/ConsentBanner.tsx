@@ -1,35 +1,50 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { CONSENT_KEY, makeConsent, parseConsent } from "@/lib/consent";
 import { useConsentCopy } from "@/lib/i18n/context";
+
+const EVENT = "bookfront-consent";
+// Set when storage is blocked (private mode) so the choice still sticks for this visit.
+let decidedThisVisit = false;
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function needsChoice(): boolean {
+  if (decidedThisVisit) return false;
+  try {
+    return !parseConsent(localStorage.getItem(CONSENT_KEY));
+  } catch {
+    return true; // storage blocked: still offer the choice
+  }
+}
 
 /**
  * Cookie/CASL consent bar. Shows once until the visitor chooses; the choice lives
  * only in their browser (localStorage). Essential cookies always run — this gates
  * optional analytics only. Declining is as easy as accepting (one tap each).
+ * Server render never shows it (no storage there), so there is no hydration flash.
  */
 export function ConsentBanner() {
   const t = useConsentCopy();
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (!parseConsent(localStorage.getItem(CONSENT_KEY))) setShow(true);
-    } catch {
-      // Storage blocked (private mode): still offer the choice for this visit.
-      setShow(true);
-    }
-  }, []);
+  const show = useSyncExternalStore(subscribe, needsChoice, () => false);
 
   function decide(analytics: boolean) {
+    decidedThisVisit = true;
     try {
       localStorage.setItem(CONSENT_KEY, JSON.stringify(makeConsent(analytics)));
     } catch {
-      // Can't persist (private mode) — honour the choice for this view and move on.
+      // Can't persist (private mode) — the flag above honours the choice for this visit.
     }
-    setShow(false);
+    window.dispatchEvent(new Event(EVENT));
   }
 
   if (!show) return null;

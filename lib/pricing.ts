@@ -17,9 +17,12 @@ export const PRICING = {
   priorityDays: 2,
   launchOffPercent: 60,
   referralOffPercent: 15,
-  phoneDisplay: "(877) 798-5566",
-  phoneHref: "tel:+18777985566",
+  phoneDisplay: "(855) 772-2650",
+  phoneHref: "tel:+18557722650",
+  smsHref: "sms:+18557722650",
   email: "hello@bookfront.ca",
+  /** Legal entity behind the Bookfront brand — must match carrier/payment registrations. */
+  legalName: "Tru Agentic AI Inc.",
 } as const;
 
 export function money(amount: number): string {

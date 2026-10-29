@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-10-24 by lead_
+_Last updated: 2026-10-29 by lead_
 
 ## Shipped recently
 - **Journey horizontal + readability + add-on spin:**
@@ -81,6 +81,22 @@ _Last updated: 2026-10-24 by lead_
   meanwhile and the UI falls back gracefully.
 - Payment flow touches billing → `security-reviewer` required before launch.
 - Slice 3/4 also need the Supabase client wired (not yet present) to persist `site_requests`.
+
+## Twilio toll-free resubmission fixes — 2026-10-29
+Rejected for **30474** (end business details) + **30506** (opt-in must reflect the end business).
+Root cause: no single consistent business. The site never named Tru Agentic AI Inc., the phone on the
+site (877) didn't match the verified number, /messaging said "businesses built on Bookfront", consent
+was bundled into booking, and the samples came from "Royal Fades". Fixed:
+- **Toll-free number is now (855) 772-2650** everywhere (`lib/pricing.ts`, portal i18n, legal text).
+- **"Bookfront is a service of Tru Agentic AI Inc."** in the footer (EN/FR/ES), Privacy, Terms; `PRICING.legalName`.
+- Privacy "Texts": named sender, optional-checkbox opt-in, START/STOP/HELP, carrier-standard
+  "no mobile information shared with third parties" wording. New Terms **"Text messages"** section.
+- **Booking form: optional, unchecked SMS checkbox** naming Bookfront (Tru Agentic AI Inc.); booking works without it.
+- **/messaging rewritten** around one sender; shows the exact checkbox, keywords, privacy wording.
+- **Every SMS starts with "Bookfront:"** (`lib/sms-templates.ts`, 8 tests).
+- Fixed a lint error in `ConsentBanner` (setState in an effect -> useSyncExternalStore).
+- Repo now lives at **C:\Users\hshar\Code\WebsiteOfferings** (fresh clone; not in a cloud-sync folder).
+Verified: tsc clean, 67 tests, lint 0 errors, build, browser at 375 px. Resubmit by ~Nov 5 (7-day window).
 
 ## 🚀 LIVE — 2026-10-26
 **bookfront.ca is deployed and live** on the shared Hostinger VPS (72.61.11.37) as the `bookfront`

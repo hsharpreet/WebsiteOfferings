@@ -17,12 +17,12 @@ export interface LegalDocCopy {
 const en: LegalDocCopy = {
   privacyTitle: "Privacy",
   termsTitle: "Terms",
-  updated: "Updated 20 October 2026",
+  updated: "Updated 29 October 2026",
   back: "Back to Bookfront",
   privacy: [
     {
       h: "Who we are",
-      p: "Bookfront is a Canadian business in Alberta. We build and host websites with online booking for local service shops. Email hello@bookfront.ca or call (877) 798-5566. This policy follows the Personal Information Protection and Electronic Documents Act and Alberta's Personal Information Protection Act.",
+      p: "Bookfront is a service of Tru Agentic AI Inc., a Canadian corporation based in Alberta. We build and host websites with online booking for local service shops. Email hello@bookfront.ca or call (855) 772-2650. This policy follows the Personal Information Protection and Electronic Documents Act and Alberta's Personal Information Protection Act.",
     },
     {
       h: "What we collect",
@@ -34,7 +34,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Texts and email",
-      p: "Booking messages are service texts about a visit the person requested: a confirmation, reminders the day before and the morning of, and a notice if they reschedule or cancel. A person opts in by giving their mobile number when they book, and can reply STOP to stop or HELP for help; message and data rates may apply. We do not share mobile numbers with third parties for marketing. A marketing text, like a win-back offer, goes out only with separate consent and always says who it is from and how to stop. Full details are on our Messaging terms page at bookfront.ca/messaging. This follows Canada's anti-spam law.",
+      p: "Booking messages are service texts about a visit the person requested: a confirmation, reminders the day before and the morning of, and a notice if they reschedule or cancel. Texts come from Bookfront (Tru Agentic AI Inc.). A person opts in by ticking the optional text-message box when they book; booking does not require it. Reply STOP to stop at any time, HELP for help, or START to opt back in. Message frequency varies and message and data rates may apply. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text-message opt-in data and consent are never shared with any third party. A marketing text, like a win-back offer, goes out only with separate consent and always says who it is from and how to stop. Full details are on our Messaging terms page at bookfront.ca/messaging. This follows Canada's anti-spam law.",
     },
     {
       h: "Who helps us",
@@ -46,7 +46,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Your choices",
-      p: "You can ask to see your information, correct it, or withdraw consent. Some information is required to run the booking, so withdrawing it may close the service. Write to hello@bookfront.ca or call (877) 798-5566.",
+      p: "You can ask to see your information, correct it, or withdraw consent. Some information is required to run the booking, so withdrawing it may close the service. Write to hello@bookfront.ca or call (855) 772-2650.",
     },
     {
       h: "Cookies",
@@ -56,7 +56,7 @@ const en: LegalDocCopy = {
   terms: [
     {
       h: "The service",
-      p: "You send a short request. We build a one-page website with online booking for your shop and host it. You keep your business name, your photos and your client list. We keep the template and the software.",
+      p: "Bookfront is a service of Tru Agentic AI Inc. (Alberta, Canada). You send a short request. We build a one-page website with online booking for your shop and host it. You keep your business name, your photos and your client list. We keep the template and the software.",
     },
     {
       h: "How the site is drafted",
@@ -87,8 +87,12 @@ const en: LegalDocCopy = {
       p: "If you add it, callers hear that they are speaking with an automated assistant. It can fail, and a missed call is not a missed-booking guarantee. Minutes over the included 250 are billed at the rate we quote when you add it.",
     },
     {
+      h: "Text messages",
+      p: "Bookfront (Tru Agentic AI Inc.) sends appointment text messages (confirmations, reminders, and reschedule or cancellation notices) only to people who opt in by ticking the optional text-message box when they book. Message frequency varies with your bookings. Message and data rates may apply. Reply STOP at any time to cancel, START to opt back in, or HELP for help; you can also email hello@bookfront.ca or call (855) 772-2650. Carriers are not liable for delayed or undelivered messages. See our Privacy policy and bookfront.ca/messaging.",
+    },
+    {
       h: "Liability and law",
-      p: "We are not liable for lost profit, lost bookings or indirect loss. If we are liable, the limit is the fees you paid us in the month before the claim. Alberta law applies, and the courts of Alberta hear disputes. Questions: hello@bookfront.ca or (877) 798-5566.",
+      p: "We are not liable for lost profit, lost bookings or indirect loss. If we are liable, the limit is the fees you paid us in the month before the claim. Alberta law applies, and the courts of Alberta hear disputes. Questions: hello@bookfront.ca or (855) 772-2650.",
     },
   ],
 };
@@ -96,12 +100,12 @@ const en: LegalDocCopy = {
 const fr: LegalDocCopy = {
   privacyTitle: "Confidentialité",
   termsTitle: "Conditions",
-  updated: "Mis à jour le 20 octobre 2026",
+  updated: "Mis à jour le 29 octobre 2026",
   back: "Retour à Bookfront",
   privacy: [
     {
       h: "Qui nous sommes",
-      p: "Bookfront est une entreprise canadienne en Alberta. Nous bâtissons et hébergeons des sites avec réservation en ligne pour des commerces de services locaux. Écrivez à hello@bookfront.ca ou appelez le (877) 798-5566. Cette politique suit la Loi sur la protection des renseignements personnels et les documents électroniques et la Personal Information Protection Act de l'Alberta.",
+      p: "Bookfront est un service de Tru Agentic AI Inc., une société canadienne établie en Alberta. Nous bâtissons et hébergeons des sites avec réservation en ligne pour des commerces de services locaux. Écrivez à hello@bookfront.ca ou appelez le (855) 772-2650. Cette politique suit la Loi sur la protection des renseignements personnels et les documents électroniques et la Personal Information Protection Act de l'Alberta.",
     },
     {
       h: "Ce que nous recueillons",
@@ -113,7 +117,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Textos et courriels",
-      p: "Les messages de rendez-vous sont des textos de service pour une visite demandée : une confirmation, des rappels la veille et le matin même, et un avis en cas de report ou d'annulation. La personne consent en donnant son numéro de mobile au moment de réserver, et peut répondre STOP pour arrêter ou HELP pour de l'aide; des frais de messagerie et de données peuvent s'appliquer. Nous ne partageons pas les numéros avec des tiers à des fins commerciales. Un texto commercial, comme une offre de retour, part seulement avec un consentement distinct et indique toujours l'expéditeur et comment arrêter. Les détails sont sur notre page des conditions de messagerie à bookfront.ca/messaging. C'est conforme à la Loi canadienne anti-pourriel.",
+      p: "Les messages de rendez-vous sont des textos de service pour une visite demandée : une confirmation, des rappels la veille et le matin même, et un avis en cas de report ou d'annulation. Les textos viennent de Bookfront (Tru Agentic AI Inc.). La personne s'inscrit en cochant la case facultative des textos au moment de réserver; la réservation ne l'exige pas. Répondez STOP pour arrêter en tout temps, HELP pour de l'aide, ou START pour vous réinscrire. La fréquence varie et des frais de messagerie et de données peuvent s'appliquer. Aucune information mobile n'est partagée avec des tiers ou des sociétés affiliées à des fins de marketing ou de promotion, et les données et le consentement d'inscription aux textos ne sont jamais partagés avec un tiers. Un texto commercial, comme une offre de retour, part seulement avec un consentement distinct et indique toujours l'expéditeur et comment arrêter. Les détails sont sur notre page des conditions de messagerie à bookfront.ca/messaging. C'est conforme à la Loi canadienne anti-pourriel.",
     },
     {
       h: "Qui nous aide",
@@ -125,7 +129,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Vos choix",
-      p: "Vous pouvez demander à voir vos renseignements, les corriger ou retirer votre consentement. Certains renseignements sont nécessaires pour la réservation : les retirer peut fermer le service. Écrivez à hello@bookfront.ca ou appelez le (877) 798-5566.",
+      p: "Vous pouvez demander à voir vos renseignements, les corriger ou retirer votre consentement. Certains renseignements sont nécessaires pour la réservation : les retirer peut fermer le service. Écrivez à hello@bookfront.ca ou appelez le (855) 772-2650.",
     },
     {
       h: "Témoins",
@@ -135,7 +139,7 @@ const fr: LegalDocCopy = {
   terms: [
     {
       h: "Le service",
-      p: "Vous envoyez une courte demande. Nous bâtissons un site d'une page avec réservation en ligne pour votre commerce et nous l'hébergeons. Vous gardez votre nom, vos photos et votre liste de clients. Nous gardons le modèle et le logiciel.",
+      p: "Bookfront est un service de Tru Agentic AI Inc. (Alberta, Canada). Vous envoyez une courte demande. Nous bâtissons un site d'une page avec réservation en ligne pour votre commerce et nous l'hébergeons. Vous gardez votre nom, vos photos et votre liste de clients. Nous gardons le modèle et le logiciel.",
     },
     {
       h: "Comment le site est rédigé",
@@ -166,8 +170,12 @@ const fr: LegalDocCopy = {
       p: "Si vous l'ajoutez, les appelants entendent qu'ils parlent à un assistant automatisé. Il peut tomber en panne, et un appel manqué n'est pas une garantie de rendez-vous. Les minutes au-delà des 250 incluses sont facturées au taux indiqué quand vous l'ajoutez.",
     },
     {
+      h: "Textos",
+      p: "Bookfront (Tru Agentic AI Inc.) envoie des textos de rendez-vous (confirmations, rappels, et avis de report ou d'annulation) seulement aux personnes qui s'inscrivent en cochant la case facultative des textos au moment de réserver. La fréquence varie selon vos rendez-vous. Des frais de messagerie et de données peuvent s'appliquer. Répondez STOP en tout temps pour annuler, START pour vous réinscrire, ou HELP pour de l'aide; vous pouvez aussi écrire à hello@bookfront.ca ou appeler le (855) 772-2650. Les opérateurs ne sont pas responsables des messages retardés ou non livrés. Voir notre politique de confidentialité et bookfront.ca/messaging.",
+    },
+    {
       h: "Responsabilité et droit",
-      p: "Nous ne sommes pas responsables du profit perdu, des rendez-vous perdus ou d'un dommage indirect. Si nous sommes responsables, le plafond est les frais payés le mois précédant la réclamation. Le droit de l'Alberta s'applique, et les tribunaux de l'Alberta entendent les différends. Questions : hello@bookfront.ca ou (877) 798-5566.",
+      p: "Nous ne sommes pas responsables du profit perdu, des rendez-vous perdus ou d'un dommage indirect. Si nous sommes responsables, le plafond est les frais payés le mois précédant la réclamation. Le droit de l'Alberta s'applique, et les tribunaux de l'Alberta entendent les différends. Questions : hello@bookfront.ca ou (855) 772-2650.",
     },
   ],
 };
@@ -175,12 +183,12 @@ const fr: LegalDocCopy = {
 const es: LegalDocCopy = {
   privacyTitle: "Privacidad",
   termsTitle: "Condiciones",
-  updated: "Actualizado el 20 de octubre de 2026",
+  updated: "Actualizado el 29 de octubre de 2026",
   back: "Volver a Bookfront",
   privacy: [
     {
       h: "Quiénes somos",
-      p: "Bookfront es un negocio canadiense en Alberta. Armamos y alojamos sitios con reservas en línea para negocios de servicios locales. Escriba a hello@bookfront.ca o llame al (877) 798-5566. Esta política sigue la ley federal de protección de datos personales de Canadá y la Personal Information Protection Act de Alberta.",
+      p: "Bookfront es un servicio de Tru Agentic AI Inc., una sociedad canadiense con sede en Alberta. Armamos y alojamos sitios con reservas en línea para negocios de servicios locales. Escriba a hello@bookfront.ca o llame al (855) 772-2650. Esta política sigue la ley federal de protección de datos personales de Canadá y la Personal Information Protection Act de Alberta.",
     },
     {
       h: "Qué recogemos",
@@ -192,7 +200,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Mensajes y correo",
-      p: "Los mensajes de una cita son textos de servicio sobre una visita que la persona pidió: una confirmación, recordatorios el día antes y la mañana del día, y un aviso si cambia o cancela. La persona da su consentimiento al poner su número de móvil al reservar, y puede responder STOP para parar o HELP para ayuda; pueden aplicar tarifas de mensajes y datos. No compartimos números con terceros para marketing. Un mensaje comercial, como una oferta para volver, sale solo con un consentimiento aparte e indica siempre quién lo envía y cómo detenerlo. Los detalles están en nuestra página de términos de mensajería en bookfront.ca/messaging. Esto sigue la ley canadiense contra el spam.",
+      p: "Los mensajes de una cita son textos de servicio sobre una visita que la persona pidió: una confirmación, recordatorios el día antes y la mañana del día, y un aviso si cambia o cancela. Los textos vienen de Bookfront (Tru Agentic AI Inc.). La persona se inscribe marcando la casilla opcional de textos al reservar; reservar no lo exige. Responda STOP para parar en cualquier momento, HELP para ayuda, o START para volver a inscribirse. La frecuencia varía y pueden aplicar tarifas de mensajes y datos. Ninguna información móvil se comparte con terceros ni afiliados con fines de marketing o promoción, y los datos y el consentimiento de inscripción a textos nunca se comparten con terceros. Un mensaje comercial, como una oferta para volver, sale solo con un consentimiento aparte e indica siempre quién lo envía y cómo detenerlo. Los detalles están en nuestra página de términos de mensajería en bookfront.ca/messaging. Esto sigue la ley canadiense contra el spam.",
     },
     {
       h: "Quién nos ayuda",
@@ -204,7 +212,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Sus opciones",
-      p: "Puede pedir ver su información, corregirla o retirar el consentimiento. Algunos datos hacen falta para las reservas, así que retirarlos puede cerrar el servicio. Escriba a hello@bookfront.ca o llame al (877) 798-5566.",
+      p: "Puede pedir ver su información, corregirla o retirar el consentimiento. Algunos datos hacen falta para las reservas, así que retirarlos puede cerrar el servicio. Escriba a hello@bookfront.ca o llame al (855) 772-2650.",
     },
     {
       h: "Cookies",
@@ -214,7 +222,7 @@ const es: LegalDocCopy = {
   terms: [
     {
       h: "El servicio",
-      p: "Usted manda un pedido corto. Nosotros armamos un sitio de una página con reservas en línea para su negocio y lo alojamos. Usted se queda con su nombre, sus fotos y su lista de clientes. Nosotros nos quedamos con la plantilla y el software.",
+      p: "Bookfront es un servicio de Tru Agentic AI Inc. (Alberta, Canadá). Usted manda un pedido corto. Nosotros armamos un sitio de una página con reservas en línea para su negocio y lo alojamos. Usted se queda con su nombre, sus fotos y su lista de clientes. Nosotros nos quedamos con la plantilla y el software.",
     },
     {
       h: "Cómo se redacta el sitio",
@@ -245,8 +253,12 @@ const es: LegalDocCopy = {
       p: "Si la suma, quien llama oye que habla con una asistente automatizada. Puede fallar, y una llamada perdida no es una garantía de cita. Los minutos sobre los 250 incluidos se cobran a la tarifa que indiquemos al sumarla.",
     },
     {
+      h: "Mensajes de texto",
+      p: "Bookfront (Tru Agentic AI Inc.) envía mensajes de texto sobre citas (confirmaciones, recordatorios y avisos de cambio o cancelación) solo a quienes se inscriben marcando la casilla opcional de textos al reservar. La frecuencia varía según sus citas. Pueden aplicar tarifas de mensajes y datos. Responda STOP en cualquier momento para cancelar, START para volver a inscribirse, o HELP para ayuda; también puede escribir a hello@bookfront.ca o llamar al (855) 772-2650. Los operadores no son responsables de mensajes demorados o no entregados. Vea nuestra política de privacidad y bookfront.ca/messaging.",
+    },
+    {
       h: "Responsabilidad y ley",
-      p: "No respondemos por lucro perdido, citas perdidas o daño indirecto. Si respondemos, el tope es lo que nos pagó el mes anterior al reclamo. Rige la ley de Alberta, y los tribunales de Alberta ven los conflictos. Preguntas: hello@bookfront.ca o (877) 798-5566.",
+      p: "No respondemos por lucro perdido, citas perdidas o daño indirecto. Si respondemos, el tope es lo que nos pagó el mes anterior al reclamo. Rige la ley de Alberta, y los tribunales de Alberta ven los conflictos. Preguntas: hello@bookfront.ca o (855) 772-2650.",
     },
   ],
 };

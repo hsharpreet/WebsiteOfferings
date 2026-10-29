@@ -4,8 +4,8 @@ const en = {
   builtIn: "Built in Alberta",
   offerKicker: "60% off",
   offerLine: "Christmas holiday discount · websites until 31 December",
-  phoneDisplay: "(877) 798-5566",
-  phoneHref: "tel:+18777985566",
+  phoneDisplay: "(855) 772-2650",
+  phoneHref: "tel:+18557722650",
   seeDemo: "See a demo",
   getSite: "Get my website",
   callForDetails: "Call for details",
@@ -122,15 +122,15 @@ const en = {
   footerNote: "Most of a first draft is produced with AI tools we do not own. A person reviews it. The request form does not take a payment. We email a contract and a Stripe link.",
   privacy: "Privacy",
   terms: "Terms",
-  rights: "© 2026 Bookfront",
+  rights: "© 2026 Bookfront, a service of Tru Agentic AI Inc.",
 };
 
 const fr: typeof en = {
   builtIn: "Fait en Alberta",
   offerKicker: "60 % de rabais",
   offerLine: "Rabais des Fêtes · sites web jusqu'au 31 décembre",
-  phoneDisplay: "(877) 798-5566",
-  phoneHref: "tel:+18777985566",
+  phoneDisplay: "(855) 772-2650",
+  phoneHref: "tel:+18557722650",
   seeDemo: "Voir une démo",
   getSite: "Obtenir mon site",
   callForDetails: "Appelez pour les détails",
@@ -247,15 +247,15 @@ const fr: typeof en = {
   footerNote: "La première version est en grande partie produite avec des outils d'IA qui ne nous appartiennent pas. Une personne la relit. Le formulaire ne prend pas de paiement. Nous envoyons un contrat et un lien Stripe.",
   privacy: "Confidentialité",
   terms: "Conditions",
-  rights: "© 2026 Bookfront",
+  rights: "© 2026 Bookfront, un service de Tru Agentic AI Inc.",
 };
 
 const es: typeof en = {
   builtIn: "Hecho en Alberta",
   offerKicker: "60% de descuento",
   offerLine: "Descuento de Navidad · sitios web hasta el 31 de diciembre",
-  phoneDisplay: "(877) 798-5566",
-  phoneHref: "tel:+18777985566",
+  phoneDisplay: "(855) 772-2650",
+  phoneHref: "tel:+18557722650",
   seeDemo: "Ver una demo",
   getSite: "Quiero mi sitio",
   callForDetails: "Llame para los detalles",
@@ -372,7 +372,7 @@ const es: typeof en = {
   footerNote: "La mayor parte del primer borrador se produce con herramientas de IA que no son nuestras. Una persona lo revisa. El formulario no cobra. Enviamos un contrato y un enlace de Stripe.",
   privacy: "Privacidad",
   terms: "Condiciones",
-  rights: "© 2026 Bookfront",
+  rights: "© 2026 Bookfront, un servicio de Tru Agentic AI Inc.",
 };
 
 export type PortalCopy = typeof en;
