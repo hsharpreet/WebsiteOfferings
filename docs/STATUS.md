@@ -3,6 +3,10 @@
 _Last updated: 2026-10-29 by lead_
 
 ## Shipped recently
+- **WEB-026, 2026-10-30:** AI plan and page flow; full cost working in `docs/06-pricing.md`.
+  Before selling AI: test EN/FR/ES auto-detect and chosen voices in Retell; a cloned voice needs the speaker's consent.
+  Monthly subscription creation at go-live is NOT built (WEB-016 slices 3-4): start them by hand in Stripe until then.
+  The older WEB-024 line naming GPT-4o mini is superseded: Standard = GPT 5.4 mini.
 - **WEB-025, 2026-10-30:** custom-build banner and build list on Services, bilingual bonus, $10/mo
   .ca domain (Stripe price must match), sign-up add-on details, optional address/tax/notes.
   **Gap:** sign-ups reach Harry only as Stripe session metadata, and are lost while Stripe is

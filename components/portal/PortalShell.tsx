@@ -58,3 +58,35 @@ export function PageIntro({ eyebrow, title, lead }: { eyebrow: string; title: st
     </section>
   );
 }
+
+/** One continuous panel for a whole page, so its sections read as one story rather than separate boxes. */
+export function Flow({ children }: { children: ReactNode }) {
+  return (
+    <section className="portal-section portal-flow-wrap">
+      <div className="pane portal-flow">{children}</div>
+    </section>
+  );
+}
+
+/** A section inside a Flow, separated from the last by a thin line. */
+export function FlowBlock({ title, lead, children }: { title?: string; lead?: string; children?: ReactNode }) {
+  return (
+    <div className="portal-flow-block">
+      {title && <h2 className="portal-flow-title">{title}</h2>}
+      {lead && <p className="portal-flow-lead">{lead}</p>}
+      {children}
+    </div>
+  );
+}
+
+/** The opening block of a Flow: the page's heading, plus any facts or buttons. */
+export function FlowIntro({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead: string; children?: ReactNode }) {
+  return (
+    <div className="portal-flow-block portal-flow-intro">
+      <p className="portal-eyebrow">{eyebrow}</p>
+      <h1 className="display portal-page-title">{title}</h1>
+      <p className="portal-page-lead">{lead}</p>
+      {children}
+    </div>
+  );
+}

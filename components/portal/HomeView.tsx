@@ -40,6 +40,22 @@ export function HomeView() {
       </section>
 
       <section className="portal-section portal-spread">
+        <div className="pane portal-path">
+          <h2 className="portal-flow-title">{p.home.pathTitle}</h2>
+          <ol className="portal-path-steps">
+            {p.home.path.map((step, i) => (
+              <li key={step.href}>
+                <span className="portal-demo-step-num" aria-hidden>{i + 1}</span>
+                <h3 className="portal-tile-title">{step.title}</h3>
+                <p className="portal-tile-body">{step.body}</p>
+                <Link href={step.href} className="portal-addon-call">{step.cta} →</Link>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="portal-section portal-spread">
         <div className="portal-included-wrap pane">
           <ScrollReveal>
             <h2 className="section-title text-center">{p.home.highlightsTitle}</h2>
@@ -67,16 +83,6 @@ export function HomeView() {
           <SectionHeading title={t.journeyTitle} lead={t.journeyLead} />
         </ScrollReveal>
         <JourneyTimeline />
-      </section>
-
-      <section className="portal-section portal-cta-section">
-        <RiseIn>
-          <div className="pane pane-strong portal-cta-pane">
-            <h2 className="display text-3xl sm:text-4xl mb-4">{p.home.demosTitle}</h2>
-            <p className="text-chrome mb-6 max-w-prose">{p.home.demosBody}</p>
-            <Link href="/demos" className="btn btn-glass text-base px-8 py-4">{p.home.demosCta} →</Link>
-          </div>
-        </RiseIn>
       </section>
 
       <section className="portal-section portal-cta-section">

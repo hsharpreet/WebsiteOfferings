@@ -9,10 +9,10 @@ for numbers: `lib/pricing.ts` (`PRICING`, `AI_RECEPTIONIST`, `SMS_ALLOWANCE`, `E
 |---|---|---|---|
 | Website setup (one-time) | $499 | $199 | Paid at checkout (ADR 0011). 30-day money-back guarantee on setup + first month. |
 | Website monthly | $125/mo | $50/mo | From go-live. 2 change requests/mo, hosting, booking, email reminders, **500 texts/mo**, 2 languages. |
-| AI receptionist, with a website | $250/mo | **$99/mo** (60% off, rounded down) | 250 min/mo, Standard model. Setup **waived**. Cancel anytime. |
+| AI receptionist, with a website | $250/mo | **$99/mo** (60% off, rounded down) | 500 min/mo, 5 calls at once, Standard model. Setup **waived**. Cancel anytime. |
 | AI receptionist, on its own | $250/mo | **$125/mo** (50% off) | Same plan, no website. **$99 one-time setup**, not discounted. |
 | Premium AI model | +$50/mo | +$50/mo | Top-tier GPT/Claude. Never discounted. |
-| Extra AI minutes | $0.35/min (Standard) · $0.60/min (Premium) | same | ≈2–3× our cost. Usage email at 80%. |
+| Extra AI minutes | $0.25/min (Standard) · $0.40/min (Premium) | same | ≈2–3× our cost. Usage email at 80%. |
 | Extra reminder texts | $15 per 1,000 | same | ~1¢/text to us. |
 | .ca domain we register + manage | $10/mo | same | Standard business names only; premium/keyword names quoted first. In the customer's business name; theirs if they leave. Connecting their own domain is free. |
 | Priority build (2 business days) | $99 one-time | same | Never discounted. |
@@ -37,9 +37,12 @@ for numbers: `lib/pricing.ts` (`PRICING`, `AI_RECEPTIONIST`, `SMS_ALLOWANCE`, `E
 Onboarding fee ($199) covers Harry's ~2 hours of build time at first; recovers in ~4 months at $50/mo.
 Break-even at ~5 shops if hosting + tools cost ~$250/month total.
 
-## AI receptionist margin (per shop, approximate — verify on Retell's pricing page)
-Standard ~$0.13/min all-in → 250 min ≈ $33 → **~$66 margin at $99**, ~$92 at $125 alone.
-Premium up to ~$0.31/min → 250 min ≈ $78 → ~$71 margin at $149 ($99 + $50). Overage priced at 2–3× cost.
+## AI receptionist margin (per shop; Retell list prices checked 2026-10-30, USD→CAD assumed 1.40)
+Per minute, USD: voice engine $0.055 + voice $0.015 + telephony $0.015 + knowledge base $0.005 + AI model.
+Standard (GPT 5.4 mini, $0.024): US$0.114 ≈ **C$0.16/min** → 500 min full use ≈ C$80; half use ≈ C$40. Number ≈ C$3/mo.
+Premium (Claude 5.5 Sonnet or GPT 6.1 Sol, $0.064): US$0.154 ≈ **C$0.22/min** → 500 min full use ≈ C$108.
+At $99 Standard, after number and Stripe fees: ≈ C$12 margin at full use, ≈ C$52 at half use. Premium at $149: ≈ C$33 at full use.
+Overage: Standard $0.25 (≈C$0.09 margin), Premium $0.40 (≈C$0.18 margin). Retell includes 20 simultaneous calls **per account, shared across customers**, +US$8/mo each.
 Retell billing is metered with no commitment, so we sell cancel-anytime; the $99 setup (waived with a
 website) pays for building the agent.
 

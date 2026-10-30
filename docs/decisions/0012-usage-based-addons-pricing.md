@@ -9,3 +9,4 @@ Date: 2026-10-29 · Status: accepted (Harry)
 - **30-day money-back guarantee** on setup + first month (replaces "setup not refunded once work starts"). **2 languages** included; more quoted.
 - Crossed-out regular prices are lawful only if CHRISTMAS really ends 31 Dec 2026 and new customers then pay them (Competition Act) — add to the lawyer review (ADR 0009).
 - **Update 2026-10-30 (Harry):** managed domain is **$10/mo** for a standard .ca; premium/keyword names are quoted first. English + French is the free bilingual bonus; a different second language on request.
+- **Update 2026-10-30 (Harry):** 500 min included; overage $0.25 Standard, $0.40 Premium; up to 5 simultaneous calls per business. Standard = GPT 5.4 mini; Premium = Claude 5.5 Sonnet or GPT 6.1 Sol (GPT-4o mini is no longer on Retell's price list).

@@ -80,8 +80,9 @@ const INCLUDED_AI: [string, string, string][] = [
 // Shown under the AI receptionist checkbox on the website plan.
 const AI_ADDON_DETAILS = [
   `${AI.includedMinutes} minutes of phone calls a month (about ${AI.includedCalls} calls)`,
-  "Standard AI included: ChatGPT (GPT-4o mini), best for bookings, hours and prices",
-  "Answers 24/7 in English, French or Spanish",
+  "Standard AI included: ChatGPT (GPT 5.4 mini), best for bookings, hours and prices",
+  `Up to ${AI.simultaneousCalls} calls at the same time, 24/7`,
+  "English, French or Spanish, and your choice of voice",
   "A phone number for your AI, or forward the one you have",
   "Setup included with your website. Cancel anytime.",
 ];
@@ -526,7 +527,7 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
           <input type="checkbox" checked={hasPremium} onChange={() => toggle("ai_premium")} disabled={!hasAI} />
           <span>
             <span className="text-ice font-semibold">Upgrade to Premium AI (+{money(AI.premiumMonthly)}/mo)</span>
-            <span className="block text-chrome">Claude (Sonnet) or ChatGPT&apos;s top model, for longer and more detailed calls. Most businesses don&apos;t need it.</span>
+            <span className="block text-chrome">Claude (5.5 Sonnet) or ChatGPT (GPT 6.1 Sol), for longer and more detailed calls. Most businesses don&apos;t need it.</span>
           </span>
         </label>
         <Link href="/ai-receptionist" target="_blank" className="text-ice underline text-xs">How the AI receptionist works</Link>
@@ -572,13 +573,13 @@ function StepAIOptions({ data, patch }: StepProps) {
       <div className="grid gap-3 mb-6">
         <Choice selected={!hasPremium} onClick={() => patch({ addons: data.addons.filter((a) => a !== "ai_premium") })}>
           <span className="text-ice font-semibold text-sm block">Standard · included</span>
-          <span className="text-chrome text-sm">Uses ChatGPT (GPT-4o mini). Best for everyday calls: bookings, hours, prices and directions. Extra minutes {money(AI.overageStandard)} each.</span>
+          <span className="text-chrome text-sm">Uses ChatGPT (GPT 5.4 mini). Best for everyday calls: bookings, hours, prices and directions. Extra minutes {money(AI.overageStandard)} each.</span>
         </Choice>
         <Choice selected={hasPremium} onClick={() => patch({ addons: [...data.addons.filter((a) => a !== "ai_premium"), "ai_premium"] })}>
           <span className="flex items-center justify-between gap-3">
             <span>
               <span className="text-ice font-semibold text-sm block">Premium</span>
-              <span className="text-chrome text-sm">A smarter AI (Claude Sonnet or ChatGPT&apos;s top model) for longer, more detailed calls. Extra minutes {money(AI.overagePremium)} each.</span>
+              <span className="text-chrome text-sm">A smarter AI (Claude 5.5 Sonnet or ChatGPT GPT 6.1 Sol) for longer, more detailed calls. Extra minutes {money(AI.overagePremium)} each.</span>
             </span>
             <span className="text-pole-red font-semibold text-sm shrink-0">+{money(AI.premiumMonthly)}/mo</span>
           </span>

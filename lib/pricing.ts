@@ -42,13 +42,15 @@ export const AI_RECEPTIONIST = {
   launchWithWebsite: 99,
   launchAlone: 125,
   setupFee: 99,
-  includedMinutes: 250,
-  /** Upgrade to a top-tier model (latest GPT / Claude) for complex calls. */
+  includedMinutes: 500,
+  /** Upgrade to a stronger model (Claude 5.5 Sonnet / GPT 6.1 Sol) for complex calls. */
   premiumMonthly: 50,
-  overageStandard: 0.35,
-  overagePremium: 0.6,
+  overageStandard: 0.25,
+  overagePremium: 0.4,
   /** Plain-language size of the allowance: minutes at a typical 2.5-minute call. */
-  includedCalls: 100,
+  includedCalls: 200,
+  /** Calls one business can have at once. Retell allows 20 per account across all customers (+US$8/mo each). */
+  simultaneousCalls: 5,
   /** Our estimate of one full-time front-desk hire in Alberta, for the comparison table. */
   typicalWageMonthly: 3000,
 } as const;

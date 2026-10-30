@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { PageIntro, PortalShell } from "@/components/portal/PortalShell";
+import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 import { AI_RECEPTIONIST as AI, EXTRAS, PRICING, SMS_ALLOWANCE } from "@/lib/pricing";
 
@@ -62,11 +62,12 @@ export function PricingView() {
 
   return (
     <PortalShell>
-      <PageIntro eyebrow={r.eyebrow} title={r.title} lead={r.lead} />
-
-      <section className="portal-section portal-spread">
+      <Flow>
+      <FlowIntro eyebrow={r.eyebrow} title={r.title} lead={r.lead}>
         <p className="portal-promo-note">🎄 {r.promo(EXTRAS.promoEnds)}</p>
+      </FlowIntro>
 
+      <FlowBlock>
         <div className="portal-two-up">
           <div className="pane portal-plan-card portal-plan-card-featured">
             <span className="portal-bonus">{r.bonus}</span>
@@ -120,58 +121,59 @@ export function PricingView() {
             <p className="portal-plan-tag">{r.withCode} · {r.regular} {$(AI.regularMonthly)}{mo}</p>
             <ul className="portal-list portal-list-yes">
               <li>{r.aiMinutes(AI.includedMinutes, AI.includedCalls)}</li>
+              <li>{r.aiCalls(AI.simultaneousCalls)}</li>
               <li>{r.aiModel}</li>
             </ul>
             <Link href="/ai-receptionist" className="text-ice underline text-sm">{r.aiMore} →</Link>
             <Link href="/request?plan=ai" className="btn btn-glass w-full mt-4">{r.ctaAI}</Link>
           </div>
         </div>
-      </section>
+      </FlowBlock>
 
-      <section className="portal-section portal-spread">
-        <div className="portal-included-wrap pane">
-          <h2 className="section-title text-center">{r.extrasTitle}</h2>
-          <p className="text-chrome text-center text-sm mt-2">{r.extrasLead}</p>
+      <FlowBlock>
+        <div>
+          <h2 className="portal-flow-title">{r.extrasTitle}</h2>
+          <p className="portal-flow-lead">{r.extrasLead}</p>
           <ExtrasGroup title={r.extrasAiGroup} rows={aiExtras} />
           <ExtrasGroup title={r.extrasSiteGroup} rows={siteExtras} />
         </div>
-      </section>
+      </FlowBlock>
 
-      <section className="portal-section portal-spread">
+      <FlowBlock>
         <div className="portal-two-up">
-          <div className="pane portal-list-pane">
-            <h2 className="section-title">{r.includedTitle}</h2>
+          <div>
+            <h2 className="portal-flow-title">{r.includedTitle}</h2>
             <ul className="portal-list portal-list-yes">
               {s.website.map((f) => <li key={f.title}>{f.title}</li>)}
             </ul>
             <Link href="/services" className="text-ice underline text-sm">{r.seeAll} →</Link>
           </div>
-          <div className="pane portal-list-pane">
-            <h2 className="section-title">{r.notIncludedTitle}</h2>
+          <div>
+            <h2 className="portal-flow-title">{r.notIncludedTitle}</h2>
             <ul className="portal-list portal-list-no">
               {s.notIncluded.map((item) => <li key={item}>{item}</li>)}
             </ul>
           </div>
         </div>
-      </section>
+      </FlowBlock>
 
-      <section className="portal-section portal-spread">
+      <FlowBlock>
         <div className="portal-two-up">
           <div className="pane portal-guarantee">
             <p className="portal-guarantee-badge" aria-hidden>✓</p>
-            <h2 className="section-title">{r.guaranteeTitle}</h2>
+            <h2 className="portal-flow-title">{r.guaranteeTitle}</h2>
             <p className="text-chrome">{r.guaranteeBody}</p>
           </div>
           <div className="pane portal-guarantee">
             <p className="portal-guarantee-badge" aria-hidden>🔒</p>
-            <h2 className="section-title">{r.lockTitle}</h2>
+            <h2 className="portal-flow-title">{r.lockTitle}</h2>
             <p className="text-chrome">{r.lockBody}</p>
           </div>
         </div>
-      </section>
+      </FlowBlock>
 
-      <section className="portal-section portal-cta-section">
-        <div className="pane pane-strong portal-cta-pane">
+      <FlowBlock>
+        <div className="text-center">
           <div className="portal-hero-actions">
             <Link href="/request" className="btn btn-primary">{r.ctaWebsite}</Link>
             <Link href="/request?plan=ai" className="btn btn-glass">{r.ctaAI}</Link>
@@ -180,7 +182,8 @@ export function PricingView() {
             {r.smallPrint} <Link href="/terms" className="underline">{t.terms}</Link>
           </p>
         </div>
-      </section>
+      </FlowBlock>
+      </Flow>
     </PortalShell>
   );
 }

@@ -4017,3 +4017,223 @@
     margin-top: 1.75rem;
   }
 }
+
+@layer components {
+  /* ---------- one continuous page panel ---------- */
+  .portal-section.portal-flow-wrap {
+    max-width: 1120px;
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .portal-flow {
+    overflow: hidden;
+  }
+
+  .portal-flow-block {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .portal-flow-block + .portal-flow-block {
+    border-top: 1px solid var(--frost-edge);
+  }
+
+  @media (min-width: 760px) {
+    .portal-flow-block {
+      padding: 2.25rem 2.75rem;
+    }
+  }
+
+  .portal-flow-intro {
+    text-align: center;
+  }
+
+  .portal-flow-intro .portal-page-lead {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  .portal-flow-intro .portal-custom-points {
+    margin-top: 1.1rem;
+  }
+
+  .portal-flow-title {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 3vw, 1.65rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ice);
+  }
+
+  .portal-flow-lead {
+    margin: 0 0 1.1rem;
+    max-width: 46rem;
+    color: var(--chrome);
+    font-size: 0.95rem;
+  }
+
+  .portal-flow-title + :not(.portal-flow-lead) {
+    margin-top: 1rem;
+  }
+
+  .portal-flow-sub {
+    margin: 0 0 0.6rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ice);
+  }
+
+  .portal-flow-price {
+    margin: 1.1rem 0 0.15rem;
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--ice);
+  }
+
+  .portal-flow-price-note {
+    margin: 0 0 1.1rem;
+    font-size: 0.82rem;
+    color: var(--chrome);
+  }
+
+  /* boxes inside the panel go flat, so nothing floats as a separate island */
+  .backdrop-clear ~ main .portal-flow .pane,
+  .backdrop-clear ~ main .portal-flow .pane-strong {
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .portal-flow .pane::before {
+    display: none;
+  }
+
+  .portal-flow .portal-two-up {
+    margin-top: 0;
+  }
+
+  .portal-flow .portal-compare {
+    margin-top: 0;
+    background: transparent;
+  }
+
+  .portal-flow .portal-list-pane {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .backdrop-clear ~ main .portal-flow .portal-list-pane {
+    background: none;
+  }
+
+  /* compact rows instead of big boxes: icon on the left, words on the right */
+  .portal-flow .portal-tile-grid {
+    gap: 1.4rem 2.25rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .portal-flow .portal-tile-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .portal-flow .portal-tile-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .portal-flow .portal-tile,
+  .backdrop-clear ~ main .portal-flow .portal-tile {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: 0.8rem;
+    row-gap: 0.2rem;
+    align-content: start;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .portal-flow .portal-tile:hover {
+    transform: none;
+  }
+
+  .portal-flow .portal-tile > * {
+    grid-column: 2;
+  }
+
+  .portal-flow .portal-tile > .portal-tile-icon {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.15rem;
+  }
+
+  .portal-flow .portal-tile .portal-bonus,
+  .portal-flow .portal-tile .portal-badge,
+  .portal-flow .portal-tile .portal-addon-soon {
+    position: static;
+    justify-self: start;
+    margin: 0 0 0.15rem;
+  }
+
+  .portal-flow .portal-tile .portal-addon-call {
+    margin-top: 0.15rem;
+    padding-top: 0;
+  }
+
+  .portal-flow .portal-tile-soon {
+    opacity: 0.65;
+  }
+
+  .portal-flow .portal-tier-model {
+    margin-bottom: 0.4rem;
+  }
+
+  /* ---------- home: see it, choose it, we build it ---------- */
+  .portal-path {
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 1.75rem 1.4rem;
+    text-align: center;
+  }
+
+  .portal-path-steps {
+    display: grid;
+    gap: 1.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .portal-path-steps li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  @media (min-width: 760px) {
+    .portal-path-steps {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+  }
+}
+
+@layer components {
+  .portal-flow-intro .portal-hero-actions {
+    justify-content: center;
+    margin-bottom: 0;
+  }
+
+  .portal-flow-block .portal-hero-actions.justify-center {
+    margin-bottom: 0;
+  }
+}
