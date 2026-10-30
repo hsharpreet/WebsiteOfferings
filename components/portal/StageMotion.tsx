@@ -19,39 +19,6 @@ import { usePortalCopy } from "@/lib/i18n/context";
  * prefers-reduced-motion renders the finished, still version.
  */
 
-/**
- * A full-width row of equal cards, centred like the example shops.
- * The first time the row reaches the reader the cards do a single 360° spin
- * together, then sit still so a flip inside a card is not fighting a transform.
- */
-export function SettleRow({ children }: { children: ReactNode }) {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const [spin, setSpin] = useState(false);
-
-  useEffect(() => {
-    if (reduce) return;
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setSpin(true);
-        observer.disconnect();
-      },
-      { threshold: 0.45 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [reduce]);
-
-  return (
-    <div ref={ref} className={`portal-hrow${spin ? " is-spinning" : ""}`}>
-      <div className="portal-hrow-track">{children}</div>
-    </div>
-  );
-}
-
 export function HeroDrift({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();

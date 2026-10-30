@@ -67,7 +67,7 @@ const INCLUDED_WEBSITE: [string, string, string][] = [
 
 const INCLUDED_AI: [string, string, string][] = [
   ["📞", "A phone number answered by AI, 24/7", "Books, moves and cancels appointments and answers your FAQs."],
-  ["⏱️", `${AI.includedMinutes} minutes of calls a month`, `Standard model. Extra minutes ${money(AI.overageStandard)}/min.`],
+  ["⏱️", `${AI.includedMinutes} minutes of calls a month`, `About ${AI.includedCalls} calls. Uses the Standard AI.`],
   ["🗣️", "English, French or Spanish", "It always tells callers it's an automated assistant."],
   ["🔓", "Cancel anytime", "No contract. 30-day money-back guarantee on setup and your first month."],
 ];
@@ -434,7 +434,7 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
           <span>
             <span className="text-ice font-semibold text-sm block">📞 AI receptionist</span>
             <span className="text-chrome text-sm">
-              Answers every call 24/7, books visits, answers prices and hours. {AI.includedMinutes} minutes a month.
+              Answers every call 24/7, books visits, answers prices and hours. {AI.includedMinutes} minutes a month (about {AI.includedCalls} calls).
               Setup included with a website.
             </span>
           </span>
@@ -452,8 +452,8 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
           <Choice selected={hasPremium} onClick={() => toggle("ai_premium")}>
             <span className="flex items-start justify-between gap-3">
               <span>
-                <span className="text-ice font-semibold text-sm block">Premium AI model</span>
-                <span className="text-chrome text-sm">Top-tier models for complex calls. Extra minutes {money(AI.overagePremium)}/min.</span>
+                <span className="text-ice font-semibold text-sm block">Premium AI</span>
+                <span className="text-chrome text-sm">A smarter AI (Claude Sonnet or ChatGPT&apos;s top model) for longer, more detailed calls. Extra minutes {money(AI.overagePremium)} each.</span>
               </span>
               <span className="text-pole-red font-semibold text-sm shrink-0">+{money(AI.premiumMonthly)}/mo</span>
             </span>
@@ -497,17 +497,17 @@ function StepAIOptions({ data, patch }: StepProps) {
       </p>
       <IncludedList items={INCLUDED_AI} />
 
-      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Model</h3>
+      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Which AI answers your calls</h3>
       <div className="grid gap-3 mb-6">
         <Choice selected={!hasPremium} onClick={() => patch({ addons: data.addons.filter((a) => a !== "ai_premium") })}>
           <span className="text-ice font-semibold text-sm block">Standard · included</span>
-          <span className="text-chrome text-sm">Fast and efficient. Great for bookings, hours, prices and everyday questions.</span>
+          <span className="text-chrome text-sm">Uses ChatGPT (GPT-4o mini). Best for everyday calls: bookings, hours, prices and directions. Extra minutes {money(AI.overageStandard)} each.</span>
         </Choice>
         <Choice selected={hasPremium} onClick={() => patch({ addons: [...data.addons.filter((a) => a !== "ai_premium"), "ai_premium"] })}>
           <span className="flex items-center justify-between gap-3">
             <span>
               <span className="text-ice font-semibold text-sm block">Premium</span>
-              <span className="text-chrome text-sm">Top-tier models for complex calls. Extra minutes {money(AI.overagePremium)}/min.</span>
+              <span className="text-chrome text-sm">A smarter AI (Claude Sonnet or ChatGPT&apos;s top model) for longer, more detailed calls. Extra minutes {money(AI.overagePremium)} each.</span>
             </span>
             <span className="text-pole-red font-semibold text-sm shrink-0">+{money(AI.premiumMonthly)}/mo</span>
           </span>

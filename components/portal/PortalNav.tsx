@@ -17,6 +17,7 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
   const [open, setOpen] = useState(false);
 
   const links = [
+    { href: "/", label: p.nav.home },
     { href: "/services", label: p.nav.services },
     { href: "/ai-receptionist", label: p.nav.ai },
     { href: "/pricing", label: p.nav.pricing },

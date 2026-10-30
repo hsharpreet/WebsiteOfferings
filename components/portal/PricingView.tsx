@@ -5,6 +5,34 @@ import { PageIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 import { AI_RECEPTIONIST as AI, EXTRAS, PRICING, SMS_ALLOWANCE } from "@/lib/pricing";
 
+interface ExtraRow {
+  label: string;
+  /** One plain sentence, for extras a non-technical reader would otherwise have to guess at. */
+  sub?: string;
+  value: string;
+}
+
+function ExtrasGroup({ title, rows }: { title: string; rows: ExtraRow[] }) {
+  return (
+    <>
+      <h3 className="portal-extras-group">{title}</h3>
+      <table className="portal-extras">
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label}>
+              <th scope="row">
+                {row.label}
+                {row.sub && <span className="portal-extras-sub">{row.sub}</span>}
+              </th>
+              <td>{row.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
 /**
  * The one place prices are listed. Every number comes from lib/pricing (the same constants
  * checkout charges from). The crossed-out regular price is the price new customers pay after
@@ -18,10 +46,11 @@ export function PricingView() {
   const $ = p.price;
   const mo = p.perMonth;
 
-  const extras: { label: string; value: string }[] = [
-    { label: r.extras.premium, value: `+${$(AI.premiumMonthly)}${mo}` },
-    { label: r.extras.minutesStandard, value: `${$(AI.overageStandard)}/min` },
-    { label: r.extras.minutesPremium, value: `${$(AI.overagePremium)}/min` },
+  const aiExtras: ExtraRow[] = [
+    { label: r.extras.premium, sub: r.extras.premiumSub, value: `+${$(AI.premiumMonthly)}${mo}` },
+    { label: r.extras.minutes, sub: r.extras.minutesSub($(AI.overagePremium)), value: `${$(AI.overageStandard)}/min` },
+  ];
+  const siteExtras: ExtraRow[] = [
     { label: r.extras.texts, value: `${$(SMS_ALLOWANCE.extraBlockPrice)} ${r.extras.textsUnit}` },
     { label: r.extras.ownDomain, value: r.extras.free },
     { label: r.extras.domain, value: `${$(EXTRAS.managedDomainMonthly)}${mo}` },
@@ -88,7 +117,8 @@ export function PricingView() {
             </div>
             <p className="portal-plan-tag">{r.withCode} · {r.regular} {$(AI.regularMonthly)}{mo}</p>
             <ul className="portal-list portal-list-yes">
-              <li>{r.aiMinutes(AI.includedMinutes)}</li>
+              <li>{r.aiMinutes(AI.includedMinutes, AI.includedCalls)}</li>
+              <li>{r.aiModel}</li>
             </ul>
             <Link href="/ai-receptionist" className="text-ice underline text-sm">{r.aiMore} →</Link>
             <Link href="/request?plan=ai" className="btn btn-glass w-full mt-4">{r.ctaAI}</Link>
@@ -98,17 +128,10 @@ export function PricingView() {
 
       <section className="portal-section portal-spread">
         <div className="portal-included-wrap pane">
-          <h2 className="section-title text-center mb-6">{r.extrasTitle}</h2>
-          <table className="portal-extras">
-            <tbody>
-              {extras.map((row) => (
-                <tr key={row.label}>
-                  <th scope="row">{row.label}</th>
-                  <td>{row.value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <h2 className="section-title text-center">{r.extrasTitle}</h2>
+          <p className="text-chrome text-center text-sm mt-2">{r.extrasLead}</p>
+          <ExtrasGroup title={r.extrasAiGroup} rows={aiExtras} />
+          <ExtrasGroup title={r.extrasSiteGroup} rows={siteExtras} />
         </div>
       </section>
 

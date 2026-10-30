@@ -3,6 +3,13 @@
 _Last updated: 2026-10-29 by lead_
 
 ## Shipped recently
+- **Plain-language + readability pass (WEB-024), 2026-10-30:** family feedback said the photo
+  colours blocked reading, so the background is now dim, desaturated and blurred site-wide, with
+  much fainter colour glows. See the board card for the page changes. Model names now shown:
+  Standard = ChatGPT (GPT-4o mini), Premium = Claude Sonnet or ChatGPT's top model.
+  - **Check before go-live:** those models are selectable in the Retell dashboard; the $3,000
+    front-desk wage is our estimate. Competitor ads seen: DialogBot $99 with 1,000 min, $0.20 over.
+    Allowance (250 min, $0.35 over) unchanged pending Harry's decision.
 - **Multi-page site + pricing overhaul (WEB-023, ADR 0012), 2026-10-29:**
   - New pages: `/services`, `/ai-receptionist`, `/pricing`, `/demos`, `/about` (contact form +
     email/call). Shared `PortalShell` (nav with mobile menu, footer with Privacy/Terms/Messaging/

@@ -47,6 +47,10 @@ export const AI_RECEPTIONIST = {
   premiumMonthly: 50,
   overageStandard: 0.35,
   overagePremium: 0.6,
+  /** Plain-language size of the allowance: minutes at a typical 2.5-minute call. */
+  includedCalls: 100,
+  /** Our estimate of one full-time front-desk hire in Alberta, for the comparison table. */
+  typicalWageMonthly: 3000,
 } as const;
 
 /** Reminder texts included with a website plan; extras are sold in blocks. ~1¢ each to us. */
@@ -72,7 +76,7 @@ export const EXTRAS = {
 } as const;
 
 export function money(amount: number): string {
-  return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
+  return Number.isInteger(amount) ? `$${amount.toLocaleString("en-CA")}` : `$${amount.toFixed(2)}`;
 }
 
 export type Delivery = "standard" | "priority";

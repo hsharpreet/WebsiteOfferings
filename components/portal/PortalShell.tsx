@@ -17,10 +17,10 @@ export function PortalShell({ children }: { children: ReactNode }) {
       <ShopField />
       <Stars />
       <div className="backdrop backdrop-clear" aria-hidden>
-        <div className="glow glow-red" style={{ top: "-5%", left: "15%", opacity: 0.45 }} />
-        <div className="glow glow-blue" style={{ top: "30%", right: "5%", opacity: 0.4 }} />
-        <div className="glow glow-red" style={{ top: "65%", left: "50%", opacity: 0.25, width: "45vmax", height: "45vmax" }} />
-        <div className="glow glow-blue" style={{ top: "85%", left: "5%", opacity: 0.3, width: "38vmax", height: "38vmax" }} />
+        <div className="glow glow-red" style={{ top: "-5%", left: "15%", opacity: 0.16 }} />
+        <div className="glow glow-blue" style={{ top: "30%", right: "5%", opacity: 0.14 }} />
+        <div className="glow glow-red" style={{ top: "65%", left: "50%", opacity: 0.1, width: "45vmax", height: "45vmax" }} />
+        <div className="glow glow-blue" style={{ top: "85%", left: "5%", opacity: 0.12, width: "38vmax", height: "38vmax" }} />
       </div>
       <div className="grain" aria-hidden />
 

@@ -1,21 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import { CompareTable } from "@/components/portal/CompareTable";
 import { PortalShell, SectionHeading } from "@/components/portal/PortalShell";
 import { ScrollReveal } from "@/components/portal/ScrollReveal";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 import { AI_RECEPTIONIST as AI } from "@/lib/pricing";
 
 /**
- * The AI receptionist in detail. Usage-based on our side, so this page spells out what the
- * price includes (minutes, model tier, overage) — ADR 0012. Model names live here, not on the
- * price card, so the Pricing page stays simple.
+ * The AI receptionist, for a reader who isn't technical: how it compares with a front-desk hire,
+ * what the price includes, then which AI answers. Overage appears once beside the allowance and
+ * once in the questions, so the page doesn't read as a list of extra charges (ADR 0012).
  */
 export function AIReceptionistView() {
   const t = usePortalCopy();
   const p = usePagesCopy();
   const a = p.ai;
   const $ = p.price;
+  const faq = [a.faqOver($(AI.overageStandard), $(AI.overagePremium)), ...a.faq];
 
   return (
     <PortalShell>
@@ -35,40 +37,22 @@ export function AIReceptionistView() {
       </section>
 
       <section className="portal-section portal-spread">
-        <div className="portal-included-wrap pane">
-          <h2 className="section-title text-center mb-6">{a.doesTitle}</h2>
-          <ul className="portal-list portal-list-yes portal-list-columns">
-            {a.does.map((item) => <li key={item}>{item}</li>)}
-          </ul>
-        </div>
-      </section>
-
-      <section className="portal-section portal-spread">
         <ScrollReveal>
-          <SectionHeading title={a.tiersTitle} lead={a.tiersLead(AI.includedMinutes)} />
+          <SectionHeading title={a.compareTitle} lead={a.compareLead} />
         </ScrollReveal>
-        <div className="portal-tiers">
-          <div className="pane portal-tier">
-            <p className="portal-tier-tag">{a.standardTag}</p>
-            <h3 className="portal-tier-name">{a.standardName}</h3>
-            <p className="portal-tier-body">{a.standardBody}</p>
-            <p className="portal-tier-meta">{a.extraMinutes} {$(AI.overageStandard)}{a.perMin}</p>
-          </div>
-          <div className="pane portal-tier portal-tier-featured">
-            <p className="portal-tier-tag">+{$(AI.premiumMonthly)}{p.perMonth}</p>
-            <h3 className="portal-tier-name">{a.premiumName}</h3>
-            <p className="portal-tier-body">{a.premiumBody}</p>
-            <p className="portal-tier-meta">{a.extraMinutes} {$(AI.overagePremium)}{a.perMin}</p>
-          </div>
-          <div className="pane portal-tier">
-            <p className="portal-tier-tag">{a.customTag}</p>
-            <h3 className="portal-tier-name">{a.customName}</h3>
-            <p className="portal-tier-body">{a.customBody}</p>
-            <p className="portal-tier-meta">
-              <Link href="/about#contact" className="text-ice underline">{p.footer.contact} →</Link>
-            </p>
-          </div>
-        </div>
+        <CompareTable
+          themTitle={a.compareThem}
+          usTitle={a.compareUs}
+          rows={[
+            ...a.compare,
+            {
+              label: a.compareCostLabel,
+              them: a.compareCostThem($(AI.typicalWageMonthly)),
+              us: a.compareCostUs(`${$(AI.launchWithWebsite)}${p.perMonth}`),
+            },
+          ]}
+        />
+        <p className="portal-compare-note">{a.compareNote}</p>
       </section>
 
       <section className="portal-section portal-spread">
@@ -93,22 +77,49 @@ export function AIReceptionistView() {
             <p className="portal-plan-note">{a.setupFee($(AI.setupFee))}</p>
           </div>
         </div>
+        <div className="pane portal-list-pane portal-ai-included">
+          <h2 className="section-title">{a.includedTitle}</h2>
+          <ul className="portal-list portal-list-yes">
+            {a.included(AI.includedMinutes, AI.includedCalls).map((item) => <li key={item}>{item}</li>)}
+          </ul>
+          <p className="text-chrome text-sm mt-4">{a.overNote($(AI.overageStandard))}</p>
+        </div>
       </section>
 
       <section className="portal-section portal-spread">
-        <div className="portal-two-up">
-          <div className="pane portal-list-pane">
-            <h2 className="section-title">{a.minutesTitle}</h2>
-            <ul className="portal-list portal-list-dot">
-              {a.minutes.map((item) => <li key={item}>{item}</li>)}
-            </ul>
+        <ScrollReveal>
+          <SectionHeading title={a.tiersTitle} lead={a.tiersLead} />
+        </ScrollReveal>
+        <div className="portal-tiers">
+          <div className="pane portal-tier portal-tier-featured">
+            <p className="portal-tier-tag">{a.standardTag}</p>
+            <h3 className="portal-tier-name">{a.standardName}</h3>
+            <p className="portal-tier-model">{a.standardModel}</p>
+            <p className="portal-tier-body">{a.standardBody}</p>
           </div>
-          <div className="pane portal-list-pane">
-            <h2 className="section-title">{a.needsTitle}</h2>
-            <ul className="portal-list portal-list-dot">
-              {a.needs.map((item) => <li key={item}>{item}</li>)}
-            </ul>
+          <div className="pane portal-tier">
+            <p className="portal-tier-tag">+{$(AI.premiumMonthly)}{p.perMonth}</p>
+            <h3 className="portal-tier-name">{a.premiumName}</h3>
+            <p className="portal-tier-model">{a.premiumModel}</p>
+            <p className="portal-tier-body">{a.premiumBody}</p>
           </div>
+          <div className="pane portal-tier">
+            <p className="portal-tier-tag">{a.customTag}</p>
+            <h3 className="portal-tier-name">{a.customName}</h3>
+            <p className="portal-tier-body">{a.customBody}</p>
+            <p className="portal-tier-meta">
+              <Link href="/about#contact" className="text-ice underline">{p.footer.contact} →</Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="portal-section portal-spread">
+        <div className="pane portal-list-pane">
+          <h2 className="section-title">{a.needsTitle}</h2>
+          <ul className="portal-list portal-list-dot">
+            {a.needs.map((item) => <li key={item}>{item}</li>)}
+          </ul>
         </div>
       </section>
 
@@ -116,7 +127,7 @@ export function AIReceptionistView() {
         <div className="portal-included-wrap pane">
           <h2 className="section-title text-center mb-6">{a.faqTitle}</h2>
           <div className="portal-faq">
-            {a.faq.map((item) => (
+            {faq.map((item) => (
               <details key={item.q} className="portal-faq-item">
                 <summary>{item.q}</summary>
                 <p>{item.a}</p>

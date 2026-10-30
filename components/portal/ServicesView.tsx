@@ -2,19 +2,22 @@
 
 import Link from "next/link";
 import { AddonIcon } from "@/components/portal/AddonIcon";
-import { FlipCard } from "@/components/portal/FlipCard";
+import { CompareTable } from "@/components/portal/CompareTable";
 import { PageIntro, PortalShell, SectionHeading } from "@/components/portal/PortalShell";
 import { ScrollReveal } from "@/components/portal/ScrollReveal";
-import { SettleRow } from "@/components/portal/StageMotion";
 import { usePagesCopy } from "@/lib/i18n/context";
 
 /** Order add-on tiles: featured, available, contact us, then coming soon. */
 const rank = (a: { featured: boolean; status: string }) =>
   a.featured ? 0 : a.status === "available" ? 1 : a.status === "contact" ? 2 : 3;
 
+/** One icon per "Your website includes" item, in the same order as the copy. */
+const WEBSITE_ICONS = ["🪟", "💈", "📍", "📅", "💬", "🌐", "🔗", "⭐", "📲", "🔒"];
+
 /**
- * Services: exactly what the website includes, what we do every month, what is NOT included
- * (so non-technical buyers assume nothing), and the optional add-ons. Prices live on /pricing.
+ * Services: exactly what the website includes, how that differs from doing it yourself, what we
+ * do every month, what is NOT included (so non-technical buyers assume nothing), and the optional
+ * add-ons. Prices live on /pricing.
  */
 export function ServicesView() {
   const p = usePagesCopy();
@@ -26,22 +29,25 @@ export function ServicesView() {
       <PageIntro eyebrow={s.eyebrow} title={s.title} lead={s.lead} />
 
       <section className="portal-section portal-spread">
-        <div className="portal-included-wrap pane">
-          <ScrollReveal>
-            <h2 className="section-title text-center mb-8">{s.websiteTitle}</h2>
-          </ScrollReveal>
-          <ul className="portal-included">
-            {s.website.map((f) => (
-              <li key={f.title} className="portal-included-item">
-                <span className="portal-included-check" aria-hidden>✓</span>
-                <span>
-                  <span className="portal-included-title">{f.title}</span>
-                  <span className="portal-included-body">{f.body}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ScrollReveal>
+          <SectionHeading title={s.websiteTitle} />
+        </ScrollReveal>
+        <ul className="portal-tile-grid">
+          {s.website.map((f, i) => (
+            <li key={f.title} className="pane portal-tile">
+              <span className="portal-tile-icon" aria-hidden>{WEBSITE_ICONS[i]}</span>
+              <h3 className="portal-tile-title">{f.title}</h3>
+              <p className="portal-tile-body">{f.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="portal-section portal-spread">
+        <ScrollReveal>
+          <SectionHeading title={s.compareTitle} lead={s.compareLead} />
+        </ScrollReveal>
+        <CompareTable themTitle={s.compareThem} usTitle={s.compareUs} rows={s.compare} />
       </section>
 
       <section className="portal-section portal-spread">
@@ -66,42 +72,27 @@ export function ServicesView() {
         <ScrollReveal>
           <SectionHeading title={s.addonsTitle} lead={s.addonsLead} />
         </ScrollReveal>
-        <SettleRow>
+        <ul className="portal-tile-grid">
           {addons.map((a) => (
-            <FlipCard
+            <li
               key={a.title}
-              autoCloseMs={5000}
-              className={`pane portal-addon${a.featured ? " portal-addon-featured" : ""}`}
-              hint={s.tapHint}
-              backLabel={s.back}
-              front={
-                <>
-                  <div className="portal-addon-header">
-                    <AddonIcon kind={a.kind} />
-                    <div>
-                      <h3 className="portal-addon-title">{a.title}</h3>
-                      {a.status === "soon" && <p className="portal-addon-soon">{s.soon}</p>}
-                    </div>
-                  </div>
-                  {a.featured && <span className="portal-badge">{s.popular}</span>}
-                </>
-              }
-              back={
-                <>
-                  <h3 className="portal-addon-title">{a.title}</h3>
-                  <p className="portal-addon-body">{a.body}</p>
-                  {a.status === "soon" ? (
-                    <p className="portal-addon-soon">{s.soon}</p>
-                  ) : (
-                    <Link className="portal-addon-call" href={a.href}>
-                      {a.featured ? s.learnMore : a.status === "contact" ? s.askUs : s.seePricing} →
-                    </Link>
-                  )}
-                </>
-              }
-            />
+              className={`pane portal-tile${a.featured ? " portal-tile-featured" : ""}${a.status === "soon" ? " portal-tile-soon" : ""}`}
+            >
+              <div className="portal-tile-top">
+                <AddonIcon kind={a.kind} />
+                {a.featured && <span className="portal-badge">{s.popular}</span>}
+                {a.status === "soon" && <span className="portal-addon-soon">{s.soon}</span>}
+              </div>
+              <h3 className="portal-tile-title">{a.title}</h3>
+              <p className="portal-tile-body">{a.body}</p>
+              {a.status !== "soon" && (
+                <Link className="portal-addon-call" href={a.href}>
+                  {a.featured ? s.learnMore : a.status === "contact" ? s.askUs : s.seePricing} →
+                </Link>
+              )}
+            </li>
           ))}
-        </SettleRow>
+        </ul>
       </section>
 
       <section className="portal-section portal-cta-section">
