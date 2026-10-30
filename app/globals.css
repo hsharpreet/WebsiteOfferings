@@ -3882,3 +3882,138 @@
     }
   }
 }
+
+@layer components {
+  /* corner ribbon for the free bilingual site */
+  .portal-bonus {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    z-index: 1;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--pole-red);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .portal-custom-banner {
+    padding: 1.75rem 1.4rem;
+    text-align: center;
+    border-color: rgba(255, 77, 94, 0.55);
+  }
+
+  .portal-custom-body {
+    max-width: 44rem;
+    margin: 0.75rem auto 1.1rem;
+    color: var(--ice);
+  }
+
+  .portal-custom-points {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .portal-custom-points li {
+    padding: 0.35rem 0.85rem;
+    border: 1px solid rgba(255, 77, 94, 0.45);
+    border-radius: 999px;
+    background: rgba(255, 77, 94, 0.12);
+    color: var(--ice);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* sign-up add-on: checkbox, then what's included underneath */
+  .intake-addon {
+    padding: 1rem;
+  }
+
+  .intake-addon.is-on {
+    border-color: rgba(255, 77, 94, 0.55);
+    box-shadow: 0 0 0 1px rgba(255, 77, 94, 0.35);
+  }
+
+  .intake-addon-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    cursor: pointer;
+  }
+
+  .intake-addon-main input,
+  .intake-addon-upgrade input {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+    accent-color: var(--pole-red);
+  }
+
+  .intake-addon-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .intake-addon-toggle {
+    display: block;
+    margin: 0.6rem 0 0 1.85rem;
+    padding: 0.25rem 0;
+    background: none;
+    border: 0;
+    color: var(--ice);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .intake-addon-details {
+    margin: 0.5rem 0 0 1.85rem;
+    font-size: 0.88rem;
+    color: var(--ice);
+  }
+
+  .intake-addon-upgrade {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0.85rem 0 0.6rem;
+    padding: 0.75rem;
+    border: 1px solid var(--frost-edge);
+    border-radius: 0.75rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  textarea.intake-input {
+    resize: vertical;
+  }
+}
+
+@layer components {
+  /* the sign-up form sits on a solid panel so colour never competes with the fields */
+  .intake-pane.pane {
+    background: rgba(14, 21, 35, 0.96);
+  }
+
+  .intake-pane .pane {
+    background: rgba(255, 255, 255, 0.04);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .intake-pane .pane::before {
+    display: none;
+  }
+
+  .portal-plan-card:has(> .portal-bonus) > .portal-plan-title {
+    margin-top: 1.75rem;
+  }
+}

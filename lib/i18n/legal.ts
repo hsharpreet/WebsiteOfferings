@@ -26,7 +26,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "What we collect",
-      p: "From a shop owner: name, email, phone, city, business name, services, prices, staff names and hours. From a person who books: name, phone, email and the appointment time. We do not ask for health notes. We do not store card numbers. Stripe processes the payment.",
+      p: "From a shop owner: name, email, phone, city, business name, business address and tax number if given, any message sent with the order, services, prices, staff names and hours. From a person who books: name, phone, email and the appointment time. We do not ask for health notes. We do not store card numbers. Stripe processes the payment.",
     },
     {
       h: "Why we collect it",
@@ -72,7 +72,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "What the month includes",
-      p: "Hosting, security updates and backups; online booking with no limit on bookings; email reminders; 500 reminder texts a month (extra texts are $15 per 1,000); a calendar feed; two change requests a month; and a free bookfront.ca address. Your site is built in up to two languages; more are quoted. You can connect a domain you already own at no charge, or we can register and manage one for you for $5 a month. A domain we register is in your business's name and stays yours if you leave. Extra change requests are $25 each. A redesign is a new setup.",
+      p: "Hosting, security updates and backups; online booking with no limit on bookings; email reminders; 500 reminder texts a month (extra texts are $15 per 1,000); a calendar feed; two change requests a month; and a free bookfront.ca address. Your site is built in two languages, English and French unless you ask for a different second language; more are quoted. You can connect a domain you already own at no charge, or we can register and manage a standard .ca domain for you for $10 a month. Short, keyword or other premium names can cost more, and we confirm the price before buying. A domain we register is in your business's name and stays yours if you leave. Extra change requests are $25 each. A redesign is a new setup.",
     },
     {
       h: "Payment and cancellation",
@@ -109,7 +109,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Ce que nous recueillons",
-      p: "Du propriétaire : nom, courriel, téléphone, ville, nom du commerce, services, prix, noms du personnel et heures. De la personne qui réserve : nom, téléphone, courriel et l'heure du rendez-vous. Nous ne demandons pas de notes de santé. Nous ne conservons pas les numéros de carte. Stripe traite le paiement.",
+      p: "Du propriétaire : nom, courriel, téléphone, ville, nom du commerce, adresse du commerce et numéro de taxe s'ils sont fournis, tout message joint à la commande, services, prix, noms du personnel et heures. De la personne qui réserve : nom, téléphone, courriel et l'heure du rendez-vous. Nous ne demandons pas de notes de santé. Nous ne conservons pas les numéros de carte. Stripe traite le paiement.",
     },
     {
       h: "Pourquoi",
@@ -155,7 +155,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Ce que le mois comprend",
-      p: "L'hébergement, les mises à jour de sécurité et les sauvegardes; la réservation en ligne sans limite de rendez-vous; les rappels par courriel; 500 textos de rappel par mois (les textos supplémentaires coûtent 15 $ par 1 000); un flux de calendrier; deux demandes de changement par mois; et une adresse gratuite sur bookfront.ca. Votre site est bâti en deux langues au plus; les langues supplémentaires sont sur devis. Vous pouvez brancher gratuitement un domaine que vous avez déjà, ou nous pouvons en enregistrer et en gérer un pour vous pour 5 $ par mois. Un domaine que nous enregistrons est au nom de votre commerce et vous appartient si vous partez. Les demandes de changement supplémentaires coûtent 25 $ chacune. Une refonte est une nouvelle mise en place.",
+      p: "L'hébergement, les mises à jour de sécurité et les sauvegardes; la réservation en ligne sans limite de rendez-vous; les rappels par courriel; 500 textos de rappel par mois (les textos supplémentaires coûtent 15 $ par 1 000); un flux de calendrier; deux demandes de changement par mois; et une adresse gratuite sur bookfront.ca. Votre site est bâti en deux langues, le français et l'anglais à moins que vous ne demandiez une autre deuxième langue; les langues supplémentaires sont sur devis. Vous pouvez brancher gratuitement un domaine que vous avez déjà, ou nous pouvons enregistrer et gérer pour vous un domaine .ca standard pour 10 $ par mois. Les noms courts, à mots-clés ou autres noms de qualité supérieure peuvent coûter plus cher, et nous confirmons le prix avant l'achat. Un domaine que nous enregistrons est au nom de votre commerce et vous appartient si vous partez. Les demandes de changement supplémentaires coûtent 25 $ chacune. Une refonte est une nouvelle mise en place.",
     },
     {
       h: "Paiement et annulation",
@@ -192,7 +192,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Qué recogemos",
-      p: "Del dueño: nombre, correo, teléfono, ciudad, nombre del negocio, servicios, precios, nombres del equipo y horarios. De quien reserva: nombre, teléfono, correo y la hora de la cita. No pedimos notas de salud. No guardamos números de tarjeta. Stripe procesa el pago.",
+      p: "Del dueño: nombre, correo, teléfono, ciudad, nombre del negocio, dirección del negocio y número de impuestos si se dan, cualquier mensaje enviado con el pedido, servicios, precios, nombres del equipo y horarios. De quien reserva: nombre, teléfono, correo y la hora de la cita. No pedimos notas de salud. No guardamos números de tarjeta. Stripe procesa el pago.",
     },
     {
       h: "Para qué",
@@ -238,7 +238,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Qué incluye el mes",
-      p: "El alojamiento, las actualizaciones de seguridad y las copias de respaldo; reservas en línea sin límite de citas; recordatorios por correo; 500 mensajes de recordatorio al mes (los mensajes extra cuestan $15 por 1.000); un calendario sincronizado; dos solicitudes de cambio al mes; y una dirección gratis en bookfront.ca. Su sitio se hace en hasta dos idiomas; más idiomas se cotizan. Puede conectar gratis un dominio que ya tenga, o podemos registrar y administrar uno por $5 al mes. Un dominio que registramos queda a nombre de su negocio y sigue siendo suyo si se va. Las solicitudes de cambio extra cuestan $25 cada una. Un rediseño es una configuración nueva.",
+      p: "El alojamiento, las actualizaciones de seguridad y las copias de respaldo; reservas en línea sin límite de citas; recordatorios por correo; 500 mensajes de recordatorio al mes (los mensajes extra cuestan $15 por 1.000); un calendario sincronizado; dos solicitudes de cambio al mes; y una dirección gratis en bookfront.ca. Su sitio se hace en dos idiomas, inglés y francés a menos que pida otro segundo idioma; más idiomas se cotizan. Puede conectar gratis un dominio que ya tenga, o podemos registrar y administrar un dominio .ca estándar por $10 al mes. Los nombres cortos, con palabras clave u otros nombres premium pueden costar más, y confirmamos el precio antes de comprar. Un dominio que registramos queda a nombre de su negocio y sigue siendo suyo si se va. Las solicitudes de cambio extra cuestan $25 cada una. Un rediseño es una configuración nueva.",
     },
     {
       h: "Pago y cancelación",

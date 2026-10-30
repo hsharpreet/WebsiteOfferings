@@ -14,7 +14,7 @@ for numbers: `lib/pricing.ts` (`PRICING`, `AI_RECEPTIONIST`, `SMS_ALLOWANCE`, `E
 | Premium AI model | +$50/mo | +$50/mo | Top-tier GPT/Claude. Never discounted. |
 | Extra AI minutes | $0.35/min (Standard) · $0.60/min (Premium) | same | ≈2–3× our cost. Usage email at 80%. |
 | Extra reminder texts | $15 per 1,000 | same | ~1¢/text to us. |
-| Domain we register + manage | $5/mo | same | In the customer's business name; theirs if they leave. Connecting their own domain is free. |
+| .ca domain we register + manage | $10/mo | same | Standard business names only; premium/keyword names quoted first. In the customer's business name; theirs if they leave. Connecting their own domain is free. |
 | Priority build (2 business days) | $99 one-time | same | Never discounted. |
 | Extra change request | $25 each | same | After the 2 included. |
 | More than 2 languages | Quoted | — | |

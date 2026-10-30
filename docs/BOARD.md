@@ -39,6 +39,7 @@ kanban-plugin: basic
 
 ## Done
 
+- [x] WEB-025 Custom-build emphasis + list of what we build; free bilingual bonus; $10/mo .ca domain with premium-name note; sign-up add-on checkbox with details underneath; optional address, tax number and notes (in Stripe metadata, emailed once WEB-011 lands). Verified tsc + 81 tests + lint + build + 375px.
 - [x] WEB-024 Plain-language + readability pass — darker, blurred photo background on every page; Home in the menu; comparison tables (front-desk hire vs AI, website builder vs Bookfront); AI page and Pricing explain minutes and Standard/Premium in plain words with model names; Demos as vertical photo tiles with how-to steps; Services and add-ons as tile grids. Verified tsc + 79 tests + lint + build + 375px.
 - [x] WEB-023 Multi-page site + pricing overhaul (ADR 0012) — Home, Services, AI receptionist, Pricing, Demos, About/Contact pages; legal links in footer; AI receptionist sold alone ($250→$125) or with a website ($250→$99, setup waived), Standard/Premium/Custom tiers with defined minutes; 500 texts/mo; free subdomain / own domain / managed domain +$5; 2 languages free; 30-day money-back guarantee; agreement checkbox before pay; Terms EN/FR/ES updated. Verified tsc + 79 tests + lint + build + 375px pass.
 - [x] WEB-001 Project scaffold (Next.js 16, TypeScript strict, Tailwind v4, Vitest)

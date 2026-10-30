@@ -8,3 +8,4 @@ Date: 2026-10-29 · Status: accepted (Harry)
 - **Domain:** free `*.bookfront.ca`; connect your own free; we register + manage one for **$5/mo**.
 - **30-day money-back guarantee** on setup + first month (replaces "setup not refunded once work starts"). **2 languages** included; more quoted.
 - Crossed-out regular prices are lawful only if CHRISTMAS really ends 31 Dec 2026 and new customers then pay them (Competition Act) — add to the lawyer review (ADR 0009).
+- **Update 2026-10-30 (Harry):** managed domain is **$10/mo** for a standard .ca; premium/keyword names are quoted first. English + French is the free bilingual bonus; a different second language on request.

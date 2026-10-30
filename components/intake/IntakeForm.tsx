@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
+import { NOTES_MAX } from "@/lib/checkout";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
 import {
   AI_RECEPTIONIST as AI,
@@ -29,6 +30,9 @@ interface IntakeData {
   phone: string;
   city: string;
   instagram: string;
+  address: string;
+  taxInfo: string;
+  notes: string;
   /** "ai_receptionist" (website plan) and "ai_premium". */
   addons: string[];
   delivery: Delivery;
@@ -57,11 +61,12 @@ const ADDONS_SOON = ["💬 AI chat on your site", "📸 Instagram feed", "📣 W
 
 // What the website package includes, shown before they choose extras.
 const INCLUDED_WEBSITE: [string, string, string][] = [
-  ["🪟", "A custom-built website", "Hand-finished for your business: services, team, prices, photos and reviews."],
+  ["🪟", "A custom-built website", "Not WordPress, and no drag-and-drop template. Hand-finished for your business: services, team, prices, photos and reviews."],
   ["📍", "Google Maps", "Your address pinned on the map with one-tap directions."],
   ["📅", "Online booking", "Set up with your services, hours and staff. The client list stays yours."],
   ["✉️", "Reminders", `Confirmation, day-before and morning-of reminders. ${SMS_ALLOWANCE.includedMonthly} texts a month included.`],
-  ["🌐", "Two languages + a free web address", "Hosting, security and backups included."],
+  ["🎁", "Bonus: bilingual website", "English and French, added for free."],
+  ["🌐", "A free web address", "Hosting, security and backups included."],
   ["✏️", "Two change requests a month", `A new team member, a price or colour change, holiday hours. Extra ones ${money(EXTRAS.extraRevision)}.`],
 ];
 
@@ -70,6 +75,15 @@ const INCLUDED_AI: [string, string, string][] = [
   ["⏱️", `${AI.includedMinutes} minutes of calls a month`, `About ${AI.includedCalls} calls. Uses the Standard AI.`],
   ["🗣️", "English, French or Spanish", "It always tells callers it's an automated assistant."],
   ["🔓", "Cancel anytime", "No contract. 30-day money-back guarantee on setup and your first month."],
+];
+
+// Shown under the AI receptionist checkbox on the website plan.
+const AI_ADDON_DETAILS = [
+  `${AI.includedMinutes} minutes of phone calls a month (about ${AI.includedCalls} calls)`,
+  "Standard AI included: ChatGPT (GPT-4o mini), best for bookings, hours and prices",
+  "Answers 24/7 in English, French or Spanish",
+  "A phone number for your AI, or forward the one you have",
+  "Setup included with your website. Cancel anytime.",
 ];
 
 const TOTAL_STEPS = 4;
@@ -84,11 +98,14 @@ const defaultData = (): IntakeData => ({
   phone: "",
   city: "",
   instagram: "",
+  address: "",
+  taxInfo: "",
+  notes: "",
   addons: [],
   delivery: "standard",
   domain: "subdomain",
   ownDomain: "",
-  languages: ["English"],
+  languages: ["English", "French"],
   otherLanguage: "",
   referrer: "",
   promoCode: "CHRISTMAS",
@@ -176,6 +193,9 @@ function IntakeFormBody() {
           phone: data.phone,
           city: data.city,
           instagram: data.instagram,
+          address: data.address,
+          taxInfo: data.taxInfo,
+          notes: data.notes,
           addons: data.addons,
           delivery: data.delivery,
           domain: data.domain,
@@ -279,6 +299,59 @@ function IncludedList({ items }: { items: [string, string, string][] }) {
   );
 }
 
+/**
+ * An add-on with a real checkbox. Ticking it opens what's included right underneath; the arrow
+ * opens or closes those details without changing the choice.
+ */
+function AddonCard({
+  title, summary, price, was, checked, onToggle, details, children,
+}: {
+  title: string;
+  summary: string;
+  price: string;
+  was?: string;
+  checked: boolean;
+  onToggle: () => void;
+  details: string[];
+  children?: ReactNode;
+}) {
+  const [openOverride, setOpenOverride] = useState<boolean | null>(null);
+  const open = openOverride ?? checked;
+  return (
+    <div className={`pane intake-addon${checked ? " is-on" : ""}`}>
+      <label className="intake-addon-main">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={() => {
+            setOpenOverride(null);
+            onToggle();
+          }}
+        />
+        <span className="intake-addon-text">
+          <span className="text-ice font-semibold text-sm block">{title}</span>
+          <span className="text-chrome text-sm">{summary}</span>
+        </span>
+        <span className="text-right shrink-0">
+          <span className="text-pole-red font-semibold text-sm block">{price}</span>
+          {was && <span className="text-chrome text-xs line-through">{was}</span>}
+        </span>
+      </label>
+      <button type="button" className="intake-addon-toggle" aria-expanded={open} onClick={() => setOpenOverride(!open)}>
+        What&apos;s included <span aria-hidden>{open ? "▲" : "▼"}</span>
+      </button>
+      {open && (
+        <div className="intake-addon-details">
+          <ul className="portal-list portal-list-yes">
+            {details.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Step 1: Plan + business type ───────────────────────────────────
 function StepPlanAndType({ data, patch }: StepProps) {
   return (
@@ -347,6 +420,17 @@ function StepBusinessInfo({ data, patch }: StepProps) {
           value={data.city} onChange={(e) => patch({ city: e.target.value })} />
       </div>
       <div className="intake-field">
+        <label className="intake-label" htmlFor="address">Business address (optional)</label>
+        <input id="address" className="intake-input" type="text" placeholder="123 Main St, Calgary, AB" maxLength={200}
+          value={data.address} onChange={(e) => patch({ address: e.target.value })} />
+        <span className="text-chrome text-xs">We use this for your Google Maps pin. Work from home? Leave it blank.</span>
+      </div>
+      <div className="intake-field">
+        <label className="intake-label" htmlFor="tax-info">Tax or GST number to show on your website (optional)</label>
+        <input id="tax-info" className="intake-input" type="text" placeholder="123456789 RT0001" maxLength={100}
+          value={data.taxInfo} onChange={(e) => patch({ taxInfo: e.target.value })} />
+      </div>
+      <div className="intake-field">
         <label className="intake-label" htmlFor="instagram">Instagram handle (optional)</label>
         <input id="instagram" className="intake-input" type="text" placeholder="@northlinebarber"
           value={data.instagram} onChange={(e) => patch({ instagram: e.target.value })} />
@@ -382,8 +466,8 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
       <IncludedList items={INCLUDED_WEBSITE} />
 
       {/* Languages */}
-      <h3 className="text-ice font-semibold text-sm mb-1 mt-6">Languages (two included)</h3>
-      <p className="text-chrome text-xs mb-2">Need more than two? Tell us after checkout and we&apos;ll quote it.</p>
+      <h3 className="text-ice font-semibold text-sm mb-1 mt-6">🎁 Bonus: bilingual website, added for free</h3>
+      <p className="text-chrome text-xs mb-2">English and French are selected for you. Prefer a different second language? Change it here. Need more than two? Ask us; more languages may have an added fee.</p>
       <div className="flex flex-wrap gap-2 mb-2">
         {LANGUAGES.map((lang) => {
           const on = data.languages.includes(lang);
@@ -415,8 +499,8 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
         <Choice selected={data.domain === "managed"} onClick={() => patch({ domain: "managed" })}>
           <span className="flex items-center justify-between gap-3">
             <span>
-              <span className="text-ice font-semibold text-sm block">Register and manage one for me</span>
-              <span className="text-chrome text-sm">We buy it, renew it and look after it, in one bill.</span>
+              <span className="text-ice font-semibold text-sm block">Get me a .ca domain</span>
+              <span className="text-chrome text-sm">A simple name based on your business, like yourbusiness.ca. We buy it, renew it and look after it. Short or keyword names can cost much more, so we confirm the price first.</span>
             </span>
             <span className="text-pole-red font-semibold text-sm shrink-0">+{money(EXTRAS.managedDomainMonthly)}/mo</span>
           </span>
@@ -429,37 +513,24 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
 
       {/* AI receptionist */}
       <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Optional add-ons</h3>
-      <Choice selected={hasAI} onClick={() => toggle("ai_receptionist")}>
-        <span className="flex items-start justify-between gap-3">
+      <AddonCard
+        title="📞 AI receptionist"
+        summary="Answers every call, books visits and answers questions about your prices and hours."
+        price={`+${money(AI.launchWithWebsite)}/mo`}
+        was={money(AI.regularMonthly)}
+        checked={hasAI}
+        onToggle={() => toggle("ai_receptionist")}
+        details={AI_ADDON_DETAILS}
+      >
+        <label className="intake-addon-upgrade">
+          <input type="checkbox" checked={hasPremium} onChange={() => toggle("ai_premium")} disabled={!hasAI} />
           <span>
-            <span className="text-ice font-semibold text-sm block">📞 AI receptionist</span>
-            <span className="text-chrome text-sm">
-              Answers every call 24/7, books visits, answers prices and hours. {AI.includedMinutes} minutes a month (about {AI.includedCalls} calls).
-              Setup included with a website.
-            </span>
+            <span className="text-ice font-semibold">Upgrade to Premium AI (+{money(AI.premiumMonthly)}/mo)</span>
+            <span className="block text-chrome">Claude (Sonnet) or ChatGPT&apos;s top model, for longer and more detailed calls. Most businesses don&apos;t need it.</span>
           </span>
-          <span className="text-right shrink-0">
-            <span className="text-pole-red font-semibold text-sm block">+{money(AI.launchWithWebsite)}/mo</span>
-            <span className="text-chrome text-xs line-through">{money(AI.regularMonthly)}</span>
-          </span>
-        </span>
-      </Choice>
-      <p className="text-xs mt-2 mb-0">
-        <Link href="/ai-receptionist" target="_blank" className="text-ice underline">How the AI receptionist works</Link>
-      </p>
-      {hasAI && (
-        <div className="mt-3">
-          <Choice selected={hasPremium} onClick={() => toggle("ai_premium")}>
-            <span className="flex items-start justify-between gap-3">
-              <span>
-                <span className="text-ice font-semibold text-sm block">Premium AI</span>
-                <span className="text-chrome text-sm">A smarter AI (Claude Sonnet or ChatGPT&apos;s top model) for longer, more detailed calls. Extra minutes {money(AI.overagePremium)} each.</span>
-              </span>
-              <span className="text-pole-red font-semibold text-sm shrink-0">+{money(AI.premiumMonthly)}/mo</span>
-            </span>
-          </Choice>
-        </div>
-      )}
+        </label>
+        <Link href="/ai-receptionist" target="_blank" className="text-ice underline text-xs">How the AI receptionist works</Link>
+      </AddonCard>
       <p className="text-chrome text-xs mt-3 mb-0">Coming soon: {ADDONS_SOON.join(" · ")}</p>
 
       {/* Delivery */}
@@ -584,6 +655,14 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
           {website && ` Two change requests a month are included; extra ones are ${money(EXTRAS.extraRevision)} each.`}
           {website && data.languages.length > 0 && ` Languages: ${chosenLanguages(data).join(" and ")}.`}
         </p>
+      </div>
+
+      <div className="intake-field">
+        <label className="intake-label" htmlFor="notes">Anything else? (optional)</label>
+        <textarea id="notes" className="intake-input" rows={4} maxLength={NOTES_MAX}
+          placeholder="Special requests, instructions, or questions for us."
+          value={data.notes} onChange={(e) => patch({ notes: e.target.value })} />
+        <span className="text-chrome text-xs">Sent to our team with your order. Please don&apos;t include card numbers or health details.</span>
       </div>
 
       <div className="pane p-4 mb-4 text-sm text-chrome">

@@ -62,7 +62,7 @@ export const SMS_ALLOWANCE = {
 
 export const EXTRAS = {
   /** We register and manage the customer's own domain. */
-  managedDomainMonthly: 5,
+  managedDomainMonthly: 10,
   /** Languages included in a website; more are quoted. */
   includedLanguages: 2,
   extraRevision: 25,
@@ -157,7 +157,7 @@ export function computeQuote(input: QuoteInput): Quote {
     });
     if (input.domain === "managed") {
       monthlyLines.push({
-        label: "Domain registered and managed for you",
+        label: ".ca domain registered and looked after for you",
         regular: EXTRAS.managedDomainMonthly,
         payable: EXTRAS.managedDomainMonthly,
       });

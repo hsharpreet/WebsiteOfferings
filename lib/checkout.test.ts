@@ -26,6 +26,23 @@ const base: CheckoutInput = {
 };
 
 describe("buildCheckoutSessionParams", () => {
+  it("carries the address, tax info and notes, splitting long notes across two keys", () => {
+    const notes = "a".repeat(700);
+    const p = buildCheckoutSessionParams({ ...base, address: "12 Main St", taxInfo: "GST 123", notes }, config);
+    expect(p.metadata?.address).toBe("12 Main St");
+    expect(p.metadata?.tax_info).toBe("GST 123");
+    expect(p.metadata?.notes).toHaveLength(500);
+    expect(p.metadata?.notes_2).toHaveLength(200);
+  });
+
+  it("never exceeds Stripe's 500-character limit on any metadata value", () => {
+    const long = "b".repeat(5000);
+    const p = buildCheckoutSessionParams({ ...base, address: long, taxInfo: long, notes: long }, config);
+    for (const value of Object.values(p.metadata ?? {})) {
+      expect(String(value).length).toBeLessThanOrEqual(500);
+    }
+  });
+
   it("charges the one-time setup in payment mode and saves the card", () => {
     const p = buildCheckoutSessionParams(base, config);
     expect(p.mode).toBe("payment");

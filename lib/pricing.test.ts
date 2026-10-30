@@ -59,7 +59,7 @@ describe("computeQuote", () => {
     expect(q.dueNowLines.map((l) => l.label)).toEqual(["Website setup"]);
   });
 
-  it("adds the managed domain at $5/mo, never discounted", () => {
+  it("adds the managed domain at $10/mo, never discounted", () => {
     const q = computeQuote({ addons: [], delivery: "standard", domain: "managed", code: "CHRISTMAS" });
     expect(q.monthlyPayable).toBe(PRICING.monthlyLaunch + EXTRAS.managedDomainMonthly);
     const own = computeQuote({ addons: [], delivery: "standard", domain: "own", code: "CHRISTMAS" });

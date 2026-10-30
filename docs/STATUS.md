@@ -3,6 +3,12 @@
 _Last updated: 2026-10-29 by lead_
 
 ## Shipped recently
+- **WEB-025, 2026-10-30:** custom-build banner and build list on Services, bilingual bonus, $10/mo
+  .ca domain (Stripe price must match), sign-up add-on details, optional address/tax/notes.
+  **Gap:** sign-ups reach Harry only as Stripe session metadata, and are lost while Stripe is
+  unconfigured (501 fallback). The About form only opens the visitor's email app. Fix = WEB-011 (Resend).
+  Copy says "no WordPress / no drag-and-drop template", not "no templates": the site renders from
+  shared templates (CLAUDE.md), so a flat claim would be misleading.
 - **Plain-language + readability pass (WEB-024), 2026-10-30:** family feedback said the photo
   colours blocked reading, so the background is now dim, desaturated and blurred site-wide, with
   much fainter colour glows. See the board card for the page changes. Model names now shown:

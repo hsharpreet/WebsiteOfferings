@@ -14,6 +14,9 @@ const rank = (a: { featured: boolean; status: string }) =>
 /** One icon per "Your website includes" item, in the same order as the copy. */
 const WEBSITE_ICONS = ["🪟", "💈", "📍", "📅", "💬", "🌐", "🔗", "⭐", "📲", "🔒"];
 
+/** The bilingual site is the free extra, so its tile (same order as the copy) wears a Bonus ribbon. */
+const BONUS_TILE = 5;
+
 /**
  * Services: exactly what the website includes, how that differs from doing it yourself, what we
  * do every month, what is NOT included (so non-technical buyers assume nothing), and the optional
@@ -29,12 +32,32 @@ export function ServicesView() {
       <PageIntro eyebrow={s.eyebrow} title={s.title} lead={s.lead} />
 
       <section className="portal-section portal-spread">
+        <div className="pane pane-strong portal-custom-banner">
+          <h2 className="section-title">{s.customTitle}</h2>
+          <p className="portal-custom-body">{s.customBody}</p>
+          <ul className="portal-custom-points">
+            {s.customPoints.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="portal-section portal-spread">
+        <div className="pane portal-list-pane">
+          <h2 className="section-title">{s.builtTitle}</h2>
+          <ul className="portal-list portal-list-yes portal-list-columns">
+            {s.built.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="portal-section portal-spread">
         <ScrollReveal>
           <SectionHeading title={s.websiteTitle} />
         </ScrollReveal>
         <ul className="portal-tile-grid">
           {s.website.map((f, i) => (
-            <li key={f.title} className="pane portal-tile">
+            <li key={f.title} className={`pane portal-tile${i === BONUS_TILE ? " portal-tile-featured" : ""}`}>
+              {i === BONUS_TILE && <span className="portal-bonus">{s.bonus}</span>}
               <span className="portal-tile-icon" aria-hidden>{WEBSITE_ICONS[i]}</span>
               <h3 className="portal-tile-title">{f.title}</h3>
               <p className="portal-tile-body">{f.body}</p>

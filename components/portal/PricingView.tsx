@@ -53,7 +53,7 @@ export function PricingView() {
   const siteExtras: ExtraRow[] = [
     { label: r.extras.texts, value: `${$(SMS_ALLOWANCE.extraBlockPrice)} ${r.extras.textsUnit}` },
     { label: r.extras.ownDomain, value: r.extras.free },
-    { label: r.extras.domain, value: `${$(EXTRAS.managedDomainMonthly)}${mo}` },
+    { label: r.extras.domain, sub: r.extras.domainSub, value: `${$(EXTRAS.managedDomainMonthly)}${mo}` },
     { label: r.extras.priority, value: $(PRICING.priorityFee) },
     { label: r.extras.revision, value: $(EXTRAS.extraRevision) },
     { label: r.extras.reviews, value: `${$(EXTRAS.liveReviewsLaunch)}${mo} (${r.regular.toLowerCase()} ${$(EXTRAS.liveReviewsRegular)})` },
@@ -69,7 +69,9 @@ export function PricingView() {
 
         <div className="portal-two-up">
           <div className="pane portal-plan-card portal-plan-card-featured">
+            <span className="portal-bonus">{r.bonus}</span>
             <h2 className="portal-plan-title">{r.websiteTitle}</h2>
+            <p className="portal-plan-note">{r.websiteCustom}</p>
             <div className="portal-plan-row">
               <div>
                 <p className="portal-plan-label">{r.setupLabel}</p>

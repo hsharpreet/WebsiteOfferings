@@ -24,6 +24,12 @@ export interface CheckoutInput {
   phone: string;
   city: string;
   instagram?: string;
+  /** Business address, for the map pin. Optional. */
+  address?: string;
+  /** Tax or GST number to show on the site, if they want it shown. Optional. */
+  taxInfo?: string;
+  /** Free-text instructions or questions for us. Optional; capped at NOTES_MAX. */
+  notes?: string;
   /** Defaults to "website". */
   plan?: Plan;
   addons: string[];
@@ -51,6 +57,9 @@ export interface CheckoutConfig {
   appUrl: string;
 }
 
+/** Stripe caps a metadata value at 500 characters, so the notes span two keys. */
+export const NOTES_MAX = 1000;
+
 export function buildCheckoutSessionParams(
   input: CheckoutInput,
   config: CheckoutConfig,
@@ -61,6 +70,7 @@ export function buildCheckoutSessionParams(
   const hasPremium = hasAI && input.addons.includes("ai_premium");
   const managedDomain = withWebsite && input.domain === "managed";
   const christmas = isChristmasCode(input.code);
+  const notes = (input.notes ?? "").trim().slice(0, NOTES_MAX);
 
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = withWebsite
     ? [{ price: config.priceSetup, quantity: 1 }]
@@ -84,6 +94,10 @@ export function buildCheckoutSessionParams(
       phone: input.phone,
       city: input.city,
       instagram: input.instagram ?? "",
+      address: (input.address ?? "").slice(0, 200),
+      tax_info: (input.taxInfo ?? "").slice(0, 100),
+      notes: notes.slice(0, 500),
+      notes_2: notes.slice(500),
       plan,
       delivery: withWebsite ? input.delivery : "",
       domain: withWebsite ? (input.domain ?? "subdomain") : "",
