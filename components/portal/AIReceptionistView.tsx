@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CompareTable } from "@/components/portal/CompareTable";
 import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy } from "@/lib/i18n/context";
-import { AI_RECEPTIONIST as AI } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, PRICING } from "@/lib/pricing";
 
 /**
  * The AI receptionist, for a reader who isn't technical. The price is near the top: comparison
@@ -28,6 +28,11 @@ export function AIReceptionistView() {
             <Link href="/request?plan=ai" className="btn btn-primary">{a.ctaAlone}</Link>
             <Link href="/request" className="btn btn-glass">{a.ctaWithSite}</Link>
           </div>
+          {PRICING.aiLineLive && (
+            <p className="text-chrome text-sm mt-4">
+              {a.tryIt} <a href={PRICING.phoneHref} className="text-ice underline">{PRICING.phoneDisplay}</a>
+            </p>
+          )}
         </FlowIntro>
 
         <FlowBlock title={a.compareTitle} lead={a.compareLead}>

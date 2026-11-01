@@ -3,6 +3,10 @@
 _Last updated: 2026-11-01 by lead_
 
 ## Shipped recently
+- **Booking first, 2026-11-01 (ADR 0014):** header and Home/About lead with the 15-minute Cal.com call.
+  Hours confirmed on Cal.com: weekdays 5-7 PM, Saturdays 10 AM-2 PM. Number stays on About and legal
+  pages for Twilio. `PRICING.aiLineLive` turns on call invitations once the agent passes test calls.
+  **Harry:** check the number doesn't forward to a personal phone (`docs/17`, first section).
 - **WEB-027 started, 2026-11-01:** Bookfront agent can book Harry's calls through Cal.com (ADR 0013).
   Prompt, knowledge base and PDF rewritten to current prices and delivery (7 business days standard,
   2 with Priority; the old "2 days guaranteed" was wrong). Set-up guide: `docs/17-agent-go-live.md`.

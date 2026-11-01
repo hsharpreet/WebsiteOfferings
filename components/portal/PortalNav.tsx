@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
+import { PRICING } from "@/lib/pricing";
 
 /**
- * Site header for every marketing page: animated wordmark, page menu, language, phone and the
+ * Site header for every marketing page: animated wordmark, page menu, language, booking and the
  * main call to action. On narrow screens the menu folds behind a "Menu" button (mobile first).
  */
 export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
@@ -56,9 +57,9 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
       </nav>
       <div className="portal-nav-tools">
         <LanguageSwitch />
-        <a className="portal-nav-call" href={t.phoneHref}>
-          <span className="portal-nav-call-kicker">{t.callForDetails}</span>
-          <span className="portal-nav-call-num">{t.phoneDisplay}</span>
+        <a className="portal-nav-call" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">
+          <span className="portal-nav-call-kicker">{t.callKicker}</span>
+          <span className="portal-nav-call-num">{t.callAction}</span>
         </a>
       </div>
       {showRequest && (

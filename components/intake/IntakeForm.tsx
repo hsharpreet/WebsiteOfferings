@@ -691,7 +691,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
         <button className="btn btn-glass w-full" onClick={onBack}>← Back</button>
         <p className="text-chrome text-xs text-center">
           Secure payment by Stripe. Cancel the monthly anytime. Questions:{" "}
-          <a className="text-ice underline" href={PRICING.phoneHref}>{PRICING.phoneDisplay}</a>.
+          <a className="text-ice underline" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">Book a free call</a>.
         </p>
       </div>
     </>
@@ -750,7 +750,7 @@ function ConfirmationScreen({ data }: { data: IntakeData }) {
             <strong className="text-ice"> {data.email}</strong> your receipt and the first draft within {days} business days.</>
           : <>Next, we&apos;ll collect your hours, services and common questions to set up your AI receptionist. We&apos;ll email
             <strong className="text-ice"> {data.email}</strong> your receipt and next steps.</>}{" "}
-        Call <a className="text-ice underline" href={PRICING.phoneHref}>{PRICING.phoneDisplay}</a> if you want to talk it through.
+        <a className="text-ice underline" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">Book a free call</a> if you want to talk it through.
       </p>
       <Link href="/onboarding" className="btn btn-primary mb-3">Add my details now →</Link>
       <div>

@@ -92,7 +92,7 @@ a specific calendar.
 ## Calls with Harry
 
 Free 15-minute calls happen over Google Meet, and all times are Alberta time. Open times change, so
-always check availability and never quote hours from memory. A longer call can be arranged with Harry.
+always check availability and never quote hours from memory. Harry doesn't take unscheduled calls. A longer call can be arranged with Harry.
 
 ## Common questions
 

@@ -45,11 +45,16 @@ export function AboutView() {
             <div className="portal-contact-buttons">
               <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">📅 {a.bookCall}</a>
               <a href={`mailto:${PRICING.email}`} className="btn btn-glass">✉️ {a.email}</a>
-              <a href={PRICING.phoneHref} className="btn btn-glass">📞 {a.call} · {PRICING.phoneDisplay}</a>
+              {PRICING.aiLineLive && (
+                <a href={PRICING.phoneHref} className="btn btn-glass">📞 {a.call} · {PRICING.phoneDisplay}</a>
+              )}
               {PRICING.textUsEnabled && (
                 <a href={PRICING.smsHref} className="btn btn-glass">💬 {a.text}</a>
               )}
             </div>
+            {!PRICING.aiLineLive && (
+              <p className="text-chrome text-sm mt-4">{a.phoneNote} {PRICING.phoneDisplay}</p>
+            )}
           </div>
 
           <form className="pane portal-form" onSubmit={onSubmit} noValidate>

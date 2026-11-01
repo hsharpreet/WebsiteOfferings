@@ -5,13 +5,25 @@ _Written 2026-11-01 from the vendors' current docs. Screens may differ slightly.
 Passwords, API keys and SIP credentials go straight into each vendor's dashboard. Never paste them
 into chat or Git.
 
+## Before the agent is live: protect your work hours
+
+Check what (855) 772-2650 does now, and make sure it never rings your own phone. In Twilio, open
+**Phone Numbers**, then the number, then **Voice Configuration**. If it forwards to your mobile, replace
+that with a **TwiML Bin** containing:
+
+```xml
+<Response>
+  <Say>Thanks for calling Bookfront. Please book a free call at bookfront dot C A, or email hello at bookfront dot C A. Goodbye.</Say>
+</Response>
+```
+
 ## Part 1: Calendar (Cal.com + Google)
 
 Event created: **Free 15-min Bookfront call**, Google Meet: https://cal.com/harpreet-singh-qs7u6a/15min
 
 Still to confirm on Cal.com:
 
-1. The schedule's weekday and Saturday hours are the ones you want, time zone **America/Edmonton**.
+1. Hours are confirmed: weekdays 5:00 to 7:00 PM, Saturdays 10:00 AM to 2:00 PM, Alberta time.
 2. Google Calendar is connected. Book one test call, check that it lands in Google Calendar, and check
    that a Google event blocks that slot. Then cancel it.
 3. Booking form: name and email required, with no other required questions, because the agent would
@@ -59,6 +71,7 @@ guide covers voice only. To undo, move the number off the trunk in Twilio.
 
 - Check Retell's **Call History** every day, because messages aren't emailed yet.
 - Check spending for the first week, and set a usage limit if Retell offers one.
+- Tell me once test calls pass. I'll switch on `aiLineLive`, which invites calls on the site.
 - When Twilio approves texts, tell me so I can update the prompt.
 - Redeploy the site so Privacy lists Retell and Cal.com:
 

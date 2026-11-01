@@ -30,6 +30,11 @@ export const PRICING = {
    * actually read (Twilio forwarding to Harry's phone/email). Until then a text could go unseen.
    */
   textUsEnabled: false,
+  /**
+   * Invite people to phone (855) 772-2650 only once the Retell agent answers it (ADR 0014).
+   * Until then the site offers booking first, and the number stays as a plain contact detail.
+   */
+  aiLineLive: false,
 } as const;
 
 /**

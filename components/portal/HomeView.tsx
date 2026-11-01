@@ -99,8 +99,12 @@ export function HomeView() {
             </div>
             <p className="mt-4 text-sm text-chrome">
               {t.questions}{" "}
-              <a href={t.phoneHref} className="text-ice underline">{t.phoneDisplay}</a>
-              {" · "}
+              {PRICING.aiLineLive && (
+                <>
+                  <a href={t.phoneHref} className="text-ice underline">{t.phoneDisplay}</a>
+                  {" · "}
+                </>
+              )}
               <a href={`mailto:${t.email}`} className="text-ice underline">{t.email}</a>
             </p>
           </div>
