@@ -41,6 +41,7 @@ const en = {
       { icon: "📞", title: "An AI receptionist", body: "Optional: a phone number that answers every call and books visits while you work.", href: "/ai-receptionist" },
     ],
     seeServices: "See what's included",
+    bookCall: "Book a free 15-minute call",
     pathTitle: "How it works",
     path: [
       { title: "See an example", body: "Open a working website for a business like yours and try booking.", href: "/demos", cta: "See examples" },
@@ -284,6 +285,7 @@ const en = {
     contactLead: "Questions, a quote, or help with your site? Reach us whichever way suits you.",
     email: "Email us",
     call: "Call us",
+    bookCall: "Book a free 15-minute call",
     text: "Text us",
     formTitle: "Send us a message",
     name: "Your name",
@@ -330,6 +332,7 @@ const fr: PagesCopy = {
       { icon: "📞", title: "Une réceptionniste IA", body: "En option : un numéro qui répond à chaque appel et prend les rendez-vous pendant que vous travaillez.", href: "/ai-receptionist" },
     ],
     seeServices: "Voir ce qui est inclus",
+    bookCall: "Appel gratuit de 15 min",
     pathTitle: "Comment ça marche",
     path: [
       { title: "Voyez un exemple", body: "Ouvrez un site fonctionnel pour un commerce comme le vôtre et essayez de réserver.", href: "/demos", cta: "Voir les exemples" },
@@ -573,6 +576,7 @@ const fr: PagesCopy = {
     contactLead: "Une question, un prix, ou de l'aide avec votre site? Joignez-nous comme ça vous convient.",
     email: "Nous écrire",
     call: "Nous appeler",
+    bookCall: "Appel gratuit de 15 min",
     text: "Nous texter",
     formTitle: "Envoyez-nous un message",
     name: "Votre nom",
@@ -617,6 +621,7 @@ const es: PagesCopy = {
       { icon: "📞", title: "Una recepcionista IA", body: "Opcional: un número que contesta cada llamada y agenda citas mientras usted trabaja.", href: "/ai-receptionist" },
     ],
     seeServices: "Ver qué incluye",
+    bookCall: "Llamada gratis de 15 min",
     pathTitle: "Cómo funciona",
     path: [
       { title: "Vea un ejemplo", body: "Abra un sitio que funciona para un negocio como el suyo y pruebe a reservar.", href: "/demos", cta: "Ver ejemplos" },
@@ -860,6 +865,7 @@ const es: PagesCopy = {
     contactLead: "¿Una pregunta, un presupuesto o ayuda con su sitio? Escríbanos como le resulte más cómodo.",
     email: "Escríbanos",
     call: "Llámenos",
+    bookCall: "Llamada gratis de 15 min",
     text: "Envíenos un texto",
     formTitle: "Envíenos un mensaje",
     name: "Su nombre",

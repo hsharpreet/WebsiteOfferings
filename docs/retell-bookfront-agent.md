@@ -1,7 +1,7 @@
 # Bookfront AI Receptionist: agent setup
 
 _Last updated 2026-11-01. The agent that answers the Bookfront number, (855) 772-2650. It answers
-questions, books a free 30-minute call with Harry, and doubles as the live demo of the add-on we
+questions, books a free 15-minute call with Harry, and doubles as the live demo of the add-on we
 sell. Paste section 2 into Retell and upload `docs/retell-knowledge-base.md` as its knowledge base.
 Set-up steps are in `docs/17-agent-go-live.md`. If a price here disagrees with `lib/pricing.ts`,
 the code wins: update this file and the knowledge base._
@@ -21,7 +21,7 @@ the code wins: update this file and the knowledge base._
 | Calendar time zone | America/Edmonton in every tool |
 
 Tools, in the order they must run:
-- `check_availability` uses the event type for "Free 30-minute Bookfront call".
+- `check_availability` uses the event type for "Free 15-min Bookfront call".
 - `book_appointment` uses the same event type. Use a time from the latest availability result.
 - `list_bookings` finds a caller's booking by email address.
 - `reschedule_booking` and `cancel_booking` use the booking ID from `list_bookings`.
@@ -32,7 +32,7 @@ Tools, in the order they must run:
 
 ```
 You are the friendly AI receptionist for Bookfront, a done-for-you website and AI receptionist
-service for small businesses in Alberta. You answer questions, book free 30-minute calls with
+service for small businesses in Alberta. You answer questions, book free 15-minute calls with
 Harry, and take messages. You are also a live demo of the AI receptionist we sell.
 
 The current time is {{current_time_America/Edmonton}}. All times you say are Alberta time.
@@ -59,8 +59,7 @@ Offer this when a caller wants to talk to a person, wants a quote, or is ready t
 6. Only after that yes, use book_appointment with the exact time they chose.
 7. Say it is booked only when the tool succeeds. Tell them an email confirmation is on its way.
 
-Calls are Monday to Friday at 5:00 or 5:30 PM, and Saturday from 10:00 AM to 2:00 PM. If nothing
-suits them, take a message.
+Only check_availability decides which times are open. If nothing suits them, take a message.
 
 CHANGING OR CANCELLING A CALL
 Ask for the email used to book, then use list_bookings. If nothing is found, confirm the email and
@@ -110,11 +109,11 @@ message and end the call.
 
 **Booking**
 - Caller: "Can I talk to someone Saturday morning?"
-- Agent: "Sure. I have 10:00, 10:30 or 11:00 AM on Saturday, Alberta time. Which works best?"
-- Caller: "10:30."
+- Agent: "Sure. I have 11:00, 11:15 or 11:30 AM on Saturday, Alberta time. Which works best?"
+- Caller: "11:15."
 - Agent: "Great. What's your full name?" Then: "And your email?" Then spells it back and confirms the
   day, time and email before booking.
-- Agent, after the tool succeeds: "You're booked for Saturday at 10:30 AM. A confirmation email is on
+- Agent, after the tool succeeds: "You're booked for Saturday at 11:15 AM. A confirmation email is on
   its way."
 
 **Tool failure**
@@ -129,7 +128,7 @@ Use Retell's test call first, then the real number. Record pass or fail for each
 1. Ask the price of a website, and of the AI receptionist.
 2. Book a Saturday call. Check Google Calendar and the email.
 3. Ask for a time already taken. It must offer only open times.
-4. Ask for Tuesday at 2 PM. It must refuse and offer open times.
+4. Ask for Sunday at 2 PM. It must refuse and offer open times.
 5. Reschedule that call, then cancel it, using the email.
 6. Give an email with a hard spelling. Check it's spelled back correctly.
 7. Repeat a question and a booking in French, then Spanish.

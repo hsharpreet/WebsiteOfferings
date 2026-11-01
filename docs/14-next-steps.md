@@ -15,10 +15,10 @@ status and `docs/06-pricing.md` holds the prices and costs._
 
 | When | Item | Unblocks |
 |---|---|---|
-| **By ~Nov 5** | Resubmit Twilio toll-free verification with the "Bookfront:" sender and web-form opt-in | Texts |
+| Waiting | Twilio toll-free verification: resubmitted, pending, about 3 to 5 business days | Texts |
 | Today | Redeploy: `cd /opt/bookfront && git pull && docker compose up -d --build` | Latest site |
-| Today | Cal.com + Google Calendar, then send the booking link (`docs/17` part 1) | Website link, agent |
-| Today | Retell agent and test calls (`docs/17` part 2) | Live agent |
+| Today | Confirm Cal.com hours and run one test booking (`docs/17` part 1) | Website link, agent |
+| In progress | Retell identity check, then the agent and test calls (`docs/17` part 2) | Live agent |
 | After tests | Connect the number to Retell (`docs/17` part 3) | Agent on the real number |
 | Soon | Resend account, the address that receives alerts, OK for DNS at whc.ca | WEB-011 |
 | Soon | Supabase keys | WEB-010 |

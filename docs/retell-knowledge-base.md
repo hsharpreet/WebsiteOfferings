@@ -91,9 +91,8 @@ a specific calendar.
 
 ## Calls with Harry
 
-Free 30-minute calls are available Monday to Friday at 5:00 PM and 5:30 PM, and Saturday from
-10:00 AM to 2:00 PM, Alberta time. Times must be booked at least 12 hours ahead. Open times can
-change, so always check availability.
+Free 15-minute calls happen over Google Meet, and all times are Alberta time. Open times change, so
+always check availability and never quote hours from memory. A longer call can be arranged with Harry.
 
 ## Common questions
 

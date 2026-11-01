@@ -6,6 +6,7 @@ import { PortalShell, SectionHeading } from "@/components/portal/PortalShell";
 import { ScrollReveal } from "@/components/portal/ScrollReveal";
 import { RiseIn, TradeMarquee } from "@/components/portal/StageMotion";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
+import { PRICING } from "@/lib/pricing";
 
 /**
  * Home: what Bookfront is and why, in one scroll. Details live on their own pages —
@@ -92,7 +93,10 @@ export function HomeView() {
               <span className="text-shimmer">{t.ctaTitleA}</span> {t.ctaTitleB}
             </h2>
             <p className="text-chrome mb-8 max-w-prose">{t.ctaBody}</p>
-            <Link href="/request" className="btn btn-primary text-base px-8 py-4">{t.ctaButton}</Link>
+            <div className="portal-hero-actions justify-center">
+              <Link href="/request" className="btn btn-primary text-base px-8 py-4">{t.ctaButton}</Link>
+              <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-glass text-base px-8 py-4">{p.home.bookCall}</a>
+            </div>
             <p className="mt-4 text-sm text-chrome">
               {t.questions}{" "}
               <a href={t.phoneHref} className="text-ice underline">{t.phoneDisplay}</a>

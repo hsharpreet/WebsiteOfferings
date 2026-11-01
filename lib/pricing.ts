@@ -21,6 +21,8 @@ export const PRICING = {
   phoneHref: "tel:+18557722650",
   smsHref: "sms:+18557722650",
   email: "hello@bookfront.ca",
+  /** Harry's free sales call on Cal.com (ADR 0013). */
+  bookCallHref: "https://cal.com/harpreet-singh-qs7u6a/15min",
   /** Legal entity behind the Bookfront brand — must match carrier/payment registrations. */
   legalName: "Tru Agentic AI Inc.",
   /**

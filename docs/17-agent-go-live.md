@@ -7,25 +7,20 @@ into chat or Git.
 
 ## Part 1: Calendar (Cal.com + Google)
 
-1. Sign up at https://cal.com on the free plan.
-2. Connect Google Calendar and approve access. Choose the calendar that new bookings go to.
-3. Create an availability schedule named "Bookfront calls", time zone **America/Edmonton**:
-   - Monday to Friday: 5:00 PM to 6:00 PM.
-   - Saturday: 10:00 AM to 2:00 PM.
-4. Create an event type named **Free 30-minute Bookfront call**:
-   - Length 30 minutes, with slots every 30 minutes, using the schedule above.
-   - Minimum notice 12 hours. Buffer none.
-   - Limit to 4 bookings a day, if the free plan offers it.
-   - Booking form: name and email required. Don't add required questions, because the agent would
-     have to collect them too.
-   - Location: phone or Google Meet, whichever you prefer.
-5. Book one test call from the public link. Check that it lands in Google Calendar, and that a
-   Google event blocks that slot. Then cancel it.
-6. **Send me the public booking link** so I can add it to the website.
+Event created: **Free 15-min Bookfront call**, Google Meet: https://cal.com/harpreet-singh-qs7u6a/15min
+
+Still to confirm on Cal.com:
+
+1. The schedule's weekday and Saturday hours are the ones you want, time zone **America/Edmonton**.
+2. Google Calendar is connected. Book one test call, check that it lands in Google Calendar, and check
+   that a Google event blocks that slot. Then cancel it.
+3. Booking form: name and email required, with no other required questions, because the agent would
+   have to collect them too.
 
 ## Part 2: The agent (Retell)
 
-Retell charges per minute. If it asks for a plan or a credit, add a small amount only.
+Retell charges per minute. If it asks for a plan or a credit, add a small amount only. Finish its
+identity check first; everything below waits on it.
 
 1. In Retell, open **Integrations**, select **Cal.com**, then **Connect** with OAuth. Domain: Cal.com.
    Approve access, and confirm it shows under Connected.
@@ -39,7 +34,7 @@ If the Cal.com connection fails on the free plan, tell me before paying for anyt
 
 ## Part 3: The phone number (Twilio to Retell)
 
-Do this only after the test calls pass. The pending Twilio approval blocks texts, not voice.
+Do this only after the test calls pass. Twilio's pending approval blocks texts, not voice.
 
 In Twilio, under **Elastic SIP Trunking**:
 

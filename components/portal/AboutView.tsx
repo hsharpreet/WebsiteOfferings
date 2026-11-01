@@ -43,6 +43,7 @@ export function AboutView() {
             <h2 className="section-title">{a.contactTitle}</h2>
             <p className="text-chrome mb-5">{a.contactLead}</p>
             <div className="portal-contact-buttons">
+              <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">📅 {a.bookCall}</a>
               <a href={`mailto:${PRICING.email}`} className="btn btn-glass">✉️ {a.email}</a>
               <a href={PRICING.phoneHref} className="btn btn-glass">📞 {a.call} · {PRICING.phoneDisplay}</a>
               {PRICING.textUsEnabled && (

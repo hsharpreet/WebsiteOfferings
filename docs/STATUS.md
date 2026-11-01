@@ -7,8 +7,9 @@ _Last updated: 2026-11-01 by lead_
   Prompt, knowledge base and PDF rewritten to current prices and delivery (7 business days standard,
   2 with Priority; the old "2 days guaranteed" was wrong). Set-up guide: `docs/17-agent-go-live.md`.
   Privacy EN/FR/ES names Retell and Cal.com, and call recordings (add to lawyer review).
-  **Waiting on Harry:** Cal.com, Retell and number set-up; the "Book a free call" site link needs
-  the Cal.com URL. Nothing has been tested on a live call yet.
+  Calls are now 15 minutes; "Book a free call" links added to Home and About. Hours live only in Cal.com.
+  **Waiting:** Twilio verification resubmitted and pending (texts only). Harry: confirm Cal.com hours,
+  finish Retell identity check, set up the agent. Nothing has been tested on a live call yet.
   **Gap:** agent messages appear only in Retell Call History until an alert is built. The AI page
   also promises things not built yet; listed in `docs/14-next-steps.md`.
 - **WEB-026, 2026-10-30:** AI plan and page flow; full cost working in `docs/06-pricing.md`.
@@ -231,7 +232,7 @@ Docker app on Traefik's `proxy` network, beside TruAgenticAI (untouched). Valid 
 - **Notion:** reconnected and refreshed 2026-11-01; `docs/BOARD.md` stays the source of truth.
 
 ## Next up (full detail in `docs/14-next-steps.md`)
-- **Harry, urgent:** resubmit Twilio by ~Nov 5. Then redeploy, Cal.com, Retell agent, test calls.
+- **Harry:** redeploy, confirm Cal.com hours, finish Retell set-up and test calls. Twilio is with Twilio.
 - **Build next:** WEB-011 email + customer list (before any ads), then WEB-010, WEB-016 slices 3-4,
   WEB-009, WEB-018, WEB-012, WEB-014. Needs Harry's Resend, Supabase and Stripe details.
 
