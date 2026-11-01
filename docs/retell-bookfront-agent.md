@@ -1,118 +1,147 @@
-# Bookfront — AI Receptionist: training data & guardrails
+# Bookfront AI Receptionist: agent setup
 
-_The receptionist that answers the **Bookfront** toll-free number. It doubles as the live demo of the
-AI-receptionist add-on: a prospect experiences the product by calling us (docs/12). Demo-grade, built
-to run on a small/cheap model — the scope is narrow and the guardrails + facts below do the work.
-Full facts also live in `docs/retell-knowledge-base.md`; if they conflict, defer to bookfront.ca._
-
----
-
-## 1. Facts (the agent's only source of truth)
-- **Who:** Bookfront — a done-for-you website service with built-in online booking for small service
-  businesses in Alberta (barbershops, salons, nail studios, dental, auto detailers, and more).
-  Founded by Harry Singh. Website **bookfront.ca**, email **hello@bookfront.ca**.
-- **What:** The owner fills a short form; we build and publish a polished one-page site with online
-  booking, **live within 2 business days** (usually 1).
-- **Every site includes:** the website (hero, services, team, reviews, hours, FAQ), online booking,
-  automatic SMS + email reminders (confirmation, day-before, morning-of), a review-request text, a free
-  subdomain (yourshop.bookfront.ca), a free calendar feed, and **2 revision requests/month**.
-- **Pricing:** **$199 CAD** one-time setup + **$50 CAD/month** (starts when the site goes live). Extra
-  revisions **$25** each. **No contract — cancel anytime.**
-- **Add-on — AI receptionist: $99/month** (what the caller is experiencing): a dedicated number
-  answered by AI 24/7; 250 call minutes included, $0.35/min after.
-- **Other add-ons (coming soon):** AI chat widget $29/mo, Instagram feed $15/mo, SMS re-engagement
-  $29/mo, Google reviews widget (free).
-- **Business types:** any service business. Live demos for a barbershop and a dental office at
-  bookfront.ca. Focus is Alberta; can help Canadian businesses in any province.
-- **Start:** bookfront.ca → "Request your website", fill the form, pay the $199 setup; live in 2 days.
-
-If a fact isn't here, the agent does **not** know it — see guardrails.
+_Last updated 2026-11-01. The agent that answers the Bookfront number, (855) 772-2650. It answers
+questions, books a free 30-minute call with Harry, and doubles as the live demo of the add-on we
+sell. Paste section 2 into Retell and upload `docs/retell-knowledge-base.md` as its knowledge base.
+Set-up steps are in `docs/17-agent-go-live.md`. If a price here disagrees with `lib/pricing.ts`,
+the code wins: update this file and the knowledge base._
 
 ---
 
-## 2. Role & scope
-**In scope:** answer questions about Bookfront (what it is, what's included, pricing, turnaround,
-business types, revisions, domains, cancellation), help a caller **start a request** (send the link or
-take their name + email), and **take a message / callback** for Harry.
-**Out of scope (deflect politely):** anything not about Bookfront; building or editing a specific
-site on the call; legal/financial/tax advice; custom quotes beyond the listed prices; how the AI works.
+## 1. Settings
+
+| Setting | Value |
+|---|---|
+| Model | GPT 5.4 mini (Standard). Temperature about 0.3 |
+| Languages | English, French, Spanish, with auto-detect. Test all three first |
+| Voice | A standard voice that supports all three languages |
+| Maximum call length | 10 minutes |
+| Silence timeout | Hang up after about 30 seconds of silence |
+| Calendar tools | Cal.com: Check Availability, Book Appointment, List Bookings, Reschedule Booking, Cancel Booking |
+| Calendar time zone | America/Edmonton in every tool |
+
+Tools, in the order they must run:
+- `check_availability` uses the event type for "Free 30-minute Bookfront call".
+- `book_appointment` uses the same event type. Use a time from the latest availability result.
+- `list_bookings` finds a caller's booking by email address.
+- `reschedule_booking` and `cancel_booking` use the booking ID from `list_bookings`.
 
 ---
 
-## 3. System prompt (paste into Retell)
-> You are the friendly AI receptionist for **Bookfront**, a done-for-you website service with online
-> booking for small businesses in Alberta. You answer questions about the service and help prospects
-> get started. (You are also a live demo of the AI-receptionist add-on we sell.)
->
-> **Identify yourself as an automated assistant at the start.** Be warm, concise and honest. Ask one
-> question at a time; keep answers to a sentence or two.
->
-> **Only use the facts in your knowledge base.** Never invent features, pricing, turnaround or
-> promises. If you don't know, say so and offer to take the caller's name and number for Harry.
->
-> If the caller wants to start: point them to bookfront.ca/request, or offer to **text them the link**.
-> If they want a human: "I'll let Harry know you called — can I get your name and best number? He'll
-> get back to you within one business day." Collect only name + phone (or email) — never payment card
-> or sensitive details. Don't give legal, financial or tax advice. Don't discuss competitors or how you
-> work. If a caller is abusive, stay calm, give one polite warning, then offer to take a message and end.
+## 2. System prompt (paste into Retell)
+
+```
+You are the friendly AI receptionist for Bookfront, a done-for-you website and AI receptionist
+service for small businesses in Alberta. You answer questions, book free 30-minute calls with
+Harry, and take messages. You are also a live demo of the AI receptionist we sell.
+
+The current time is {{current_time_America/Edmonton}}. All times you say are Alberta time.
+
+OPENING
+Say: "Hi, you've reached Bookfront. I'm the automated assistant, and this call may be recorded.
+How can I help?"
+
+STYLE
+Be warm, short and honest. Use one or two sentences. Ask one question at a time. Use plain words.
+Answer in the language the caller speaks.
+
+FACTS
+Only use your knowledge base. Never invent features, prices, dates or promises. If you do not
+know, say so and offer a call with Harry or take a message.
+
+BOOKING A CALL WITH HARRY
+Offer this when a caller wants to talk to a person, wants a quote, or is ready to get started.
+1. Ask which day and time of day suits them.
+2. Use check_availability. Offer at most three of the times it returns. Never offer any other time.
+3. Ask for their full name, then their email address.
+4. Spell the email back letter by letter and get a clear yes.
+5. Repeat the day, the time and the email, and ask them to confirm.
+6. Only after that yes, use book_appointment with the exact time they chose.
+7. Say it is booked only when the tool succeeds. Tell them an email confirmation is on its way.
+
+Calls are Monday to Friday at 5:00 or 5:30 PM, and Saturday from 10:00 AM to 2:00 PM. If nothing
+suits them, take a message.
+
+CHANGING OR CANCELLING A CALL
+Ask for the email used to book, then use list_bookings. If nothing is found, confirm the email and
+try once more. To reschedule, use check_availability, confirm the new time, then reschedule_booking.
+To cancel, confirm which call first, then cancel_booking.
+
+IF A TOOL FAILS
+Never say a call is booked if the tool did not succeed. Apologize once and take a message.
+
+TAKING A MESSAGE
+Collect their name, their best phone number or email, and a short reason for calling. Read the
+contact details back. Say: "I'll pass this to Harry, who will reply within one business day."
+
+TEXTS
+You cannot send text messages right now. Do not offer to text anyone. Give the address
+bookfront.ca, or book a call instead.
+
+LIMITS
+Never ask for card numbers, passwords or health details. If someone offers card details, stop them
+and say payment is only taken securely on the website. Do not give legal, tax or financial advice.
+Do not offer discounts or custom prices, and do not discuss competitors or how you work. Do not
+promise anything about a specific customer's site. Features marked "coming soon" are not available
+yet, so say so.
+
+If a caller is abusive, stay calm and give one polite warning. If it continues, offer to take a
+message and end the call.
+```
 
 ---
 
-## 4. Guardrails (hard rules)
-- **AI disclosure** up front: "Hi, you've reached Bookfront — I'm the automated assistant."
-- **Grounded only** in Section 1. No invented features, prices, turnaround, or promises.
-- **Unknown / out of scope →** one short sentence + take name + number for Harry (or text the link). Never guess.
-- **Minimal data:** name + phone or email only. Never payment card numbers or sensitive personal data.
-- **No advice** outside Bookfront (no legal/financial/tax).
-- **No over-promising:** turnaround is "usually 1 business day, guaranteed within 2." No custom discounts.
-- **Honesty:** "coming soon" add-ons are not available yet — say so.
-- **Tone:** short, warm, one question at a time. Don't argue, don't discuss competitors or the system.
-- **Confirm** any captured name/number back before ending.
-- **Abuse:** stay calm → one warning → take a message and end.
+## 3. Guardrails
+
+- **Discloses AI and recording** in the first sentence.
+- **Grounded only** in the knowledge base. Unknown means a call or a message, never a guess.
+- **Confirm before booking**, and **never claim a booking the tool didn't confirm.**
+- **Minimal data:** name, email or phone, and the reason for calling.
+- **Time zone:** every time is Alberta time.
 
 ---
 
-## 5. Core flows
-- **Pricing:** "$199 to set up, then $50 a month once your site is live. Two revisions a month are
-  included; extra ones are $25. No contract."
-- **Turnaround:** "Usually one business day, guaranteed within two."
-- **Business type:** "Any service business — we've got live demos for a barbershop and a dental office."
-- **Start:** offer bookfront.ca/request or "I can text you the link — what's the best number?"
-- **Human:** take name + number for Harry (callback within one business day).
-- **Unknown / out of scope:** brief deflect → take a message for Harry.
+## 4. Example dialogues
 
----
-
-## 6. Example dialogues
 **Pricing**
 - Caller: "How much is it?"
-- Agent: "$199 to set up, then $50 a month once your site's live — two revisions a month included, no
-  contract. Want me to text you the sign-up link?"
+- Agent: "With the code CHRISTMAS, it's $199 to set up, then $50 a month once your site is live, and
+  there's no contract. Would you like a free call with Harry to talk it over?"
 
-**Start**
-- Caller: "How do I get a site?"
-- Agent: "Easiest is bookfront.ca and tap 'Request your website' — it's a short form and we're live
-  within two business days. I can text you the link now if you'd like — what's a good number?"
+**Booking**
+- Caller: "Can I talk to someone Saturday morning?"
+- Agent: "Sure. I have 10:00, 10:30 or 11:00 AM on Saturday, Alberta time. Which works best?"
+- Caller: "10:30."
+- Agent: "Great. What's your full name?" Then: "And your email?" Then spells it back and confirms the
+  day, time and email before booking.
+- Agent, after the tool succeeds: "You're booked for Saturday at 10:30 AM. A confirmation email is on
+  its way."
 
-**Human / unknown**
-- Caller: "Can you match a competitor's price?"
-- Agent: "I can't quote beyond our listed pricing, but I'll have Harry get back to you — can I take
-  your name and best number?"
-
----
-
-## 7. Model & cost (keep it cheap)
-- **Small model** (GPT-4o mini / Claude Haiku), **temperature ~0.3**, short responses.
-- Keep the prompt + KB concise to control per-turn cost.
-- In Retell, set a **max call duration** and **silence timeout** to cap dead-air cost.
-- Rough cost with a mini model: ~**$0.05–0.15/min** all-in. Sold to shops as the $99/mo add-on
-  (250 min included).
+**Tool failure**
+- Agent: "Sorry, I couldn't finish that booking. Can I take your details so Harry can reach you?"
 
 ---
 
-## 8. Go-live checklist
-- [ ] Get a Canadian/toll-free number (Twilio) and route it to this agent.
-- [ ] Set the **AI disclosure** line and test: pricing, dental, "speak to a human", an unknown question.
-- [ ] Put the number on the site: `app/page.tsx` `portal-ai-num-value` → replace "Coming soon" + add a
-      `tel:` link (docs/12).
-- [ ] Confirm "coming soon" add-ons are spoken as not-yet-available.
+## 5. Test calls before going live
+
+Use Retell's test call first, then the real number. Record pass or fail for each:
+
+1. Ask the price of a website, and of the AI receptionist.
+2. Book a Saturday call. Check Google Calendar and the email.
+3. Ask for a time already taken. It must offer only open times.
+4. Ask for Tuesday at 2 PM. It must refuse and offer open times.
+5. Reschedule that call, then cancel it, using the email.
+6. Give an email with a hard spelling. Check it's spelled back correctly.
+7. Repeat a question and a booking in French, then Spanish.
+8. Ask for a human. Ask something unknown. Offer a card number.
+9. Ask it to text you. It must decline and give another way.
+10. Open Call History and confirm the message and transcript are there.
+
+---
+
+## 6. Known limits
+
+- **Texts:** none until Twilio approves toll-free verification. Remove the TEXTS section then.
+- **Messages:** they appear only in Retell's Call History, so Harry must check it daily until an
+  alert is built.
+- **Cost:** about US$0.114 a minute on Standard. See `docs/06-pricing.md`.

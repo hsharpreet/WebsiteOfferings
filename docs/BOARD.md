@@ -30,6 +30,7 @@ kanban-plugin: basic
 
 ## In Progress
 
+- [ ] WEB-027 Bookfront agent books Harry's calls through Cal.com (ADR 0013) — prompt, knowledge base, PDF, guide and Privacy done; waiting on Harry's Cal.com + Retell set-up, test calls and the Cal.com link for the site. Guide: docs/17-agent-go-live.md
 - [ ] WEB-016 Checkout at intake (Stripe + CHRISTMAS code) — ADR 0011. Slices 1–2 DONE & verified; Slices 3–4 (webhook → persist site_request, go-live subscription, Stripe-emailed invoices) blocked on Harry's Stripe keys + WEB-010 Supabase client.
 - [ ] WEB-018 Calendar feed (one-way iCal) — ADR 0010. iCal generator + tests in progress; feed route (token-signed, personal data, no cache) is the next slice. spec: docs/specs/WEB-018-calendar-feed.md
 

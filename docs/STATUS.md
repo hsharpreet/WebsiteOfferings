@@ -1,8 +1,16 @@
 # Status
 
-_Last updated: 2026-10-29 by lead_
+_Last updated: 2026-11-01 by lead_
 
 ## Shipped recently
+- **WEB-027 started, 2026-11-01:** Bookfront agent can book Harry's calls through Cal.com (ADR 0013).
+  Prompt, knowledge base and PDF rewritten to current prices and delivery (7 business days standard,
+  2 with Priority; the old "2 days guaranteed" was wrong). Set-up guide: `docs/17-agent-go-live.md`.
+  Privacy EN/FR/ES names Retell and Cal.com, and call recordings (add to lawyer review).
+  **Waiting on Harry:** Cal.com, Retell and number set-up; the "Book a free call" site link needs
+  the Cal.com URL. Nothing has been tested on a live call yet.
+  **Gap:** agent messages appear only in Retell Call History until an alert is built. The AI page
+  also promises things not built yet; listed in `docs/14-next-steps.md`.
 - **WEB-026, 2026-10-30:** AI plan and page flow; full cost working in `docs/06-pricing.md`.
   Before selling AI: test EN/FR/ES auto-detect and chosen voices in Retell; a cloned voice needs the speaker's consent.
   Monthly subscription creation at go-live is NOT built (WEB-016 slices 3-4): start them by hand in Stripe until then.
@@ -220,19 +228,12 @@ Docker app on Traefik's `proxy` network, beside TruAgenticAI (untouched). Valid 
   `app/` · `components/` · `lib/`; added a booking-engineer row and aligned role names.
 - Marked the two stale intake docs (`05-request-form.md`, `05-signup-wizard.md`) **SUPERSEDED** by
   ADR 0011 + WEB-017.
-- **Notion:** connector offline this session → board not mirrored; `docs/BOARD.md` stays source of
-  truth, reconnect via `/mcp` to re-sync.
+- **Notion:** reconnected and refreshed 2026-11-01; `docs/BOARD.md` stays the source of truth.
 
-## Next up — two tracks in parallel (full detail in `docs/14-next-steps.md`)
-- **Track A (Harry — accounts + live demo):** open **Stripe** (test keys + 4 prices + 2 coupons /
-  `CHRISTMAS`), **Twilio** (SMS + toll-free **~$2.15/mo**, number approval takes days — start now),
-  **Retell**; then wire **one** demo shop end-to-end (WEB-013) as a showable realistic demo.
-- **Track B (dev team — backend):** **WEB-010 Supabase** first (unblocks the rest) → **WEB-016**
-  checkout slices 3–4 (webhook/persist/subscription, needs keys) → **WEB-018** feed route →
-  **WEB-011** Resend → **WEB-012** Twilio SMS → **WEB-014** Retell. `security-reviewer` gates
-  WEB-016 + WEB-018 before launch.
-- **Decisions pending:** orphan `public/bookfront-intro.mp4` (keep via LFS / move / delete?); Terms
-  5-yr lock clause needs **lawyer review** (ADR 0009).
+## Next up (full detail in `docs/14-next-steps.md`)
+- **Harry, urgent:** resubmit Twilio by ~Nov 5. Then redeploy, Cal.com, Retell agent, test calls.
+- **Build next:** WEB-011 email + customer list (before any ads), then WEB-010, WEB-016 slices 3-4,
+  WEB-009, WEB-018, WEB-012, WEB-014. Needs Harry's Resend, Supabase and Stripe details.
 
 ## Decisions made
-- See `docs/decisions/` (through ADR 0011).
+- See `docs/decisions/` (through ADR 0013).

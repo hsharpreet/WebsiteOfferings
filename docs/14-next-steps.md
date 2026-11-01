@@ -1,82 +1,60 @@
-# 14. Next steps — from today to first paying shop
+# 14. Next steps to the first paying shop
 
-_Written 2026-10-24. Launch target: first paying shop by **Nov 27, 2026**._
+_Updated 2026-11-01. Launch target: first paying shop by **Nov 27, 2026**. `docs/BOARD.md` is the live
+status and `docs/06-pricing.md` holds the prices and costs._
 
-Two tracks run **in parallel**. Track A is mostly **Harry's** (open accounts, approvals take days —
-start now). Track B is the **dev team's** backend build; it can start immediately and verifies fully
-once Track A's keys exist. `docs/BOARD.md` is the live status; this doc is the plan behind it.
+## Where we are
 
----
+- **Live:** bookfront.ca, with the multi-page site, pricing and sign-up form.
+- **Not built:** saved sign-ups, email alerts, admin panel, real bookings for customer sites,
+  automatic monthly billing, sending texts.
+- **Biggest risk:** sign-up details reach Harry only through Stripe, and are lost while Stripe isn't
+  set up. Fix this before any ads (WEB-011).
 
-## Track A — Harry's accounts + a realistic live demo
+## Harry's list
 
-### A1. Stripe (test mode first) — unblocks checkout
-1. Create a Stripe account, country **Canada**, currency **CAD**.
-2. Create **4 prices**: Setup **$499** one-time · Monthly **$125/mo** · AI receptionist **$99/mo** ·
-   Priority **$99** one-time.
-3. Create **2 coupons**: a **$300 amount-off** coupon for the one-time setup (gives exactly **$199**,
-   leaves priority untouched) **and** a **60% percent-off** coupon for the subscription
-   ($125→$50, $247.50→$99). Attach Promotion Code **`CHRISTMAS`**.
-4. Paste test keys (`sk_test_…`, `pk_test_…`) into `.env.local`; tell the lead so the webhook secret
-   gets wired. Invoices: set business name/address + **GST/HST** number; Alberta = **5% GST only**;
-   register for GST/HST once past the **$30k/12-month** threshold.
-   _(Full detail in `docs/13-tools-and-recommendations.md`.)_
+| When | Item | Unblocks |
+|---|---|---|
+| **By ~Nov 5** | Resubmit Twilio toll-free verification with the "Bookfront:" sender and web-form opt-in | Texts |
+| Today | Redeploy: `cd /opt/bookfront && git pull && docker compose up -d --build` | Latest site |
+| Today | Cal.com + Google Calendar, then send the booking link (`docs/17` part 1) | Website link, agent |
+| Today | Retell agent and test calls (`docs/17` part 2) | Live agent |
+| After tests | Connect the number to Retell (`docs/17` part 3) | Agent on the real number |
+| Soon | Resend account, the address that receives alerts, OK for DNS at whc.ca | WEB-011 |
+| Soon | Supabase keys | WEB-010 |
+| Soon | Stripe live activation under Tru Agentic AI Inc., prices, keys on the server | Payments |
+| Before first sale | Lawyer: Terms, guarantee, price lock, crossed-out prices, Privacy | Launch |
+| Before tenants | Move DNS to Cloudflare | `*.bookfront.ca` sites |
 
-### A2. Twilio — SMS + the toll-free number
-- Open Twilio; buy a **toll-free number** — **~$2.15/mo + ~$0.022/min inbound**, the cheapest option
-  and on the **same account as SMS**. A literal `1-800` is usually exhausted; you'll get
-  **1-833/844/855/877/888** — equally toll-free and authentic.
-- **Number/sender approval can take several days — do this first.** It can ring your phone now and
-  hand off to the Retell AI receptionist later.
+Stripe prices to create: Setup $499, Monthly $125, AI receptionist $250/mo, AI setup $99, Premium
+$50/mo, Managed domain $10/mo, Priority $99, and the CHRISTMAS coupons. Use a $300 amount-off coupon
+on setup so it comes to exactly $199.
 
-### A3. Retell — the AI receptionist
-- Create a Retell account + a test phone number. Upload `docs/retell-knowledge-base.md` as the agent's
-  knowledge base. Cost ~$0.13–0.31/min all-in; sold as the **$99/mo** add-on (250 min incl.).
+## Build order
 
-### A4. Realistic live demo (board card **WEB-013**)
-Wire **one** demo shop (e.g. Northline) end-to-end so you can show prospects and record the ad:
-toll-free number → Retell agent answers a call/text → a real booking on the demo site → SMS
-confirmation. This is the thing you demo in person and screen-record for the Instagram/Facebook ad
-(**WEB-021**). Deliverable: a 2-minute "call the number, watch it book" walkthrough.
+1. **WEB-011 Email + customer list:** alerts to Harry, a saved list with status, an unticked offers
+   box. Needs Resend and Supabase.
+2. **WEB-010 Supabase:** clients, migrations and RLS tests. Unblocks items 3 to 6.
+3. **WEB-016 slices 3-4:** Stripe webhook, go-live subscription, invoices. Until this is built,
+   monthly subscriptions are started by hand in Stripe. Needs a security review.
+4. **WEB-009 Admin panel:** how a paid request becomes a live site.
+5. **WEB-018 feed route:** token-signed calendar feed. Needs a security review.
+6. **WEB-012 Twilio texts:** needs Twilio approval.
+7. **WEB-014 Customer AI receptionists:** per-shop agents, how each one books, messages emailed to the
+   owner, and the 80% usage email.
 
----
+## Promises on the site that aren't built yet
 
-## Track B — dev team's backend build (order matters)
+Build these or soften the wording before the first AI customer:
 
-1. **WEB-010 Supabase** *(backend-dev)* — install `@supabase/supabase-js`, apply migration 0001,
-   generate types, server + browser clients, RLS tests. **Unblocks everything below.**
-2. **WEB-016 checkout slices 3–4** *(backend-dev + security-reviewer)* — `POST /api/stripe/webhook`
-   → persist `site_requests`, create the go-live subscription, Stripe-emailed invoices. _Needs A1 keys
-   + WEB-010._
-3. **WEB-018 Slice B** *(booking-engineer + security-reviewer)* — token-signed `/api/feed/[token].ics`
-   serving real `appointments`; DST-aware local→UTC. _Needs WEB-010._
-4. **WEB-011 Resend** *(backend-dev)* — booking confirmations + reminders + Stripe receipts.
-5. **WEB-012 Twilio SMS** *(backend-dev)* — reminder/follow-up sends. _Needs A2._
-6. **WEB-014 Retell integration** *(backend-dev)* — connect the receptionist add-on. _Needs A3._
+- The AI "takes a message and sends it to you right away".
+- "We email you at 80% of your minutes."
+- Booking appointments into a customer's calendar (ADR 0013).
+- Reminder texts, until WEB-012 is done and Twilio approves.
 
-**Gates:** `security-reviewer` must run on WEB-016 and WEB-018 before launch (billing + public
-endpoint + personal data). Every new table ships with RLS + an RLS test; every new env var goes in
-`.env.example`.
+## Open decisions
 
-To run the team on the Ready cards: `/team-kickoff` (the lead assigns from `docs/BOARD.md` Ready).
-
----
-
-## Frontend / polish (fit around the tracks)
-- **WEB-009 Admin portal MVP** — Harry's build tool (view requests → create tenant → publish). High
-  value: it's how a paid request becomes a live site.
-- **WEB-006** cookie/CASL consent · **WEB-008** `/preview/[slug]` handoff · **WEB-019** demo animation
-  upgrades · **WEB-021** the 30s AI-voice ad (script ready in `docs/13`).
-
-## Open decisions for Harry
-- **`public/bookfront-intro.mp4`** (6.8 MB, unreferenced, not in git): keep via **Git LFS**, move out
-  of the repo, or delete? Until you say, it stays untracked — I won't commit a binary this size.
-- **Terms 5-year price-lock clause** still needs **lawyer review** (ADR 0009) before the first paid shop.
-- **Notion board sync:** the Notion connector is offline in the current session, so the board can't be
-  mirrored to Notion right now — reconnect via `/mcp` when you want them back in sync. `docs/BOARD.md`
-  stays the source of truth meanwhile.
-
-## Your non-code checklist (from docs/07)
-Buy the domain → Cloudflare · open Stripe/Twilio/Resend/Supabase/Retell/Sentry accounts · visit 5
-shops with the `docs/01` pitch and log objections in `docs/support.md` · confirm VPS OS/RAM/access
-for the deploy ticket.
+- Cloned voice fee: suggested $49 once, with the speaker's written consent. Not on the site yet.
+- `public/bookfront-intro.mp4` (6.8 MB, untracked): keep with Git LFS, move out of the repo, or
+  delete.
+- Design direction: Harry to send one or two websites with a look to follow.

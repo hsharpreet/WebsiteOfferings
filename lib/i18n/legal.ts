@@ -26,7 +26,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "What we collect",
-      p: "From a shop owner: name, email, phone, city, business name, business address and tax number if given, any message sent with the order, services, prices, staff names and hours. From a person who books: name, phone, email and the appointment time. We do not ask for health notes. We do not store card numbers. Stripe processes the payment.",
+      p: "From a shop owner: name, email, phone, city, business name, business address and tax number if given, any message sent with the order, services, prices, staff names and hours. From a person who books: name, phone, email and the appointment time. From a person who calls us or books a call with us: name, email, phone number, the time of the call, and the recording and transcript of a call answered by our AI. We do not ask for health notes. We do not store card numbers. Stripe processes the payment.",
     },
     {
       h: "Why we collect it",
@@ -38,7 +38,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Who helps us",
-      p: "Supabase hosts the database. Resend sends email. Twilio sends text messages. Stripe takes payment. If a shop adds the AI receptionist, Retell handles those calls. They process information only so we can provide the service. The AI tells callers it is automated. AI tools that we do not own may draft the words and the layout of a shop's site. We do not send a visitor's browsing history to those tools.",
+      p: "Supabase hosts the database. Resend sends email. Twilio sends text messages. Stripe takes payment. If a shop adds the AI receptionist, Retell handles those calls. Retell also answers calls to Bookfront's own number, and Cal.com schedules calls with us and adds them to our calendar. They process information only so we can provide the service. The AI tells callers it is automated. AI tools that we do not own may draft the words and the layout of a shop's site. We do not send a visitor's browsing history to those tools.",
     },
     {
       h: "How long we keep it",
@@ -109,7 +109,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Ce que nous recueillons",
-      p: "Du propriétaire : nom, courriel, téléphone, ville, nom du commerce, adresse du commerce et numéro de taxe s'ils sont fournis, tout message joint à la commande, services, prix, noms du personnel et heures. De la personne qui réserve : nom, téléphone, courriel et l'heure du rendez-vous. Nous ne demandons pas de notes de santé. Nous ne conservons pas les numéros de carte. Stripe traite le paiement.",
+      p: "Du propriétaire : nom, courriel, téléphone, ville, nom du commerce, adresse du commerce et numéro de taxe s'ils sont fournis, tout message joint à la commande, services, prix, noms du personnel et heures. De la personne qui réserve : nom, téléphone, courriel et l'heure du rendez-vous. De la personne qui nous appelle ou réserve un appel avec nous : nom, courriel, numéro de téléphone, l'heure de l'appel, ainsi que l'enregistrement et la transcription d'un appel répondu par notre IA. Nous ne demandons pas de notes de santé. Nous ne conservons pas les numéros de carte. Stripe traite le paiement.",
     },
     {
       h: "Pourquoi",
@@ -121,7 +121,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Qui nous aide",
-      p: "Supabase héberge la base de données. Resend envoie les courriels. Twilio envoie les textos. Stripe prend le paiement. Si un commerce ajoute la réceptionniste IA, Retell traite ces appels. Ils traitent l'information seulement pour rendre le service. L'IA dit aux appelants qu'elle est automatisée. Des outils d'IA qui ne nous appartiennent pas peuvent rédiger les mots et la mise en page du site d'un commerce. Nous n'envoyons pas l'historique de navigation d'un visiteur à ces outils.",
+      p: "Supabase héberge la base de données. Resend envoie les courriels. Twilio envoie les textos. Stripe prend le paiement. Si un commerce ajoute la réceptionniste IA, Retell traite ces appels. Retell répond aussi aux appels au numéro de Bookfront, et Cal.com planifie les appels avec nous et les ajoute à notre calendrier. Ils traitent l'information seulement pour rendre le service. L'IA dit aux appelants qu'elle est automatisée. Des outils d'IA qui ne nous appartiennent pas peuvent rédiger les mots et la mise en page du site d'un commerce. Nous n'envoyons pas l'historique de navigation d'un visiteur à ces outils.",
     },
     {
       h: "Combien de temps",
@@ -192,7 +192,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Qué recogemos",
-      p: "Del dueño: nombre, correo, teléfono, ciudad, nombre del negocio, dirección del negocio y número de impuestos si se dan, cualquier mensaje enviado con el pedido, servicios, precios, nombres del equipo y horarios. De quien reserva: nombre, teléfono, correo y la hora de la cita. No pedimos notas de salud. No guardamos números de tarjeta. Stripe procesa el pago.",
+      p: "Del dueño: nombre, correo, teléfono, ciudad, nombre del negocio, dirección del negocio y número de impuestos si se dan, cualquier mensaje enviado con el pedido, servicios, precios, nombres del equipo y horarios. De quien reserva: nombre, teléfono, correo y la hora de la cita. De quien nos llama o reserva una llamada con nosotros: nombre, correo, número de teléfono, la hora de la llamada, y la grabación y transcripción de una llamada atendida por nuestra IA. No pedimos notas de salud. No guardamos números de tarjeta. Stripe procesa el pago.",
     },
     {
       h: "Para qué",
@@ -204,7 +204,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Quién nos ayuda",
-      p: "Supabase aloja la base de datos. Resend envía el correo. Twilio envía los textos. Stripe cobra. Si un negocio suma la recepcionista con IA, Retell atiende esas llamadas. Tratan la información solo para prestar el servicio. La IA dice que es automatizada. Herramientas de IA que no son nuestras pueden redactar las palabras y el diseño del sitio de un negocio. No enviamos el historial de navegación de un visitante a esas herramientas.",
+      p: "Supabase aloja la base de datos. Resend envía el correo. Twilio envía los textos. Stripe cobra. Si un negocio suma la recepcionista con IA, Retell atiende esas llamadas. Retell también atiende las llamadas al número de Bookfront, y Cal.com programa las llamadas con nosotros y las añade a nuestro calendario. Tratan la información solo para prestar el servicio. La IA dice que es automatizada. Herramientas de IA que no son nuestras pueden redactar las palabras y el diseño del sitio de un negocio. No enviamos el historial de navegación de un visitante a esas herramientas.",
     },
     {
       h: "Cuánto tiempo",
