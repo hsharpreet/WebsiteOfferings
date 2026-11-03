@@ -1,8 +1,14 @@
 # Status
 
-_Last updated: 2026-11-01 by lead_
+_Last updated: 2026-11-03 by lead_
 
 ## Shipped recently
+- **Go-live guides, 2026-11-03:** `docs/17` rewritten with field-by-field Twilio SIP trunk and Retell
+  import steps. New `docs/18-stripe-go-live.md`: account activation, 7 prices, 4 CHRISTMAS coupons,
+  server `.env`, test payments, manual go-live subscriptions.
+  **Redeploy is held** until Twilio decides, so the live site matches the number under review (the
+  earlier rejection cited a mismatch). Keep (855) 772-2650; no second number during review. US
+  Voice Integrity, CNAM and Branded Calling don't apply (they need a US EIN and address).
 - **Booking first, 2026-11-01 (ADR 0014):** header and Home/About lead with the 15-minute Cal.com call.
   Hours confirmed on Cal.com: weekdays 5-7 PM, Saturdays 10 AM-2 PM. Number stays on About and legal
   pages for Twilio. `PRICING.aiLineLive` turns on call invitations once the agent passes test calls.

@@ -5,6 +5,7 @@ and what Harry needs to do. Cross-references the ADRs for the "why".
 
 ## Payments — Stripe (ADR 0011)
 **Decision:** take payment at the end of intake; show regular price, discount with code `CHRISTMAS`.
+**Current step-by-step setup: `docs/18-stripe-go-live.md`** (the list below is older; prices there win).
 **What Harry must do (one-time, in the Stripe dashboard, test mode first):**
 1. Create a Stripe account — Canada / CAD.
 2. Create 4 prices: **Setup** $499 one-time · **Monthly** $125/mo · **AI receptionist** $99/mo · **Priority** $99 one-time.
