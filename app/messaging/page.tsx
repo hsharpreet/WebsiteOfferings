@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PRICING } from "@/lib/pricing";
+import { BOOKFRONT_SMS_OPT_IN, goLiveSms, requestReceivedSms } from "@/lib/sms-templates";
 
 /**
  * SMS program terms + opt-in proof for the Bookfront toll-free number (Twilio / carrier review).
- * One named sender throughout: Bookfront, a service of Tru Agentic AI Inc. — the business on the
- * toll-free verification. Shows the exact opt-in checkbox from the booking form so a reviewer
+ * The number is used only for Bookfront's own texts to people who sign up on bookfront.ca, sent by
+ * Tru Agentic AI Inc. Shops' booking texts come from each shop's own number, never this one
+ * (rejection 30474/30506, docs/19). Shows the exact opt-in box from the sign-up form so a reviewer
  * can see the consent capture at this URL. Kept in English: it is the carrier-facing disclosure.
  */
 export const metadata: Metadata = {
   title: "Messaging terms — Bookfront",
   description:
-    "Bookfront appointment text messages, sent by Tru Agentic AI Inc.: how to opt in, what we send, frequency, rates, and how to stop.",
+    "Bookfront sign-up text messages, sent by Tru Agentic AI Inc.: how to opt in, what we send, frequency, rates, and how to stop.",
 };
 
 export default function MessagingPage() {
@@ -27,15 +29,16 @@ export default function MessagingPage() {
       </header>
 
       <main className="legal-wrap">
-        <p className="portal-eyebrow">Updated 29 October 2026</p>
+        <p className="portal-eyebrow">Updated 4 November 2026</p>
         <h1 className="display text-3xl text-ice mb-6">Messaging terms</h1>
 
         <section className="legal-section">
           <h2>Who sends these texts</h2>
           <p>
             <strong>Bookfront</strong> is a service of <strong>{PRICING.legalName}</strong>, a Canadian
-            corporation based in Alberta. Bookfront appointment alerts are sent from our toll-free number{" "}
+            corporation based in Alberta. Bookfront texts are sent from our toll-free number{" "}
             <strong>{PRICING.phoneDisplay}</strong>, and every message starts with &ldquo;Bookfront:&rdquo;.
+            This number sends only Bookfront&rsquo;s own messages to people who signed up with us.
             Questions: {PRICING.email} or {PRICING.phoneDisplay}.
           </p>
         </section>
@@ -43,27 +46,32 @@ export default function MessagingPage() {
         <section className="legal-section">
           <h2>What we send</h2>
           <p>
-            Transactional messages about an appointment you booked through a Bookfront booking page: a
-            booking confirmation, a reminder the day before and the morning of your visit, and a notice if
-            your appointment is rescheduled or cancelled. We do not send marketing messages.
+            Service messages about your own Bookfront sign-up: that we received your request, a reminder if
+            we still need your services or hours to build your site, a notice when your website or AI phone
+            line goes live, and a notice when a change you asked for is done. We do not send marketing
+            messages. For example:
           </p>
+          <ul className="mt-2 grid list-disc gap-2 pl-5">
+            <li>{requestReceivedSms({ businessName: "Northline Barbers" })}</li>
+            <li>{goLiveSms({ businessName: "Northline Barbers", url: "https://northline.bookfront.ca" })}</li>
+          </ul>
         </section>
 
         <section className="legal-section">
           <h2>How you opt in</h2>
           <p>
-            When you book on a Bookfront booking page, you enter your name and mobile number. Below them is
-            an <strong>optional checkbox that is not ticked by default</strong>. You receive texts only if you
-            tick it. You can book without ticking it. This is the exact checkbox:
+            When you sign up at{" "}
+            <Link href="/request" className="text-ice underline">bookfront.ca/request</Link>, you enter your
+            name, email and mobile number. Below the phone number is an{" "}
+            <strong>optional checkbox that is not ticked by default</strong>. You receive texts only if you
+            tick it. You can sign up without ticking it. This is the exact checkbox:
           </p>
-          <div className="pane mt-3 p-4" aria-label="Example of the opt-in checkbox on the booking form">
-            <p className="m-0 mb-2 text-xs uppercase tracking-widest text-chrome">On the booking form</p>
+          <div className="pane mt-3 p-4" aria-label="Example of the opt-in checkbox on the sign-up form">
+            <p className="m-0 mb-2 text-xs uppercase tracking-widest text-chrome">On the sign-up form</p>
             <label className="flex items-start gap-3 text-sm text-chrome">
               <input type="checkbox" disabled className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                Text me appointment confirmations and reminders from Bookfront ({PRICING.legalName}). Msg
-                frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.
-                Optional — you can book without it. Terms · Privacy · Messaging
+                {BOOKFRONT_SMS_OPT_IN} Terms · Privacy · Messaging
               </span>
             </label>
           </div>
@@ -76,8 +84,8 @@ export default function MessagingPage() {
         <section className="legal-section">
           <h2>Message frequency and rates</h2>
           <p>
-            Message frequency varies with your bookings: usually a confirmation and one or two reminders per
-            appointment. <strong>Message and data rates may apply.</strong>
+            Message frequency varies: usually 2 to 5 texts while we build your site, then only when something
+            changes on your account. <strong>Message and data rates may apply.</strong>
           </p>
         </section>
 
@@ -99,6 +107,15 @@ export default function MessagingPage() {
             promotional purposes. Text-message opt-in data and consent will not be shared with any third
             party. See our <Link href="/privacy" className="text-ice underline">Privacy policy</Link> and{" "}
             <Link href="/terms" className="text-ice underline">Terms</Link>.
+          </p>
+        </section>
+
+        <section className="legal-section">
+          <h2>Texts from businesses that use Bookfront</h2>
+          <p>
+            A business with a Bookfront website may text its own clients about their appointments. Those texts
+            come from that business&rsquo;s own number, start with that business&rsquo;s name, and follow the
+            opt-in on its booking page. They are never sent from {PRICING.phoneDisplay}.
           </p>
         </section>
 

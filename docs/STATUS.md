@@ -3,6 +3,11 @@
 _Last updated: 2026-11-04 by lead_
 
 ## Shipped recently
+- **Texting split by sender, 2026-11-04 (for the Twilio resubmission, `docs/19`):** (855) now sends only
+  Bookfront's own texts to people who sign up. New optional unticked box on /request (recorded as
+  `sms_opt_in` in Stripe metadata); /messaging, Privacy and Terms (EN/FR/ES) rewritten; shop booking
+  texts start with the shop's name and the demo booking box names the shop. Sending is not built
+  (WEB-012). **Harry:** redeploy, then resubmit with `docs/19` by Nov 11.
 - **Twilio toll-free rejected again, 2026-11-04** (30474 + 30506, request HHfee12dbe2f838d282bf7c28f73892e0d).
   Root cause is the model, not the wording: Twilio treats Bookfront as an ISV. Reminder texts go to
   the *shops'* clients, so the end business is each shop, and opt-ins must name that shop, not

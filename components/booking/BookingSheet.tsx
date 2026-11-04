@@ -289,14 +289,11 @@ export function BookingSheet({
                           onChange={(e) => setForm((f) => ({ ...f, sms: e.target.checked }))}
                         />
                         <span>
-                          Text me appointment confirmations and reminders from Bookfront (Tru Agentic AI Inc.).
-                          Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for
-                          help. Optional — you can book without it.{" "}
-                          <a href="/terms" className="underline" target="_blank" rel="noopener noreferrer">Terms</a>
-                          {" · "}
+                          {/* The shop is the sender of its clients' texts, from its own number (WEB-012). */}
+                          Text me appointment confirmations and reminders from {site.name}. Msg frequency
+                          varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.
+                          Optional — you can book without it.{" "}
                           <a href="/privacy" className="underline" target="_blank" rel="noopener noreferrer">Privacy</a>
-                          {" · "}
-                          <a href="/messaging" className="underline" target="_blank" rel="noopener noreferrer">Messaging</a>
                         </span>
                       </label>
                       <button type="submit" className="btn btn-primary mt-1 w-full">

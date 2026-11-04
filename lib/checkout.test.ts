@@ -35,6 +35,11 @@ describe("buildCheckoutSessionParams", () => {
     expect(p.metadata?.notes_2).toHaveLength(200);
   });
 
+  it("records the SMS opt-in only when it was ticked", () => {
+    expect(buildCheckoutSessionParams(base, config).metadata?.sms_opt_in).toBe("no");
+    expect(buildCheckoutSessionParams({ ...base, smsOptIn: true }, config).metadata?.sms_opt_in).toBe("yes");
+  });
+
   it("never exceeds Stripe's 500-character limit on any metadata value", () => {
     const long = "b".repeat(5000);
     const p = buildCheckoutSessionParams({ ...base, address: long, taxInfo: long, notes: long }, config);

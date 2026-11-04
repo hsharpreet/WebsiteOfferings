@@ -4,6 +4,7 @@ import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react
 import Link from "next/link";
 import { NOTES_MAX } from "@/lib/checkout";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
+import { BOOKFRONT_SMS_OPT_IN } from "@/lib/sms-templates";
 import {
   AI_RECEPTIONIST as AI,
   computeQuote,
@@ -28,6 +29,8 @@ interface IntakeData {
   ownerName: string;
   email: string;
   phone: string;
+  /** Optional, unticked by default: Bookfront's own sign-up texts (docs/19). */
+  smsOptIn: boolean;
   city: string;
   instagram: string;
   address: string;
@@ -97,6 +100,7 @@ const defaultData = (): IntakeData => ({
   ownerName: "",
   email: "",
   phone: "",
+  smsOptIn: false,
   city: "",
   instagram: "",
   address: "",
@@ -192,6 +196,7 @@ function IntakeFormBody() {
           ownerName: data.ownerName,
           email: data.email,
           phone: data.phone,
+          smsOptIn: data.smsOptIn,
           city: data.city,
           instagram: data.instagram,
           address: data.address,
@@ -414,6 +419,19 @@ function StepBusinessInfo({ data, patch }: StepProps) {
         <label className="intake-label" htmlFor="phone">Phone *</label>
         <input id="phone" className="intake-input" type="tel" placeholder="(403) 555-0123"
           value={data.phone} onChange={(e) => patch({ phone: e.target.value })} />
+        {/* SMS opt-in: optional and unticked; signing up never requires it (carrier rule). */}
+        <label className="flex items-start gap-3 mt-2 text-xs text-chrome">
+          <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0" checked={data.smsOptIn}
+            onChange={(e) => patch({ smsOptIn: e.target.checked })} />
+          <span>
+            {BOOKFRONT_SMS_OPT_IN}{" "}
+            <Link href="/terms" target="_blank" className="underline">Terms</Link>
+            {" · "}
+            <Link href="/privacy" target="_blank" className="underline">Privacy</Link>
+            {" · "}
+            <Link href="/messaging" target="_blank" className="underline">Messaging</Link>
+          </span>
+        </label>
       </div>
       <div className="intake-field">
         <label className="intake-label" htmlFor="city">City *</label>

@@ -22,6 +22,8 @@ export interface CheckoutInput {
   ownerName: string;
   email: string;
   phone: string;
+  /** Ticked the optional box for Bookfront's own sign-up texts. Defaults to false. */
+  smsOptIn?: boolean;
   city: string;
   instagram?: string;
   /** Business address, for the map pin. Optional. */
@@ -92,6 +94,7 @@ export function buildCheckoutSessionParams(
       business_type: input.businessType,
       owner_name: input.ownerName,
       phone: input.phone,
+      sms_opt_in: input.smsOptIn === true ? "yes" : "no",
       city: input.city,
       instagram: input.instagram ?? "",
       address: (input.address ?? "").slice(0, 200),

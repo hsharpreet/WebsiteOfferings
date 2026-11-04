@@ -17,7 +17,7 @@ export interface LegalDocCopy {
 const en: LegalDocCopy = {
   privacyTitle: "Privacy",
   termsTitle: "Terms",
-  updated: "Updated 29 October 2026",
+  updated: "Updated 4 November 2026",
   back: "Back to Bookfront",
   privacy: [
     {
@@ -34,7 +34,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Texts and email",
-      p: "Booking messages are service texts about a visit the person requested: a confirmation, reminders the day before and the morning of, and a notice if they reschedule or cancel. Texts come from Bookfront (Tru Agentic AI Inc.). A person opts in by ticking the optional text-message box when they book; booking does not require it. Reply STOP to stop at any time, HELP for help, or START to opt back in. Message frequency varies and message and data rates may apply. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text-message opt-in data and consent are never shared with any third party. A marketing text, like a win-back offer, goes out only with separate consent and always says who it is from and how to stop. Full details are on our Messaging terms page at bookfront.ca/messaging. This follows Canada's anti-spam law.",
+      p: "Bookfront's own texts come from Bookfront (Tru Agentic AI Inc.) at (855) 772-2650. They go only to people who sign up with us and tick the optional text-message box on the sign-up form; signing up does not require it. They are service messages about that sign-up: request received, details still needed, going live and finished changes. A shop's appointment texts to its clients (a confirmation, reminders the day before and the morning of, and a notice if they reschedule or cancel) come from that shop's own number, start with the shop's name, and go only to clients who tick the optional text-message box when they book. Reply STOP to stop at any time, HELP for help, or START to opt back in. Message frequency varies and message and data rates may apply. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text-message opt-in data and consent are never shared with any third party. A marketing text, like a win-back offer, goes out only with separate consent and always says who it is from and how to stop. Full details are on our Messaging terms page at bookfront.ca/messaging. This follows Canada's anti-spam law.",
     },
     {
       h: "Who helps us",
@@ -88,7 +88,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Text messages",
-      p: "Bookfront (Tru Agentic AI Inc.) sends appointment text messages (confirmations, reminders, and reschedule or cancellation notices) only to people who opt in by ticking the optional text-message box when they book. Message frequency varies with your bookings. Message and data rates may apply. Reply STOP at any time to cancel, START to opt back in, or HELP for help; you can also email hello@bookfront.ca or call (855) 772-2650. Carriers are not liable for delayed or undelivered messages. See our Privacy policy and bookfront.ca/messaging.",
+      p: "Bookfront (Tru Agentic AI Inc.) texts people who sign up with us from (855) 772-2650, only if they tick the optional text-message box on the sign-up form, about that sign-up: request received, details still needed, going live and finished changes. Your shop's appointment texts (confirmations, reminders, and reschedule or cancellation notices) are sent in your shop's name from your shop's own number, only to clients who tick the optional text-message box when they book. Message frequency varies. Message and data rates may apply. Reply STOP at any time to cancel, START to opt back in, or HELP for help; you can also email hello@bookfront.ca or call (855) 772-2650. Carriers are not liable for delayed or undelivered messages. See our Privacy policy and bookfront.ca/messaging.",
     },
     {
       h: "Liability and law",
@@ -100,7 +100,7 @@ const en: LegalDocCopy = {
 const fr: LegalDocCopy = {
   privacyTitle: "Confidentialité",
   termsTitle: "Conditions",
-  updated: "Mis à jour le 29 octobre 2026",
+  updated: "Mis à jour le 4 novembre 2026",
   back: "Retour à Bookfront",
   privacy: [
     {
@@ -117,7 +117,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Textos et courriels",
-      p: "Les messages de rendez-vous sont des textos de service pour une visite demandée : une confirmation, des rappels la veille et le matin même, et un avis en cas de report ou d'annulation. Les textos viennent de Bookfront (Tru Agentic AI Inc.). La personne s'inscrit en cochant la case facultative des textos au moment de réserver; la réservation ne l'exige pas. Répondez STOP pour arrêter en tout temps, HELP pour de l'aide, ou START pour vous réinscrire. La fréquence varie et des frais de messagerie et de données peuvent s'appliquer. Aucune information mobile n'est partagée avec des tiers ou des sociétés affiliées à des fins de marketing ou de promotion, et les données et le consentement d'inscription aux textos ne sont jamais partagés avec un tiers. Un texto commercial, comme une offre de retour, part seulement avec un consentement distinct et indique toujours l'expéditeur et comment arrêter. Les détails sont sur notre page des conditions de messagerie à bookfront.ca/messaging. C'est conforme à la Loi canadienne anti-pourriel.",
+      p: "Les textos de Bookfront viennent de Bookfront (Tru Agentic AI Inc.) au (855) 772-2650. Ils vont seulement aux personnes qui s'inscrivent chez nous et cochent la case facultative des textos du formulaire d'inscription; l'inscription ne l'exige pas. Ce sont des messages de service sur cette inscription : demande reçue, renseignements manquants, mise en ligne et changements terminés. Les textos de rendez-vous d'un commerce à ses clients (une confirmation, des rappels la veille et le matin même, et un avis en cas de report ou d'annulation) viennent du numéro de ce commerce, commencent par son nom et vont seulement aux clients qui cochent la case facultative des textos au moment de réserver. Répondez STOP pour arrêter en tout temps, HELP pour de l'aide, ou START pour vous réinscrire. La fréquence varie et des frais de messagerie et de données peuvent s'appliquer. Aucune information mobile n'est partagée avec des tiers ou des sociétés affiliées à des fins de marketing ou de promotion, et les données et le consentement d'inscription aux textos ne sont jamais partagés avec un tiers. Un texto commercial, comme une offre de retour, part seulement avec un consentement distinct et indique toujours l'expéditeur et comment arrêter. Les détails sont sur notre page des conditions de messagerie à bookfront.ca/messaging. C'est conforme à la Loi canadienne anti-pourriel.",
     },
     {
       h: "Qui nous aide",
@@ -171,7 +171,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Textos",
-      p: "Bookfront (Tru Agentic AI Inc.) envoie des textos de rendez-vous (confirmations, rappels, et avis de report ou d'annulation) seulement aux personnes qui s'inscrivent en cochant la case facultative des textos au moment de réserver. La fréquence varie selon vos rendez-vous. Des frais de messagerie et de données peuvent s'appliquer. Répondez STOP en tout temps pour annuler, START pour vous réinscrire, ou HELP pour de l'aide; vous pouvez aussi écrire à hello@bookfront.ca ou appeler le (855) 772-2650. Les opérateurs ne sont pas responsables des messages retardés ou non livrés. Voir notre politique de confidentialité et bookfront.ca/messaging.",
+      p: "Bookfront (Tru Agentic AI Inc.) écrit par texto aux personnes qui s'inscrivent chez nous, à partir du (855) 772-2650, seulement si elles cochent la case facultative des textos du formulaire d'inscription, au sujet de cette inscription : demande reçue, renseignements manquants, mise en ligne et changements terminés. Les textos de rendez-vous de votre commerce (confirmations, rappels, et avis de report ou d'annulation) sont envoyés au nom de votre commerce, à partir de son propre numéro, seulement aux clients qui cochent la case facultative des textos au moment de réserver. La fréquence varie. Des frais de messagerie et de données peuvent s'appliquer. Répondez STOP en tout temps pour annuler, START pour vous réinscrire, ou HELP pour de l'aide; vous pouvez aussi écrire à hello@bookfront.ca ou appeler le (855) 772-2650. Les opérateurs ne sont pas responsables des messages retardés ou non livrés. Voir notre politique de confidentialité et bookfront.ca/messaging.",
     },
     {
       h: "Responsabilité et droit",
@@ -183,7 +183,7 @@ const fr: LegalDocCopy = {
 const es: LegalDocCopy = {
   privacyTitle: "Privacidad",
   termsTitle: "Condiciones",
-  updated: "Actualizado el 29 de octubre de 2026",
+  updated: "Actualizado el 4 de noviembre de 2026",
   back: "Volver a Bookfront",
   privacy: [
     {
@@ -200,7 +200,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Mensajes y correo",
-      p: "Los mensajes de una cita son textos de servicio sobre una visita que la persona pidió: una confirmación, recordatorios el día antes y la mañana del día, y un aviso si cambia o cancela. Los textos vienen de Bookfront (Tru Agentic AI Inc.). La persona se inscribe marcando la casilla opcional de textos al reservar; reservar no lo exige. Responda STOP para parar en cualquier momento, HELP para ayuda, o START para volver a inscribirse. La frecuencia varía y pueden aplicar tarifas de mensajes y datos. Ninguna información móvil se comparte con terceros ni afiliados con fines de marketing o promoción, y los datos y el consentimiento de inscripción a textos nunca se comparten con terceros. Un mensaje comercial, como una oferta para volver, sale solo con un consentimiento aparte e indica siempre quién lo envía y cómo detenerlo. Los detalles están en nuestra página de términos de mensajería en bookfront.ca/messaging. Esto sigue la ley canadiense contra el spam.",
+      p: "Los textos de Bookfront vienen de Bookfront (Tru Agentic AI Inc.) desde el (855) 772-2650. Van solo a quienes se inscriben con nosotros y marcan la casilla opcional de textos del formulario de inscripción; inscribirse no lo exige. Son mensajes de servicio sobre esa inscripción: solicitud recibida, datos pendientes, puesta en línea y cambios terminados. Los textos de citas de un negocio a sus clientes (una confirmación, recordatorios el día antes y la mañana del día, y un aviso si cambian o cancelan) vienen del número propio de ese negocio, empiezan con su nombre y van solo a clientes que marcan la casilla opcional de textos al reservar. Responda STOP para parar en cualquier momento, HELP para ayuda, o START para volver a inscribirse. La frecuencia varía y pueden aplicar tarifas de mensajes y datos. Ninguna información móvil se comparte con terceros ni afiliados con fines de marketing o promoción, y los datos y el consentimiento de inscripción a textos nunca se comparten con terceros. Un mensaje comercial, como una oferta para volver, sale solo con un consentimiento aparte e indica siempre quién lo envía y cómo detenerlo. Los detalles están en nuestra página de términos de mensajería en bookfront.ca/messaging. Esto sigue la ley canadiense contra el spam.",
     },
     {
       h: "Quién nos ayuda",
@@ -254,7 +254,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Mensajes de texto",
-      p: "Bookfront (Tru Agentic AI Inc.) envía mensajes de texto sobre citas (confirmaciones, recordatorios y avisos de cambio o cancelación) solo a quienes se inscriben marcando la casilla opcional de textos al reservar. La frecuencia varía según sus citas. Pueden aplicar tarifas de mensajes y datos. Responda STOP en cualquier momento para cancelar, START para volver a inscribirse, o HELP para ayuda; también puede escribir a hello@bookfront.ca o llamar al (855) 772-2650. Los operadores no son responsables de mensajes demorados o no entregados. Vea nuestra política de privacidad y bookfront.ca/messaging.",
+      p: "Bookfront (Tru Agentic AI Inc.) envía textos desde el (855) 772-2650 a quienes se inscriben con nosotros, solo si marcan la casilla opcional de textos del formulario de inscripción, sobre esa inscripción: solicitud recibida, datos pendientes, puesta en línea y cambios terminados. Los textos de citas de su negocio (confirmaciones, recordatorios y avisos de cambio o cancelación) se envían a nombre de su negocio, desde el número propio de su negocio, solo a clientes que marcan la casilla opcional de textos al reservar. La frecuencia varía. Pueden aplicar tarifas de mensajes y datos. Responda STOP en cualquier momento para cancelar, START para volver a inscribirse, o HELP para ayuda; también puede escribir a hello@bookfront.ca o llamar al (855) 772-2650. Los operadores no son responsables de mensajes demorados o no entregados. Vea nuestra política de privacidad y bookfront.ca/messaging.",
     },
     {
       h: "Responsabilidad y ley",
