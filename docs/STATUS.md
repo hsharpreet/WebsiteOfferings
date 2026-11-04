@@ -1,8 +1,15 @@
 # Status
 
-_Last updated: 2026-11-03 by lead_
+_Last updated: 2026-11-04 by lead_
 
 ## Shipped recently
+- **Twilio toll-free rejected again, 2026-11-04** (30474 + 30506, request HHfee12dbe2f838d282bf7c28f73892e0d).
+  Root cause is the model, not the wording: Twilio treats Bookfront as an ISV. Reminder texts go to
+  the *shops'* clients, so the end business is each shop, and opt-ins must name that shop, not
+  Bookfront. Our 10-29 fix branded everything as Bookfront, which 30506 says to avoid. Voice and
+  Retell are unaffected. Decision pending with Harry: per-shop numbers/verification when the first
+  shop wants texts (needs Twilio ISV profiles + shop-branded opt-in and `Shop:` prefix in WEB-012),
+  and whether to re-scope (855) to Bookfront's own messages to shop owners.
 - **Go-live guides, 2026-11-03:** `docs/17` rewritten with field-by-field Twilio SIP trunk and Retell
   import steps. New `docs/18-stripe-go-live.md`: account activation, 7 prices, 4 CHRISTMAS coupons,
   server `.env`, test payments, manual go-live subscriptions.
