@@ -53,27 +53,13 @@ If there is a "Doing business as" or brand field, enter **Bookfront**.
 | Embedded links | Yes (bookfront.ca links only) |
 | Embedded phone numbers | No |
 
-**Use case description:**
+**Use case description** (454 of 500 characters):
 
-> Bookfront (bookfront.ca) is a service of Tru Agentic AI Inc., an Alberta-based Canadian
-> corporation that builds websites and AI phone receptionists for small service businesses.
-> This toll-free number sends only Tru Agentic AI Inc.'s own service messages to its own
-> customers: business owners who sign up for Bookfront at bookfront.ca/request and tick the optional
-> text-message box. Messages confirm we received their sign-up, remind them if we still need details
-> to build their site, tell them when their website or AI phone line is live, and tell them when a
-> change they asked for is done. No marketing messages. No messages are sent on behalf of other
-> businesses from this number. Every message starts with "Bookfront:".
+> Bookfront (bookfront.ca) is a service of Tru Agentic AI Inc., an Alberta corporation that builds websites and AI phone receptionists for small businesses. This number sends only our own service texts to our own customers who sign up at bookfront.ca/request and tick the optional SMS box: sign-up received, details needed, site or AI line live, and change done. No marketing. No messages on behalf of other businesses. Every text starts with "Bookfront:".
 
-**Opt-in description:**
+**Opt-in description** (483 of 500 characters):
 
-> Customers opt in on our sign-up form at https://bookfront.ca/request. Next to the mobile number
-> field is an optional checkbox, not ticked by default, that reads: "Text me updates about my
-> sign-up from Bookfront (Tru Agentic AI Inc.) at (855) 772-2650: request received, details still
-> needed, and when my site or AI line goes live. Msg frequency varies. Msg & data rates may apply.
-> Reply STOP to opt out, HELP for help. Optional, not needed to sign up." with links to our Terms,
-> Privacy policy and Messaging terms. Signing up works without ticking it, and we text only people
-> who tick it. We record the opt-in with the sign-up. The same checkbox is shown at
-> https://bookfront.ca/messaging. Opt-in data is never shared with third parties.
+> Web form at bookfront.ca/request. Next to the mobile field is an optional checkbox, unticked by default: "Text me updates about my sign-up from Bookfront (Tru Agentic AI Inc.) at (855) 772-2650: request received, details still needed, and when my site or AI line goes live. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Optional, not needed to sign up." Sign-up works without it. Shown at bookfront.ca/messaging. Opt-in data is never shared.
 
 **Sample messages** (one per box):
 
