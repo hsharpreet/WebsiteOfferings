@@ -26,14 +26,24 @@ after hello@bookfront.ca really receives mail. Resubmit by Nov 12.
 
 ## Fourth rejection, 2026-11-06: 30508 (opt-in checkbox pre-selected)
 
-The identity fields passed (30482/30488 are gone). The site is fine: on 2026-11-06, a fresh visit to
-bookfront.ca/request step 2 shows the box unticked (`checked: false`, `defaultChecked: false`), and
-/messaging shows it empty too. The likely cause is the **screenshot sent with the request**. The form
-saves a draft in the browser, so a box ticked while testing stays ticked on the next visit.
+The identity fields passed (30482/30488 are gone). Nothing on the site was ticked: on 2026-11-06, a
+fresh visit to bookfront.ca/request step 2 showed the box unticked (`checked: false`,
+`defaultChecked: false`), as were /messaging and the demo booking box. No screenshot was attached
+either. The likely cause: on the dark theme the browser drew the **empty box as a filled grey
+square**, which reads as ticked to a reviewer skimming /messaging (the opt-in proof URL).
 
-Fix: take a new screenshot in a private/incognito window (no saved draft). Go to step 2 and don't
-touch the box, so it is clearly empty. Replace the opt-in image in the request, and keep the opt-in
-description's words "unticked by default". Resubmit by Nov 13.
+Fix (shipped 2026-11-06):
+- The opt-in boxes (sign-up, /messaging example, demo booking) are now a white outline when empty
+  and red with a tick when ticked.
+- A screenshot of a new visitor's step 2, box empty, is hosted at
+  `https://bookfront.ca/twilio/sms-opt-in-unticked.png` and linked from /messaging.
+
+To resubmit (by Nov 13): redeploy, then in the request's **Opt-in image URLs** field enter
+`https://bookfront.ca/twilio/sms-opt-in-unticked.png` and `https://bookfront.ca/messaging`
+(one per line or comma-separated, as the form asks). Add the note under "Additional information"
+below. Change nothing else.
+
+> Re 30508: the SMS opt-in checkbox on bookfront.ca/request is not pre-selected. It is unticked for every new visitor and is optional; sign-up works without it. Screenshot of a new visitor's form: https://bookfront.ca/twilio/sms-opt-in-unticked.png. We also redrew the box so an empty box is a clear white outline on our dark page.
 
 ## Form answers (copy and paste)
 

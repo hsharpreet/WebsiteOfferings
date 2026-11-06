@@ -4237,3 +4237,36 @@
     margin-bottom: 0;
   }
 }
+
+@layer components {
+  /* SMS opt-in box: drawn by hand so an empty box reads as empty on the dark theme.
+     The native dark checkbox is a filled grey square, which a carrier reviewer can mistake
+     for ticked (Twilio rejection 30508, 2026-11-06). */
+  .sms-optin-box {
+    appearance: none;
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.1rem;
+    border: 2px solid #ffffff;
+    border-radius: 0.2rem;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .sms-optin-box:checked {
+    background-color: var(--pole-red);
+    border-color: var(--pole-red);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5l3 3 6-7' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-size: 100% 100%;
+  }
+
+  .sms-optin-box:focus-visible {
+    outline: 2px solid var(--pole-red);
+    outline-offset: 2px;
+  }
+
+  .sms-optin-box:disabled {
+    cursor: default;
+  }
+}

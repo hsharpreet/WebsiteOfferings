@@ -69,12 +69,18 @@ export default function MessagingPage() {
           <div className="pane mt-3 p-4" aria-label="Example of the opt-in checkbox on the sign-up form">
             <p className="m-0 mb-2 text-xs uppercase tracking-widest text-chrome">On the sign-up form</p>
             <label className="flex items-start gap-3 text-sm text-chrome">
-              <input type="checkbox" disabled className="mt-0.5 h-4 w-4 shrink-0" />
+              <input type="checkbox" disabled checked={false} readOnly aria-label="Not ticked" className="sms-optin-box" />
               <span>
                 {BOOKFRONT_SMS_OPT_IN} Terms · Privacy · Messaging
               </span>
             </label>
           </div>
+          <p className="mt-3">
+            Screenshot of the sign-up form as a new visitor sees it, with the box not ticked:{" "}
+            <a href="/twilio/sms-opt-in-unticked.png" className="text-ice underline">
+              bookfront.ca/twilio/sms-opt-in-unticked.png
+            </a>
+          </p>
           <p className="mt-3">
             If you previously replied STOP, you can opt back in by texting <strong>START</strong> to{" "}
             {PRICING.phoneDisplay}.

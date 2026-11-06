@@ -421,7 +421,7 @@ function StepBusinessInfo({ data, patch }: StepProps) {
           value={data.phone} onChange={(e) => patch({ phone: e.target.value })} />
         {/* SMS opt-in: optional and unticked; signing up never requires it (carrier rule). */}
         <label className="flex items-start gap-3 mt-2 text-xs text-chrome">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0" checked={data.smsOptIn}
+          <input type="checkbox" className="sms-optin-box" checked={data.smsOptIn}
             onChange={(e) => patch({ smsOptIn: e.target.checked })} />
           <span>
             {BOOKFRONT_SMS_OPT_IN}{" "}

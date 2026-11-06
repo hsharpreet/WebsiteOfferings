@@ -284,7 +284,7 @@ export function BookingSheet({
                       <label className="flex items-start gap-3 text-xs text-chrome">
                         <input
                           type="checkbox"
-                          className="mt-0.5 h-4 w-4 shrink-0 accent-pole-red"
+                          className="sms-optin-box"
                           checked={form.sms}
                           onChange={(e) => setForm((f) => ({ ...f, sms: e.target.checked }))}
                         />
