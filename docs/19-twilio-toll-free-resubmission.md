@@ -24,6 +24,17 @@ The use case was accepted (30474/30506 are gone). Two identity fields were wrong
 was not on bookfront.ca (30482), and the DBA field didn't say Bookfront (30488). Fix both fields,
 after hello@bookfront.ca really receives mail. Resubmit by Nov 12.
 
+## Fourth rejection, 2026-11-06: 30508 (opt-in checkbox pre-selected)
+
+The identity fields passed (30482/30488 are gone). The site is fine: on 2026-11-06, a fresh visit to
+bookfront.ca/request step 2 shows the box unticked (`checked: false`, `defaultChecked: false`), and
+/messaging shows it empty too. The likely cause is the **screenshot sent with the request**. The form
+saves a draft in the browser, so a box ticked while testing stays ticked on the next visit.
+
+Fix: take a new screenshot in a private/incognito window (no saved draft). Go to step 2 and don't
+touch the box, so it is clearly empty. Replace the opt-in image in the request, and keep the opt-in
+description's words "unticked by default". Resubmit by Nov 13.
+
 ## Form answers (copy and paste)
 
 In Twilio: **Phone Numbers**, then **Manage**, then **Regulatory Compliance** (or the number's
