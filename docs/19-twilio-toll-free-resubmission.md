@@ -18,6 +18,12 @@ Bookfront texting its own customers**, the people who sign up on bookfront.ca:
 **Before resubmitting:** redeploy the site, then open bookfront.ca/messaging and bookfront.ca/request
 (step 2) to check they show the new wording.
 
+## Third rejection, 2026-11-05: 30482 + 30488
+
+The use case was accepted (30474/30506 are gone). Two identity fields were wrong: the business email
+was not on bookfront.ca (30482), and the DBA field didn't say Bookfront (30488). Fix both fields,
+after hello@bookfront.ca really receives mail. Resubmit by Nov 12.
+
 ## Form answers (copy and paste)
 
 In Twilio: **Phone Numbers**, then **Manage**, then **Regulatory Compliance** (or the number's
@@ -27,17 +33,16 @@ In Twilio: **Phone Numbers**, then **Manage**, then **Regulatory Compliance** (o
 
 | Field | Enter |
 |---|---|
-| Legal business name | Tru Agentic AI Inc. |
+| Legal business name (`businessName`) | Tru Agentic AI Inc. (exactly, nothing else) |
+| Doing business as (`doingBusinessAs`) | **Bookfront**. Required: the site and texts use this name (30488) |
 | Business type | Private for-profit corporation |
 | Business registration number | 759274830 (CRA business number) |
 | Registration authority / type | Canada: Canada Revenue Agency business number (CBCA corporation 1745833-9) |
 | Business website | https://bookfront.ca |
 | Business address | The corporation's registered Alberta address, exactly as on the corporate registry |
 | Contact name | Harpreet Singh |
-| Contact email | hello@bookfront.ca (a working mailbox on the website's domain, not Gmail) |
+| Business / contact email | hello@bookfront.ca. Never Gmail (30482). Set the mailbox up and test it first. Check the Trust Hub customer profile too, since its email can carry over |
 | Contact phone | Your mobile, so Twilio can reach you. Not (855) 772-2650 |
-
-If there is a "Doing business as" or brand field, enter **Bookfront**.
 
 ### Messaging
 
