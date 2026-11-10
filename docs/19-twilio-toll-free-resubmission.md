@@ -45,6 +45,37 @@ below. Change nothing else.
 
 > Re 30508: the SMS opt-in checkbox on bookfront.ca/request is not pre-selected. It is unticked for every new visitor and is optional; sign-up works without it. Screenshot of a new visitor's form: https://bookfront.ca/twilio/sms-opt-in-unticked.png. We also redrew the box so an empty box is a clear white outline on our dark page.
 
+## Fifth rejection, 2026-11-10: 30482 + 30474 + 30506 + 30508
+
+All four came back together. What changed on the site (commit "Twilio fifth resubmission"):
+- **Identity (30474):** every "Alberta corporation" is now "Tru Agentic AI Inc., a federally
+  incorporated Canadian corporation (BN 759274830)" (Privacy, Terms, About, Messaging, EN/FR/ES).
+  Site footer: "Bookfront is operated by Tru Agentic AI Inc. · BN 759274830 · hello@bookfront.ca".
+- **New opt-in page (30506/30508):** bookfront.ca/sms-updates. Plain white page, server-rendered,
+  no steps: logo, Name, Email, Mobile phone, one optional empty checkbox, "Send request". Works
+  without JS; the cookie banner is hidden there. Screenshot at /twilio/sms-opt-in-unticked.png.
+- **Checkbox style:** empty = white square, dark 2px border, no tint. Ticked = dark fill + tick.
+- **/request:** no plan, language or promo code pre-selected; the SMS box is never saved to or
+  restored from localStorage (draft key bumped to v2 so old drafts with defaults are dropped).
+  Step 1 links to /sms-updates.
+- **/messaging:** mock checkbox removed; shows the screenshot + link to /sms-updates; states "This
+  number sends only Bookfront's own account notifications. Bookfront never texts on behalf of other
+  businesses."; samples have no other business names (lib/sms-templates.ts, tested word for word).
+- **No "texting for other businesses" signals:** removed "500 reminder texts / $15 per 1,000" from
+  Services, Pricing, Terms and the sign-up form; removed the review-request and 10%-off timeline
+  items; demo booking pages no longer show an SMS box.
+
+**Opt-in proof URLs:** https://bookfront.ca/sms-updates and
+https://bookfront.ca/twilio/sms-opt-in-unticked.png and https://bookfront.ca/messaging.
+
+**Opt-in confirmation message** (the "Opt-in message" field is the text sent right after opt-in,
+not the HELP reply):
+> Bookfront: You're signed up for text updates about your Bookfront website request. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.
+
+**30482:** the site can't fix this one. Check that every email in the request **and in the Trust
+Hub customer profile / authorized representative** is @bookfront.ca, and that hello@bookfront.ca
+receives mail.
+
 ## Form answers (copy and paste)
 
 In Twilio: **Phone Numbers**, then **Manage**, then **Regulatory Compliance** (or the number's

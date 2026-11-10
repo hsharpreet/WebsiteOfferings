@@ -25,6 +25,9 @@ export const PRICING = {
   bookCallHref: "https://cal.com/harpreet-singh-qs7u6a/15min",
   /** Legal entity behind the Bookfront brand — must match carrier/payment registrations. */
   legalName: "Tru Agentic AI Inc.",
+  /** Federal (CBCA) corporation number and CRA business number — must match the Twilio registration. */
+  corporationNumber: "1745833-9",
+  businessNumber: "759274830",
   /**
    * Show "Text us" on the About page only once inbound texts to the toll-free number are
    * actually read (Twilio forwarding to Harry's phone/email). Until then a text could go unseen.

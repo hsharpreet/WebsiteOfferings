@@ -280,7 +280,10 @@ export function BookingSheet({
                         onChange={(v) => setForm((f) => ({ ...f, email: v }))}
                         error={touched && !emailOk ? "Check the email address." : undefined}
                       />
-                      {/* SMS opt-in: optional and unchecked — booking never requires it (carrier rule). */}
+                      {/* SMS opt-in: optional and unchecked — booking never requires it (carrier rule).
+                          Hidden on demo shops: no shop number is registered yet, and reviewers must not
+                          read the demos as Bookfront texting for other businesses (docs/19). */}
+                      {!site.isDemo && (
                       <label className="flex items-start gap-3 text-xs text-chrome">
                         <input
                           type="checkbox"
@@ -296,6 +299,7 @@ export function BookingSheet({
                           <a href="/privacy" className="underline" target="_blank" rel="noopener noreferrer">Privacy</a>
                         </span>
                       </label>
+                      )}
                       <button type="submit" className="btn btn-primary mt-1 w-full">
                         Book {when}
                       </button>
@@ -316,9 +320,11 @@ export function BookingSheet({
                         </p>
                       </div>
                       <p className="m-0 text-sm text-chrome">
-                        {form.sms
-                          ? `A confirmation text would go to ${form.phone}. Use the link in it to move or cancel.`
-                          : "You chose not to get texts, so keep this screen or your email for the details."}
+                        {site.isDemo
+                          ? "Keep this screen or your email for the details."
+                          : form.sms
+                            ? `A confirmation text would go to ${form.phone}. Use the link in it to move or cancel.`
+                            : "You chose not to get texts, so keep this screen or your email for the details."}
                       </p>
                       {site.isDemo && (
                         <p className="m-0 rounded-2xl border border-lamp/30 bg-lamp/10 px-4 py-3 text-sm text-lamp">

@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PRICING } from "@/lib/pricing";
-import { BOOKFRONT_SMS_OPT_IN, goLiveSms, requestReceivedSms } from "@/lib/sms-templates";
+import { LegalLine } from "@/components/legal/PlainShell";
+import {
+  BOOKFRONT_HELP_REPLY,
+  BOOKFRONT_OPT_IN_CONFIRMATION,
+  BOOKFRONT_SMS_OPT_IN,
+  BOOKFRONT_STOP_REPLY,
+  detailsNeededSms,
+  goLiveSms,
+  requestReceivedSms,
+} from "@/lib/sms-templates";
 
 /**
  * SMS program terms + opt-in proof for the Bookfront toll-free number (Twilio / carrier review).
  * The number is used only for Bookfront's own texts to people who sign up on bookfront.ca, sent by
- * Tru Agentic AI Inc. Shops' booking texts come from each shop's own number, never this one
- * (rejection 30474/30506, docs/19). Shows the exact opt-in box from the sign-up form so a reviewer
- * can see the consent capture at this URL. Kept in English: it is the carrier-facing disclosure.
+ * Tru Agentic AI Inc. Never on behalf of other businesses (rejections 30474/30506/30508, docs/19).
+ * Opt-in proof is a real screenshot of /sms-updates plus a link to it: no mock checkbox here, since a
+ * disabled box reads as ticked to reviewers. Kept in English: it is the carrier-facing disclosure.
  */
 export const metadata: Metadata = {
   title: "Messaging terms — Bookfront",
@@ -29,16 +38,22 @@ export default function MessagingPage() {
       </header>
 
       <main className="legal-wrap">
-        <p className="portal-eyebrow">Updated 4 November 2026</p>
+        <p className="portal-eyebrow">Updated 10 November 2026</p>
         <h1 className="display text-3xl text-ice mb-6">Messaging terms</h1>
 
         <section className="legal-section">
           <h2>Who sends these texts</h2>
           <p>
-            <strong>Bookfront</strong> is a service of <strong>{PRICING.legalName}</strong>, a Canadian
-            corporation based in Alberta. Bookfront texts are sent from our toll-free number{" "}
-            <strong>{PRICING.phoneDisplay}</strong>, and every message starts with &ldquo;Bookfront:&rdquo;.
-            This number sends only Bookfront&rsquo;s own messages to people who signed up with us.
+            <strong>Bookfront</strong> is operated by <strong>{PRICING.legalName}</strong>, a federally
+            incorporated Canadian corporation (BN {PRICING.businessNumber}). Bookfront texts are sent from
+            our toll-free number <strong>{PRICING.phoneDisplay}</strong>, and every message starts with
+            &ldquo;Bookfront:&rdquo;.
+          </p>
+          <p className="mt-3">
+            <strong>
+              This number sends only Bookfront&rsquo;s own account notifications. Bookfront never texts on
+              behalf of other businesses.
+            </strong>{" "}
             Questions: {PRICING.email} or {PRICING.phoneDisplay}.
           </p>
         </section>
@@ -46,37 +61,47 @@ export default function MessagingPage() {
         <section className="legal-section">
           <h2>What we send</h2>
           <p>
-            Service messages about your own Bookfront sign-up: that we received your request, a reminder if
-            we still need your services or hours to build your site, a notice when your website or AI phone
-            line goes live, and a notice when a change you asked for is done. We do not send marketing
-            messages. For example:
+            Account notifications about your own Bookfront website request: that we received it, a reminder
+            if we still need your services and hours, and a notice when your website goes live. We do not send
+            marketing messages. The messages are:
           </p>
           <ul className="mt-2 grid list-disc gap-2 pl-5">
-            <li>{requestReceivedSms({ businessName: "Northline Barbers" })}</li>
-            <li>{goLiveSms({ businessName: "Northline Barbers", url: "https://northline.bookfront.ca" })}</li>
+            <li>{requestReceivedSms({ firstName: "Jordan" })}</li>
+            <li>{detailsNeededSms({ url: "https://bookfront.ca/onboarding" })}</li>
+            <li>{goLiveSms()}</li>
           </ul>
+          <p className="mt-3">
+            After you opt in: &ldquo;{BOOKFRONT_OPT_IN_CONFIRMATION}&rdquo; Reply to HELP: &ldquo;
+            {BOOKFRONT_HELP_REPLY}&rdquo; Reply to STOP: &ldquo;{BOOKFRONT_STOP_REPLY}&rdquo;
+          </p>
         </section>
 
         <section className="legal-section">
           <h2>How you opt in</h2>
           <p>
-            When you sign up at{" "}
-            <Link href="/request" className="text-ice underline">bookfront.ca/request</Link>, you enter your
-            name, email and mobile number. Below the phone number is an{" "}
-            <strong>optional checkbox that is not ticked by default</strong>. You receive texts only if you
-            tick it. You can sign up without ticking it. This is the exact checkbox:
+            You opt in on our sign-up page,{" "}
+            <Link href="/sms-updates" className="text-ice underline">bookfront.ca/sms-updates</Link>, where you
+            enter your name, email and mobile number. Below the phone number is{" "}
+            <strong>one optional checkbox that is empty by default</strong>. You get texts only if you tick it,
+            and you can send your request without ticking it. The same box appears next to the phone number on{" "}
+            <Link href="/request" className="text-ice underline">bookfront.ca/request</Link>. The checkbox reads:
           </p>
-          <div className="pane mt-3 p-4" aria-label="Example of the opt-in checkbox on the sign-up form">
-            <p className="m-0 mb-2 text-xs uppercase tracking-widest text-chrome">On the sign-up form</p>
-            <label className="flex items-start gap-3 text-sm text-chrome">
-              <input type="checkbox" disabled checked={false} readOnly aria-label="Not ticked" className="sms-optin-box" />
-              <span>
-                {BOOKFRONT_SMS_OPT_IN} Terms · Privacy · Messaging
-              </span>
-            </label>
-          </div>
+          <blockquote className="mt-3 border-l-2 border-white/40 pl-4 text-sm">
+            &ldquo;{BOOKFRONT_SMS_OPT_IN}&rdquo; Terms · Privacy
+          </blockquote>
           <p className="mt-3">
-            Screenshot of the sign-up form as a new visitor sees it, with the box not ticked:{" "}
+            Screenshot of bookfront.ca/sms-updates as a new visitor sees it, with the box empty:
+          </p>
+          <a href="/twilio/sms-opt-in-unticked.png" className="mt-2 block">
+            {/* eslint-disable-next-line @next/next/no-img-element -- full-size, uncropped proof image */}
+            <img
+              src="/twilio/sms-opt-in-unticked.png"
+              alt="The bookfront.ca/sms-updates page in a browser: Bookfront logo, name, email and mobile phone fields, an empty optional SMS checkbox, and a Send request button."
+              className="block h-auto w-full rounded-lg border border-white/20 bg-white"
+            />
+          </a>
+          <p className="mt-2 text-sm">
+            Full size:{" "}
             <a href="/twilio/sms-opt-in-unticked.png" className="text-ice underline">
               bookfront.ca/twilio/sms-opt-in-unticked.png
             </a>
@@ -116,17 +141,11 @@ export default function MessagingPage() {
           </p>
         </section>
 
-        <section className="legal-section">
-          <h2>Texts from businesses that use Bookfront</h2>
-          <p>
-            A business with a Bookfront website may text its own clients about their appointments. Those texts
-            come from that business&rsquo;s own number, start with that business&rsquo;s name, and follow the
-            opt-in on its booking page. They are never sent from {PRICING.phoneDisplay}.
-          </p>
-        </section>
-
         <p className="mt-8">
           <Link href="/" className="text-ice underline">Back to Bookfront</Link>
+        </p>
+        <p className="mt-6 text-sm text-chrome">
+          <LegalLine />
         </p>
       </main>
     </>

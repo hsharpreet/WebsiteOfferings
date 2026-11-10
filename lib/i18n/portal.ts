@@ -37,7 +37,7 @@ const en = {
   trades: ["Barbershops", "Hair salons", "Nail studios", "Dental offices", "Auto detailers", "Any service business"],
   offers: ["Websites", "Online booking", "Reminder texts", "Google reviews", "AI receptionist", "Calendar feed"],
   journeyTitle: "Your customer's experience",
-  journeyLead: "From the first visit to a repeat booking, the texts go out on their own. You stay with the work.",
+  journeyLead: "From the first visit to the chair. Any appointment texts come from your shop's own registered number, never from Bookfront.",
   comingSoon: "Coming soon",
   journey: [
     { icon: "🔍", title: "Client finds your site", body: "From Google, an Instagram link, or the QR sticker on your mirror.", when: "", sms: "", soon: false },
@@ -45,8 +45,6 @@ const en = {
     { icon: "✅", title: "Booking confirmed", body: "It lands on your calendar right away.", when: "Immediately", sms: "Booked! Haircut with Marcus\nTue Oct 21 · 2:00 pm\nNorthline Barber Co.", soon: false },
     { icon: "⏰", title: "Day-before reminder", body: "", when: "24 h before", sms: "Reminder: your appointment\ntomorrow at 2:00 pm is confirmed.", soon: false },
     { icon: "📍", title: "Morning reminder", body: "", when: "Morning of", sms: "See you at 2pm today!\nNorthline Barber Co.", soon: false },
-    { icon: "⭐", title: "Google review request", body: "A short text after the visit asks happy clients for a public review.", when: "2 h after", sms: "How was your visit?\nA quick Google review helps others find us.", soon: false },
-    { icon: "🎁", title: "Re-engagement offer", body: "A message for clients who have gone quiet.", when: "30 days later", sms: "Haven't seen you in a while!\nHere's 10% off your next visit.", soon: true },
   ],
   stats: [
     { value: 5, prefix: "", label: "demo shops" },
@@ -163,7 +161,7 @@ const fr: typeof en = {
   trades: ["Barbiers", "Salons de coiffure", "Studios d'ongles", "Cabinets dentaires", "Esthétique auto", "Tout commerce de services"],
   offers: ["Sites web", "Rendez-vous en ligne", "Textos de rappel", "Avis Google", "Réceptionniste IA", "Fil d'agenda"],
   journeyTitle: "Le parcours de votre client",
-  journeyLead: "De la première visite au rendez-vous suivant, les textos partent seuls. Vous restez au travail.",
+  journeyLead: "De la première visite au fauteuil. Les textos de rendez-vous viennent du numéro enregistré de votre commerce, jamais de Bookfront.",
   comingSoon: "Bientôt",
   journey: [
     { icon: "🔍", title: "Le client trouve votre site", body: "Par Google, un lien Instagram ou le code QR sur le miroir.", when: "", sms: "", soon: false },
@@ -171,8 +169,6 @@ const fr: typeof en = {
     { icon: "✅", title: "Rendez-vous confirmé", body: "Il apparaît tout de suite dans votre calendrier.", when: "Tout de suite", sms: "Confirmé! Coupe avec Marcus\nMar 21 oct · 14 h\nNorthline Barber Co.", soon: false },
     { icon: "⏰", title: "Rappel la veille", body: "", when: "24 h avant", sms: "Rappel : votre rendez-vous\ndemain à 14 h est confirmé.", soon: false },
     { icon: "📍", title: "Rappel le matin", body: "", when: "Le matin même", sms: "On vous voit à 14 h aujourd'hui!\nNorthline Barber Co.", soon: false },
-    { icon: "⭐", title: "Demande d'avis Google", body: "Un court texto après la visite invite les clients contents à laisser un avis.", when: "2 h après", sms: "Comment s'est passée votre visite?\nUn avis Google aide d'autres gens à nous trouver.", soon: false },
-    { icon: "🎁", title: "Offre de retour", body: "Un message pour les clients qui ne sont pas revenus.", when: "30 jours plus tard", sms: "Ça fait un moment!\nVoici 10 % de rabais sur votre prochaine visite.", soon: true },
   ],
   stats: [
     { value: 5, prefix: "", label: "démos" },
@@ -289,7 +285,7 @@ const es: typeof en = {
   trades: ["Barberías", "Salones", "Estudios de uñas", "Consultorios dentales", "Detailing de autos", "Cualquier negocio de servicios"],
   offers: ["Sitios web", "Citas en línea", "Mensajes de recordatorio", "Reseñas de Google", "Recepcionista con IA", "Agenda en su teléfono"],
   journeyTitle: "La experiencia de su cliente",
-  journeyLead: "De la primera visita a la cita siguiente, los mensajes salen solos. Usted se queda con el trabajo.",
+  journeyLead: "De la primera visita a la silla. Los mensajes de citas salen del número registrado de su propio negocio, nunca de Bookfront.",
   comingSoon: "Pronto",
   journey: [
     { icon: "🔍", title: "El cliente encuentra su sitio", body: "Por Google, un enlace de Instagram o el código QR del espejo.", when: "", sms: "", soon: false },
@@ -297,8 +293,6 @@ const es: typeof en = {
     { icon: "✅", title: "Cita confirmada", body: "Aparece en su calendario al momento.", when: "Al instante", sms: "¡Listo! Corte con Marcus\nMar 21 oct · 2:00 pm\nNorthline Barber Co.", soon: false },
     { icon: "⏰", title: "Recordatorio el día anterior", body: "", when: "24 h antes", sms: "Recordatorio: su cita\nmañana a las 2:00 pm está confirmada.", soon: false },
     { icon: "📍", title: "Recordatorio por la mañana", body: "", when: "Esa mañana", sms: "¡Le vemos hoy a las 2 pm!\nNorthline Barber Co.", soon: false },
-    { icon: "⭐", title: "Pedido de reseña en Google", body: "Un mensaje corto después de la visita pide una reseña a los clientes contentos.", when: "2 h después", sms: "¿Cómo le fue?\nUna reseña en Google ayuda a que otros nos encuentren.", soon: false },
-    { icon: "🎁", title: "Oferta para volver", body: "Un mensaje para quienes llevan tiempo sin venir.", when: "30 días después", sms: "¡Hace tiempo que no le vemos!\nTiene 10% de descuento en su próxima visita.", soon: true },
   ],
   stats: [
     { value: 5, prefix: "", label: "demos" },

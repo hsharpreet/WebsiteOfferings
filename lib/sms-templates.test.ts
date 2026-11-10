@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  BOOKFRONT_HELP_REPLY,
+  BOOKFRONT_OPT_IN_CONFIRMATION,
   BOOKFRONT_SMS_OPT_IN,
   bookingConfirmationSms,
   cancellationConfirmationSms,
@@ -22,31 +24,44 @@ const base: BookingSms = {
   manageUrl: "https://bookfront.ca/b/abc",
 };
 
-const signup = { businessName: "Northline Barber Co.", url: "https://bookfront.ca/onboarding" };
+const ONBOARDING = "https://bookfront.ca/onboarding";
 
 describe("Bookfront's own sign-up texts", () => {
-  it("every message starts with Bookfront, the registered sender", () => {
-    const all = [requestReceivedSms(signup), detailsNeededSms(signup), goLiveSms(signup), changeDoneSms(signup)];
-    for (const msg of all) expect(msg.startsWith("Bookfront: ")).toBe(true);
+  it("match the samples registered with Twilio word for word (docs/19)", () => {
+    expect(requestReceivedSms({ firstName: "Jordan" })).toBe(
+      "Bookfront: Thanks Jordan, we received your website request. We'll email next steps within 1 business day. Msg & data rates may apply. Reply STOP to opt out, HELP for help.",
+    );
+    expect(detailsNeededSms({ url: ONBOARDING })).toBe(
+      "Bookfront: To start building your website, please add your services and hours: https://bookfront.ca/onboarding. Reply STOP to opt out.",
+    );
+    expect(goLiveSms()).toBe(
+      "Bookfront: Your Bookfront website is live! Questions? Email hello@bookfront.ca. Reply STOP to opt out.",
+    );
   });
 
-  it("the first text carries the rates and opt-out line", () => {
-    const msg = requestReceivedSms(signup);
-    expect(msg).toContain("Northline Barber Co.");
-    expect(msg).toContain("Msg & data rates may apply. Reply STOP to opt out, HELP for help.");
+  it("every message starts with Bookfront and offers STOP", () => {
+    const all = [
+      requestReceivedSms({}),
+      detailsNeededSms({ url: ONBOARDING }),
+      goLiveSms(),
+      changeDoneSms(),
+      BOOKFRONT_OPT_IN_CONFIRMATION,
+      BOOKFRONT_HELP_REPLY,
+    ];
+    for (const msg of all) {
+      expect(msg.startsWith("Bookfront: ")).toBe(true);
+      expect(msg).toContain("Reply STOP to opt out");
+    }
   });
 
-  it("links are included when given", () => {
-    expect(detailsNeededSms(signup)).toContain("https://bookfront.ca/onboarding");
-    expect(goLiveSms({ businessName: "X" })).not.toContain("undefined");
+  it("works without a first name", () => {
+    expect(requestReceivedSms({})).toContain("Bookfront: Thanks, we received");
   });
 
-  it("the opt-in box names the business, number, frequency, rates, keywords and that it is optional", () => {
-    expect(BOOKFRONT_SMS_OPT_IN).toContain("Bookfront (Tru Agentic AI Inc.)");
-    expect(BOOKFRONT_SMS_OPT_IN).toContain("(855) 772-2650");
-    expect(BOOKFRONT_SMS_OPT_IN).toContain("Msg frequency varies");
-    expect(BOOKFRONT_SMS_OPT_IN).toContain("Reply STOP to opt out, HELP for help");
-    expect(BOOKFRONT_SMS_OPT_IN).toContain("Optional");
+  it("the opt-in box is the exact registered wording", () => {
+    expect(BOOKFRONT_SMS_OPT_IN).toBe(
+      "Text me updates about my sign-up from Bookfront (Tru Agentic AI Inc.) at (855) 772-2650: request received, details still needed, and when my site goes live. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Optional, not needed to sign up.",
+    );
   });
 });
 

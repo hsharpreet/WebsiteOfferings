@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
-import { AI_RECEPTIONIST as AI, EXTRAS, PRICING, SMS_ALLOWANCE } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, EXTRAS, PRICING } from "@/lib/pricing";
 
 interface ExtraRow {
   label: string;
@@ -51,7 +51,6 @@ export function PricingView() {
     { label: r.extras.minutes, sub: r.extras.minutesSub($(AI.overagePremium)), value: `${$(AI.overageStandard)}/min` },
   ];
   const siteExtras: ExtraRow[] = [
-    { label: r.extras.texts, value: `${$(SMS_ALLOWANCE.extraBlockPrice)} ${r.extras.textsUnit}` },
     { label: r.extras.ownDomain, value: r.extras.free },
     { label: r.extras.domain, sub: r.extras.domainSub, value: `${$(EXTRAS.managedDomainMonthly)}${mo}` },
     { label: r.extras.priority, value: $(PRICING.priorityFee) },

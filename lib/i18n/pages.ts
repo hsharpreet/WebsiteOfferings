@@ -25,7 +25,7 @@ const en = {
     getStarted: "Get my website",
   },
   footer: {
-    operatedBy: "Bookfront is a service of Tru Agentic AI Inc., Alberta, Canada.",
+    operatedBy: "Bookfront is operated by Tru Agentic AI Inc. · BN 759274830 · hello@bookfront.ca",
     contact: "Contact",
     manage: "Manage subscription",
     messaging: "Messaging",
@@ -76,7 +76,7 @@ const en = {
     monthly: [
       "Hosting, security updates and backups",
       "Two change requests: a new team member, a price or colour change, holiday hours",
-      "Online booking, email reminders and 500 reminder texts",
+      "Online booking and email reminders",
       "Help by email, text or phone",
       "Your price, locked for 5 years",
     ],
@@ -105,7 +105,6 @@ const en = {
     addonsLead: "Optional extras, only if you want them.",
     addons: [
       { kind: "phone", title: "AI receptionist", body: "A phone number answered by AI around the clock. It books visits and answers questions about your prices and hours.", href: "/ai-receptionist", status: "available", featured: true },
-      { kind: "sms", title: "Extra reminder texts", body: "Your plan includes 500 reminder texts a month. Busy? Add more in blocks of 1,000.", href: "/pricing", status: "available", featured: false },
       { kind: "globe", title: "Your own domain", body: "Connect a domain you already own for free, or we register one and look after it for you.", href: "/pricing", status: "available", featured: false },
       { kind: "calendar", title: "Priority build", body: "Need it fast? We put your site live in 2 business days instead of 7.", href: "/pricing", status: "available", featured: false },
       { kind: "star", title: "Live Google reviews", body: "Your newest Google reviews flow onto your site automatically every night.", href: "/pricing", status: "available", featured: false },
@@ -278,7 +277,7 @@ const en = {
     eyebrow: "About",
     title: "Websites for the businesses that keep our towns running",
     body: [
-      "Bookfront is a service of Tru Agentic AI Inc., an Alberta company. We build websites with online booking for barbershops, salons, nail studios, dental clinics, auto detailers and other local businesses.",
+      "Bookfront is a service of Tru Agentic AI Inc., a federally incorporated Canadian corporation (BN 759274830). We build websites with online booking for barbershops, salons, nail studios, dental clinics, auto detailers and other local businesses.",
       "You tell us about your business. We build the site, set up booking and keep it running. A person checks every page before it goes live.",
       "We're local, we answer the phone, and we'd rather keep things simple than sell you features you don't need.",
     ],
@@ -318,7 +317,7 @@ const fr: PagesCopy = {
     getStarted: "Obtenir mon site",
   },
   footer: {
-    operatedBy: "Bookfront est un service de Tru Agentic AI Inc., Alberta, Canada.",
+    operatedBy: "Bookfront est exploité par Tru Agentic AI Inc. · NE 759274830 · hello@bookfront.ca",
     contact: "Nous joindre",
     manage: "Gérer l'abonnement",
     messaging: "Textos",
@@ -369,7 +368,7 @@ const fr: PagesCopy = {
     monthly: [
       "L'hébergement, les mises à jour de sécurité et les sauvegardes",
       "Deux demandes de changement : un nouveau membre d'équipe, un prix ou une couleur, des heures des Fêtes",
-      "La réservation en ligne, les rappels par courriel et 500 textos de rappel",
+      "La réservation en ligne et les rappels par courriel",
       "De l'aide par courriel, texto ou téléphone",
       "Votre prix, bloqué pendant 5 ans",
     ],
@@ -398,7 +397,6 @@ const fr: PagesCopy = {
     addonsLead: "Des extras en option, seulement si vous les voulez.",
     addons: [
       { kind: "phone", title: "Réceptionniste IA", body: "Un numéro qui répond par IA jour et nuit. Elle prend les rendez-vous et répond aux questions sur vos prix et vos heures.", href: "/ai-receptionist", status: "available", featured: true },
-      { kind: "sms", title: "Textos de rappel en plus", body: "Votre forfait comprend 500 textos de rappel par mois. Occupé? Ajoutez-en par blocs de 1 000.", href: "/pricing", status: "available", featured: false },
       { kind: "globe", title: "Votre propre domaine", body: "Branchez gratuitement un domaine que vous avez déjà, ou nous en enregistrons un et nous en occupons.", href: "/pricing", status: "available", featured: false },
       { kind: "calendar", title: "Mise en ligne prioritaire", body: "Pressé? Votre site est en ligne en 2 jours ouvrables au lieu de 7.", href: "/pricing", status: "available", featured: false },
       { kind: "star", title: "Avis Google en direct", body: "Vos nouveaux avis Google s'ajoutent automatiquement à votre site chaque nuit.", href: "/pricing", status: "available", featured: false },
@@ -571,7 +569,7 @@ const fr: PagesCopy = {
     eyebrow: "À propos",
     title: "Des sites pour les commerces qui font vivre nos villes",
     body: [
-      "Bookfront est un service de Tru Agentic AI Inc., une entreprise de l'Alberta. Nous bâtissons des sites avec réservation en ligne pour les barbiers, les salons, les studios d'ongles, les cliniques dentaires, l'esthétique auto et d'autres commerces locaux.",
+      "Bookfront est un service de Tru Agentic AI Inc., une société canadienne constituée sous le régime fédéral (NE 759274830). Nous bâtissons des sites avec réservation en ligne pour les barbiers, les salons, les studios d'ongles, les cliniques dentaires, l'esthétique auto et d'autres commerces locaux.",
       "Vous nous parlez de votre commerce. Nous bâtissons le site, installons la réservation et gardons tout en marche. Une personne vérifie chaque page avant la mise en ligne.",
       "Nous sommes d'ici, nous répondons au téléphone, et nous préférons garder les choses simples plutôt que de vous vendre ce dont vous n'avez pas besoin.",
     ],
@@ -609,7 +607,7 @@ const es: PagesCopy = {
     getStarted: "Quiero mi sitio",
   },
   footer: {
-    operatedBy: "Bookfront es un servicio de Tru Agentic AI Inc., Alberta, Canadá.",
+    operatedBy: "Bookfront es operado por Tru Agentic AI Inc. · BN 759274830 · hello@bookfront.ca",
     contact: "Contacto",
     manage: "Administrar suscripción",
     messaging: "Mensajes",
@@ -660,7 +658,7 @@ const es: PagesCopy = {
     monthly: [
       "El alojamiento, las actualizaciones de seguridad y las copias de respaldo",
       "Dos solicitudes de cambio: un nuevo miembro del equipo, un precio o color, el horario de fiestas",
-      "Reservas en línea, recordatorios por correo y 500 mensajes de texto",
+      "Reservas en línea y recordatorios por correo",
       "Ayuda por correo, texto o teléfono",
       "Su precio, fijo por 5 años",
     ],
@@ -689,7 +687,6 @@ const es: PagesCopy = {
     addonsLead: "Extras opcionales, solo si los quiere.",
     addons: [
       { kind: "phone", title: "Recepcionista IA", body: "Un número que contesta con IA día y noche. Agenda citas y responde preguntas sobre sus precios y horarios.", href: "/ai-receptionist", status: "available", featured: true },
-      { kind: "sms", title: "Más mensajes de recordatorio", body: "Su plan incluye 500 mensajes de recordatorio al mes. ¿Mucho movimiento? Agregue más en bloques de 1.000.", href: "/pricing", status: "available", featured: false },
       { kind: "globe", title: "Su propio dominio", body: "Conecte gratis un dominio que ya tenga, o registramos uno y nos encargamos de él.", href: "/pricing", status: "available", featured: false },
       { kind: "calendar", title: "Entrega prioritaria", body: "¿Lo necesita ya? Publicamos su sitio en 2 días hábiles en lugar de 7.", href: "/pricing", status: "available", featured: false },
       { kind: "star", title: "Reseñas de Google en vivo", body: "Sus reseñas más nuevas de Google llegan solas a su sitio cada noche.", href: "/pricing", status: "available", featured: false },
@@ -862,7 +859,7 @@ const es: PagesCopy = {
     eyebrow: "Nosotros",
     title: "Sitios para los negocios que mantienen vivos nuestros pueblos",
     body: [
-      "Bookfront es un servicio de Tru Agentic AI Inc., una empresa de Alberta. Hacemos sitios con reservas en línea para barberías, salones, estudios de uñas, clínicas dentales, detallado de autos y otros negocios locales.",
+      "Bookfront es un servicio de Tru Agentic AI Inc., una sociedad canadiense constituida a nivel federal (BN 759274830). Hacemos sitios con reservas en línea para barberías, salones, estudios de uñas, clínicas dentales, detallado de autos y otros negocios locales.",
       "Usted nos cuenta de su negocio. Nosotros hacemos el sitio, configuramos las reservas y lo mantenemos funcionando. Una persona revisa cada página antes de publicarla.",
       "Somos de aquí, contestamos el teléfono y preferimos mantener las cosas simples antes que venderle lo que no necesita.",
     ],

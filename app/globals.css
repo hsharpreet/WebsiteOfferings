@@ -4242,21 +4242,27 @@
   /* SMS opt-in box: drawn by hand so an empty box reads as empty on the dark theme.
      The native dark checkbox is a filled grey square, which a carrier reviewer can mistake
      for ticked (Twilio rejection 30508, 2026-11-06). */
+  /* SMS opt-in box (Twilio 30508). Empty must read as EMPTY to a reviewer on any background:
+     plain white square, dark 2px border, no tint. Ticked: dark fill with a white tick.
+     Never a brand colour for the empty state. */
   .sms-optin-box {
     appearance: none;
+    -webkit-appearance: none;
     flex: none;
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 1.15rem;
+    height: 1.15rem;
     margin-top: 0.1rem;
-    border: 2px solid #ffffff;
+    border: 2px solid #1f2937;
     border-radius: 0.2rem;
-    background: transparent;
+    background: #ffffff;
+    background-image: none;
+    box-shadow: none;
     cursor: pointer;
   }
 
   .sms-optin-box:checked {
-    background-color: var(--pole-red);
-    border-color: var(--pole-red);
+    background-color: #111827;
+    border-color: #111827;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5l3 3 6-7' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
     background-size: 100% 100%;
   }

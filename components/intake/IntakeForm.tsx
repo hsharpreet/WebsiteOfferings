@@ -11,7 +11,6 @@ import {
   EXTRAS,
   money,
   PRICING,
-  SMS_ALLOWANCE,
   type Delivery,
   type DomainChoice,
   type Plan,
@@ -23,7 +22,8 @@ import {
 // Services, team and hours are gathered after payment, in the onboarding form (ADR 0011).
 // Two plans: the website package (AI receptionist optional) or the AI receptionist alone (ADR 0012).
 interface IntakeData {
-  plan: Plan;
+  /** Empty until the person picks one: nothing is pre-selected (Twilio 30508). */
+  plan: Plan | "";
   businessType: string;
   businessName: string;
   ownerName: string;
@@ -67,7 +67,7 @@ const INCLUDED_WEBSITE: [string, string, string][] = [
   ["🪟", "A custom-built website", "Not WordPress, and no drag-and-drop template. Hand-finished for your business: services, team, prices, photos and reviews."],
   ["📍", "Google Maps", "Your address pinned on the map with one-tap directions."],
   ["📅", "Online booking", "Set up with your services, hours and staff. The client list stays yours."],
-  ["✉️", "Reminders", `Confirmation, day-before and morning-of reminders. ${SMS_ALLOWANCE.includedMonthly} texts a month included.`],
+  ["✉️", "Reminders", "Confirmation, day-before and morning-of email reminders."],
   ["🎁", "Bonus: bilingual website", "English and French, added for free."],
   ["🌐", "A free web address", "Hosting, security and backups included."],
   ["✏️", "Two change requests a month", `A new team member, a price or colour change, holiday hours. Extra ones ${money(EXTRAS.extraRevision)}.`],
@@ -91,10 +91,11 @@ const AI_ADDON_DETAILS = [
 ];
 
 const TOTAL_STEPS = 4;
-const STORAGE_KEY = "bookfront_intake_v1";
+// v2: drafts saved before 2026-11-10 carried pre-selected plan, languages and promo code; drop them.
+const STORAGE_KEY = "bookfront_intake_v2";
 
 const defaultData = (): IntakeData => ({
-  plan: "website",
+  plan: "",
   businessType: "",
   businessName: "",
   ownerName: "",
@@ -110,10 +111,10 @@ const defaultData = (): IntakeData => ({
   delivery: "standard",
   domain: "subdomain",
   ownDomain: "",
-  languages: ["English", "French"],
+  languages: [],
   otherLanguage: "",
   referrer: "",
-  promoCode: "CHRISTMAS",
+  promoCode: "",
 });
 
 // ── Component ──────────────────────────────────────────────────────
@@ -123,6 +124,8 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     const raw = localStorage.getItem(STORAGE_KEY);
     const rawStep = localStorage.getItem(STORAGE_KEY + "_step");
     const data = raw ? { ...defaultData(), ...(JSON.parse(raw) as Partial<IntakeData>) } : defaultData();
+    // Never restore a ticked SMS box: consent is given fresh, on this visit (Twilio 30508).
+    data.smsOptIn = false;
     // /request?plan=ai (from the AI receptionist and Pricing pages) pre-selects the AI-only plan.
     if (new URLSearchParams(window.location.search).get("plan") === "ai") data.plan = "ai_only";
     const step = rawStep ? Number(rawStep) : 1;
@@ -158,7 +161,8 @@ function IntakeFormBody() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      // The SMS opt-in is never saved, so it can never come back pre-ticked.
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, smsOptIn: false }));
       localStorage.setItem(STORAGE_KEY + "_step", String(step));
     } catch {
       // ignore quota errors
@@ -190,7 +194,7 @@ function IntakeFormBody() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          plan: data.plan,
+          plan: data.plan as Plan, // step 1 cannot be passed without a plan
           businessName: data.businessName,
           businessType: data.businessType,
           ownerName: data.ownerName,
@@ -265,7 +269,7 @@ function IntakeFormBody() {
 // ── Step validation ────────────────────────────────────────────────
 function stepIsValid(step: number, data: IntakeData): boolean {
   switch (step) {
-    case 1: return !!data.businessType;
+    case 1: return !!data.plan && !!data.businessType;
     case 2: return !!(data.businessName && data.ownerName && data.email && data.phone && data.city);
     case 3: return data.plan === "ai_only" || data.languages.length > 0;
     default: return true;
@@ -364,6 +368,11 @@ function StepPlanAndType({ data, patch }: StepProps) {
     <>
       <h2 className="display text-2xl mb-1 text-ice">What would you like?</h2>
       <p className="text-chrome mb-4 text-sm">You can add the AI receptionist to a website later, too.</p>
+      <p className="text-chrome mb-4 text-xs">
+        Want text updates about your request? It&apos;s optional: tick the box next to your phone number in step 2,
+        or use{" "}
+        <Link href="/sms-updates" className="underline">bookfront.ca/sms-updates</Link>.
+      </p>
       <div className="grid gap-3 mb-6">
         <Choice selected={data.plan === "website"} onClick={() => patch({ plan: "website" })}>
           <span className="text-ice font-semibold text-sm block">🪟 A website with online booking</span>
@@ -486,7 +495,7 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
 
       {/* Languages */}
       <h3 className="text-ice font-semibold text-sm mb-1 mt-6">🎁 Bonus: bilingual website, added for free</h3>
-      <p className="text-chrome text-xs mb-2">English and French are selected for you. Prefer a different second language? Change it here. Need more than two? Ask us; more languages may have an added fee.</p>
+      <p className="text-chrome text-xs mb-2">Choose up to two languages, included in your plan. English and French are the most common in Canada. Need more than two? Ask us; more languages may have an added fee.</p>
       <div className="flex flex-wrap gap-2 mb-2">
         {LANGUAGES.map((lang) => {
           const on = data.languages.includes(lang);
@@ -634,7 +643,7 @@ function Referral({ data, patch }: StepProps) {
 function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps & { onSubmit: () => void; onBack: () => void; submitting: boolean }) {
   const [agreed, setAgreed] = useState(false);
   const website = data.plan === "website";
-  const quote = computeQuote({ plan: data.plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
+  const quote = computeQuote({ plan: data.plan as Plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
   const days = data.delivery === "priority" ? PRICING.priorityDays : PRICING.standardDays;
 
   return (
@@ -654,7 +663,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
           className="intake-input"
           type="text"
           value={data.promoCode}
-          placeholder="CHRISTMAS"
+          placeholder="Optional"
           onChange={(e) => patch({ promoCode: e.target.value })}
         />
         <span className="text-chrome text-xs">
