@@ -90,9 +90,9 @@ const AI_ADDON_DETAILS = [
   "Setup included with your website. Cancel anytime.",
 ];
 
-const TOTAL_STEPS = 4;
-// v2: drafts saved before 2026-11-10 carried pre-selected plan, languages and promo code; drop them.
-const STORAGE_KEY = "bookfront_intake_v2";
+const TOTAL_STEPS = 5;
+// v3: steps were renumbered (contact details first, 2026-11-10); older drafts are dropped.
+const STORAGE_KEY = "bookfront_intake_v3";
 
 const defaultData = (): IntakeData => ({
   plan: "",
@@ -141,6 +141,7 @@ function chosenLanguages(data: IntakeData): string[] {
 }
 
 const subscribeNoop = () => () => {};
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * The form reads its saved draft and the ?plan= link from the browser, so it mounts only after
@@ -149,13 +150,55 @@ const subscribeNoop = () => () => {};
  */
 export function IntakeForm() {
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
-  if (!mounted) return <div className="pane intake-pane" aria-busy="true" style={{ minHeight: 480 }} />;
+  if (!mounted) return <IntakeFirstPaint />;
   return <IntakeFormBody />;
+}
+
+/**
+ * What the server sends: step 1 exactly as a new visitor sees it, so the contact fields and the
+ * empty SMS box are in the page's HTML (carrier reviewers, slow phones). Swapped for the live form
+ * on hydration; anything typed in the meantime is carried over (readFirstPaintValues).
+ */
+function IntakeFirstPaint() {
+  const noop = () => {};
+  return (
+    <div className="pane intake-pane">
+      <ProgressBar step={1} />
+      <StepContact data={defaultData()} patch={noop} />
+      <div className="intake-nav">
+        <span />
+        <button className="btn btn-primary" disabled>Continue →</button>
+      </div>
+    </div>
+  );
+}
+
+function ProgressBar({ step }: { step: number }) {
+  return (
+    <>
+      <div className="intake-progress" role="progressbar" aria-valuenow={step} aria-valuemax={TOTAL_STEPS}>
+        {Array.from({ length: TOTAL_STEPS }, (_, i) => (
+          <div key={i} className={`intake-progress-dot${i < step ? " active" : ""}`} />
+        ))}
+      </div>
+      <p className="text-chrome text-sm mb-1">Step {step} of {TOTAL_STEPS}</p>
+    </>
+  );
+}
+
+/** Text typed into the server-rendered step 1 before the page finished loading. Never the SMS box. */
+function readFirstPaintValues(): Partial<IntakeData> {
+  const v = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value?.trim() ?? "";
+  const out: Partial<IntakeData> = {};
+  if (v("owner-name")) out.ownerName = v("owner-name");
+  if (v("email")) out.email = v("email");
+  if (v("phone")) out.phone = v("phone");
+  return out;
 }
 
 function IntakeFormBody() {
   const [step, setStep] = useState(() => loadFromStorage().step);
-  const [data, setData] = useState<IntakeData>(() => loadFromStorage().data);
+  const [data, setData] = useState<IntakeData>(() => ({ ...loadFromStorage().data, ...readFirstPaintValues() }));
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -236,19 +279,13 @@ function IntakeFormBody() {
 
   return (
     <div className="pane intake-pane">
-      {/* Progress bar */}
-      <div className="intake-progress" role="progressbar" aria-valuenow={step} aria-valuemax={TOTAL_STEPS}>
-        {Array.from({ length: TOTAL_STEPS }, (_, i) => (
-          <div key={i} className={`intake-progress-dot${i < step ? " active" : ""}`} />
-        ))}
-      </div>
+      <ProgressBar step={step} />
 
-      <p className="text-chrome text-sm mb-1">Step {step} of {TOTAL_STEPS}</p>
-
-      {step === 1 && <StepPlanAndType data={data} patch={patch} />}
-      {step === 2 && <StepBusinessInfo data={data} patch={patch} />}
-      {step === 3 && (data.plan === "website" ? <StepWebsiteOptions data={data} patch={patch} /> : <StepAIOptions data={data} patch={patch} />)}
-      {step === 4 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />}
+      {step === 1 && <StepContact data={data} patch={patch} />}
+      {step === 2 && <StepPlanAndType data={data} patch={patch} />}
+      {step === 3 && <StepBusinessInfo data={data} patch={patch} />}
+      {step === 4 && (data.plan === "website" ? <StepWebsiteOptions data={data} patch={patch} /> : <StepAIOptions data={data} patch={patch} />)}
+      {step === 5 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />}
 
       {step < TOTAL_STEPS && (
         <div className="intake-nav">
@@ -269,9 +306,10 @@ function IntakeFormBody() {
 // ── Step validation ────────────────────────────────────────────────
 function stepIsValid(step: number, data: IntakeData): boolean {
   switch (step) {
-    case 1: return !!data.plan && !!data.businessType;
-    case 2: return !!(data.businessName && data.ownerName && data.email && data.phone && data.city);
-    case 3: return data.plan === "ai_only" || data.languages.length > 0;
+    case 1: return !!(data.ownerName.trim() && EMAIL_RE.test(data.email.trim()) && data.phone.replace(/\D/g, "").length >= 10);
+    case 2: return !!data.plan && !!data.businessType;
+    case 3: return !!(data.businessName && data.city);
+    case 4: return data.plan === "ai_only" || data.languages.length > 0;
     default: return true;
   }
 }
@@ -362,17 +400,12 @@ function AddonCard({
   );
 }
 
-// ── Step 1: Plan + business type ───────────────────────────────────
+// ── Step 2: Plan + business type ───────────────────────────────────
 function StepPlanAndType({ data, patch }: StepProps) {
   return (
     <>
       <h2 className="display text-2xl mb-1 text-ice">What would you like?</h2>
       <p className="text-chrome mb-4 text-sm">You can add the AI receptionist to a website later, too.</p>
-      <p className="text-chrome mb-4 text-xs">
-        Want text updates about your request? It&apos;s optional: tick the box next to your phone number in step 2,
-        or use{" "}
-        <Link href="/sms-updates" className="underline">bookfront.ca/sms-updates</Link>.
-      </p>
       <div className="grid gap-3 mb-6">
         <Choice selected={data.plan === "website"} onClick={() => patch({ plan: "website" })}>
           <span className="text-ice font-semibold text-sm block">🪟 A website with online booking</span>
@@ -402,21 +435,18 @@ function StepPlanAndType({ data, patch }: StepProps) {
   );
 }
 
-// ── Step 2: Business info ──────────────────────────────────────────
-function StepBusinessInfo({ data, patch }: StepProps) {
+// ── Step 1: Contact details + optional SMS opt-in ─────────────────
+// Industry-standard placement: the optional, unticked SMS box sits right under the mobile
+// number, on the first screen, in the server HTML (Twilio 30506/30508, docs/19). One form, one
+// phone number: nobody is sent to a second page and nothing has to be typed twice.
+function StepContact({ data, patch }: StepProps) {
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Tell us about your business</h2>
-      <p className="text-chrome mb-6 text-sm">We&apos;ll use this to set up your account and send your receipt.</p>
-
-      <div className="intake-field">
-        <label className="intake-label" htmlFor="biz-name">Business name *</label>
-        <input id="biz-name" className="intake-input" type="text" placeholder="Your business name"
-          value={data.businessName} onChange={(e) => patch({ businessName: e.target.value })} />
-      </div>
+      <h2 className="display text-2xl mb-1 text-ice">Let&apos;s start with you</h2>
+      <p className="text-chrome mb-6 text-sm">So we can send your receipt and reach you about your website.</p>
       <div className="intake-field">
         <label className="intake-label" htmlFor="owner-name">Your name *</label>
-        <input id="owner-name" className="intake-input" type="text" placeholder="Jordan Smith"
+        <input id="owner-name" className="intake-input" type="text" placeholder="Your full name"
           value={data.ownerName} onChange={(e) => patch({ ownerName: e.target.value })} />
       </div>
       <div className="intake-field">
@@ -425,11 +455,11 @@ function StepBusinessInfo({ data, patch }: StepProps) {
           value={data.email} onChange={(e) => patch({ email: e.target.value })} />
       </div>
       <div className="intake-field">
-        <label className="intake-label" htmlFor="phone">Phone *</label>
+        <label className="intake-label" htmlFor="phone">Mobile phone *</label>
         <input id="phone" className="intake-input" type="tel" placeholder="Mobile number"
           value={data.phone} onChange={(e) => patch({ phone: e.target.value })} />
         {/* SMS opt-in: optional and unticked; signing up never requires it (carrier rule). */}
-        <label className="flex items-start gap-3 mt-2 text-xs text-chrome">
+        <label className="sms-optin-panel mt-3">
           <input type="checkbox" className="sms-optin-box" checked={data.smsOptIn}
             onChange={(e) => patch({ smsOptIn: e.target.checked })} />
           <span>
@@ -441,6 +471,22 @@ function StepBusinessInfo({ data, patch }: StepProps) {
             <Link href="/messaging" target="_blank" className="underline">Messaging</Link>
           </span>
         </label>
+      </div>
+    </>
+  );
+}
+
+// ── Step 3: Business info ──────────────────────────────────────────
+function StepBusinessInfo({ data, patch }: StepProps) {
+  return (
+    <>
+      <h2 className="display text-2xl mb-1 text-ice">Tell us about your business</h2>
+      <p className="text-chrome mb-6 text-sm">We&apos;ll use this to set up your account and send your receipt.</p>
+
+      <div className="intake-field">
+        <label className="intake-label" htmlFor="biz-name">Business name *</label>
+        <input id="biz-name" className="intake-input" type="text" placeholder="Your business name"
+          value={data.businessName} onChange={(e) => patch({ businessName: e.target.value })} />
       </div>
       <div className="intake-field">
         <label className="intake-label" htmlFor="city">City *</label>
@@ -467,7 +513,7 @@ function StepBusinessInfo({ data, patch }: StepProps) {
   );
 }
 
-// ── Step 3a: Website options ───────────────────────────────────────
+// ── Step 4a: Website options ───────────────────────────────────────
 function StepWebsiteOptions({ data, patch }: StepProps) {
   const hasAI = data.addons.includes("ai_receptionist");
   const hasPremium = data.addons.includes("ai_premium");
@@ -584,7 +630,7 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
   );
 }
 
-// ── Step 3b: AI receptionist only ──────────────────────────────────
+// ── Step 4b: AI receptionist only ──────────────────────────────────
 function StepAIOptions({ data, patch }: StepProps) {
   const hasPremium = data.addons.includes("ai_premium");
   return (
@@ -639,7 +685,7 @@ function Referral({ data, patch }: StepProps) {
   );
 }
 
-// ── Step 4: Review & pay ───────────────────────────────────────────
+// ── Step 5: Review & pay ───────────────────────────────────────────
 function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps & { onSubmit: () => void; onBack: () => void; submitting: boolean }) {
   const [agreed, setAgreed] = useState(false);
   const website = data.plan === "website";

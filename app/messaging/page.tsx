@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PRICING } from "@/lib/pricing";
-import { LegalLine } from "@/components/legal/PlainShell";
+import { LegalLine } from "@/components/legal/LegalLine";
 import {
   BOOKFRONT_HELP_REPLY,
   BOOKFRONT_OPT_IN_CONFIRMATION,
@@ -16,7 +16,7 @@ import {
  * SMS program terms + opt-in proof for the Bookfront toll-free number (Twilio / carrier review).
  * The number is used only for Bookfront's own texts to people who sign up on bookfront.ca, sent by
  * Tru Agentic AI Inc. Never on behalf of other businesses (rejections 30474/30506/30508, docs/19).
- * Opt-in proof is a real screenshot of /sms-updates plus a link to it: no mock checkbox here, since a
+ * Opt-in proof is a real screenshot of /request (first screen) plus a link to it: no mock checkbox, since a
  * disabled box reads as ticked to reviewers. Kept in English: it is the carrier-facing disclosure.
  */
 export const metadata: Metadata = {
@@ -79,24 +79,23 @@ export default function MessagingPage() {
         <section className="legal-section">
           <h2>How you opt in</h2>
           <p>
-            You opt in on our sign-up page,{" "}
-            <Link href="/sms-updates" className="text-ice underline">bookfront.ca/sms-updates</Link>, where you
-            enter your name, email and mobile number. Below the phone number is{" "}
+            You opt in on the first screen of our sign-up form,{" "}
+            <Link href="/request" className="text-ice underline">bookfront.ca/request</Link>, where you enter your
+            name, email and mobile number. Right below the mobile number is{" "}
             <strong>one optional checkbox that is empty by default</strong>. You get texts only if you tick it,
-            and you can send your request without ticking it. The same box appears next to the phone number on{" "}
-            <Link href="/request" className="text-ice underline">bookfront.ca/request</Link>. The checkbox reads:
+            and you can sign up without ticking it. The checkbox reads:
           </p>
           <blockquote className="mt-3 border-l-2 border-white/40 pl-4 text-sm">
-            &ldquo;{BOOKFRONT_SMS_OPT_IN}&rdquo; Terms · Privacy
+            &ldquo;{BOOKFRONT_SMS_OPT_IN}&rdquo; Terms · Privacy · Messaging
           </blockquote>
           <p className="mt-3">
-            Screenshot of bookfront.ca/sms-updates as a new visitor sees it, with the box empty:
+            Screenshot of bookfront.ca/request as a new visitor sees it, with the box empty:
           </p>
           <a href="/twilio/sms-opt-in-unticked.png" className="mt-2 block">
             {/* eslint-disable-next-line @next/next/no-img-element -- full-size, uncropped proof image */}
             <img
               src="/twilio/sms-opt-in-unticked.png"
-              alt="The bookfront.ca/sms-updates page in a browser: Bookfront logo, name, email and mobile phone fields, an empty optional SMS checkbox, and a Send request button."
+              alt="The first screen of the bookfront.ca/request sign-up form: name, email and mobile phone fields, an empty optional SMS checkbox below the phone number, and a Continue button."
               className="block h-auto w-full rounded-lg border border-white/20 bg-white"
             />
           </a>

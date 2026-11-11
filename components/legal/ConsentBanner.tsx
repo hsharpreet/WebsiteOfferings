@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { CONSENT_KEY, makeConsent, parseConsent } from "@/lib/consent";
 import { useConsentCopy } from "@/lib/i18n/context";
@@ -37,8 +36,6 @@ function needsChoice(): boolean {
 export function ConsentBanner() {
   const t = useConsentCopy();
   const show = useSyncExternalStore(subscribe, needsChoice, () => false);
-  // Kept off the SMS opt-in page so carrier reviewers see the whole form, with nothing covering it.
-  const pathname = usePathname();
 
   function decide(analytics: boolean) {
     decidedThisVisit = true;
@@ -50,7 +47,7 @@ export function ConsentBanner() {
     window.dispatchEvent(new Event(EVENT));
   }
 
-  if (!show || pathname?.startsWith("/sms-updates")) return null;
+  if (!show) return null;
 
   return (
     <div className="consent" role="dialog" aria-label={t.title} aria-live="polite">

@@ -65,8 +65,20 @@ All four came back together. What changed on the site (commit "Twilio fifth resu
   Services, Pricing, Terms and the sign-up form; removed the review-request and 10%-off timeline
   items; demo booking pages no longer show an SMS box.
 
-**Opt-in proof URLs:** https://bookfront.ca/sms-updates and
+**Update (same day): one sign-up form.** /sms-updates was retired. It was a page no customer
+would reach, which reviewers can read as built just for verification. The opt-in is now on the
+**first screen of /request**: name, email, mobile, then the optional, empty SMS box right under the
+mobile number on a light panel. That screen is in the server HTML, and /sms-updates redirects to /request.
+
+**Opt-in proof URLs:** https://bookfront.ca/request and
 https://bookfront.ca/twilio/sms-opt-in-unticked.png and https://bookfront.ca/messaging.
+
+**Business address:** use the registered office exactly as Corporations Canada shows it (checked
+2026-11-10: the Laval address). If the registered office changes, file the change with Corporations
+Canada first, then update Twilio.
+
+**Additional information** (corrected, so it claims nothing that isn't on the site):
+> Tru Agentic AI Inc. operates the brand Bookfront at bookfront.ca; the company's legal name and BN are listed in the footer of every page. This number carries only Bookfront's own first-party account notifications to people who opted in on Bookfront's sign-up form at bookfront.ca/request. The SMS checkbox is on the first screen, directly under the mobile number field, optional, unchecked by default and not required to sign up. Bookfront does not send texts for client businesses; if that changes, each client will be registered separately under its own name and number.
 
 **Opt-in confirmation message** (the "Opt-in message" field is the text sent right after opt-in,
 not the HELP reply):

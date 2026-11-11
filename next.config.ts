@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: !previewExport,
   // Normal production build emits a standalone server (small Docker image); preview exports static HTML.
   ...(previewExport ? { output: "export" as const, images: { unoptimized: true } } : { output: "standalone" as const }),
+  // The SMS opt-in now lives on the first screen of /request (one sign-up form, docs/19).
+  // Keep old links (and anything already sent to Twilio) working.
+  async redirects() {
+    return [{ source: "/sms-updates/:path*", destination: "/request", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {
