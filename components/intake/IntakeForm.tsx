@@ -411,7 +411,7 @@ function StepBusinessInfo({ data, patch }: StepProps) {
 
       <div className="intake-field">
         <label className="intake-label" htmlFor="biz-name">Business name *</label>
-        <input id="biz-name" className="intake-input" type="text" placeholder="Northline Barber Co."
+        <input id="biz-name" className="intake-input" type="text" placeholder="Your business name"
           value={data.businessName} onChange={(e) => patch({ businessName: e.target.value })} />
       </div>
       <div className="intake-field">
@@ -426,7 +426,7 @@ function StepBusinessInfo({ data, patch }: StepProps) {
       </div>
       <div className="intake-field">
         <label className="intake-label" htmlFor="phone">Phone *</label>
-        <input id="phone" className="intake-input" type="tel" placeholder="(403) 555-0123"
+        <input id="phone" className="intake-input" type="tel" placeholder="Mobile number"
           value={data.phone} onChange={(e) => patch({ phone: e.target.value })} />
         {/* SMS opt-in: optional and unticked; signing up never requires it (carrier rule). */}
         <label className="flex items-start gap-3 mt-2 text-xs text-chrome">
@@ -444,12 +444,12 @@ function StepBusinessInfo({ data, patch }: StepProps) {
       </div>
       <div className="intake-field">
         <label className="intake-label" htmlFor="city">City *</label>
-        <input id="city" className="intake-input" type="text" placeholder="Calgary, AB"
+        <input id="city" className="intake-input" type="text" placeholder="City, province"
           value={data.city} onChange={(e) => patch({ city: e.target.value })} />
       </div>
       <div className="intake-field">
         <label className="intake-label" htmlFor="address">Business address (optional)</label>
-        <input id="address" className="intake-input" type="text" placeholder="123 Main St, Calgary, AB" maxLength={200}
+        <input id="address" className="intake-input" type="text" placeholder="Street address" maxLength={200}
           value={data.address} onChange={(e) => patch({ address: e.target.value })} />
         <span className="text-chrome text-xs">We use this for your Google Maps pin. Work from home? Leave it blank.</span>
       </div>
@@ -460,7 +460,7 @@ function StepBusinessInfo({ data, patch }: StepProps) {
       </div>
       <div className="intake-field">
         <label className="intake-label" htmlFor="instagram">Instagram handle (optional)</label>
-        <input id="instagram" className="intake-input" type="text" placeholder="@northlinebarber"
+        <input id="instagram" className="intake-input" type="text" placeholder="@yourbusiness"
           value={data.instagram} onChange={(e) => patch({ instagram: e.target.value })} />
       </div>
     </>

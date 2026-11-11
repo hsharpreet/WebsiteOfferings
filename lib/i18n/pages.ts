@@ -150,7 +150,7 @@ const en = {
     compareCostLabel: "Cost per month",
     compareCostThem: (wage: string) => `About ${wage} or more in wages`,
     compareCostUs: (from: string) => `From ${from} with CHRISTMAS`,
-    compareNote: "The wage figure is our estimate for one full-time hire in Alberta. Your costs may differ.",
+    compareNote: "The wage figure is our estimate for one full-time hire in Canada. Your costs may differ.",
     includedTitle: "What's included",
     included: (minutes: number, calls: number, simultaneous: number) => [
       `${minutes} minutes of phone calls every month. That's about ${calls} calls, if a call lasts 2 to 3 minutes.`,
@@ -442,7 +442,7 @@ const fr: PagesCopy = {
     compareCostLabel: "Coût par mois",
     compareCostThem: (wage: string) => `Environ ${wage} ou plus en salaire`,
     compareCostUs: (from: string) => `À partir de ${from} avec CHRISTMAS`,
-    compareNote: "Le salaire est notre estimation pour une personne à temps plein en Alberta. Vos coûts peuvent varier.",
+    compareNote: "Le salaire est notre estimation pour une personne à temps plein au Canada. Vos coûts peuvent varier.",
     includedTitle: "Ce qui est inclus",
     included: (minutes: number, calls: number, simultaneous: number) => [
       `${minutes} minutes d'appels chaque mois. C'est environ ${calls} appels, si un appel dure de 2 à 3 minutes.`,
@@ -732,7 +732,7 @@ const es: PagesCopy = {
     compareCostLabel: "Costo al mes",
     compareCostThem: (wage: string) => `Unos ${wage} o más en salario`,
     compareCostUs: (from: string) => `Desde ${from} con CHRISTMAS`,
-    compareNote: "El salario es nuestra estimación para una persona a tiempo completo en Alberta. Sus costos pueden variar.",
+    compareNote: "El salario es nuestra estimación para una persona a tiempo completo en Canadá. Sus costos pueden variar.",
     includedTitle: "Qué incluye",
     included: (minutes: number, calls: number, simultaneous: number) => [
       `${minutes} minutos de llamadas cada mes. Son unas ${calls} llamadas, si cada una dura de 2 a 3 minutos.`,

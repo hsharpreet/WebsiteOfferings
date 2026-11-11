@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Bookfront",
-  description: "Websites with built-in booking for Alberta barbers and salons.",
+  description: "Websites with built-in booking for Canadian barbers, salons and local service businesses.",
 };
 
 export const viewport: Viewport = {

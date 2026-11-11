@@ -1,8 +1,10 @@
 "use client";
 
-import { motion, useMotionTemplate, useScroll, useTransform } from "motion/react";
+import { useEffect } from "react";
+import { motion, useMotionTemplate, useMotionValue, useScroll, useTransform } from "motion/react";
 import { BookButton } from "@/components/booking/BookingContext";
 import { useSiteChrome } from "@/lib/i18n/context";
+import { useDemoTopHeight } from "@/components/site/DemoPortalTop";
 import type { TenantSite } from "@/lib/site/types";
 
 /** Header background RGB, derived per-kind so light themes get a matching frosted bar. */
@@ -39,9 +41,14 @@ export function SiteHeader({ site }: { site: TenantSite }) {
   const borderColor = useMotionTemplate`rgba(${borderRgb}, ${edge})`;
   const backdrop = useMotionTemplate`blur(${blur}px) saturate(${saturate}%)`;
   const wordmarkOpacity = useTransform(scrollY, [120, 320], [0, 1]);
+  // Demo sites: sit just below the Bookfront menu, then pin to the top once it scrolls away.
+  const demoTop = useDemoTopHeight();
+  const demoTopMv = useMotionValue(0);
+  useEffect(() => demoTopMv.set(demoTop), [demoTop, demoTopMv]);
+  const top = useTransform([scrollY, demoTopMv], ([y, h]: number[]) => Math.max(0, h - y));
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:pr-12">
+    <motion.header style={{ top }} className="fixed inset-x-0 top-0 z-30 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:pr-12">
       <motion.nav
         aria-label="Main"
         className="mx-auto flex h-14 max-w-5xl items-center gap-2 rounded-full border pl-5 pr-2"
@@ -68,6 +75,6 @@ export function SiteHeader({ site }: { site: TenantSite }) {
         </ul>
         <BookButton className="btn btn-primary h-10 min-h-0 px-4 text-sm">{chrome.book}</BookButton>
       </motion.nav>
-    </header>
+    </motion.header>
   );
 }

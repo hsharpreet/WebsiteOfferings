@@ -22,7 +22,7 @@ const en: LegalDocCopy = {
   privacy: [
     {
       h: "Who we are",
-      p: "Bookfront is a service of Tru Agentic AI Inc., a federally incorporated Canadian corporation (BN 759274830). We build and host websites with online booking for local service shops. Email hello@bookfront.ca or call (855) 772-2650. This policy follows the Personal Information Protection and Electronic Documents Act and Alberta's Personal Information Protection Act.",
+      p: "Bookfront is a service of Tru Agentic AI Inc., a federally incorporated Canadian corporation (BN 759274830). We build and host websites with online booking for local service shops. Email hello@bookfront.ca or call (855) 772-2650. This policy follows the Personal Information Protection and Electronic Documents Act (PIPEDA) and the provincial privacy laws that apply.",
     },
     {
       h: "What we collect",
@@ -68,7 +68,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "How fast",
-      p: "Standard delivery is 7 business days from the day Stripe confirms your payment and we have your services, team and hours, and it is included. Priority delivery aims for 2 business days on that same clock and is $99 once, on top of setup. Business days are Monday to Friday, not statutory holidays in Alberta. These are working targets. If we miss one, the remedy is to finish the site; the 30-day money-back guarantee still applies.",
+      p: "Standard delivery is 7 business days from the day Stripe confirms your payment and we have your services, team and hours, and it is included. Priority delivery aims for 2 business days on that same clock and is $99 once, on top of setup. Business days are Monday to Friday, not Canadian statutory holidays. These are working targets. If we miss one, the remedy is to finish the site; the 30-day money-back guarantee still applies.",
     },
     {
       h: "What the month includes",
@@ -92,7 +92,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Liability and law",
-      p: "We are not liable for lost profit, lost bookings or indirect loss. If we are liable, the limit is the fees you paid us in the month before the claim. Alberta law applies, and the courts of Alberta hear disputes. Questions: hello@bookfront.ca or (855) 772-2650.",
+      p: "We are not liable for lost profit, lost bookings or indirect loss. If we are liable, the limit is the fees you paid us in the month before the claim. The laws of Canada and of the province where Tru Agentic AI Inc. has its registered office apply, and that province's courts hear disputes. Questions: hello@bookfront.ca or (855) 772-2650.",
     },
   ],
 };
@@ -105,7 +105,7 @@ const fr: LegalDocCopy = {
   privacy: [
     {
       h: "Qui nous sommes",
-      p: "Bookfront est un service de Tru Agentic AI Inc., une société canadienne constituée sous le régime fédéral (NE 759274830). Nous bâtissons et hébergeons des sites avec réservation en ligne pour des commerces de services locaux. Écrivez à hello@bookfront.ca ou appelez le (855) 772-2650. Cette politique suit la Loi sur la protection des renseignements personnels et les documents électroniques et la Personal Information Protection Act de l'Alberta.",
+      p: "Bookfront est un service de Tru Agentic AI Inc., une société canadienne constituée sous le régime fédéral (NE 759274830). Nous bâtissons et hébergeons des sites avec réservation en ligne pour des commerces de services locaux. Écrivez à hello@bookfront.ca ou appelez le (855) 772-2650. Cette politique suit la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et les lois provinciales sur la protection des renseignements personnels qui s'appliquent.",
     },
     {
       h: "Ce que nous recueillons",
@@ -151,7 +151,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Le délai",
-      p: "La livraison standard est de 7 jours ouvrables à partir du jour où Stripe confirme votre paiement et où nous avons vos services, votre équipe et vos heures, et elle est incluse. La livraison prioritaire vise 2 jours ouvrables selon le même calcul et coûte 99 $ une fois, en plus de la mise en place. Les jours ouvrables vont du lundi au vendredi, sauf les jours fériés de l'Alberta. Ce sont des objectifs de travail. Si nous en manquons un, le remède est de terminer le site; la garantie satisfait ou remboursé de 30 jours s'applique toujours.",
+      p: "La livraison standard est de 7 jours ouvrables à partir du jour où Stripe confirme votre paiement et où nous avons vos services, votre équipe et vos heures, et elle est incluse. La livraison prioritaire vise 2 jours ouvrables selon le même calcul et coûte 99 $ une fois, en plus de la mise en place. Les jours ouvrables vont du lundi au vendredi, sauf les jours fériés canadiens. Ce sont des objectifs de travail. Si nous en manquons un, le remède est de terminer le site; la garantie satisfait ou remboursé de 30 jours s'applique toujours.",
     },
     {
       h: "Ce que le mois comprend",
@@ -175,7 +175,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Responsabilité et droit",
-      p: "Nous ne sommes pas responsables du profit perdu, des rendez-vous perdus ou d'un dommage indirect. Si nous sommes responsables, le plafond est les frais payés le mois précédant la réclamation. Le droit de l'Alberta s'applique, et les tribunaux de l'Alberta entendent les différends. Questions : hello@bookfront.ca ou (855) 772-2650.",
+      p: "Nous ne sommes pas responsables du profit perdu, des rendez-vous perdus ou d'un dommage indirect. Si nous sommes responsables, le plafond est les frais payés le mois précédant la réclamation. Les lois du Canada et de la province où Tru Agentic AI Inc. a son siège social s'appliquent, et les tribunaux de cette province entendent les différends. Questions : hello@bookfront.ca ou (855) 772-2650.",
     },
   ],
 };
@@ -188,7 +188,7 @@ const es: LegalDocCopy = {
   privacy: [
     {
       h: "Quiénes somos",
-      p: "Bookfront es un servicio de Tru Agentic AI Inc., una sociedad canadiense constituida a nivel federal (BN 759274830). Armamos y alojamos sitios con reservas en línea para negocios de servicios locales. Escriba a hello@bookfront.ca o llame al (855) 772-2650. Esta política sigue la ley federal de protección de datos personales de Canadá y la Personal Information Protection Act de Alberta.",
+      p: "Bookfront es un servicio de Tru Agentic AI Inc., una sociedad canadiense constituida a nivel federal (BN 759274830). Armamos y alojamos sitios con reservas en línea para negocios de servicios locales. Escriba a hello@bookfront.ca o llame al (855) 772-2650. Esta política sigue la ley federal de protección de datos personales de Canadá y las leyes provinciales de privacidad que correspondan.",
     },
     {
       h: "Qué recogemos",
@@ -234,7 +234,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "El plazo",
-      p: "La entrega estándar es de 7 días hábiles desde que Stripe confirma su pago y tenemos sus servicios, equipo y horarios, y está incluida. La entrega prioritaria apunta a 2 días hábiles con el mismo cálculo y cuesta $99 una vez, además de la configuración. Los días hábiles son de lunes a viernes, sin contar los feriados de Alberta. Son metas de trabajo. Si no cumplimos una, el remedio es terminar el sitio; la garantía de devolución de 30 días sigue vigente.",
+      p: "La entrega estándar es de 7 días hábiles desde que Stripe confirma su pago y tenemos sus servicios, equipo y horarios, y está incluida. La entrega prioritaria apunta a 2 días hábiles con el mismo cálculo y cuesta $99 una vez, además de la configuración. Los días hábiles son de lunes a viernes, sin contar los feriados canadienses. Son metas de trabajo. Si no cumplimos una, el remedio es terminar el sitio; la garantía de devolución de 30 días sigue vigente.",
     },
     {
       h: "Qué incluye el mes",
@@ -258,7 +258,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Responsabilidad y ley",
-      p: "No respondemos por lucro perdido, citas perdidas o daño indirecto. Si respondemos, el tope es lo que nos pagó el mes anterior al reclamo. Rige la ley de Alberta, y los tribunales de Alberta ven los conflictos. Preguntas: hello@bookfront.ca o (855) 772-2650.",
+      p: "No respondemos por lucro perdido, citas perdidas o daño indirecto. Si respondemos, el tope es lo que nos pagó el mes anterior al reclamo. Rigen las leyes de Canadá y de la provincia donde Tru Agentic AI Inc. tiene su domicilio social, y los tribunales de esa provincia ven los conflictos. Preguntas: hello@bookfront.ca o (855) 772-2650.",
     },
   ],
 };

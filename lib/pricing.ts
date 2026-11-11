@@ -61,7 +61,7 @@ export const AI_RECEPTIONIST = {
   includedCalls: 200,
   /** Calls one business can have at once. Retell allows 20 per account across all customers (+US$8/mo each). */
   simultaneousCalls: 5,
-  /** Our estimate of one full-time front-desk hire in Alberta, for the comparison table. */
+  /** Our estimate of one full-time front-desk hire in Canada, for the comparison table. */
   typicalWageMonthly: 3000,
 } as const;
 

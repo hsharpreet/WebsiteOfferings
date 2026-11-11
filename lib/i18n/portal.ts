@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/i18n/types";
 
 const en = {
-  builtIn: "Built in Alberta",
+  builtIn: "Proudly Canadian",
   offerKicker: "60% off",
   offerLine: "Christmas holiday discount · websites until 31 December",
   phoneDisplay: "(855) 772-2650",
@@ -110,14 +110,14 @@ const en = {
   aiTitle: "The receptionist can answer in English, French or Spanish",
   aiBody: "Same add-on we offer your shop. It greets the caller in the language they use, books the visit, and says it is an automated assistant.",
   aiCallLabel: "Call us for the details",
-  aiCallNote: "A person in Alberta. This is our line, not the automated receptionist.",
+  aiCallNote: "A real person in Canada. This is our line, not the automated receptionist.",
   ctaTitleA: "Ready",
   ctaTitleB: "to get started?",
   ctaBody: "A short form, then secure checkout. Your monthly plan starts when your site goes live, and the 30-day money-back guarantee has you covered.",
   ctaButton: "Request your website",
   questions: "Questions?",
   email: "hello@bookfront.ca",
-  footerCanada: "A Canadian business, built in Alberta",
+  footerCanada: "A Canadian business",
   footerNote: "Most of a first draft is produced with AI tools we do not own. A person reviews it. The request form does not take a payment. We email a contract and a Stripe link.",
   privacy: "Privacy",
   terms: "Terms",
@@ -125,7 +125,7 @@ const en = {
 };
 
 const fr: typeof en = {
-  builtIn: "Fait en Alberta",
+  builtIn: "Fièrement canadien",
   offerKicker: "60 % de rabais",
   offerLine: "Rabais des Fêtes · sites web jusqu'au 31 décembre",
   phoneDisplay: "(855) 772-2650",
@@ -234,14 +234,14 @@ const fr: typeof en = {
   aiTitle: "La réceptionniste répond en français, en anglais ou en espagnol",
   aiBody: "La même option que pour votre commerce. Elle accueille l'appelant dans sa langue, prend le rendez-vous et dit qu'elle est une assistante automatisée.",
   aiCallLabel: "Appelez-nous pour les détails",
-  aiCallNote: "Une personne en Alberta. C'est notre ligne, pas la réceptionniste automatisée.",
+  aiCallNote: "Une vraie personne au Canada. C'est notre ligne, pas la réceptionniste automatisée.",
   ctaTitleA: "Prêt",
   ctaTitleB: "à commencer?",
   ctaBody: "Un court formulaire, puis un paiement sécurisé. Votre forfait mensuel commence à la mise en ligne, et la garantie satisfait ou remboursé de 30 jours vous protège.",
   ctaButton: "Demander votre site",
   questions: "Des questions?",
   email: "hello@bookfront.ca",
-  footerCanada: "Une entreprise canadienne, faite en Alberta",
+  footerCanada: "Une entreprise canadienne",
   footerNote: "La première version est en grande partie produite avec des outils d'IA qui ne nous appartiennent pas. Une personne la relit. Le formulaire ne prend pas de paiement. Nous envoyons un contrat et un lien Stripe.",
   privacy: "Confidentialité",
   terms: "Conditions",
@@ -249,7 +249,7 @@ const fr: typeof en = {
 };
 
 const es: typeof en = {
-  builtIn: "Hecho en Alberta",
+  builtIn: "Orgullosamente canadiense",
   offerKicker: "60% de descuento",
   offerLine: "Descuento de Navidad · sitios web hasta el 31 de diciembre",
   phoneDisplay: "(855) 772-2650",
@@ -358,14 +358,14 @@ const es: typeof en = {
   aiTitle: "La recepcionista contesta en español, inglés o francés",
   aiBody: "El mismo complemento que ofrecemos a su negocio. Saluda en el idioma de quien llama, reserva la cita y dice que es una asistente automatizada.",
   aiCallLabel: "Llámenos para los detalles",
-  aiCallNote: "Una persona en Alberta. Es nuestra línea, no la recepcionista automatizada.",
+  aiCallNote: "Una persona real en Canadá. Es nuestra línea, no la recepcionista automatizada.",
   ctaTitleA: "¿Listo",
   ctaTitleB: "para empezar?",
   ctaBody: "Un formulario corto y luego un pago seguro. Su plan mensual empieza cuando el sitio se publica, y la garantía de devolución de 30 días le protege.",
   ctaButton: "Pida su sitio",
   questions: "¿Preguntas?",
   email: "hello@bookfront.ca",
-  footerCanada: "Un negocio canadiense, hecho en Alberta",
+  footerCanada: "Un negocio canadiense",
   footerNote: "La mayor parte del primer borrador se produce con herramientas de IA que no son nuestras. Una persona lo revisa. El formulario no cobra. Enviamos un contrato y un enlace de Stripe.",
   privacy: "Privacidad",
   terms: "Condiciones",

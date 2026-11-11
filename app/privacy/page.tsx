@@ -3,7 +3,7 @@ import { LegalDoc } from "@/components/legal/LegalDoc";
 
 export const metadata: Metadata = {
   title: "Privacy — Bookfront",
-  description: "What Bookfront collects, why, and how to reach us. Alberta, Canada.",
+  description: "What Bookfront collects, why, and how to reach us. Tru Agentic AI Inc., Canada.",
 };
 
 export default function PrivacyPage() {

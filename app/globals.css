@@ -1899,6 +1899,11 @@
     flex-wrap: wrap;
   }
 
+  /* Demo sites: the strip sits under the Bookfront menu and scrolls with it. */
+  .demo-banner.demo-banner-inline {
+    position: static;
+  }
+
   .demo-banner-cta {
     font-weight: 700;
     color: var(--pole-red);

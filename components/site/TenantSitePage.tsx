@@ -1,10 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import Link from "next/link";
-import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { BookingProvider } from "@/components/booking/BookingContext";
-import { useLocale, useSiteChrome } from "@/lib/i18n/context";
+import { useLocale } from "@/lib/i18n/context";
 import { demoHasLocale, localizeDemo } from "@/lib/i18n/demo";
 import { Hero } from "@/components/site/Hero";
 import { MobileBookBar } from "@/components/site/MobileBookBar";
@@ -13,6 +11,7 @@ import { About, ContactBand, Faq, Footer, Reviews, Services, Team, Visit } from 
 import { SignatureReveal } from "@/components/site/SignatureReveal";
 import { ParallaxDivider } from "@/components/site/ParallaxDivider";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { DemoPortalTop } from "@/components/site/DemoPortalTop";
 import type { TenantSite } from "@/lib/site/types";
 
 const KIND_THEME: Partial<Record<TenantSite["kind"], string>> = {
@@ -30,7 +29,6 @@ const KIND_THEME: Partial<Record<TenantSite["kind"], string>> = {
  */
 export function TenantSitePage({ site }: { site: TenantSite }) {
   const { locale } = useLocale();
-  const chrome = useSiteChrome();
   const shown = useMemo(() => localizeDemo(site, locale), [site, locale]);
   const partial = !demoHasLocale(site.slug, locale);
   const themeClass = KIND_THEME[shown.kind] ?? "";
@@ -42,22 +40,11 @@ export function TenantSitePage({ site }: { site: TenantSite }) {
         <div className="glow glow-blue" />
       </div>
       <div className="grain" aria-hidden />
+      {shown.isDemo && <DemoPortalTop partial={partial} />}
       <BarberPoleProgress />
       <SiteHeader site={shown} />
 
       <main id="top" className="relative z-10">
-        {shown.isDemo && (
-          <div className="demo-banner">
-            <span>
-              {chrome.demo}
-              {partial ? ` ${chrome.demoPartial}` : ""}
-            </span>
-            <LanguageSwitch />
-            <Link href="/request" className="demo-banner-cta">
-              {chrome.want}
-            </Link>
-          </div>
-        )}
         <Hero site={shown} />
         <SignatureReveal site={shown} />
         <About site={shown} />
