@@ -31,7 +31,8 @@ export async function POST(req: NextRequest) {
     priceAiSetup: process.env.STRIPE_PRICE_AI_SETUP ?? "",
     priceAiPremium: process.env.STRIPE_PRICE_AI_PREMIUM ?? "",
     priceManagedDomain: process.env.STRIPE_PRICE_MANAGED_DOMAIN ?? "",
-    couponChristmas: process.env.STRIPE_COUPON_CHRISTMAS,
+    couponChristmas: process.env.STRIPE_COUPON_CHRISTMAS || undefined,
+    couponChristmasMonthly: process.env.STRIPE_COUPON_CHRISTMAS_MONTHLY || undefined,
     appUrl: process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin,
   };
 

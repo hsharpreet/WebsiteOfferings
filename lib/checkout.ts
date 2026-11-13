@@ -4,15 +4,16 @@ import { isChristmasCode, type DomainChoice, type Plan } from "@/lib/pricing";
 /**
  * Builds the Stripe Checkout Session for a new shop (ADR 0011).
  *
- * We charge the ONE-TIME setup (+ optional priority) now, in `payment` mode, and save the
- * card (`setup_future_usage`) so the monthly subscription can be started at go-live — not at
+ * We charge the ONE-TIME fees now, in `payment` mode, and save the card
+ * (`setup_future_usage`) so the monthly subscription can be started at go-live — not at
  * signup. The chosen plan (monthly, AI receptionist, Premium AI, managed domain) rides along in
  * `metadata` so the go-live step knows what subscription to create.
- * - Website plan: due now = website setup (+ priority). The AI setup fee is waived.
- * - AI-only plan: due now = the $99 AI setup (never discounted).
- * Priority, Premium AI and the managed domain are never discounted; restrict the CHRISTMAS
- * setup coupon to the website-setup product in Stripe. The monthly CHRISTMAS rate (60% with a
- * website, 50% alone) is applied when the go-live subscription is created.
+ * - Website plan: due now = website setup (+ priority) (+ AI setup when the AI is added).
+ * - AI-only plan: due now = AI setup.
+ * CHRISTMAS is 60% off every one-time fee here (`couponChristmas`, a once coupon), and 60% off
+ * the monthly fees for 12 months, applied when the go-live subscription is created
+ * (`couponChristmasMonthly`, a 12-month repeating coupon restricted to the discounted products,
+ * so the Premium AI model stays at full price).
  *
  * This is a pure function (no network, no env reads) so the money logic is unit-tested.
  */
@@ -54,8 +55,10 @@ export interface CheckoutConfig {
   priceAiSetup: string;
   priceAiPremium: string;
   priceManagedDomain: string;
-  /** Stripe coupon id for the one-time setup discount. If absent, Stripe's promo field is shown. */
+  /** Stripe coupon id for the one-time fees. If absent, Stripe's promo field is shown. */
   couponChristmas?: string;
+  /** Stripe coupon id for the go-live subscription (60% off for 12 months). */
+  couponChristmasMonthly?: string;
   appUrl: string;
 }
 
@@ -79,6 +82,9 @@ export function buildCheckoutSessionParams(
     : [{ price: config.priceAiSetup, quantity: 1 }];
   if (withWebsite && input.delivery === "priority") {
     lineItems.push({ price: config.pricePriority, quantity: 1 });
+  }
+  if (withWebsite && hasAI) {
+    lineItems.push({ price: config.priceAiSetup, quantity: 1 });
   }
 
   const params: Stripe.Checkout.SessionCreateParams = {
@@ -114,18 +120,15 @@ export function buildCheckoutSessionParams(
       plan_ai_price: hasAI ? config.priceAiReceptionist : "",
       plan_ai_premium_price: hasPremium ? config.priceAiPremium : "",
       plan_domain_price: managedDomain ? config.priceManagedDomain : "",
+      plan_coupon: christmas ? (config.couponChristmasMonthly ?? "") : "",
     },
   };
 
-  // The AI-only setup is never discounted, so it gets no coupon and no promo field
-  // (CHRISTMAS for that plan is recorded in metadata and applied to the monthly at go-live).
   // Stripe forbids `discounts` together with `allow_promotion_codes`.
-  if (withWebsite) {
-    if (christmas && config.couponChristmas) {
-      params.discounts = [{ coupon: config.couponChristmas }];
-    } else {
-      params.allow_promotion_codes = true;
-    }
+  if (christmas && config.couponChristmas) {
+    params.discounts = [{ coupon: config.couponChristmas }];
+  } else {
+    params.allow_promotion_codes = true;
   }
 
   return params;

@@ -11,14 +11,47 @@ export interface LegalDocCopy {
   updated: string;
   privacy: LegalSection[];
   terms: LegalSection[];
+  refundTitle: string;
+  refund: LegalSection[];
   back: string;
 }
 
 const en: LegalDocCopy = {
   privacyTitle: "Privacy",
   termsTitle: "Terms",
-  updated: "Updated 10 November 2026",
+  updated: "Updated 13 November 2026",
   back: "Back to Bookfront",
+  refundTitle: "Refund policy",
+  refund: [
+    {
+      h: "30-day refund on monthly fees",
+      p: "If you are not happy with Bookfront, email hello@bookfront.ca within 30 days of the day your website or AI line goes live. We refund every monthly fee you paid in that time, in full: website management, the AI receptionist, the managed .ca domain and the Premium AI model. You do not have to give a reason.",
+    },
+    {
+      h: "What is not refunded",
+      p: "One-time fees pay for work we do for you: website setup, AI receptionist setup and Priority delivery. They are not refunded once we have started that work. If you cancel before we start, we refund them in full. Extra-minute packs that have been used and extra change requests that are already done are not refunded.",
+    },
+    {
+      h: "After 30 days",
+      p: "You can cancel anytime, and the next monthly charge stops. Monthly fees already paid are not refunded, and your service runs to the end of the month you paid for.",
+    },
+    {
+      h: "How to ask, and when you get it",
+      p: "Email hello@bookfront.ca from the address you signed up with, or call (855) 772-2650. We reply within 2 business days. The refund goes back to the card you paid with, through Stripe, and usually shows within 5 to 10 business days. Your site or AI line is switched off when the refund is made.",
+    },
+    {
+      h: "Your domain",
+      p: "A .ca domain we registered for you is in your business's name. It stays yours after a refund or a cancellation, and we help you move it.",
+    },
+    {
+      h: "If we cannot deliver",
+      p: "If we cannot deliver what you ordered, we refund what you paid for it, including the one-time fees.",
+    },
+    {
+      h: "Who we are",
+      p: "Bookfront is a service of Tru Agentic AI Inc. This policy is part of our Terms. Nothing here limits the rights you have under consumer protection law. Questions: hello@bookfront.ca or (855) 772-2650.",
+    },
+  ],
   privacy: [
     {
       h: "Who we are",
@@ -64,19 +97,19 @@ const en: LegalDocCopy = {
     },
     {
       h: "Price, in Canadian dollars",
-      p: "Prices are in Canadian dollars, before GST. Website package: the regular price is $499 to set up and $125 a month. AI receptionist: the regular price is $250 a month with 500 minutes of calls included, plus a $99 one-time setup that is waived when you also have a Bookfront website. Until 31 December 2026, the code CHRISTMAS takes 60% off the website package ($199 to set up, rounded down from $199.60, and $50 a month) and off the AI receptionist with a website ($99 a month, rounded down from $100), or 50% off the AI receptionist on its own ($125 a month). After that date, new customers pay the regular prices. A referral we confirm, meaning another business signs up and names you, takes another 15% off the website launch price: $169 to set up and $42.50 a month. Priority builds, Premium AI, extra minutes, extra texts and the managed domain are never discounted. Your setup and monthly rates are locked for 5 years from the day you go live; after 5 years, renewal is at the then-current rate, and you may cancel before any change.",
+      p: "Prices are in Canadian dollars, before GST. Website: $299 one-time setup and $99 a month. AI receptionist: $299 one-time setup and $249 a month, with 500 minutes of calls included. Priority delivery is $249 once. A .ca domain we register and manage is $24.99 a month. Until 31 December 2026, the code CHRISTMAS takes 60% off everything in your order: the one-time fees you pay at checkout, and each monthly fee for your first 12 months after going live. From month 13 you pay the regular monthly prices. The Premium AI model and extra-minute packs are not discounted. After 31 December 2026, new customers pay the regular prices. A referral we confirm, meaning another business signs up and names you, takes another 15% off your discounted website prices for the same 12 months. Your regular prices are locked for 5 years from the day you go live; after 5 years, renewal is at the then-current rate, and you may cancel before any change.",
     },
     {
       h: "How fast",
-      p: "Standard delivery is 7 business days from the day Stripe confirms your payment and we have your services, team and hours, and it is included. Priority delivery aims for 2 business days on that same clock and is $99 once, on top of setup. Business days are Monday to Friday, not Canadian statutory holidays. These are working targets. If we miss one, the remedy is to finish the site; the 30-day money-back guarantee still applies.",
+      p: "Standard delivery is 7 business days from the day Stripe confirms your payment and we have your services, team and hours, and it is included. Priority delivery aims for 2 business days on that same clock and is $249 once, on top of setup. Business days are Monday to Friday, not Canadian statutory holidays. These are working targets. If we miss one, the remedy is to finish the site; the Refund policy still applies.",
     },
     {
       h: "What the month includes",
-      p: "Hosting, security updates and backups; online booking with no limit on bookings; email reminders; a calendar feed; two change requests a month; and a free bookfront.ca address. Your site is built in two languages, English and French unless you ask for a different second language; more are quoted. You can connect a domain you already own at no charge, or we can register and manage a standard .ca domain for you for $10 a month. Short, keyword or other premium names can cost more, and we confirm the price before buying. A domain we register is in your business's name and stays yours if you leave. Extra change requests are $25 each. A redesign is a new setup.",
+      p: "Hosting, security updates and backups; online booking with no limit on bookings; email reminders; a calendar feed; two change requests a month; and a free bookfront.ca address. Your site is built in two languages, English and French unless you ask for a different second language; more are quoted. You can connect a domain you already own at no charge, or we can register and manage a standard .ca domain for you for $24.99 a month. Short, keyword or other premium names can cost more, and we confirm the price before buying. A domain we register is in your business's name and stays yours if you leave. Extra change requests are $25 each. A redesign is a new setup.",
     },
     {
       h: "Payment and cancellation",
-      p: "You pay the one-time setup by card at checkout, through Stripe; we do not store card numbers. Ticking the box at checkout means you accept these Terms. Monthly billing starts when your site or AI line goes live. There is no minimum term: cancel anytime from your billing portal or by asking us, and the next charge stops. 30-day money-back guarantee: if you are not happy within 30 days of going live, tell us and we refund your setup and first month in full, no questions asked (feedback is welcome but optional). The site or AI line is switched off when the refund is made. After those 30 days, payments already made are not refunded.",
+      p: "You pay the one-time fees by card at checkout, through Stripe; we do not store card numbers. Ticking the box at checkout means you accept these Terms. Monthly billing starts when your site or AI line goes live. There is no minimum term: cancel anytime by emailing hello@bookfront.ca, and the next charge stops. Stripe emails your receipts and invoices. Refunds: monthly fees paid in your first 30 days after going live are refunded in full if you ask within those 30 days. One-time fees (website setup, AI receptionist setup and Priority delivery) pay for work we do for you and are not refunded once that work has started. The full policy is at bookfront.ca/refund.",
     },
     {
       h: "Your responsibilities",
@@ -84,7 +117,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "The phone assistant",
-      p: "The AI receptionist is available with a Bookfront website or on its own, with no minimum term. Callers hear that they are speaking with an automated assistant. Each plan includes 500 minutes of calls a month and up to 5 calls at the same time, on the Standard model; extra minutes are $0.25 each. The Premium model costs $50 a month more, with extra minutes at $0.40 each. Custom setups are quoted. We email you when you reach 80% of your minutes, and calls are never cut off mid-month. We may move you to a newer model of equal or better quality. It can fail, and a missed call is not a missed-booking guarantee.",
+      p: "The AI receptionist is available with a Bookfront website or on its own, with no minimum term. Callers hear that they are speaking with an automated assistant. The monthly plan includes 500 minutes of calls a month and up to 5 calls at the same time, on the Standard model. A minute is time the AI is on the phone with a caller; unused minutes do not carry over. We email you when you reach 80% of your minutes. If you use all 500, we add an Extra minutes pack, $79 for 500 more minutes for that month, so your calls keep being answered; tell us beforehand if you would rather the line stop at the limit. The Premium AI model is $49 a month more and does not add minutes. Custom setups are quoted. We may move you to a newer model of equal or better quality. It can fail, and a missed call is not a missed-booking guarantee.",
     },
     {
       h: "Text messages",
@@ -100,8 +133,39 @@ const en: LegalDocCopy = {
 const fr: LegalDocCopy = {
   privacyTitle: "Confidentialité",
   termsTitle: "Conditions",
-  updated: "Mis à jour le 10 novembre 2026",
+  updated: "Mis à jour le 13 novembre 2026",
   back: "Retour à Bookfront",
+  refundTitle: "Politique de remboursement",
+  refund: [
+    {
+      h: "Remboursement des frais mensuels pendant 30 jours",
+      p: "Si vous n'êtes pas satisfait de Bookfront, écrivez à hello@bookfront.ca dans les 30 jours suivant la mise en ligne de votre site ou de votre ligne IA. Nous remboursons en entier tous les frais mensuels payés pendant cette période : gestion du site, réceptionniste IA, domaine .ca géré et modèle d'IA Premium. Vous n'avez pas à donner de raison.",
+    },
+    {
+      h: "Ce qui n'est pas remboursé",
+      p: "Les frais uniques paient le travail que nous faisons pour vous : mise en place du site, mise en place de la réceptionniste IA et livraison prioritaire. Ils ne sont pas remboursés une fois ce travail commencé. Si vous annulez avant que nous commencions, nous les remboursons en entier. Les blocs de minutes supplémentaires déjà utilisés et les demandes de changement supplémentaires déjà faites ne sont pas remboursés.",
+    },
+    {
+      h: "Après 30 jours",
+      p: "Vous pouvez annuler en tout temps, et le prochain paiement mensuel est arrêté. Les frais mensuels déjà payés ne sont pas remboursés, et votre service continue jusqu'à la fin du mois payé.",
+    },
+    {
+      h: "Comment demander, et quand vous le recevez",
+      p: "Écrivez à hello@bookfront.ca à partir de l'adresse utilisée à l'inscription, ou appelez le (855) 772-2650. Nous répondons dans les 2 jours ouvrables. Le remboursement retourne sur la carte utilisée pour payer, par Stripe, et paraît habituellement dans les 5 à 10 jours ouvrables. Votre site ou votre ligne IA est désactivé au moment du remboursement.",
+    },
+    {
+      h: "Votre domaine",
+      p: "Un domaine .ca que nous avons enregistré pour vous est au nom de votre commerce. Il vous appartient toujours après un remboursement ou une annulation, et nous vous aidons à le transférer.",
+    },
+    {
+      h: "Si nous ne pouvons pas livrer",
+      p: "Si nous ne pouvons pas livrer ce que vous avez commandé, nous remboursons ce que vous avez payé pour cela, y compris les frais uniques.",
+    },
+    {
+      h: "Qui nous sommes",
+      p: "Bookfront est un service de Tru Agentic AI Inc. Cette politique fait partie de nos Conditions. Rien ici ne limite les droits que vous donne la loi sur la protection du consommateur. Questions : hello@bookfront.ca ou (855) 772-2650.",
+    },
+  ],
   privacy: [
     {
       h: "Qui nous sommes",
@@ -147,19 +211,19 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Prix, en dollars canadiens",
-      p: "Les prix sont en dollars canadiens, avant la TPS. Forfait site web : le prix régulier est de 499 $ pour la mise en place et de 125 $ par mois. Réceptionniste IA : le prix régulier est de 250 $ par mois avec 500 minutes d'appels incluses, plus une mise en place unique de 99 $ offerte quand vous avez aussi un site Bookfront. Jusqu'au 31 décembre 2026, le code CHRISTMAS retire 60 % du forfait site web (199 $ pour la mise en place, arrondi à la baisse de 199,60 $, et 50 $ par mois) et de la réceptionniste IA avec un site (99 $ par mois, arrondi à la baisse de 100 $), ou 50 % de la réceptionniste IA seule (125 $ par mois). Après cette date, les nouveaux clients paient les prix réguliers. Une recommandation confirmée, c'est-à-dire un autre commerce qui s'inscrit en vous nommant, retire encore 15 % du prix de lancement du site : 169 $ pour la mise en place et 42,50 $ par mois. La mise en ligne prioritaire, l'IA Premium, les minutes et textos supplémentaires et le domaine géré ne sont jamais réduits. Vos tarifs de mise en place et mensuel sont bloqués pendant 5 ans à partir de la mise en ligne; après 5 ans, le renouvellement se fait au tarif alors en vigueur, et vous pouvez annuler avant tout changement.",
+      p: "Les prix sont en dollars canadiens, avant la TPS. Site web : 299 $ de mise en place unique et 99 $ par mois. Réceptionniste IA : 299 $ de mise en place unique et 249 $ par mois, avec 500 minutes d'appels incluses. La livraison prioritaire coûte 249 $ une fois. Un domaine .ca que nous enregistrons et gérons coûte 24,99 $ par mois. Jusqu'au 31 décembre 2026, le code CHRISTMAS retire 60 % de toute votre commande : les frais uniques payés à la commande, et chaque frais mensuel pendant vos 12 premiers mois après la mise en ligne. À partir du 13e mois, vous payez les prix mensuels réguliers. Le modèle d'IA Premium et les blocs de minutes supplémentaires ne sont pas réduits. Après le 31 décembre 2026, les nouveaux clients paient les prix réguliers. Une recommandation confirmée, c'est-à-dire un autre commerce qui s'inscrit en vous nommant, retire encore 15 % de vos prix réduits du site web pendant ces mêmes 12 mois. Vos prix réguliers sont bloqués pendant 5 ans à partir de la mise en ligne; après 5 ans, le renouvellement se fait au tarif alors en vigueur, et vous pouvez annuler avant tout changement.",
     },
     {
       h: "Le délai",
-      p: "La livraison standard est de 7 jours ouvrables à partir du jour où Stripe confirme votre paiement et où nous avons vos services, votre équipe et vos heures, et elle est incluse. La livraison prioritaire vise 2 jours ouvrables selon le même calcul et coûte 99 $ une fois, en plus de la mise en place. Les jours ouvrables vont du lundi au vendredi, sauf les jours fériés canadiens. Ce sont des objectifs de travail. Si nous en manquons un, le remède est de terminer le site; la garantie satisfait ou remboursé de 30 jours s'applique toujours.",
+      p: "La livraison standard est de 7 jours ouvrables à partir du jour où Stripe confirme votre paiement et où nous avons vos services, votre équipe et vos heures, et elle est incluse. La livraison prioritaire vise 2 jours ouvrables selon le même calcul et coûte 249 $ une fois, en plus de la mise en place. Les jours ouvrables vont du lundi au vendredi, sauf les jours fériés canadiens. Ce sont des objectifs de travail. Si nous en manquons un, le remède est de terminer le site; la politique de remboursement s'applique toujours.",
     },
     {
       h: "Ce que le mois comprend",
-      p: "L'hébergement, les mises à jour de sécurité et les sauvegardes; la réservation en ligne sans limite de rendez-vous; les rappels par courriel; un flux de calendrier; deux demandes de changement par mois; et une adresse gratuite sur bookfront.ca. Votre site est bâti en deux langues, le français et l'anglais à moins que vous ne demandiez une autre deuxième langue; les langues supplémentaires sont sur devis. Vous pouvez brancher gratuitement un domaine que vous avez déjà, ou nous pouvons enregistrer et gérer pour vous un domaine .ca standard pour 10 $ par mois. Les noms courts, à mots-clés ou autres noms de qualité supérieure peuvent coûter plus cher, et nous confirmons le prix avant l'achat. Un domaine que nous enregistrons est au nom de votre commerce et vous appartient si vous partez. Les demandes de changement supplémentaires coûtent 25 $ chacune. Une refonte est une nouvelle mise en place.",
+      p: "L'hébergement, les mises à jour de sécurité et les sauvegardes; la réservation en ligne sans limite de rendez-vous; les rappels par courriel; un flux de calendrier; deux demandes de changement par mois; et une adresse gratuite sur bookfront.ca. Votre site est bâti en deux langues, le français et l'anglais à moins que vous ne demandiez une autre deuxième langue; les langues supplémentaires sont sur devis. Vous pouvez brancher gratuitement un domaine que vous avez déjà, ou nous pouvons enregistrer et gérer pour vous un domaine .ca standard pour 24,99 $ par mois. Les noms courts, à mots-clés ou autres noms de qualité supérieure peuvent coûter plus cher, et nous confirmons le prix avant l'achat. Un domaine que nous enregistrons est au nom de votre commerce et vous appartient si vous partez. Les demandes de changement supplémentaires coûtent 25 $ chacune. Une refonte est une nouvelle mise en place.",
     },
     {
       h: "Paiement et annulation",
-      p: "Vous payez la mise en place unique par carte au moment du paiement, par Stripe; nous ne conservons pas les numéros de carte. Cocher la case au paiement signifie que vous acceptez ces conditions. La facturation mensuelle commence à la mise en ligne de votre site ou de votre ligne IA. Il n'y a pas de durée minimale : annulez en tout temps dans votre portail de facturation ou en nous le demandant, et le prochain paiement est arrêté. Garantie satisfait ou remboursé de 30 jours : si vous n'êtes pas satisfait dans les 30 jours suivant la mise en ligne, dites-le-nous et nous remboursons en entier votre mise en place et votre premier mois, sans poser de questions (vos commentaires sont les bienvenus, mais facultatifs). Le site ou la ligne IA est désactivé au moment du remboursement. Après ces 30 jours, les paiements déjà faits ne sont pas remboursés.",
+      p: "Vous payez les frais uniques par carte au moment de la commande, par Stripe; nous ne conservons pas les numéros de carte. Cocher la case au paiement signifie que vous acceptez ces conditions. La facturation mensuelle commence à la mise en ligne de votre site ou de votre ligne IA. Il n'y a pas de durée minimale : annulez en tout temps en écrivant à hello@bookfront.ca, et le prochain paiement est arrêté. Stripe vous envoie vos reçus et factures par courriel. Remboursements : les frais mensuels payés pendant vos 30 premiers jours après la mise en ligne sont remboursés en entier si vous le demandez dans ces 30 jours. Les frais uniques (mise en place du site, mise en place de la réceptionniste IA et livraison prioritaire) paient le travail que nous faisons pour vous et ne sont pas remboursés une fois ce travail commencé. La politique complète est à bookfront.ca/refund.",
     },
     {
       h: "Vos responsabilités",
@@ -167,7 +231,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "L'assistant téléphonique",
-      p: "La réceptionniste IA est offerte avec un site Bookfront ou seule, sans durée minimale. Les appelants entendent qu'ils parlent à une assistante automatisée. Chaque forfait comprend 500 minutes d'appels par mois et jusqu'à 5 appels en même temps, avec le modèle Standard; les minutes supplémentaires coûtent 0,25 $ chacune. Le modèle Premium coûte 50 $ de plus par mois, avec des minutes supplémentaires à 0,40 $ chacune. Les configurations sur mesure sont sur devis. Nous vous écrivons quand vous atteignez 80 % de vos minutes, et les appels ne sont jamais coupés en cours de mois. Nous pouvons passer à un modèle plus récent de qualité égale ou supérieure. Elle peut tomber en panne, et un appel manqué n'est pas une garantie de rendez-vous.",
+      p: "La réceptionniste IA est offerte avec un site Bookfront ou seule, sans durée minimale. Les appelants entendent qu'ils parlent à une assistante automatisée. Le forfait mensuel comprend 500 minutes d'appels par mois et jusqu'à 5 appels en même temps, avec le modèle Standard. Une minute, c'est le temps où l'IA est au téléphone avec un appelant; les minutes inutilisées ne sont pas reportées. Nous vous écrivons quand vous atteignez 80 % de vos minutes. Si vous utilisez les 500, nous ajoutons un bloc de minutes supplémentaires, 79 $ pour 500 minutes de plus pour ce mois-là, afin que vos appels soient toujours pris; dites-le-nous à l'avance si vous préférez que la ligne s'arrête à la limite. Le modèle d'IA Premium coûte 49 $ de plus par mois et n'ajoute pas de minutes. Les configurations sur mesure sont sur devis. Nous pouvons passer à un modèle plus récent de qualité égale ou supérieure. Elle peut tomber en panne, et un appel manqué n'est pas une garantie de rendez-vous.",
     },
     {
       h: "Textos",
@@ -183,8 +247,39 @@ const fr: LegalDocCopy = {
 const es: LegalDocCopy = {
   privacyTitle: "Privacidad",
   termsTitle: "Condiciones",
-  updated: "Actualizado el 10 de noviembre de 2026",
+  updated: "Actualizado el 13 de noviembre de 2026",
   back: "Volver a Bookfront",
+  refundTitle: "Política de devoluciones",
+  refund: [
+    {
+      h: "Devolución de mensualidades por 30 días",
+      p: "Si no está conforme con Bookfront, escriba a hello@bookfront.ca dentro de los 30 días desde que su sitio o su línea de IA se publica. Le devolvemos completas todas las mensualidades pagadas en ese tiempo: administración del sitio, recepcionista IA, dominio .ca administrado y modelo de IA Premium. No tiene que dar una razón.",
+    },
+    {
+      h: "Lo que no se devuelve",
+      p: "Los cargos únicos pagan el trabajo que hacemos para usted: configuración del sitio, configuración de la recepcionista IA y entrega prioritaria. No se devuelven una vez que empezamos ese trabajo. Si cancela antes de que empecemos, los devolvemos completos. Los paquetes de minutos extra ya usados y las solicitudes de cambio extra ya hechas no se devuelven.",
+    },
+    {
+      h: "Después de 30 días",
+      p: "Puede cancelar cuando quiera, y el próximo cobro mensual se detiene. Las mensualidades ya pagadas no se devuelven, y su servicio sigue hasta el final del mes pagado.",
+    },
+    {
+      h: "Cómo pedirla, y cuándo la recibe",
+      p: "Escriba a hello@bookfront.ca desde el correo con el que se inscribió, o llame al (855) 772-2650. Respondemos en 2 días hábiles. La devolución vuelve a la tarjeta con la que pagó, por Stripe, y normalmente aparece en 5 a 10 días hábiles. Su sitio o línea de IA se desactiva cuando se hace la devolución.",
+    },
+    {
+      h: "Su dominio",
+      p: "Un dominio .ca que registramos para usted está a nombre de su negocio. Sigue siendo suyo después de una devolución o cancelación, y le ayudamos a trasladarlo.",
+    },
+    {
+      h: "Si no podemos cumplir",
+      p: "Si no podemos entregar lo que pidió, le devolvemos lo que pagó por ello, incluidos los cargos únicos.",
+    },
+    {
+      h: "Quiénes somos",
+      p: "Bookfront es un servicio de Tru Agentic AI Inc. Esta política forma parte de nuestras Condiciones. Nada aquí limita los derechos que le da la ley de protección al consumidor. Preguntas: hello@bookfront.ca o (855) 772-2650.",
+    },
+  ],
   privacy: [
     {
       h: "Quiénes somos",
@@ -230,19 +325,19 @@ const es: LegalDocCopy = {
     },
     {
       h: "Precio, en dólares canadienses",
-      p: "Los precios están en dólares canadienses, antes del GST. Paquete de sitio web: el precio regular es $499 de configuración y $125 al mes. Recepcionista IA: el precio regular es $250 al mes con 500 minutos de llamadas incluidos, más una configuración única de $99 que no se cobra si también tiene un sitio de Bookfront. Hasta el 31 de diciembre de 2026, el código CHRISTMAS descuenta 60% del paquete de sitio web ($199 de configuración, redondeado hacia abajo desde $199.60, y $50 al mes) y de la recepcionista IA con un sitio ($99 al mes, redondeado hacia abajo desde $100), o 50% de la recepcionista IA sola ($125 al mes). Después de esa fecha, los clientes nuevos pagan los precios regulares. Una recomendación confirmada, es decir otro negocio que se inscribe y le nombra, descuenta otro 15% del precio de lanzamiento del sitio: $169 de configuración y $42.50 al mes. La entrega prioritaria, la IA Premium, los minutos y mensajes extra y el dominio administrado nunca tienen descuento. Sus precios de configuración y mensual quedan fijos por 5 años desde la publicación; después de 5 años, la renovación es al precio vigente, y puede cancelar antes de cualquier cambio.",
+      p: "Los precios están en dólares canadienses, antes del GST. Sitio web: $299 de configuración única y $99 al mes. Recepcionista IA: $299 de configuración única y $249 al mes, con 500 minutos de llamadas incluidos. La entrega prioritaria cuesta $249 una vez. Un dominio .ca que registramos y administramos cuesta $24.99 al mes. Hasta el 31 de diciembre de 2026, el código CHRISTMAS descuenta 60% de todo su pedido: los cargos únicos que paga al comprar, y cada mensualidad durante sus primeros 12 meses desde la publicación. Desde el mes 13 paga las mensualidades regulares. El modelo de IA Premium y los paquetes de minutos extra no tienen descuento. Después del 31 de diciembre de 2026, los clientes nuevos pagan los precios regulares. Una recomendación confirmada, es decir otro negocio que se inscribe y le nombra, descuenta otro 15% de sus precios con descuento del sitio web durante esos mismos 12 meses. Sus precios regulares quedan fijos por 5 años desde la publicación; después de 5 años, la renovación es al precio vigente, y puede cancelar antes de cualquier cambio.",
     },
     {
       h: "El plazo",
-      p: "La entrega estándar es de 7 días hábiles desde que Stripe confirma su pago y tenemos sus servicios, equipo y horarios, y está incluida. La entrega prioritaria apunta a 2 días hábiles con el mismo cálculo y cuesta $99 una vez, además de la configuración. Los días hábiles son de lunes a viernes, sin contar los feriados canadienses. Son metas de trabajo. Si no cumplimos una, el remedio es terminar el sitio; la garantía de devolución de 30 días sigue vigente.",
+      p: "La entrega estándar es de 7 días hábiles desde que Stripe confirma su pago y tenemos sus servicios, equipo y horarios, y está incluida. La entrega prioritaria apunta a 2 días hábiles con el mismo cálculo y cuesta $249 una vez, además de la configuración. Los días hábiles son de lunes a viernes, sin contar los feriados canadienses. Son metas de trabajo. Si no cumplimos una, el remedio es terminar el sitio; la política de devoluciones sigue vigente.",
     },
     {
       h: "Qué incluye el mes",
-      p: "El alojamiento, las actualizaciones de seguridad y las copias de respaldo; reservas en línea sin límite de citas; recordatorios por correo; un calendario sincronizado; dos solicitudes de cambio al mes; y una dirección gratis en bookfront.ca. Su sitio se hace en dos idiomas, inglés y francés a menos que pida otro segundo idioma; más idiomas se cotizan. Puede conectar gratis un dominio que ya tenga, o podemos registrar y administrar un dominio .ca estándar por $10 al mes. Los nombres cortos, con palabras clave u otros nombres premium pueden costar más, y confirmamos el precio antes de comprar. Un dominio que registramos queda a nombre de su negocio y sigue siendo suyo si se va. Las solicitudes de cambio extra cuestan $25 cada una. Un rediseño es una configuración nueva.",
+      p: "El alojamiento, las actualizaciones de seguridad y las copias de respaldo; reservas en línea sin límite de citas; recordatorios por correo; un calendario sincronizado; dos solicitudes de cambio al mes; y una dirección gratis en bookfront.ca. Su sitio se hace en dos idiomas, inglés y francés a menos que pida otro segundo idioma; más idiomas se cotizan. Puede conectar gratis un dominio que ya tenga, o podemos registrar y administrar un dominio .ca estándar por $24.99 al mes. Los nombres cortos, con palabras clave u otros nombres premium pueden costar más, y confirmamos el precio antes de comprar. Un dominio que registramos queda a nombre de su negocio y sigue siendo suyo si se va. Las solicitudes de cambio extra cuestan $25 cada una. Un rediseño es una configuración nueva.",
     },
     {
       h: "Pago y cancelación",
-      p: "Usted paga la configuración única con tarjeta al finalizar la compra, por Stripe; no guardamos números de tarjeta. Marcar la casilla al pagar significa que acepta estas condiciones. La facturación mensual empieza cuando su sitio o su línea de IA se publica. No hay plazo mínimo: cancele cuando quiera desde su portal de facturación o pidiéndonoslo, y el próximo cobro se detiene. Garantía de devolución de 30 días: si no está conforme dentro de los 30 días desde la publicación, avísenos y le devolvemos completa la configuración y el primer mes, sin preguntas (sus comentarios son bienvenidos pero opcionales). El sitio o la línea de IA se desactiva cuando se hace la devolución. Pasados esos 30 días, los pagos ya hechos no se devuelven.",
+      p: "Usted paga los cargos únicos con tarjeta al finalizar la compra, por Stripe; no guardamos números de tarjeta. Marcar la casilla al pagar significa que acepta estas condiciones. La facturación mensual empieza cuando su sitio o su línea de IA se publica. No hay plazo mínimo: cancele cuando quiera escribiendo a hello@bookfront.ca, y el próximo cobro se detiene. Stripe le envía sus recibos y facturas por correo. Devoluciones: las mensualidades pagadas en sus primeros 30 días desde la publicación se devuelven completas si lo pide dentro de esos 30 días. Los cargos únicos (configuración del sitio, configuración de la recepcionista IA y entrega prioritaria) pagan el trabajo que hacemos para usted y no se devuelven una vez iniciado ese trabajo. La política completa está en bookfront.ca/refund.",
     },
     {
       h: "Sus responsabilidades",
@@ -250,7 +345,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "La asistente de teléfono",
-      p: "La recepcionista IA está disponible con un sitio de Bookfront o sola, sin plazo mínimo. Quien llama escucha que habla con una asistente automatizada. Cada plan incluye 500 minutos de llamadas al mes y hasta 5 llamadas al mismo tiempo, con el modelo Estándar; los minutos extra cuestan $0.25 cada uno. El modelo Premium cuesta $50 más al mes, con minutos extra a $0.40 cada uno. Las configuraciones a medida se cotizan. Le escribimos cuando llega al 80% de sus minutos, y las llamadas nunca se cortan a mitad de mes. Podemos pasar a un modelo más nuevo de calidad igual o mejor. Puede fallar, y una llamada perdida no es una garantía de cita.",
+      p: "La recepcionista IA está disponible con un sitio de Bookfront o sola, sin plazo mínimo. Quien llama escucha que habla con una asistente automatizada. El plan mensual incluye 500 minutos de llamadas al mes y hasta 5 llamadas al mismo tiempo, con el modelo Estándar. Un minuto es el tiempo en que la IA está al teléfono con alguien; los minutos sin usar no se acumulan. Le escribimos cuando llega al 80% de sus minutos. Si usa los 500, agregamos un paquete de minutos extra, $79 por 500 minutos más para ese mes, para que sus llamadas se sigan contestando; avísenos antes si prefiere que la línea se detenga al llegar al límite. El modelo de IA Premium cuesta $49 más al mes y no agrega minutos. Las configuraciones a medida se cotizan. Podemos pasar a un modelo más nuevo de calidad igual o mejor. Puede fallar, y una llamada perdida no es una garantía de cita.",
     },
     {
       h: "Mensajes de texto",

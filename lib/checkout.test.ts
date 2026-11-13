@@ -10,6 +10,7 @@ const config: CheckoutConfig = {
   priceAiPremium: "price_ai_premium",
   priceManagedDomain: "price_domain",
   couponChristmas: "coupon_xmas",
+  couponChristmasMonthly: "coupon_xmas_12m",
   appUrl: "https://app.bookfront.ca",
 };
 
@@ -93,9 +94,17 @@ describe("buildCheckoutSessionParams", () => {
     expect(withoutAI.metadata?.plan_ai_price).toBe("");
   });
 
-  it("does not charge the AI setup on the website plan (it is waived)", () => {
+  it("charges the AI setup with the website setup when the AI receptionist is added", () => {
     const p = buildCheckoutSessionParams({ ...base, addons: ["ai_receptionist"] }, config);
-    expect(p.line_items).toEqual([{ price: "price_setup", quantity: 1 }]);
+    expect(p.line_items).toEqual([
+      { price: "price_setup", quantity: 1 },
+      { price: "price_ai_setup", quantity: 1 },
+    ]);
+  });
+
+  it("carries the 12-month coupon for the go-live subscription only when CHRISTMAS was used", () => {
+    expect(buildCheckoutSessionParams(base, config).metadata?.plan_coupon).toBe("coupon_xmas_12m");
+    expect(buildCheckoutSessionParams({ ...base, code: "" }, config).metadata?.plan_coupon).toBe("");
   });
 
   it("records Premium AI and the managed domain for the go-live subscription", () => {
@@ -126,11 +135,11 @@ describe("buildCheckoutSessionParams — AI receptionist on its own", () => {
     expect(p.line_items).toEqual([{ price: "price_ai_setup", quantity: 1 }]);
   });
 
-  it("never discounts the AI setup: no coupon and no promo field", () => {
+  it("applies the CHRISTMAS coupon to the AI setup too", () => {
     const p = buildCheckoutSessionParams(aiOnly, config);
-    expect(p.discounts).toBeUndefined();
+    expect(p.discounts).toEqual([{ coupon: "coupon_xmas" }]);
     expect(p.allow_promotion_codes).toBeUndefined();
-    expect(p.metadata?.christmas).toBe("yes"); // monthly 50% applied at go-live
+    expect(p.metadata?.christmas).toBe("yes");
   });
 
   it("carries the AI plan, with no website or domain prices", () => {

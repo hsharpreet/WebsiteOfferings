@@ -14,14 +14,14 @@ export function AIReceptionistView() {
   const p = usePagesCopy();
   const a = p.ai;
   const $ = p.price;
-  const faq = [a.faqOver($(AI.overageStandard), $(AI.overagePremium)), ...a.faq];
+  const faq = [a.faqOver($(AI.extraPackPrice), AI.extraPackMinutes), ...a.faq];
 
   return (
     <PortalShell>
       <Flow>
         <FlowIntro eyebrow={a.eyebrow} title={a.title} lead={a.lead}>
           <p className="portal-flow-price">
-            {a.fromPrice(`${$(AI.launchWithWebsite)}${p.perMonth}`)}
+            {a.fromPrice(`${$(AI.launchMonthly)}${p.perMonth}`)}
           </p>
           <p className="portal-flow-price-note">{a.fromNote}</p>
           <div className="portal-hero-actions">
@@ -43,7 +43,7 @@ export function AIReceptionistView() {
               {
                 label: a.compareCostLabel,
                 them: a.compareCostThem($(AI.typicalWageMonthly)),
-                us: a.compareCostUs(`${$(AI.launchWithWebsite)}${p.perMonth}`),
+                us: a.compareCostUs(`${$(AI.launchMonthly)}${p.perMonth}`),
               },
               ...a.compare,
             ]}
@@ -56,22 +56,20 @@ export function AIReceptionistView() {
             <div>
               <h2 className="portal-flow-title">{a.costTitle}</h2>
               <div className="pane portal-plan-card portal-plan-card-featured mt-4">
-                <p className="portal-plan-label">{a.withSite}</p>
+                <p className="portal-plan-label">{p.pricing.monthlyLabel}</p>
                 <p className="portal-plan-amount">
                   <span className="portal-price-was">{$(AI.regularMonthly)}</span>
-                  {$(AI.launchWithWebsite)}<span className="portal-plan-unit">{p.perMonth}</span>
+                  {$(AI.launchMonthly)}<span className="portal-plan-unit">{p.perMonth}</span>
                 </p>
-                <p className="portal-plan-tag">{a.withCode} · {a.regular} {$(AI.regularMonthly)}</p>
-                <p className="portal-plan-note">{a.setupWaived($(AI.setupFee))}</p>
+                <p className="portal-plan-tag">{a.withCode}, {a.firstYear} · {a.regular} {$(AI.regularMonthly)}</p>
               </div>
               <div className="pane portal-plan-card mt-3">
-                <p className="portal-plan-label">{a.alone}</p>
+                <p className="portal-plan-label">{p.pricing.setupLabel}</p>
                 <p className="portal-plan-amount">
-                  <span className="portal-price-was">{$(AI.regularMonthly)}</span>
-                  {$(AI.launchAlone)}<span className="portal-plan-unit">{p.perMonth}</span>
+                  <span className="portal-price-was">{$(AI.setupFee)}</span>
+                  {$(AI.setupLaunch)}
                 </p>
-                <p className="portal-plan-tag">{a.withCode} · {a.regular} {$(AI.regularMonthly)}</p>
-                <p className="portal-plan-note">{a.setupFee($(AI.setupFee))}</p>
+                <p className="portal-plan-tag">{a.withCode} · {a.regular} {$(AI.setupFee)}</p>
               </div>
             </div>
             <div>
@@ -91,14 +89,14 @@ export function AIReceptionistView() {
               <h3 className="portal-tier-name">{a.standardName}</h3>
               <p className="portal-tier-model">{a.standardModel}</p>
               <p className="portal-tier-body">{a.standardBody}</p>
-              <p className="portal-tier-meta">{a.tierExtra($(AI.overageStandard))}</p>
+              <p className="portal-tier-meta">{a.tierExtra($(AI.extraPackPrice), AI.extraPackMinutes)}</p>
             </div>
             <div className="pane portal-tier">
               <p className="portal-tier-tag">+{$(AI.premiumMonthly)}{p.perMonth}</p>
               <h3 className="portal-tier-name">{a.premiumName}</h3>
               <p className="portal-tier-model">{a.premiumModel}</p>
               <p className="portal-tier-body">{a.premiumBody}</p>
-              <p className="portal-tier-meta">{a.tierExtra($(AI.overagePremium))}</p>
+              <p className="portal-tier-meta">{a.tierExtra($(AI.extraPackPrice), AI.extraPackMinutes)}</p>
             </div>
             <div className="pane portal-tier">
               <p className="portal-tier-tag">{a.customTag}</p>

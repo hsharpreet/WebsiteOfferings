@@ -77,7 +77,7 @@ const INCLUDED_AI: [string, string, string][] = [
   ["📞", "A phone number answered by AI, 24/7", "Books, moves and cancels appointments and answers your FAQs."],
   ["⏱️", `${AI.includedMinutes} minutes of calls a month`, `About ${AI.includedCalls} calls. Uses the Standard AI.`],
   ["🗣️", "English, French or Spanish", "It always tells callers it's an automated assistant."],
-  ["🔓", "Cancel anytime", "No contract. 30-day money-back guarantee on setup and your first month."],
+  ["🔓", "Cancel anytime", "No contract. Monthly fees are refundable for your first 30 days."],
 ];
 
 // Shown under the AI receptionist checkbox on the website plan.
@@ -87,7 +87,7 @@ const AI_ADDON_DETAILS = [
   `Up to ${AI.simultaneousCalls} calls at the same time, 24/7`,
   "English, French or Spanish, and your choice of voice",
   "A phone number for your AI, or forward the one you have",
-  "Setup included with your website. Cancel anytime.",
+  `One-time setup ${money(AI.setupFee)} (60% off with CHRISTMAS), added to what you pay now. Cancel anytime.`,
 ];
 
 const TOTAL_STEPS = 5;
@@ -590,7 +590,7 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
       <AddonCard
         title="📞 AI receptionist"
         summary="Answers every call, books visits and answers questions about your prices and hours."
-        price={`+${money(AI.launchWithWebsite)}/mo`}
+        price={`+${money(AI.launchMonthly)}/mo`}
         was={money(AI.regularMonthly)}
         checked={hasAI}
         onToggle={() => toggle("ai_receptionist")}
@@ -646,23 +646,18 @@ function StepAIOptions({ data, patch }: StepProps) {
       <div className="grid gap-3 mb-6">
         <Choice selected={!hasPremium} onClick={() => patch({ addons: data.addons.filter((a) => a !== "ai_premium") })}>
           <span className="text-ice font-semibold text-sm block">Standard · included</span>
-          <span className="text-chrome text-sm">Uses ChatGPT (GPT 5.4 mini). Best for everyday calls: bookings, hours, prices and directions. Extra minutes {money(AI.overageStandard)} each.</span>
+          <span className="text-chrome text-sm">Uses ChatGPT (GPT 5.4 mini). Best for everyday calls: bookings, hours, prices and directions. Extra minutes: {money(AI.extraPackPrice)} per {AI.extraPackMinutes}-minute pack.</span>
         </Choice>
         <Choice selected={hasPremium} onClick={() => patch({ addons: [...data.addons.filter((a) => a !== "ai_premium"), "ai_premium"] })}>
           <span className="flex items-center justify-between gap-3">
             <span>
               <span className="text-ice font-semibold text-sm block">Premium</span>
-              <span className="text-chrome text-sm">A smarter AI (Claude 5.5 Sonnet or ChatGPT GPT 6.1 Sol) for longer, more detailed calls. Extra minutes {money(AI.overagePremium)} each.</span>
+              <span className="text-chrome text-sm">A smarter AI (Claude 5.5 Sonnet or ChatGPT GPT 6.1 Sol) for longer, more detailed calls. It doesn&apos;t add minutes.</span>
             </span>
             <span className="text-pole-red font-semibold text-sm shrink-0">+{money(AI.premiumMonthly)}/mo</span>
           </span>
         </Choice>
       </div>
-      <p className="text-chrome text-xs mb-6">
-        Want it cheaper? With a Bookfront website it&apos;s {money(AI.launchWithWebsite)}/mo and the setup is free —
-        go back to step 1 and choose a website.
-      </p>
-
       <Referral data={data} patch={patch} />
     </>
   );
@@ -714,7 +709,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
         />
         <span className="text-chrome text-xs">
           {quote.codeApplied
-            ? website ? "✓ 60% holiday discount applied." : "✓ 50% holiday discount applied to the monthly."
+            ? `✓ 60% holiday discount applied: one-time fees now, and monthly fees for your first ${PRICING.launchMonths} months.`
             : `Enter CHRISTMAS for the holiday discount, until ${EXTRAS.promoEnds}.`}
         </span>
       </div>
@@ -726,6 +721,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
         <QuoteBlock title={website ? "Monthly, from go-live" : "Monthly, from your AI line going live"} lines={quote.monthlyLines} regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
         <p className="text-chrome text-xs mt-3 m-0">
           Prices in CAD, before GST. Crossed-out amounts are the regular prices.
+          {quote.codeApplied && ` The discounted monthly price is for your first ${PRICING.launchMonths} months; after that the regular price applies.`}
           {website && ` Two change requests a month are included; extra ones are ${money(EXTRAS.extraRevision)} each.`}
           {website && data.languages.length > 0 && ` Languages: ${chosenLanguages(data).join(" and ")}.`}
         </p>
@@ -741,8 +737,9 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 
       <div className="pane p-4 mb-4 text-sm text-chrome">
         <p className="m-0">
-          <strong className="text-ice">30-day money-back guarantee.</strong> Not happy within 30 days of going live?
-          We refund your setup and first month in full.
+          <strong className="text-ice">30-day refund on monthly fees.</strong> Not happy within 30 days of going live?
+          We refund the monthly fees you paid. One-time setup fees are not refunded once work has started.{" "}
+          <Link href="/refund" target="_blank" className="text-ice underline">Refund policy</Link>
         </p>
       </div>
 

@@ -48,12 +48,12 @@ export function PricingView() {
 
   const aiExtras: ExtraRow[] = [
     { label: r.extras.premium, sub: r.extras.premiumSub, value: `+${$(AI.premiumMonthly)}${mo}` },
-    { label: r.extras.minutes, sub: r.extras.minutesSub($(AI.overagePremium)), value: `${$(AI.overageStandard)}/min` },
+    { label: r.extras.minutes, sub: r.extras.minutesSub(AI.extraPackMinutes), value: $(AI.extraPackPrice) },
   ];
   const siteExtras: ExtraRow[] = [
     { label: r.extras.ownDomain, value: r.extras.free },
-    { label: r.extras.domain, sub: r.extras.domainSub, value: `${$(EXTRAS.managedDomainMonthly)}${mo}` },
-    { label: r.extras.priority, value: $(PRICING.priorityFee) },
+    { label: r.extras.domain, sub: r.extras.domainSub, value: `${$(EXTRAS.managedDomainLaunch)}${mo} (${r.regular.toLowerCase()} ${$(EXTRAS.managedDomainMonthly)})` },
+    { label: r.extras.priority, value: `${$(PRICING.priorityLaunch)} (${r.regular.toLowerCase()} ${$(PRICING.priorityFee)})` },
     { label: r.extras.revision, value: $(EXTRAS.extraRevision) },
     { label: r.extras.reviews, value: `${$(EXTRAS.liveReviewsLaunch)}${mo} (${r.regular.toLowerCase()} ${$(EXTRAS.liveReviewsRegular)})` },
     { label: r.extras.languages, value: r.extras.quoted },
@@ -89,7 +89,7 @@ export function PricingView() {
               </div>
             </div>
             <p className="portal-plan-tag">
-              {r.withCode} · {r.regular} {$(PRICING.setupRegular)} + {$(PRICING.monthlyRegular)}{mo}
+              {r.withCode}, {r.firstYear} · {r.regular} {$(PRICING.setupRegular)} + {$(PRICING.monthlyRegular)}{mo}
             </p>
             <ul className="portal-list portal-list-yes">
               {r.websitePoints.map((point) => <li key={point}>{point}</li>)}
@@ -101,23 +101,23 @@ export function PricingView() {
             <h2 className="portal-plan-title">{r.aiTitle}</h2>
             <div className="portal-plan-row">
               <div>
-                <p className="portal-plan-label">{r.aiWithSite}</p>
+                <p className="portal-plan-label">{r.setupLabel}</p>
                 <p className="portal-plan-amount">
-                  <span className="portal-price-was">{$(AI.regularMonthly)}</span>
-                  {$(AI.launchWithWebsite)}<span className="portal-plan-unit">{mo}</span>
+                  <span className="portal-price-was">{$(AI.setupFee)}</span>
+                  {$(AI.setupLaunch)}
                 </p>
-                <p className="portal-plan-note">{r.aiSetupWaived}</p>
               </div>
               <div>
-                <p className="portal-plan-label">{r.aiAlone}</p>
+                <p className="portal-plan-label">{r.monthlyLabel}</p>
                 <p className="portal-plan-amount">
                   <span className="portal-price-was">{$(AI.regularMonthly)}</span>
-                  {$(AI.launchAlone)}<span className="portal-plan-unit">{mo}</span>
+                  {$(AI.launchMonthly)}<span className="portal-plan-unit">{mo}</span>
                 </p>
-                <p className="portal-plan-note">{r.aiSetup($(AI.setupFee))}</p>
               </div>
             </div>
-            <p className="portal-plan-tag">{r.withCode} · {r.regular} {$(AI.regularMonthly)}{mo}</p>
+            <p className="portal-plan-tag">
+              {r.withCode}, {r.firstYear} · {r.regular} {$(AI.setupFee)} + {$(AI.regularMonthly)}{mo}
+            </p>
             <ul className="portal-list portal-list-yes">
               <li>{r.aiMinutes(AI.includedMinutes, AI.includedCalls)}</li>
               <li>{r.aiCalls(AI.simultaneousCalls)}</li>
@@ -162,6 +162,7 @@ export function PricingView() {
             <p className="portal-guarantee-badge" aria-hidden>✓</p>
             <h2 className="portal-flow-title">{r.guaranteeTitle}</h2>
             <p className="text-chrome">{r.guaranteeBody}</p>
+            <Link href="/refund" className="text-ice underline text-sm">{p.footer.refund} →</Link>
           </div>
           <div className="pane portal-guarantee">
             <p className="portal-guarantee-badge" aria-hidden>🔒</p>

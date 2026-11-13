@@ -5,10 +5,10 @@ import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { useLegalCopy } from "@/lib/i18n/context";
 import { PRICING } from "@/lib/pricing";
 
-export function LegalDoc({ kind }: { kind: "privacy" | "terms" }) {
+export function LegalDoc({ kind }: { kind: "privacy" | "terms" | "refund" }) {
   const t = useLegalCopy();
-  const sections = kind === "privacy" ? t.privacy : t.terms;
-  const title = kind === "privacy" ? t.privacyTitle : t.termsTitle;
+  const sections = kind === "privacy" ? t.privacy : kind === "refund" ? t.refund : t.terms;
+  const title = kind === "privacy" ? t.privacyTitle : kind === "refund" ? t.refundTitle : t.termsTitle;
 
   return (
     <>

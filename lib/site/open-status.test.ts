@@ -64,12 +64,15 @@ describe("time helpers", () => {
   });
 
   it("reads wall-clock time in Edmonton on both sides of the DST change", () => {
-    // DST ends at 08:00 UTC on Nov 1 (2 am MDT -> 1 am MST), so 08:30 UTC is 1:30 am MST
-    expect(localNow("America/Edmonton", new Date("2026-11-01T08:30:00Z"))).toMatchObject({
-      date: "2026-11-01",
+    // Uses the 2025 change, which every time-zone database agrees on. Alberta stopped changing
+    // clocks on 2026-11-01 (permanent UTC-6), so a 2026 date gives different answers depending
+    // on how new the machine's time-zone data is.
+    // DST ended at 08:00 UTC on Nov 2, 2025 (2 am MDT -> 1 am MST), so 08:30 UTC is 1:30 am MST
+    expect(localNow("America/Edmonton", new Date("2025-11-02T08:30:00Z"))).toMatchObject({
+      date: "2025-11-02",
       minutes: 90,
     });
-    // 2026-10-31 18:00 UTC = 12 pm MDT
-    expect(localNow("America/Edmonton", new Date("2026-10-31T18:00:00Z")).minutes).toBe(720);
+    // 2025-11-01 18:00 UTC = 12 pm MDT
+    expect(localNow("America/Edmonton", new Date("2025-11-01T18:00:00Z")).minutes).toBe(720);
   });
 });

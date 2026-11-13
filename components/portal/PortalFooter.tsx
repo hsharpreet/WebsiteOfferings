@@ -18,6 +18,7 @@ export function PortalFooter() {
         <Link href="/about#contact">{p.footer.contact}</Link>
         <Link href="/privacy">{t.privacy}</Link>
         <Link href="/terms">{t.terms}</Link>
+        <Link href="/refund">{p.footer.refund}</Link>
         <Link href="/messaging">{p.footer.messaging}</Link>
         {PORTAL_URL && (
           <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer">

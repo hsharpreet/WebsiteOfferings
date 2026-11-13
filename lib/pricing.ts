@@ -1,21 +1,30 @@
 /**
- * What the site charges today, and the regular rate after the launch offer ends.
- * 60% off $499 is $199.60, rounded down to $199.
- * 60% off $125 is $50 exactly.
- * A confirmed referral is another 15% off the launch price:
- * $199 → $169 (rounded down from $169.15) and $50 → $42.50.
+ * What the site charges. These numbers must match the Stripe prices (docs/18).
+ * Regular prices: website $299 setup + $99/mo; AI receptionist $299 setup + $249/mo;
+ * priority $249; managed .ca domain $24.99/mo.
+ * The code CHRISTMAS takes 60% off everything in the order: one-time fees at checkout, and
+ * every monthly fee for the first 12 months after go-live. From month 13 the regular monthly
+ * price applies. The Premium AI model and extra-minute packs are never discounted (they are
+ * priced close to our per-minute cost).
  */
+
+/** Price with the 60% CHRISTMAS discount, rounded to the cent the way Stripe rounds it. */
+export function launchPrice(regular: number): number {
+  return Math.round(regular * 40) / 100;
+}
+
 export const PRICING = {
-  setupRegular: 499,
-  setupLaunch: 199,
-  monthlyRegular: 125,
-  monthlyLaunch: 50,
-  referralSetup: 169,
-  referralMonthly: 42.5,
-  priorityFee: 99,
+  setupRegular: 299,
+  setupLaunch: launchPrice(299),
+  monthlyRegular: 99,
+  monthlyLaunch: launchPrice(99),
+  priorityFee: 249,
+  priorityLaunch: launchPrice(249),
   standardDays: 7,
   priorityDays: 2,
   launchOffPercent: 60,
+  /** How many months of monthly fees the CHRISTMAS discount covers. */
+  launchMonths: 12,
   referralOffPercent: 15,
   phoneDisplay: "(855) 772-2650",
   phoneHref: "tel:+18557722650",
@@ -41,22 +50,24 @@ export const PRICING = {
 } as const;
 
 /**
- * AI receptionist (Retell). Our cost is per minute, so the price defines what is included
- * (ADR 0012). Regular $250/mo. CHRISTMAS: 60% off with a Bookfront website → $99 (rounded
- * down in the customer's favour, like $499 → $199); 50% off on its own → $125. One-time setup
- * covers building the agent and is waived with a website. Premium and overage are never
- * discounted. Cancel anytime.
+ * AI receptionist (Retell). Our cost is per minute (about C$0.16 Standard, C$0.22 Premium), so
+ * the plan defines what is included. $249/mo covers 500 minutes on the Standard model, with or
+ * without a website. Two optional packs, never discounted:
+ * - Premium AI model: +$49/mo. A stronger model; adds no minutes.
+ * - Extra minutes: $79 for 500 more minutes in that month. Added when the 500 run out.
+ * One-time setup $299 covers building the agent. Cancel anytime.
  */
 export const AI_RECEPTIONIST = {
-  regularMonthly: 250,
-  launchWithWebsite: 99,
-  launchAlone: 125,
-  setupFee: 99,
+  regularMonthly: 249,
+  launchMonthly: launchPrice(249),
+  setupFee: 299,
+  setupLaunch: launchPrice(299),
   includedMinutes: 500,
   /** Upgrade to a stronger model (Claude 5.5 Sonnet / GPT 6.1 Sol) for complex calls. */
-  premiumMonthly: 50,
-  overageStandard: 0.25,
-  overagePremium: 0.4,
+  premiumMonthly: 49,
+  /** Extra minutes are sold as a pack, used after the included minutes in the same month. */
+  extraPackMinutes: 500,
+  extraPackPrice: 79,
   /** Plain-language size of the allowance: minutes at a typical 2.5-minute call. */
   includedCalls: 200,
   /** Calls one business can have at once. Retell allows 20 per account across all customers (+US$8/mo each). */
@@ -74,10 +85,12 @@ export const SMS_ALLOWANCE = {
 
 export const EXTRAS = {
   /** We register and manage the customer's own domain. */
-  managedDomainMonthly: 10,
+  managedDomainMonthly: 24.99,
+  managedDomainLaunch: launchPrice(24.99),
   /** Languages included in a website; more are quoted. */
   includedLanguages: 2,
   extraRevision: 25,
+  /** Monthly fees paid in the first 30 days after go-live are refundable (see /refund). */
   guaranteeDays: 30,
   priceLockYears: 5,
   /** Nightly-refreshed Google reviews; regular vs CHRISTMAS. Added by Harry on request. */
@@ -134,9 +147,10 @@ export function isChristmasCode(code: string): boolean {
 
 /**
  * The single source of truth for what the checkout shows and charges.
- * Due now = one-time items (setup, optional priority build, AI setup).
- * Monthly = recurring items, billed from go-live.
- * Priority, Premium AI, the managed domain and overage are flat and never discounted.
+ * Due now = one-time items (website setup, optional priority build, AI setup).
+ * Monthly = recurring items, billed from go-live. With CHRISTMAS, `payable` on a monthly line
+ * is the price for the first PRICING.launchMonths months; `regular` applies after that.
+ * The Premium AI model is flat and never discounted.
  * Referral pricing is applied by Harry after the referral is confirmed (ADR 0011).
  */
 export function computeQuote(input: QuoteInput): Quote {
@@ -145,54 +159,31 @@ export function computeQuote(input: QuoteInput): Quote {
   const withWebsite = plan === "website";
   const wantsAI = !withWebsite || input.addons.includes("ai_receptionist");
   const ai = AI_RECEPTIONIST;
+  const line = (label: string, regular: number, discounted = true): QuoteLine => ({
+    label,
+    regular,
+    payable: codeApplied && discounted ? launchPrice(regular) : regular,
+  });
 
   const dueNowLines: QuoteLine[] = [];
   const monthlyLines: QuoteLine[] = [];
 
   if (withWebsite) {
-    dueNowLines.push({
-      label: "Website setup",
-      regular: PRICING.setupRegular,
-      payable: codeApplied ? PRICING.setupLaunch : PRICING.setupRegular,
-    });
+    dueNowLines.push(line("Website setup", PRICING.setupRegular));
     if (input.delivery === "priority") {
-      dueNowLines.push({
-        label: "Priority build (2 business days)",
-        regular: PRICING.priorityFee,
-        payable: PRICING.priorityFee,
-      });
+      dueNowLines.push(line("Priority build (2 business days)", PRICING.priorityFee));
     }
-    monthlyLines.push({
-      label: "Website monthly",
-      regular: PRICING.monthlyRegular,
-      payable: codeApplied ? PRICING.monthlyLaunch : PRICING.monthlyRegular,
-    });
+    monthlyLines.push(line("Website monthly", PRICING.monthlyRegular));
     if (input.domain === "managed") {
-      monthlyLines.push({
-        label: ".ca domain registered and looked after for you",
-        regular: EXTRAS.managedDomainMonthly,
-        payable: EXTRAS.managedDomainMonthly,
-      });
+      monthlyLines.push(line(".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly));
     }
   }
 
   if (wantsAI) {
-    dueNowLines.push({
-      label: withWebsite ? "AI receptionist setup (waived with a website)" : "AI receptionist setup",
-      regular: ai.setupFee,
-      payable: withWebsite ? 0 : ai.setupFee,
-    });
-    monthlyLines.push({
-      label: `AI receptionist (${ai.includedMinutes} min a month)`,
-      regular: ai.regularMonthly,
-      payable: codeApplied ? (withWebsite ? ai.launchWithWebsite : ai.launchAlone) : ai.regularMonthly,
-    });
+    dueNowLines.push(line("AI receptionist setup", ai.setupFee));
+    monthlyLines.push(line(`AI receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly));
     if (input.addons.includes("ai_premium")) {
-      monthlyLines.push({
-        label: "Premium AI model",
-        regular: ai.premiumMonthly,
-        payable: ai.premiumMonthly,
-      });
+      monthlyLines.push(line("Premium AI model", ai.premiumMonthly, false));
     }
   }
 
