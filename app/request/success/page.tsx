@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { OfferBar } from "@/components/portal/OfferBar";
 import { PortalNav } from "@/components/portal/PortalNav";
 
@@ -8,7 +9,16 @@ export const metadata: Metadata = {
   description: "Thanks — your setup payment went through. Next, tell us your details.",
 };
 
-export default function CheckoutSuccessPage() {
+type Search = Promise<{ session_id?: string | string[] }>;
+
+/** The button to the details form, carrying the checkout session so the details match the payment. */
+async function DetailsLink({ searchParams }: { searchParams: Search }) {
+  const raw = (await searchParams).session_id;
+  const sessionId = typeof raw === "string" && /^cs_[A-Za-z0-9_]{10,200}$/.test(raw) ? raw : "";
+  return <Link href={sessionId ? `/onboarding?session_id=${sessionId}` : "/onboarding"} className="btn btn-primary mb-3">Add my details →</Link>;
+}
+
+export default function CheckoutSuccessPage({ searchParams }: { searchParams: Search }) {
   return (
     <>
       <div className="backdrop" aria-hidden>
@@ -26,11 +36,13 @@ export default function CheckoutSuccessPage() {
           <div className="text-5xl mb-4">🎉</div>
           <h2 className="display text-2xl mb-3 text-ice">Payment received — thank you!</h2>
           <p className="text-chrome mb-6">
-            Your setup is paid and your receipt is on its way by email. Next, tell us your services,
-            team and hours so we can start building. Your monthly subscription begins when your site
-            goes live.
+            Your setup is paid and your receipt is on its way by email. Next, tell us your team,
+            hours, services and prices so we can start: it is ready 5 to 10 business days after we have them.
+            Your first month after going live is free; the monthly fee starts after that, on the same card.
           </p>
-          <Link href="/onboarding" className="btn btn-primary mb-3">Add my details →</Link>
+          <Suspense fallback={<Link href="/onboarding" className="btn btn-primary mb-3">Add my details →</Link>}>
+            <DetailsLink searchParams={searchParams} />
+          </Suspense>
           <div>
             <Link href="/demos" className="btn btn-glass">See a demo while you wait</Link>
           </div>

@@ -1,41 +1,53 @@
 # 6. Pricing and unit economics
 
-Done-for-you model with a one-time onboarding fee + monthly subscription.
+_Updated 2026-11-13, evening (ADR 0015, ADR 0016). Source of truth for numbers: `lib/pricing.ts`.
+Stripe products and IDs: `docs/18-stripe-go-live.md`. The ADR 0016 changes are on the test site only._
 
-Prices are regular rates; the code **CHRISTMAS** (until 31 Dec 2026) gives the launch rate. Source of truth
-for numbers: `lib/pricing.ts` (`PRICING`, `AI_RECEPTIONIST`, `SMS_ALLOWANCE`, `EXTRAS`). Decision: ADR 0012.
+**First month free:** monthly billing starts one month after go-live. In that month the AI
+receptionist includes 100 minutes.
+
+The code **CHRISTMAS** (until 31 Dec 2026) takes **60% off everything in the order**: one-time fees
+at checkout, and every monthly fee for the first 12 months after go-live. From month 13 the regular
+monthly price applies. Regular prices are locked for 5 years.
 
 | Item | Regular (CAD) | With CHRISTMAS | Notes |
 |---|---|---|---|
-| Website setup (one-time) | $499 | $199 | Paid at checkout (ADR 0011). 30-day money-back guarantee on setup + first month. |
-| Website monthly | $125/mo | $50/mo | From go-live. 2 change requests/mo, hosting, booking, email reminders, **500 texts/mo**, 2 languages. |
-| AI receptionist, with a website | $250/mo | **$99/mo** (60% off, rounded down) | 500 min/mo, 5 calls at once, Standard model. Setup **waived**. Cancel anytime. |
-| AI receptionist, on its own | $250/mo | **$125/mo** (50% off) | Same plan, no website. **$99 one-time setup**, not discounted. |
-| Premium AI model | +$50/mo | +$50/mo | Top-tier GPT/Claude. Never discounted. |
-| Extra AI minutes | $0.25/min (Standard) · $0.40/min (Premium) | same | ≈2–3× our cost. Usage email at 80%. |
-| Extra reminder texts | $15 per 1,000 | same | ~1¢/text to us. |
-| .ca domain we register + manage | $10/mo | same | Standard business names only; premium/keyword names quoted first. In the customer's business name; theirs if they leave. Connecting their own domain is free. |
-| Priority build (2 business days) | $99 one-time | same | Never discounted. |
-| Extra change request | $25 each | same | After the 2 included. |
-| More than 2 languages | Quoted | — | |
-| Live Google reviews | $25/mo | $10/mo | Added by Harry on request. |
-| Calendar feed (one-way iCal) | Free | — | ADR 0010. Two-way sync quoted on request. |
-| Subdomain `*.bookfront.ca` | Free | — | |
+| Website setup (one-time) | $299 | $119.60 | Paid at checkout. Not refunded once work has started |
+| Website monthly | $99/mo | $39.60/mo for 12 months | From go-live. Hosting, booking, 2 change requests, email reminders, 500 texts, 2 languages |
+| AI receptionist monthly | $249/mo | $99.60/mo for 12 months | 500 minutes, 5 calls at once, Standard model |
+| AI receptionist monthly, with a website | $224.10/mo (10% off) | $89.64/mo for 12 months | Same plan |
+| AI receptionist setup (one-time) | $299 | $119.60 | Charged with or without a website |
+| Premium AI model | +$49/mo | not discounted | Stronger model. Adds no minutes |
+| Extra AI minutes | $129 per 500 | not discounted | Added when the 500 run out, for that month. Unused minutes do not carry over |
+| Priority build (2 business days) | $249 one-time | $99.60 | |
+| .ca domain we register and manage | $4.99/mo | $2.00/mo for 12 months | Standard names only; premium names quoted. Registered in the customer's name; transfer is free after 12 months as a customer, $50 before. Connecting their own domain is free |
+| Custom logo | $49 once | same | On request. A simple text logo is free |
+| Ads on Google, Facebook, Instagram | Quoted | | On request |
+| Extra change request | $25 each | same | After the 2 included |
+| Extra reminder texts | $15 per 1,000 | same | About 1 cent a text to us |
+| Live Google reviews | $25/mo | $10/mo | Added by Harry on request. Not in Stripe yet |
+| More than 2 languages | Quoted | | |
+| Calendar feed, `*.bookfront.ca` address | Free | | |
 
-> **Open:** Harry to confirm final product name + domain before invoicing customers. Pricing is set.
+**Refunds (bookfront.ca/refund):** the first month is free; the first paid month is refunded in full
+if asked within 30 days of that payment. One-time fees (website setup, AI setup, Priority) are not refunded once work has
+started; refunded in full if the customer cancels before we start.
 
-## Unit economics (approximate, per shop per month)
+## Margin check on the new prices (USD to CAD at 1.40)
 
-| Item | Cost | Note |
-|---|---|---|
-| Stripe fee on $50 | ~$1.75 | ~3.5% Canadian cards |
-| SMS reminders | ~$5–6 at the 500-text cap | ~1¢/text incl. carrier fees; most shops use far less |
-| Email, storage, AI copy | < $0.50 | Mostly free tiers |
-| Custom hostname | $0 (first 100) then US$0.10 | Cloudflare for SaaS |
-| **Gross margin** | **~$45 / shop / month** | ~90% |
+| Plan | Revenue | Our cost at full use | Left |
+|---|---|---|---|
+| AI receptionist, regular | $249 | 500 min x C$0.16 = C$80, number C$3, Stripe about C$8 | about C$158 |
+| AI receptionist, CHRISTMAS year | $99.60 | same C$91 | about C$9 at full use, about C$49 at half use |
+| Premium AI model | $49 | 500 min x C$0.06 extra = C$30 | about C$19 |
+| Extra minutes pack, Standard | $129 | 500 min x C$0.16 = C$80 | about C$49 at full use |
+| Extra minutes pack, Premium | $129 | 500 min x C$0.22 = C$110 | about C$19 at full use |
+| Website monthly, CHRISTMAS year | $39.60 | texts up to C$6, Stripe C$1.50, hosting share | about C$30 |
+| Managed .ca domain, regular | $4.99/mo = $59.88 a year | a .ca name is about C$15-20 a year | about C$40-45 a year |
+| Managed .ca domain, CHRISTMAS year | $2.00/mo = $24 a year | same | about C$4-9 in year one |
+| AI receptionist free month | $0 | 100 min x C$0.16 = C$16 | costs up to C$16 per new AI customer |
 
-Onboarding fee ($199) covers Harry's ~2 hours of build time at first; recovers in ~4 months at $50/mo.
-Break-even at ~5 shops if hosting + tools cost ~$250/month total.
+Open: raise the Extra minutes pack (suggested $129), or price it by model.
 
 ## AI receptionist margin (per shop; Retell list prices checked 2026-10-30, USD→CAD assumed 1.40)
 Per minute, USD: voice engine $0.055 + voice $0.015 + telephony $0.015 + knowledge base $0.005 + AI model.

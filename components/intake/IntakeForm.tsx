@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { NOTES_MAX } from "@/lib/checkout";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
@@ -9,6 +9,8 @@ import {
   AI_RECEPTIONIST as AI,
   computeQuote,
   EXTRAS,
+  isChristmasCode,
+  launchPrice,
   money,
   PRICING,
   type Delivery,
@@ -41,6 +43,8 @@ interface IntakeData {
   delivery: Delivery;
   domain: DomainChoice;
   ownDomain: string;
+  /** The .ca name they would like, when we register it for them. */
+  wantedDomain: string;
   /** Up to two included; "Other" asks which. */
   languages: string[];
   otherLanguage: string;
@@ -77,7 +81,8 @@ const INCLUDED_AI: [string, string, string][] = [
   ["📞", "A phone number answered by AI, 24/7", "Books, moves and cancels appointments and answers your FAQs."],
   ["⏱️", `${AI.includedMinutes} minutes of calls a month`, `About ${AI.includedCalls} calls. Uses the Standard AI.`],
   ["🗣️", "English, French or Spanish", "It always tells callers it's an automated assistant."],
-  ["🔓", "Cancel anytime", "No contract. Monthly fees are refundable for your first 30 days."],
+  ["🎁", "First month free", `Your first month after going live is on us, with ${AI.freeMonthMinutes} minutes of calls to try it.`],
+  ["🔓", "Cancel anytime", "No contract. Your first paid month is refunded if you ask within 30 days."],
 ];
 
 // Shown under the AI receptionist checkbox on the website plan.
@@ -87,12 +92,13 @@ const AI_ADDON_DETAILS = [
   `Up to ${AI.simultaneousCalls} calls at the same time, 24/7`,
   "English, French or Spanish, and your choice of voice",
   "A phone number for your AI, or forward the one you have",
-  `One-time setup ${money(AI.setupFee)} (60% off with CHRISTMAS), added to what you pay now. Cancel anytime.`,
+  `Your first month is free, with ${AI.freeMonthMinutes} minutes of calls to try it`,
+  `One-time setup ${money(AI.setupFee)}, added to what you pay now. Cancel anytime.`,
 ];
 
 const TOTAL_STEPS = 5;
 // v3: steps were renumbered (contact details first, 2026-11-10); older drafts are dropped.
-const STORAGE_KEY = "bookfront_intake_v3";
+const STORAGE_KEY = "bookfront_intake_v4";
 
 const defaultData = (): IntakeData => ({
   plan: "",
@@ -111,6 +117,7 @@ const defaultData = (): IntakeData => ({
   delivery: "standard",
   domain: "subdomain",
   ownDomain: "",
+  wantedDomain: "",
   languages: [],
   otherLanguage: "",
   referrer: "",
@@ -253,6 +260,7 @@ function IntakeFormBody() {
           delivery: data.delivery,
           domain: data.domain,
           ownDomain: data.ownDomain,
+          wantedDomain: data.wantedDomain,
           languages: chosenLanguages(data),
           code: data.promoCode,
           referrer: data.referrer,
@@ -280,12 +288,15 @@ function IntakeFormBody() {
   return (
     <div className="pane intake-pane">
       <ProgressBar step={step} />
+      {step > 1 && step < TOTAL_STEPS && <PromoBanner data={data} patch={patch} />}
 
       {step === 1 && <StepContact data={data} patch={patch} />}
       {step === 2 && <StepPlanAndType data={data} patch={patch} />}
       {step === 3 && <StepBusinessInfo data={data} patch={patch} />}
       {step === 4 && (data.plan === "website" ? <StepWebsiteOptions data={data} patch={patch} /> : <StepAIOptions data={data} patch={patch} />)}
       {step === 5 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />}
+
+      {step > 1 && step < TOTAL_STEPS && <RunningTotal data={data} />}
 
       {step < TOTAL_STEPS && (
         <div className="intake-nav">
@@ -329,6 +340,122 @@ function Choice({ selected, onClick, children }: { selected: boolean; onClick: (
   );
 }
 
+/** A price, with the regular price crossed out beside it when the code lowers it. */
+function Price({ regular, payable, suffix = "", plus = false }: { regular: number; payable: number; suffix?: string; plus?: boolean }) {
+  return (
+    <span className="intake-price">
+      {payable !== regular && <span className="intake-price-was">{money(regular)}</span>}
+      <span className="intake-price-now">{plus ? "+" : ""}{money(payable)}{suffix}</span>
+    </span>
+  );
+}
+
+/** What a price becomes with the code the person has applied (if any). */
+function withCode(data: IntakeData, regular: number): number {
+  return isChristmasCode(data.promoCode) ? launchPrice(regular) : regular;
+}
+
+/** Steps 2 to 4: the holiday code, with a button to apply it so every price shown is the real one. */
+function PromoBanner({ data, patch }: StepProps) {
+  if (isChristmasCode(data.promoCode)) {
+    return (
+      <p className="intake-promo is-on" role="status">
+        ✓ Code CHRISTMAS applied: {PRICING.launchOffPercent}% off your setup fees and your first {PRICING.launchMonths} months.
+      </p>
+    );
+  }
+  return (
+    <p className="intake-promo">
+      <span>🎄 Code <strong>CHRISTMAS</strong>: {PRICING.launchOffPercent}% off setup fees and your first {PRICING.launchMonths} months. Until {EXTRAS.promoEnds}.</span>
+      <button type="button" className="intake-promo-btn" onClick={() => patch({ promoCode: "CHRISTMAS" })}>Apply code</button>
+    </p>
+  );
+}
+
+/** Steps 2 to 4: what the choices so far add up to. */
+function RunningTotal({ data }: { data: IntakeData }) {
+  if (!data.plan) return null;
+  const quote = computeQuote({ plan: data.plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
+  return (
+    <div className="intake-running" aria-live="polite">
+      <span>
+        <span className="intake-running-label">Today</span>
+        <Price regular={quote.dueNowRegular} payable={quote.dueNowPayable} />
+      </span>
+      <span>
+        <span className="intake-running-label">Then, after your free first month</span>
+        <Price regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
+      </span>
+    </div>
+  );
+}
+
+/** A big tick-box tile for step 2. */
+function PickTile({ checked, onToggle, title, body, children }: { checked: boolean; onToggle: () => void; title: string; body: string; children: ReactNode }) {
+  return (
+    <label className={`pane intake-pick${checked ? " is-on" : ""}`}>
+      <input type="checkbox" checked={checked} onChange={onToggle} />
+      <span className="intake-pick-text">
+        <span className="text-ice font-semibold text-sm block">{title}</span>
+        <span className="text-chrome text-sm block">{body}</span>
+        <span className="intake-pick-prices">{children}</span>
+      </span>
+    </label>
+  );
+}
+
+/** Street address with suggestions from Google (Canada). Typing freely always works. */
+function AddressField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [open, setOpen] = useState(false);
+  const session = useRef("");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastPicked = useRef("");
+
+  const lookUp = (text: string) => {
+    if (timer.current) clearTimeout(timer.current);
+    if (text.trim().length < 4 || text === lastPicked.current) {
+      setSuggestions([]);
+      return;
+    }
+    timer.current = setTimeout(async () => {
+      try {
+        if (!session.current) session.current = crypto.randomUUID();
+        const res = await fetch(`/api/places/autocomplete?q=${encodeURIComponent(text)}&session=${session.current}`);
+        if (!res.ok) return;
+        const body = (await res.json()) as { suggestions?: string[] };
+        setSuggestions(body.suggestions ?? []);
+        setOpen(true);
+      } catch {
+        // No suggestions: the person just types the address.
+      }
+    }, 350);
+  };
+
+  return (
+    <div className="intake-suggest">
+      <input id="address" className="intake-input" type="text" placeholder="Start typing your street address" maxLength={200}
+        autoComplete="off" role="combobox" aria-expanded={open && suggestions.length > 0} aria-controls="address-suggestions"
+        value={value}
+        onChange={(e) => { onChange(e.target.value); lookUp(e.target.value); }}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onFocus={() => setOpen(true)} />
+      {open && suggestions.length > 0 && (
+        <ul id="address-suggestions" className="intake-suggest-list" role="listbox">
+          {suggestions.map((text) => (
+            <li key={text} role="option" aria-selected={false}>
+              <button type="button" onMouseDown={(e) => e.preventDefault()}
+                onClick={() => { lastPicked.current = text; session.current = ""; onChange(text); setSuggestions([]); setOpen(false); }}>
+                {text}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function IncludedList({ items }: { items: [string, string, string][] }) {
   return (
     <div className="pane p-4 mb-2">
@@ -352,12 +479,11 @@ function IncludedList({ items }: { items: [string, string, string][] }) {
  * opens or closes those details without changing the choice.
  */
 function AddonCard({
-  title, summary, price, was, checked, onToggle, details, children,
+  title, summary, price, checked, onToggle, details, children,
 }: {
   title: string;
   summary: string;
-  price: string;
-  was?: string;
+  price: ReactNode;
   checked: boolean;
   onToggle: () => void;
   details: string[];
@@ -380,10 +506,7 @@ function AddonCard({
           <span className="text-ice font-semibold text-sm block">{title}</span>
           <span className="text-chrome text-sm">{summary}</span>
         </span>
-        <span className="text-right shrink-0">
-          <span className="text-pole-red font-semibold text-sm block">{price}</span>
-          {was && <span className="text-chrome text-xs line-through">{was}</span>}
-        </span>
+        <span className="text-right shrink-0">{price}</span>
       </label>
       <button type="button" className="intake-addon-toggle" aria-expanded={open} onClick={() => setOpenOverride(!open)}>
         What&apos;s included <span aria-hidden>{open ? "▲" : "▼"}</span>
@@ -402,20 +525,43 @@ function AddonCard({
 
 // ── Step 2: Plan + business type ───────────────────────────────────
 function StepPlanAndType({ data, patch }: StepProps) {
+  const wantsWebsite = data.plan === "website";
+  const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
+  /** The plan and add-ons are derived from the two tick boxes. */
+  const choose = (website: boolean, ai: boolean) => {
+    const rest = data.addons.filter((a) => a !== "ai_receptionist" && (ai || a !== "ai_premium"));
+    if (website) patch({ plan: "website", addons: ai ? [...rest, "ai_receptionist"] : rest });
+    else if (ai) patch({ plan: "ai_only", addons: rest });
+    else patch({ plan: "", addons: [] });
+  };
+  const aiMonthly = wantsWebsite ? AI.bundleMonthly : AI.regularMonthly;
+
   return (
     <>
       <h2 className="display text-2xl mb-1 text-ice">What would you like?</h2>
-      <p className="text-chrome mb-4 text-sm">You can add the AI receptionist to a website later, too.</p>
-      <div className="grid gap-3 mb-6">
-        <Choice selected={data.plan === "website"} onClick={() => patch({ plan: "website" })}>
-          <span className="text-ice font-semibold text-sm block">🪟 A website with online booking</span>
-          <span className="text-chrome text-sm">Built for you, with reminders. Add the AI receptionist if you like.</span>
-        </Choice>
-        <Choice selected={data.plan === "ai_only"} onClick={() => patch({ plan: "ai_only" })}>
-          <span className="text-ice font-semibold text-sm block">📞 The AI receptionist only</span>
-          <span className="text-chrome text-sm">A phone line answered by AI, 24/7. No website needed.</span>
-        </Choice>
+      <p className="text-chrome mb-4 text-sm">Tick one or both. Each has a one-time setup fee today, then a monthly fee. Your first month is free.</p>
+      <div className="grid gap-3 mb-3">
+        <PickTile checked={wantsWebsite} onToggle={() => choose(!wantsWebsite, wantsAI)}
+          title="🪟 A website with online booking"
+          body="Custom-built for you, with booking, reminders, hosting and two changes a month.">
+          <span><span className="intake-pick-label">One-time setup</span><Price regular={PRICING.setupRegular} payable={withCode(data, PRICING.setupRegular)} /></span>
+          <span><span className="intake-pick-label">Monthly</span><Price regular={PRICING.monthlyRegular} payable={withCode(data, PRICING.monthlyRegular)} suffix="/mo" /></span>
+        </PickTile>
+        <PickTile checked={wantsAI} onToggle={() => choose(wantsWebsite, !wantsAI)}
+          title={wantsWebsite ? "📞 Add the AI receptionist" : "📞 The AI receptionist"}
+          body={`A phone line answered by AI, 24/7, with ${AI.includedMinutes} minutes of calls a month. Works with or without a website.`}>
+          <span><span className="intake-pick-label">One-time setup</span><Price regular={AI.setupFee} payable={withCode(data, AI.setupFee)} /></span>
+          <span><span className="intake-pick-label">Monthly</span><Price regular={AI.regularMonthly} payable={withCode(data, aiMonthly)} suffix="/mo" /></span>
+          <span className={`intake-pick-deal${wantsWebsite ? " is-on" : ""}`}>
+            {wantsWebsite
+              ? `✓ ${AI.bundleOffPercent}% off the monthly fee, because you are getting a website too`
+              : `Get a website too and the AI monthly fee is ${AI.bundleOffPercent}% lower`}
+          </span>
+        </PickTile>
       </div>
+      <p className="text-chrome text-xs mb-6">
+        Prices in CAD, before GST. Add-ons such as your own .ca domain, the Premium AI and Priority delivery are on the next screens.
+      </p>
 
       <h3 className="text-ice font-semibold mb-1">What type of business?</h3>
       <p className="text-chrome mb-4 text-sm">Choose the one that fits best.</p>
@@ -495,8 +641,7 @@ function StepBusinessInfo({ data, patch }: StepProps) {
       </div>
       <div className="intake-field">
         <label className="intake-label" htmlFor="address">Business address (optional)</label>
-        <input id="address" className="intake-input" type="text" placeholder="Street address" maxLength={200}
-          value={data.address} onChange={(e) => patch({ address: e.target.value })} />
+        <AddressField value={data.address} onChange={(address) => patch({ address })} />
         <span className="text-chrome text-xs">We use this for your Google Maps pin. Work from home? Leave it blank.</span>
       </div>
       <div className="intake-field">
@@ -576,7 +721,7 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
               <span className="text-ice font-semibold text-sm block">Get me a .ca domain</span>
               <span className="text-chrome text-sm">A simple name based on your business, like yourbusiness.ca. We buy it, renew it and look after it. Short or keyword names can cost much more, so we confirm the price first.</span>
             </span>
-            <span className="text-pole-red font-semibold text-sm shrink-0">+{money(EXTRAS.managedDomainMonthly)}/mo</span>
+            <span className="shrink-0"><Price plus regular={EXTRAS.managedDomainMonthly} payable={withCode(data, EXTRAS.managedDomainMonthly)} suffix="/mo" /></span>
           </span>
         </Choice>
       </div>
@@ -584,14 +729,23 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
         <input className="intake-input mb-2" placeholder="yourbusiness.ca" value={data.ownDomain}
           onChange={(e) => patch({ ownDomain: e.target.value })} />
       )}
+      {data.domain === "managed" && (
+        <>
+          <input className="intake-input mb-1" placeholder="The name you would like, e.g. yourbusiness.ca" maxLength={200}
+            value={data.wantedDomain} onChange={(e) => patch({ wantedDomain: e.target.value })} />
+          <p className="text-chrome text-xs mb-2">
+            We check that it is free and confirm with you before buying. It is registered in your business&apos;s name, and we renew and look after it.
+            If you leave, we transfer it to you; a one-time {money(EXTRAS.domainReleaseFee)} transfer fee applies in your first 12 months.
+          </p>
+        </>
+      )}
 
       {/* AI receptionist */}
       <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Optional add-ons</h3>
       <AddonCard
         title="📞 AI receptionist"
         summary="Answers every call, books visits and answers questions about your prices and hours."
-        price={`+${money(AI.launchMonthly)}/mo`}
-        was={money(AI.regularMonthly)}
+        price={<Price plus regular={AI.regularMonthly} payable={withCode(data, AI.bundleMonthly)} suffix="/mo" />}
         checked={hasAI}
         onToggle={() => toggle("ai_receptionist")}
         details={AI_ADDON_DETAILS}
@@ -599,19 +753,26 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
         <label className="intake-addon-upgrade">
           <input type="checkbox" checked={hasPremium} onChange={() => toggle("ai_premium")} disabled={!hasAI} />
           <span>
-            <span className="text-ice font-semibold">Upgrade to Premium AI (+{money(AI.premiumMonthly)}/mo)</span>
+            <span className="text-ice font-semibold">Upgrade to Premium AI (+{money(AI.premiumMonthly)}/mo, not discounted)</span>
             <span className="block text-chrome">Claude (5.5 Sonnet) or ChatGPT (GPT 6.1 Sol), for longer and more detailed calls. Most businesses don&apos;t need it.</span>
           </span>
         </label>
         <Link href="/ai-receptionist" target="_blank" className="text-ice underline text-xs">How the AI receptionist works</Link>
       </AddonCard>
-      <p className="text-chrome text-xs mt-3 mb-0">Coming soon: {ADDONS_SOON.join(" · ")}</p>
+      <p className="text-chrome text-xs mt-3 mb-0">
+        The AI monthly fee is {AI.bundleOffPercent}% lower with a website ({money(AI.bundleMonthly)} instead of {money(AI.regularMonthly)}).
+        Coming soon: {ADDONS_SOON.join(" · ")}.
+      </p>
+      <p className="text-chrome text-xs mt-2 mb-0">
+        Want a custom logo ({money(EXTRAS.logoDesign)} once; a simple text logo is free) or help running ads on Google, Facebook and Instagram (quoted)?
+        Tell us in the notes on the last screen.
+      </p>
 
       {/* Delivery */}
       <h3 className="text-ice font-semibold text-sm mb-2 mt-6">How fast should it go live?</h3>
       <div className="grid gap-3 mb-6">
         <Choice selected={data.delivery === "standard"} onClick={() => patch({ delivery: "standard" })}>
-          <span className="text-ice font-semibold text-sm block">Standard · {PRICING.standardDays} business days · included</span>
+          <span className="text-ice font-semibold text-sm block">Standard · {PRICING.standardDaysMin} to {PRICING.standardDaysMax} business days · included</span>
           <span className="text-chrome text-sm">The usual pace. No extra fee.</span>
         </Choice>
         <Choice selected={data.delivery === "priority"} onClick={() => patch({ delivery: "priority" })}>
@@ -620,7 +781,7 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
               <span className="text-ice font-semibold text-sm block">Priority · {PRICING.priorityDays} business days</span>
               <span className="text-chrome text-sm">Added to your total now.</span>
             </span>
-            <span className="text-pole-red font-semibold text-sm shrink-0">+{money(PRICING.priorityFee)}</span>
+            <span className="shrink-0"><Price plus regular={PRICING.priorityFee} payable={withCode(data, PRICING.priorityFee)} /></span>
           </span>
         </Choice>
       </div>
@@ -654,7 +815,7 @@ function StepAIOptions({ data, patch }: StepProps) {
               <span className="text-ice font-semibold text-sm block">Premium</span>
               <span className="text-chrome text-sm">A smarter AI (Claude 5.5 Sonnet or ChatGPT GPT 6.1 Sol) for longer, more detailed calls. It doesn&apos;t add minutes.</span>
             </span>
-            <span className="text-pole-red font-semibold text-sm shrink-0">+{money(AI.premiumMonthly)}/mo</span>
+            <span className="intake-price-now shrink-0">+{money(AI.premiumMonthly)}/mo</span>
           </span>
         </Choice>
       </div>
@@ -681,50 +842,94 @@ function Referral({ data, patch }: StepProps) {
 }
 
 // ── Step 5: Review & pay ───────────────────────────────────────────
+/** A date some days from now, e.g. "28 December 2026". */
+function dateInDays(days: number): string {
+  const d = new Date(Date.now() + days * 86400000);
+  return d.toLocaleDateString("en-CA", { day: "numeric", month: "long", year: "numeric" });
+}
+
 function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps & { onSubmit: () => void; onBack: () => void; submitting: boolean }) {
   const [agreed, setAgreed] = useState(false);
+  const [draftCode, setDraftCode] = useState(data.promoCode);
+  const [codeRejected, setCodeRejected] = useState(false);
   const website = data.plan === "website";
+  const hasAI = !website || data.addons.includes("ai_receptionist");
   const quote = computeQuote({ plan: data.plan as Plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
-  const days = data.delivery === "priority" ? PRICING.priorityDays : PRICING.standardDays;
+  const savedNow = quote.dueNowRegular - quote.dueNowPayable;
+  const savedMonthly = Math.round((quote.monthlyLater - quote.monthlyPayable) * 100) / 100;
+  const standard = `${PRICING.standardDaysMin} to ${PRICING.standardDaysMax} business days`;
+
+  const applyCode = () => {
+    const code = draftCode.trim();
+    setCodeRejected(code !== "" && !isChristmasCode(code));
+    patch({ promoCode: isChristmasCode(code) ? "CHRISTMAS" : "" });
+  };
 
   return (
     <>
       <h2 className="display text-2xl mb-1 text-ice">Review and pay</h2>
       <p className="text-chrome mb-6 text-sm">
-        {website
-          ? `You pay the one-time setup now. The monthly starts when your site goes live, in ${days} business days.`
-          : "You pay the one-time setup now. The monthly starts when your AI line is set up and live."}
+        You pay the one-time setup today. Your first month after going live is free, so the monthly fee starts later, on the same card.
       </p>
 
       {/* Promo code */}
       <div className="intake-field">
         <label className="intake-label" htmlFor="promo">Discount code</label>
-        <input
-          id="promo"
-          className="intake-input"
-          type="text"
-          value={data.promoCode}
-          placeholder="Optional"
-          onChange={(e) => patch({ promoCode: e.target.value })}
-        />
-        <span className="text-chrome text-xs">
-          {quote.codeApplied
-            ? `✓ 60% holiday discount applied: one-time fees now, and monthly fees for your first ${PRICING.launchMonths} months.`
-            : `Enter CHRISTMAS for the holiday discount, until ${EXTRAS.promoEnds}.`}
-        </span>
+        <div className="intake-code-row">
+          <input
+            id="promo"
+            className="intake-input"
+            type="text"
+            value={draftCode}
+            autoCapitalize="characters"
+            onChange={(e) => { setDraftCode(e.target.value); setCodeRejected(false); }}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
+          />
+          <button type="button" className="btn btn-glass" onClick={applyCode}>Apply</button>
+        </div>
+        {quote.codeApplied ? (
+          <p className="intake-promo is-on mt-2" role="status">
+            ✓ CHRISTMAS applied. You save {money(savedNow)} today{savedMonthly > 0 ? ` and ${money(savedMonthly)} a month for your first ${PRICING.launchMonths} months` : ""}.
+          </p>
+        ) : codeRejected ? (
+          <span className="text-chrome text-xs">
+            We don&apos;t know that code. If you have another code, you can enter it on the payment page.
+          </span>
+        ) : null}
       </div>
 
       {/* Quote */}
       <div className="pane p-4 mb-4">
-        <QuoteBlock title="Due now (one-time)" lines={quote.dueNowLines} regular={quote.dueNowRegular} payable={quote.dueNowPayable} suffix="" />
+        <QuoteBlock title="Due today (one-time)" lines={quote.dueNowLines} regular={quote.dueNowRegular} payable={quote.dueNowPayable} suffix="" />
         <div className="h-px bg-white/10 my-3" />
-        <QuoteBlock title={website ? "Monthly, from go-live" : "Monthly, from your AI line going live"} lines={quote.monthlyLines} regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
+        <p className="intake-free-month">🎁 First month free</p>
+        <QuoteBlock title="Monthly, after your free first month" lines={quote.monthlyLines} regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
         <p className="text-chrome text-xs mt-3 m-0">
+          Nothing monthly is charged today. Your first monthly payment is on about <strong className="text-ice">{dateInDays(quote.trialDays)}</strong>:
+          that allows for the build and then your free first month. If your launch is later, we move that date so the month after launch is still free.
+          {hasAI && ` The free month includes ${AI.freeMonthMinutes} minutes of AI calls; after that the plan has ${AI.includedMinutes} minutes a month.`}
+        </p>
+        <p className="text-chrome text-xs mt-2 m-0">
           Prices in CAD, before GST. Crossed-out amounts are the regular prices.
-          {quote.codeApplied && ` The discounted monthly price is for your first ${PRICING.launchMonths} months; after that the regular price applies.`}
+          {quote.codeApplied && ` The discounted monthly price is for your first ${PRICING.launchMonths} months; after that it is ${money(quote.monthlyLater)}/mo.`}
           {website && ` Two change requests a month are included; extra ones are ${money(EXTRAS.extraRevision)} each.`}
           {website && data.languages.length > 0 && ` Languages: ${chosenLanguages(data).join(" and ")}.`}
         </p>
+      </div>
+
+      {/* When it will be ready */}
+      <div className="pane p-4 mb-4 text-sm text-chrome">
+        <p className="text-ice font-semibold m-0 mb-1">When it will be ready</p>
+        <ul className="portal-list portal-list-yes m-0">
+          {website && (
+            <li>
+              Website: {data.delivery === "priority" ? `${PRICING.priorityDays} business days (Priority)` : standard}, counted from the day we have your services, team and hours.
+            </li>
+          )}
+          {hasAI && (
+            <li>AI receptionist: {standard}, counted from the day you have given us everything it should know: hours, services, prices and common questions.</li>
+          )}
+        </ul>
       </div>
 
       <div className="intake-field">
@@ -737,8 +942,8 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 
       <div className="pane p-4 mb-4 text-sm text-chrome">
         <p className="m-0">
-          <strong className="text-ice">30-day refund on monthly fees.</strong> Not happy within 30 days of going live?
-          We refund the monthly fees you paid. One-time setup fees are not refunded once work has started.{" "}
+          <strong className="text-ice">Try it for a month, free.</strong> Still not happy after your first paid month?
+          Tell us within {EXTRAS.guaranteeDays} days of that payment and we refund that monthly fee. One-time setup fees are not refunded once work has started.{" "}
           <Link href="/refund" target="_blank" className="text-ice underline">Refund policy</Link>
         </p>
       </div>
@@ -783,7 +988,7 @@ function QuoteBlock({
       {lines.map((line) => (
         <div key={line.label} className="flex justify-between gap-3 mb-1 text-sm">
           <span className="text-chrome">{line.label}</span>
-          <span className="text-ice shrink-0">
+          <span className={`shrink-0 ${line.payable !== line.regular ? "intake-saved" : "text-ice"}`}>
             {line.payable !== line.regular && (
               <span className="text-chrome line-through mr-2">{money(line.regular)}</span>
             )}
@@ -793,7 +998,7 @@ function QuoteBlock({
       ))}
       <div className="flex justify-between mt-2 pt-2 border-t border-white/10">
         <span className="text-ice font-semibold text-sm">Total</span>
-        <span className="text-ice font-semibold">
+        <span className={`font-semibold ${payable !== regular ? "intake-saved" : "text-ice"}`}>
           {payable !== regular && (
             <span className="text-chrome line-through mr-2 font-normal">{money(regular)}</span>
           )}
@@ -805,7 +1010,7 @@ function QuoteBlock({
 }
 
 function ConfirmationScreen({ data }: { data: IntakeData }) {
-  const days = data.delivery === "priority" ? PRICING.priorityDays : PRICING.standardDays;
+  const days = data.delivery === "priority" ? String(PRICING.priorityDays) : `${PRICING.standardDaysMin} to ${PRICING.standardDaysMax}`;
   const website = data.plan === "website";
   return (
     <div className="pane intake-pane text-center">
@@ -817,7 +1022,7 @@ function ConfirmationScreen({ data }: { data: IntakeData }) {
       <p className="text-chrome mb-6">
         {website
           ? <>Next, we&apos;ll collect your services, team and hours, then build your site. We&apos;ll email
-            <strong className="text-ice"> {data.email}</strong> your receipt and the first draft within {days} business days.</>
+            <strong className="text-ice"> {data.email}</strong> your receipt and the first draft within {days} business days of having your details.</>
           : <>Next, we&apos;ll collect your hours, services and common questions to set up your AI receptionist. We&apos;ll email
             <strong className="text-ice"> {data.email}</strong> your receipt and next steps.</>}{" "}
         <a className="text-ice underline" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">Book a free call</a> if you want to talk it through.

@@ -5,7 +5,7 @@ import { buildCheckoutSessionParams, type CheckoutInput } from "@/lib/checkout";
 /**
  * Creates a Stripe Checkout Session for a new shop and returns its URL (ADR 0011).
  * Service-role call site; returns 501 until Stripe is configured so the UI can fall back
- * gracefully. Persisting the site_request is handled by the webhook (Slice 3).
+ * gracefully. The sign-up is emailed to us by the Stripe webhook (app/api/stripe/webhook).
  */
 export async function POST(req: NextRequest) {
   if (!isStripeConfigured()) {
@@ -28,11 +28,11 @@ export async function POST(req: NextRequest) {
     pricePriority: process.env.STRIPE_PRICE_PRIORITY!,
     priceMonthly: process.env.STRIPE_PRICE_MONTHLY!,
     priceAiReceptionist: process.env.STRIPE_PRICE_AI_RECEPTIONIST!,
+    priceAiReceptionistBundle: process.env.STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE || undefined,
     priceAiSetup: process.env.STRIPE_PRICE_AI_SETUP ?? "",
     priceAiPremium: process.env.STRIPE_PRICE_AI_PREMIUM ?? "",
     priceManagedDomain: process.env.STRIPE_PRICE_MANAGED_DOMAIN ?? "",
     couponChristmas: process.env.STRIPE_COUPON_CHRISTMAS || undefined,
-    couponChristmasMonthly: process.env.STRIPE_COUPON_CHRISTMAS_MONTHLY || undefined,
     appUrl: process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin,
   };
 

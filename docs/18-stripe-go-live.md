@@ -1,133 +1,117 @@
-# 18. Set up Stripe for Bookfront
+# 18. Stripe for Bookfront
 
-_Written 2026-11-03. About 1 hour, plus Stripe's review (usually 1 to 3 days). Do it in **test
-mode** first, then repeat steps 3 to 5 in live mode. ADR 0011 explains how checkout works._
+_Rewritten 2026-11-13 to match what is in Stripe. **The evening changes (ADR 0016) are in the
+sandbox and on the test site only; the live account still has the afternoon catalogue.** See
+"Going live with ADR 0016" at the end._
 
-Keys go into the server's `.env` file only. Never paste them into chat or Git.
+_ Keys stay in `/opt/bookfront/.env` on the server.
+Never paste them into chat or Git. Price IDs and coupon IDs are safe to share._
 
-## What works once this is done
+## Accounts
 
-- The sign-up form takes the setup payment and saves the card. Stripe emails the receipt.
-- Each sign-up's details appear in Stripe, under the payment's **Metadata**. Check there until
-  WEB-011 emails them to you.
-- **Not automatic yet (WEB-016):** monthly billing. When a site goes live, you start the
-  subscription by hand (step 6).
+| Account | Use | Key on the server |
+|---|---|---|
+| **bookfront.ca** (`acct_1Ub6vtGWsxNM1ILC`), live | Real payments. Statement descriptor `BOOKFRONT` | `STRIPE_SECRET_KEY` (a restricted `rk_live_` key; it can read and write products, prices, coupons, checkout, customers, subscriptions, refunds) |
+| **Tru Agentic AI Inc sandbox** (`acct_1Ub4YLKIALrFelw6`), test | Test payments | `STRIPE_SECRET_TEST_KEY` |
 
-## 1. Account
+## Products and prices (CAD, tax code SaaS business use, tax exclusive)
 
-At dashboard.stripe.com, sign up or open your account, then **Activate payments**:
-
-| Field | Enter |
-|---|---|
-| Country | Canada |
-| Business type | Company, then **Private corporation** |
-| Legal business name | Tru Agentic AI Inc. |
-| Business number | 759274830 (the 9-digit CRA number) |
-| Registered address | The corporation's registered address |
-| Doing business as | Bookfront |
-| Website | https://bookfront.ca |
-| Industry | Software, or Computer programming / web design services |
-| Product description | "Done-for-you websites with online booking, and AI phone receptionists, for small service businesses in Alberta. Customers pay a one-time setup fee online, then a monthly subscription once their site goes live." |
-| Representative | You, as director. Your ID and details go only into Stripe |
-| Owners and directors | You, with your ownership share |
-| Bank account | The corporation's business account |
-| Statement descriptor | `BOOKFRONT` |
-| Shortened descriptor | `BOOKFRONT` |
-| Support email | hello@bookfront.ca |
-| Support phone | (855) 772-2650, the same number as the site |
-| Currency | CAD |
-
-Turn on two-step login. Stripe reviews the site, so the Terms, Privacy and refund policy pages
-must stay reachable from the footer. They already are.
-
-## 2. Business details for receipts
-
-**Settings**, then **Business**, then **Public details**: add the Bookfront logo and colour.
-
-**Settings**, then **Customer emails**: turn on **Successful payments** and **Refunds**.
-
-**Tax:** don't turn on Stripe Tax or add a GST number yet. A small supplier under $30,000 a year
-doesn't charge GST. Ask an accountant when to register.
-
-## 3. Products and prices (all CAD)
-
-**Product catalogue**, then **Add product**, once per row. After saving, copy each **price ID**
-(`price_...`) for step 5.
-
-| Product name | Price | Type | `.env` name |
-|---|---|---|---|
-| Website setup | $499 | One-time | `STRIPE_PRICE_SETUP` |
-| Priority delivery (2 business days) | $99 | One-time | `STRIPE_PRICE_PRIORITY` |
-| Website monthly | $125 | Recurring, monthly | `STRIPE_PRICE_MONTHLY` |
-| AI receptionist | $250 | Recurring, monthly | `STRIPE_PRICE_AI_RECEPTIONIST` |
-| AI receptionist setup | $99 | One-time | `STRIPE_PRICE_AI_SETUP` |
-| Premium AI | $50 | Recurring, monthly | `STRIPE_PRICE_AI_PREMIUM` |
-| Managed .ca domain | $10 | Recurring, monthly | `STRIPE_PRICE_MANAGED_DOMAIN` |
-
-## 4. CHRISTMAS coupons
-
-**Product catalogue**, then **Coupons**, then **Create coupon**. Set **Redeem by** to
-Dec 31, 2026 on each one.
-
-| Coupon name | Discount | Duration | Applies to | Used by |
+| Product | Price | Type | `.env` name | Live price ID |
 |---|---|---|---|---|
-| CHRISTMAS setup | $300 off, CAD | Once | Website setup only | Checkout (`STRIPE_COUPON_CHRISTMAS`) |
-| CHRISTMAS monthly | 60% off | Forever | Website monthly only | You, at go-live: $125 to $50 |
-| CHRISTMAS AI with website | $151 off, CAD | Forever | AI receptionist only | You, at go-live: $250 to $99 |
-| CHRISTMAS AI alone | 50% off | Forever | AI receptionist only | You, at go-live: $250 to $125 |
+| Website one time setup | $299 | One-time | `STRIPE_PRICE_SETUP` | `price_1UbPO0GWsxNM1ILCnh0EPfes` |
+| Priority delivery (2 business days) | $249 | One-time | `STRIPE_PRICE_PRIORITY` | `price_1UbPN9GWsxNM1ILCoSg94Xfk` |
+| Website management monthly | $99 | Monthly | `STRIPE_PRICE_MONTHLY` | `price_1UbPMZGWsxNM1ILCOyRdii3s` |
+| AI receptionist monthly | $249 | Monthly | `STRIPE_PRICE_AI_RECEPTIONIST` | `price_1UbPLZGWsxNM1ILCTyFWeMXe` |
+| AI receptionist setup | $299 | One-time | `STRIPE_PRICE_AI_SETUP` | `price_1UbPAOGWsxNM1ILCjIqjKyBK` |
+| Managed .ca domain | $4.99 | Monthly | `STRIPE_PRICE_MANAGED_DOMAIN` | `price_1Ubk4nGWsxNM1ILCWPW8jtOR` (2026-11-14; the $24.99 price is archived) |
+| Premium AI model | $49 | Monthly | `STRIPE_PRICE_AI_PREMIUM` | `price_1UbQZAGWsxNM1ILCbXQ3WbUX` |
+| Extra AI minutes (500) | $129 | One-time | `STRIPE_PRICE_AI_EXTRA_MINUTES` | `price_1Ubk4oGWsxNM1ILC7oVqh7l2` (2026-11-14; the $79 price is archived) |
 
-Copy the **CHRISTMAS setup** coupon ID for step 5. Don't create a customer-facing promotion code.
-The site applies the coupon itself when someone types CHRISTMAS.
+Changed on 2026-11-13 through the API: the domain was entered as one-time, so a monthly price was
+added and the one-time price archived; the last two products were created. The sandbox has the same
+eight products. Both ID lists are on the server: `/root/.secrets/bookfront-stripe-ids-live.json`
+and `-test.json`. `/root/stripe_setup.py live|test` re-creates anything missing and is safe to re-run.
 
-"Forever" matches the site's promise that the launch price is locked. Have the lawyer confirm
-that wording.
+## Coupons
 
-## 5. Keys on the server
+| Coupon ID | Discount | Used for |
+|---|---|---|
+| `CHRISTMAS-SETUP-60` | 60% off, once, the six discounted products | Checkout, when the customer types CHRISTMAS (`STRIPE_COUPON_CHRISTMAS`) |
+| `CHRISTMAS-12M-60` | 60% off for 12 months, the six discounted products | The go-live subscription (`STRIPE_COUPON_CHRISTMAS_MONTHLY`) |
+| `CHRISTMAS-2026`, `Early2027` | 60% / 50%, once, any product | Harry's own, for sales by hand. The site does not use them |
 
-**Developers**, then **API keys**: copy the **secret key**.
+Premium AI model and Extra AI minutes are not in the coupons' product lists, so they stay full price.
+There is no customer-facing promotion code in Stripe: the site checks the word CHRISTMAS itself and
+stops accepting it after 31 December 2026 (to build: today the end date is wording only).
 
-On the VPS, edit `/opt/bookfront/.env` and fill in:
+## How a sign-up is charged (ADR 0016, test site)
 
-```bash
-STRIPE_SECRET_KEY=sk_test_...      # sk_live_... after the live switch
-STRIPE_PRICE_SETUP=price_...
-STRIPE_PRICE_PRIORITY=price_...
-STRIPE_PRICE_MONTHLY=price_...
-STRIPE_PRICE_AI_RECEPTIONIST=price_...
-STRIPE_PRICE_AI_SETUP=price_...
-STRIPE_PRICE_AI_PREMIUM=price_...
-STRIPE_PRICE_MANAGED_DOMAIN=price_...
-STRIPE_COUPON_CHRISTMAS=...
-```
+1. `/api/checkout` creates one Checkout Session in **subscription** mode: the one-time fees are
+   charged today, and the monthly items start after a trial of 45 days (35 with Priority), which is
+   the build time plus the free first month. Stripe shows the customer the first billing date.
+2. CHRISTMAS = coupon `CHRISTMAS-60` (60%, repeating 14 months, six discounted products). It takes
+   60% off today's fees and off the first 12 or so monthly invoices. Premium AI stays full price.
+3. With a website, the AI monthly item is the $224.10 price (`STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE`).
+4. **At go-live:** open the customer's subscription in Stripe and set the trial end to go-live date
+   + 30 days if it differs from the estimate. Nothing else is done by hand.
+5. Stripe calls `/api/stripe/webhook` on `checkout.session.completed`. The site emails the sign-up
+   (Resend) and posts it to n8n workflow "Bookfront - new sign-up to sheet and email", which adds a
+   row to the Google Sheet "Bookfront sign-ups" and emails hello@bookfront.ca.
+6. **Extra minutes:** when a customer passes 500 minutes, create a one-off invoice.
 
-Skip these for now. Nothing uses them yet:
-- `STRIPE_WEBHOOK_SECRET`, until WEB-016 adds the webhook.
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
-- `NEXT_PUBLIC_STRIPE_PORTAL_URL`. It needs a small build change first, so ask me when you want
-  the "Manage subscription" link.
+Server scripts: `/root/stripe_setup_v2.py test|live [webhook-url] [--write-env]`,
+`/root/deploy_test_v2.sh` (test site from `/opt/bookfront-test`, image `bookfront:test`),
+`/root/test_checkout_v2.py` (seven combinations), `/root/webhook_selftest.py`, `/root/n8n_setup.py`.
 
-Check that `.env` also has `NEXT_PUBLIC_APP_URL=https://bookfront.ca`.
+## How a sign-up was charged before ADR 0016 (still live on bookfront.ca's code)
 
-Then restart: `cd /opt/bookfront && docker compose up -d --force-recreate`. This doesn't pull new
-code, so it's safe during the Twilio review.
+1. The form posts to `/api/checkout`, which creates a Checkout Session in **payment** mode for the
+   one-time fees and saves the card. Stripe emails the receipt.
+2. The monthly choices ride along in the payment's **Metadata**: `plan_monthly_price`,
+   `plan_ai_price`, `plan_ai_premium_price`, `plan_domain_price`, `plan_coupon`.
+3. **At go-live, by hand until WEB-016:** open the customer in Stripe, **Create subscription**, add
+   each price listed in the metadata, add the coupon in `plan_coupon` if there is one, use the saved
+   card. Stripe then bills monthly and emails each invoice.
+4. **Extra minutes:** when a customer passes 500 minutes, create a one-off invoice for
+   "Extra AI minutes (500)".
 
-## 6. Test, then go live
+## Test mode
 
-In test mode, on bookfront.ca/request:
+The test site https://bookfront-test.truagenticai.com runs the same code against the sandbox.
+Card `4242 4242 4242 4242`, any future date, any CVC. Expected totals:
 
-1. Sign up with the code CHRISTMAS and card `4242 4242 4242 4242`, any future date, any CVC. The
-   total should be $199.
-2. Sign up again with Priority. The total should be $298.
-3. Sign up for the AI receptionist on its own. The total should be $99.
-4. After each payment you should land on bookfront.ca/request/success. If you land anywhere
-   else, tell me.
-5. In Stripe, open each payment and check the **Metadata** shows the business details.
-6. Refund the test payments.
+| Sign-up | Total |
+|---|---|
+| Website, no code | $299.00 |
+| Website + CHRISTMAS | $119.60 |
+| Website + Priority + CHRISTMAS | $219.20 |
+| Website + AI receptionist + CHRISTMAS | $239.20 |
+| AI receptionist only + CHRISTMAS | $119.60 |
 
-Then switch the dashboard to **live mode**, repeat steps 3 to 5 there (live price IDs are
-different), put the live key in `.env`, restart, and make one real $199 payment with your own
-card. Refund it.
+`/root/test_checkout.py` on the server runs seven combinations and compares Stripe's totals.
 
-**When a customer's site goes live:** open the customer in Stripe, then **Create subscription**.
-Add the monthly prices from their metadata (`plan_monthly_price`, `plan_ai_price` and so on),
-add the matching CHRISTMAS coupon if `christmas` is `yes`, and use the saved card.
+## Going live with ADR 0016
+
+1. Harry approves the test site. Commit and push, then `git pull && docker compose up -d --build` in `/opt/bookfront`.
+2. `python3 /root/stripe_setup_v2.py live https://bookfront.ca/api/stripe/webhook --write-env`
+   (new domain price, bundle price, coupon, webhook endpoint; writes the IDs and secret to `.env`).
+3. Add the other live price IDs from the table above, `SIGNUP_WEBHOOK_URL` and `SIGNUP_NOTIFY_TO`
+   to `.env`; recreate the container. One real payment, then refund it and cancel the subscription.
+4. Update the phone agent's prompt and knowledge base (domain price, free month, refund wording).
+
+## Turning live checkout on (before ADR 0016)
+
+Add the live IDs from the table above, plus `STRIPE_COUPON_CHRISTMAS=CHRISTMAS-SETUP-60` and
+`STRIPE_COUPON_CHRISTMAS_MONTHLY=CHRISTMAS-12M-60`, to `/opt/bookfront/.env`, then
+`cd /opt/bookfront && docker compose up -d --force-recreate`. Make one real payment and refund it.
+
+## Dashboard settings only Harry can change
+
+- **Branding** (Settings → Business → Branding): logo, icon, colours. Stripe's API does not allow
+  this on your own account. Values are in `../YOUR_STEPS.md`.
+- **Customer emails** (Settings → Customer emails): turn on Successful payments and Refunds.
+- **Pricing tables** can only be built in the Dashboard, hold up to four products, and cannot offer
+  optional one-time add-ons beside a monthly plan. The site's own sign-up form does that job.
+- **Custom domain** for Checkout (for example `pay.bookfront.ca`): a paid Stripe add-on, about
+  US$10 a month, plus two DNS records at whc.ca. Not needed to launch.
+- **Tax:** Stripe Tax is off and no GST number is set. Ask the accountant when to register.

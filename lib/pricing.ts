@@ -1,7 +1,8 @@
 /**
  * What the site charges. These numbers must match the Stripe prices (docs/18).
- * Regular prices: website $299 setup + $99/mo; AI receptionist $299 setup + $249/mo;
- * priority $249; managed .ca domain $24.99/mo.
+ * Regular prices: website $299 setup + $99/mo; AI receptionist $299 setup + $249/mo
+ * ($224.10/mo, 10% off, when ordered with a website); priority $249; managed .ca domain $4.99/mo.
+ * The first month after go-live is free: monthly billing starts one month later (ADR 0016).
  * The code CHRISTMAS takes 60% off everything in the order: one-time fees at checkout, and
  * every monthly fee for the first 12 months after go-live. From month 13 the regular monthly
  * price applies. The Premium AI model and extra-minute packs are never discounted (they are
@@ -20,8 +21,16 @@ export const PRICING = {
   monthlyLaunch: launchPrice(99),
   priorityFee: 249,
   priorityLaunch: launchPrice(249),
-  standardDays: 7,
+  /** Standard delivery is a range, counted from the day we have the customer's details. */
+  standardDaysMin: 5,
+  standardDaysMax: 10,
   priorityDays: 2,
+  /**
+   * Days from payment to the first monthly charge: the build time plus the free first month.
+   * Stripe runs this as a trial on the subscription; Harry moves the date if go-live moves.
+   */
+  trialDaysStandard: 45,
+  trialDaysPriority: 35,
   launchOffPercent: 60,
   /** How many months of monthly fees the CHRISTMAS discount covers. */
   launchMonths: 12,
@@ -43,10 +52,11 @@ export const PRICING = {
    */
   textUsEnabled: false,
   /**
-   * Invite people to phone (855) 772-2650 only once the Retell agent answers it (ADR 0014).
-   * Until then the site offers booking first, and the number stays as a plain contact detail.
+   * Invite people to phone (855) 772-2650: the Retell agent answers it and books calls (ADR 0014).
+   * On since 2026-11-14 (Harry). Set to false to go back to booking first, with the number as a
+   * plain contact detail.
    */
-  aiLineLive: false,
+  aiLineLive: true,
 } as const;
 
 /**
@@ -54,20 +64,26 @@ export const PRICING = {
  * the plan defines what is included. $249/mo covers 500 minutes on the Standard model, with or
  * without a website. Two optional packs, never discounted:
  * - Premium AI model: +$49/mo. A stronger model; adds no minutes.
- * - Extra minutes: $79 for 500 more minutes in that month. Added when the 500 run out.
+ * - Extra minutes: $129 for 500 more minutes in that month. Added when the 500 run out.
  * One-time setup $299 covers building the agent. Cancel anytime.
  */
 export const AI_RECEPTIONIST = {
   regularMonthly: 249,
   launchMonthly: launchPrice(249),
+  /** 10% off the AI monthly fee when it is ordered together with a website. */
+  bundleOffPercent: 10,
+  bundleMonthly: 224.1,
+  bundleLaunchMonthly: launchPrice(224.1),
   setupFee: 299,
   setupLaunch: launchPrice(299),
   includedMinutes: 500,
+  /** Minutes included in the free first month (our cost is per minute). */
+  freeMonthMinutes: 100,
   /** Upgrade to a stronger model (Claude 5.5 Sonnet / GPT 6.1 Sol) for complex calls. */
   premiumMonthly: 49,
   /** Extra minutes are sold as a pack, used after the included minutes in the same month. */
   extraPackMinutes: 500,
-  extraPackPrice: 79,
+  extraPackPrice: 129,
   /** Plain-language size of the allowance: minutes at a typical 2.5-minute call. */
   includedCalls: 200,
   /** Calls one business can have at once. Retell allows 20 per account across all customers (+US$8/mo each). */
@@ -85,12 +101,16 @@ export const SMS_ALLOWANCE = {
 
 export const EXTRAS = {
   /** We register and manage the customer's own domain. */
-  managedDomainMonthly: 24.99,
-  managedDomainLaunch: launchPrice(24.99),
+  managedDomainMonthly: 4.99,
+  managedDomainLaunch: launchPrice(4.99),
+  /** One-time fee to transfer a domain we registered to a customer who leaves in their first 12 months. The domain is in the customer's name. */
+  domainReleaseFee: 50,
+  /** A custom logo designed for the business, on request. A simple text logo is free. */
+  logoDesign: 49,
   /** Languages included in a website; more are quoted. */
   includedLanguages: 2,
   extraRevision: 25,
-  /** Monthly fees paid in the first 30 days after go-live are refundable (see /refund). */
+  /** The first paid monthly fee is refundable for this many days after it is charged (see /refund). */
   guaranteeDays: 30,
   priceLockYears: 5,
   /** Nightly-refreshed Google reviews; regular vs CHRISTMAS. Added by Harry on request. */
@@ -123,8 +143,12 @@ export interface QuoteInput {
 
 export interface QuoteLine {
   label: string;
+  /** The list price, shown crossed out when a discount applies. */
   regular: number;
+  /** What is charged now (one-time) or for the first 12 billed months (monthly). */
   payable: number;
+  /** Monthly lines only: the price once the CHRISTMAS months are over. */
+  later: number;
 }
 
 export interface Quote {
@@ -133,13 +157,22 @@ export interface Quote {
   dueNowPayable: number;
   monthlyRegular: number;
   monthlyPayable: number;
+  /** Monthly total once the CHRISTMAS months are over (equals monthlyPayable without the code). */
+  monthlyLater: number;
+  /** Days from payment to the first monthly charge (build time + the free first month). */
+  trialDays: number;
   dueNowLines: QuoteLine[];
   monthlyLines: QuoteLine[];
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
-const sumLines = (lines: QuoteLine[], key: "regular" | "payable") =>
+const sumLines = (lines: QuoteLine[], key: "regular" | "payable" | "later") =>
   round2(lines.reduce((total, line) => total + line[key], 0));
+
+/** Days from payment to the first monthly charge. */
+export function trialDaysFor(plan: Plan, delivery: Delivery): number {
+  return plan === "website" && delivery === "priority" ? PRICING.trialDaysPriority : PRICING.trialDaysStandard;
+}
 
 export function isChristmasCode(code: string): boolean {
   return code.trim().toUpperCase() === "CHRISTMAS";
@@ -148,7 +181,7 @@ export function isChristmasCode(code: string): boolean {
 /**
  * The single source of truth for what the checkout shows and charges.
  * Due now = one-time items (website setup, optional priority build, AI setup).
- * Monthly = recurring items, billed from go-live. With CHRISTMAS, `payable` on a monthly line
+ * Monthly = recurring items. The first month after go-live is free. With CHRISTMAS, `payable` on a monthly line
  * is the price for the first PRICING.launchMonths months; `regular` applies after that.
  * The Premium AI model is flat and never discounted.
  * Referral pricing is applied by Harry after the referral is confirmed (ADR 0011).
@@ -159,10 +192,12 @@ export function computeQuote(input: QuoteInput): Quote {
   const withWebsite = plan === "website";
   const wantsAI = !withWebsite || input.addons.includes("ai_receptionist");
   const ai = AI_RECEPTIONIST;
-  const line = (label: string, regular: number, discounted = true): QuoteLine => ({
+  /** `base` is the price before the code, when it differs from the list price (the bundle rate). */
+  const line = (label: string, regular: number, discounted = true, base = regular): QuoteLine => ({
     label,
     regular,
-    payable: codeApplied && discounted ? launchPrice(regular) : regular,
+    payable: codeApplied && discounted ? launchPrice(base) : base,
+    later: base,
   });
 
   const dueNowLines: QuoteLine[] = [];
@@ -181,7 +216,11 @@ export function computeQuote(input: QuoteInput): Quote {
 
   if (wantsAI) {
     dueNowLines.push(line("AI receptionist setup", ai.setupFee));
-    monthlyLines.push(line(`AI receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly));
+    monthlyLines.push(
+      withWebsite
+        ? line(`AI receptionist (${ai.includedMinutes} min a month, ${ai.bundleOffPercent}% off with a website)`, ai.regularMonthly, true, ai.bundleMonthly)
+        : line(`AI receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly),
+    );
     if (input.addons.includes("ai_premium")) {
       monthlyLines.push(line("Premium AI model", ai.premiumMonthly, false));
     }
@@ -193,6 +232,8 @@ export function computeQuote(input: QuoteInput): Quote {
     dueNowPayable: sumLines(dueNowLines, "payable"),
     monthlyRegular: sumLines(monthlyLines, "regular"),
     monthlyPayable: sumLines(monthlyLines, "payable"),
+    monthlyLater: sumLines(monthlyLines, "later"),
+    trialDays: trialDaysFor(plan, input.delivery),
     dueNowLines,
     monthlyLines,
   };

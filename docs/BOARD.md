@@ -17,11 +17,12 @@ kanban-plugin: basic
 - [ ] WEB-008 Client preview path (/preview/[slug]) for demo handoff — spec: docs/specs/WEB-008-preview-path.md
 - [ ] WEB-009 Admin portal MVP (view intake requests, create tenant, publish site) — spec: docs/specs/WEB-009-admin.md
 - [ ] WEB-010 Wire Supabase: apply migration 0001, generate types, server/browser clients, RLS tests — spec: docs/specs/WEB-010-supabase.md
-- [ ] WEB-011 Email delivery via Resend (booking confirmations + reminders, Stripe receipts) — spec: docs/specs/WEB-011-email.md
-- [ ] WEB-012 SMS notifications via Twilio (booking reminders, follow-ups) — spec: docs/specs/WEB-012-sms.md
-- [ ] WEB-013 Realistic live demo: wire ONE demo shop end-to-end (toll-free → Retell AI receptionist + Twilio SMS confirmation → real booking) so it can be shown to prospects and screen-recorded for the ad. Track A deliverable — see docs/14-next-steps.md §A4. spec: docs/specs/WEB-013-demo-guide.md
+- [ ] WEB-011 Left: a welcome email to the customer from hello@bookfront.ca. Done 2026-11-14: the webhook saves the paid sign-up (table `signups`) and emails Harry from @bookfront.ca; onboarding details are emailed and saved. Customers have no login; Stripe sends receipts and invoices
+- [ ] WEB-012 Left: Bookfront's four sign-up texts (request received, details needed, go-live, change done) and an inbound STOP/HELP webhook. Sending itself is built (`lib/sms.ts`, ADR 0017)
 - [ ] WEB-014 AI receptionist integration (Retell) — spec: docs/specs/WEB-014-ai-receptionist.md
 - [ ] WEB-015 Two-way calendar sync (Cronofy/Nylas) — on-request paid add-on, deferred (ADR 0010)
+- [ ] WEB-029 Leftovers from the first week's tickets: Prettier config, Playwright with one phone-viewport smoke test, CI (lint, typecheck, tests), `/api/health`, Sentry + uptime check, RLS test suite, double-booking constraint test
+- [ ] WEB-030 Stop accepting the code CHRISTMAS after 31 Dec 2026 in `isChristmasCode` (today the end date is wording only)
 - [ ] WEB-021 Ad creative: ~30s vertical demo video for Instagram/Facebook (screen-recorded site + demo visuals, AI-voice "How can I help you?" hook, no on-camera presenter). Script + tool choice + first cut. See docs/13-tools-and-recommendations.md
 
 ## Ready
@@ -30,8 +31,8 @@ kanban-plugin: basic
 
 ## In Progress
 
-- [ ] WEB-027 Bookfront agent books Harry's calls through Cal.com (ADR 0013) — 15-minute calls. Prompt, knowledge base, PDF, guide, Privacy and site link (Home, About) done; booking-first header and aiLineLive switch done (ADR 0014); waiting on Retell identity check, agent set-up and test calls. Guide: docs/17-agent-go-live.md
-- [ ] WEB-016 Checkout at intake (Stripe + CHRISTMAS code) — ADR 0011. Slices 1–2 DONE & verified; Slices 3–4 (webhook → persist site_request, go-live subscription, Stripe-emailed invoices) blocked on Harry's Stripe keys + WEB-010 Supabase client.
+- [ ] WEB-027 Bookfront agent books Harry's calls through Cal.com (ADR 0013). Live on (855) 772-2650 and booking works. Draft v6 has the 2026-11-14 prices and the clock fix (time zone `America/Regina`, the same UTC-6 clock; Retell's Edmonton data is an hour behind). Left: Harry tests the time and publishes v6. `PRICING.aiLineLive` is on in code. Record: docs/17-agent-go-live.md
+- [ ] WEB-016 Checkout at intake (Stripe + CHRISTMAS code) — ADR 0011, ADR 0015. One checkout with the monthly plan (ADR 0016), verified in Stripe test mode. Left for go-live on bookfront.ca: the live bundle price, the live `CHRISTMAS-60` coupon, a live webhook endpoint and secret, the live price IDs in `/opt/bookfront/.env`, then Harry's go-ahead (docs/18).
 - [ ] WEB-018 Calendar feed (one-way iCal) — ADR 0010. iCal generator + tests in progress; feed route (token-signed, personal data, no cache) is the next slice. spec: docs/specs/WEB-018-calendar-feed.md
 
 ## Review
@@ -40,6 +41,9 @@ kanban-plugin: basic
 
 ## Done
 
+- [x] WEB-031 Nov 14 pass (ADR 0017): onboarding as one tile per team member (own hours, services and prices, copy from another tile), emailed and saved; coupon hint removed under the code field; domain $4.99/mo in the 60% code and registered in the customer's name; Extra minutes $129; "under $40 a month"; `/support`; logo and icon (`public/brand`, favicon); phone line invited on the site. Verified tsc + lint + 125 tests + build + test site.
+- [x] WEB-013 Bookfront demo shop (ADR 0017): `/demo-shop` books a real call from Cal.com availability; texts in Bookfront's name (confirmation, 7/3/1-day reminders, confirm request); `/d/<token>` confirms, moves or cancels and stops reminders; reminder previews; scheduler on the server crontab. Verified on the test site: book, double-book refused, confirm, move, cancel, reminder run. Real text delivery still to be checked by Harry on his phone.
+- [x] WEB-028 New price list and refund policy (ADR 0015), 2026-11-13: website $299 + $99/mo, AI receptionist $299 + $249/mo with 500 minutes, Premium AI model $49/mo, Extra minutes $79 per 500, priority $249, domain $24.99/mo; CHRISTMAS = 60% off everything, monthly fees for 12 months; /refund page EN/FR/ES; Stripe live + sandbox catalogues and coupons; phone agent prompt and knowledge base. Verified tsc + 88 tests + lint + build + Stripe test totals.
 - [x] WEB-026 AI plan: 500 min, overage by model ($0.25/$0.40), 5 calls at once, current Retell model names, voices; Terms EN/FR/ES. Services, AI and Pricing merged into one continuous panel with price near the top; Home gets See / Choose / We build path. Verified tsc + 81 tests + lint + build + 375px and desktop.
 - [x] WEB-025 Custom-build emphasis + list of what we build; free bilingual bonus; $10/mo .ca domain with premium-name note; sign-up add-on checkbox with details underneath; optional address, tax number and notes (in Stripe metadata, emailed once WEB-011 lands). Verified tsc + 81 tests + lint + build + 375px.
 - [x] WEB-024 Plain-language + readability pass — darker, blurred photo background on every page; Home in the menu; comparison tables (front-desk hire vs AI, website builder vs Bookfront); AI page and Pricing explain minutes and Standard/Premium in plain words with model names; Demos as vertical photo tiles with how-to steps; Services and add-ons as tile grids. Verified tsc + 79 tests + lint + build + 375px.

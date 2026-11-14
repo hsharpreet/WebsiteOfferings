@@ -29,3 +29,6 @@ Ideas that are out of MVP scope. One line each: date - idea - who raised it.
 - 2026-10-18 · Waitlist feature · Harry
 - 2026-10-18 · 4 additional themes (Classic, Modern, Luxe, Street) — glass is first · planned
 - 2026-10-18 · Gallery section with tenant photos · planned
+- 2026-11-14 · French and Spanish for `/demo-shop`, `/d/[token]`, `/support` and the onboarding form (English only today) · lead
+- 2026-11-14 · Demo shop: reply YES/NO by text to confirm (needs an inbound Twilio webhook); today it is the link · lead
+- 2026-11-14 · Onboarding: photo upload per team member · Harry

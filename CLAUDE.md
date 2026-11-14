@@ -9,10 +9,12 @@ and pays a one-time setup fee; Harry builds and publishes their site from an adm
 One Next.js app serves every tenant; a site is JSON in Postgres rendered by shared templates.
 **Adding a customer never needs a deploy.**
 
-**Business model:** $199 CAD onboarding (one-time) + $50 CAD/month subscription.
-2 revision requests included per month; extra revisions at $25 CAD each.
-Add-ons: AI receptionist (sold alone or with a website), Premium AI, extra texts, managed domain
-(see `docs/06-pricing.md`, ADR 0012). 30-day money-back guarantee; cancel anytime.
+**Business model:** $299 CAD setup (one-time) + $99 CAD/month. AI receptionist $299 setup +
+$249/month (sold alone or with a website). 2 revision requests included per month; extras $25 each.
+AI monthly is 10% lower with a website. First month after go-live is free. Code CHRISTMAS: 60% off
+everything, monthly fees for the first 12 months. The first paid month is refundable for 30 days;
+one-time fees are not once work has started. Customers have no login: Stripe emails receipts, and
+they email us. See `docs/06-pricing.md`, ADR 0015, ADR 0016 (test site only until Harry says go). Cancel anytime.
 
 Launch target: first paying shop by **Nov 27, 2026**. Market: Alberta, Canada. Currency: CAD.
 
@@ -39,7 +41,7 @@ Next.js (App Router) + TypeScript strict + Tailwind · Supabase (Postgres/RLS/Au
 
 ## How work flows
 The **main Claude Code session is the orchestrator** (subagents cannot call other subagents).
-1. `lead-architect` turns the week's goal (`docs/07-build-plan.md`) into tickets in `docs/tickets/week-NN.md`.
+1. `lead-architect` turns the next item in `docs/14-next-steps.md` into tickets in `docs/tickets/week-NN.md`.
 2. Orchestrator hands ONE ticket to the right builder: `frontend-dev`, `backend-dev` or `booking-engineer`.
 3. `test-runner` runs after every ticket. Red tests => back to the builder.
 4. `security-reviewer` runs at the end of each phase and on any change touching auth, RLS, public endpoints or billing.
@@ -60,8 +62,8 @@ The **main Claude Code session is the orchestrator** (subagents cannot call othe
 - Ask Harry before: deleting data, changing schema already deployed, spending money (new paid service), touching DNS.
 
 ## Where things are
-Current state and gotchas: `STATUS.md` (read it at the start of every session) · Next.js 16 docs: `node_modules/next/dist/docs/`
-Brief `docs/01` · Scope `docs/02` · Architecture `docs/03` · Data model `docs/04` · Request form `docs/05`
+Current state and gotchas: `docs/STATUS.md` (read it at the start of every session) · Next.js 16 docs: `node_modules/next/dist/docs/`
+Brief `docs/01` · Scope `docs/02` · Architecture `docs/03` · Data model `docs/04`
 · Pricing `docs/06` · Build plan `docs/07` · Risks/compliance `docs/08` · GTM `docs/09` · Design direction `docs/10`
 · Glass theme `docs/11` · AI receptionist `docs/12` · Tools & vendors `docs/13` · **Next steps roadmap `docs/14`**
 · Project overview `docs/PROJECT.md`

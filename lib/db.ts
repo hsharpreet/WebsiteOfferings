@@ -1,0 +1,65 @@
+/**
+ * Minimal Supabase (PostgREST) access for server routes, over fetch, with the service-role key.
+ * Server only: the service-role key bypasses RLS. Call sites: the Stripe webhook, /api/onboarding,
+ * /api/demo-shop/* and /api/cron/reminders (see supabase/migrations/0003).
+ * Throws DbError on a failed request so callers can decide what a database outage means.
+ */
+export class DbError extends Error {
+  constructor(
+    public status: number,
+    public body: string,
+  ) {
+    super(`db ${status}: ${body.slice(0, 300)}`);
+  }
+}
+
+export function isDbConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+type Row = Record<string, unknown>;
+
+async function request<T>(method: string, path: string, body?: unknown, prefer?: string): Promise<T> {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!base || !key) throw new DbError(0, "Supabase is not configured");
+  const res = await fetch(`${base}/rest/v1/${path}`, {
+    method,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      ...(prefer ? { Prefer: prefer } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+  });
+  const text = await res.text();
+  if (!res.ok) throw new DbError(res.status, text);
+  return (text ? JSON.parse(text) : []) as T;
+}
+
+/** `query` is a PostgREST filter string, e.g. "token=eq.abc&select=*". Values must be encoded by the caller. */
+export function dbSelect<T = Row>(table: string, query: string): Promise<T[]> {
+  return request<T[]>("GET", `${table}?${query}`);
+}
+
+export async function dbInsert<T = Row>(table: string, row: Row): Promise<T> {
+  const rows = await request<T[]>("POST", table, row, "return=representation");
+  return rows[0];
+}
+
+/** Insert, or do nothing when a row with the same `onConflict` column exists. */
+export async function dbInsertIgnore(table: string, row: Row, onConflict: string): Promise<void> {
+  await request("POST", `${table}?on_conflict=${onConflict}`, row, "resolution=ignore-duplicates,return=minimal");
+}
+
+export function dbUpdate<T = Row>(table: string, query: string, patch: Row): Promise<T[]> {
+  return request<T[]>("PATCH", `${table}?${query}`, patch, "return=representation");
+}
+
+/** Number of rows matching a filter. */
+export async function dbCount(table: string, query: string): Promise<number> {
+  const rows = await dbSelect<{ count: number }>(table, `${query}${query ? "&" : ""}select=count`);
+  return rows[0]?.count ?? 0;
+}

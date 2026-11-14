@@ -16,6 +16,7 @@ export function PortalFooter() {
     <footer className="portal-footer">
       <nav className="portal-footer-links" aria-label="Footer">
         <Link href="/about#contact">{p.footer.contact}</Link>
+        <Link href="/support">{p.footer.support}</Link>
         <Link href="/privacy">{t.privacy}</Link>
         <Link href="/terms">{t.terms}</Link>
         <Link href="/refund">{p.footer.refund}</Link>

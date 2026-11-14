@@ -6,7 +6,7 @@ import { PortalShell, SectionHeading } from "@/components/portal/PortalShell";
 import { ScrollReveal } from "@/components/portal/ScrollReveal";
 import { RiseIn, TradeMarquee } from "@/components/portal/StageMotion";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
-import { PRICING } from "@/lib/pricing";
+import { EXTRAS, PRICING } from "@/lib/pricing";
 
 /**
  * Home: what Bookfront is and why, in one scroll. Details live on their own pages —
@@ -37,6 +37,31 @@ export function HomeView() {
             <Link href="/request" className="btn btn-primary portal-cta">{t.cta}</Link>
             <Link href="/demos" className="btn btn-glass portal-cta-secondary">{t.ctaSecondary}</Link>
           </div>
+        </div>
+      </section>
+
+      <section className="portal-section portal-spread">
+        <div className="pane portal-offer-tile">
+          <p className="portal-eyebrow">🎄 {p.home.offer.eyebrow}</p>
+          <h2 className="portal-offer-tile-from">
+            {p.home.offer.from(p.price(Math.ceil(PRICING.monthlyLaunch)))}{" "}
+            <small>{p.home.offer.fromNote(p.price(PRICING.setupLaunch), EXTRAS.promoEnds)}</small>
+          </h2>
+          <ul className="portal-offer-tile-grid">
+            {p.home.offer.bonuses.map((bonus) => (
+              <li key={bonus.title}>
+                <strong>🎁 {bonus.title}</strong>
+                {bonus.body}
+              </li>
+            ))}
+          </ul>
+          <div className="portal-hero-actions">
+            <Link href="/request" className="btn btn-primary">{t.cta}</Link>
+            <Link href="/pricing" className="btn btn-glass">{p.home.offer.cta} →</Link>
+          </div>
+          <p className="portal-offer-tile-small">
+            {p.home.offer.small(p.price(PRICING.setupRegular), p.price(PRICING.monthlyRegular), PRICING.launchMonths)}
+          </p>
         </div>
       </section>
 

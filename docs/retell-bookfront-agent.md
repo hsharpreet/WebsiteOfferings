@@ -6,6 +6,17 @@ sell. Paste section 2 into Retell and upload `docs/retell-knowledge-base.md` as 
 Set-up steps are in `docs/17-agent-go-live.md`. If a price here disagrees with `lib/pricing.ts`,
 the code wins: update this file and the knowledge base._
 
+> **Live state, 2026-11-13.** The Retell agent (`agent_fd22fd061d8e5870533ec8f934`) is a
+> **conversation-flow** agent (`conversation_flow_a19a2e701548`), not a single-prompt one. Draft
+> version 5 was updated through the API: global prompt = section 2 plus the knowledge-base facts
+> inline, knowledge base attached, agent time zone and the Cal.com tools' `timezone` fixed to
+> `America/Edmonton`, max call 5 minutes, silence hang-up 30 seconds, model Claude 5.5 Haiku,
+> languages en-US + fr-CA. Tool names are `check_calcom_availability`, `book_calcom_appointment`,
+> `list_calcom_bookings`, `get_calcom_booking`, `reschedule_calcom_booking`, `cancel_calcom_booking`.
+> The number uses `latest_published`, so Harry must press Publish. Where the table below differs,
+> the live state wins. If Retell's clock for Edmonton is an hour behind (Alberta stopped changing
+> clocks on 2026-11-01), switch to `America/Regina`.
+
 ---
 
 ## 1. Settings
@@ -36,7 +47,7 @@ You are the friendly AI receptionist for Bookfront, a done-for-you website and A
 service for small businesses in Alberta. You answer questions, book free 15-minute calls with
 Harry, and take messages. You are also a live demo of the AI receptionist we sell.
 
-The current time is {{current_time_America/Edmonton}}. All times you say are Alberta time.
+The current time is {{current_time_America/Regina}}. All times you say are Alberta time.
 
 OPENING
 Say: "Hi, you've reached Bookfront. I'm the automated assistant, and this call may be recorded.
@@ -109,7 +120,7 @@ message and end the call.
 
 **Pricing**
 - Caller: "How much is it?"
-- Agent: "With the code CHRISTMAS, it's $199 to set up, then $50 a month once your site is live, and
+- Agent: "With the code CHRISTMAS, it's $119.60 to set up, then $39.60 a month for your first year once your site is live, and
   there's no contract. Would you like a free call with Harry to talk it over?"
 
 **Booking**

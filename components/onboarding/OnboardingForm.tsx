@@ -1,40 +1,33 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ONBOARDING_SEED_KEY, parseBusinessTypeSeed } from "@/lib/onboarding";
+import {
+  DAY_KEYS,
+  DAY_LABELS,
+  DEFAULT_HOURS,
+  MAX_SERVICES,
+  MAX_TEAM,
+  cleanOnboarding,
+  copyHours,
+  copyServices,
+  onboardingProblems,
+  type DayHours,
+  type DayKey,
+  type OnboardingDetails,
+  type OnboardingService,
+  type TeamMember,
+} from "@/lib/onboarding-details";
 
 /**
- * Post-payment onboarding. After a client pays at intake (ADR 0011), we collect the detail
- * needed to build the site here — services, team and hours — in a relaxed form rather than
- * before payment. Slice 1: client-side only, saved to localStorage. A later slice ties this
- * to the paid request by token and persists it to Supabase.
+ * Post-payment onboarding (ADR 0011). One tile per team member: their name, their hours and
+ * their own services and prices. A new tile starts as a copy of the first one, and any tile can
+ * copy hours or services from another, so nobody types the same week twice.
+ * The draft is kept in localStorage; on send it is emailed to us through /api/onboarding.
  */
 
-// ── Types ──────────────────────────────────────────────────────────
-interface Service {
-  name: string;
-  durationMin: number;
-  priceCad: number;
-}
-interface StaffMember {
-  name: string;
-}
-interface DayHours {
-  open: boolean;
-  start: string;
-  end: string;
-}
-type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
-
-interface OnboardingData {
-  businessType: string;
-  services: Service[];
-  staff: StaffMember[];
-  hours: Record<DayKey, DayHours>;
-}
-
-const STARTER_SERVICES: Record<string, Service[]> = {
+const STARTER_SERVICES: Record<string, OnboardingService[]> = {
   barbershop: [
     { name: "Haircut", durationMin: 30, priceCad: 35 },
     { name: "Skin fade", durationMin: 45, priceCad: 45 },
@@ -62,27 +55,14 @@ const STARTER_SERVICES: Record<string, Service[]> = {
   other: [],
 };
 
-const DEFAULT_HOURS: Record<DayKey, DayHours> = {
-  mon: { open: true, start: "09:00", end: "17:00" },
-  tue: { open: true, start: "09:00", end: "17:00" },
-  wed: { open: true, start: "09:00", end: "17:00" },
-  thu: { open: true, start: "09:00", end: "17:00" },
-  fri: { open: true, start: "09:00", end: "17:00" },
-  sat: { open: false, start: "10:00", end: "16:00" },
-  sun: { open: false, start: "10:00", end: "16:00" },
-};
+const STORAGE_KEY = "bookfront_onboarding_v2";
 
-const DAY_LABELS: Record<DayKey, string> = {
-  mon: "Monday",
-  tue: "Tuesday",
-  wed: "Wednesday",
-  thu: "Thursday",
-  fri: "Friday",
-  sat: "Saturday",
-  sun: "Sunday",
-};
-
-const STORAGE_KEY = "bookfront_onboarding_v1";
+interface Props {
+  /** From the payment page, when the customer arrives straight after paying. */
+  sessionId?: string;
+  paidBusinessName?: string;
+  paidEmail?: string;
+}
 
 function readIntakeBusinessType(): string {
   if (typeof window === "undefined") return "other";
@@ -93,30 +73,36 @@ function readIntakeBusinessType(): string {
   }
 }
 
-function defaultData(): OnboardingData {
+function defaultData(props: Props): OnboardingDetails {
   const businessType = readIntakeBusinessType();
   return {
+    businessName: props.paidBusinessName ?? "",
+    email: props.paidEmail ?? "",
     businessType,
-    services: STARTER_SERVICES[businessType] ?? [],
-    staff: [{ name: "" }],
-    hours: { ...DEFAULT_HOURS },
+    team: [{ name: "", hours: copyHours(DEFAULT_HOURS), services: copyServices(STARTER_SERVICES[businessType] ?? []) }],
+    notes: "",
   };
 }
 
-function loadFromStorage(): OnboardingData {
-  if (typeof window === "undefined") return defaultData();
+function loadFromStorage(props: Props): OnboardingDetails {
+  const fresh = defaultData(props);
+  if (typeof window === "undefined") return fresh;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...defaultData(), ...(JSON.parse(raw) as Partial<OnboardingData>) } : defaultData();
+    if (!raw) return fresh;
+    const saved = JSON.parse(raw) as Partial<OnboardingDetails>;
+    if (!Array.isArray(saved.team) || saved.team.length === 0) return fresh;
+    return { ...fresh, ...saved, businessName: saved.businessName || fresh.businessName, email: saved.email || fresh.email };
   } catch {
-    return defaultData();
+    return fresh;
   }
 }
 
-// ── Component ──────────────────────────────────────────────────────
-export function OnboardingForm() {
-  const [data, setData] = useState<OnboardingData>(() => loadFromStorage());
-  const [submitted, setSubmitted] = useState(false);
+export function OnboardingForm(props: Props) {
+  const [data, setData] = useState<OnboardingDetails>(() => loadFromStorage(props));
+  const [openTile, setOpenTile] = useState(0);
+  const [state, setState] = useState<"editing" | "sending" | "sent" | "failed">("editing");
+  const [showProblems, setShowProblems] = useState(false);
 
   useEffect(() => {
     try {
@@ -126,27 +112,57 @@ export function OnboardingForm() {
     }
   }, [data]);
 
-  const patch = (partial: Partial<OnboardingData>) => setData((d) => ({ ...d, ...partial }));
+  const patch = (partial: Partial<OnboardingDetails>) => setData((d) => ({ ...d, ...partial }));
+  const patchMember = (i: number, partial: Partial<TeamMember>) =>
+    setData((d) => ({ ...d, team: d.team.map((m, idx) => (idx === i ? { ...m, ...partial } : m)) }));
 
-  const valid =
-    data.services.length > 0 &&
-    data.services[0].name.trim() !== "" &&
-    data.staff.length > 0 &&
-    data.staff[0].name.trim() !== "" &&
-    Object.values(data.hours).some((h) => h.open);
-
-  const handleSubmit = () => {
-    setSubmitted(true);
-    localStorage.removeItem(STORAGE_KEY);
+  const addMember = () => {
+    setData((d) => {
+      const first = d.team[0];
+      return { ...d, team: [...d.team, { name: "", hours: copyHours(first.hours), services: copyServices(first.services) }] };
+    });
+    setOpenTile(data.team.length);
+  };
+  const removeMember = (i: number) => {
+    setData((d) => ({ ...d, team: d.team.filter((_, idx) => idx !== i) }));
+    setOpenTile(Math.max(0, i - 1));
   };
 
-  if (submitted) {
+  // Unnamed tiles are dropped by cleanOnboarding, so check names here, tile by tile.
+  const unnamed = data.team.map((m, i) => (m.name.trim() === "" ? i + 1 : 0)).filter(Boolean);
+  const problems = [
+    ...unnamed.map((n) => `Add a name for team member ${n}.`),
+    ...onboardingProblems(cleanOnboarding(data)).filter((p) => !(unnamed.length > 0 && p.startsWith("Add at least one team member"))),
+  ];
+
+  const handleSubmit = async () => {
+    if (problems.length > 0) {
+      setShowProblems(true);
+      return;
+    }
+    setState("sending");
+    try {
+      const res = await fetch("/api/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, sessionId: props.sessionId ?? "" }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      localStorage.removeItem(STORAGE_KEY);
+      setState("sent");
+    } catch {
+      setState("failed");
+    }
+  };
+
+  if (state === "sent") {
     return (
       <div className="pane intake-pane text-center">
         <div className="text-5xl mb-4">✅</div>
-        <h2 className="display text-2xl mb-3 text-ice">Thanks — we have what we need</h2>
+        <h2 className="display text-2xl mb-3 text-ice">Thanks, we have what we need</h2>
         <p className="text-chrome mb-6">
-          We&apos;ll use these details to build your site and come back to you with the first draft.
+          Your details are with us. We&apos;ll use them to build your site and come back to you with the first draft.
+          To change anything, email hello@bookfront.ca.
         </p>
         <Link href="/demos" className="btn btn-glass">See a demo while you wait</Link>
       </div>
@@ -157,139 +173,250 @@ export function OnboardingForm() {
     <div className="pane intake-pane">
       <h2 className="display text-2xl mb-1 text-ice">A few details so we can build it</h2>
       <p className="text-chrome mb-6 text-sm">
-        You&apos;ve paid — thank you. Tell us your services, team and hours. Nothing here is charged.
+        You&apos;ve paid, thank you. Add each person on your team with their hours, services and prices. Nothing here is charged.
       </p>
 
-      <ServicesSection data={data} patch={patch} />
-      <TeamSection data={data} patch={patch} />
-      <HoursSection data={data} patch={patch} />
+      <div className="onb-two">
+        <div className="intake-field">
+          <label className="intake-label" htmlFor="onb-business">Business name</label>
+          <input id="onb-business" className="intake-input" type="text" autoComplete="organization"
+            value={data.businessName} onChange={(e) => patch({ businessName: e.target.value })} />
+        </div>
+        <div className="intake-field">
+          <label className="intake-label" htmlFor="onb-email">Email you signed up with</label>
+          <input id="onb-email" className="intake-input" type="email" autoComplete="email"
+            value={data.email} onChange={(e) => patch({ email: e.target.value })} />
+        </div>
+      </div>
+
+      <h3 className="text-ice font-semibold mb-1 mt-2">Your team</h3>
+      <p className="text-chrome mb-4 text-sm">
+        One tile per person. A new tile starts as a copy of the first one, so you only change what is different.
+      </p>
+
+      <div className="onb-tiles">
+        {data.team.map((member, i) => (
+          <MemberTile
+            key={i}
+            index={i}
+            member={member}
+            team={data.team}
+            open={openTile === i}
+            onToggle={() => setOpenTile(openTile === i ? -1 : i)}
+            onChange={(partial) => patchMember(i, partial)}
+            onRemove={data.team.length > 1 ? () => removeMember(i) : undefined}
+          />
+        ))}
+        {data.team.length < MAX_TEAM && (
+          <button type="button" className="onb-add-tile" onClick={addMember}>
+            <span className="onb-add-plus" aria-hidden>+</span>
+            <span>Add team member {data.team.length + 1}</span>
+            <small>Starts with {data.team[0].name.trim() || "team member 1"}&apos;s hours and services</small>
+          </button>
+        )}
+      </div>
+
+      <div className="intake-field mt-6">
+        <label className="intake-label" htmlFor="onb-notes">Anything else we should know? (optional)</label>
+        <textarea id="onb-notes" className="intake-input" rows={3} maxLength={2000}
+          placeholder="Holiday closures, a service only one person does, how you like to be booked…"
+          value={data.notes} onChange={(e) => patch({ notes: e.target.value })} />
+      </div>
+
+      {showProblems && problems.length > 0 && (
+        <ul className="onb-problems" role="alert">
+          {problems.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+      )}
+      {state === "failed" && (
+        <p className="onb-problems" role="alert">
+          We could not send your details just now. Please try again, or email them to hello@bookfront.ca. Your entries are saved on this device.
+        </p>
+      )}
 
       <div className="intake-nav mt-6">
         <span />
-        <button className="btn btn-primary" onClick={handleSubmit} disabled={!valid}>
-          Send my details →
+        <button type="button" className="btn btn-primary" onClick={handleSubmit} disabled={state === "sending"}>
+          {state === "sending" ? "Sending…" : "Send my details →"}
         </button>
       </div>
     </div>
   );
 }
 
-interface SectionProps {
-  data: OnboardingData;
-  patch: (partial: Partial<OnboardingData>) => void;
+// ── One team member ────────────────────────────────────────────────
+interface TileProps {
+  index: number;
+  member: TeamMember;
+  team: TeamMember[];
+  open: boolean;
+  onToggle: () => void;
+  onChange: (partial: Partial<TeamMember>) => void;
+  onRemove?: () => void;
 }
 
-// ── Services ───────────────────────────────────────────────────────
-function ServicesSection({ data, patch }: SectionProps) {
-  const updateService = (i: number, field: keyof Service, value: string | number) => {
-    const services = [...data.services];
-    services[i] = { ...services[i], [field]: value };
-    patch({ services });
-  };
-  const addService = () =>
-    patch({ services: [...data.services, { name: "", durationMin: 30, priceCad: 0 }] });
-  const removeService = (i: number) =>
-    patch({ services: data.services.filter((_, idx) => idx !== i) });
+function tileLabel(member: TeamMember, index: number): string {
+  return member.name.trim() || `Team member ${index + 1}`;
+}
+
+function MemberTile({ index, member, team, open, onToggle, onChange, onRemove }: TileProps) {
+  const others = team.map((m, i) => ({ m, i })).filter(({ i }) => i !== index);
+  const openDays = DAY_KEYS.filter((d) => member.hours[d].open).length;
 
   return (
-    <section className="mb-8">
-      <h3 className="text-ice font-semibold mb-1">Your services</h3>
-      <p className="text-chrome mb-4 text-sm">We pre-filled common ones. Edit, remove or add your own.</p>
-      <div className="flex flex-col gap-3 mb-4">
-        {data.services.map((s, i) => (
-          <div key={i} className="pane p-3 flex flex-col gap-2">
-            <input className="intake-input" type="text" placeholder="Service name"
-              value={s.name} onChange={(e) => updateService(i, "name", e.target.value)} />
-            <div className="flex gap-2">
-              <div className="flex-1">
-                <label className="intake-label text-xs">Duration (min)</label>
-                <input className="intake-input" type="number" min={5} max={480} step={5}
-                  value={s.durationMin} onChange={(e) => updateService(i, "durationMin", Number(e.target.value))} />
-              </div>
-              <div className="flex-1">
-                <label className="intake-label text-xs">Price (CAD)</label>
-                <input className="intake-input" type="number" min={0} step={5}
-                  value={s.priceCad} onChange={(e) => updateService(i, "priceCad", Number(e.target.value))} />
-              </div>
-              <button className="btn btn-glass self-end text-sm px-3" onClick={() => removeService(i)} aria-label="Remove service">✕</button>
-            </div>
+    <section className={`onb-tile${open ? " is-open" : ""}`}>
+      <button type="button" className="onb-tile-head" onClick={onToggle} aria-expanded={open}>
+        <span className="onb-tile-num">{index + 1}</span>
+        <span className="onb-tile-title">
+          <strong>{tileLabel(member, index)}</strong>
+          <small>{openDays} day{openDays === 1 ? "" : "s"} a week · {member.services.length} service{member.services.length === 1 ? "" : "s"}</small>
+        </span>
+        <span className="onb-tile-chevron" aria-hidden>{open ? "−" : "+"}</span>
+      </button>
+
+      {open && (
+        <div className="onb-tile-body">
+          <div className="intake-field">
+            <label className="intake-label" htmlFor={`onb-name-${index}`}>Name</label>
+            <input id={`onb-name-${index}`} className="intake-input" type="text"
+              placeholder={index === 0 ? "Your name (owner)" : "Their name"}
+              value={member.name} onChange={(e) => onChange({ name: e.target.value })} />
           </div>
-        ))}
-      </div>
-      {data.services.length < 10 && (
-        <button className="btn btn-glass w-full" onClick={addService}>+ Add a service</button>
+
+          <HoursEditor
+            index={index}
+            hours={member.hours}
+            others={others}
+            onChange={(hours) => onChange({ hours })}
+          />
+          <ServicesEditor
+            index={index}
+            services={member.services}
+            others={others}
+            onChange={(services) => onChange({ services })}
+          />
+
+          {onRemove && (
+            <button type="button" className="btn btn-glass text-sm mt-4" onClick={onRemove}>Remove {tileLabel(member, index)}</button>
+          )}
+        </div>
       )}
     </section>
   );
 }
 
-// ── Team ───────────────────────────────────────────────────────────
-function TeamSection({ data, patch }: SectionProps) {
-  const updateStaff = (i: number, name: string) => {
-    const staff = [...data.staff];
-    staff[i] = { name };
-    patch({ staff });
-  };
-  const addStaff = () => patch({ staff: [...data.staff, { name: "" }] });
-  const removeStaff = (i: number) => patch({ staff: data.staff.filter((_, idx) => idx !== i) });
-
+/** "Same as …" tick box with a picker: ticking it copies from the chosen tile; the copy stays editable. */
+function CopyFrom({ id, what, others, onCopy }: { id: string; what: string; others: { m: TeamMember; i: number }[]; onCopy: (from: TeamMember) => void }) {
+  const [from, setFrom] = useState(others[0]?.i ?? 0);
+  const [done, setDone] = useState(false);
+  if (others.length === 0) return null;
+  const source = others.find((o) => o.i === from) ?? others[0];
   return (
-    <section className="mb-8">
-      <h3 className="text-ice font-semibold mb-1">Your team</h3>
-      <p className="text-chrome mb-4 text-sm">Add the names of your staff. You can add photos later by email.</p>
-      <div className="flex flex-col gap-3 mb-4">
-        {data.staff.map((s, i) => (
-          <div key={i} className="flex gap-2">
-            <input className="intake-input" type="text"
-              placeholder={i === 0 ? "Your name (owner)" : `Staff member ${i + 1}`}
-              value={s.name} onChange={(e) => updateStaff(i, e.target.value)} />
-            {i > 0 && (
-              <button className="btn btn-glass px-3" onClick={() => removeStaff(i)} aria-label="Remove">✕</button>
-            )}
-          </div>
-        ))}
-      </div>
-      {data.staff.length < 8 && (
-        <button className="btn btn-glass w-full" onClick={addStaff}>+ Add team member</button>
-      )}
-    </section>
+    <label className="onb-copy" htmlFor={id}>
+      <input
+        id={id}
+        type="checkbox"
+        checked={done}
+        onChange={(e) => {
+          setDone(e.target.checked);
+          if (e.target.checked) onCopy(source.m);
+        }}
+      />
+      <span>Copy {what} from</span>
+      <select
+        className="intake-input onb-copy-select"
+        value={source.i}
+        aria-label={`Copy ${what} from`}
+        onClick={(e) => e.preventDefault()}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          setFrom(next);
+          const picked = others.find((o) => o.i === next);
+          if (done && picked) onCopy(picked.m);
+        }}
+      >
+        {others.map(({ m, i }) => <option key={i} value={i}>{i + 1}. {tileLabel(m, i)}</option>)}
+      </select>
+      {done && <small>Copied. Change anything below.</small>}
+    </label>
   );
 }
 
-// ── Hours ──────────────────────────────────────────────────────────
-function HoursSection({ data, patch }: SectionProps) {
-  const updateDay = (day: DayKey, field: keyof DayHours, value: boolean | string) => {
-    patch({ hours: { ...data.hours, [day]: { ...data.hours[day], [field]: value } } });
-  };
+function HoursEditor({ index, hours, others, onChange }: { index: number; hours: TeamMember["hours"]; others: { m: TeamMember; i: number }[]; onChange: (h: TeamMember["hours"]) => void }) {
+  const updateDay = (day: DayKey, partial: Partial<DayHours>) => onChange({ ...hours, [day]: { ...hours[day], ...partial } });
+  const firstOpen = DAY_KEYS.find((d) => hours[d].open);
 
   return (
-    <section className="mb-2">
-      <h3 className="text-ice font-semibold mb-1">Your hours</h3>
-      <p className="text-chrome mb-4 text-sm">Toggle each day on or off and set your open/close times.</p>
-      <div className="flex flex-col gap-2">
-        {(Object.entries(DAY_LABELS) as [DayKey, string][]).map(([day, label]) => (
-          <div key={day} className={`pane p-3 flex flex-col gap-2${!data.hours[day].open ? " opacity-50" : ""}`}>
-            <div className="flex items-center justify-between">
-              <label className="text-sm text-ice font-medium">{label}</label>
-              <button
-                className={`btn text-xs px-3 py-1 ${data.hours[day].open ? "btn-primary" : "btn-glass"}`}
-                onClick={() => updateDay(day, "open", !data.hours[day].open)}
-              >
-                {data.hours[day].open ? "Open" : "Closed"}
-              </button>
-            </div>
-            {data.hours[day].open && (
-              <div className="flex gap-2 items-center">
-                <input className="intake-input text-sm" type="time"
-                  value={data.hours[day].start} onChange={(e) => updateDay(day, "start", e.target.value)} />
+    <div className="onb-block">
+      <h4 className="onb-block-title">Hours</h4>
+      <CopyFrom id={`onb-copy-hours-${index}`} what="hours" others={others} onCopy={(from) => onChange(copyHours(from.hours))} />
+      <div className="onb-days">
+        {DAY_KEYS.map((day) => (
+          <div key={day} className={`onb-day${hours[day].open ? "" : " is-closed"}`}>
+            <label className="onb-day-name">
+              <input type="checkbox" checked={hours[day].open} onChange={(e) => updateDay(day, { open: e.target.checked })} />
+              <span>{DAY_LABELS[day]}</span>
+            </label>
+            {hours[day].open ? (
+              <span className="onb-day-times">
+                <input className="intake-input" type="time" aria-label={`${DAY_LABELS[day]} opens`}
+                  value={hours[day].start} onChange={(e) => updateDay(day, { start: e.target.value })} />
                 <span className="text-chrome text-sm">to</span>
-                <input className="intake-input text-sm" type="time"
-                  value={data.hours[day].end} onChange={(e) => updateDay(day, "end", e.target.value)} />
-              </div>
+                <input className="intake-input" type="time" aria-label={`${DAY_LABELS[day]} closes`}
+                  value={hours[day].end} onChange={(e) => updateDay(day, { end: e.target.value })} />
+              </span>
+            ) : (
+              <span className="text-chrome text-sm">Closed</span>
             )}
           </div>
         ))}
       </div>
-    </section>
+      {firstOpen && (
+        <button
+          type="button"
+          className="btn btn-glass text-sm mt-3"
+          onClick={() =>
+            onChange(Object.fromEntries(DAY_KEYS.map((d) => [d, hours[d].open ? { ...hours[d], start: hours[firstOpen].start, end: hours[firstOpen].end } : hours[d]])) as TeamMember["hours"])
+          }
+        >
+          Use {DAY_LABELS[firstOpen]}&apos;s times for every open day
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ServicesEditor({ index, services, others, onChange }: { index: number; services: OnboardingService[]; others: { m: TeamMember; i: number }[]; onChange: (s: OnboardingService[]) => void }) {
+  const update = (i: number, partial: Partial<OnboardingService>) => onChange(services.map((s, idx) => (idx === i ? { ...s, ...partial } : s)));
+
+  return (
+    <div className="onb-block">
+      <h4 className="onb-block-title">Services and prices</h4>
+      <CopyFrom id={`onb-copy-services-${index}`} what="services" others={others} onCopy={(from) => onChange(copyServices(from.services))} />
+      <div className="flex flex-col gap-3 mb-3">
+        {services.map((s, i) => (
+          <div key={i} className="onb-service">
+            <input className="intake-input" type="text" placeholder="Service name" aria-label="Service name"
+              value={s.name} onChange={(e) => update(i, { name: e.target.value })} />
+            <div className="onb-service-row">
+              <label>
+                <span className="intake-label text-xs">Minutes</span>
+                <input className="intake-input" type="number" min={5} max={480} step={5}
+                  value={s.durationMin} onChange={(e) => update(i, { durationMin: Number(e.target.value) })} />
+              </label>
+              <label>
+                <span className="intake-label text-xs">Price (CAD)</span>
+                <input className="intake-input" type="number" min={0} step={1}
+                  value={s.priceCad} onChange={(e) => update(i, { priceCad: Number(e.target.value) })} />
+              </label>
+              <button type="button" className="btn btn-glass text-sm px-3" onClick={() => onChange(services.filter((_, idx) => idx !== i))} aria-label={`Remove ${s.name || "service"}`}>✕</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {services.length < MAX_SERVICES && (
+        <button type="button" className="btn btn-glass w-full" onClick={() => onChange([...services, { name: "", durationMin: 30, priceCad: 0 }])}>+ Add a service</button>
+      )}
+    </div>
   );
 }

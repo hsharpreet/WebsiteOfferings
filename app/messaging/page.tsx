@@ -1,3 +1,4 @@
+import { DEMO_SMS_CONSENT, bookedText, reminderText } from "@/lib/demo-shop/reminders";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PRICING } from "@/lib/pricing";
@@ -19,6 +20,9 @@ import {
  * Opt-in proof is a real screenshot of /request (first screen) plus a link to it: no mock checkbox, since a
  * disabled box reads as ticked to reviewers. Kept in English: it is the carrier-facing disclosure.
  */
+/** A sample booking, so the page shows the texts word for word. */
+const DEMO_SAMPLE = { firstName: "Jordan", when: "Mon, Nov 30 at 5:00 PM", url: "https://bookfront.ca/d/ab12cd34ef56ab78cd90", confirmed: false };
+
 export const metadata: Metadata = {
   title: "Messaging terms — Bookfront",
   description:
@@ -109,6 +113,23 @@ export default function MessagingPage() {
             If you previously replied STOP, you can opt back in by texting <strong>START</strong> to{" "}
             {PRICING.phoneDisplay}.
           </p>
+        </section>
+
+        <section className="legal-section">
+          <h2>Texts about a call you book with us</h2>
+          <p>
+            If you book a free call with us at{" "}
+            <Link href="/demo-shop" className="text-ice underline">bookfront.ca/demo-shop</Link> and tick the
+            optional, empty-by-default checkbox there, we text you about that call only: a confirmation, reminders
+            7 days, 3 days and 1 day before, and a notice if you move or cancel it. Up to 6 texts for one booking.
+            Cancelling the call stops the reminders. The checkbox reads:
+          </p>
+          <blockquote className="mt-3 border-l-2 border-white/40 pl-4 text-sm">&ldquo;{DEMO_SMS_CONSENT}&rdquo;</blockquote>
+          <ul className="mt-3 grid list-disc gap-2 pl-5">
+            <li>{bookedText(DEMO_SAMPLE)}</li>
+            <li>{reminderText("3d", DEMO_SAMPLE)}</li>
+            <li>{reminderText("1d", { ...DEMO_SAMPLE, confirmed: true })}</li>
+          </ul>
         </section>
 
         <section className="legal-section">

@@ -1,9 +1,9 @@
 # Bookfront (working title)
 
-One-page website + built-in appointment booking for Alberta barbers and salons.
-Self-serve: an owner answers a 7-step wizard and gets a live, modern site that takes bookings.
+Done-for-you websites with online booking, and AI phone receptionists, for small service
+businesses in Canada. Live at https://bookfront.ca.
 
-> Status: glass-theme tenant site + demo booking flow built (Oct 18, 2026). See `STATUS.md`.
+> Current state: `docs/STATUS.md`.
 
 ## Run it
 
@@ -19,15 +19,14 @@ pnpm build && pnpm preview:html   # one-file phone preview in preview/dist/
 
 | If you are... | Read |
 |---|---|
-| Claude Code (any agent) | `CLAUDE.md`, `STATUS.md`, then the doc your ticket points to |
-| Harry, starting the build | `KICKOFF_PROMPT.md` |
+| Claude Code (any agent) | `CLAUDE.md`, `docs/STATUS.md`, then the doc your ticket points to |
+| Harry | `../YOUR_STEPS.md` (one folder up): what is waiting on you |
 | A human joining later | `docs/01-product-brief.md` -> `docs/03-architecture.md` -> `docs/runbook.md` |
 
 ## Map
 
 ```
 CLAUDE.md                  Project constitution (read on every run; keep short)
-KICKOFF_PROMPT.md          Copy-paste prompts for Claude Code sessions
 .claude/agents/            The 7 subagents
 docs/01..10-*.md           Plan: brief, scope, architecture, data, wizard, pricing, build plan, risks, GTM, design
 docs/decisions/            One short file per architectural decision (ADR)

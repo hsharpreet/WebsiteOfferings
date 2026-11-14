@@ -53,10 +53,13 @@ export function PricingView() {
   const siteExtras: ExtraRow[] = [
     { label: r.extras.ownDomain, value: r.extras.free },
     { label: r.extras.domain, sub: r.extras.domainSub, value: `${$(EXTRAS.managedDomainLaunch)}${mo} (${r.regular.toLowerCase()} ${$(EXTRAS.managedDomainMonthly)})` },
+    { label: r.extras.domainRelease, sub: r.extras.domainReleaseSub, value: $(EXTRAS.domainReleaseFee) },
     { label: r.extras.priority, value: `${$(PRICING.priorityLaunch)} (${r.regular.toLowerCase()} ${$(PRICING.priorityFee)})` },
     { label: r.extras.revision, value: $(EXTRAS.extraRevision) },
     { label: r.extras.reviews, value: `${$(EXTRAS.liveReviewsLaunch)}${mo} (${r.regular.toLowerCase()} ${$(EXTRAS.liveReviewsRegular)})` },
     { label: r.extras.languages, value: r.extras.quoted },
+    { label: r.extras.logo, sub: r.extras.logoSub, value: $(EXTRAS.logoDesign) },
+    { label: r.extras.ads, sub: r.extras.adsSub, value: r.extras.quoted },
   ];
 
   return (
@@ -91,7 +94,9 @@ export function PricingView() {
             <p className="portal-plan-tag">
               {r.withCode}, {r.firstYear} · {r.regular} {$(PRICING.setupRegular)} + {$(PRICING.monthlyRegular)}{mo}
             </p>
+            <p className="portal-plan-free">🎁 {r.freeMonth}</p>
             <ul className="portal-list portal-list-yes">
+              <li>{r.deliveryWebsite(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
               {r.websitePoints.map((point) => <li key={point}>{point}</li>)}
             </ul>
             <Link href="/request" className="btn btn-primary w-full mt-4">{r.ctaWebsite}</Link>
@@ -118,7 +123,10 @@ export function PricingView() {
             <p className="portal-plan-tag">
               {r.withCode}, {r.firstYear} · {r.regular} {$(AI.setupFee)} + {$(AI.regularMonthly)}{mo}
             </p>
+            <p className="portal-plan-free">🎁 {r.aiFreeMonth(AI.freeMonthMinutes)}</p>
             <ul className="portal-list portal-list-yes">
+              <li>{r.aiBundle(AI.bundleOffPercent, `${$(AI.bundleMonthly)}${mo}`)}</li>
+              <li>{r.deliveryAI(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
               <li>{r.aiMinutes(AI.includedMinutes, AI.includedCalls)}</li>
               <li>{r.aiCalls(AI.simultaneousCalls)}</li>
               <li>{r.aiModel}</li>

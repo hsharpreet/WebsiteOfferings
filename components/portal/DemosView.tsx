@@ -35,6 +35,13 @@ export function DemosView() {
           </ol>
         </div>
 
+        <Link href="/demo-shop" className="pane portal-live-demo">
+          <span className="portal-live-demo-badge">● {d.liveBadge}</span>
+          <h2 className="portal-live-demo-title">{d.liveTitle}</h2>
+          <p className="portal-live-demo-body">{d.liveBody}</p>
+          <span className="btn btn-primary">{d.liveCta} →</span>
+        </Link>
+
         <div className="portal-demo-tiles">
           {t.demos.map((card) => (
             <Link key={card.href} href={card.href} className="pane portal-demo-tile">

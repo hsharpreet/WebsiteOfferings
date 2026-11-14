@@ -64,3 +64,6 @@ Thumbs.db
 *.keystore
 # Claude Code: personal settings stay local
 .claude/settings.local.json
+
+# ad video working files (rendered videos are copied out by hand)
+brag-output*/

@@ -1,59 +1,34 @@
 # 14. Next steps to the first paying shop
 
-_Updated 2026-11-03. Launch target: first paying shop by **Nov 27, 2026**. `docs/BOARD.md` is the live
-status and `docs/06-pricing.md` holds the prices and costs._
-
-## Where we are
-
-- **Live:** bookfront.ca, with the multi-page site, pricing and sign-up form.
-- **Not built:** saved sign-ups, email alerts, admin panel, real bookings for customer sites,
-  automatic monthly billing, sending texts.
-- **Biggest risk:** sign-up details reach Harry only through Stripe, and are lost while Stripe isn't
-  set up. Fix this before any ads (WEB-011).
-
-## Harry's list
-
-| When | Item | Unblocks |
-|---|---|---|
-| Waiting | Twilio toll-free verification: resubmitted, pending, about 3 to 5 business days | Texts |
-| After Twilio replies | Redeploy: `cd /opt/bookfront && git pull && docker compose up -d --build`. Held so the live site matches what Twilio is reviewing | Latest site |
-| Today | Run one Cal.com test booking (`docs/17` part 1) | Website link, agent |
-| Today | Make sure the number doesn't ring your phone (`docs/17`, first section) | Work hours |
-| In progress | Retell identity check, then the agent and test calls (`docs/17` part 2) | Live agent |
-| After tests | Connect the number to Retell (`docs/17` part 3) | Agent on the real number |
-| Soon | Resend account, the address that receives alerts, OK for DNS at whc.ca | WEB-011 |
-| Soon | Supabase keys | WEB-010 |
-| Now | Stripe activation under Tru Agentic AI Inc., prices, coupons, keys on the server (`docs/18`) | Payments |
-| Before first sale | Lawyer: Terms, guarantee, price lock, crossed-out prices, Privacy | Launch |
-| Before tenants | Move DNS to Cloudflare | `*.bookfront.ca` sites |
-
-Stripe products, coupons and keys, step by step: `docs/18-stripe-go-live.md`.
+_Updated 2026-11-14. Only open items. Launch target: first paying shop by **Nov 27, 2026**.
+Harry's own steps are in `../YOUR_STEPS.md`; current state is in `docs/STATUS.md`._
 
 ## Build order
 
-1. **WEB-011 Email + customer list:** alerts to Harry, a saved list with status, an unticked offers
-   box. Needs Resend and Supabase.
-2. **WEB-010 Supabase:** clients, migrations and RLS tests. Unblocks items 3 to 6.
-3. **WEB-016 slices 3-4:** Stripe webhook, go-live subscription, invoices. Until this is built,
-   monthly subscriptions are started by hand in Stripe. Needs a security review.
-4. **WEB-009 Admin panel:** how a paid request becomes a live site.
-5. **WEB-018 feed route:** token-signed calendar feed. Needs a security review.
-6. **WEB-012 Twilio texts:** needs Twilio approval.
-7. **WEB-014 Customer AI receptionists:** per-shop agents, how each one books, messages emailed to the
-   owner, and the 80% usage email.
+1. **Go live on bookfront.ca** once Harry says so: live Stripe bundle price, `CHRISTMAS-60` coupon,
+   webhook endpoint and price IDs; `EMAIL_FROM`, `TWILIO_FROM_NUMBER`, `CRON_SECRET` in
+   `/opt/bookfront/.env`; a second crontab line for bookfront.ca; `docker compose up -d --build`.
+2. **Security review** of the new public routes (`/api/onboarding`, `/api/demo-shop/*`,
+   `/api/cron/reminders`) before ads send traffic to them.
+3. **WEB-011** welcome email to the customer. **WEB-010 Supabase:** migrations 0001 and 0002 (the
+   tenant schema; review the anon insert policy on `site_requests` first), clients, RLS tests.
+4. **WEB-016 slices 3-4:** go-live subscription created from the sign-up's metadata, with the
+   12-month CHRISTMAS coupon (`plan_coupon`).
+5. **WEB-012 Twilio texts:** Bookfront's four approved sign-up texts and an inbound STOP/HELP webhook.
+6. **WEB-009 Admin panel**, **WEB-018 calendar feed route**, **WEB-014 per-shop AI receptionists**
+   (including minute tracking, the 80% email and the Extra minutes pack).
 
-## Promises on the site that aren't built yet
+## Promises on the site that are not built yet
 
 Build these or soften the wording before the first AI customer:
 
 - The AI "takes a message and sends it to you right away".
-- "We email you at 80% of your minutes."
-- Booking appointments into a customer's calendar (ADR 0013).
-- Reminder texts, until WEB-012 is done and Twilio approves.
+- "We email you at 80% of your minutes", and adding the Extra minutes pack.
+- Booking appointments into a customer's own calendar (ADR 0013).
+- Reminder texts for a shop's clients (each shop needs its own toll-free number and verification).
 
 ## Open decisions
 
-- Cloned voice fee: suggested $49 once, with the speaker's written consent. Not on the site yet.
-- `public/bookfront-intro.mp4` (6.8 MB, untracked): keep with Git LFS, move out of the repo, or
-  delete.
-- Design direction: Harry to send one or two websites with a look to follow.
+- Cloned voice fee: suggested $49 once, with the speaker's written consent. Not on the site.
+- `public/bookfront-intro.mp4` (6.8 MB, untracked): keep with Git LFS, move out of the repo, or delete.
+- Move bookfront.ca DNS to Cloudflare before the first customer site on its own domain.

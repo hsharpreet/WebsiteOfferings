@@ -1,0 +1,133 @@
+/**
+ * Turns a paid Stripe Checkout Session into the sign-up record we email to ourselves and send to
+ * the tracker (a spreadsheet, through SIGNUP_WEBHOOK_URL). Pure: no network, no env reads.
+ * The field names here are the tracker's column names, so keep them stable.
+ */
+export interface PaidSession {
+  id: string;
+  created: number;
+  livemode: boolean;
+  amount_total: number | null;
+  currency: string | null;
+  customer?: string | { id: string } | null;
+  customer_details?: { email?: string | null } | null;
+  customer_email?: string | null;
+  subscription?: string | { id: string } | null;
+  metadata?: Record<string, string> | null;
+}
+
+export interface SignupRecord {
+  date: string;
+  mode: "live" | "test";
+  business_name: string;
+  business_type: string;
+  owner_name: string;
+  email: string;
+  phone: string;
+  sms_opt_in: string;
+  city: string;
+  address: string;
+  ordered: string;
+  delivery: string;
+  domain: string;
+  languages: string;
+  instagram: string;
+  tax_info: string;
+  referrer: string;
+  code: string;
+  paid_today: string;
+  first_monthly_charge: string;
+  notes: string;
+  stripe_customer: string;
+  stripe_subscription: string;
+  stripe_session: string;
+}
+
+const idOf = (v: string | { id: string } | null | undefined) => (typeof v === "string" ? v : (v?.id ?? ""));
+
+/** A calendar date in Alberta time, e.g. "2026-11-13". */
+function albertaDate(epochSeconds: number): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(new Date(epochSeconds * 1000));
+}
+
+export function buildSignupRecord(session: PaidSession): SignupRecord {
+  const m = session.metadata ?? {};
+  const addons = (m.addons ?? "").split(",").filter(Boolean);
+  const website = m.plan !== "ai_only";
+  const ai = !website || addons.includes("ai_receptionist");
+
+  const ordered = [
+    website ? "Website" : "",
+    ai ? "AI receptionist" : "",
+    addons.includes("ai_premium") ? "Premium AI model" : "",
+    m.delivery === "priority" ? "Priority delivery" : "",
+    m.domain === "managed" ? "Managed .ca domain" : "",
+  ].filter(Boolean).join(" + ");
+
+  const domain =
+    m.domain === "managed" ? `Register for them: ${m.wanted_domain || "(name not given)"}`
+    : m.domain === "own" ? `Connect their own: ${m.own_domain || "(not given)"}`
+    : website ? "Free bookfront.ca address" : "";
+
+  const trialDays = Number(m.trial_days ?? "");
+  return {
+    date: albertaDate(session.created),
+    mode: session.livemode ? "live" : "test",
+    business_name: m.business_name ?? "",
+    business_type: m.business_type ?? "",
+    owner_name: m.owner_name ?? "",
+    email: session.customer_details?.email ?? session.customer_email ?? "",
+    phone: m.phone ?? "",
+    sms_opt_in: m.sms_opt_in ?? "",
+    city: m.city ?? "",
+    address: m.address ?? "",
+    ordered,
+    delivery: m.delivery ?? "",
+    domain,
+    languages: m.languages ?? "",
+    instagram: m.instagram ?? "",
+    tax_info: m.tax_info ?? "",
+    referrer: m.referrer ?? "",
+    code: m.christmas === "yes" ? "CHRISTMAS" : "",
+    paid_today: `${((session.amount_total ?? 0) / 100).toFixed(2)} ${(session.currency ?? "cad").toUpperCase()}`,
+    first_monthly_charge: Number.isFinite(trialDays) && trialDays > 0 ? albertaDate(session.created + trialDays * 86400) : "",
+    notes: `${m.notes ?? ""}${m.notes_2 ?? ""}`,
+    stripe_customer: idOf(session.customer),
+    stripe_subscription: idOf(session.subscription),
+    stripe_session: session.id,
+  };
+}
+
+const LABELS: [keyof SignupRecord, string][] = [
+  ["business_name", "Business"],
+  ["business_type", "Type"],
+  ["owner_name", "Owner"],
+  ["email", "Email"],
+  ["phone", "Phone"],
+  ["sms_opt_in", "Agreed to texts"],
+  ["city", "City"],
+  ["address", "Address"],
+  ["ordered", "Ordered"],
+  ["delivery", "Delivery"],
+  ["domain", "Web address"],
+  ["languages", "Languages"],
+  ["instagram", "Instagram"],
+  ["tax_info", "Tax number to show"],
+  ["referrer", "Referred by"],
+  ["code", "Code"],
+  ["paid_today", "Paid today"],
+  ["first_monthly_charge", "First monthly charge (move it in Stripe if go-live moves)"],
+  ["notes", "Notes"],
+  ["stripe_customer", "Stripe customer"],
+  ["stripe_subscription", "Stripe subscription"],
+];
+
+export function buildSignupEmail(record: SignupRecord): { subject: string; text: string } {
+  const test = record.mode === "test" ? "[TEST] " : "";
+  const lines = LABELS.filter(([key]) => record[key] !== "").map(([key, label]) => `${label}: ${record[key]}`);
+  return {
+    subject: `${test}New sign-up: ${record.business_name || record.email} (${record.ordered}) ${record.paid_today}`,
+    text: [`${test}A new customer paid on ${record.date}.`, "", ...lines].join("\n"),
+  };
+}

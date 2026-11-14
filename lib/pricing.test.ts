@@ -18,7 +18,8 @@ describe("launchPrice", () => {
     expect(launchPrice(299)).toBe(119.6);
     expect(launchPrice(99)).toBe(39.6);
     expect(launchPrice(249)).toBe(99.6);
-    expect(launchPrice(24.99)).toBe(10); // 9.996 rounds up to $10.00
+    expect(launchPrice(4.99)).toBe(2); // 1.996 rounds up to $2.00
+    expect(launchPrice(224.1)).toBe(89.64);
   });
 });
 
@@ -40,10 +41,13 @@ describe("computeQuote", () => {
     expect(q.monthlyRegular).toBe(PRICING.monthlyRegular);
   });
 
-  it("discounts the AI receptionist and its setup 60% as well", () => {
+  it("with a website, the AI monthly is 10% lower, then 60% off with the code", () => {
     const q = computeQuote({ addons: ["ai_receptionist"], delivery: "standard", code: "CHRISTMAS" });
     expect(q.monthlyRegular).toBe(99 + 249);
-    expect(q.monthlyPayable).toBe(39.6 + 99.6);
+    expect(q.monthlyPayable).toBe(39.6 + 89.64);
+    expect(q.monthlyLater).toBe(99 + 224.1); // after the 12 discounted months
+    const noCode = computeQuote({ addons: ["ai_receptionist"], delivery: "standard", code: "" });
+    expect(noCode.monthlyPayable).toBe(99 + 224.1);
     expect(q.dueNowRegular).toBe(299 + 299);
     expect(q.dueNowPayable).toBe(119.6 + 119.6);
   });
@@ -71,18 +75,24 @@ describe("computeQuote", () => {
     expect(q.dueNowLines.map((l) => l.label)).toEqual(["Website setup"]);
   });
 
-  it("adds the managed domain at $24.99/mo, $10 with the code", () => {
+  it("adds the managed domain at $4.99/mo, $2.00 with the code", () => {
     const q = computeQuote({ addons: [], delivery: "standard", domain: "managed", code: "CHRISTMAS" });
-    expect(q.monthlyPayable).toBe(39.6 + EXTRAS.managedDomainLaunch); // 49.60
+    expect(q.monthlyPayable).toBe(39.6 + EXTRAS.managedDomainLaunch); // 41.60
     const regular = computeQuote({ addons: [], delivery: "standard", domain: "managed", code: "" });
-    expect(regular.monthlyPayable).toBe(99 + 24.99);
+    expect(regular.monthlyPayable).toBe(99 + 4.99);
     const own = computeQuote({ addons: [], delivery: "standard", domain: "own", code: "CHRISTMAS" });
     expect(own.monthlyPayable).toBe(PRICING.monthlyLaunch); // connecting your own domain is free
   });
 });
 
 describe("computeQuote — AI receptionist on its own", () => {
-  it("costs the same as with a website: 60% off the monthly and the setup with CHRISTMAS", () => {
+  it("gives the first monthly charge date as build time plus the free month", () => {
+    expect(computeQuote({ addons: [], delivery: "standard", code: "" }).trialDays).toBe(45);
+    expect(computeQuote({ addons: [], delivery: "priority", code: "" }).trialDays).toBe(35);
+    expect(computeQuote({ plan: "ai_only", addons: [], delivery: "priority", code: "" }).trialDays).toBe(45);
+  });
+
+  it("on its own pays the regular AI monthly: 60% off the monthly and the setup with CHRISTMAS", () => {
     const q = computeQuote({ plan: "ai_only", addons: [], delivery: "standard", code: "CHRISTMAS" });
     expect(q.monthlyPayable).toBe(AI_RECEPTIONIST.launchMonthly); // 99.60
     expect(q.monthlyRegular).toBe(AI_RECEPTIONIST.regularMonthly); // 249

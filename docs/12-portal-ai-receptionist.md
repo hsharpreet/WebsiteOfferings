@@ -5,7 +5,8 @@ as an add-on. It answers questions, books free calls with Harry, and is a live d
 
 - **Prompt, settings and test calls:** `docs/retell-bookfront-agent.md`
 - **Facts the agent uses:** `docs/retell-knowledge-base.md`
-- **Set-up steps:** `docs/17-agent-go-live.md`
+- **How it is set up:** `docs/17-agent-go-live.md`
 - **Why Cal.com:** `docs/decisions/0013-sales-calls-cal-com.md`
 
-A PDF copy is at `RoyalFade/bookfront-ai-receptionist.pdf`. Regenerate it when the prompt changes.
+The knowledge base in Retell is a text copy of `docs/retell-knowledge-base.md` (no PDF since 2026-11-13).
+How to change it: `docs/17-agent-go-live.md`.
