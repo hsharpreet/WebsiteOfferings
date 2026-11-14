@@ -1,0 +1,48 @@
+/**
+ * The emails Bookfront sends to a customer: one when they pay, one when we have their build
+ * details. Stripe sends the receipt separately. Pure: no network, no env reads.
+ */
+import type { SignupRecord } from "@/lib/signup-notify";
+
+const SIGN_OFF = ["", "Questions? Reply to this email or call (855) 772-2650.", "", "Harpreet", "Bookfront · bookfront.ca"];
+
+/** Sent when a checkout is paid. `appUrl` has no trailing slash. */
+export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subject: string; text: string } {
+  const test = record.mode === "test" ? "[TEST] " : "";
+  const name = record.owner_name.trim().split(/\s+/)[0] || "there";
+  const website = record.ordered.includes("Website");
+  const detailsUrl = `${appUrl}/onboarding?session_id=${encodeURIComponent(record.stripe_session)}`;
+  const lines = [
+    `Hi ${name},`,
+    "",
+    `Thank you for signing up${record.business_name ? ` ${record.business_name}` : ""} with Bookfront. We have your order and your payment.`,
+    "",
+    `You ordered: ${record.ordered}`,
+    `Paid today: ${record.paid_today}`,
+    record.first_monthly_charge ? `First monthly charge: about ${record.first_monthly_charge}. Your first month after going live is free, so we move this date if you go live later.` : "",
+    "Stripe emails your receipt separately.",
+    "",
+    "What happens next:",
+    website
+      ? `1. Send us your team, hours, services and prices, if you have not yet: ${detailsUrl}`
+      : "1. We email you within 1 business day to collect your hours, services, prices and the questions callers ask most.",
+    website ? "2. We build your website and send you a link to review it." : "2. We set up your AI receptionist and send you a number to test.",
+    "3. You tell us what to change, then we go live.",
+    ...SIGN_OFF,
+  ];
+  return { subject: `${test}Welcome to Bookfront: we have your order`, text: lines.filter((l, i) => l !== "" || lines[i - 1] !== "").join("\n") };
+}
+
+/** Sent when the customer submits the details form. */
+export function buildDetailsReceivedEmail(businessName: string, teamCount: number, test = false): { subject: string; text: string } {
+  const lines = [
+    "Hi,",
+    "",
+    `We have the details for ${businessName}: ${teamCount} team member${teamCount === 1 ? "" : "s"}, with hours, services and prices.`,
+    "We start your build now and email you a link to review it. Standard delivery is 5 to 10 business days from today.",
+    "",
+    "Need to change something you sent? Reply to this email with the change.",
+    ...SIGN_OFF,
+  ];
+  return { subject: `${test ? "[TEST] " : ""}We have your details, ${businessName}`, text: lines.join("\n") };
+}

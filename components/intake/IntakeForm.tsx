@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { NOTES_MAX } from "@/lib/checkout";
@@ -240,6 +241,7 @@ function IntakeFormBody() {
       // storage blocked — onboarding just falls back to its generic default
     }
     try {
+      track("begin_checkout", { plan: String(data.plan) });
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -288,7 +290,6 @@ function IntakeFormBody() {
   return (
     <div className="pane intake-pane">
       <ProgressBar step={step} />
-      {step > 1 && step < TOTAL_STEPS && <PromoBanner data={data} patch={patch} />}
 
       {step === 1 && <StepContact data={data} patch={patch} />}
       {step === 2 && <StepPlanAndType data={data} patch={patch} />}
@@ -353,23 +354,6 @@ function Price({ regular, payable, suffix = "", plus = false }: { regular: numbe
 /** What a price becomes with the code the person has applied (if any). */
 function withCode(data: IntakeData, regular: number): number {
   return isChristmasCode(data.promoCode) ? launchPrice(regular) : regular;
-}
-
-/** Steps 2 to 4: the holiday code, with a button to apply it so every price shown is the real one. */
-function PromoBanner({ data, patch }: StepProps) {
-  if (isChristmasCode(data.promoCode)) {
-    return (
-      <p className="intake-promo is-on" role="status">
-        ✓ Code CHRISTMAS applied: {PRICING.launchOffPercent}% off your setup fees and your first {PRICING.launchMonths} months.
-      </p>
-    );
-  }
-  return (
-    <p className="intake-promo">
-      <span>🎄 Code <strong>CHRISTMAS</strong>: {PRICING.launchOffPercent}% off setup fees and your first {PRICING.launchMonths} months. Until {EXTRAS.promoEnds}.</span>
-      <button type="button" className="intake-promo-btn" onClick={() => patch({ promoCode: "CHRISTMAS" })}>Apply code</button>
-    </p>
-  );
 }
 
 /** Steps 2 to 4: what the choices so far add up to. */

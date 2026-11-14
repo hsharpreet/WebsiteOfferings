@@ -3,11 +3,15 @@
 import { useEffect, useState } from "react";
 import type { SlotDay } from "@/lib/demo-shop/slots";
 
-/** Day chips, then time chips. Times arrive already labelled in Alberta time by the server. */
+/** How many days show before "More dates". */
+const FIRST_DAYS = 5;
+
+/** Day chips (the first five, then "More dates"), then time chips. Times arrive already labelled in Alberta time by the server. */
 export function SlotPicker({ value, onChange }: { value: string; onChange: (iso: string, label: string) => void }) {
   const [days, setDays] = useState<SlotDay[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [day, setDay] = useState("");
+  const [allDays, setAllDays] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -29,11 +33,12 @@ export function SlotPicker({ value, onChange }: { value: string; onChange: (iso:
   if (days.length === 0) return <p className="ds-note">No open times in the next three weeks. Please email hello@bookfront.ca.</p>;
 
   const active = days.find((d) => d.date === day) ?? days[0];
+  const shown = allDays ? days : days.slice(0, FIRST_DAYS);
 
   return (
     <div>
       <div className="ds-days" role="tablist" aria-label="Day">
-        {days.map((d) => (
+        {shown.map((d) => (
           <button
             key={d.date}
             type="button"
@@ -45,6 +50,11 @@ export function SlotPicker({ value, onChange }: { value: string; onChange: (iso:
             {d.label}
           </button>
         ))}
+        {!allDays && days.length > FIRST_DAYS && (
+          <button type="button" className="ds-chip ds-more" onClick={() => setAllDays(true)}>
+            More dates
+          </button>
+        )}
       </div>
       <div className="ds-times" role="radiogroup" aria-label={`Times on ${active.label}, Alberta time`}>
         {active.slots.map((s) => (

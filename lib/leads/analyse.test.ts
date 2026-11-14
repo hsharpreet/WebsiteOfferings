@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { analyseSite, copyrightYear, leadScore, openingLine, visibleText } from "@/lib/leads/analyse";
+import { planQueries } from "@/lib/leads/run";
+
+const now = new Date("2026-11-14T18:00:00Z");
+const biz = { phone: "(403) 555-0123" };
+
+const modern = `<!doctype html><html><head><title>Fade Co Barbers Calgary</title>
+<meta name="viewport" content="width=device-width"><meta name="description" content="Barbershop in Calgary. Book your cut online today.">
+</head><body><a href="/services">Services</a><a href="/team">Team</a><a href="/contact">Contact</a>
+<a href="tel:+14035550123">Call</a><a href="https://booksy.com/fade-co">Book online</a>
+<p>${"We cut hair in Calgary and have for years. ".repeat(30)}</p><p>123 4 St SW, Calgary, AB T2P 1A1</p><footer>© 2026 Fade Co</footer></body></html>`;
+
+const old = `<html><head><title>Joe's</title><script src="/js/jquery-1.7.2.min.js"></script></head>
+<body><center><font size="2">Welcome to Joe's Barber Shop</font></center><table><tr><td>Call us</td></tr></table>
+<p>Copyright 2009-2013 Joe's Barber Shop</p></body></html>`;
+
+describe("analyseSite", () => {
+  it("reports a listing with no website", () => {
+    const r = analyseSite({ url: "", status: 0 }, biz, now);
+    expect(r.verdict).toBe("none");
+    expect(r.pointers[0]).toContain("no website");
+  });
+
+  it("treats a Facebook or booking-app link as no website of their own", () => {
+    expect(analyseSite({ url: "https://www.facebook.com/joesbarber", status: 200, html: "<html></html>" }, biz, now).verdict).toBe("social_only");
+    const booking = analyseSite({ url: "https://joes.booksy.com/", status: 200, html: "<html></html>" }, biz, now);
+    expect(booking.verdict).toBe("social_only");
+    expect(booking.onlineBooking).toBe(true);
+  });
+
+  it("reports a site that does not load, and says why", () => {
+    expect(analyseSite({ url: "http://joes.ca", status: 0, error: "dns" }, biz, now).summary).toContain("no longer exists");
+    expect(analyseSite({ url: "http://joes.ca", status: 404, html: "Not found" }, biz, now).verdict).toBe("broken");
+  });
+
+  it("spots an old website and dates it from its own clues", () => {
+    const r = analyseSite({ url: "http://joes.ca", finalUrl: "http://joes.ca/", status: 200, html: old }, biz, now);
+    expect(r.verdict).toBe("outdated");
+    expect(r.mobileFriendly).toBe(false);
+    expect(r.https).toBe(false);
+    expect(r.estimatedYear).toBe(2014);
+    expect(r.onePage).toBe(true);
+    expect(r.pointers.join(" ")).toContain("2013");
+    expect(r.pointers.join(" ")).toContain("not made for phones");
+    expect(r.summary).toContain("Old website");
+  });
+
+  it("recognises a modern site with booking, its platform aside", () => {
+    const r = analyseSite({ url: "https://fadeco.ca", finalUrl: "https://fadeco.ca/", status: 200, html: modern }, biz, now);
+    expect(r.verdict).toBe("modern");
+    expect(r.onlineBooking).toBe(true);
+    expect(r.phoneOnSite).toBe(true);
+    expect(r.addressOnSite).toBe(true);
+    expect(r.onePage).toBe(false);
+  });
+
+  it("names the platform", () => {
+    const wp = modern.replace("</head>", '<link rel="stylesheet" href="/wp-content/themes/x/style.css"></head>');
+    expect(analyseSite({ url: "https://fadeco.ca", status: 200, html: wp }, biz, now).platform).toBe("WordPress");
+  });
+
+  it("calls a parked domain broken", () => {
+    const r = analyseSite({ url: "http://joes.ca", status: 200, html: "<html><body>This domain is for sale. Buy this domain today.</body></html>" }, biz, now);
+    expect(r.verdict).toBe("broken");
+  });
+});
+
+describe("helpers", () => {
+  it("reads the latest copyright year and ignores impossible ones", () => {
+    expect(copyrightYear("© 2012 – 2017 Fade", 2026)).toBe(2017);
+    expect(copyrightYear("&copy; 2031 Fade", 2026)).toBeNull();
+    expect(copyrightYear("no year here", 2026)).toBeNull();
+  });
+
+  it("strips scripts and tags from the text", () => {
+    expect(visibleText("<p>Hello</p><script>var x = 1;</script><b>there</b>")).toBe("Hello there");
+  });
+
+  it("scores an established shop with no website far above a chain with a modern one", () => {
+    const best = leadScore({ verdict: "none", onlineBooking: false }, 4.7, 60);
+    const worst = leadScore({ verdict: "modern", onlineBooking: true }, 4.2, 2400);
+    expect(best).toBeGreaterThan(85);
+    expect(worst).toBeLessThan(10);
+  });
+
+  it("opens with their reviews when they are good", () => {
+    expect(openingLine("Fade Co", { verdict: "none" }, 4.8, 120)).toContain("4.8 stars from 120 reviews");
+    expect(openingLine("Fade Co", { verdict: "none" }, null, null)).not.toContain("stars");
+  });
+
+  it("rotates the searches by day and keeps them all", () => {
+    const a = planQueries("Calgary, AB", "barbershop", 0);
+    const b = planQueries("Calgary, AB", "barbershop", 1);
+    expect(a).toHaveLength(16);
+    expect(a[0]).toBe("barber shop in Calgary, AB");
+    expect(b[0]).toBe(a[1]);
+    expect([...b].sort()).toEqual([...a].sort());
+  });
+});

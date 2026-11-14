@@ -62,7 +62,7 @@ describe("buildSignupRecord", () => {
 describe("buildSignupEmail", () => {
   it("marks test payments and leaves out empty fields", () => {
     const { subject, text } = buildSignupEmail(buildSignupRecord(session));
-    expect(subject).toContain("[TEST] New sign-up: Northline Barber Co.");
+    expect(subject).toContain("[TEST] New customer: Northline Barber Co.");
     expect(text).toContain("Phone: 4035550123");
     expect(text).not.toContain("Instagram:");
   });

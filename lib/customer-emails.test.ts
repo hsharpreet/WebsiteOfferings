@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { buildDetailsReceivedEmail, buildWelcomeEmail } from "@/lib/customer-emails";
+import { buildOnboardingEmail, cleanOnboarding, DEFAULT_HOURS } from "@/lib/onboarding-details";
+import { buildSignupEmail, buildSignupRecord, customerSubject, signupLines } from "@/lib/signup-notify";
+
+const record = buildSignupRecord({
+  id: "cs_test_abc1234567",
+  created: Date.UTC(2026, 10, 14, 20, 0) / 1000,
+  livemode: true,
+  amount_total: 11960,
+  currency: "cad",
+  customer_details: { email: "jordan@example.com" },
+  metadata: { business_name: "Fade Co", owner_name: "Jordan Smith", plan: "website", delivery: "standard", trial_days: "45" },
+});
+
+describe("customer emails", () => {
+  it("welcomes the customer with what they ordered and the details link", () => {
+    const { subject, text } = buildWelcomeEmail(record, "https://bookfront.ca");
+    expect(subject).toBe("Welcome to Bookfront: we have your order");
+    expect(text).toContain("Hi Jordan,");
+    expect(text).toContain("You ordered: Website");
+    expect(text).toContain("Paid today: 119.60 CAD");
+    expect(text).toContain("https://bookfront.ca/onboarding?session_id=cs_test_abc1234567");
+    expect(text).not.toMatch(/\n\n\n/);
+  });
+
+  it("does not send an AI-only customer to the website details form", () => {
+    const ai = buildSignupRecord({ id: "cs_1", created: 1, livemode: false, amount_total: 1, currency: "cad", metadata: { plan: "ai_only" } });
+    const { subject, text } = buildWelcomeEmail(ai, "https://bookfront.ca");
+    expect(subject.startsWith("[TEST] ")).toBe(true);
+    expect(text).not.toContain("/onboarding");
+    expect(text).toContain("Hi there,");
+  });
+
+  it("confirms the details arrived", () => {
+    const { subject, text } = buildDetailsReceivedEmail("Fade Co", 1);
+    expect(subject).toBe("We have your details, Fade Co");
+    expect(text).toContain("1 team member,");
+  });
+});
+
+describe("one conversation per customer", () => {
+  it("uses the same subject for the paid email and the matched details email, and repeats the order", () => {
+    const paid = buildSignupEmail(record);
+    const details = cleanOnboarding({
+      businessName: "Fade Co",
+      email: "jordan@example.com",
+      team: [{ name: "Jordan", hours: DEFAULT_HOURS, services: [{ name: "Cut", durationMin: 30, priceCad: 35 }] }],
+    });
+    const full = buildOnboardingEmail(details, { stripeSession: record.stripe_session, signupLines: signupLines(record), subject: customerSubject(record) });
+    expect(full.subject).toBe(paid.subject);
+    expect(full.subject).toBe("New customer: Fade Co");
+    expect(full.text).toContain("Team member 1: Jordan");
+    expect(full.text).toContain("Paid today: 119.60 CAD");
+  });
+});

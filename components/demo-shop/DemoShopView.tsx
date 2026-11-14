@@ -6,6 +6,8 @@ import { useState } from "react";
 import { SlotPicker } from "@/components/demo-shop/SlotPicker";
 import { PageIntro, PortalShell } from "@/components/portal/PortalShell";
 import { DEMO_SHOP, DEMO_SMS_CONSENT } from "@/lib/demo-shop/reminders";
+import { PRICING } from "@/lib/pricing";
+import { track } from "@/lib/analytics";
 
 /**
  * The Bookfront demo shop: a visitor books a real 15-minute call with Harpreet and gets the same
@@ -19,11 +21,20 @@ const ERRORS: Record<string, string> = {
   unavailable: "Booking is not available right now. Please try again in a minute, or email hello@bookfront.ca.",
 };
 
-const STEPS = [
-  { title: "Pick a time", body: "The open times come straight from Harpreet's calendar." },
-  { title: "Get the texts", body: "A confirmation right away, then reminders 7 days, 3 days and 1 day before." },
-  { title: "Confirm, move or cancel", body: "One tap from the text. Cancel, and the reminders stop." },
+const TEXT_STEPS = [
+  "Pick a time. The open times come straight from Harpreet's calendar.",
+  "Get a confirmation text right away, then reminders 7 days, 3 days and 1 day before.",
+  "Confirm, move or cancel with one tap from the text. Cancel, and the reminders stop.",
 ];
+
+const CALL_STEPS = [
+  "It answers right away, day or night, and says it is an automated assistant.",
+  "Ask it anything: prices, what is included, how long a website takes.",
+  "Ask it to book you a free 15-minute call. It finds an open time and books it while you are on the line.",
+  "You get the calendar invite by email, the same as booking here.",
+];
+
+const CALL_TRY = ["“What does a website cost?”", "“What time is it there?”", "“Book me a call for Tuesday evening.”", "“Can it answer in French?”"];
 
 export function DemoShopView() {
   const router = useRouter();
@@ -52,6 +63,7 @@ export function DemoShopView() {
         setState("idle");
         return;
       }
+      track("demo_booking");
       router.push(`/d/${json.token}?new=1`);
     } catch {
       setError(ERRORS.unavailable);
@@ -63,29 +75,23 @@ export function DemoShopView() {
     <PortalShell>
       <PageIntro
         eyebrow="Live demo"
-        title="Book a real call. Get the real texts."
-        lead="This is the booking your clients would use. Book a free 15-minute call with our founder and see every text a client gets: the confirmation, the reminders, and the one-tap confirm, move or cancel."
+        title="Try it yourself: the texts and the AI receptionist"
+        lead="Two demos on one page. Book a call and get the texts your clients would get, or phone our AI receptionist and hear it answer. Both are real."
       />
 
-      <section className="portal-section portal-spread">
-        <div className="pane portal-demo-steps">
-          <h2 className="portal-demo-steps-title">How this demo works</h2>
-          <ol>
-            {STEPS.map((step, i) => (
-              <li key={step.title}>
-                <span className="portal-demo-step-num" aria-hidden>{i + 1}</span>
-                <span><strong>{step.title}.</strong> {step.body}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
+      <section className="portal-section portal-spread ds-duo">
         <form className="pane ds-card" onSubmit={submit} noValidate>
+          <p className="ds-demo-kicker">Demo 1 · Text reminders</p>
+          <h2 className="ds-demo-title">Book a call, get the texts</h2>
+          <ol className="ds-expect">
+            {TEXT_STEPS.map((step) => <li key={step}>{step}</li>)}
+          </ol>
+
           <div className="ds-host">
             <span className="ds-avatar" aria-hidden>H</span>
             <div>
               <p className="ds-shop">{DEMO_SHOP.name}</p>
-              <h2 className="ds-service">{DEMO_SHOP.service} with {DEMO_SHOP.host}</h2>
+              <h3 className="ds-service">{DEMO_SHOP.service} with {DEMO_SHOP.host}</h3>
               <p className="ds-meta">{DEMO_SHOP.hostTitle} · {DEMO_SHOP.durationMin} minutes · Google Meet · Free</p>
             </div>
           </div>
@@ -134,6 +140,34 @@ export function DemoShopView() {
             <Link href="/privacy" className="underline">Privacy Policy</Link> and <Link href="/messaging" className="underline">Messaging terms</Link>.
           </p>
         </form>
+
+        <div className="pane ds-card ds-call">
+          <p className="ds-demo-kicker">Demo 2 · AI receptionist</p>
+          <h2 className="ds-demo-title">Call it, and hear it answer</h2>
+          <p className="ds-meta">Our own phone line is answered by the same AI receptionist we set up for businesses.</p>
+          <a href={PRICING.phoneHref} className="ds-phone" data-track="demo_call">
+            <span aria-hidden>📞</span> {PRICING.phoneDisplay}
+          </a>
+          <p className="ds-note">Toll-free in Canada and the US. Tap to call on a phone.</p>
+
+          <h3 className="ds-step-title">What to expect</h3>
+          <ol className="ds-expect">
+            {CALL_STEPS.map((step) => <li key={step}>{step}</li>)}
+          </ol>
+
+          <h3 className="ds-step-title">Things to try</h3>
+          <ul className="ds-try">
+            {CALL_TRY.map((line) => <li key={line}>{line}</li>)}
+          </ul>
+          <p className="ds-note">Calls are recorded and transcribed so we can improve the assistant. A call it books is a real call with {DEMO_SHOP.host}.</p>
+        </div>
+      </section>
+
+      <section className="portal-section">
+        <p className="ds-personal">
+          Want a demo for your own business, or have a special request? Email{" "}
+          <a href={`mailto:${PRICING.email}`}>{PRICING.email}</a> and we will set it up with you.
+        </p>
       </section>
     </PortalShell>
   );

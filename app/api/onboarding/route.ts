@@ -4,6 +4,8 @@ import { notifyRecipients, sendEmail } from "@/lib/email";
 import { buildOnboardingEmail, cleanOnboarding, onboardingProblems, type PaidContext } from "@/lib/onboarding-details";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
+import { buildDetailsReceivedEmail } from "@/lib/customer-emails";
+import { buildSignupRecord, customerSubject, signupLines, type PaidSession } from "@/lib/signup-notify";
 
 /**
  * The customer's build details (team, hours, services) after payment. We email them to
@@ -39,6 +41,9 @@ export async function POST(req: NextRequest) {
         paid.paidBusinessName = session.metadata?.business_name ?? "";
         paid.paidEmail = session.customer_details?.email ?? session.customer_email ?? "";
         paid.test = !session.livemode;
+        const record = buildSignupRecord(session as unknown as PaidSession);
+        paid.signupLines = signupLines(record);
+        paid.subject = customerSubject(record);
       }
     } catch {
       // An unknown session id just means the details arrive unmatched.
@@ -62,5 +67,8 @@ export async function POST(req: NextRequest) {
     console.error("[onboarding] details not delivered", details.businessName);
     return NextResponse.json({ error: "not_sent" }, { status: 502 });
   }
+  // The customer's own copy. Best effort: the details are already safe with us.
+  const receipt = buildDetailsReceivedEmail(details.businessName, details.team.length, paid.test);
+  await sendEmail({ to: [details.email], subject: receipt.subject, text: receipt.text, replyTo: "hello@bookfront.ca" });
   return NextResponse.json({ ok: true });
 }

@@ -123,11 +123,25 @@ const LABELS: [keyof SignupRecord, string][] = [
   ["stripe_subscription", "Stripe subscription"],
 ];
 
+/** One subject for both emails about a customer (paid, then build details), so the inbox shows them as one conversation. */
+export function customerSubject(record: Pick<SignupRecord, "mode" | "business_name" | "email">): string {
+  return `${record.mode === "test" ? "[TEST] " : ""}New customer: ${record.business_name || record.email}`;
+}
+
+/** The sign-up as "Label: value" lines, empty fields left out. */
+export function signupLines(record: SignupRecord): string[] {
+  return LABELS.filter(([key]) => record[key] !== "").map(([key, label]) => `${label}: ${record[key]}`);
+}
+
 export function buildSignupEmail(record: SignupRecord): { subject: string; text: string } {
   const test = record.mode === "test" ? "[TEST] " : "";
-  const lines = LABELS.filter(([key]) => record[key] !== "").map(([key, label]) => `${label}: ${record[key]}`);
   return {
-    subject: `${test}New sign-up: ${record.business_name || record.email} (${record.ordered}) ${record.paid_today}`,
-    text: [`${test}A new customer paid on ${record.date}.`, "", ...lines].join("\n"),
+    subject: customerSubject(record),
+    text: [
+      `${test}A new customer paid on ${record.date}: ${record.ordered}, ${record.paid_today}.`,
+      "Their build details (team, hours, services) follow in a second email with this same subject. That one repeats everything below, so it is the one to keep.",
+      "",
+      ...signupLines(record),
+    ].join("\n"),
   };
 }

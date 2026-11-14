@@ -53,6 +53,8 @@ export function PricingView() {
   const siteExtras: ExtraRow[] = [
     { label: r.extras.ownDomain, value: r.extras.free },
     { label: r.extras.domain, sub: r.extras.domainSub, value: `${$(EXTRAS.managedDomainLaunch)}${mo} (${r.regular.toLowerCase()} ${$(EXTRAS.managedDomainMonthly)})` },
+    { label: r.extras.domainEmail, sub: r.extras.domainEmailSub, value: r.extras.free },
+    { label: r.extras.mailbox, sub: r.extras.mailboxSub, value: r.extras.quoted },
     { label: r.extras.domainRelease, sub: r.extras.domainReleaseSub, value: $(EXTRAS.domainReleaseFee) },
     { label: r.extras.priority, value: `${$(PRICING.priorityLaunch)} (${r.regular.toLowerCase()} ${$(PRICING.priorityFee)})` },
     { label: r.extras.revision, value: $(EXTRAS.extraRevision) },
@@ -65,9 +67,7 @@ export function PricingView() {
   return (
     <PortalShell>
       <Flow>
-      <FlowIntro eyebrow={r.eyebrow} title={r.title} lead={r.lead}>
-        <p className="portal-promo-note">🎄 {r.promo(EXTRAS.promoEnds)}</p>
-      </FlowIntro>
+      <FlowIntro eyebrow={r.eyebrow} title={r.title} lead={r.lead} />
 
       <FlowBlock>
         <div className="portal-two-up">
@@ -187,7 +187,7 @@ export function PricingView() {
             <Link href="/request?plan=ai" className="btn btn-glass">{r.ctaAI}</Link>
           </div>
           <p className="mt-4 text-xs text-chrome">
-            {r.smallPrint} <Link href="/terms" className="underline">{t.terms}</Link>
+            {r.smallPrint} <Link href="/terms" className="underline">{t.terms}</Link> · <Link href="/offer" className="underline">{t.offerTerms}</Link>
           </p>
         </div>
       </FlowBlock>

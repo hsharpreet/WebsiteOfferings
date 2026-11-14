@@ -13,14 +13,43 @@ export interface LegalDocCopy {
   terms: LegalSection[];
   refundTitle: string;
   refund: LegalSection[];
+  offerTitle: string;
+  offer: LegalSection[];
   back: string;
 }
 
 const en: LegalDocCopy = {
   privacyTitle: "Privacy",
   termsTitle: "Terms",
-  updated: "Updated 13 November 2026",
+  updated: "Updated 14 November 2026",
   back: "Back to Bookfront",
+  offerTitle: "Christmas offer terms",
+  offer: [
+    {
+      h: "The offer",
+      p: "The code CHRISTMAS takes 60% off the one-time fees in your order, and 60% off each monthly fee for your first 12 paid months. Your first month after going live is free and is not one of the 12. From month 13 you pay the regular monthly prices shown on our Pricing page.",
+    },
+    {
+      h: "How to use it",
+      p: "Type the code in the Code field on the sign-up form, on the last step before you pay. The lower prices then show on the form and at checkout. The code cannot be added to an order after it has been paid.",
+    },
+    {
+      h: "Who can use it, and until when",
+      p: "New Bookfront customers, once per business. The offer is for the first 1,000 businesses that sign up with the code, or until 31 December 2026 at 11:59 pm Mountain Time, whichever comes first. After that, new customers pay the regular prices.",
+    },
+    {
+      h: "What it covers",
+      p: "Covered: website setup, the website monthly fee, AI receptionist setup, the AI receptionist monthly fee, Priority delivery, the managed .ca domain and Live Google reviews. Not covered: the Premium AI model, extra-minute packs, extra change requests, custom logo design, ad management, anything we quote separately, and GST.",
+    },
+    {
+      h: "Other conditions",
+      p: "The code cannot be combined with another code. A referral discount we confirm is applied on top, as our Terms describe. The offer has no cash value and cannot be transferred. If you cancel, the discount ends with your plan; if you sign up again later, the prices at that time apply. Refunds follow our Refund policy and are based on the amount you paid. We may end or change the offer for new sign-ups; an order that is already paid keeps the offer it was bought with.",
+    },
+    {
+      h: "Who we are",
+      p: "Bookfront is a service of Tru Agentic AI Inc. These conditions are part of our Terms. Nothing here limits the rights you have under consumer protection law. Questions: hello@bookfront.ca or (855) 772-2650.",
+    },
+  ],
   refundTitle: "Refund policy",
   refund: [
     {
@@ -67,11 +96,11 @@ const en: LegalDocCopy = {
     },
     {
       h: "Texts and email",
-      p: "Bookfront's own texts come from Bookfront (Tru Agentic AI Inc.) at (855) 772-2650. They go only to people who sign up with us and tick the optional text-message box on the sign-up form; signing up does not require it. They are service messages about that sign-up: request received, details still needed and going live. This number sends only Bookfront's own account notifications; Bookfront never texts on behalf of other businesses. Reply STOP to stop at any time, HELP for help, or START to opt back in. Message frequency varies and message and data rates may apply. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text-message opt-in data and consent are never shared with any third party. Full details are on our Messaging terms page at bookfront.ca/messaging. This follows Canada's anti-spam law.",
+      p: "Bookfront's own texts come from Bookfront (Tru Agentic AI Inc.) at (855) 772-2650. They go only to people who sign up with us and tick the optional text-message box on the sign-up form; signing up does not require it. They are service messages about that sign-up: request received, details still needed and going live. People who book a call with us at bookfront.ca/demo-shop and tick its text-message box get a confirmation and reminders about that call. This number sends only Bookfront's own account notifications; Bookfront never texts on behalf of other businesses. Reply STOP to stop at any time, HELP for help, or START to opt back in. Message frequency varies and message and data rates may apply. No mobile information is shared with third parties or affiliates for marketing or promotional purposes, and text-message opt-in data and consent are never shared with any third party. Full details are on our Messaging terms page at bookfront.ca/messaging. This follows Canada's anti-spam law.",
     },
     {
       h: "Who helps us",
-      p: "Supabase hosts the database. Resend sends email. Twilio sends text messages. Stripe takes payment. If a shop adds the AI receptionist, Retell handles those calls. Retell also answers calls to Bookfront's own number, and Cal.com schedules calls with us and adds them to our calendar. They process information only so we can provide the service. The AI tells callers it is automated. AI tools that we do not own may draft the words and the layout of a shop's site. We do not send a visitor's browsing history to those tools.",
+      p: "Supabase hosts the database. Resend sends email. Twilio sends text messages. Stripe takes payment. Google Analytics measures visits, only if you accept analytics. If a shop adds the AI receptionist, Retell handles those calls. Retell also answers calls to Bookfront's own number, and Cal.com schedules calls with us and adds them to our calendar. They process information only so we can provide the service. The AI tells callers it is automated. AI tools that we do not own may draft the words and the layout of a shop's site. We do not send a visitor's browsing history to those tools.",
     },
     {
       h: "How long we keep it",
@@ -83,7 +112,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Cookies",
-      p: "The site remembers the language you picked and, on the request form, the answers you already typed, in storage on your device. A person who only looks at the pages is not added to a list. We do not run advertising trackers.",
+      p: "The site remembers the language you picked and, on the request form, the answers you already typed, in storage on your device. If you choose \"Accept analytics\" on the banner, we use Google Analytics to count visits and see which pages and buttons are used. It sets cookies and sends Google your device type, your approximate location (city) and the pages you view, without your name, email or phone number. If you choose \"Essential only\", it is not loaded. To change your choice, clear this site's data in your browser. A person who only looks at the pages is not added to a list. We do not run advertising trackers.",
     },
   ],
   terms: [
@@ -97,7 +126,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Price, in Canadian dollars",
-      p: "Prices are in Canadian dollars, before GST. Website: $299 one-time setup and $99 a month. AI receptionist: $299 one-time setup and $249 a month, with 500 minutes of calls included; ordered together with a Bookfront website, the AI monthly fee is 10% lower ($224.10). Priority delivery is $249 once. A .ca domain we register and manage is $4.99 a month; it is registered in your business's name, and if you leave we transfer it to you (a one-time $50 transfer fee applies during your first 12 months). On request: a custom logo is $49 once (a simple text logo is free), and running your ads on Google, Facebook and Instagram is quoted. Your first month after going live is free; in that month the AI receptionist includes 100 minutes of calls. Until 31 December 2026, the code CHRISTMAS takes 60% off everything in your order: the one-time fees you pay at checkout, and each monthly fee for your first 12 paid months. From month 13 you pay the regular monthly prices. The Premium AI model and extra-minute packs are not discounted. After 31 December 2026, new customers pay the regular prices. A referral we confirm, meaning another business signs up and names you, takes another 15% off your discounted website prices for the same 12 months. Your regular prices are locked for 5 years from the day you go live; after 5 years, renewal is at the then-current rate, and you may cancel before any change.",
+      p: "Prices are in Canadian dollars, before GST. Website: $299 one-time setup and $99 a month. AI receptionist: $299 one-time setup and $249 a month, with 500 minutes of calls included; ordered together with a Bookfront website, the AI monthly fee is 10% lower ($224.10). Priority delivery is $249 once. A .ca domain we register and manage is $4.99 a month; it is registered in your business's name, and if you leave we transfer it to you (a one-time $50 transfer fee applies during your first 12 months). On request: a custom logo is $49 once (a simple text logo is free), and running your ads on Google, Facebook and Instagram is quoted. Your first month after going live is free; in that month the AI receptionist includes 100 minutes of calls. Until 31 December 2026, the code CHRISTMAS takes 60% off everything in your order: the one-time fees you pay at checkout, and each monthly fee for your first 12 paid months. From month 13 you pay the regular monthly prices. The Premium AI model and extra-minute packs are not discounted. After 31 December 2026, new customers pay the regular prices. The full conditions of the code are at bookfront.ca/offer. A referral we confirm, meaning another business signs up and names you, takes another 15% off your discounted website prices for the same 12 months. Your regular prices are locked for 5 years from the day you go live; after 5 years, renewal is at the then-current rate, and you may cancel before any change.",
     },
     {
       h: "How fast",
@@ -105,7 +134,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "What the month includes",
-      p: "Hosting, security updates and backups; online booking with no limit on bookings; email reminders; a calendar feed; two change requests a month; and a free bookfront.ca address. Your site is built in two languages, English and French unless you ask for a different second language; more are quoted. You can connect a domain you already own at no charge, or we can register and manage a standard .ca domain for you for $4.99 a month. Short, keyword or other premium names can cost more, and we confirm the price before buying. A domain we register is in your business's name and stays yours if you leave. Extra change requests are $25 each. A redesign is a new setup.",
+      p: "Hosting, security updates and backups; online booking with no limit on bookings; email reminders; a calendar feed; two change requests a month; and a free bookfront.ca address. Your site is built in two languages, English and French unless you ask for a different second language; more are quoted. You can connect a domain you already own at no charge, or we can register and manage a standard .ca domain for you for $4.99 a month. Short, keyword or other premium names can cost more, and we confirm the price before buying. A domain we register is in your business's name and stays yours if you leave. It includes up to three email addresses of your choice on that domain, forwarded to an inbox you already have; a mailbox to send from those addresses is extra and quoted. Extra change requests are $25 each. A redesign is a new setup.",
     },
     {
       h: "Payment and cancellation",
@@ -133,8 +162,35 @@ const en: LegalDocCopy = {
 const fr: LegalDocCopy = {
   privacyTitle: "Confidentialité",
   termsTitle: "Conditions",
-  updated: "Mis à jour le 13 novembre 2026",
+  updated: "Mis à jour le 14 novembre 2026",
   back: "Retour à Bookfront",
+  offerTitle: "Conditions de l'offre des Fêtes",
+  offer: [
+    {
+      h: "L'offre",
+      p: "Le code CHRISTMAS retire 60 % des frais uniques de votre commande, et 60 % de chaque frais mensuel pendant vos 12 premiers mois payés. Votre premier mois après la mise en ligne est gratuit et ne compte pas parmi les 12. À partir du 13e mois, vous payez les prix mensuels réguliers affichés sur notre page Tarifs.",
+    },
+    {
+      h: "Comment l'utiliser",
+      p: "Entrez le code dans le champ Code du formulaire d'inscription, à la dernière étape avant de payer. Les prix réduits s'affichent alors dans le formulaire et au paiement. Le code ne peut pas être ajouté à une commande déjà payée.",
+    },
+    {
+      h: "Qui peut l'utiliser, et jusqu'à quand",
+      p: "Les nouveaux clients de Bookfront, une fois par entreprise. L'offre vaut pour les 1 000 premières entreprises qui s'inscrivent avec le code, ou jusqu'au 31 décembre 2026 à 23 h 59, heure des Rocheuses, selon la première éventualité. Ensuite, les nouveaux clients paient les prix réguliers.",
+    },
+    {
+      h: "Ce qu'elle couvre",
+      p: "Couvert : la mise en place du site web, les frais mensuels du site, la mise en place de la réceptionniste IA, ses frais mensuels, la livraison prioritaire, le domaine .ca géré et les avis Google en direct. Non couvert : le modèle d'IA Premium, les blocs de minutes supplémentaires, les demandes de changement supplémentaires, la conception d'un logo sur mesure, la gestion de publicités, tout ce qui est sur devis, et la TPS.",
+    },
+    {
+      h: "Autres conditions",
+      p: "Le code ne peut pas être combiné à un autre code. Un rabais de recommandation que nous confirmons s'y ajoute, comme le décrivent nos Conditions. L'offre n'a aucune valeur en argent et ne peut pas être transférée. Si vous annulez, le rabais prend fin avec votre forfait; si vous vous réinscrivez plus tard, les prix alors en vigueur s'appliquent. Les remboursements suivent notre politique de remboursement et sont calculés sur le montant que vous avez payé. Nous pouvons mettre fin à l'offre ou la modifier pour les nouvelles inscriptions; une commande déjà payée garde l'offre avec laquelle elle a été achetée.",
+    },
+    {
+      h: "Qui nous sommes",
+      p: "Bookfront est un service de Tru Agentic AI Inc. Ces conditions font partie de nos Conditions. Rien ici ne limite vos droits prévus par les lois sur la protection du consommateur. Questions : hello@bookfront.ca ou (855) 772-2650.",
+    },
+  ],
   refundTitle: "Politique de remboursement",
   refund: [
     {
@@ -185,7 +241,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Qui nous aide",
-      p: "Supabase héberge la base de données. Resend envoie les courriels. Twilio envoie les textos. Stripe prend le paiement. Si un commerce ajoute la réceptionniste IA, Retell traite ces appels. Retell répond aussi aux appels au numéro de Bookfront, et Cal.com planifie les appels avec nous et les ajoute à notre calendrier. Ils traitent l'information seulement pour rendre le service. L'IA dit aux appelants qu'elle est automatisée. Des outils d'IA qui ne nous appartiennent pas peuvent rédiger les mots et la mise en page du site d'un commerce. Nous n'envoyons pas l'historique de navigation d'un visiteur à ces outils.",
+      p: "Supabase héberge la base de données. Resend envoie les courriels. Twilio envoie les textos. Stripe prend le paiement. Google Analytics mesure les visites, seulement si vous acceptez l'analyse. Si un commerce ajoute la réceptionniste IA, Retell traite ces appels. Retell répond aussi aux appels au numéro de Bookfront, et Cal.com planifie les appels avec nous et les ajoute à notre calendrier. Ils traitent l'information seulement pour rendre le service. L'IA dit aux appelants qu'elle est automatisée. Des outils d'IA qui ne nous appartiennent pas peuvent rédiger les mots et la mise en page du site d'un commerce. Nous n'envoyons pas l'historique de navigation d'un visiteur à ces outils.",
     },
     {
       h: "Combien de temps",
@@ -197,7 +253,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Témoins",
-      p: "Le site retient la langue choisie et, sur le formulaire, les réponses déjà saisies, dans la mémoire de votre appareil. Une personne qui ne fait que regarder les pages n'est pas ajoutée à une liste. Nous n'utilisons pas de traceurs publicitaires.",
+      p: "Le site retient la langue choisie et, sur le formulaire, les réponses déjà saisies, dans la mémoire de votre appareil. Si vous choisissez « Accepter l'analyse » sur la bannière, nous utilisons Google Analytics pour compter les visites et voir quelles pages et quels boutons servent. Il place des témoins et envoie à Google le type d'appareil, l'emplacement approximatif (ville) et les pages consultées, sans votre nom, votre courriel ni votre numéro de téléphone. Si vous choisissez « Essentiels seulement », il n'est pas chargé. Pour changer votre choix, effacez les données de ce site dans votre navigateur. Une personne qui ne fait que regarder les pages n'est pas ajoutée à une liste. Nous n'utilisons pas de traceurs publicitaires.",
     },
   ],
   terms: [
@@ -211,7 +267,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Prix, en dollars canadiens",
-      p: "Les prix sont en dollars canadiens, avant la TPS. Site web : 299 $ de mise en place unique et 99 $ par mois. Réceptionniste IA : 299 $ de mise en place unique et 249 $ par mois, avec 500 minutes d'appels incluses; commandée avec un site Bookfront, les frais mensuels de l'IA sont réduits de 10 % (224,10 $). La livraison prioritaire coûte 249 $ une fois. Un domaine .ca que nous enregistrons et gérons coûte 4,99 $ par mois; il est enregistré au nom de votre entreprise, et si vous partez nous vous le transférons (des frais uniques de transfert de 50 $ s'appliquent pendant vos 12 premiers mois). Sur demande : un logo sur mesure coûte 49 $ une fois (un logo simple en texte est gratuit), et la gestion de vos publicités sur Google, Facebook et Instagram est sur devis. Votre premier mois après la mise en ligne est gratuit; pendant ce mois, la réceptionniste IA comprend 100 minutes d'appels. Jusqu'au 31 décembre 2026, le code CHRISTMAS retire 60 % de toute votre commande : les frais uniques payés à la commande, et chaque frais mensuel pendant vos 12 premiers mois payés. À partir du 13e mois, vous payez les prix mensuels réguliers. Le modèle d'IA Premium et les blocs de minutes supplémentaires ne sont pas réduits. Après le 31 décembre 2026, les nouveaux clients paient les prix réguliers. Une recommandation confirmée, c'est-à-dire un autre commerce qui s'inscrit en vous nommant, retire encore 15 % de vos prix réduits du site web pendant ces mêmes 12 mois. Vos prix réguliers sont bloqués pendant 5 ans à partir de la mise en ligne; après 5 ans, le renouvellement se fait au tarif alors en vigueur, et vous pouvez annuler avant tout changement.",
+      p: "Les prix sont en dollars canadiens, avant la TPS. Site web : 299 $ de mise en place unique et 99 $ par mois. Réceptionniste IA : 299 $ de mise en place unique et 249 $ par mois, avec 500 minutes d'appels incluses; commandée avec un site Bookfront, les frais mensuels de l'IA sont réduits de 10 % (224,10 $). La livraison prioritaire coûte 249 $ une fois. Un domaine .ca que nous enregistrons et gérons coûte 4,99 $ par mois; il est enregistré au nom de votre entreprise, et si vous partez nous vous le transférons (des frais uniques de transfert de 50 $ s'appliquent pendant vos 12 premiers mois). Sur demande : un logo sur mesure coûte 49 $ une fois (un logo simple en texte est gratuit), et la gestion de vos publicités sur Google, Facebook et Instagram est sur devis. Votre premier mois après la mise en ligne est gratuit; pendant ce mois, la réceptionniste IA comprend 100 minutes d'appels. Jusqu'au 31 décembre 2026, le code CHRISTMAS retire 60 % de toute votre commande : les frais uniques payés à la commande, et chaque frais mensuel pendant vos 12 premiers mois payés. À partir du 13e mois, vous payez les prix mensuels réguliers. Le modèle d'IA Premium et les blocs de minutes supplémentaires ne sont pas réduits. Après le 31 décembre 2026, les nouveaux clients paient les prix réguliers. Les conditions complètes du code sont à bookfront.ca/offer. Une recommandation confirmée, c'est-à-dire un autre commerce qui s'inscrit en vous nommant, retire encore 15 % de vos prix réduits du site web pendant ces mêmes 12 mois. Vos prix réguliers sont bloqués pendant 5 ans à partir de la mise en ligne; après 5 ans, le renouvellement se fait au tarif alors en vigueur, et vous pouvez annuler avant tout changement.",
     },
     {
       h: "Le délai",
@@ -219,7 +275,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Ce que le mois comprend",
-      p: "L'hébergement, les mises à jour de sécurité et les sauvegardes; la réservation en ligne sans limite de rendez-vous; les rappels par courriel; un flux de calendrier; deux demandes de changement par mois; et une adresse gratuite sur bookfront.ca. Votre site est bâti en deux langues, le français et l'anglais à moins que vous ne demandiez une autre deuxième langue; les langues supplémentaires sont sur devis. Vous pouvez brancher gratuitement un domaine que vous avez déjà, ou nous pouvons enregistrer et gérer pour vous un domaine .ca standard pour 4,99 $ par mois. Les noms courts, à mots-clés ou autres noms de qualité supérieure peuvent coûter plus cher, et nous confirmons le prix avant l'achat. Un domaine que nous enregistrons est au nom de votre commerce et vous appartient si vous partez. Les demandes de changement supplémentaires coûtent 25 $ chacune. Une refonte est une nouvelle mise en place.",
+      p: "L'hébergement, les mises à jour de sécurité et les sauvegardes; la réservation en ligne sans limite de rendez-vous; les rappels par courriel; un flux de calendrier; deux demandes de changement par mois; et une adresse gratuite sur bookfront.ca. Votre site est bâti en deux langues, le français et l'anglais à moins que vous ne demandiez une autre deuxième langue; les langues supplémentaires sont sur devis. Vous pouvez brancher gratuitement un domaine que vous avez déjà, ou nous pouvons enregistrer et gérer pour vous un domaine .ca standard pour 4,99 $ par mois. Les noms courts, à mots-clés ou autres noms de qualité supérieure peuvent coûter plus cher, et nous confirmons le prix avant l'achat. Un domaine que nous enregistrons est au nom de votre commerce et vous appartient si vous partez. Il comprend jusqu'à trois adresses courriel de votre choix sur ce domaine, transférées vers une boîte que vous avez déjà; une boîte courriel pour envoyer à partir de ces adresses est en supplément, sur devis. Les demandes de changement supplémentaires coûtent 25 $ chacune. Une refonte est une nouvelle mise en place.",
     },
     {
       h: "Paiement et annulation",
@@ -247,8 +303,35 @@ const fr: LegalDocCopy = {
 const es: LegalDocCopy = {
   privacyTitle: "Privacidad",
   termsTitle: "Condiciones",
-  updated: "Actualizado el 13 de noviembre de 2026",
+  updated: "Actualizado el 14 de noviembre de 2026",
   back: "Volver a Bookfront",
+  offerTitle: "Condiciones de la oferta de Navidad",
+  offer: [
+    {
+      h: "La oferta",
+      p: "El código CHRISTMAS descuenta 60% de los cargos únicos de su pedido, y 60% de cada mensualidad durante sus primeros 12 meses pagados. Su primer mes después de la publicación es gratis y no cuenta entre los 12. Desde el mes 13 paga las mensualidades regulares que aparecen en nuestra página de Precios.",
+    },
+    {
+      h: "Cómo usarla",
+      p: "Escriba el código en el campo Código del formulario de inscripción, en el último paso antes de pagar. Los precios con descuento aparecen entonces en el formulario y al pagar. El código no se puede añadir a un pedido que ya está pagado.",
+    },
+    {
+      h: "Quién puede usarla, y hasta cuándo",
+      p: "Clientes nuevos de Bookfront, una vez por negocio. La oferta es para los primeros 1,000 negocios que se inscriban con el código, o hasta el 31 de diciembre de 2026 a las 11:59 pm, hora de la Montaña, lo que ocurra primero. Después, los clientes nuevos pagan los precios regulares.",
+    },
+    {
+      h: "Qué cubre",
+      p: "Cubre: la configuración del sitio web, la mensualidad del sitio, la configuración de la recepcionista IA, su mensualidad, la entrega prioritaria, el dominio .ca administrado y las reseñas de Google en vivo. No cubre: el modelo de IA Premium, los paquetes de minutos extra, las solicitudes de cambio extra, el diseño de un logotipo a medida, el manejo de anuncios, lo que se cotiza aparte, ni el GST.",
+    },
+    {
+      h: "Otras condiciones",
+      p: "El código no se puede combinar con otro código. Un descuento por recomendación que confirmemos se aplica además, como describen nuestras Condiciones. La oferta no tiene valor en efectivo y no se puede transferir. Si cancela, el descuento termina con su plan; si vuelve a inscribirse más adelante, se aplican los precios de ese momento. Las devoluciones siguen nuestra política de devoluciones y se calculan sobre lo que usted pagó. Podemos terminar o cambiar la oferta para inscripciones nuevas; un pedido ya pagado conserva la oferta con la que se compró.",
+    },
+    {
+      h: "Quiénes somos",
+      p: "Bookfront es un servicio de Tru Agentic AI Inc. Estas condiciones son parte de nuestras Condiciones. Nada aquí limita los derechos que le da la ley de protección al consumidor. Preguntas: hello@bookfront.ca o (855) 772-2650.",
+    },
+  ],
   refundTitle: "Política de devoluciones",
   refund: [
     {
@@ -299,7 +382,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Quién nos ayuda",
-      p: "Supabase aloja la base de datos. Resend envía el correo. Twilio envía los textos. Stripe cobra. Si un negocio suma la recepcionista con IA, Retell atiende esas llamadas. Retell también atiende las llamadas al número de Bookfront, y Cal.com programa las llamadas con nosotros y las añade a nuestro calendario. Tratan la información solo para prestar el servicio. La IA dice que es automatizada. Herramientas de IA que no son nuestras pueden redactar las palabras y el diseño del sitio de un negocio. No enviamos el historial de navegación de un visitante a esas herramientas.",
+      p: "Supabase aloja la base de datos. Resend envía el correo. Twilio envía los textos. Stripe cobra. Google Analytics mide las visitas, solo si acepta el análisis. Si un negocio suma la recepcionista con IA, Retell atiende esas llamadas. Retell también atiende las llamadas al número de Bookfront, y Cal.com programa las llamadas con nosotros y las añade a nuestro calendario. Tratan la información solo para prestar el servicio. La IA dice que es automatizada. Herramientas de IA que no son nuestras pueden redactar las palabras y el diseño del sitio de un negocio. No enviamos el historial de navegación de un visitante a esas herramientas.",
     },
     {
       h: "Cuánto tiempo",
@@ -311,7 +394,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Cookies",
-      p: "El sitio recuerda el idioma que eligió y, en el formulario, las respuestas que ya escribió, en la memoria de su aparato. Una persona que solo mira las páginas no se agrega a una lista. No usamos rastreadores de publicidad.",
+      p: "El sitio recuerda el idioma que eligió y, en el formulario, las respuestas que ya escribió, en la memoria de su aparato. Si elige «Aceptar análisis» en el aviso, usamos Google Analytics para contar las visitas y ver qué páginas y botones se usan. Coloca cookies y envía a Google el tipo de aparato, la ubicación aproximada (ciudad) y las páginas que ve, sin su nombre, correo ni teléfono. Si elige «Solo esenciales», no se carga. Para cambiar su elección, borre los datos de este sitio en su navegador. Una persona que solo mira las páginas no se agrega a una lista. No usamos rastreadores de publicidad.",
     },
   ],
   terms: [
@@ -325,7 +408,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Precio, en dólares canadienses",
-      p: "Los precios están en dólares canadienses, antes del GST. Sitio web: $299 de configuración única y $99 al mes. Recepcionista IA: $299 de configuración única y $249 al mes, con 500 minutos de llamadas incluidos; pedida junto con un sitio de Bookfront, la mensualidad de la IA es un 10% más baja ($224.10). La entrega prioritaria cuesta $249 una vez. Un dominio .ca que registramos y administramos cuesta $4.99 al mes; queda registrado a nombre de su negocio, y si se va se lo traspasamos (un cargo único de traspaso de $50 se aplica durante sus primeros 12 meses). A pedido: un logotipo a medida cuesta $49 una vez (un logotipo sencillo de texto es gratis), y el manejo de sus anuncios en Google, Facebook e Instagram se cotiza. Su primer mes después de la publicación es gratis; en ese mes la recepcionista IA incluye 100 minutos de llamadas. Hasta el 31 de diciembre de 2026, el código CHRISTMAS descuenta 60% de todo su pedido: los cargos únicos que paga al comprar, y cada mensualidad durante sus primeros 12 meses pagados. Desde el mes 13 paga las mensualidades regulares. El modelo de IA Premium y los paquetes de minutos extra no tienen descuento. Después del 31 de diciembre de 2026, los clientes nuevos pagan los precios regulares. Una recomendación confirmada, es decir otro negocio que se inscribe y le nombra, descuenta otro 15% de sus precios con descuento del sitio web durante esos mismos 12 meses. Sus precios regulares quedan fijos por 5 años desde la publicación; después de 5 años, la renovación es al precio vigente, y puede cancelar antes de cualquier cambio.",
+      p: "Los precios están en dólares canadienses, antes del GST. Sitio web: $299 de configuración única y $99 al mes. Recepcionista IA: $299 de configuración única y $249 al mes, con 500 minutos de llamadas incluidos; pedida junto con un sitio de Bookfront, la mensualidad de la IA es un 10% más baja ($224.10). La entrega prioritaria cuesta $249 una vez. Un dominio .ca que registramos y administramos cuesta $4.99 al mes; queda registrado a nombre de su negocio, y si se va se lo traspasamos (un cargo único de traspaso de $50 se aplica durante sus primeros 12 meses). A pedido: un logotipo a medida cuesta $49 una vez (un logotipo sencillo de texto es gratis), y el manejo de sus anuncios en Google, Facebook e Instagram se cotiza. Su primer mes después de la publicación es gratis; en ese mes la recepcionista IA incluye 100 minutos de llamadas. Hasta el 31 de diciembre de 2026, el código CHRISTMAS descuenta 60% de todo su pedido: los cargos únicos que paga al comprar, y cada mensualidad durante sus primeros 12 meses pagados. Desde el mes 13 paga las mensualidades regulares. El modelo de IA Premium y los paquetes de minutos extra no tienen descuento. Después del 31 de diciembre de 2026, los clientes nuevos pagan los precios regulares. Las condiciones completas del código están en bookfront.ca/offer. Una recomendación confirmada, es decir otro negocio que se inscribe y le nombra, descuenta otro 15% de sus precios con descuento del sitio web durante esos mismos 12 meses. Sus precios regulares quedan fijos por 5 años desde la publicación; después de 5 años, la renovación es al precio vigente, y puede cancelar antes de cualquier cambio.",
     },
     {
       h: "El plazo",
@@ -333,7 +416,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Qué incluye el mes",
-      p: "El alojamiento, las actualizaciones de seguridad y las copias de respaldo; reservas en línea sin límite de citas; recordatorios por correo; un calendario sincronizado; dos solicitudes de cambio al mes; y una dirección gratis en bookfront.ca. Su sitio se hace en dos idiomas, inglés y francés a menos que pida otro segundo idioma; más idiomas se cotizan. Puede conectar gratis un dominio que ya tenga, o podemos registrar y administrar un dominio .ca estándar por $4.99 al mes. Los nombres cortos, con palabras clave u otros nombres premium pueden costar más, y confirmamos el precio antes de comprar. Un dominio que registramos queda a nombre de su negocio y sigue siendo suyo si se va. Las solicitudes de cambio extra cuestan $25 cada una. Un rediseño es una configuración nueva.",
+      p: "El alojamiento, las actualizaciones de seguridad y las copias de respaldo; reservas en línea sin límite de citas; recordatorios por correo; un calendario sincronizado; dos solicitudes de cambio al mes; y una dirección gratis en bookfront.ca. Su sitio se hace en dos idiomas, inglés y francés a menos que pida otro segundo idioma; más idiomas se cotizan. Puede conectar gratis un dominio que ya tenga, o podemos registrar y administrar un dominio .ca estándar por $4.99 al mes. Los nombres cortos, con palabras clave u otros nombres premium pueden costar más, y confirmamos el precio antes de comprar. Un dominio que registramos queda a nombre de su negocio y sigue siendo suyo si se va. Incluye hasta tres direcciones de correo a su elección en ese dominio, reenviadas a un buzón que ya tenga; un buzón para enviar desde esas direcciones es aparte y se cotiza. Las solicitudes de cambio extra cuestan $25 cada una. Un rediseño es una configuración nueva.",
     },
     {
       h: "Pago y cancelación",

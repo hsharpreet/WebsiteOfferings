@@ -3,6 +3,7 @@ import { getStripe } from "@/lib/stripe";
 import { buildSignupEmail, buildSignupRecord, type PaidSession } from "@/lib/signup-notify";
 import { dbInsertIgnore, isDbConfigured } from "@/lib/db";
 import { notifyRecipients, sendEmail } from "@/lib/email";
+import { buildWelcomeEmail } from "@/lib/customer-emails";
 
 /**
  * Stripe calls this when a checkout is paid. We tell ourselves about the new customer two ways:
@@ -62,6 +63,12 @@ export async function POST(req: NextRequest) {
   if (!anyOk) {
     console.error("[webhook] sign-up not delivered anywhere", record.stripe_session);
     return NextResponse.json({ error: "notify_failed" }, { status: 500 });
+  }
+  // The customer's own confirmation, from us. Stripe sends the receipt. Best effort.
+  if (record.email) {
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://bookfront.ca").replace(/\/$/, "");
+    const welcome = buildWelcomeEmail(record, appUrl);
+    await sendEmail({ to: [record.email], subject: welcome.subject, text: welcome.text, replyTo: "hello@bookfront.ca" });
   }
   return NextResponse.json({ received: true });
 }

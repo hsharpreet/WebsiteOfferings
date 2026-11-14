@@ -6,7 +6,7 @@ import { PortalNav } from "@/components/portal/PortalNav";
 export const metadata: Metadata = {
   title: "Request your website — Bookfront",
   description:
-    "Launch rate $199 to set up and $50 a month with code CHRISTMAS. Pay the one-time setup securely by Stripe; the monthly starts when your site goes live.",
+    "Tell us about your business and pay the one-time setup securely by Stripe. Your first month after going live is free.",
 };
 
 export default function RequestPage() {

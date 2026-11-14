@@ -148,6 +148,10 @@ export interface PaidContext {
   paidBusinessName?: string;
   paidEmail?: string;
   test?: boolean;
+  /** The paid sign-up as "Label: value" lines, so this one email is the complete record. */
+  signupLines?: string[];
+  /** The subject of the sign-up email, reused so the two emails thread together. */
+  subject?: string;
 }
 
 /** The one email we get with everything the customer entered. */
@@ -171,6 +175,8 @@ export function buildOnboardingEmail(d: OnboardingDetails, paid: PaidContext = {
     for (const s of m.services) lines.push(`  ${s.name}: ${s.durationMin} min, $${s.priceCad.toFixed(2)}`);
   });
   if (d.notes) lines.push("", "Notes from the customer:", d.notes);
+  if (paid.signupLines?.length) lines.push("", "--- What they ordered and paid (from the sign-up) ---", ...paid.signupLines);
 
+  if (paid.subject) return { subject: paid.subject, text: lines.join("\n") };
   return { subject: `${test}Build details: ${d.businessName} (${d.team.length} team member${d.team.length === 1 ? "" : "s"})`, text: lines.join("\n") };
 }
