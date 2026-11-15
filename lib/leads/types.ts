@@ -26,6 +26,8 @@ export interface Lead {
     phoneOnSite?: boolean;
     addressOnSite?: boolean;
     checkedAt?: string;
+    /** The website refused our automatic check, so the yes/no facts are unknown. */
+    unchecked?: boolean;
     ai?: { impression: string; quality: string; found: string[]; talkingPoints: string[] } | null;
   };
   pointers: string[];

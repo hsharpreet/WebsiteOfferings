@@ -24,7 +24,7 @@ const OFFER_FILTERS: [OfferFilter, string][] = [
 /** "yes" / "no" facts about the website, shown as small tags. */
 function siteFacts(lead: Lead): [string, boolean][] {
   const r = lead.site_report ?? {};
-  if (!lead.website || r.mobileFriendly === undefined || ["none", "social_only", "broken"].includes(lead.site_verdict)) return [];
+  if (!lead.website || r.unchecked || r.mobileFriendly === undefined || ["none", "social_only", "broken"].includes(lead.site_verdict)) return [];
   return [
     ["Works on phones", r.mobileFriendly === true],
     ["Online booking", r.onlineBooking === true],

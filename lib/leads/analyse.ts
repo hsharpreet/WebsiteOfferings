@@ -33,6 +33,8 @@ export interface SiteReport {
   onePage: boolean;
   phoneOnSite: boolean;
   addressOnSite: boolean;
+  /** True when the website refused our automatic check, so nothing about it is known. */
+  unchecked?: boolean;
   /** Things the caller can say, most useful first. */
   pointers: string[];
 }
@@ -156,6 +158,21 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
     };
   }
 
+  // These answers mean "robots are not welcome", not "the website is down": a person's browser opens it fine.
+  if ([401, 403, 406, 429, 503].includes(site.status)) {
+    return {
+      ...base,
+      verdict: "basic",
+      unchecked: true,
+      summary: "Website could not be checked automatically. Open it yourself before you call",
+      https: site.url.startsWith("https://"),
+      pointers: [
+        `Their website (${listedHost}) does not let automatic tools read it, so we know nothing about it yet. This does not mean it is broken.`,
+        "Open it on your phone before you call: can you find the services, the prices and a way to book?",
+      ],
+    };
+  }
+
   if (site.status === 0 || site.status >= 400 || !site.html) {
     const why =
       site.error === "timeout" ? "it did not load within 10 seconds"
@@ -273,8 +290,9 @@ export function leadScore(report: Pick<SiteReport, "verdict" | "onlineBooking">,
 }
 
 /** A short opening line for the call, built from the strongest finding. */
-export function openingLine(name: string, report: Pick<SiteReport, "verdict">, rating: number | null, reviews: number | null): string {
+export function openingLine(name: string, report: Pick<SiteReport, "verdict" | "unchecked">, rating: number | null, reviews: number | null): string {
   const praise = rating !== null && (reviews ?? 0) >= 5 && rating >= 4.3 ? `I saw ${name} has ${rating.toFixed(1)} stars from ${reviews} reviews on Google, which is great. ` : "";
+  if (report.unchecked) return `${praise}I'm calling local businesses about how their clients book. How do most of yours book with you right now?`;
   const hook: Record<SiteVerdict, string> = {
     none: "I noticed there is no website on your Google listing, so people who look you up can't see your services or book online.",
     social_only: "I noticed the website link on your Google listing doesn't go to a website of your own.",

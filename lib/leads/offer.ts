@@ -23,8 +23,11 @@ export interface OfferAdvice {
 /** A business with this many Google reviews is busy enough that calls go unanswered. */
 const BUSY_REVIEWS = 60;
 
-export function recommendOffer(report: Pick<SiteReport, "verdict" | "onlineBooking">, reviews: number | null): OfferAdvice {
+export function recommendOffer(report: Pick<SiteReport, "verdict" | "onlineBooking" | "unchecked">, reviews: number | null): OfferAdvice {
   const busy = (reviews ?? 0) >= BUSY_REVIEWS;
+  if (report.unchecked) {
+    return { offer: "both", why: "We could not read their website, so look at it first. If it is good and takes bookings, lead with the AI receptionist. If it is old or has no booking, lead with the website." };
+  }
   const noSite: Partial<Record<SiteVerdict, string>> = {
     none: "They have no website",
     social_only: "They have no website of their own",

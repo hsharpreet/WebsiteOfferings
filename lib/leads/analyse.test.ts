@@ -117,3 +117,12 @@ describe("what to offer", () => {
     expect(script.join(" ")).not.toContain("Website: $");
   });
 });
+
+describe("a website that refuses automatic checks", () => {
+  it("is not called broken", () => {
+    const r = analyseSite({ url: "https://ramsay.example", status: 403, html: "Forbidden" }, { phone: "(403) 555-0199" }, new Date("2026-11-15T12:00:00Z"));
+    expect(r.unchecked).toBe(true);
+    expect(r.verdict).not.toBe("broken");
+    expect(openingLine("Ramsay Grooming", r, 4.9, 128)).not.toMatch(/didn't open|website/i);
+  });
+});

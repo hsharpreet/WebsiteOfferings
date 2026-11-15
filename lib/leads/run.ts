@@ -10,7 +10,7 @@ import { judgeSite } from "@/lib/leads/judge";
 import { callScript, recommendOffer } from "@/lib/leads/offer";
 
 /** Bumped when the report gains fields, so older rows can be found and checked again. */
-export const REPORT_VERSION = 2;
+export const REPORT_VERSION = 3;
 
 interface Listing {
   name: string;
@@ -122,13 +122,19 @@ export async function fetchSite(rawUrl: string): Promise<SiteFetch> {
   if (!rawUrl) return { url: "", status: 0 };
   const url = safeUrl(rawUrl);
   if (!url) return { url: rawUrl, status: 0, error: "error" };
-  try {
-    const res = await fetch(url, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; BookfrontSiteCheck/1.0; +https://bookfront.ca/support)", Accept: "text/html,*/*" },
+  const get = (userAgent: string) =>
+    fetch(url, {
+      headers: { "User-Agent": userAgent, Accept: "text/html,application/xhtml+xml,*/*;q=0.8", "Accept-Language": "en-CA,en;q=0.9" },
       redirect: "follow",
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",
     });
+  try {
+    let res = await get("Mozilla/5.0 (compatible; BookfrontSiteCheck/1.0; +https://bookfront.ca/support)");
+    // Many small-business hosts refuse any visitor that is not a browser. Ask once more the way a browser does.
+    if ([401, 403, 406, 429, 503].includes(res.status)) {
+      res = await get("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36");
+    }
     const html = (await res.text()).slice(0, 400_000);
     return { url: rawUrl, finalUrl: res.url, status: res.status, html, lastModified: res.headers.get("last-modified") ?? undefined };
   } catch (err) {
@@ -253,7 +259,7 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
  * script), up to `limit` at a time. Leaves status, notes and follow-up dates alone.
  */
 export async function refreshLeads(limit: number, now: Date = new Date()): Promise<{ refreshed: number; left: number }> {
-  const stale = "site_report->>v=is.null&status=neq.do_not_call";
+  const stale = `or=(site_report->>v.is.null,site_report->>v.lt.${REPORT_VERSION})&status=neq.do_not_call`;
   const rows = await dbSelect<{ id: string; name: string; category: string; phone: string; website: string; rating: number | null; review_count: number | null }>(
     "call_list",
     `select=id,name,category,phone,website,rating,review_count&${stale}&order=score.desc&limit=${Math.max(1, Math.min(60, Math.round(limit)))}`,
