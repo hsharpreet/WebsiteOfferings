@@ -67,3 +67,6 @@ Thumbs.db
 
 # ad video working files (rendered videos are copied out by hand)
 brag-output*/
+
+# real customer emails and Stripe pages (personal data)
+realcustomer/

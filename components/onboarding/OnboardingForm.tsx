@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ONBOARDING_SEED_KEY, parseBusinessTypeSeed } from "@/lib/onboarding";
+import { PRICING } from "@/lib/pricing";
 import {
   DAY_KEYS,
   DAY_LABELS,
@@ -175,6 +176,7 @@ export function OnboardingForm(props: Props) {
       <p className="text-chrome mb-6 text-sm">
         You&apos;ve paid, thank you. Add each person on your team with their hours, services and prices. Nothing here is charged.
       </p>
+      <TalkToPerson />
 
       <div className="onb-two">
         <div className="intake-field">
@@ -241,6 +243,18 @@ export function OnboardingForm(props: Props) {
         </button>
       </div>
     </div>
+  );
+}
+
+/** For owners who would sooner tell a person than fill in a form. */
+export function TalkToPerson() {
+  return (
+    <p className="onb-human">
+      <strong>Prefer to talk to a person?</strong> You don&apos;t have to fill this in. Email your details to{" "}
+      <a href="mailto:hello@bookfront.ca?subject=My%20details%20for%20Bookfront">hello@bookfront.ca</a>, or{" "}
+      <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" data-track="book_call_click">book a free 15-minute call</a>{" "}
+      and we fill it in with you.
+    </p>
   );
 }
 

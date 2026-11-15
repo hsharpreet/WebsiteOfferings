@@ -4,7 +4,7 @@
  * The measurement ID is public (it is in the page source of any site that uses GA).
  * Empty = analytics is off.
  */
-export const GA_MEASUREMENT_ID: string = "";
+export const GA_MEASUREMENT_ID: string = "G-EPWLW6BHQG";
 
 /** Hosts that are measured. */
 export const ANALYTICS_HOSTS = ["bookfront.ca", "www.bookfront.ca"];

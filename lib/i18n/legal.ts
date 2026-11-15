@@ -100,7 +100,11 @@ const en: LegalDocCopy = {
     },
     {
       h: "Who helps us",
-      p: "Supabase hosts the database. Resend sends email. Twilio sends text messages. Stripe takes payment. Google Analytics measures visits, only if you accept analytics. If a shop adds the AI receptionist, Retell handles those calls. Retell also answers calls to Bookfront's own number, and Cal.com schedules calls with us and adds them to our calendar. They process information only so we can provide the service. The AI tells callers it is automated. AI tools that we do not own may draft the words and the layout of a shop's site. We do not send a visitor's browsing history to those tools.",
+      p: "Hostinger hosts the website. Supabase hosts the database. Google Sheets holds our list of sign-ups. Resend sends email. Twilio sends text messages. Stripe takes payment. Google Analytics measures visits, only if you accept analytics. If a shop adds the AI receptionist, Retell handles those calls. Retell also answers calls to Bookfront's own number, and Cal.com schedules calls with us and adds them to our calendar. They process information only so we can provide the service. The AI tells callers it is automated. AI tools that we do not own may draft the words and the layout of a shop's site. We do not send a visitor's browsing history to those tools.",
+    },
+    {
+      h: "Where your information is stored",
+      p: "In the United States. Bookfront is a Canadian company, but the tools we use keep information on servers in the United States: Hostinger hosts the website (Massachusetts), Supabase hosts the database (Oregon), and Stripe, Resend, Twilio, Google, Retell and Cal.com are United States companies. While your information is there, the laws of the United States apply to it, and courts and authorities there may be able to see it. We remain responsible for it under Canadian privacy law wherever it is kept. Questions: hello@bookfront.ca.",
     },
     {
       h: "How long we keep it",
@@ -241,7 +245,11 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Qui nous aide",
-      p: "Supabase héberge la base de données. Resend envoie les courriels. Twilio envoie les textos. Stripe prend le paiement. Google Analytics mesure les visites, seulement si vous acceptez l'analyse. Si un commerce ajoute la réceptionniste IA, Retell traite ces appels. Retell répond aussi aux appels au numéro de Bookfront, et Cal.com planifie les appels avec nous et les ajoute à notre calendrier. Ils traitent l'information seulement pour rendre le service. L'IA dit aux appelants qu'elle est automatisée. Des outils d'IA qui ne nous appartiennent pas peuvent rédiger les mots et la mise en page du site d'un commerce. Nous n'envoyons pas l'historique de navigation d'un visiteur à ces outils.",
+      p: "Hostinger héberge le site web. Supabase héberge la base de données. Google Sheets contient notre liste d'inscriptions. Resend envoie les courriels. Twilio envoie les textos. Stripe prend le paiement. Google Analytics mesure les visites, seulement si vous acceptez l'analyse. Si un commerce ajoute la réceptionniste IA, Retell traite ces appels. Retell répond aussi aux appels au numéro de Bookfront, et Cal.com planifie les appels avec nous et les ajoute à notre calendrier. Ils traitent l'information seulement pour rendre le service. L'IA dit aux appelants qu'elle est automatisée. Des outils d'IA qui ne nous appartiennent pas peuvent rédiger les mots et la mise en page du site d'un commerce. Nous n'envoyons pas l'historique de navigation d'un visiteur à ces outils.",
+    },
+    {
+      h: "Où vos renseignements sont conservés",
+      p: "Aux États-Unis. Bookfront est une entreprise canadienne, mais les outils que nous utilisons conservent les renseignements sur des serveurs aux États-Unis : Hostinger héberge le site web (Massachusetts), Supabase héberge la base de données (Oregon), et Stripe, Resend, Twilio, Google, Retell et Cal.com sont des entreprises américaines. Pendant que vos renseignements s'y trouvent, les lois des États-Unis s'y appliquent, et les tribunaux et les autorités de ce pays pourraient y avoir accès. Nous en demeurons responsables selon les lois canadiennes sur la vie privée, peu importe où ils sont conservés. Questions : hello@bookfront.ca.",
     },
     {
       h: "Combien de temps",
@@ -382,7 +390,11 @@ const es: LegalDocCopy = {
     },
     {
       h: "Quién nos ayuda",
-      p: "Supabase aloja la base de datos. Resend envía el correo. Twilio envía los textos. Stripe cobra. Google Analytics mide las visitas, solo si acepta el análisis. Si un negocio suma la recepcionista con IA, Retell atiende esas llamadas. Retell también atiende las llamadas al número de Bookfront, y Cal.com programa las llamadas con nosotros y las añade a nuestro calendario. Tratan la información solo para prestar el servicio. La IA dice que es automatizada. Herramientas de IA que no son nuestras pueden redactar las palabras y el diseño del sitio de un negocio. No enviamos el historial de navegación de un visitante a esas herramientas.",
+      p: "Hostinger aloja el sitio web. Supabase aloja la base de datos. Google Sheets guarda nuestra lista de inscripciones. Resend envía el correo. Twilio envía los textos. Stripe cobra. Google Analytics mide las visitas, solo si acepta el análisis. Si un negocio suma la recepcionista con IA, Retell atiende esas llamadas. Retell también atiende las llamadas al número de Bookfront, y Cal.com programa las llamadas con nosotros y las añade a nuestro calendario. Tratan la información solo para prestar el servicio. La IA dice que es automatizada. Herramientas de IA que no son nuestras pueden redactar las palabras y el diseño del sitio de un negocio. No enviamos el historial de navegación de un visitante a esas herramientas.",
+    },
+    {
+      h: "Dónde se guarda su información",
+      p: "En Estados Unidos. Bookfront es una empresa canadiense, pero las herramientas que usamos guardan la información en servidores en Estados Unidos: Hostinger aloja el sitio web (Massachusetts), Supabase aloja la base de datos (Oregón), y Stripe, Resend, Twilio, Google, Retell y Cal.com son empresas de Estados Unidos. Mientras su información está allí, se le aplican las leyes de Estados Unidos, y los tribunales y las autoridades de ese país podrían verla. Seguimos siendo responsables de ella según las leyes canadienses de privacidad, sin importar dónde se guarde. Preguntas: hello@bookfront.ca.",
     },
     {
       h: "Cuánto tiempo",

@@ -98,3 +98,22 @@ describe("helpers", () => {
     expect([...b].sort()).toEqual([...a].sort());
   });
 });
+
+import { callScript, recommendOffer } from "@/lib/leads/offer";
+
+describe("what to offer", () => {
+  it("offers a website when there is none, and both when the business is busy", () => {
+    expect(recommendOffer({ verdict: "none", onlineBooking: false }, 12).offer).toBe("website");
+    expect(recommendOffer({ verdict: "outdated", onlineBooking: false }, 300).offer).toBe("both");
+  });
+  it("never offers a new website to a business with a good one", () => {
+    expect(recommendOffer({ verdict: "modern", onlineBooking: true }, 900).offer).toBe("ai_receptionist");
+  });
+  it("writes a script that names the business and quotes only the offer's prices", () => {
+    const report = { verdict: "modern" as const, onlineBooking: true };
+    const script = callScript("Paws & Co", report, recommendOffer(report, 80), "I had a look at your website.");
+    expect(script[0]).toContain("Paws & Co");
+    expect(script.join(" ")).toContain("AI receptionist:");
+    expect(script.join(" ")).not.toContain("Website: $");
+  });
+});

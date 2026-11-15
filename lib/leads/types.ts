@@ -14,6 +14,20 @@ export interface Lead {
   site_summary: string;
   site_platform: string;
   site_year: number | null;
+  /** The full report. Rows found before 15 Nov 2026 have no offer, script or AI read until they are checked again. */
+  site_report: {
+    offer?: "website" | "ai_receptionist" | "both";
+    offerWhy?: string;
+    script?: string[];
+    mobileFriendly?: boolean;
+    https?: boolean;
+    onlineBooking?: boolean;
+    onePage?: boolean;
+    phoneOnSite?: boolean;
+    addressOnSite?: boolean;
+    checkedAt?: string;
+    ai?: { impression: string; quality: string; found: string[]; talkingPoints: string[] } | null;
+  };
   pointers: string[];
   opening_line: string;
   score: number;
@@ -38,4 +52,4 @@ export const STATUS_LABEL: Record<LeadStatus, string> = {
 };
 
 export const LEAD_COLUMNS =
-  "id,name,category,phone,address,city,website,maps_url,rating,review_count,site_verdict,site_summary,site_platform,site_year,pointers,opening_line,score,status,notes,follow_up,last_called_at,batch_date";
+  "id,name,category,phone,address,city,website,maps_url,rating,review_count,site_verdict,site_summary,site_platform,site_year,site_report,pointers,opening_line,score,status,notes,follow_up,last_called_at,batch_date";

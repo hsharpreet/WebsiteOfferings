@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
 
   const record = buildSignupRecord(event.data.object as unknown as PaidSession);
   const { subject, text } = buildSignupEmail(record);
-  const results = await Promise.allSettled([sendEmail({ to: notifyRecipients(), subject, text }), sendToTracker(record), saveSignup(record)]);
+  const results = await Promise.allSettled([sendEmail({ to: notifyRecipients(), subject, text, replyTo: record.email || undefined }), sendToTracker(record), saveSignup(record)]);
   const anyOk = results.some((r) => r.status === "fulfilled" && r.value);
   if (!anyOk) {
     console.error("[webhook] sign-up not delivered anywhere", record.stripe_session);

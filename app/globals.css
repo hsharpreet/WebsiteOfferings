@@ -4336,6 +4336,9 @@
 
 /* Home: the offer tile under the hero */
 .portal-offer-tile {
+  /* Same width as the "How it works" tile below it. */
+  max-width: 1120px;
+  margin-inline: auto;
   padding: 1.5rem;
   border-color: rgba(255, 201, 120, 0.45);
 }
@@ -4348,14 +4351,17 @@
   line-height: 1.15;
 }
 .portal-offer-tile-from small {
+  display: block;
+  margin-top: 0.45rem;
   color: var(--chrome);
   font-family: var(--font-body, inherit);
   font-size: 0.45em;
   font-weight: 600;
 }
 .portal-offer-tile-grid {
+  /* The three bonuses are stacked, one per row. */
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: 1fr;
   gap: 0.75rem;
   margin: 1rem 0;
   padding: 0;
@@ -5144,3 +5150,33 @@ ul.onb-problems {
 .leads-pb { padding: 1.1rem; display: grid; gap: 0.8rem; }
 .leads-pb-item { color: var(--ice); font-size: 0.95rem; line-height: 1.55; }
 .leads-pb-q { font-weight: 700; color: var(--lamp, var(--ice)); margin-bottom: 0.15rem; }
+
+/* Details form: "prefer to talk to a person" note */
+.onb-human {
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--frost-edge);
+  border-radius: 0.85rem;
+  color: var(--chrome);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.onb-human strong {
+  color: var(--ice);
+}
+.onb-human a {
+  color: var(--ice);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Call list: what to offer, the per-business script, website facts */
+.leads-offer { justify-self: start; margin-top: 0.2rem; padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--pole-red); color: var(--ice); }
+.leads-offer.is-ai_receptionist { border-color: #4ac28a; }
+.leads-offer.is-both { border-color: #f5b942; }
+.leads-offer-pick { flex: 0 1 13rem; min-width: 0; }
+.leads-script { display: grid; gap: 0.5rem; padding-left: 1.3rem; list-style: decimal; color: var(--ice); font-size: 0.95rem; line-height: 1.5; }
+.leads-facts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.leads-facts span { padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.78rem; border: 1px solid rgba(255, 255, 255, 0.22); color: var(--ice); }
+.leads-facts .is-yes { border-color: #4ac28a; }
+.leads-facts .is-no { border-color: var(--pole-red); }

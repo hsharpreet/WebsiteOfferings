@@ -3,8 +3,16 @@
  * details. Stripe sends the receipt separately. Pure: no network, no env reads.
  */
 import type { SignupRecord } from "@/lib/signup-notify";
+import { PRICING } from "@/lib/pricing";
 
-const SIGN_OFF = ["", "Questions? Reply to this email or call (855) 772-2650.", "", "Harpreet", "Bookfront · bookfront.ca"];
+const SIGN_OFF = [
+  "",
+  "Questions? Reply to this email or call (855) 772-2650.",
+  `Prefer to talk to a person? Book a free 15-minute call: ${PRICING.bookCallHref}`,
+  "",
+  "Harpreet",
+  "Bookfront · bookfront.ca",
+];
 
 /** Sent when a checkout is paid. `appUrl` has no trailing slash. */
 export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subject: string; text: string } {
@@ -20,11 +28,11 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
     `You ordered: ${record.ordered}`,
     `Paid today: ${record.paid_today}`,
     record.first_monthly_charge ? `First monthly charge: about ${record.first_monthly_charge}. Your first month after going live is free, so we move this date if you go live later.` : "",
-    "Stripe emails your receipt separately.",
+    "Your receipt comes in a separate email from our payment provider, Stripe. It may show \"Link\" as the sender. On your card statement the charge has BOOKFRONT in its name.",
     "",
     "What happens next:",
     website
-      ? `1. Send us your team, hours, services and prices, if you have not yet: ${detailsUrl}`
+      ? `1. Send us your team, hours, services and prices, if you have not yet: ${detailsUrl} (or reply to this email with them, or book a call and tell us)`
       : "1. We email you within 1 business day to collect your hours, services, prices and the questions callers ask most.",
     website ? "2. We build your website and send you a link to review it." : "2. We set up your AI receptionist and send you a number to test.",
     "3. You tell us what to change, then we go live.",
@@ -34,9 +42,10 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
 }
 
 /** Sent when the customer submits the details form. */
-export function buildDetailsReceivedEmail(businessName: string, teamCount: number, test = false): { subject: string; text: string } {
+export function buildDetailsReceivedEmail(businessName: string, teamCount: number, test = false, ownerName = ""): { subject: string; text: string } {
+  const first = ownerName.trim().split(/\s+/)[0];
   const lines = [
-    "Hi,",
+    first ? `Hi ${first},` : "Hi,",
     "",
     `We have the details for ${businessName}: ${teamCount} team member${teamCount === 1 ? "" : "s"}, with hours, services and prices.`,
     "We start your build now and email you a link to review it. Standard delivery is 5 to 10 business days from today.",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { OFFER_LABEL } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
 
@@ -11,6 +12,28 @@ import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/l
 
 type Tab = "list" | "playbook";
 type Filter = "to_call" | "follow_up" | "interested" | "done" | "all";
+type OfferFilter = "any" | "website" | "ai_receptionist" | "both";
+
+const OFFER_FILTERS: [OfferFilter, string][] = [
+  ["any", "Any offer"],
+  ["website", "Needs a website"],
+  ["both", "Website + AI"],
+  ["ai_receptionist", "AI receptionist only"],
+];
+
+/** "yes" / "no" facts about the website, shown as small tags. */
+function siteFacts(lead: Lead): [string, boolean][] {
+  const r = lead.site_report ?? {};
+  if (!lead.website || r.mobileFriendly === undefined || ["none", "social_only", "broken"].includes(lead.site_verdict)) return [];
+  return [
+    ["Works on phones", r.mobileFriendly === true],
+    ["Online booking", r.onlineBooking === true],
+    ["Secure (padlock)", r.https === true],
+    ["More than one page", r.onePage === false],
+    ["Phone number shown", r.phoneOnSite === true],
+    ["Address or map shown", r.addressOnSite === true],
+  ];
+}
 
 const FILTERS: [Filter, string][] = [
   ["to_call", "To call"],
@@ -59,6 +82,8 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
   const [state, setState] = useState<"" | "saving" | "saved" | "failed">("");
   const dirty = status !== lead.status || notes !== lead.notes || followUp !== (lead.follow_up ?? "");
   const noCall = lead.status === "do_not_call";
+  const report = lead.site_report ?? {};
+  const facts = siteFacts(lead);
 
   const save = async () => {
     setState("saving");
@@ -78,6 +103,7 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
             {lead.category} · {lead.rating !== null ? `${lead.rating.toFixed(1)}★ (${lead.review_count ?? 0} reviews)` : "no reviews yet"}
           </span>
           <span className="leads-site">{lead.site_summary}</span>
+          {report.offer && <span className={`leads-offer is-${report.offer}`}>{OFFER_LABEL[report.offer]}</span>}
         </span>
         <span className="leads-head-side">
           <span className="leads-score" title="How good a fit, 0 to 100">{lead.score}</span>
@@ -94,13 +120,47 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
           </div>
           <p className="leads-sub">{lead.address}</p>
 
-          <h3 className="leads-h">Opening line</h3>
-          <p className="leads-quote">{lead.opening_line}</p>
+          {report.offer && (
+            <>
+              <h3 className="leads-h">What to offer</h3>
+              <p className="leads-quote"><strong>{OFFER_LABEL[report.offer].replace("Offer: ", "")}.</strong> {report.offerWhy}</p>
+            </>
+          )}
 
-          <h3 className="leads-h">What we found{lead.site_year ? ` (website last updated about ${lead.site_year})` : ""}</h3>
+          {report.script?.length ? (
+            <>
+              <h3 className="leads-h">Call script for this business</h3>
+              <ol className="leads-script">
+                {report.script.map((line) => <li key={line}>{line}</li>)}
+              </ol>
+            </>
+          ) : (
+            <>
+              <h3 className="leads-h">Opening line</h3>
+              <p className="leads-quote">{lead.opening_line}</p>
+            </>
+          )}
+
+          <h3 className="leads-h">About their website{lead.site_year ? ` (last updated about ${lead.site_year})` : ""}</h3>
+          {report.ai?.impression && <p className="leads-site">{report.ai.impression}</p>}
+          {facts.length > 0 && (
+            <p className="leads-facts">
+              {facts.map(([label, yes]) => <span key={label} className={yes ? "is-yes" : "is-no"}>{yes ? "✓" : "✕"} {label}</span>)}
+            </p>
+          )}
+          {report.ai?.found?.length ? (
+            <ul className="leads-points">
+              {report.ai.found.map((p) => <li key={p}>{p}</li>)}
+            </ul>
+          ) : null}
+
+          <h3 className="leads-h">Things you can mention</h3>
           <ul className="leads-points">
             {lead.pointers.map((p) => <li key={p}>{p}</li>)}
           </ul>
+          <p className="leads-sub">
+            These come from an automatic read of their page{report.ai ? " by AI" : ""}. It reads the words, not the pictures, and it can be wrong. Open their website before you say any of it.
+          </p>
 
           <h3 className="leads-h">After the call</h3>
           <div className="leads-form">
@@ -155,6 +215,7 @@ export function LeadsView() {
   const [tab, setTab] = useState<Tab>("list");
   const [filter, setFilter] = useState<Filter>("to_call");
   const [query, setQuery] = useState("");
+  const [offer, setOffer] = useState<OfferFilter>("any");
   const [find, setFind] = useState({ city: "", type: "all", count: 20 });
   const [finding, setFinding] = useState("");
 
@@ -176,10 +237,10 @@ export function LeadsView() {
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = leads.filter((l) => matches(l, filter) && (!q || `${l.name} ${l.category} ${l.address} ${l.notes}`.toLowerCase().includes(q)));
+    const list = leads.filter((l) => matches(l, filter) && (offer === "any" || l.site_report?.offer === offer) && (!q || `${l.name} ${l.category} ${l.address} ${l.notes}`.toLowerCase().includes(q)));
     if (filter === "follow_up") list.sort((a, b) => (a.follow_up ?? "9999").localeCompare(b.follow_up ?? "9999"));
     return list;
-  }, [leads, filter, query]);
+  }, [leads, filter, query, offer]);
 
   const counts = useMemo(() => Object.fromEntries(FILTERS.map(([f]) => [f, leads.filter((l) => matches(l, f)).length])) as Record<Filter, number>, [leads]);
   const dueToday = leads.filter((l) => l.status === "call_back" && l.follow_up && l.follow_up <= today()).length;
@@ -218,6 +279,9 @@ export function LeadsView() {
                 {label} ({counts[f]})
               </button>
             ))}
+            <select className="intake-input leads-offer-pick" aria-label="What to offer" value={offer} onChange={(e) => setOffer(e.target.value as OfferFilter)}>
+              {OFFER_FILTERS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
             <input className="intake-input leads-search" type="search" placeholder="Search name, type, notes" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
 
@@ -230,7 +294,7 @@ export function LeadsView() {
 
           <details className="pane leads-find">
             <summary>Find more businesses · Download the list</summary>
-            <p className="leads-sub">New businesses are added every morning on their own. Use this to add more now, or for another city or kind of business.</p>
+            <p className="leads-sub">New businesses are added every weekday morning on their own. A business is never added twice. Use this to add more now, or for another city or kind of business.</p>
             <div className="leads-form">
               <label className="intake-field"><span className="intake-label">City</span>
                 <input className="intake-input" value={find.city} onChange={(e) => setFind((f) => ({ ...f, city: e.target.value }))} /></label>

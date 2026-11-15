@@ -30,7 +30,10 @@ export async function GET(req: NextRequest) {
   const leads = await dbSelect<Lead>("call_list", `select=${LEAD_COLUMNS}&order=score.desc,created_at.desc&limit=2000`);
   if (req.nextUrl.searchParams.get("format") === "csv") {
     const cols: (keyof Lead)[] = ["name", "category", "phone", "address", "city", "website", "rating", "review_count", "site_summary", "site_platform", "site_year", "score", "opening_line", "pointers", "status", "notes", "follow_up", "last_called_at", "batch_date", "maps_url"];
-    const lines = [["#", ...cols].join(","), ...leads.map((l, i) => [i + 1, ...cols.map((c) => csvCell(l[c]))].join(","))];
+    const lines = [
+      ["#", ...cols, "offer", "offer_why", "ai_impression"].join(","),
+      ...leads.map((l, i) => [i + 1, ...cols.map((c) => csvCell(l[c])), csvCell(l.site_report?.offer), csvCell(l.site_report?.offerWhy), csvCell(l.site_report?.ai?.impression)].join(",")),
+    ];
     return new NextResponse(lines.join("\n"), {
       headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="bookfront-leads.csv"', "Cache-Control": "no-store" },
     });

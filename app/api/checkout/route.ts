@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { buildCheckoutSessionParams, type CheckoutInput } from "@/lib/checkout";
+import { allowRequest, clientIp } from "@/lib/rate-limit";
 
 /**
  * Creates a Stripe Checkout Session for a new shop and returns its URL (ADR 0011).
@@ -11,16 +12,26 @@ export async function POST(req: NextRequest) {
   if (!isStripeConfigured()) {
     return NextResponse.json({ error: "not_configured" }, { status: 501 });
   }
+  // A real customer starts a checkout once or twice. This stops a script from filling Stripe with unpaid sessions.
+  if (!allowRequest(`checkout:${clientIp(req.headers)}`, 12, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "too_many" }, { status: 429 });
+  }
 
   let input: CheckoutInput;
   try {
-    input = (await req.json()) as CheckoutInput;
+    const raw = await req.text();
+    if (raw.length > 20_000) return NextResponse.json({ error: "too_large" }, { status: 413 });
+    input = JSON.parse(raw) as CheckoutInput;
   } catch {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
 
   if (!input?.email || !input?.businessName || !input?.businessType) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
+  }
+  const text = (v: unknown, max: number) => typeof v === "string" && v.length <= max;
+  if (!text(input.email, 200) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) || !text(input.businessName, 200) || !text(input.businessType, 60) || !Array.isArray(input.addons)) {
+    return NextResponse.json({ error: "invalid_fields" }, { status: 400 });
   }
 
   const config = {

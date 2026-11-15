@@ -128,9 +128,20 @@ export function customerSubject(record: Pick<SignupRecord, "mode" | "business_na
   return `${record.mode === "test" ? "[TEST] " : ""}New customer: ${record.business_name || record.email}`;
 }
 
+/** How a value reads in an email. The record itself keeps the raw value for the tracker. */
+function shown(key: keyof SignupRecord, value: string): string {
+  if (key === "business_type") return value.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+  if (key === "languages") return value.split(",").map((s) => s.trim()).filter(Boolean).join(", ");
+  if (key === "phone") {
+    const d = value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : value;
+  }
+  return value;
+}
+
 /** The sign-up as "Label: value" lines, empty fields left out. */
 export function signupLines(record: SignupRecord): string[] {
-  return LABELS.filter(([key]) => record[key] !== "").map(([key, label]) => `${label}: ${record[key]}`);
+  return LABELS.filter(([key]) => record[key] !== "").map(([key, label]) => `${label}: ${shown(key, record[key])}`);
 }
 
 export function buildSignupEmail(record: SignupRecord): { subject: string; text: string } {

@@ -6,13 +6,30 @@ import type { NextConfig } from "next";
  */
 const previewExport = process.env.PREVIEW_EXPORT === "1";
 
+/** Sent with every page (security review, 15 Nov 2026). Our pages are never shown inside another site's frame. */
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   cacheComponents: !previewExport,
   partialPrefetching: !previewExport,
   // Normal production build emits a standalone server (small Docker image); preview exports static HTML.
   ...(previewExport ? { output: "export" as const, images: { unoptimized: true } } : { output: "standalone" as const }),
   // The SMS opt-in now lives on the first screen of /request (one sign-up form, docs/19).
   // Keep old links (and anything already sent to Twilio) working.
+  ...(previewExport
+    ? {}
+    : {
+        async headers() {
+          return [{ source: "/:path*", headers: securityHeaders }];
+        },
+      }),
   async redirects() {
     return [{ source: "/sms-updates/:path*", destination: "/request", permanent: false }];
   },

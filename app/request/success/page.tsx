@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { OfferBar } from "@/components/portal/OfferBar";
 import { PortalNav } from "@/components/portal/PortalNav";
+import { TalkToPerson } from "@/components/onboarding/OnboardingForm";
 
 export const metadata: Metadata = {
   title: "Payment received — Bookfront",
@@ -45,6 +46,9 @@ export default function CheckoutSuccessPage({ searchParams }: { searchParams: Se
           </Suspense>
           <div>
             <Link href="/demos" className="btn btn-glass">See a demo while you wait</Link>
+          </div>
+          <div className="mt-6 text-left">
+            <TalkToPerson />
           </div>
         </div>
       </div>

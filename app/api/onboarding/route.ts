@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
   if (problems.length > 0) return NextResponse.json({ error: "incomplete", problems }, { status: 400 });
 
   const paid: PaidContext = {};
+  let ownerName = "";
   const sessionId = typeof body.sessionId === "string" && /^cs_[A-Za-z0-9_]{10,200}$/.test(body.sessionId) ? body.sessionId : "";
   if (sessionId && isStripeConfigured()) {
     try {
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest) {
         paid.test = !session.livemode;
         const record = buildSignupRecord(session as unknown as PaidSession);
         paid.signupLines = signupLines(record);
+        ownerName = record.owner_name;
         paid.subject = customerSubject(record);
       }
     } catch {
@@ -67,8 +69,11 @@ export async function POST(req: NextRequest) {
     console.error("[onboarding] details not delivered", details.businessName);
     return NextResponse.json({ error: "not_sent" }, { status: 502 });
   }
-  // The customer's own copy. Best effort: the details are already safe with us.
-  const receipt = buildDetailsReceivedEmail(details.businessName, details.team.length, paid.test);
-  await sendEmail({ to: [details.email], subject: receipt.subject, text: receipt.text, replyTo: "hello@bookfront.ca" });
+  // The customer's own copy, only for a paid sign-up and only to the address that paid. Anyone can
+  // post to this route, so we never email an address a stranger typed. Best effort.
+  if (paid.stripeSession && paid.paidEmail) {
+    const receipt = buildDetailsReceivedEmail(details.businessName, details.team.length, paid.test, ownerName);
+    await sendEmail({ to: [paid.paidEmail], subject: receipt.subject, text: receipt.text, replyTo: "hello@bookfront.ca" });
+  }
   return NextResponse.json({ ok: true });
 }

@@ -256,10 +256,11 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
 
 /**
  * How good a lead this is for a first call, 0 to 100. Highest: an established business (some
- * reviews, good rating) with no website, a broken one or an old one. Big chains score low.
+ * reviews, good rating) with no website, a broken one or an old one. A business with a good
+ * website still gets a call, about the AI receptionist, so it sits lower, not at zero. Big chains score low.
  */
 export function leadScore(report: Pick<SiteReport, "verdict" | "onlineBooking">, rating: number | null, reviews: number | null): number {
-  const site: Record<SiteVerdict, number> = { none: 70, social_only: 65, broken: 72, outdated: 58, basic: 35, modern: 8 };
+  const site: Record<SiteVerdict, number> = { none: 70, social_only: 65, broken: 72, outdated: 58, basic: 35, modern: 22 };
   let score = site[report.verdict];
   const n = reviews ?? 0;
   if (n >= 5 && n <= 250) score += 18; // established and still small

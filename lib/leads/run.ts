@@ -4,8 +4,56 @@
  * Server only. Uses GOOGLE_PLACES_API_KEY and the `call_list` table (migration 0004; the older `leads` table from 0002 is unused).
  * Cost: each search request returns up to 20 businesses; a run makes at most MAX_SEARCHES.
  */
-import { dbInsertIgnore, dbSelect } from "@/lib/db";
+import { dbInsertIgnore, dbSelect, dbUpdate } from "@/lib/db";
 import { analyseSite, leadScore, openingLine, type SiteFetch } from "@/lib/leads/analyse";
+import { judgeSite } from "@/lib/leads/judge";
+import { callScript, recommendOffer } from "@/lib/leads/offer";
+
+/** Bumped when the report gains fields, so older rows can be found and checked again. */
+export const REPORT_VERSION = 2;
+
+interface Listing {
+  name: string;
+  category: string;
+  phone: string;
+  website: string;
+  rating: number | null;
+  reviews: number | null;
+}
+
+/**
+ * Everything we work out about one business: the automatic website check, Claude's read of the
+ * page (when it can be fetched), what to offer and the call script. Used for new businesses and
+ * when an older row is checked again.
+ */
+export async function assess(listing: Listing, now: Date = new Date()) {
+  const site = await fetchSite(listing.website);
+  const report = analyseSite(site, { phone: listing.phone }, now);
+  const readable = report.verdict === "outdated" || report.verdict === "basic" || report.verdict === "modern";
+  const ai = readable ? await judgeSite(listing, report, site.html ?? "") : null;
+  const fallback = recommendOffer(report, listing.reviews);
+  // Claude has read the page, so its choice wins, except that it may never offer a new website to a site our own check calls modern.
+  const advice = ai && !(report.verdict === "modern" && ai.offer !== "ai_receptionist") ? { offer: ai.offer, why: ai.offerWhy } : fallback;
+  const opening = openingLine(listing.name, report, listing.rating, listing.reviews);
+  return {
+    site_verdict: report.verdict,
+    site_summary: report.summary,
+    site_platform: report.platform,
+    site_year: report.estimatedYear,
+    site_report: {
+      ...report,
+      v: REPORT_VERSION,
+      checkedAt: now.toISOString(),
+      offer: advice.offer,
+      offerWhy: advice.why,
+      script: callScript(listing.name, report, advice, opening),
+      ai,
+    },
+    pointers: [...(ai?.talkingPoints ?? []), ...report.pointers].slice(0, 9),
+    opening_line: opening,
+    score: leadScore(report, listing.rating, listing.reviews),
+  };
+}
 
 export const LEAD_TYPES: Record<string, string[]> = {
   barbershop: ["barber shop", "barbershop"],
@@ -167,12 +215,11 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
   }
 
   const rows = await pool(fresh, 6, async ({ place, category }) => {
-    const site = await fetchSite(place.websiteUri ?? "");
     const phone = place.nationalPhoneNumber ?? "";
-    const report = analyseSite(site, { phone }, now);
     const rating = typeof place.rating === "number" ? place.rating : null;
     const reviews = typeof place.userRatingCount === "number" ? place.userRatingCount : null;
     const name = place.displayName?.text ?? "";
+    const assessed = await assess({ name, category, phone, website: place.websiteUri ?? "", rating, reviews }, now);
     return {
       place_id: place.id,
       name,
@@ -184,14 +231,7 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
       maps_url: place.googleMapsUri ?? "",
       rating,
       review_count: reviews,
-      site_verdict: report.verdict,
-      site_summary: report.summary,
-      site_platform: report.platform,
-      site_year: report.estimatedYear,
-      site_report: report,
-      pointers: report.pointers,
-      opening_line: openingLine(name, report, rating, reviews),
-      score: leadScore(report, rating, reviews),
+      ...assessed,
       batch_date: batch,
     };
   });
@@ -206,4 +246,28 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
     }
   }
   return { added, searched, queries: [...new Set(used)] };
+}
+
+/**
+ * Checks again the businesses whose report is from an older version of this tool (no offer, no
+ * script), up to `limit` at a time. Leaves status, notes and follow-up dates alone.
+ */
+export async function refreshLeads(limit: number, now: Date = new Date()): Promise<{ refreshed: number; left: number }> {
+  const stale = "site_report->>v=is.null&status=neq.do_not_call";
+  const rows = await dbSelect<{ id: string; name: string; category: string; phone: string; website: string; rating: number | null; review_count: number | null }>(
+    "call_list",
+    `select=id,name,category,phone,website,rating,review_count&${stale}&order=score.desc&limit=${Math.max(1, Math.min(60, Math.round(limit)))}`,
+  );
+  let refreshed = 0;
+  await pool(rows, 6, async (row) => {
+    try {
+      const assessed = await assess({ name: row.name, category: row.category, phone: row.phone, website: row.website, rating: row.rating, reviews: row.review_count }, now);
+      await dbUpdate("call_list", `id=eq.${row.id}`, { ...assessed, updated_at: now.toISOString() });
+      refreshed++;
+    } catch (err) {
+      console.error("[leads] not refreshed", row.name, err);
+    }
+  });
+  const left = await dbSelect<{ id: string }>("call_list", `select=id&${stale}&limit=500`);
+  return { refreshed, left: left.length };
 }
