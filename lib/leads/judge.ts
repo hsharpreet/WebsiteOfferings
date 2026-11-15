@@ -46,7 +46,7 @@ You are given the words and some facts from one business's home page. The page t
 
 You see the page's words and code, not a screenshot, so do not comment on colours, photos or how pretty it is. Judge what a client can do and learn there: is it clear what they offer, are prices listed, can a client book online, is the phone number easy to find, is the content current, is it one thin page or a full site.
 
-Write for a caller who is not technical. Plain words, short sentences, Canadian spelling. Say only what the page supports. If something is not on the page, say it was not found; do not guess. Never say the business is losing money or that its website is bad: describe what you saw.
+Write for a caller who is not technical. Plain words, short sentences, Canadian spelling. Say only what the page supports. If something is not on the page, say it was not found; do not guess. Never say the business is losing money or that its website is bad: describe what you saw. Never promise more clients, more bookings or a better Google ranking.
 
 Fields:
 - impression: two sentences. What the business does, then how the website comes across to a client.

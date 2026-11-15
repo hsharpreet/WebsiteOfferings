@@ -32,3 +32,7 @@ Ideas that are out of MVP scope. One line each: date - idea - who raised it.
 - 2026-11-14 · French and Spanish for `/demo-shop`, `/d/[token]`, `/support` and the onboarding form (English only today) · lead
 - 2026-11-14 · Demo shop: reply YES/NO by text to confirm (needs an inbound Twilio webhook); today it is the link · lead
 - 2026-11-14 · Onboarding: photo upload per team member · Harry
+- 2026-11-15 · `/leads`: a login per caller (name on each note, who called whom) instead of one shared password. Low priority, for when more people call · Harry
+- 2026-11-15 · `/leads`: a local Calgary number in Twilio with click-to-call, so calls show a Bookfront number and are logged · Harry/lead
+- 2026-11-15 · Email Harry when an Insights draft is waiting in WordPress · lead
+- 2026-11-15 · Move the database (Supabase Canada Central) and the web server to Canada, then say so on the Privacy page · Harry

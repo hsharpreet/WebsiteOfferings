@@ -16,7 +16,8 @@ export const PLAYBOOK: PlaybookSection[] = [
   {
     title: "Before you dial",
     items: [
-      { a: "Open the business's card. Read the website line and the talking points. Tap their website and their Google listing so you have seen what a client sees." },
+      { a: "Open the business's card. It says what to offer (a website, the AI receptionist, or both) and has a script written for that business. Tap their website and their Google listing so you have seen what a client sees." },
+      { a: "If the card says \"Offer: AI receptionist\", their website is already good. Do not offer them a new one. Talk about the calls they miss." },
       { a: "The talking points come from an automatic check of their page. It can be wrong. If a point says the site is broken or the phone number is missing, look for yourself before you say it." },
       { a: "Call Monday to Friday, 9:30 to 11:30 am or 1:30 to 4 pm. Shops are busiest at lunch, after 4 pm and on Saturdays." },
       { a: "You are calling a business about a business service. Be brief, be kind, and stop the moment they say they are not interested." },

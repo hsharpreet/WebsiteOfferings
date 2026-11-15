@@ -1,38 +1,61 @@
 # 14. Next steps
 
-_Updated 2026-11-14 (evening), after go-live. Launch target: first paying shop by **Nov 27, 2026**.
+_Updated 2026-11-15 (evening). Launch target: first paying shop by **Nov 27, 2026**.
 Harry's own steps are in `../YOUR_STEPS.md`; current state is in `docs/STATUS.md`. Start the next
 session here._
 
+## Done on 2026-11-15
+
+AI ad with voices · phone agent draft knows the offer conditions · Google Analytics on · security
+review of the public routes (rate limit and checks on `/api/checkout`, security headers, the details
+receipt only goes to the address that paid) · first real payment checked end to end · call list:
+what to offer, AI read of each website, per-business script · privacy page says where data is stored.
+
 ## Next session, in order
 
-1. **AI receptionist ad with real voices** (Harry asked 2026-11-14). A caller says "book me an
-   appointment", the AI answers, "a confirmation text is on its way". `brag-output-ai/` holds a
-   silent version to build on. Voices: the `hyperframes` plugin Harry installed has local
-   text-to-speech (see its `media-use` skill). Keep the first two ads.
-2. **Teach the phone agent the Christmas offer** (low priority, Harry). Add to the Retell global
-   prompt and knowledge base: what the offer covers, the end date, the `/offer` limits. Edits land
-   in a draft; Harry publishes. Script pattern: `/root/retell_update.py`.
-3. **Google Analytics**: when Harry sends the measurement ID (`G-…`), put it in
-   `lib/analytics.ts`, deploy, and check that a page view arrives.
-4. **Security review** of `/api/onboarding`, `/api/demo-shop/*`, `/api/cron/*`, `/api/leads`
-   before ads send traffic. Move rate limits out of memory if needed.
-5. **First real payment**: Harry pays, we check the emails, the sheet row and the subscription's
-   trial date, then refund and cancel.
-6. **French and Spanish** for the demo shop, `/support` and onboarding.
-7. **WEB-030**: stop accepting CHRISTMAS after 31 Dec 2026; count customers if the offer is capped.
-8. **Call list clean-up job**: refresh or remove untouched rows after 30 days (Google's terms).
-9. Later: WEB-012 sign-up texts and STOP/HELP webhook, WEB-009 admin panel, WEB-018 calendar
-   feed, WEB-014 per-shop AI receptionists with minute tracking.
+1. **Whatever Harry decides on Stripe Managed Payments** (see below). If he turns it off: check that
+   a checkout still charges, decide on GST with the accountant, and reword the receipt line in
+   `lib/customer-emails.ts` if needed.
+2. **Stop the duplicate n8n email** ("New Bookfront sign-up: …"). Remove the "Email us" node from
+   workflow `BookfrontSignups001` (the sheet row stays). Needs an n8n restart, so check the
+   Insights workflow afterwards.
+3. **WEB-030**: stop accepting CHRISTMAS after 31 Dec 2026 and after 1,000 sign-ups (count rows in
+   `signups` where the code was used).
+4. **French and Spanish** for the demo shop, `/support`, onboarding and the new details note.
+5. **Call list clean-up job**: refresh or remove untouched rows after 30 days (first rows are due
+   2026-12-14). `refreshLeads` in `lib/leads/run.ts` already re-checks a row.
+6. **Calling number**: if Harry wants calls to show a Bookfront number, buy a local 403/587 number
+   in Twilio and add click-to-call to `/leads` (parking lot).
+7. Later: WEB-012 sign-up texts and STOP/HELP webhook, WEB-009 admin panel, WEB-018 calendar
+   feed, WEB-014 per-shop AI receptionists with minute tracking, more than one login for `/leads`.
+
+## What the first real payment showed (2026-11-15)
+
+- Everything arrived: Stripe receipt, welcome email, "New customer" email, details form, "we have
+  your details" email, second "New customer" email with the full order, the sheet row.
+- **Stripe Managed Payments is on.** The session and the subscription both have
+  `managed_payments.enabled = true` and tax liability "stripe". Effects: 5% GST was added
+  ($119.60 became $125.58), the receipt comes from "Link" with "Sold through Link", the statement
+  reads `LINK.COM* BOOKFRONT`, and the receipt sends questions to Link support. Stripe charges
+  3.5% of each payment for this, on top of card fees. Not set in our code.
+- The email "from the customer's address" is the n8n tracker email. n8n sends through the Gmail
+  account behind its SMTP credential ("SMTP account Nexus"), and Gmail always shows the account's
+  own address as the sender. Harry used that same Gmail as the pretend customer, which made it
+  look like the customer sent it. A real customer's address will never appear there.
+- The refund left the subscription running. Refunding a payment does not cancel a subscription.
+- Small fixes made the same day: the receipt sentence, the owner's name in the second customer
+  email, readable type, phone and languages in ours, reply-to on our first email.
+- Prices of $165, $1120 and $145 for the third team member were typed that way in the form
+  (a "1" in front of the starter prices). The form sent what was entered.
 
 ## Decided, with the reasoning
 
-- **Details form after payment, not before** (Harry asked twice). Kept after: every extra screen
-  before the card loses sign-ups, and the team and hours screen is the longest one. The inbox
-  problem is solved another way: both emails share one subject, and the second repeats the order,
-  so one email per customer is complete. Revisit if customers pay and never send details.
-- **Call list** is our own page, not a bought tool: the Google Places key was already there, and
-  the website check and talking points are the part no free tool does.
+- **Details form after payment, not before.** Every extra screen before the card loses sign-ups.
+  Since 2026-11-15 the form and both emails also offer "email us or book a call".
+- **Call list** is our own page, not a bought tool. The AI read uses Claude Haiku (about a tenth
+  of a cent a business) through the Anthropic key already on the server.
+- **A good website still gets a call**, about the AI receptionist. It ranks lower, not last.
+- **A website that blocks robots is "could not be checked"**, never "broken".
 
 ## Promises on the site that are not built yet
 
@@ -41,12 +64,15 @@ Build these or soften the wording before the first AI customer:
 - The AI "takes a message and sends it to you right away".
 - "We email you at 80% of your minutes", and adding the Extra minutes pack.
 - Booking appointments into a customer's own calendar (ADR 0013).
-- Reminder texts for a shop's clients (each shop needs its own toll-free number and verification).
+- Reminder and confirmation texts for a shop's clients (each shop needs its own toll-free number
+  and verification). The voiced ad mentions a confirmation text.
 - Three free forwarding addresses on a domain we register: set up by hand at the registrar.
 
 ## Open decisions
 
+- **Keep Stripe Managed Payments or turn it off** (Harry).
+- **Move data to Canada**: Supabase has a Canada (Central) region and the web server can move to a
+  Canadian host. Email, texts, payments and the phone AI would still be United States companies.
+  Options are in the 2026-11-15 session summary and the Bookfront page in Notion.
 - Cloned voice fee: suggested $49 once, with the speaker's written consent. Not on the site.
 - Move bookfront.ca DNS to Cloudflare before the first customer site on its own domain.
-- Supabase is in `us-west-2`, not Canada. The Privacy page names Supabase as the database host;
-  ask the lawyer whether it should say the data is stored in the United States.
