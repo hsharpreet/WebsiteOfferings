@@ -36,3 +36,5 @@ Ideas that are out of MVP scope. One line each: date - idea - who raised it.
 - 2026-11-15 · `/leads`: a local Calgary number in Twilio with click-to-call, so calls show a Bookfront number and are logged · Harry/lead
 - 2026-11-15 · Email Harry when an Insights draft is waiting in WordPress · lead
 - 2026-11-15 · Move the database (Supabase Canada Central) and the web server to Canada, then say so on the Privacy page · Harry
+- 2026-11-16 · Record where each sign-up came from (ad or site), and anonymous statistics on visitors who do not sign up. Not a priority; when Harry says "continue" · Harry
+- 2026-11-16 · New cuts of the first three ads without a price card or "three languages", then add them to the home page player · Harry

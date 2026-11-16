@@ -18,23 +18,29 @@ websites no longer called broken · Terms: credit and showcase, content rights, 
 changes · AI price lock 2 years · n8n: draft-ready email for Insights, duplicate sign-up email
 removed · voiced ad with the name question.
 
+## Also done on 2026-11-16 (evening)
+
+Two website plans live (ADR 0018) with a live checkout check · prices out of the Terms · home page
+video player · phone agent knowledge base updated · Notion: "Video, TikTok and ads plan".
+
 ## Next session, in order
 
-1. **Harry's price decision** (website monthly: keep, add a lighter "Website only" plan at $19.99,
-   or cut). Then update `lib/pricing.ts`, Stripe prices, the Terms price paragraph, the Retell
-   prompt and knowledge base, and the ads that show prices.
-2. **Home page video player**, once Harry picks the videos: one player, muted autoplay, plays them
-   in turn, sound button, loads only when scrolled to. The first ad's "English · French · Spanish"
-   tag needs the same change as the voiced ad.
-3. **Take prices out of the Terms** (point to the Pricing page) if Harry agrees, so numbers live
-   in `lib/pricing.ts` only.
-4. **WEB-030**: stop accepting CHRISTMAS after 31 Dec 2026 and after 1,000 sign-ups.
-5. **French and Spanish** for the demo shop, `/support`, onboarding and the details note.
-6. **Call list clean-up job**: refresh or remove untouched rows after 30 days (first rows are due
-   2026-12-14).
-7. **Record where a sign-up came from** (ad or site) if Harry agrees.
-8. Later: a headless browser for the few websites that block our reader, a local calling number,
-   a login per caller, WEB-012, WEB-009, WEB-018, WEB-014.
+1. **Phone agent prompt**: once Harry has started a new draft in Retell, run
+   `/root/retell_plans_2026-11-16.py` on the server; it adds the two plans and the price promise.
+2. **Harry's answer on the guarantee wording** (one money-back guarantee, or keep first month free
+   plus a refund on the first paid month). Then pricing page, home tile, refund page, Terms, call
+   list price box, phone agent.
+3. **New versions of the ads** without a price card and without "three languages", for the home
+   page player and for ads (Harry asked to hold this until he says so).
+4. **Calling from the laptop**: once Harry picks a service (Quo, Zoom Phone or Dialpad), note the
+   number in `docs/20-leads.md` and the playbook.
+5. **WEB-030**: stop accepting CHRISTMAS after 31 Dec 2026 and after 1,000 sign-ups.
+6. **French and Spanish** for the demo shop, `/support`, onboarding, the details note and the
+   sign-up form's new plan tile.
+7. **Call list clean-up job** (first rows due 2026-12-14).
+8. Lower priority, when Harry says "continue": record where each sign-up came from; anonymous
+   visitor statistics beyond Google Analytics; a headless browser for websites that block our
+   reader; a login per caller; WEB-012, WEB-009, WEB-018, WEB-014.
 
 ## What the first real payment showed (2026-11-15)
 
@@ -77,7 +83,7 @@ Build these or soften the wording before the first AI customer:
 
 ## Open decisions
 
-- **Website monthly price** (Harry): see item 1 above.
+- **Guarantee wording** (Harry): see item 2 above.
 - **Move data to Canada**: Supabase has a Canada (Central) region and the web server can move to a
   Canadian host. Email, texts, payments and the phone AI would still be United States companies.
   Options are in the 2026-11-15 session summary and the Bookfront page in Notion.

@@ -1,6 +1,6 @@
 # Bookfront knowledge base
 
-Last updated November 14, 2026. All prices are in Canadian dollars. If this disagrees with
+Last updated November 16, 2026. All prices are in Canadian dollars. If this disagrees with
 bookfront.ca, the website is correct.
 
 ## Who we are
@@ -24,8 +24,19 @@ service businesses. Examples are at bookfront.ca/demos.
 
 ## Website pricing
 
+There are two website plans. Both have the same one-time setup.
+
 - Setup: $299 once. With the code CHRISTMAS: $119.60.
-- Monthly: $99. With the code CHRISTMAS: $39.60 a month for the first 12 months, then $99.
+- Website (for a business that does not take appointments, such as a shop or a pet store): $49 a
+  month. With the code CHRISTMAS: $19.60 a month for the first 12 months, then $49. It has no
+  online booking and no reminders. Changes are $25 each.
+- Website with booking (online booking, reminders and two changes a month): $99 a month. With the
+  code CHRISTMAS: $39.60 a month for the first 12 months, then $99.
+- If a caller is not sure which plan: ask whether their clients book appointments. If yes, Website
+  with booking. If no, Website. They can move from one to the other by emailing hello@bookfront.ca.
+- Price promise: the regular website price stays the same for 5 years after going live, and the
+  regular AI receptionist price for 2 years. This is a promise on price, not a contract; they can
+  cancel anytime.
 - The first month after the site goes live is free. Monthly billing starts one month after go-live,
   on the same card. Setup and the monthly plan are arranged in one payment step at sign-up.
 - The code CHRISTMAS takes 60% off everything in the order: the one-time fees, and the monthly fees
@@ -34,7 +45,8 @@ service businesses. Examples are at bookfront.ca/demos.
   and hours. This is included.
 - Priority delivery: 2 business days, for $249 once, or $99.60 with the code CHRISTMAS. Delivery
   times are working targets.
-- 2 revision requests a month are included. Extra revisions are $25 each.
+- Website with booking includes 2 change requests a month; extra ones are $25 each. On the Website
+  plan every change request is $25.
 - Refunds: the first paid monthly fee is refunded in full if you ask within 30 days of that payment.
   One-time fees (website setup, AI receptionist setup, Priority delivery) are not refunded once work
   has started. The full policy is at bookfront.ca/refund.
