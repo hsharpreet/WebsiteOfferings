@@ -15,7 +15,7 @@ import { callScript, leadScores, recommendOffer } from "@/lib/leads/offer";
 net.setDefaultAutoSelectFamilyAttemptTimeout(2000);
 
 /** Bumped when the report gains fields, so older rows can be found and checked again. */
-export const REPORT_VERSION = 4;
+export const REPORT_VERSION = 5;
 
 interface Listing {
   name: string;
@@ -38,7 +38,12 @@ export async function assess(listing: Listing, now: Date = new Date()) {
   const ai = readable ? await judgeSite(listing, report, site.html ?? "") : null;
   const fallback = recommendOffer(report, listing.reviews);
   // Claude has read the page, so its choice wins, except that it may never offer a new website to a site our own check calls modern.
-  const advice = ai && !(report.verdict === "modern" && ai.offer !== "ai_receptionist") ? { offer: ai.offer, why: ai.offerWhy } : fallback;
+  // An old website, or one with no way to book, always gets the website offer as well, whatever the AI thought of the wording.
+  const needsSite = report.verdict === "outdated" || (report.verdict === "basic" && !report.onlineBooking);
+  const advice =
+    !ai || (report.verdict === "modern" && ai.offer !== "ai_receptionist") ? fallback
+    : needsSite && ai.offer === "ai_receptionist" ? fallback
+    : { offer: ai.offer, why: ai.offerWhy };
   const opening = openingLine(listing.name, report, listing.rating, listing.reviews);
   return {
     site_verdict: report.verdict,

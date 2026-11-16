@@ -102,7 +102,8 @@ export function leadScores(
   if (report.unchecked) {
     website = { value: null, why: "Not known: the website would not let our tool read it. Open it yourself." };
   } else {
-    let value = aiQuality && AI_QUALITY[aiQuality] !== undefined ? AI_QUALITY[aiQuality] : VERDICT_QUALITY[report.verdict];
+    // The AI reads the words, our own check reads the code. Each sees what the other cannot, so the score is their average.
+    let value = aiQuality && AI_QUALITY[aiQuality] !== undefined ? (AI_QUALITY[aiQuality] + VERDICT_QUALITY[report.verdict]) / 2 : VERDICT_QUALITY[report.verdict];
     const notes = [VERDICT_WORDS[report.verdict]];
     if (["outdated", "basic", "modern"].includes(report.verdict)) {
       if (!report.mobileFriendly) { value -= 10; notes.push("Not made for phones."); }
