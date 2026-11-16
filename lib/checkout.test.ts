@@ -151,3 +151,16 @@ describe("buildCheckoutSessionParams — AI receptionist on its own", () => {
     expect(p.metadata?.domain).toBe("");
   });
 });
+
+describe("buildCheckoutSessionParams: the Website plan without booking", () => {
+  it("charges the basic monthly price, never the booking one, and declines Managed Payments", () => {
+    const p = buildCheckoutSessionParams({ ...base, plan: "website_basic" }, { ...config, priceMonthlyBasic: "price_basic" });
+    expect(prices(p)).toContain("price_basic");
+    expect(prices(p)).not.toContain(config.priceMonthly);
+    expect(p.metadata?.plan).toBe("website_basic");
+    expect((p as unknown as { managed_payments: { enabled: boolean } }).managed_payments.enabled).toBe(false);
+  });
+  it("refuses to build a checkout when the basic price is not configured", () => {
+    expect(() => buildCheckoutSessionParams({ ...base, plan: "website_basic" }, { ...config, priceMonthlyBasic: undefined })).toThrow();
+  });
+});

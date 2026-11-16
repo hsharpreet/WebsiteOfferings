@@ -1,6 +1,9 @@
 /**
  * What the site charges. These numbers must match the Stripe prices (docs/18).
- * Regular prices: website $299 setup + $99/mo; AI receptionist $299 setup + $249/mo
+ * Two website plans since 2026-11-16 (ADR 0018), same $299 setup:
+ *   "Website" (plan `website_basic`): $49/mo. No online booking, no included change requests.
+ *   "Website with booking" (plan `website`): $99/mo. Booking, reminders, two changes a month.
+ * Regular prices: website $299 setup + $49 or $99/mo; AI receptionist $299 setup + $249/mo
  * ($224.10/mo, 10% off, when ordered with a website); priority $249; managed .ca domain $4.99/mo.
  * The first month after go-live is free: monthly billing starts one month later (ADR 0016).
  * The code CHRISTMAS takes 60% off everything in the order: one-time fees at checkout, and
@@ -17,8 +20,12 @@ export function launchPrice(regular: number): number {
 export const PRICING = {
   setupRegular: 299,
   setupLaunch: launchPrice(299),
+  /** "Website with booking": online booking, reminders and two change requests a month. */
   monthlyRegular: 99,
   monthlyLaunch: launchPrice(99),
+  /** "Website": the site, hosting and security. No booking; each change request is paid. */
+  basicMonthlyRegular: 49,
+  basicMonthlyLaunch: launchPrice(49),
   priorityFee: 249,
   priorityLaunch: launchPrice(249),
   /** Standard delivery is a range, counted from the day we have the customer's details. */
@@ -128,8 +135,16 @@ export function money(amount: number): string {
 }
 
 export type Delivery = "standard" | "priority";
-/** "website" = the website package (AI optional); "ai_only" = the AI receptionist on its own. */
-export type Plan = "website" | "ai_only";
+/**
+ * "website" = Website with booking; "website_basic" = Website without booking (AI optional on
+ * both); "ai_only" = the AI receptionist on its own.
+ */
+export type Plan = "website" | "website_basic" | "ai_only";
+
+/** True for both website plans. */
+export function hasWebsite(plan: Plan): boolean {
+  return plan !== "ai_only";
+}
 /** Free bookfront.ca subdomain, a domain the customer owns, or one we register and manage. */
 export type DomainChoice = "subdomain" | "own" | "managed";
 
@@ -174,7 +189,7 @@ const sumLines = (lines: QuoteLine[], key: "regular" | "payable" | "later") =>
 
 /** Days from payment to the first monthly charge. */
 export function trialDaysFor(plan: Plan, delivery: Delivery): number {
-  return plan === "website" && delivery === "priority" ? PRICING.trialDaysPriority : PRICING.trialDaysStandard;
+  return hasWebsite(plan) && delivery === "priority" ? PRICING.trialDaysPriority : PRICING.trialDaysStandard;
 }
 
 export function isChristmasCode(code: string): boolean {
@@ -192,7 +207,7 @@ export function isChristmasCode(code: string): boolean {
 export function computeQuote(input: QuoteInput): Quote {
   const codeApplied = isChristmasCode(input.code);
   const plan: Plan = input.plan ?? "website";
-  const withWebsite = plan === "website";
+  const withWebsite = hasWebsite(plan);
   const wantsAI = !withWebsite || input.addons.includes("ai_receptionist");
   const ai = AI_RECEPTIONIST;
   /** `base` is the price before the code, when it differs from the list price (the bundle rate). */
@@ -211,7 +226,11 @@ export function computeQuote(input: QuoteInput): Quote {
     if (input.delivery === "priority") {
       dueNowLines.push(line("Priority build (2 business days)", PRICING.priorityFee));
     }
-    monthlyLines.push(line("Website monthly", PRICING.monthlyRegular));
+    monthlyLines.push(
+      plan === "website_basic"
+        ? line("Website monthly (no online booking)", PRICING.basicMonthlyRegular)
+        : line("Website with booking, monthly", PRICING.monthlyRegular),
+    );
     if (input.domain === "managed") {
       monthlyLines.push(line(".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly));
     }

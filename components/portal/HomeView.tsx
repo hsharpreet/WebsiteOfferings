@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HomeVideos } from "@/components/portal/HomeVideos";
 import { JourneyTimeline } from "@/components/portal/JourneyTimeline";
 import { PortalShell, SectionHeading } from "@/components/portal/PortalShell";
 import { ScrollReveal } from "@/components/portal/ScrollReveal";
@@ -41,10 +42,14 @@ export function HomeView() {
       </section>
 
       <section className="portal-section portal-spread">
+        <HomeVideos />
+      </section>
+
+      <section className="portal-section portal-spread">
         <div className="pane portal-offer-tile">
           <p className="portal-eyebrow">🎄 {p.home.offer.eyebrow}</p>
           <h2 className="portal-offer-tile-from">
-            {p.home.offer.from(p.price(Math.ceil(PRICING.monthlyLaunch)))}{" "}
+            {p.home.offer.from(p.price(Math.ceil(PRICING.basicMonthlyLaunch)))}{" "}
             <small>{p.home.offer.fromNote(p.price(PRICING.setupLaunch), EXTRAS.promoEnds)}</small>
           </h2>
           <ul className="portal-offer-tile-grid">
@@ -60,7 +65,7 @@ export function HomeView() {
             <Link href="/pricing" className="btn btn-glass">{p.home.offer.cta} →</Link>
           </div>
           <p className="portal-offer-tile-small">
-            {p.home.offer.small(p.price(PRICING.setupRegular), p.price(PRICING.monthlyRegular), PRICING.launchMonths)}
+            {p.home.offer.small(p.price(PRICING.setupRegular), p.price(PRICING.basicMonthlyRegular), PRICING.launchMonths, p.price(PRICING.monthlyRegular))}
           </p>
         </div>
       </section>

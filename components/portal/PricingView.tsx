@@ -70,7 +70,40 @@ export function PricingView() {
       <FlowIntro eyebrow={r.eyebrow} title={r.title} lead={r.lead} />
 
       <FlowBlock>
-        <div className="portal-two-up">
+        <div className="portal-two-up portal-three-up">
+          <div className="pane portal-plan-card">
+            <h2 className="portal-plan-title">{r.basicTitle}</h2>
+            <p className="portal-plan-note">{r.basicNote}</p>
+            <div className="portal-plan-row">
+              <div>
+                <p className="portal-plan-label">{r.setupLabel}</p>
+                <p className="portal-plan-amount">
+                  <span className="portal-price-was">{$(PRICING.setupRegular)}</span>
+                  {$(PRICING.setupLaunch)}
+                </p>
+              </div>
+              <div>
+                <p className="portal-plan-label">{r.monthlyLabel}</p>
+                <p className="portal-plan-amount">
+                  <span className="portal-price-was">{$(PRICING.basicMonthlyRegular)}</span>
+                  {$(PRICING.basicMonthlyLaunch)}<span className="portal-plan-unit">{mo}</span>
+                </p>
+              </div>
+            </div>
+            <p className="portal-plan-tag">
+              {r.withCode}, {r.firstYear} · {r.regular} {$(PRICING.setupRegular)} + {$(PRICING.basicMonthlyRegular)}{mo}
+            </p>
+            <p className="portal-plan-free">🎁 {r.freeMonth}</p>
+            <ul className="portal-list portal-list-yes">
+              <li>{r.deliveryWebsite(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
+              {r.basicPoints($(EXTRAS.extraRevision)).map((point) => <li key={point}>{point}</li>)}
+            </ul>
+            <ul className="portal-list portal-list-no">
+              <li>{r.basicNoBooking}</li>
+            </ul>
+            <Link href="/request?plan=basic" className="btn btn-glass w-full mt-4">{r.ctaWebsite}</Link>
+          </div>
+
           <div className="pane portal-plan-card portal-plan-card-featured">
             <span className="portal-bonus">{r.bonus}</span>
             <h2 className="portal-plan-title">{r.websiteTitle}</h2>
@@ -99,7 +132,7 @@ export function PricingView() {
               <li>{r.deliveryWebsite(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
               {r.websitePoints.map((point) => <li key={point}>{point}</li>)}
             </ul>
-            <Link href="/request" className="btn btn-primary w-full mt-4">{r.ctaWebsite}</Link>
+            <Link href="/request?plan=booking" className="btn btn-primary w-full mt-4">{r.ctaWebsite}</Link>
           </div>
 
           <div className="pane portal-plan-card">

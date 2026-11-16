@@ -34,7 +34,7 @@ describe("buildSignupRecord", () => {
   const record = buildSignupRecord(session);
 
   it("lists everything that was ordered in plain words", () => {
-    expect(record.ordered).toBe("Website + AI receptionist + Premium AI model + Priority delivery + Managed .ca domain");
+    expect(record.ordered).toBe("Website with booking + AI receptionist + Premium AI model + Priority delivery + Managed .ca domain");
     expect(record.domain).toBe("Register for them: northlinebarber.ca");
   });
 

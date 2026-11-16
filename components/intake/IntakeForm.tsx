@@ -135,7 +135,11 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     // Never restore a ticked SMS box: consent is given fresh, on this visit (Twilio 30508).
     data.smsOptIn = false;
     // /request?plan=ai (from the AI receptionist and Pricing pages) pre-selects the AI-only plan.
-    if (new URLSearchParams(window.location.search).get("plan") === "ai") data.plan = "ai_only";
+    const wanted = new URLSearchParams(window.location.search).get("plan");
+    if (wanted === "ai") data.plan = "ai_only";
+    // /request?plan=basic (from the Pricing page) pre-selects the Website plan without booking.
+    if (wanted === "basic") data.plan = "website_basic";
+    if (wanted === "booking") data.plan = "website";
     const step = rawStep ? Number(rawStep) : 1;
     return { data, step };
   } catch {
@@ -294,7 +298,7 @@ function IntakeFormBody() {
       {step === 1 && <StepContact data={data} patch={patch} />}
       {step === 2 && <StepPlanAndType data={data} patch={patch} />}
       {step === 3 && <StepBusinessInfo data={data} patch={patch} />}
-      {step === 4 && (data.plan === "website" ? <StepWebsiteOptions data={data} patch={patch} /> : <StepAIOptions data={data} patch={patch} />)}
+      {step === 4 && (data.plan !== "ai_only" ? <StepWebsiteOptions data={data} patch={patch} /> : <StepAIOptions data={data} patch={patch} />)}
       {step === 5 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />}
 
       {step > 1 && step < TOTAL_STEPS && <RunningTotal data={data} />}
@@ -509,12 +513,14 @@ function AddonCard({
 
 // ── Step 2: Plan + business type ───────────────────────────────────
 function StepPlanAndType({ data, patch }: StepProps) {
-  const wantsWebsite = data.plan === "website";
+  /** Which website plan is ticked, if any. Only one of the two can be. */
+  const site: "" | "website" | "website_basic" = data.plan === "website" || data.plan === "website_basic" ? data.plan : "";
+  const wantsWebsite = site !== "";
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
-  /** The plan and add-ons are derived from the two tick boxes. */
-  const choose = (website: boolean, ai: boolean) => {
+  /** The plan and add-ons are derived from the tick boxes. */
+  const choose = (website: "" | "website" | "website_basic", ai: boolean) => {
     const rest = data.addons.filter((a) => a !== "ai_receptionist" && (ai || a !== "ai_premium"));
-    if (website) patch({ plan: "website", addons: ai ? [...rest, "ai_receptionist"] : rest });
+    if (website) patch({ plan: website, addons: ai ? [...rest, "ai_receptionist"] : rest });
     else if (ai) patch({ plan: "ai_only", addons: rest });
     else patch({ plan: "", addons: [] });
   };
@@ -523,15 +529,21 @@ function StepPlanAndType({ data, patch }: StepProps) {
   return (
     <>
       <h2 className="display text-2xl mb-1 text-ice">What would you like?</h2>
-      <p className="text-chrome mb-4 text-sm">Tick one or both. Each has a one-time setup fee today, then a monthly fee. Your first month is free.</p>
+      <p className="text-chrome mb-4 text-sm">Pick a website, the AI receptionist, or a website and the AI receptionist. Each has a one-time setup fee today, then a monthly fee. Your first month is free.</p>
       <div className="grid gap-3 mb-3">
-        <PickTile checked={wantsWebsite} onToggle={() => choose(!wantsWebsite, wantsAI)}
-          title="🪟 A website with online booking"
-          body="Custom-built for you, with booking, reminders, hosting and two changes a month.">
+        <PickTile checked={site === "website_basic"} onToggle={() => choose(site === "website_basic" ? "" : "website_basic", wantsAI)}
+          title="🪟 A website"
+          body="Custom-built for you, with your services, prices, photos, map and reviews, plus hosting and security. For a business that does not take appointments. Changes are $25 each.">
+          <span><span className="intake-pick-label">One-time setup</span><Price regular={PRICING.setupRegular} payable={withCode(data, PRICING.setupRegular)} /></span>
+          <span><span className="intake-pick-label">Monthly</span><Price regular={PRICING.basicMonthlyRegular} payable={withCode(data, PRICING.basicMonthlyRegular)} suffix="/mo" /></span>
+        </PickTile>
+        <PickTile checked={site === "website"} onToggle={() => choose(site === "website" ? "" : "website", wantsAI)}
+          title="📅 A website with online booking"
+          body="Everything in the website, plus online booking for your team, reminder texts and emails, and two changes a month.">
           <span><span className="intake-pick-label">One-time setup</span><Price regular={PRICING.setupRegular} payable={withCode(data, PRICING.setupRegular)} /></span>
           <span><span className="intake-pick-label">Monthly</span><Price regular={PRICING.monthlyRegular} payable={withCode(data, PRICING.monthlyRegular)} suffix="/mo" /></span>
         </PickTile>
-        <PickTile checked={wantsAI} onToggle={() => choose(wantsWebsite, !wantsAI)}
+        <PickTile checked={wantsAI} onToggle={() => choose(site, !wantsAI)}
           title={wantsWebsite ? "📞 Add the AI receptionist" : "📞 The AI receptionist"}
           body={`A phone line answered by AI, 24/7, with ${AI.includedMinutes} minutes of calls a month. Works with or without a website.`}>
           <span><span className="intake-pick-label">One-time setup</span><Price regular={AI.setupFee} payable={withCode(data, AI.setupFee)} /></span>
@@ -836,7 +848,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const [agreed, setAgreed] = useState(false);
   const [draftCode, setDraftCode] = useState(data.promoCode);
   const [codeRejected, setCodeRejected] = useState(false);
-  const website = data.plan === "website";
+  const website = data.plan !== "ai_only";
   const hasAI = !website || data.addons.includes("ai_receptionist");
   const quote = computeQuote({ plan: data.plan as Plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
   const savedNow = quote.dueNowRegular - quote.dueNowPayable;
@@ -995,7 +1007,7 @@ function QuoteBlock({
 
 function ConfirmationScreen({ data }: { data: IntakeData }) {
   const days = data.delivery === "priority" ? String(PRICING.priorityDays) : `${PRICING.standardDaysMin} to ${PRICING.standardDaysMax}`;
-  const website = data.plan === "website";
+  const website = data.plan !== "ai_only";
   return (
     <div className="pane intake-pane text-center">
       <div className="text-5xl mb-4">🎉</div>

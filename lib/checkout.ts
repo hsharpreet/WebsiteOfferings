@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { isChristmasCode, trialDaysFor, type DomainChoice, type Plan } from "@/lib/pricing";
+import { hasWebsite, isChristmasCode, trialDaysFor, type DomainChoice, type Plan } from "@/lib/pricing";
 
 /**
  * Builds the Stripe Checkout Session for a new shop (ADR 0011, ADR 0016).
@@ -52,6 +52,8 @@ export interface CheckoutConfig {
   priceSetup: string;
   pricePriority: string;
   priceMonthly: string;
+  /** Monthly price of the Website plan without booking. Same Stripe product as `priceMonthly`, so the coupon covers it. */
+  priceMonthlyBasic?: string;
   priceAiReceptionist: string;
   /** AI receptionist monthly at the bundle rate (with a website). Falls back to the regular price. */
   priceAiReceptionistBundle?: string;
@@ -72,7 +74,8 @@ export function buildCheckoutSessionParams(
   config: CheckoutConfig,
 ): Stripe.Checkout.SessionCreateParams {
   const plan: Plan = input.plan ?? "website";
-  const withWebsite = plan === "website";
+  const withWebsite = hasWebsite(plan);
+  if (plan === "website_basic" && !config.priceMonthlyBasic) throw new Error("STRIPE_PRICE_MONTHLY_BASIC is not set");
   const hasAI = !withWebsite || input.addons.includes("ai_receptionist");
   const hasPremium = hasAI && input.addons.includes("ai_premium");
   const managedDomain = withWebsite && input.domain === "managed";
@@ -88,7 +91,7 @@ export function buildCheckoutSessionParams(
   if (hasAI) lineItems.push({ price: config.priceAiSetup, quantity: 1 });
 
   // Monthly fees, billed from the end of the trial.
-  if (withWebsite) lineItems.push({ price: config.priceMonthly, quantity: 1 });
+  if (withWebsite) lineItems.push({ price: plan === "website_basic" ? config.priceMonthlyBasic : config.priceMonthly, quantity: 1 });
   if (managedDomain && config.priceManagedDomain) lineItems.push({ price: config.priceManagedDomain, quantity: 1 });
   if (hasAI) {
     const aiPrice = withWebsite ? (config.priceAiReceptionistBundle || config.priceAiReceptionist) : config.priceAiReceptionist;

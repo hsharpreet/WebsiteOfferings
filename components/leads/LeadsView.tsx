@@ -80,9 +80,18 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
       <h3 className="leads-h">Prices · say them only if they ask</h3>
       {web && (
         <div className="leads-price-block">
-          <strong>Website</strong>
+          <strong>Website (no appointments)</strong>
+          <p>Regular: {money(PRICING.setupRegular)} once to set up, then {money(PRICING.basicMonthlyRegular)} a month.</p>
+          <p className="leads-price-now">Christmas offer: {money(PRICING.setupLaunch)} once, then {money(PRICING.basicMonthlyLaunch)} a month for the first {PRICING.launchMonths} months.</p>
+          <p>Changes are {money(EXTRAS.extraRevision)} each.</p>
+        </div>
+      )}
+      {web && (
+        <div className="leads-price-block">
+          <strong>Website with booking (they take appointments)</strong>
           <p>Regular: {money(PRICING.setupRegular)} once to set up, then {money(PRICING.monthlyRegular)} a month.</p>
           <p className="leads-price-now">Christmas offer: {money(PRICING.setupLaunch)} once, then {money(PRICING.monthlyLaunch)} a month for the first {PRICING.launchMonths} months.</p>
+          <p>Online booking, reminder texts, two changes a month.</p>
         </div>
       )}
       {ai && (
@@ -97,7 +106,6 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
         <ul>
           <li>The first month after going live.</li>
           {web && <li>The website in two languages (English and French).</li>}
-          <li>Two changes a month.</li>
           <li>No contract. Cancel anytime.</li>
         </ul>
       </div>

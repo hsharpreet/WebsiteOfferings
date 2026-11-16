@@ -71,7 +71,7 @@ describe("computeQuote", () => {
 
   it("charges nothing for the AI receptionist unless it is chosen", () => {
     const q = computeQuote({ addons: [], delivery: "standard", code: "CHRISTMAS" });
-    expect(q.monthlyLines.map((l) => l.label)).toEqual(["Website monthly"]);
+    expect(q.monthlyLines.map((l) => l.label)).toEqual(["Website with booking, monthly"]);
     expect(q.dueNowLines.map((l) => l.label)).toEqual(["Website setup"]);
   });
 
@@ -117,5 +117,22 @@ describe("computeQuote — AI receptionist on its own", () => {
   it("ignores ai_premium when no AI receptionist is chosen", () => {
     const q = computeQuote({ addons: ["ai_premium"], delivery: "standard", code: "" });
     expect(q.monthlyLines.some((l) => l.label.startsWith("Premium"))).toBe(false);
+  });
+});
+
+describe("computeQuote: the Website plan without booking", () => {
+  it("costs $49 a month, or $19.60 with CHRISTMAS, with the same setup fee", () => {
+    const regular = computeQuote({ plan: "website_basic", addons: [], delivery: "standard", code: "" });
+    expect(regular.dueNowPayable).toBe(299);
+    expect(regular.monthlyPayable).toBe(49);
+    const offer = computeQuote({ plan: "website_basic", addons: [], delivery: "standard", code: "christmas" });
+    expect(offer.dueNowPayable).toBe(119.6);
+    expect(offer.monthlyPayable).toBe(19.6);
+    expect(offer.monthlyLater).toBe(49);
+    expect(offer.monthlyLines.map((l) => l.label)).toEqual(["Website monthly (no online booking)"]);
+  });
+  it("still gets the AI receptionist at the bundle rate", () => {
+    const q = computeQuote({ plan: "website_basic", addons: ["ai_receptionist"], delivery: "standard", code: "" });
+    expect(q.monthlyPayable).toBe(49 + AI_RECEPTIONIST.bundleMonthly);
   });
 });

@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
     priceSetup: process.env.STRIPE_PRICE_SETUP!,
     pricePriority: process.env.STRIPE_PRICE_PRIORITY!,
     priceMonthly: process.env.STRIPE_PRICE_MONTHLY!,
+    priceMonthlyBasic: process.env.STRIPE_PRICE_MONTHLY_BASIC || undefined,
     priceAiReceptionist: process.env.STRIPE_PRICE_AI_RECEPTIONIST!,
     priceAiReceptionistBundle: process.env.STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE || undefined,
     priceAiSetup: process.env.STRIPE_PRICE_AI_SETUP ?? "",
