@@ -112,7 +112,10 @@ export const EXTRAS = {
   extraRevision: 25,
   /** The first paid monthly fee is refundable for this many days after it is charged (see /refund). */
   guaranteeDays: 30,
+  /** Years the regular WEBSITE price stays the same after go-live. */
   priceLockYears: 5,
+  /** Years the regular AI receptionist price stays the same. Shorter: its cost depends on call minutes. */
+  aiPriceLockYears: 2,
   /** Nightly-refreshed Google reviews; regular vs CHRISTMAS. Added by Harry on request. */
   liveReviewsRegular: 25,
   liveReviewsLaunch: 10,

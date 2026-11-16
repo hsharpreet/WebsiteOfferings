@@ -8,7 +8,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { visibleText, type SiteReport } from "@/lib/leads/analyse";
-import { priceLine, type Offer } from "@/lib/leads/offer";
+import type { Offer } from "@/lib/leads/offer";
 
 export interface AiJudgement {
   /** Two sentences: what the business does and how its website comes across to a client. */
@@ -76,7 +76,6 @@ export async function judgeSite(
     `Automatic check: ${report.summary}`,
     `Made for phones: ${report.mobileFriendly ? "yes" : "no"}. Secure (HTTPS): ${report.https ? "yes" : "no"}. Online booking found: ${report.onlineBooking ? "yes" : "no"}. One page only: ${report.onePage ? "yes" : "no"}. Phone number on the page: ${report.phoneOnSite ? "yes" : "no"}.`,
     report.estimatedYear ? `Last worked on about: ${report.estimatedYear}` : "",
-    `Our prices, for context only (do not repeat them): ${priceLine("both")}`,
   ].filter(Boolean).join("\n");
   // The first part of the page is enough to judge it, and keeps each request small.
   const text = visibleText(html).slice(0, 7000);

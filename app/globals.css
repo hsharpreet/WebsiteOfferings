@@ -5180,3 +5180,24 @@ ul.onb-problems {
 .leads-facts span { padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.78rem; border: 1px solid rgba(255, 255, 255, 0.22); color: var(--ice); }
 .leads-facts .is-yes { border-color: #4ac28a; }
 .leads-facts .is-no { border-color: var(--pole-red); }
+
+/* Call list: three scores, the price box beside the script, missing details */
+.leads-missing { padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px dashed rgba(255, 255, 255, 0.3); color: var(--chrome); font-size: 0.88rem; }
+.leads-scores { display: grid; gap: 0.5rem; list-style: none; padding: 0; }
+.leads-scores li { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.75rem; align-items: start; color: var(--ice); font-size: 0.93rem; line-height: 1.45; }
+.leads-scores-num { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
+.leads-scores-num small { font-family: var(--font-body, inherit); font-size: 0.72rem; color: var(--chrome); }
+.leads-two { display: grid; gap: 1rem; }
+.leads-two-main { display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
+.leads-price { display: grid; gap: 0.6rem; align-content: start; padding: 0.85rem; border: 1px solid var(--frost-edge); border-radius: 0.85rem; background: rgba(255, 255, 255, 0.04); font-size: 0.84rem; line-height: 1.45; color: var(--ice); }
+.leads-price .leads-h { margin-top: 0; }
+.leads-price-block { display: grid; gap: 0.2rem; }
+.leads-price-block strong { color: var(--ice); font-size: 0.88rem; }
+.leads-price-block p { margin: 0; color: var(--chrome); }
+.leads-price-block .leads-price-now { color: var(--ice); font-weight: 600; }
+.leads-price-block ul { display: grid; gap: 0.2rem; padding-left: 1rem; list-style: disc; color: var(--chrome); }
+@media (min-width: 900px) {
+  .leads-wrap { max-width: 72rem; }
+  .leads-two { grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; }
+  .leads-price { position: sticky; top: 1rem; }
+}

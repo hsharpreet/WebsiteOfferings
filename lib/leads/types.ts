@@ -19,6 +19,8 @@ export interface Lead {
     offer?: "website" | "ai_receptionist" | "both";
     offerWhy?: string;
     script?: string[];
+    /** Three scores out of 100, each with its reason. A null value means "not known". */
+    scores?: Record<"website" | "newWebsite" | "ai", { value: number | null; why: string }>;
     mobileFriendly?: boolean;
     https?: boolean;
     onlineBooking?: boolean;

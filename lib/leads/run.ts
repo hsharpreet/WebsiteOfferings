@@ -4,13 +4,18 @@
  * Server only. Uses GOOGLE_PLACES_API_KEY and the `call_list` table (migration 0004; the older `leads` table from 0002 is unused).
  * Cost: each search request returns up to 20 businesses; a run makes at most MAX_SEARCHES.
  */
+import net from "node:net";
 import { dbInsertIgnore, dbSelect, dbUpdate } from "@/lib/db";
 import { analyseSite, leadScore, openingLine, type SiteFetch } from "@/lib/leads/analyse";
 import { judgeSite } from "@/lib/leads/judge";
-import { callScript, recommendOffer } from "@/lib/leads/offer";
+import { callScript, leadScores, recommendOffer } from "@/lib/leads/offer";
+
+// Node gives each address of a website only a quarter of a second before trying the next one. From
+// this server that made working websites look dead ("could not be opened"). Two seconds fixes it.
+net.setDefaultAutoSelectFamilyAttemptTimeout(2000);
 
 /** Bumped when the report gains fields, so older rows can be found and checked again. */
-export const REPORT_VERSION = 3;
+export const REPORT_VERSION = 4;
 
 interface Listing {
   name: string;
@@ -29,7 +34,7 @@ interface Listing {
 export async function assess(listing: Listing, now: Date = new Date()) {
   const site = await fetchSite(listing.website);
   const report = analyseSite(site, { phone: listing.phone }, now);
-  const readable = report.verdict === "outdated" || report.verdict === "basic" || report.verdict === "modern";
+  const readable = !report.unchecked && (report.verdict === "outdated" || report.verdict === "basic" || report.verdict === "modern");
   const ai = readable ? await judgeSite(listing, report, site.html ?? "") : null;
   const fallback = recommendOffer(report, listing.reviews);
   // Claude has read the page, so its choice wins, except that it may never offer a new website to a site our own check calls modern.
@@ -46,6 +51,7 @@ export async function assess(listing: Listing, now: Date = new Date()) {
       checkedAt: now.toISOString(),
       offer: advice.offer,
       offerWhy: advice.why,
+      scores: leadScores(report, listing.category, listing.reviews, ai?.quality),
       script: callScript(listing.name, report, advice, opening),
       ai,
     },
@@ -122,6 +128,7 @@ export async function fetchSite(rawUrl: string): Promise<SiteFetch> {
   if (!rawUrl) return { url: "", status: 0 };
   const url = safeUrl(rawUrl);
   if (!url) return { url: rawUrl, status: 0, error: "error" };
+  const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
   const get = (userAgent: string) =>
     fetch(url, {
       headers: { "User-Agent": userAgent, Accept: "text/html,application/xhtml+xml,*/*;q=0.8", "Accept-Language": "en-CA,en;q=0.9" },
@@ -130,10 +137,11 @@ export async function fetchSite(rawUrl: string): Promise<SiteFetch> {
       cache: "no-store",
     });
   try {
-    let res = await get("Mozilla/5.0 (compatible; BookfrontSiteCheck/1.0; +https://bookfront.ca/support)");
+    // One more try after a failed connection: a single slow answer should not decide what we tell a caller.
+    let res = await get("Mozilla/5.0 (compatible; BookfrontSiteCheck/1.0; +https://bookfront.ca/support)").catch(() => get(BROWSER));
     // Many small-business hosts refuse any visitor that is not a browser. Ask once more the way a browser does.
     if ([401, 403, 406, 429, 503].includes(res.status)) {
-      res = await get("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36");
+      res = await get(BROWSER);
     }
     const html = (await res.text()).slice(0, 400_000);
     return { url: rawUrl, finalUrl: res.url, status: res.status, html, lastModified: res.headers.get("last-modified") ?? undefined };

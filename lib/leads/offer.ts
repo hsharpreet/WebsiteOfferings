@@ -1,9 +1,8 @@
 /**
- * Decides what to offer a business on the first call (a website, the AI receptionist, or both)
- * and writes the short script the caller reads from the card. Pure: no network.
- * Prices come from lib/pricing so a script never quotes a price the website does not show.
+ * Decides what to offer a business on the first call (a website, the AI receptionist, or both),
+ * scores it three ways, and writes the short script the caller reads from the card. Pure: no network.
+ * Prices are never written here: the card shows them in its own price box, from lib/pricing.
  */
-import { AI_RECEPTIONIST as AI, PRICING, money } from "@/lib/pricing";
 import type { SiteReport, SiteVerdict } from "@/lib/leads/analyse";
 
 export type Offer = "website" | "ai_receptionist" | "both";
@@ -23,7 +22,9 @@ export interface OfferAdvice {
 /** A business with this many Google reviews is busy enough that calls go unanswered. */
 const BUSY_REVIEWS = 60;
 
-export function recommendOffer(report: Pick<SiteReport, "verdict" | "onlineBooking" | "unchecked">, reviews: number | null): OfferAdvice {
+type OfferReport = Pick<SiteReport, "verdict" | "onlineBooking" | "unchecked">;
+
+export function recommendOffer(report: OfferReport, reviews: number | null): OfferAdvice {
   const busy = (reviews ?? 0) >= BUSY_REVIEWS;
   if (report.unchecked) {
     return { offer: "both", why: "We could not read their website, so look at it first. If it is good and takes bookings, lead with the AI receptionist. If it is old or has no booking, lead with the website." };
@@ -48,21 +49,105 @@ export function recommendOffer(report: Pick<SiteReport, "verdict" | "onlineBooki
   return { offer: "ai_receptionist", why: "Their website is in good shape, so do not offer a new one. Lead with the AI receptionist: who answers the phone when they are with a client or closed?" };
 }
 
-const websitePrice = () => `${money(PRICING.setupLaunch)} to set up and ${money(PRICING.monthlyLaunch)} a month for the first ${PRICING.launchMonths} months with the Christmas offer (regular ${money(PRICING.setupRegular)} and ${money(PRICING.monthlyRegular)} a month). The first month after going live is free.`;
-const aiPrice = () => `${money(AI.setupLaunch)} to set up and ${money(AI.launchMonthly)} a month for the first ${PRICING.launchMonths} months with the Christmas offer (regular ${money(AI.setupFee)} and ${money(AI.regularMonthly)} a month), with ${AI.includedMinutes} minutes of calls included.`;
+// ── Three scores, each out of 100, each with its reason ───────────────
 
-/** The price line for an offer, as a caller would say it. */
-export function priceLine(offer: Offer): string {
-  if (offer === "website") return `Website: ${websitePrice()}`;
-  if (offer === "ai_receptionist") return `AI receptionist: ${aiPrice()}`;
-  return `Website: ${websitePrice()} AI receptionist: ${aiPrice()} It is ${AI.bundleOffPercent}% cheaper each month with a website.`;
+export interface Score {
+  /** 0 to 100, or null when we could not tell. */
+  value: number | null;
+  why: string;
+}
+
+export interface LeadScores {
+  /** How good their website is today. */
+  website: Score;
+  /** How likely they are to want a new website from us. */
+  newWebsite: Score;
+  /** How likely they are to want an AI receptionist. */
+  ai: Score;
+}
+
+const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+
+/** How much each kind of business depends on the phone. First match wins. */
+const PHONE_NEED: [RegExp, number, string][] = [
+  [/dental|dentist|physio|chiro|clinic/i, 75, "Clinics take most bookings by phone and the front desk gets busy."],
+  [/auto repair|mechanic|garage/i, 70, "People phone a garage for quotes and drop-off times."],
+  [/clean|landscap|plumb|electric|roof|paint/i, 65, "The owner is usually out on a job when the phone rings."],
+  [/tattoo/i, 40, "Most tattoo clients book by message or Instagram, not by phone."],
+  [/barber|salon|spa|massage|lash|brow|nail|groom|detail/i, 60, "Appointment business: their hands are busy when clients call."],
+];
+
+const AI_QUALITY: Record<string, number> = { poor: 15, dated: 35, plain: 55, good: 75, excellent: 90 };
+const VERDICT_QUALITY: Record<SiteVerdict, number> = { none: 0, social_only: 10, broken: 5, outdated: 30, basic: 55, modern: 80 };
+const VERDICT_WORDS: Record<SiteVerdict, string> = {
+  none: "They have no website.",
+  social_only: "They have a social page or booking app, not a website of their own.",
+  broken: "The address on their Google listing does not open.",
+  outdated: "It works but it is old.",
+  basic: "It works but there is little on it.",
+  modern: "It is current and clients can use it.",
+};
+
+export function leadScores(
+  report: Pick<SiteReport, "verdict" | "onlineBooking" | "unchecked" | "mobileFriendly" | "onePage">,
+  category: string,
+  reviews: number | null,
+  aiQuality?: string | null,
+): LeadScores {
+  const n = reviews ?? 0;
+  const chain = n > 800;
+
+  // 1. Their website today.
+  let website: Score;
+  if (report.unchecked) {
+    website = { value: null, why: "Not known: the website would not let our tool read it. Open it yourself." };
+  } else {
+    let value = aiQuality && AI_QUALITY[aiQuality] !== undefined ? AI_QUALITY[aiQuality] : VERDICT_QUALITY[report.verdict];
+    const notes = [VERDICT_WORDS[report.verdict]];
+    if (["outdated", "basic", "modern"].includes(report.verdict)) {
+      if (!report.mobileFriendly) { value -= 10; notes.push("Not made for phones."); }
+      if (report.onlineBooking) { value += 5; notes.push("Clients can book online."); } else { value -= 5; notes.push("No online booking."); }
+      if (report.onePage) notes.push("One page only.");
+    }
+    website = { value: clamp(value), why: notes.join(" ") };
+  }
+
+  // 2. Would they want a new website from us?
+  let newWebsite: Score;
+  if (website.value === null) {
+    newWebsite = { value: null, why: "Not known until you have looked at their website." };
+  } else {
+    let value = 100 - website.value;
+    const notes: string[] = [];
+    if (report.verdict === "none" || report.verdict === "social_only") {
+      value -= 20;
+      notes.push("They have managed without a website so far, so some will say they do not need one.");
+    } else if (website.value >= 70) notes.push("Their website is already good. Do not offer a new one.");
+    else if (website.value >= 45) notes.push("Their website is fine, so the reason to switch is booking and reminders, not looks.");
+    else notes.push("Their website is weak, which is the easiest case to make.");
+    if (n >= 5 && n <= 250) { value += 10; notes.push("Small and established: the owner decides."); }
+    if (chain) { value -= 30; notes.push("So many reviews suggests a chain or a large business with its own marketing."); }
+    if (n === 0) { value -= 10; notes.push("No Google reviews yet, so it may be very new or very small."); }
+    newWebsite = { value: clamp(value), why: notes.join(" ") };
+  }
+
+  // 3. Would they want an AI receptionist?
+  const kind = PHONE_NEED.find(([re]) => re.test(category));
+  let value = kind ? kind[1] : 50;
+  const notes = [kind ? kind[2] : "We have no view yet on how much this kind of business depends on the phone."];
+  if (chain) { value -= 20; notes.push("A business this large usually has front-desk staff."); }
+  else if (n >= 250) { value += 15; notes.push(`${n} Google reviews: a very busy business that will miss calls.`); }
+  else if (n >= BUSY_REVIEWS) { value += 10; notes.push(`${n} Google reviews: busy enough to miss calls.`); }
+  else if (n < 5) { value -= 15; notes.push("Very few Google reviews, so probably few calls."); }
+  if (report.onlineBooking && !report.unchecked) { value -= 10; notes.push("Clients can already book online, so fewer calls are about booking."); }
+  return { website, newWebsite, ai: { value: clamp(value), why: notes.join(" ") } };
 }
 
 /**
  * The call, in order, for one business. `openingLine` is the line already on the card.
- * Every bullet is something to say or ask; the caller does not need the Playbook tab open.
+ * Every step is something to say or ask. Prices are in the price box beside the script.
  */
-export function callScript(name: string, report: Pick<SiteReport, "verdict" | "onlineBooking">, advice: OfferAdvice, openingLine: string): string[] {
+export function callScript(name: string, report: Pick<SiteReport, "verdict">, advice: OfferAdvice, openingLine: string): string[] {
   const ask: Record<Offer, string> = {
     website: "Ask: \"How do most of your clients book with you right now?\" Then listen.",
     ai_receptionist: "Ask: \"What happens to calls when you are with a client, or after you close?\" Then listen.",
@@ -91,7 +176,7 @@ export function callScript(name: string, report: Pick<SiteReport, "verdict" | "o
     `Why them: "${openingLine}"`,
     ask[advice.offer],
     pitch[advice.offer],
-    `Price, only if they ask. ${priceLine(advice.offer)}`,
+    "Price: only if they ask. Read it from the Prices box on this card.",
     proof[advice.offer],
     objection[report.verdict],
     "Close: \"Would a 15-minute call with our founder, Harpreet, be useful? I can book it now.\" Then set the status and write what they said in Notes.",

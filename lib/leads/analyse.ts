@@ -158,16 +158,24 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
     };
   }
 
-  // These answers mean "robots are not welcome", not "the website is down": a person's browser opens it fine.
-  if ([401, 403, 406, 429, 503].includes(site.status)) {
+  // These mean "our tool could not read it", not "the website is down": a person's browser usually opens it fine.
+  // Only an address that no longer exists, or a real error page, is called not working (below).
+  const refused = [401, 403, 406, 429, 503].includes(site.status);
+  const noAnswer = site.status === 0 && site.error !== "dns";
+  if (refused || noAnswer) {
+    const guarded = /just a moment|cf-mitigated|cloudflare|captcha|access denied/i.test(site.html ?? "");
     return {
       ...base,
       verdict: "basic",
       unchecked: true,
-      summary: "Website could not be checked automatically. Open it yourself before you call",
+      summary: guarded
+        ? "Website is protected against robots, so we could not read it. Open it yourself before you call"
+        : "Website could not be checked automatically. Open it yourself before you call",
       https: site.url.startsWith("https://"),
       pointers: [
-        `Their website (${listedHost}) does not let automatic tools read it, so we know nothing about it yet. This does not mean it is broken.`,
+        guarded
+          ? `Their website (${listedHost}) sits behind a security service that blocks automatic tools. That usually means someone looks after it, so it is probably in good shape.`
+          : `Our tool could not read their website (${listedHost}), so we know nothing about it yet. This does not mean it is broken.`,
         "Open it on your phone before you call: can you find the services, the prices and a way to book?",
       ],
     };
@@ -175,9 +183,7 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
 
   if (site.status === 0 || site.status >= 400 || !site.html) {
     const why =
-      site.error === "timeout" ? "it did not load within 10 seconds"
-      : site.error === "dns" ? "the address no longer exists"
-      : site.error === "ssl" ? "its security certificate is broken, so browsers show a warning"
+      site.error === "dns" ? "the address no longer exists"
       : site.status >= 400 ? `it returns an error page (${site.status})`
       : "it could not be opened";
     return {

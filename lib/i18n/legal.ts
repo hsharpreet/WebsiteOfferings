@@ -21,7 +21,7 @@ export interface LegalDocCopy {
 const en: LegalDocCopy = {
   privacyTitle: "Privacy",
   termsTitle: "Terms",
-  updated: "Updated 14 November 2026",
+  updated: "Updated 16 November 2026",
   back: "Back to Bookfront",
   offerTitle: "Christmas offer terms",
   offer: [
@@ -130,7 +130,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Price, in Canadian dollars",
-      p: "Prices are in Canadian dollars, before GST. Website: $299 one-time setup and $99 a month. AI receptionist: $299 one-time setup and $249 a month, with 500 minutes of calls included; ordered together with a Bookfront website, the AI monthly fee is 10% lower ($224.10). Priority delivery is $249 once. A .ca domain we register and manage is $4.99 a month; it is registered in your business's name, and if you leave we transfer it to you (a one-time $50 transfer fee applies during your first 12 months). On request: a custom logo is $49 once (a simple text logo is free), and running your ads on Google, Facebook and Instagram is quoted. Your first month after going live is free; in that month the AI receptionist includes 100 minutes of calls. Until 31 December 2026, the code CHRISTMAS takes 60% off everything in your order: the one-time fees you pay at checkout, and each monthly fee for your first 12 paid months. From month 13 you pay the regular monthly prices. The Premium AI model and extra-minute packs are not discounted. After 31 December 2026, new customers pay the regular prices. The full conditions of the code are at bookfront.ca/offer. A referral we confirm, meaning another business signs up and names you, takes another 15% off your discounted website prices for the same 12 months. Your regular prices are locked for 5 years from the day you go live; after 5 years, renewal is at the then-current rate, and you may cancel before any change.",
+      p: "Prices are in Canadian dollars, before GST. Website: $299 one-time setup and $99 a month. AI receptionist: $299 one-time setup and $249 a month, with 500 minutes of calls included; ordered together with a Bookfront website, the AI monthly fee is 10% lower ($224.10). Priority delivery is $249 once. A .ca domain we register and manage is $4.99 a month; it is registered in your business's name, and if you leave we transfer it to you (a one-time $50 transfer fee applies during your first 12 months). On request: a custom logo is $49 once (a simple text logo is free), and running your ads on Google, Facebook and Instagram is quoted. Your first month after going live is free; in that month the AI receptionist includes 100 minutes of calls. Until 31 December 2026, the code CHRISTMAS takes 60% off everything in your order: the one-time fees you pay at checkout, and each monthly fee for your first 12 paid months. From month 13 you pay the regular monthly prices. The Premium AI model and extra-minute packs are not discounted. After 31 December 2026, new customers pay the regular prices. The full conditions of the code are at bookfront.ca/offer. A referral we confirm, meaning another business signs up and names you, takes another 15% off your discounted website prices for the same 12 months. The regular price of your website (setup and monthly) is locked for 5 years from the day you go live, and the regular price of the AI receptionist for 2 years. This is a promise about our price, not a minimum term: you can cancel anytime. After that, renewal is at the then-current rate; we tell you at least 30 days before any change, and you may cancel before it applies.",
     },
     {
       h: "How fast",
@@ -147,6 +147,22 @@ const en: LegalDocCopy = {
     {
       h: "Your responsibilities",
       p: "The prices, hours, photos, and claims on the site are yours, including wording an AI tool drafted. You check them before we publish. You confirm that the people you text about their own booking gave a number for that purpose. You will not ask us to store health information.",
+    },
+    {
+      h: "Our credit, and showing our work",
+      p: "Your website carries a small \"Website by Bookfront\" link at the bottom. We may show your business name, your logo and pictures of the website we built for you as an example of our work, on bookfront.ca, in our advertising and on social media. We never share your clients' information, your sales or your booking numbers, and we do not publish a quote from you unless you agree to it in writing. You can opt out of either at any time, at no cost: email hello@bookfront.ca and we remove the credit, or stop showing your site in new material, within 10 business days.",
+    },
+    {
+      h: "The content you give us",
+      p: "You confirm that you have the right to use the photos, logos, names and words you give us, and you allow us to use them to build, host and show your website. They stay yours.",
+    },
+    {
+      h: "If a payment fails",
+      p: "If a monthly payment fails, the card is tried again and we email you. If it is still unpaid after 14 days, we may pause your website or AI line until it is paid. We keep your site and your information for at least 30 days after pausing, so nothing is lost if you pay within that time.",
+    },
+    {
+      h: "Changes to these Terms",
+      p: "We may update these Terms. If a change affects what you pay or what you get, we email you at least 30 days before it applies, and you may cancel before then. The date of the current version is at the top of this page.",
     },
     {
       h: "The phone assistant",
@@ -166,7 +182,7 @@ const en: LegalDocCopy = {
 const fr: LegalDocCopy = {
   privacyTitle: "Confidentialité",
   termsTitle: "Conditions",
-  updated: "Mis à jour le 14 novembre 2026",
+  updated: "Mis à jour le 16 novembre 2026",
   back: "Retour à Bookfront",
   offerTitle: "Conditions de l'offre des Fêtes",
   offer: [
@@ -275,7 +291,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Prix, en dollars canadiens",
-      p: "Les prix sont en dollars canadiens, avant la TPS. Site web : 299 $ de mise en place unique et 99 $ par mois. Réceptionniste IA : 299 $ de mise en place unique et 249 $ par mois, avec 500 minutes d'appels incluses; commandée avec un site Bookfront, les frais mensuels de l'IA sont réduits de 10 % (224,10 $). La livraison prioritaire coûte 249 $ une fois. Un domaine .ca que nous enregistrons et gérons coûte 4,99 $ par mois; il est enregistré au nom de votre entreprise, et si vous partez nous vous le transférons (des frais uniques de transfert de 50 $ s'appliquent pendant vos 12 premiers mois). Sur demande : un logo sur mesure coûte 49 $ une fois (un logo simple en texte est gratuit), et la gestion de vos publicités sur Google, Facebook et Instagram est sur devis. Votre premier mois après la mise en ligne est gratuit; pendant ce mois, la réceptionniste IA comprend 100 minutes d'appels. Jusqu'au 31 décembre 2026, le code CHRISTMAS retire 60 % de toute votre commande : les frais uniques payés à la commande, et chaque frais mensuel pendant vos 12 premiers mois payés. À partir du 13e mois, vous payez les prix mensuels réguliers. Le modèle d'IA Premium et les blocs de minutes supplémentaires ne sont pas réduits. Après le 31 décembre 2026, les nouveaux clients paient les prix réguliers. Les conditions complètes du code sont à bookfront.ca/offer. Une recommandation confirmée, c'est-à-dire un autre commerce qui s'inscrit en vous nommant, retire encore 15 % de vos prix réduits du site web pendant ces mêmes 12 mois. Vos prix réguliers sont bloqués pendant 5 ans à partir de la mise en ligne; après 5 ans, le renouvellement se fait au tarif alors en vigueur, et vous pouvez annuler avant tout changement.",
+      p: "Les prix sont en dollars canadiens, avant la TPS. Site web : 299 $ de mise en place unique et 99 $ par mois. Réceptionniste IA : 299 $ de mise en place unique et 249 $ par mois, avec 500 minutes d'appels incluses; commandée avec un site Bookfront, les frais mensuels de l'IA sont réduits de 10 % (224,10 $). La livraison prioritaire coûte 249 $ une fois. Un domaine .ca que nous enregistrons et gérons coûte 4,99 $ par mois; il est enregistré au nom de votre entreprise, et si vous partez nous vous le transférons (des frais uniques de transfert de 50 $ s'appliquent pendant vos 12 premiers mois). Sur demande : un logo sur mesure coûte 49 $ une fois (un logo simple en texte est gratuit), et la gestion de vos publicités sur Google, Facebook et Instagram est sur devis. Votre premier mois après la mise en ligne est gratuit; pendant ce mois, la réceptionniste IA comprend 100 minutes d'appels. Jusqu'au 31 décembre 2026, le code CHRISTMAS retire 60 % de toute votre commande : les frais uniques payés à la commande, et chaque frais mensuel pendant vos 12 premiers mois payés. À partir du 13e mois, vous payez les prix mensuels réguliers. Le modèle d'IA Premium et les blocs de minutes supplémentaires ne sont pas réduits. Après le 31 décembre 2026, les nouveaux clients paient les prix réguliers. Les conditions complètes du code sont à bookfront.ca/offer. Une recommandation confirmée, c'est-à-dire un autre commerce qui s'inscrit en vous nommant, retire encore 15 % de vos prix réduits du site web pendant ces mêmes 12 mois. Le prix régulier de votre site web (mise en place et mensualité) est bloqué pendant 5 ans à partir de la mise en ligne, et le prix régulier de la réceptionniste IA pendant 2 ans. C'est un engagement sur notre prix, pas une durée minimale : vous pouvez annuler en tout temps. Ensuite, le renouvellement se fait au tarif alors en vigueur; nous vous avisons au moins 30 jours avant tout changement, et vous pouvez annuler avant qu'il s'applique.",
     },
     {
       h: "Le délai",
@@ -292,6 +308,22 @@ const fr: LegalDocCopy = {
     {
       h: "Vos responsabilités",
       p: "Les prix, les heures, les photos et les affirmations du site sont les vôtres, y compris un texte rédigé par un outil d'IA. Vous les vérifiez avant la publication. Vous confirmez que les personnes à qui nous écrivons au sujet de leur propre rendez-vous ont donné un numéro pour ça. Vous ne nous demanderez pas de conserver des renseignements de santé.",
+    },
+    {
+      h: "Notre mention, et la présentation de notre travail",
+      p: "Votre site web porte un petit lien « Site web par Bookfront » au bas de la page. Nous pouvons montrer le nom de votre entreprise, votre logo et des images du site que nous avons bâti pour vous comme exemple de notre travail, sur bookfront.ca, dans nos publicités et sur les réseaux sociaux. Nous ne partageons jamais les renseignements de vos clients, vos ventes ni vos chiffres de réservation, et nous ne publions aucune citation de vous sans votre accord écrit. Vous pouvez refuser l'un ou l'autre en tout temps, sans frais : écrivez à hello@bookfront.ca et nous retirons la mention, ou cessons de montrer votre site dans du nouveau matériel, dans les 10 jours ouvrables.",
+    },
+    {
+      h: "Le contenu que vous nous donnez",
+      p: "Vous confirmez avoir le droit d'utiliser les photos, logos, noms et textes que vous nous donnez, et vous nous permettez de les utiliser pour bâtir, héberger et montrer votre site web. Ils restent à vous.",
+    },
+    {
+      h: "Si un paiement échoue",
+      p: "Si un paiement mensuel échoue, la carte est essayée de nouveau et nous vous écrivons. S'il reste impayé après 14 jours, nous pouvons suspendre votre site web ou votre ligne IA jusqu'au paiement. Nous conservons votre site et vos renseignements au moins 30 jours après la suspension; rien n'est perdu si vous payez dans ce délai.",
+    },
+    {
+      h: "Modifications de ces conditions",
+      p: "Nous pouvons mettre à jour ces conditions. Si un changement touche ce que vous payez ou ce que vous recevez, nous vous écrivons au moins 30 jours avant qu'il s'applique, et vous pouvez annuler avant. La date de la version en vigueur est en haut de cette page.",
     },
     {
       h: "L'assistant téléphonique",
@@ -311,7 +343,7 @@ const fr: LegalDocCopy = {
 const es: LegalDocCopy = {
   privacyTitle: "Privacidad",
   termsTitle: "Condiciones",
-  updated: "Actualizado el 14 de noviembre de 2026",
+  updated: "Actualizado el 16 de noviembre de 2026",
   back: "Volver a Bookfront",
   offerTitle: "Condiciones de la oferta de Navidad",
   offer: [
@@ -420,7 +452,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Precio, en dólares canadienses",
-      p: "Los precios están en dólares canadienses, antes del GST. Sitio web: $299 de configuración única y $99 al mes. Recepcionista IA: $299 de configuración única y $249 al mes, con 500 minutos de llamadas incluidos; pedida junto con un sitio de Bookfront, la mensualidad de la IA es un 10% más baja ($224.10). La entrega prioritaria cuesta $249 una vez. Un dominio .ca que registramos y administramos cuesta $4.99 al mes; queda registrado a nombre de su negocio, y si se va se lo traspasamos (un cargo único de traspaso de $50 se aplica durante sus primeros 12 meses). A pedido: un logotipo a medida cuesta $49 una vez (un logotipo sencillo de texto es gratis), y el manejo de sus anuncios en Google, Facebook e Instagram se cotiza. Su primer mes después de la publicación es gratis; en ese mes la recepcionista IA incluye 100 minutos de llamadas. Hasta el 31 de diciembre de 2026, el código CHRISTMAS descuenta 60% de todo su pedido: los cargos únicos que paga al comprar, y cada mensualidad durante sus primeros 12 meses pagados. Desde el mes 13 paga las mensualidades regulares. El modelo de IA Premium y los paquetes de minutos extra no tienen descuento. Después del 31 de diciembre de 2026, los clientes nuevos pagan los precios regulares. Las condiciones completas del código están en bookfront.ca/offer. Una recomendación confirmada, es decir otro negocio que se inscribe y le nombra, descuenta otro 15% de sus precios con descuento del sitio web durante esos mismos 12 meses. Sus precios regulares quedan fijos por 5 años desde la publicación; después de 5 años, la renovación es al precio vigente, y puede cancelar antes de cualquier cambio.",
+      p: "Los precios están en dólares canadienses, antes del GST. Sitio web: $299 de configuración única y $99 al mes. Recepcionista IA: $299 de configuración única y $249 al mes, con 500 minutos de llamadas incluidos; pedida junto con un sitio de Bookfront, la mensualidad de la IA es un 10% más baja ($224.10). La entrega prioritaria cuesta $249 una vez. Un dominio .ca que registramos y administramos cuesta $4.99 al mes; queda registrado a nombre de su negocio, y si se va se lo traspasamos (un cargo único de traspaso de $50 se aplica durante sus primeros 12 meses). A pedido: un logotipo a medida cuesta $49 una vez (un logotipo sencillo de texto es gratis), y el manejo de sus anuncios en Google, Facebook e Instagram se cotiza. Su primer mes después de la publicación es gratis; en ese mes la recepcionista IA incluye 100 minutos de llamadas. Hasta el 31 de diciembre de 2026, el código CHRISTMAS descuenta 60% de todo su pedido: los cargos únicos que paga al comprar, y cada mensualidad durante sus primeros 12 meses pagados. Desde el mes 13 paga las mensualidades regulares. El modelo de IA Premium y los paquetes de minutos extra no tienen descuento. Después del 31 de diciembre de 2026, los clientes nuevos pagan los precios regulares. Las condiciones completas del código están en bookfront.ca/offer. Una recomendación confirmada, es decir otro negocio que se inscribe y le nombra, descuenta otro 15% de sus precios con descuento del sitio web durante esos mismos 12 meses. El precio regular de su sitio web (configuración y mensualidad) queda fijo por 5 años desde la publicación, y el precio regular de la recepcionista IA por 2 años. Es un compromiso sobre nuestro precio, no un plazo mínimo: puede cancelar cuando quiera. Después, la renovación es al precio vigente; le avisamos al menos 30 días antes de cualquier cambio, y puede cancelar antes de que se aplique.",
     },
     {
       h: "El plazo",
@@ -437,6 +469,22 @@ const es: LegalDocCopy = {
     {
       h: "Sus responsabilidades",
       p: "Los precios, los horarios, las fotos y lo que dice el sitio son suyos, incluido un texto que redactó una herramienta de IA. Usted los revisa antes de que publiquemos. Usted confirma que las personas a las que escribimos por su propia cita dieron un número para eso. No nos pedirá guardar información de salud.",
+    },
+    {
+      h: "Nuestro crédito, y mostrar nuestro trabajo",
+      p: "Su sitio web lleva un pequeño enlace «Sitio web por Bookfront» al pie de la página. Podemos mostrar el nombre de su negocio, su logotipo e imágenes del sitio que le construimos como ejemplo de nuestro trabajo, en bookfront.ca, en nuestra publicidad y en redes sociales. Nunca compartimos la información de sus clientes, sus ventas ni sus cifras de reservas, y no publicamos una cita suya sin su acuerdo por escrito. Puede negarse a cualquiera de los dos en cualquier momento, sin costo: escriba a hello@bookfront.ca y quitamos el crédito, o dejamos de mostrar su sitio en material nuevo, en 10 días hábiles.",
+    },
+    {
+      h: "El contenido que nos da",
+      p: "Usted confirma que tiene derecho a usar las fotos, logotipos, nombres y textos que nos da, y nos permite usarlos para construir, alojar y mostrar su sitio web. Siguen siendo suyos.",
+    },
+    {
+      h: "Si un pago falla",
+      p: "Si un pago mensual falla, se intenta de nuevo con la tarjeta y le escribimos. Si sigue sin pagarse después de 14 días, podemos pausar su sitio web o su línea de IA hasta que se pague. Guardamos su sitio y su información al menos 30 días después de la pausa, así que no se pierde nada si paga en ese plazo.",
+    },
+    {
+      h: "Cambios a estas condiciones",
+      p: "Podemos actualizar estas condiciones. Si un cambio afecta lo que paga o lo que recibe, le escribimos al menos 30 días antes de que se aplique, y puede cancelar antes. La fecha de la versión vigente está arriba en esta página.",
     },
     {
       h: "La asistente de teléfono",

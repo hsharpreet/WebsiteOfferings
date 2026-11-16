@@ -99,7 +99,7 @@ describe("helpers", () => {
   });
 });
 
-import { callScript, recommendOffer } from "@/lib/leads/offer";
+import { callScript, leadScores, recommendOffer } from "@/lib/leads/offer";
 
 describe("what to offer", () => {
   it("offers a website when there is none, and both when the business is busy", () => {
@@ -109,12 +109,35 @@ describe("what to offer", () => {
   it("never offers a new website to a business with a good one", () => {
     expect(recommendOffer({ verdict: "modern", onlineBooking: true }, 900).offer).toBe("ai_receptionist");
   });
-  it("writes a script that names the business and quotes only the offer's prices", () => {
+  it("writes a script that names the business and leaves prices to the price box", () => {
     const report = { verdict: "modern" as const, onlineBooking: true };
     const script = callScript("Paws & Co", report, recommendOffer(report, 80), "I had a look at your website.");
     expect(script[0]).toContain("Paws & Co");
-    expect(script.join(" ")).toContain("AI receptionist:");
-    expect(script.join(" ")).not.toContain("Website: $");
+    expect(script.join(" ")).not.toMatch(/\$\d/);
+    expect(script.join(" ")).toContain("Prices box");
+  });
+  it("scores a good website high, a new website low and a busy clinic's need for the AI high", () => {
+    const s = leadScores({ verdict: "modern", onlineBooking: true, mobileFriendly: true, onePage: false }, "dental clinic", 300, "good");
+    expect(s.website.value).toBeGreaterThanOrEqual(75);
+    expect(s.newWebsite.value).toBeLessThanOrEqual(35);
+    expect(s.ai.value).toBeGreaterThanOrEqual(70);
+  });
+  it("says a tattoo shop with few reviews is unlikely to want the AI, and gives the reason", () => {
+    const s = leadScores({ verdict: "none", onlineBooking: false, mobileFriendly: false, onePage: false }, "tattoo shop", 3);
+    expect(s.ai.value).toBeLessThan(40);
+    expect(s.ai.why).toMatch(/Instagram/);
+    expect(s.website.value).toBe(0);
+  });
+  it("does not guess a score for a website it could not read", () => {
+    const s = leadScores({ verdict: "basic", unchecked: true, onlineBooking: false, mobileFriendly: false, onePage: false }, "dog groomer", 128);
+    expect(s.website.value).toBeNull();
+    expect(s.newWebsite.value).toBeNull();
+    expect(s.ai.value).not.toBeNull();
+  });
+  it("treats a connection that timed out as unread, not broken", () => {
+    const r = analyseSite({ url: "https://www.thepetropolitan.ca/", status: 0, error: "timeout" }, { phone: "" }, new Date("2026-11-16T12:00:00Z"));
+    expect(r.unchecked).toBe(true);
+    expect(analyseSite({ url: "https://gone.example", status: 0, error: "dns" }, { phone: "" }, new Date("2026-11-16T12:00:00Z")).verdict).toBe("broken");
   });
 });
 

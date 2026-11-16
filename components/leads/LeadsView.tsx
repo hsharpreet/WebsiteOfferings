@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { OFFER_LABEL } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
+import { AI_RECEPTIONIST as AI, EXTRAS, PRICING, money } from "@/lib/pricing";
 
 /**
  * Bookfront's private call list. A caller signs in once, works through the businesses (best
@@ -51,6 +52,74 @@ function matches(lead: Lead, filter: Filter): boolean {
   if (filter === "follow_up") return lead.status === "call_back";
   if (filter === "interested") return lead.status === "interested" || lead.status === "customer";
   return lead.status === "not_interested" || lead.status === "do_not_call";
+}
+
+const SCORE_LABELS: ["website" | "newWebsite" | "ai", string][] = [
+  ["website", "Their website today"],
+  ["newWebsite", "Likely to want a new website"],
+  ["ai", "Likely to want an AI receptionist"],
+];
+
+/** The date a monthly fee would first be charged if they signed up today: build time plus the free month. */
+function firstMonthlyDate(): string {
+  const d = new Date(Date.now() + PRICING.trialDaysStandard * 86_400_000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", day: "numeric", month: "long", year: "numeric" }).format(d);
+}
+
+/**
+ * The prices, the same for every business, in the order a caller says them: the regular price,
+ * the Christmas price, what is free, then when the card is charged. Numbers come from lib/pricing.
+ */
+function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) {
+  const web = offer !== "ai_receptionist";
+  const ai = offer !== "website";
+  const aiMonthly = web ? AI.bundleMonthly : AI.regularMonthly;
+  const aiMonthlyOffer = web ? AI.bundleLaunchMonthly : AI.launchMonthly;
+  return (
+    <aside className="leads-price">
+      <h3 className="leads-h">Prices · say them only if they ask</h3>
+      {web && (
+        <div className="leads-price-block">
+          <strong>Website</strong>
+          <p>Regular: {money(PRICING.setupRegular)} once to set up, then {money(PRICING.monthlyRegular)} a month.</p>
+          <p className="leads-price-now">Christmas offer: {money(PRICING.setupLaunch)} once, then {money(PRICING.monthlyLaunch)} a month for the first {PRICING.launchMonths} months.</p>
+        </div>
+      )}
+      {ai && (
+        <div className="leads-price-block">
+          <strong>AI receptionist{web ? " (added to a website)" : ""}</strong>
+          <p>Regular: {money(AI.setupFee)} once to set up, then {money(aiMonthly)} a month, with {AI.includedMinutes} minutes of calls.</p>
+          <p className="leads-price-now">Christmas offer: {money(AI.setupLaunch)} once, then {money(aiMonthlyOffer)} a month for the first {PRICING.launchMonths} months.</p>
+        </div>
+      )}
+      <div className="leads-price-block">
+        <strong>Free with it</strong>
+        <ul>
+          <li>The first month after going live.</li>
+          {web && <li>The website in two languages (English and French).</li>}
+          <li>Two changes a month.</li>
+          <li>No contract. Cancel anytime.</li>
+        </ul>
+      </div>
+      <div className="leads-price-block">
+        <strong>When they pay</strong>
+        <ul>
+          <li>Today: only the one-time setup.</li>
+          <li>The monthly fee starts in the second month after going live. If they sign up today, that is about {firstMonthlyDate()}.</li>
+          <li>Not happy after that first paid month? They ask within {EXTRAS.guaranteeDays} days and get that month back. The setup fee is not refunded.</li>
+        </ul>
+      </div>
+      <div className="leads-price-block">
+        <strong>Price promise</strong>
+        <ul>
+          {web && <li>The regular website price will not go up for {EXTRAS.priceLockYears} years.</li>}
+          {ai && <li>The regular AI receptionist price will not go up for {EXTRAS.aiPriceLockYears} years.</li>}
+          <li>The Christmas offer is for the first 1,000 businesses, until {EXTRAS.promoEnds}. Code: CHRISTMAS.</li>
+        </ul>
+      </div>
+      <p className="leads-sub">Prices are in Canadian dollars, before GST. They sign up at <strong>bookfront.ca</strong>. Never take a card number on the phone.</p>
+    </aside>
+  );
 }
 
 function Login({ onDone }: { onDone: () => void }) {
@@ -114,11 +183,31 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
       {open && (
         <div className="leads-body">
           <div className="leads-actions">
-            {noCall ? <span className="leads-site">Asked not to be called.</span> : <a className="btn btn-primary" href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}>Call {lead.phone}</a>}
-            {lead.website && <a className="btn btn-glass" href={lead.website} target="_blank" rel="noopener noreferrer nofollow">Their website</a>}
+            {noCall ? <span className="leads-site">Asked not to be called.</span>
+              : lead.phone ? <a className="btn btn-primary" href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}>Call {lead.phone}</a>
+              : <span className="leads-missing">No phone number available</span>}
+            {lead.website ? <a className="btn btn-glass" href={lead.website} target="_blank" rel="noopener noreferrer nofollow">Their website</a> : <span className="leads-missing">No website</span>}
             {lead.maps_url && <a className="btn btn-glass" href={lead.maps_url} target="_blank" rel="noopener noreferrer">Google listing</a>}
           </div>
-          <p className="leads-sub">{lead.address}</p>
+          <p className="leads-sub">{lead.address || "No address available"}</p>
+
+          {report.scores && (
+            <>
+              <h3 className="leads-h">At a glance</h3>
+              <ul className="leads-scores">
+                {SCORE_LABELS.map(([key, label]) => {
+                  const score = report.scores?.[key];
+                  if (!score) return null;
+                  return (
+                    <li key={key}>
+                      <span className="leads-scores-num">{score.value === null ? "?" : score.value}<small> / 100</small></span>
+                      <span><strong>{label}.</strong> {score.why}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
 
           {report.offer && (
             <>
@@ -127,19 +216,24 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
             </>
           )}
 
-          {report.script?.length ? (
-            <>
-              <h3 className="leads-h">Call script for this business</h3>
-              <ol className="leads-script">
-                {report.script.map((line) => <li key={line}>{line}</li>)}
-              </ol>
-            </>
-          ) : (
-            <>
-              <h3 className="leads-h">Opening line</h3>
-              <p className="leads-quote">{lead.opening_line}</p>
-            </>
-          )}
+          <div className="leads-two">
+            <div className="leads-two-main">
+              {report.script?.length ? (
+                <>
+                  <h3 className="leads-h">Call script for this business</h3>
+                  <ol className="leads-script">
+                    {report.script.map((line) => <li key={line}>{line}</li>)}
+                  </ol>
+                </>
+              ) : (
+                <>
+                  <h3 className="leads-h">Opening line</h3>
+                  <p className="leads-quote">{lead.opening_line}</p>
+                </>
+              )}
+            </div>
+            {report.offer && <PriceBox offer={report.offer} />}
+          </div>
 
           <h3 className="leads-h">About their website{lead.site_year ? ` (last updated about ${lead.site_year})` : ""}</h3>
           {report.ai?.impression && <p className="leads-site">{report.ai.impression}</p>}
