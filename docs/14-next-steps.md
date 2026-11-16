@@ -1,6 +1,6 @@
 # 14. Next steps
 
-_Updated 2026-11-15 (evening). Launch target: first paying shop by **Nov 27, 2026**.
+_Updated 2026-11-16. Launch target: first paying shop by **Nov 27, 2026**.
 Harry's own steps are in `../YOUR_STEPS.md`; current state is in `docs/STATUS.md`. Start the next
 session here._
 
@@ -11,23 +11,30 @@ review of the public routes (rate limit and checks on `/api/checkout`, security 
 receipt only goes to the address that paid) · first real payment checked end to end · call list:
 what to offer, AI read of each website, per-business script · privacy page says where data is stored.
 
+## Done on 2026-11-16
+
+Managed Payments off and proven on a live checkout · call list: three scores, a Prices box, unread
+websites no longer called broken · Terms: credit and showcase, content rights, failed payments,
+changes · AI price lock 2 years · n8n: draft-ready email for Insights, duplicate sign-up email
+removed · voiced ad with the name question.
+
 ## Next session, in order
 
-1. **Whatever Harry decides on Stripe Managed Payments** (see below). If he turns it off: check that
-   a checkout still charges, decide on GST with the accountant, and reword the receipt line in
-   `lib/customer-emails.ts` if needed.
-2. **Stop the duplicate n8n email** ("New Bookfront sign-up: …"). Remove the "Email us" node from
-   workflow `BookfrontSignups001` (the sheet row stays). Needs an n8n restart, so check the
-   Insights workflow afterwards.
-3. **WEB-030**: stop accepting CHRISTMAS after 31 Dec 2026 and after 1,000 sign-ups (count rows in
-   `signups` where the code was used).
-4. **French and Spanish** for the demo shop, `/support`, onboarding and the new details note.
-5. **Call list clean-up job**: refresh or remove untouched rows after 30 days (first rows are due
-   2026-12-14). `refreshLeads` in `lib/leads/run.ts` already re-checks a row.
-6. **Calling number**: if Harry wants calls to show a Bookfront number, buy a local 403/587 number
-   in Twilio and add click-to-call to `/leads` (parking lot).
-7. Later: WEB-012 sign-up texts and STOP/HELP webhook, WEB-009 admin panel, WEB-018 calendar
-   feed, WEB-014 per-shop AI receptionists with minute tracking, more than one login for `/leads`.
+1. **Harry's price decision** (website monthly: keep, add a lighter "Website only" plan at $19.99,
+   or cut). Then update `lib/pricing.ts`, Stripe prices, the Terms price paragraph, the Retell
+   prompt and knowledge base, and the ads that show prices.
+2. **Home page video player**, once Harry picks the videos: one player, muted autoplay, plays them
+   in turn, sound button, loads only when scrolled to. The first ad's "English · French · Spanish"
+   tag needs the same change as the voiced ad.
+3. **Take prices out of the Terms** (point to the Pricing page) if Harry agrees, so numbers live
+   in `lib/pricing.ts` only.
+4. **WEB-030**: stop accepting CHRISTMAS after 31 Dec 2026 and after 1,000 sign-ups.
+5. **French and Spanish** for the demo shop, `/support`, onboarding and the details note.
+6. **Call list clean-up job**: refresh or remove untouched rows after 30 days (first rows are due
+   2026-12-14).
+7. **Record where a sign-up came from** (ad or site) if Harry agrees.
+8. Later: a headless browser for the few websites that block our reader, a local calling number,
+   a login per caller, WEB-012, WEB-009, WEB-018, WEB-014.
 
 ## What the first real payment showed (2026-11-15)
 
@@ -70,7 +77,7 @@ Build these or soften the wording before the first AI customer:
 
 ## Open decisions
 
-- **Keep Stripe Managed Payments or turn it off** (Harry).
+- **Website monthly price** (Harry): see item 1 above.
 - **Move data to Canada**: Supabase has a Canada (Central) region and the web server can move to a
   Canadian host. Email, texts, payments and the phone AI would still be United States companies.
   Options are in the 2026-11-15 session summary and the Bookfront page in Notion.
