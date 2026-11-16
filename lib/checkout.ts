@@ -136,6 +136,11 @@ export function buildCheckoutSessionParams(
     metadata,
   };
 
+  // We are the seller, not Stripe. With Managed Payments on, Stripe (as "Link") becomes the merchant of
+  // record: it adds GST, sends receipts in Link's name and charges 3.5% more. The first real payment
+  // (2026-11-15) went through that way without our asking, so every checkout now says no explicitly.
+  (params as Stripe.Checkout.SessionCreateParams & { managed_payments?: { enabled: boolean } }).managed_payments = { enabled: false };
+
   // Stripe forbids `discounts` together with `allow_promotion_codes`.
   if (christmas && config.couponChristmas) {
     params.discounts = [{ coupon: config.couponChristmas }];

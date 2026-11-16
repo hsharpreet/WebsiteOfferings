@@ -10,9 +10,12 @@ phone, what to offer each one, what to say, and where to write down what happene
 2. **Businesses** tab: sorted by score, best prospects first. Each row shows the Google stars, a
    one-line verdict on the website and a tag: **Offer: website**, **Offer: AI receptionist** or
    **Offer: website + AI receptionist**. The drop-down filters by offer.
-3. Open a card. In order it shows: the call button, what to offer and why, **the call script for
-   this business** (eight steps, with the price only if they ask), what their website is like
-   (an AI summary, yes/no tags, facts found on the page), and things you can mention.
+3. Open a card. In order it shows: the call button (or "No phone number available" / "No website"),
+   **three scores out of 100** with the reason for each (their website today, how likely they are
+   to want a new website, how likely they are to want the AI receptionist), what to offer and why,
+   **the call script for this business** with the **Prices box** beside it (regular price,
+   Christmas price, what is free, when the card is charged, the price promise), what their
+   website is like, and things you can mention. A "?" score means we could not read the website.
 4. Tap **Their website** before you dial. The summary is written from the page's words, not its
    pictures, and it can be wrong.
 5. After each call set the status, write notes, and set a follow-up date if they asked for one.
