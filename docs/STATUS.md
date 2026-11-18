@@ -23,7 +23,17 @@ _Last updated: 2026-11-17 (evening) by lead. Older entries are in Git history._
 | Twilio texts | Approved for 10 texts a month. Resubmit only if texts start failing (error 30032 or 30035 in `sms_log`) |
 | truagenticai.com Insights | n8n workflow `TruInsightsPub001` (Mondays 9 AM) saves a WordPress draft and emails Harry a link to it; Harry publishes. The duplicate sign-up email from n8n is removed. Backups: `/root/.secrets/n8n-backup-2026-11-16/` |
 
-## Changed on 2026-11-17, evening (test site only, not on bookfront.ca yet) — ADR 0020
+## LIVE since 2026-11-17 night (commit 11b620c): first-month pricing — ADR 0020
+
+- Deployed to bookfront.ca after Harry said go live. Rollback image `bookfront:before-2026-11-17`.
+  Live Stripe prices made by `/root/stripe_prices_2026-11-17.py /opt/bookfront/.env` (env backup in
+  `/root/.secrets/`); three live checkout sessions checked and expired ($199.99; $83.99 animated with code;
+  $309.99 booking + AI with code).
+- Animated is now **$9.99/mo, 60% off with CHRISTMAS ($4.00)**: price on the website monthly product.
+- Retell: v8 published by Harry; knowledge base swapped to `Bookfront facts and prices 2026-11-17`.
+  Draft v9 has the $9.99 animated price (v8 says $4.99, not discounted): Harry publishes v9.
+
+## Details of the 2026-11-17 evening work
 
 - **First-month fee pricing.** Business website $199.99 then $49.99/mo; with online booking $299.99
   then $99.99/mo; AI receptionist $499.99 then $249.99/mo ($224.99 with a website); animated +$4.99/mo

@@ -30,18 +30,9 @@ studio), demos page in three groups, Supabase RLS fixed on `leads` and `call_log
 
 ## Next session, in order
 
-0. **Go-live of the 2026-11-17 work** (plan grid, first-month pricing ADR 0020, 7-day cancellation,
-   demos, header) once Harry has looked at bookfront-test and says "go live". Order matters:
-   a. `python3 /root/stripe_animated_price.py /opt/bookfront/.env` and
-      `python3 /root/stripe_prices_2026-11-17.py /opt/bookfront/.env`. The live key is a restricted
-      key (rk_live): if it cannot create prices, ask Harry to allow "Prices: write" or run it with a
-      full key he pastes into the env file himself.
-   b. Commit, push main, deploy (`git pull && docker compose up -d --build`). Check a live checkout
-      page shows $199.99 (then expire it).
-   c. Harry publishes Retell version 8; then `python3 /root/retell_firstmonth_2026-11-17.py --kb-only`.
-   d. French and Spanish for the step-2 grid, summary panel and /demos rows (English only today).
-   e. Existing subscriptions keep their old prices (none are live customers yet).
-
+0. Done 2026-11-17 night: go-live of the plan grid and first-month pricing (ADR 0020). Left over:
+   French and Spanish for the step-2 grid, summary panel and /demos rows (English only today); Harry
+   publishes Retell v9 (animated $9.99).
 1. Done 2026-11-17: phone agent draft (v8) and the guarantee wording (ADR 0020).
 2. **VoIP.ms texts for the Stillwater demo** once Harry's account and API keys are ready:
    `docs/21-voipms-sms-plan.md`.
