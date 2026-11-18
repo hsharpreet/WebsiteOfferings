@@ -114,18 +114,37 @@ export function cleanOnboarding(raw: unknown): OnboardingDetails {
   };
 }
 
+/** The sentences onboardingProblems uses, so the form can show them in the visitor's language. */
+export interface ProblemWords {
+  businessName: string;
+  email: string;
+  noTeam: string;
+  noService: (name: string) => string;
+  noDay: (name: string) => string;
+  badHours: (name: string, day: string) => string;
+}
+
+const ENGLISH_PROBLEMS: ProblemWords = {
+  businessName: "Add your business name.",
+  email: "Add the email you signed up with.",
+  noTeam: "Add at least one team member with a name.",
+  noService: (name) => `Add at least one service for ${name}.`,
+  noDay: (name) => `Mark at least one day open for ${name}.`,
+  badHours: (name, day) => `${name}: ${day} closes before it opens.`,
+};
+
 /** What is still missing, in the customer's words. Empty when the details can be sent. */
-export function onboardingProblems(d: OnboardingDetails): string[] {
+export function onboardingProblems(d: OnboardingDetails, words: ProblemWords = ENGLISH_PROBLEMS, days: Record<DayKey, string> = DAY_LABELS): string[] {
   const problems: string[] = [];
-  if (d.businessName === "") problems.push("Add your business name.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) problems.push("Add the email you signed up with.");
-  if (d.team.length === 0) problems.push("Add at least one team member with a name.");
+  if (d.businessName === "") problems.push(words.businessName);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) problems.push(words.email);
+  if (d.team.length === 0) problems.push(words.noTeam);
   for (const m of d.team) {
-    if (m.services.length === 0) problems.push(`Add at least one service for ${m.name}.`);
-    if (!DAY_KEYS.some((day) => m.hours[day].open)) problems.push(`Mark at least one day open for ${m.name}.`);
+    if (m.services.length === 0) problems.push(words.noService(m.name));
+    if (!DAY_KEYS.some((day) => m.hours[day].open)) problems.push(words.noDay(m.name));
     for (const day of DAY_KEYS) {
       const h = m.hours[day];
-      if (h.open && h.start >= h.end) problems.push(`${m.name}: ${DAY_LABELS[day]} closes before it opens.`);
+      if (h.open && h.start >= h.end) problems.push(words.badHours(m.name, days[day]));
     }
   }
   return problems;

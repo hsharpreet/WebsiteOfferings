@@ -5,6 +5,7 @@ import { siteChrome, type SiteChrome } from "@/lib/i18n/chrome";
 import { consentCopy, type ConsentCopy } from "@/lib/i18n/consent";
 import { intakeCopy, type IntakeCopy } from "@/lib/i18n/intake";
 import { supportCopy, type SupportCopy } from "@/lib/i18n/support";
+import { onboardingCopy, type OnboardingCopy } from "@/lib/i18n/onboarding";
 import { legalCopy, type LegalDocCopy } from "@/lib/i18n/legal";
 import { pagesCopy, type PagesCopy } from "@/lib/i18n/pages";
 import { portalCopy, type PortalCopy } from "@/lib/i18n/portal";
@@ -74,6 +75,10 @@ export function useLegalCopy(): LegalDocCopy {
 
 export function useConsentCopy(): ConsentCopy {
   return consentCopy[useLocale().locale];
+}
+
+export function useOnboardingCopy(): OnboardingCopy {
+  return onboardingCopy[useLocale().locale];
 }
 
 export function useSupportCopy(): SupportCopy {
