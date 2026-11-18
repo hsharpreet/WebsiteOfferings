@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { BookButton, BookingProvider } from "@/components/booking/BookingContext";
 import { DemoPortalTop } from "@/components/site/DemoPortalTop";
+import { readableAccent, textOn } from "@/lib/site/contrast";
 import { openStatus } from "@/lib/site/open-status";
 import type { SimpleLook, TenantSite, Weekday } from "@/lib/site/types";
 import { formatMinutes, formatMinutesFr } from "@/lib/time/local";
@@ -16,7 +17,12 @@ import { useLocalNow } from "@/lib/time/use-clock";
 export function SimpleSitePage({ site }: { site: TenantSite & { simple: SimpleLook } }) {
   const look = site.simple;
   const w = wordsFor(look);
-  const style = { "--ss-accent": look.accent, "--ss-tint": look.tint, "--ss-ink": look.ink } as CSSProperties;
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+  const readable =
+    hex.test(look.accent) && hex.test(look.tint)
+      ? { "--ss-on-accent": textOn(look.accent), "--ss-accent-text": readableAccent(look.accent, ["#ffffff", look.tint]) }
+      : ({} as Record<string, string>);
+  const style = { "--ss-accent": look.accent, "--ss-tint": look.tint, "--ss-ink": look.ink, ...readable } as Record<string, string> as CSSProperties;
   const page = (
     <div className="ss" style={style}>
       {site.isDemo && <DemoPortalTop partial={false} />}

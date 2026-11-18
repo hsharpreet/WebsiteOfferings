@@ -308,9 +308,9 @@ export function BookingSheet({
 
                   {step === "done" && service && slot && activeDay && (
                     <div className="grid gap-4 pt-2 text-center">
-                      <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-pole-red/90 shadow-[0_0_40px_rgba(255,77,94,0.6)]">
+                      <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent-fill text-on-accent shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
                         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden>
-                          <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </div>
                       <div>
@@ -393,7 +393,7 @@ function TimeStep({
               onClick={() => onPickDate(d.date)}
               className={`flex h-[4.5rem] flex-col items-center justify-center rounded-2xl border text-sm transition-colors ${
                 selected
-                  ? "border-pole-red bg-pole-red text-white"
+                  ? "border-accent-fill bg-accent-fill text-on-accent"
                   : "border-white/12 bg-white/5 text-ice hover:bg-white/10"
               } disabled:cursor-not-allowed disabled:opacity-35`}
             >

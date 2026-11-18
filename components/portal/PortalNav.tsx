@@ -25,7 +25,7 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
 
   return (
     <header className="portal-nav">
-      <Link href="/" className="display text-xl text-ice portal-nav-brand text-shimmer">
+      <Link href="/" className="display text-xl text-ice portal-nav-brand">
         Bookfront
       </Link>
       <button

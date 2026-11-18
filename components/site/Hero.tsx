@@ -16,7 +16,7 @@ function callLabel(kind: TenantSite["kind"], chrome: SiteChrome) {
 }
 
 const SCROLL_ARROW = (
-  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden className="motion-safe:animate-bounce">
+  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
     <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );

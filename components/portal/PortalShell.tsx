@@ -13,7 +13,7 @@ import { Stars } from "@/components/portal/Stars";
  */
 export function PortalShell({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="bookfront-portal contents">
       <ShopField />
       <Stars />
       <div className="backdrop backdrop-clear" aria-hidden>
@@ -32,7 +32,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
       <main className="relative z-10">{children}</main>
 
       <PortalFooter />
-    </>
+    </div>
   );
 }
 

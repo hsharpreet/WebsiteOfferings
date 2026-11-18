@@ -4,7 +4,8 @@
    Glass theme ("Shop window") tokens. See docs/11-glass-theme.md.
    Templates read only these variables, so a new theme = new values.
    ------------------------------------------------------------------ */
-:root {
+:root,
+.bookfront-chrome {
   --night: #0c1422;
   --night-deep: #070d18;
   --pole-red: #ff4d5e;
@@ -13,6 +14,9 @@
   --ice: #eef2f8;
   --chrome: #aeb8c8;
   --lamp: #ffc978;
+  /* Filled accent surfaces (buttons, chips) and the text on them: WCAG AA 4.5:1 in every theme */
+  --accent-fill: #dc2f42;
+  --on-accent: #ffffff;
 
   --frost: rgba(255, 255, 255, 0.065);
   --frost-strong: rgba(18, 27, 44, 0.78);
@@ -40,6 +44,8 @@
   --color-pole-red: var(--pole-red);
   --color-pole-blue: var(--pole-blue);
   --color-lamp: var(--lamp);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
   --font-display: var(--font-display);
   --font-sans: var(--font-body);
 }
@@ -70,8 +76,8 @@
   }
 
   ::selection {
-    background: var(--pole-red);
-    color: #fff;
+    background: var(--accent-fill);
+    color: var(--on-accent);
   }
 }
 
@@ -170,15 +176,15 @@
   }
 
   .btn-primary {
-    background: var(--pole-red);
-    color: #fff;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     box-shadow:
       0 0 0 1px rgba(255, 255, 255, 0.12) inset,
       0 8px 20px -10px rgba(0, 0, 0, 0.6);
   }
 
   .btn-primary:hover {
-    background: var(--pole-red-strong);
+    background: color-mix(in srgb, var(--accent-fill) 86%, black);
   }
 
   .btn-glass {
@@ -492,8 +498,8 @@
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #fff;
-    background: var(--pole-red);
+    color: var(--on-accent);
+    background: var(--accent-fill);
     border-radius: 999px;
     padding: 0.15rem 0.5rem;
   }
@@ -1081,8 +1087,8 @@
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    background: var(--pole-red);
-    color: #fff;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     font-weight: 700;
     font-size: 0.9rem;
     margin-bottom: 1rem;
@@ -1981,8 +1987,8 @@
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 50%;
-    background: var(--pole-red);
-    color: #fff;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2616,8 +2622,11 @@
 
 /* ── Dental: clean clinical light theme ── */
 .theme-dental {
-  --pole-red: #0cbbaa;
-  --pole-red-strong: #0aa899;
+  color: var(--ice);
+  --pole-red: #0f766e;
+  --pole-red-strong: #0b5f58;
+  --accent-fill: var(--pole-red);
+  --on-accent: #ffffff;
   --pole-blue: #0284c7;
   --lamp: #bae6fd;
 
@@ -2641,8 +2650,11 @@
 
 /* ── Nail Studio: warm cream / rose-gold elegant theme ── */
 .theme-nail {
-  --pole-red: #c94f7a;
-  --pole-red-strong: #b44069;
+  color: var(--ice);
+  --pole-red: #b44069;
+  --pole-red-strong: #9d3459;
+  --accent-fill: var(--pole-red);
+  --on-accent: #ffffff;
   --pole-blue: #b45309;
   --lamp: #fbcfe8;
 
@@ -2665,6 +2677,9 @@
 
 /* ── Auto Detailing: ultra-dark industrial charcoal with orange ── */
 .theme-auto {
+  color: var(--ice);
+  --accent-fill: var(--pole-red);
+  --on-accent: #1c0a00;
   --pole-red: #f97316;
   --pole-red-strong: #ea6c0d;
   --pole-blue: #0ea5e9;
@@ -2681,6 +2696,9 @@
 
 /* ── Townhomes: warm stone and brass. Inspired by a launch page, not a copy. ── */
 .theme-realty {
+  color: var(--ice);
+  --accent-fill: var(--pole-red);
+  --on-accent: #14110e;
   --pole-red: #c4a265;
   --pole-red-strong: #a8884a;
   --pole-blue: #8c7355;
@@ -3262,8 +3280,8 @@
 
   .portal-list-yes li::before {
     content: "\2713";
-    color: #fff;
-    background: var(--pole-red);
+    color: var(--on-accent);
+    background: var(--accent-fill);
   }
 
   .portal-list-no li::before {
@@ -3798,8 +3816,8 @@
     width: 1.7rem;
     height: 1.7rem;
     border-radius: 50%;
-    background: var(--pole-red);
-    color: #fff;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     font-size: 0.85rem;
     font-weight: 800;
   }
@@ -3897,8 +3915,8 @@
     z-index: 1;
     padding: 0.25rem 0.7rem;
     border-radius: 999px;
-    background: var(--pole-red);
-    color: #fff;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -4621,8 +4639,8 @@
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 50%;
-  background: var(--pole-red);
-  color: #fff;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font-weight: 700;
 }
 .onb-tile-title {
@@ -4848,8 +4866,8 @@ ul.onb-problems {
   width: 1.7rem;
   height: 1.7rem;
   border-radius: 50%;
-  background: var(--pole-red);
-  color: #fff;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font-size: 0.85rem;
 }
 .ds-sub {
@@ -4884,9 +4902,9 @@ ul.onb-problems {
 }
 .ds-chip:hover { border-color: var(--frost-highlight); }
 .ds-chip.is-on {
-  border-color: var(--pole-red);
-  background: var(--pole-red);
-  color: #fff;
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font-weight: 600;
 }
 .ds-time { border-radius: 0.75rem; }
@@ -5092,8 +5110,8 @@ ul.onb-problems {
   min-height: 3.5rem;
   margin-top: 0.9rem;
   border-radius: 999px;
-  background: var(--pole-red);
-  color: #fff;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font-family: var(--font-display);
   font-size: 1.25rem;
   text-decoration: none;
@@ -5241,8 +5259,8 @@ ul.onb-problems {
   width: 1.7rem;
   height: 1.7rem;
   border-radius: 50%;
-  background: var(--pole-red);
-  color: #fff;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -5429,7 +5447,7 @@ ul.onb-problems {
 .cfg-tile.is-on { border-color: rgba(255, 77, 94, 0.7); box-shadow: 0 0 0 1px rgba(255, 77, 94, 0.45), 0 16px 40px -24px rgba(255, 77, 94, 0.6); }
 .cfg-tile[aria-disabled="true"] { opacity: 0.55; }
 .cfg-tick { position: absolute; top: 0.85rem; right: 0.85rem; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.35); font-size: 0.8rem; font-weight: 800; color: transparent; }
-.cfg-tile.is-on .cfg-tick { background: var(--pole-red); border-color: var(--pole-red); color: #fff; }
+.cfg-tile.is-on .cfg-tick { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .cfg-tag { align-self: flex-start; padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--chrome); border: 1px solid var(--frost-edge); }
 .cfg-tag.is-up { color: #ffc978; border-color: rgba(255, 201, 120, 0.45); }
 .cfg-name { color: var(--ice); font-weight: 700; font-size: 0.98rem; padding-right: 1.8rem; }
@@ -5526,17 +5544,71 @@ select.intake-input option:checked { background-color: #2a3550; color: #fff; }
 .demo-lang-tile:hover { border-color: rgba(255, 201, 120, 0.8); }
 .demo-lang-badge { display: inline-grid; place-items: center; width: 1.9rem; height: 1.4rem; border-radius: 0.4rem; background: #ffc978; color: #1a1206; font-size: 0.72rem; font-weight: 800; }
 
-/* ── Impeccable review (2026-11-18): Bookfront's own pages only ──
-   White text on the brand coral (#ff4d5e) is 3.2:1, below WCAG AA (4.5:1).
-   Filled coral surfaces with white text use a deeper coral (4.64:1); coral
-   text and accents on the dark background keep #ff4d5e (5.7:1). */
-body:has(.portal-top) .btn-primary,
-body:has(.portal-top) .portal-offer-off,
-body:has(.portal-top) .home-videos-num,
-body:has(.portal-top) .portal-demo-step-num,
-body:has(.portal-top) .portal-bonus {
-  background: #dc2f42;
+
+/* ── Design pass 2026-11-18 (Impeccable review, round 2) ─────────────────── */
+
+/* Bookfront's own pages: two accents only. Coral = action, gold = highlight.
+   Green stays only for success states (code applied, saved). The blue dots,
+   glows and badges use gold here; shop sites keep their own --pole-blue. */
+.bookfront-portal {
+  --pole-blue: var(--lamp);
 }
-body:has(.portal-top) .btn-primary:hover {
-  background: #c41f31;
+.portal-plan-free {
+  background: rgba(255, 201, 120, 0.12);
+  border-color: rgba(255, 201, 120, 0.45);
+  color: var(--lamp);
 }
+
+/* Offer bar: one line on phones (flag, chip, "Code CHRISTMAS ›" linking to the terms). */
+.portal-offer-short { display: none; }
+@media (max-width: 640px) {
+  .portal-offer {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .portal-offer-brand-text,
+  .portal-offer-line,
+  .portal-offer-terms { display: none; }
+  .portal-offer-short {
+    display: inline;
+    color: var(--ice);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Notes and callouts: a full soft outline instead of a thick coloured left stripe. */
+.onb-problems {
+  border-left: 0;
+  border: 1px solid rgba(255, 77, 94, 0.35);
+}
+.ds-when {
+  border-left: 0;
+  border: 1px solid var(--frost-edge);
+}
+
+/* Simple template: readable text on and next to the shop's own accent, whatever colour they pick. */
+.ss-brand-mark,
+.ss-avatar { color: var(--ss-on-accent, #fff); }
+.ss-btn:not(.ss-btn-ghost) { color: var(--ss-on-accent, #fff) !important; }
+.ss-link { color: var(--ss-accent-text, var(--ss-accent)) !important; }
+.ss-eyebrow,
+.ss-num,
+.ss-check,
+.ss-hours tr.is-today th,
+.ss-hours tr.is-today td,
+.ss-faq summary::after { color: var(--ss-accent-text, var(--ss-accent)); }
+
+/* Light themes: the "lamp" highlight is a pale tint meant for dark pages; use the accent instead. */
+.theme-dental .text-lamp,
+.theme-nail .text-lamp { color: var(--pole-red); }
+
+/* Bookfront's bar on simple-template demos keeps Bookfront's text colours, not the shop's ink. */
+.ss .bookfront-chrome { color: var(--ice); }
+.ss .bookfront-chrome .btn-primary { color: var(--on-accent); }

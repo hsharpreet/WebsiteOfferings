@@ -11,11 +11,12 @@ export function OfferBar() {
     <div className="portal-offer">
       <span className="portal-offer-brand">
         <CanadaFlag />
-        {t.builtIn}
+        <span className="portal-offer-brand-text">{t.builtIn}</span>
       </span>
       <span className="portal-offer-off">{t.offerKicker}</span>
       <span className="portal-offer-line">{t.offerLine}</span>
       <Link href="/offer" className="portal-offer-terms">{t.offerTerms}</Link>
+      <Link href="/offer" className="portal-offer-short">{t.offerShort}</Link>
     </div>
   );
 }
