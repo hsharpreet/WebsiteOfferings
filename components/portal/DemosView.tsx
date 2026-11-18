@@ -52,7 +52,7 @@ export function DemosView() {
             <Link href={row.href} className="pane demo-simple-tile">
               <div className="demo-simple-swatch" style={{ backgroundImage: `url(${row.art})` }} aria-hidden />
               <div className="portal-demo-tile-body">
-                <h3 className="portal-demo-name">{row.name}</h3>
+                <p className="portal-demo-name">{row.name}</p>
                 <p className="portal-demo-location">{row.location}</p>
                 <span className="portal-demo-link">{d.open} →</span>
               </div>
@@ -92,7 +92,7 @@ export function DemosView() {
                 <div className="portal-demo-photo" style={{ backgroundImage: `url(${PHOTOS[card.href]})` }} aria-hidden />
                 <div className="portal-demo-tile-body">
                   <div className={card.badgeClass}>{card.badge}</div>
-                  <h3 className="portal-demo-name">{card.name}</h3>
+                  <p className="portal-demo-name">{card.name}</p>
                   <p className="portal-demo-location">{card.location}</p>
                   <p className="portal-demo-desc">{card.desc}</p>
                   <span className="portal-demo-link">{d.open} →</span>

@@ -174,7 +174,7 @@
     color: #fff;
     box-shadow:
       0 0 0 1px rgba(255, 255, 255, 0.12) inset,
-      0 10px 30px -8px rgba(255, 77, 94, 0.65);
+      0 8px 20px -10px rgba(0, 0, 0, 0.6);
   }
 
   .btn-primary:hover {
@@ -700,7 +700,7 @@
       white-space: nowrap;
     }
     .portal-nav-actions {
-      width: 100%;
+      flex: 1 1 auto;
     }
     .portal-nav-actions .btn {
       flex: 1;
@@ -2052,7 +2052,7 @@
     font-size: 1.35rem;
     background: var(--frost);
     border: 1px solid var(--frost-edge);
-    box-shadow: 0 4px 18px rgba(255, 77, 94, 0.18);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   }
 
   /* animated arrow swinging DOWN from a high block to the next (low) block */
@@ -5490,7 +5490,7 @@ ul.onb-problems {
 }
 .portal-menu a.portal-menu-contact:hover { background: linear-gradient(135deg, rgba(255, 201, 120, 0.26), rgba(255, 77, 94, 0.2)); }
 .portal-menu-contact-kicker {
-  font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #ffc978;
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #ffc978;
   animation: contact-kicker 2.8s ease-in-out infinite;
 }
 @keyframes contact-kicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
@@ -5525,3 +5525,18 @@ select.intake-input option:checked { background-color: #2a3550; color: #fff; }
 .demo-lang-tile { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 1rem; border: 1px solid rgba(255, 201, 120, 0.45); background: rgba(255, 201, 120, 0.07); color: var(--ice); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
 .demo-lang-tile:hover { border-color: rgba(255, 201, 120, 0.8); }
 .demo-lang-badge { display: inline-grid; place-items: center; width: 1.9rem; height: 1.4rem; border-radius: 0.4rem; background: #ffc978; color: #1a1206; font-size: 0.72rem; font-weight: 800; }
+
+/* ── Impeccable review (2026-11-18): Bookfront's own pages only ──
+   White text on the brand coral (#ff4d5e) is 3.2:1, below WCAG AA (4.5:1).
+   Filled coral surfaces with white text use a deeper coral (4.64:1); coral
+   text and accents on the dark background keep #ff4d5e (5.7:1). */
+body:has(.portal-top) .btn-primary,
+body:has(.portal-top) .portal-offer-off,
+body:has(.portal-top) .home-videos-num,
+body:has(.portal-top) .portal-demo-step-num,
+body:has(.portal-top) .portal-bonus {
+  background: #dc2f42;
+}
+body:has(.portal-top) .btn-primary:hover {
+  background: #c41f31;
+}
