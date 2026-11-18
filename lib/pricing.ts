@@ -191,8 +191,8 @@ export function oneMonthAfter(from: Date): Date {
 }
 
 /** "November 17, 2026" in Alberta time. */
-export function longDate(d: Date): string {
-  return d.toLocaleDateString("en-CA", { timeZone: "America/Edmonton", year: "numeric", month: "long", day: "numeric" });
+export function longDate(d: Date, locale = "en-CA"): string {
+  return d.toLocaleDateString(locale, { timeZone: "America/Edmonton", year: "numeric", month: "long", day: "numeric" });
 }
 
 export type Delivery = "standard" | "priority";
@@ -220,7 +220,13 @@ export interface QuoteInput {
   code: string;
 }
 
+/** Stable id of a quote line, so the sign-up form can show it in any language. */
+export type QuoteKey =
+  | "basicSetup" | "bookingSetup" | "priority" | "basicMonthly" | "bookingMonthly" | "animated"
+  | "domain" | "aiSetup" | "aiBundle" | "aiAlone" | "premium";
+
 export interface QuoteLine {
+  key: QuoteKey;
   label: string;
   /** The list price, shown crossed out when a discount applies. */
   regular: number;
@@ -272,7 +278,8 @@ export function computeQuote(input: QuoteInput): Quote {
   const wantsAI = !withWebsite || input.addons.includes("ai_receptionist");
   const ai = AI_RECEPTIONIST;
   /** `base` is the price before the code, when it differs from the list price (the bundle rate). */
-  const line = (label: string, regular: number, discounted = true, base = regular): QuoteLine => ({
+  const line = (key: QuoteKey, label: string, regular: number, discounted = true, base = regular): QuoteLine => ({
+    key,
     label,
     regular,
     payable: codeApplied && discounted ? launchPrice(base) : base,
@@ -285,34 +292,34 @@ export function computeQuote(input: QuoteInput): Quote {
   if (withWebsite) {
     dueNowLines.push(
       plan === "website_basic"
-        ? line(`${PLAN_NAMES.basic}: setup`, PRICING.basicSetupRegular)
-        : line(`${PLAN_NAMES.booking}: setup`, PRICING.setupRegular),
+        ? line("basicSetup", `${PLAN_NAMES.basic}: setup`, PRICING.basicSetupRegular)
+        : line("bookingSetup", `${PLAN_NAMES.booking}: setup`, PRICING.setupRegular),
     );
     if (input.delivery === "priority") {
-      dueNowLines.push(line("Priority build (2 business days)", PRICING.priorityFee));
+      dueNowLines.push(line("priority", "Priority build (2 business days)", PRICING.priorityFee));
     }
     monthlyLines.push(
       plan === "website_basic"
-        ? line(`${PLAN_NAMES.basic}, monthly`, PRICING.basicMonthlyRegular)
-        : line(`${PLAN_NAMES.booking}, monthly`, PRICING.monthlyRegular),
+        ? line("basicMonthly", `${PLAN_NAMES.basic}, monthly`, PRICING.basicMonthlyRegular)
+        : line("bookingMonthly", `${PLAN_NAMES.booking}, monthly`, PRICING.monthlyRegular),
     );
     if (input.addons.includes("animated")) {
-      monthlyLines.push(line("Animated design", EXTRAS.animatedMonthly));
+      monthlyLines.push(line("animated", "Animated design", EXTRAS.animatedMonthly));
     }
     if (input.domain === "managed") {
-      monthlyLines.push(line(".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly));
+      monthlyLines.push(line("domain", ".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly));
     }
   }
 
   if (wantsAI) {
-    dueNowLines.push(line("AI receptionist: setup", ai.setupFee));
+    dueNowLines.push(line("aiSetup", "AI receptionist: setup", ai.setupFee));
     monthlyLines.push(
       withWebsite
-        ? line(`AI receptionist (${ai.includedMinutes} min a month, ${ai.bundleOffPercent}% off with a website)`, ai.regularMonthly, true, ai.bundleMonthly)
-        : line(`AI receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly),
+        ? line("aiBundle", `AI receptionist (${ai.includedMinutes} min a month, ${ai.bundleOffPercent}% off with a website)`, ai.regularMonthly, true, ai.bundleMonthly)
+        : line("aiAlone", `AI receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly),
     );
     if (input.addons.includes("ai_premium")) {
-      monthlyLines.push(line("Premium AI model", ai.premiumMonthly, false));
+      monthlyLines.push(line("premium", "Premium AI model", ai.premiumMonthly, false));
     }
   }
 

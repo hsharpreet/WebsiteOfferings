@@ -6,18 +6,16 @@ import Link from "next/link";
 import { NOTES_MAX } from "@/lib/checkout";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
 import { BOOKFRONT_SMS_OPT_IN } from "@/lib/sms-templates";
+import { useIntakeCopy } from "@/lib/i18n/context";
 import {
   AI_RECEPTIONIST as AI,
-  CANCEL,
   computeQuote,
   EXTRAS,
   FIRST_MONTH,
   isChristmasCode,
   launchPrice,
   longDate,
-  money,
   oneMonthAfter,
-  PLAN_NAMES,
   PRICING,
   type Delivery,
   type DomainChoice,
@@ -68,39 +66,6 @@ const BUSINESS_TYPES = [
 ];
 
 const LANGUAGES = ["English", "French", "Spanish", "Other"];
-
-// Add-ons not yet live — listed so nothing is a surprise later, not selectable.
-const ADDONS_SOON = ["💬 AI chat on your site", "📸 Instagram feed", "📣 Win-back texts"];
-
-// What the website package includes, shown before they choose extras.
-const INCLUDED_WEBSITE: [string, string, string][] = [
-  ["🪟", "A custom-built website", "Not WordPress, and no drag-and-drop template. Hand-finished for your business: services, team, prices, photos and reviews."],
-  ["📍", "Google Maps", "Your address pinned on the map with one-tap directions."],
-  ["📅", "Online booking", "Set up with your services, hours and staff. The client list stays yours."],
-  ["✉️", "Reminders", "Confirmation, day-before and morning-of email reminders."],
-  ["🎁", "Bonus: bilingual website", "English and French, added for free."],
-  ["🌐", "A free web address", "Hosting, security and backups included."],
-  ["✏️", "Changes", `With booking: two change requests a month (a new team member, a price, holiday hours). Otherwise, or beyond that, ${money(EXTRAS.extraRevision)} each.`],
-];
-
-const INCLUDED_AI: [string, string, string][] = [
-  ["📞", "A phone number answered by AI, 24/7", "Books, moves and cancels appointments and answers your FAQs."],
-  ["⏱️", `${AI.includedMinutes} minutes of calls a month`, `About ${AI.includedCalls} calls. Uses the Standard AI.`],
-  ["🗣️", "English, French or Spanish", "It always tells callers it's an automated assistant."],
-  ["✅", `${CANCEL.days}-day no-questions cancellation`, `Cancel within ${CANCEL.days} days and we refund everything you paid, less any use beyond ${CANCEL.freeMinutes} call minutes or ${CANCEL.freeTexts} texts.`],
-  ["🔓", "Cancel anytime after that", "No contract. We stop billing the day you cancel."],
-];
-
-// Shown under the AI receptionist checkbox on the website plan.
-const AI_ADDON_DETAILS = [
-  `${AI.includedMinutes} minutes of phone calls a month (about ${AI.includedCalls} calls)`,
-  "Standard AI included: ChatGPT (GPT 5.4 mini), best for bookings, hours and prices",
-  `Up to ${AI.simultaneousCalls} calls at the same time, 24/7`,
-  "English, French or Spanish, and your choice of voice",
-  "A phone number for your AI, or forward the one you have",
-  `First-month fee ${money(AI.firstMonth)} (setup and your first month; ${money(AI.setupFee + AI.bundleMonthly)} with a website), then the monthly fee`,
-  `Cancel within ${CANCEL.days} days for a full refund (less use beyond ${CANCEL.freeMinutes} minutes), or anytime after that`,
-];
 
 const TOTAL_STEPS = 5;
 // v3: steps were renumbered (contact details first, 2026-11-10); older drafts are dropped.
@@ -177,6 +142,7 @@ export function IntakeForm() {
  * on hydration; anything typed in the meantime is carried over (readFirstPaintValues).
  */
 function IntakeFirstPaint() {
+  const c = useIntakeCopy();
   const noop = () => {};
   return (
     <div className="pane intake-pane">
@@ -184,13 +150,14 @@ function IntakeFirstPaint() {
       <StepContact data={defaultData()} patch={noop} />
       <div className="intake-nav">
         <span />
-        <button className="btn btn-primary" disabled>Continue →</button>
+        <button className="btn btn-primary" disabled>{c.continue}</button>
       </div>
     </div>
   );
 }
 
 function ProgressBar({ step }: { step: number }) {
+  const c = useIntakeCopy();
   return (
     <>
       <div className="intake-progress" role="progressbar" aria-valuenow={step} aria-valuemax={TOTAL_STEPS}>
@@ -198,7 +165,7 @@ function ProgressBar({ step }: { step: number }) {
           <div key={i} className={`intake-progress-dot${i < step ? " active" : ""}`} />
         ))}
       </div>
-      <p className="text-chrome text-sm mb-1">Step {step} of {TOTAL_STEPS}</p>
+      <p className="text-chrome text-sm mb-1">{c.stepOf(step, TOTAL_STEPS)}</p>
     </>
   );
 }
@@ -214,6 +181,7 @@ function readFirstPaintValues(): Partial<IntakeData> {
 }
 
 function IntakeFormBody() {
+  const c = useIntakeCopy();
   const [step, setStep] = useState(() => loadFromStorage().step);
   const [data, setData] = useState<IntakeData>(() => ({ ...loadFromStorage().data, ...readFirstPaintValues() }));
   const [submitted, setSubmitted] = useState(false);
@@ -311,12 +279,12 @@ function IntakeFormBody() {
       {step < TOTAL_STEPS && (
         <div className="intake-nav">
           {step > 1 ? (
-            <button className="btn btn-glass" onClick={back}>← Back</button>
+            <button className="btn btn-glass" onClick={back}>{c.back}</button>
           ) : (
             <span />
           )}
           <button className="btn btn-primary" onClick={next} disabled={!stepIsValid(step, data)}>
-            {step === TOTAL_STEPS - 1 ? "Review & pay →" : "Continue →"}
+            {step === TOTAL_STEPS - 1 ? c.reviewPay : c.continue}
           </button>
         </div>
       )}
@@ -352,10 +320,12 @@ function Choice({ selected, onClick, children }: { selected: boolean; onClick: (
 
 /** A price, with the regular price crossed out beside it when the code lowers it. */
 function Price({ regular, payable, suffix = "", plus = false }: { regular: number; payable: number; suffix?: string; plus?: boolean }) {
+  const c = useIntakeCopy();
+  const unit = suffix === "/mo" ? c.perMonth : suffix;
   return (
     <span className="intake-price">
-      {payable !== regular && <span className="intake-price-was">{money(regular)}</span>}
-      <span className="intake-price-now">{plus ? "+" : ""}{money(payable)}{suffix}</span>
+      {payable !== regular && <span className="intake-price-was">{c.$(regular)}</span>}
+      <span className="intake-price-now">{plus ? "+" : ""}{c.$(payable)}{unit}</span>
     </span>
   );
 }
@@ -367,16 +337,17 @@ function withCode(data: IntakeData, regular: number): number {
 
 /** Steps 2 to 4: what the choices so far add up to. */
 function RunningTotal({ data }: { data: IntakeData }) {
+  const c = useIntakeCopy();
   if (!data.plan) return null;
   const quote = computeQuote({ plan: data.plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
   return (
     <div className="intake-running" aria-live="polite">
       <span>
-        <span className="intake-running-label">First-month fee, today</span>
+        <span className="intake-running-label">{c.running.today}</span>
         <Price regular={quote.todayRegular} payable={quote.todayPayable} />
       </span>
       <span>
-        <span className="intake-running-label">Then monthly from {longDate(oneMonthAfter(new Date()))}</span>
+        <span className="intake-running-label">{c.running.from(longDate(oneMonthAfter(new Date()), c.dateLocale))}</span>
         <Price regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
       </span>
     </div>
@@ -385,6 +356,7 @@ function RunningTotal({ data }: { data: IntakeData }) {
 
 /** Street address with suggestions from Google (Canada). Typing freely always works. */
 function AddressField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const c = useIntakeCopy();
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const session = useRef("");
@@ -413,7 +385,7 @@ function AddressField({ value, onChange }: { value: string; onChange: (v: string
 
   return (
     <div className="intake-suggest">
-      <input id="address" className="intake-input" type="text" placeholder="Start typing your street address" maxLength={200}
+      <input id="address" className="intake-input" type="text" placeholder={c.s3.addressPh} maxLength={200}
         autoComplete="off" role="combobox" aria-expanded={open && suggestions.length > 0} aria-controls="address-suggestions"
         value={value}
         onChange={(e) => { onChange(e.target.value); lookUp(e.target.value); }}
@@ -468,6 +440,7 @@ function AddonCard({
   details: string[];
   children?: ReactNode;
 }) {
+  const c = useIntakeCopy();
   const [openOverride, setOpenOverride] = useState<boolean | null>(null);
   const open = openOverride ?? checked;
   return (
@@ -488,7 +461,7 @@ function AddonCard({
         <span className="text-right shrink-0">{price}</span>
       </label>
       <button type="button" className="intake-addon-toggle" aria-expanded={open} onClick={() => setOpenOverride(!open)}>
-        What&apos;s included <span aria-hidden>{open ? "▲" : "▼"}</span>
+        {c.s4.detailsToggle} <span aria-hidden>{open ? "▲" : "▼"}</span>
       </button>
       {open && (
         <div className="intake-addon-details">
@@ -509,60 +482,8 @@ function AddonCard({
 
 type InfoKey = "basic" | "booking" | "animated" | "ai" | "premium" | "minutes";
 
-const INFO: Record<InfoKey, { title: string; items: string[] }> = {
-  basic: {
-    title: `${PLAN_NAMES.basic}: what's included`,
-    items: [
-      "A custom-built, modern website: your services or products, prices, photos and reviews",
-      "Opening hours, Google Maps pin and one-tap directions",
-      "Tap-to-call and contact details",
-      "A free web address, hosting, security and backups",
-      `Changes are ${money(EXTRAS.extraRevision)} each`,
-    ],
-  },
-  booking: {
-    title: `${PLAN_NAMES.booking}: what's included`,
-    items: [
-      `Everything in the ${PLAN_NAMES.basic}`,
-      "Online booking for your services, hours and team",
-      "Confirmation and reminder emails and texts",
-      "Two change requests a month",
-    ],
-  },
-  animated: {
-    title: "Animated design: what's included",
-    items: [
-      "The richer look of our animated demos: scroll scenes, motion and a custom hero",
-      "Works with either website, with or without booking",
-      `${money(EXTRAS.animatedMonthly)} a month on top of your website, or ${money(EXTRAS.animatedLaunch)} a month for 12 months with the code CHRISTMAS.`,
-    ],
-  },
-  ai: {
-    title: "AI receptionist: what's included",
-    items: AI_ADDON_DETAILS,
-  },
-  premium: {
-    title: "Premium AI pack: what's included",
-    items: [
-      "A stronger AI model (Claude 5.5 Sonnet or ChatGPT GPT 6.1 Sol) for longer or more complex calls",
-      "Recommended if you already know what you want an AI receptionist to handle",
-      "Just trying it out? Start with the Standard AI and add Premium any time",
-      "Same minutes as your plan; it adds no minutes",
-      `${money(AI.premiumMonthly)} a month, never discounted`,
-    ],
-  },
-  minutes: {
-    title: "Extra minutes pack",
-    items: [
-      `${AI.extraPackMinutes} more minutes for ${money(AI.extraPackPrice)}, used only after your ${AI.includedMinutes} included minutes run out`,
-      "Nothing to choose now: we email you when you reach 80% of your minutes and add a pack only if you say yes",
-      "Never discounted",
-    ],
-  },
-};
-
 function ConfigTile({
-  on, onClick, tag, upgrade = false, name, body, points, price, priceNote, was, sub, demoHref, demoLabel = "Demo", info, onInfo, disabled = false,
+  on, onClick, tag, upgrade = false, name, body, points, price, priceNote, was, sub, demoHref, demoLabel, info, onInfo, disabled = false,
 }: {
   on: boolean;
   onClick: () => void;
@@ -581,6 +502,7 @@ function ConfigTile({
   onInfo: (k: InfoKey) => void;
   disabled?: boolean;
 }) {
+  const c = useIntakeCopy();
   return (
     <div className="cfg-cell">
       <button type="button" className={`pane cfg-tile${on ? " is-on" : ""}${upgrade ? " is-upgrade" : ""}`} aria-pressed={on} aria-disabled={disabled || undefined} onClick={disabled ? undefined : onClick}>
@@ -601,16 +523,17 @@ function ConfigTile({
         </span>
       </button>
       <div className="cfg-links">
-        {demoHref && <a href={demoHref} target="_blank" rel="noopener">{demoLabel} ↗</a>}
-        <button type="button" onClick={() => onInfo(info)}>What&apos;s included</button>
+        {demoHref && <a href={demoHref} target="_blank" rel="noopener">{demoLabel ?? c.s2.demo} ↗</a>}
+        <button type="button" onClick={() => onInfo(info)}>{c.s2.included}</button>
       </div>
     </div>
   );
 }
 
 function InfoPanel({ open }: { open: InfoKey | null }) {
+  const c = useIntakeCopy();
   if (!open) return null;
-  const info = INFO[open];
+  const info = open === "ai" ? { title: c.info.aiTitle, items: c.aiDetails } : c.info[open];
   return (
     <div className="cfg-info" aria-live="polite">
       <p className="cfg-info-title">{info.title}</p>
@@ -625,11 +548,13 @@ function InfoPanel({ open }: { open: InfoKey | null }) {
  * the bonuses. Dates are worked out from today.
  */
 function PlanSummary({ data }: { data: IntakeData }) {
+  const c = useIntakeCopy();
+  const $ = c.$;
   if (!data.plan) {
     return (
       <aside className="pane cfg-summary">
-        <p className="cfg-sum-title">Your plan</p>
-        <p className="text-chrome text-sm m-0">Pick a tile to see exactly what you pay today and each month after.</p>
+        <p className="cfg-sum-title">{c.sum.yourPlan}</p>
+        <p className="text-chrome text-sm m-0">{c.sum.pick}</p>
         <Bonuses website />
       </aside>
     );
@@ -641,81 +566,80 @@ function PlanSummary({ data }: { data: IntakeData }) {
   const offer = computeQuote({ plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: "CHRISTMAS" });
   const today = new Date();
   const next = oneMonthAfter(today);
+  const n = c.planNames;
   const items = [
-    website ? (plan === "website_basic" ? (data.addons.includes("animated") ? PLAN_NAMES.animated : PLAN_NAMES.basic) : (data.addons.includes("animated") ? PLAN_NAMES.animatedBooking : PLAN_NAMES.booking)) : "",
-    hasAI ? PLAN_NAMES.ai : "",
-    hasAI && data.addons.includes("ai_premium") ? "Premium AI pack" : "",
+    website ? (plan === "website_basic" ? (data.addons.includes("animated") ? n.animated : n.basic) : (data.addons.includes("animated") ? n.animatedBooking : n.booking)) : "",
+    hasAI ? n.ai : "",
+    hasAI && data.addons.includes("ai_premium") ? n.premium : "",
   ].filter(Boolean);
 
   return (
     <aside className="pane cfg-summary" aria-live="polite">
-      <p className="cfg-sum-title">Your plan</p>
+      <p className="cfg-sum-title">{c.sum.yourPlan}</p>
       <ul className="cfg-sum-items">{items.map((i) => <li key={i}>{i}</li>)}</ul>
 
       <div className="cfg-sum-row">
         <span>
-          <span className="cfg-sum-label">First-month fee</span>
-          <span className="cfg-sum-small">One-time setup + your first month</span>
+          <span className="cfg-sum-label">{c.sum.firstMonth}</span>
+          <span className="cfg-sum-small">{c.sum.firstMonthSmall}</span>
         </span>
         <Price regular={q.todayRegular} payable={q.todayPayable} />
       </div>
       <div className="cfg-sum-row">
         <span>
-          <span className="cfg-sum-label">Then monthly</span>
-          <span className="cfg-sum-small">Same card, cancel anytime</span>
+          <span className="cfg-sum-label">{c.sum.monthly}</span>
+          <span className="cfg-sum-small">{c.sum.monthlySmall}</span>
         </span>
         <Price regular={q.monthlyRegular} payable={q.monthlyPayable} suffix="/mo" />
       </div>
 
       <ol className="cfg-sum-dates">
-        <li><strong>{longDate(today)}</strong>: you pay the first-month fee, {money(q.todayPayable)}.</li>
-        <li><strong>{longDate(next)}</strong>: your monthly fee of {money(q.monthlyPayable)} starts, then the same day each month.</li>
+        <li><strong>{longDate(today, c.dateLocale)}</strong>{c.sum.today("", $(q.todayPayable))}</li>
+        <li><strong>{longDate(next, c.dateLocale)}</strong>{c.sum.starts("", $(q.monthlyPayable))}</li>
       </ol>
 
-      {!q.codeApplied && (
+      {isChristmasCode("CHRISTMAS") && (
         <p className="cfg-sum-code">
-          🎄 With code <strong>CHRISTMAS</strong> (last step): {money(offer.todayPayable)} today, then {money(offer.monthlyPayable)}/mo for your first {PRICING.launchMonths} months.
-        </p>
-      )}
-      {q.codeApplied && (
-        <p className="cfg-sum-code">
-          🎄 CHRISTMAS applied: {money(q.monthlyPayable)}/mo for your first {PRICING.launchMonths} months, then {money(q.monthlyLater)}/mo.
+          🎄 {q.codeApplied
+            ? c.sum.codeOn($(q.monthlyPayable), PRICING.launchMonths, $(q.monthlyLater))
+            : c.sum.codeHint($(offer.todayPayable), $(offer.monthlyPayable), PRICING.launchMonths)}
         </p>
       )}
 
       <p className="cfg-sum-lock">
         <span aria-hidden>🔒</span>{" "}
-        {website
-          ? `Price lock: your regular website price stays the same for ${EXTRAS.priceLockYears} years.`
-          : `Price lock: your regular AI receptionist price stays the same for ${EXTRAS.aiPriceLockYears} years.`}
-        {website && hasAI && ` The AI receptionist price is locked for ${EXTRAS.aiPriceLockYears} years.`}
+        {website ? c.sum.lockWeb(EXTRAS.priceLockYears) : c.sum.lockAi(EXTRAS.aiPriceLockYears)}
+        {website && hasAI && c.sum.lockAiToo(EXTRAS.aiPriceLockYears)}
       </p>
 
       <Bonuses website={website} />
-      <p className="text-chrome text-xs m-0 mt-3">Prices in CAD, before GST.</p>
+      <p className="text-chrome text-xs m-0 mt-3">{c.sum.cad}</p>
     </aside>
   );
 }
 
 /** The bonus box: styled like the upgrade tiles so it stands apart from the prices. */
 function Bonuses({ website }: { website: boolean }) {
+  const c = useIntakeCopy();
   return (
     <div className="cfg-bonus">
-      <p className="cfg-bonus-title">🎁 Included with your order</p>
+      <p className="cfg-bonus-title">{c.sum.bonusTitle}</p>
       <ul>
-        {website && <li><strong>Bilingual website, free.</strong> English and French, or two languages you choose.</li>}
+        {website && <li><strong>{c.sum.bilingualStrong}</strong> {c.sum.bilingual}</li>}
         <li>
-          <strong>{CANCEL.days}-day no-questions cancellation.</strong> Cancel within {CANCEL.days} days and we refund 100% of what you paid.
-          {" "}The only exception is use beyond {CANCEL.freeMinutes} AI call minutes or {CANCEL.freeTexts} texts.{" "}
-          <Link href="/refund" target="_blank" className="underline">Details</Link>
+          <strong>{c.sum.cancelStrong}</strong> {c.sum.cancel}{" "}
+          <Link href="/refund" target="_blank" className="underline">{c.sum.details}</Link>
         </li>
-        <li><strong>Cancel anytime after that.</strong> No contract; we simply stop billing.</li>
+        <li><strong>{c.sum.anytimeStrong}</strong> {c.sum.anytime}</li>
       </ul>
     </div>
   );
 }
 
 function StepPlanAndType({ data, patch }: StepProps) {
+  const c = useIntakeCopy();
+  const t = c.s2;
+  const $ = c.$;
   const [info, setInfo] = useState<{ row: number; key: InfoKey } | null>(null);
   const site: "" | "website" | "website_basic" = data.plan === "website" || data.plan === "website_basic" ? data.plan : "";
   const wantsWebsite = site !== "";
@@ -723,6 +647,7 @@ function StepPlanAndType({ data, patch }: StepProps) {
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
   const premium = wantsAI && data.addons.includes("ai_premium");
   const code = isChristmasCode(data.promoCode);
+  const offerOpen = isChristmasCode("CHRISTMAS");
 
   /** Every tile writes the whole choice, so the plan and add-ons can never disagree. */
   const set = (next: { site: "" | "website" | "website_basic"; animated: boolean; ai: boolean; premium: boolean }) => {
@@ -744,40 +669,35 @@ function StepPlanAndType({ data, patch }: StepProps) {
   const toggleInfo = (row: number) => (key: InfoKey) =>
     setInfo((cur) => (cur && cur.row === row && cur.key === key ? null : { row, key }));
 
-  const pay = (regular: number) => money(withCode(data, regular));
-  const was = (regular: number) => (code ? money(regular) : undefined);
+  const pay = (regular: number) => $(withCode(data, regular));
+  const was = (regular: number) => (code ? $(regular) : undefined);
   /** "then $49.99/mo" under a first-month fee. */
-  const then = (monthly: number) => `then ${pay(monthly)}/mo${code ? ` for ${PRICING.launchMonths} months` : ""}${code ? "" : ` · ${money(launchPrice(monthly))}/mo with code CHRISTMAS`}`;
-  const plusAnim = (monthly: number) => `Total ${money(withCode(data, monthly) + withCode(data, EXTRAS.animatedMonthly))}/mo after the first month${code ? "" : ` · +${money(EXTRAS.animatedLaunch)}/mo with code CHRISTMAS`}`;
+  const then = (monthly: number) => t.then(pay(monthly), code ? PRICING.launchMonths : null, !code && offerOpen ? $(launchPrice(monthly)) : null);
+  const plusAnim = (monthly: number) => t.plusAnim($(withCode(data, monthly) + withCode(data, EXTRAS.animatedMonthly)), !code && offerOpen ? $(EXTRAS.animatedLaunch) : null);
   const aiMonthly = wantsWebsite ? AI.bundleMonthly : AI.regularMonthly;
   const aiFirst = AI.setupFee + aiMonthly;
+  const n = c.planNames;
 
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Build your plan</h2>
-      <p className="text-chrome mb-5 text-sm">
-        Pick one website, then add what you like. Your first-month fee covers the setup and your first month; the monthly fee starts a month later.
-      </p>
+      <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
+      <p className="text-chrome mb-5 text-sm">{t.lead}</p>
 
       <div className="cfg-layout">
         <div className="cfg-main">
           <section className="cfg-row">
             <div className="cfg-row-head">
-              <h3 className="cfg-row-title">🪟 {PLAN_NAMES.basic}</h3>
-              <span className="cfg-row-note">Your business online. No booking.</span>
+              <h3 className="cfg-row-title">🪟 {n.basic}</h3>
+              <span className="cfg-row-note">{t.basicNote}</span>
             </div>
             <div className="cfg-grid">
               <ConfigTile on={site === "website_basic" && !animated} onClick={() => pickSite("website_basic", false)}
-                tag="Business website" name={PLAN_NAMES.basic}
-                body="A modern, quick website made for your business."
-                points={["Services or products, prices, photos", "Hours, map, reviews, tap-to-call", "Hosting, security, free web address"]}
-                priceNote="First-month fee" price={pay(FIRST_MONTH.basic)} was={was(FIRST_MONTH.basic)} sub={then(PRICING.basicMonthlyRegular)}
+                tag={t.tagBasic} name={n.basic} body={t.basicBody} points={t.basicPoints}
+                priceNote={t.noteFirst} price={pay(FIRST_MONTH.basic)} was={was(FIRST_MONTH.basic)} sub={then(PRICING.basicMonthlyRegular)}
                 demoHref="/s/paws-pantry" info="basic" onInfo={toggleInfo(1)} />
               <ConfigTile on={site === "website_basic" && animated} onClick={() => pickSite("website_basic", true)}
-                tag="Upgrade" upgrade name={PLAN_NAMES.animated}
-                body="The same website with scroll scenes, motion and video-style effects."
-                points={["Everything on the left", "Animated hero and scroll scenes", "Stands out on phones"]}
-                priceNote="Add to your monthly" price={`+${pay(EXTRAS.animatedMonthly)}/mo`} was={was(EXTRAS.animatedMonthly)} sub={plusAnim(PRICING.basicMonthlyRegular)}
+                tag={t.tagUpgrade} upgrade name={n.animated} body={t.animBody} points={t.animPoints}
+                priceNote={t.noteAdd} price={`+${pay(EXTRAS.animatedMonthly)}${c.perMonth}`} was={was(EXTRAS.animatedMonthly)} sub={plusAnim(PRICING.basicMonthlyRegular)}
                 demoHref="/s/brentwood-dental" info="animated" onInfo={toggleInfo(1)} />
             </div>
             {info?.row === 1 && <InfoPanel open={info.key} />}
@@ -785,21 +705,17 @@ function StepPlanAndType({ data, patch }: StepProps) {
 
           <section className="cfg-row">
             <div className="cfg-row-head">
-              <h3 className="cfg-row-title">📅 {PLAN_NAMES.booking}</h3>
-              <span className="cfg-row-note">Clients book online, with text reminders.</span>
+              <h3 className="cfg-row-title">📅 {n.booking}</h3>
+              <span className="cfg-row-note">{t.bookingNote}</span>
             </div>
             <div className="cfg-grid">
               <ConfigTile on={site === "website" && !animated} onClick={() => pickSite("website", false)}
-                tag="Business website + booking" name={PLAN_NAMES.booking}
-                body={`Everything in the ${PLAN_NAMES.basic}, plus online booking.`}
-                points={["Booking for your services, hours and team", "Confirmation and reminder texts", "Two change requests a month"]}
-                priceNote="First-month fee" price={pay(FIRST_MONTH.booking)} was={was(FIRST_MONTH.booking)} sub={then(PRICING.monthlyRegular)}
+                tag={t.tagBooking} name={n.booking} body={t.bookingBody} points={t.bookingPoints}
+                priceNote={t.noteFirst} price={pay(FIRST_MONTH.booking)} was={was(FIRST_MONTH.booking)} sub={then(PRICING.monthlyRegular)}
                 demoHref="/s/stillwater" info="booking" onInfo={toggleInfo(2)} />
               <ConfigTile on={site === "website" && animated} onClick={() => pickSite("website", true)}
-                tag="Upgrade" upgrade name={PLAN_NAMES.animatedBooking}
-                body="Online booking and reminders in the animated look."
-                points={["Everything on the left", "Animated hero and scroll scenes", "Booking button on every screen"]}
-                priceNote="Add to your monthly" price={`+${pay(EXTRAS.animatedMonthly)}/mo`} was={was(EXTRAS.animatedMonthly)} sub={plusAnim(PRICING.monthlyRegular)}
+                tag={t.tagUpgrade} upgrade name={n.animatedBooking} body={t.animBookingBody} points={t.animBookingPoints}
+                priceNote={t.noteAdd} price={`+${pay(EXTRAS.animatedMonthly)}${c.perMonth}`} was={was(EXTRAS.animatedMonthly)} sub={plusAnim(PRICING.monthlyRegular)}
                 demoHref="/s/northline" info="animated" onInfo={toggleInfo(2)} />
             </div>
             {info?.row === 2 && <InfoPanel open={info.key} />}
@@ -807,32 +723,26 @@ function StepPlanAndType({ data, patch }: StepProps) {
 
           <section className="cfg-row">
             <div className="cfg-row-head">
-              <h3 className="cfg-row-title">📞 AI receptionist</h3>
-              <span className="cfg-row-note">{wantsWebsite ? "Optional: add it to your website" : "Add it to a website, or take it on its own"}</span>
+              <h3 className="cfg-row-title">📞 {n.ai}</h3>
+              <span className="cfg-row-note">{wantsWebsite ? t.aiNoteWith : t.aiNoteAlone}</span>
             </div>
             <div className="cfg-grid cfg-grid-3">
               <ConfigTile on={wantsAI} onClick={() => set({ site, animated, ai: !wantsAI, premium: false })}
-                tag={wantsWebsite ? "Add-on" : "On its own"} name="AI receptionist"
-                body="Answers your phone 24/7, books appointments and answers questions."
-                points={[`${AI.includedMinutes} minutes a month (about ${AI.includedCalls} calls)`, "Standard AI, great for everyday calls", "English, French or Spanish"]}
-                priceNote="First-month fee" price={pay(aiFirst)} was={was(aiFirst)} sub={then(aiMonthly)}
-                demoHref="/ai-receptionist" demoLabel="Hear a demo" info="ai" onInfo={toggleInfo(3)} />
+                tag={wantsWebsite ? t.tagAddon : t.tagAlone} name={n.ai} body={t.aiBody} points={t.aiPoints}
+                priceNote={t.noteFirst} price={pay(aiFirst)} was={was(aiFirst)} sub={then(aiMonthly)}
+                demoHref="/ai-receptionist" demoLabel={t.hearDemo} info="ai" onInfo={toggleInfo(3)} />
               <ConfigTile on={premium} onClick={() => set({ site, animated, ai: true, premium: !premium })}
-                tag="Pack · recommended" upgrade name="Premium AI pack"
-                body="A stronger AI model for longer or more detailed calls. Recommended if you know what you want it to handle; just trying it out? Standard is fine."
-                priceNote="Add to your monthly" price={`+${money(AI.premiumMonthly)}/mo`} sub="Turns on the AI receptionist too · adds no minutes"
+                tag={t.tagPremium} upgrade name={n.premium} body={t.premiumBody}
+                priceNote={t.noteAdd} price={`+${$(AI.premiumMonthly)}${c.perMonth}`} sub={t.premiumSub}
                 info="premium" onInfo={toggleInfo(3)} />
               <ConfigTile on={false} onClick={() => undefined} disabled
-                tag="Pack · only if needed" upgrade name="Extra minutes pack"
-                body={`${AI.extraPackMinutes} more minutes in a month you run out. We ask you first; nothing is charged now.`}
-                priceNote="When you need it" price={money(AI.extraPackPrice)} sub={`per ${AI.extraPackMinutes} minutes`}
+                tag={t.tagMinutes} upgrade name={c.info.minutes.title} body={t.minutesBody}
+                priceNote={t.noteWhen} price={$(AI.extraPackPrice)} sub={t.minutesSub}
                 info="minutes" onInfo={toggleInfo(3)} />
             </div>
             {info?.row === 3 && <InfoPanel open={info.key} />}
             <p className={`cfg-deal${wantsWebsite && wantsAI ? " is-on" : ""}`}>
-              {wantsWebsite
-                ? `✓ ${AI.bundleOffPercent}% off the AI monthly fee, because you are getting a website too`
-                : `Get a website too and the AI monthly fee is ${AI.bundleOffPercent}% lower`}
+              {wantsWebsite ? t.dealOn(AI.bundleOffPercent) : t.dealOff(AI.bundleOffPercent)}
             </p>
           </section>
         </div>
@@ -842,17 +752,17 @@ function StepPlanAndType({ data, patch }: StepProps) {
         </div>
       </div>
 
-      <h3 className="text-ice font-semibold mb-1 mt-6">What type of business?</h3>
-      <p className="text-chrome mb-4 text-sm">Choose the one that fits best.</p>
+      <h3 className="text-ice font-semibold mb-1 mt-6">{t.typeTitle}</h3>
+      <p className="text-chrome mb-4 text-sm">{t.typeLead}</p>
       <div className="intake-type-grid">
-        {BUSINESS_TYPES.map((t) => (
+        {BUSINESS_TYPES.map((bt) => (
           <button
-            key={t.id}
-            className={`intake-type-btn${data.businessType === t.id ? " selected" : ""}`}
-            onClick={() => patch({ businessType: t.id })}
+            key={bt.id}
+            className={`intake-type-btn${data.businessType === bt.id ? " selected" : ""}`}
+            onClick={() => patch({ businessType: bt.id })}
           >
-            <span className="intake-type-icon">{t.icon}</span>
-            {t.label}
+            <span className="intake-type-icon">{bt.icon}</span>
+            {c.types[bt.id]}
           </button>
         ))}
       </div>
@@ -865,23 +775,24 @@ function StepPlanAndType({ data, patch }: StepProps) {
 // number, on the first screen, in the server HTML (Twilio 30506/30508, docs/19). One form, one
 // phone number: nobody is sent to a second page and nothing has to be typed twice.
 function StepContact({ data, patch }: StepProps) {
+  const c = useIntakeCopy();
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Let&apos;s start with you</h2>
-      <p className="text-chrome mb-6 text-sm">So we can send your receipt and reach you about your website.</p>
+      <h2 className="display text-2xl mb-1 text-ice">{c.s1.title}</h2>
+      <p className="text-chrome mb-6 text-sm">{c.s1.lead}</p>
       <div className="intake-field">
-        <label className="intake-label" htmlFor="owner-name">Your name *</label>
-        <input id="owner-name" className="intake-input" type="text" placeholder="Your full name"
+        <label className="intake-label" htmlFor="owner-name">{c.s1.name}</label>
+        <input id="owner-name" className="intake-input" type="text" placeholder={c.s1.namePh}
           value={data.ownerName} onChange={(e) => patch({ ownerName: e.target.value })} />
       </div>
       <div className="intake-field">
-        <label className="intake-label" htmlFor="email">Email *</label>
+        <label className="intake-label" htmlFor="email">{c.s1.email}</label>
         <input id="email" className="intake-input" type="email" placeholder="you@example.com"
           value={data.email} onChange={(e) => patch({ email: e.target.value })} />
       </div>
       <div className="intake-field">
-        <label className="intake-label" htmlFor="phone">Mobile phone *</label>
-        <input id="phone" className="intake-input" type="tel" placeholder="Mobile number"
+        <label className="intake-label" htmlFor="phone">{c.s1.phone}</label>
+        <input id="phone" className="intake-input" type="tel" placeholder={c.s1.phonePh}
           value={data.phone} onChange={(e) => patch({ phone: e.target.value })} />
         {/* SMS opt-in: optional and unticked; signing up never requires it (carrier rule). */}
         <label className="sms-optin-panel mt-3">
@@ -889,11 +800,11 @@ function StepContact({ data, patch }: StepProps) {
             onChange={(e) => patch({ smsOptIn: e.target.checked })} />
           <span>
             {BOOKFRONT_SMS_OPT_IN}{" "}
-            <Link href="/terms" target="_blank" className="underline">Terms</Link>
+            <Link href="/terms" target="_blank" className="underline">{c.s1.terms}</Link>
             {" · "}
-            <Link href="/privacy" target="_blank" className="underline">Privacy</Link>
+            <Link href="/privacy" target="_blank" className="underline">{c.s1.privacy}</Link>
             {" · "}
-            <Link href="/messaging" target="_blank" className="underline">Messaging</Link>
+            <Link href="/messaging" target="_blank" className="underline">{c.s1.messaging}</Link>
           </span>
         </label>
       </div>
@@ -903,33 +814,34 @@ function StepContact({ data, patch }: StepProps) {
 
 // ── Step 3: Business info ──────────────────────────────────────────
 function StepBusinessInfo({ data, patch }: StepProps) {
+  const c = useIntakeCopy();
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Tell us about your business</h2>
-      <p className="text-chrome mb-6 text-sm">We&apos;ll use this to set up your account and send your receipt.</p>
+      <h2 className="display text-2xl mb-1 text-ice">{c.s3.title}</h2>
+      <p className="text-chrome mb-6 text-sm">{c.s3.lead}</p>
 
       <div className="intake-field">
-        <label className="intake-label" htmlFor="biz-name">Business name *</label>
-        <input id="biz-name" className="intake-input" type="text" placeholder="Your business name"
+        <label className="intake-label" htmlFor="biz-name">{c.s3.name}</label>
+        <input id="biz-name" className="intake-input" type="text" placeholder={c.s3.namePh}
           value={data.businessName} onChange={(e) => patch({ businessName: e.target.value })} />
       </div>
       <div className="intake-field">
-        <label className="intake-label" htmlFor="city">City *</label>
-        <input id="city" className="intake-input" type="text" placeholder="City, province"
+        <label className="intake-label" htmlFor="city">{c.s3.city}</label>
+        <input id="city" className="intake-input" type="text" placeholder={c.s3.cityPh}
           value={data.city} onChange={(e) => patch({ city: e.target.value })} />
       </div>
       <div className="intake-field">
-        <label className="intake-label" htmlFor="address">Business address (optional)</label>
+        <label className="intake-label" htmlFor="address">{c.s3.address}</label>
         <AddressField value={data.address} onChange={(address) => patch({ address })} />
-        <span className="text-chrome text-xs">We use this for your Google Maps pin. Work from home? Leave it blank.</span>
+        <span className="text-chrome text-xs">{c.s3.addressNote}</span>
       </div>
       <div className="intake-field">
-        <label className="intake-label" htmlFor="tax-info">Tax or GST number to show on your website (optional)</label>
+        <label className="intake-label" htmlFor="tax-info">{c.s3.tax}</label>
         <input id="tax-info" className="intake-input" type="text" placeholder="123456789 RT0001" maxLength={100}
           value={data.taxInfo} onChange={(e) => patch({ taxInfo: e.target.value })} />
       </div>
       <div className="intake-field">
-        <label className="intake-label" htmlFor="instagram">Instagram handle (optional)</label>
+        <label className="intake-label" htmlFor="instagram">{c.s3.instagram}</label>
         <input id="instagram" className="intake-input" type="text" placeholder="@yourbusiness"
           value={data.instagram} onChange={(e) => patch({ instagram: e.target.value })} />
       </div>
@@ -939,6 +851,8 @@ function StepBusinessInfo({ data, patch }: StepProps) {
 
 // ── Step 4a: Website options ───────────────────────────────────────
 function StepWebsiteOptions({ data, patch }: StepProps) {
+  const c = useIntakeCopy();
+  const t = c.s4;
   const hasAI = data.addons.includes("ai_receptionist");
   const hasPremium = data.addons.includes("ai_premium");
   const toggle = (id: string) => {
@@ -956,16 +870,16 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
 
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Your website</h2>
+      <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
       <p className="text-chrome mb-4 text-sm">
-        Here&apos;s what&apos;s included, then a few choices.{" "}
-        <Link href="/services" target="_blank" className="text-ice underline">See everything included</Link>
+        {t.lead}{" "}
+        <Link href="/services" target="_blank" className="text-ice underline">{t.seeAll}</Link>
       </p>
-      <IncludedList items={INCLUDED_WEBSITE} />
+      <IncludedList items={c.includedWebsite} />
 
       {/* Languages */}
-      <h3 className="text-ice font-semibold text-sm mb-1 mt-6">🎁 Bonus: bilingual website, added for free</h3>
-      <p className="text-chrome text-xs mb-2">Choose up to two languages, included in your plan. English and French are the most common in Canada. Need more than two? Ask us; more languages may have an added fee.</p>
+      <h3 className="text-ice font-semibold text-sm mb-1 mt-6">{t.langTitle}</h3>
+      <p className="text-chrome text-xs mb-2">{t.langBody}</p>
       <div className="flex flex-wrap gap-2 mb-2">
         {LANGUAGES.map((lang) => {
           const on = data.languages.includes(lang);
@@ -973,92 +887,87 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
           return (
             <button key={lang} type="button" aria-pressed={on} disabled={full}
               className={`btn text-sm ${on ? "btn-primary" : "btn-glass"}`} onClick={() => toggleLanguage(lang)}>
-              {on ? "✓ " : ""}{lang}
+              {on ? "✓ " : ""}{c.langNames[lang] ?? lang}
             </button>
           );
         })}
       </div>
       {data.languages.includes("Other") && (
-        <input className="intake-input mb-2" placeholder="Which language? (e.g. Punjabi)" value={data.otherLanguage}
+        <input className="intake-input mb-2" placeholder={t.otherLangPh} value={data.otherLanguage}
           onChange={(e) => patch({ otherLanguage: e.target.value })} />
       )}
 
       {/* Web address */}
-      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Your web address</h3>
+      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">{t.addrTitle}</h3>
       <div className="grid gap-3 mb-2">
         <Choice selected={data.domain === "subdomain"} onClick={() => patch({ domain: "subdomain" })}>
-          <span className="text-ice font-semibold text-sm block">Free address · yourbusiness.bookfront.ca</span>
-          <span className="text-chrome text-sm">Ready on day one. You can switch to your own domain later.</span>
+          <span className="text-ice font-semibold text-sm block">{t.free}</span>
+          <span className="text-chrome text-sm">{t.freeBody}</span>
         </Choice>
         <Choice selected={data.domain === "own"} onClick={() => patch({ domain: "own" })}>
-          <span className="text-ice font-semibold text-sm block">Use a domain I already own · free</span>
-          <span className="text-chrome text-sm">We connect it for you. You keep paying your domain company as usual.</span>
+          <span className="text-ice font-semibold text-sm block">{t.own}</span>
+          <span className="text-chrome text-sm">{t.ownBody}</span>
         </Choice>
         <Choice selected={data.domain === "managed"} onClick={() => patch({ domain: "managed" })}>
           <span className="flex items-center justify-between gap-3">
             <span>
-              <span className="text-ice font-semibold text-sm block">Get me a .ca domain</span>
-              <span className="text-chrome text-sm">A simple name based on your business, like yourbusiness.ca. We buy it, renew it and look after it. Short or keyword names can cost much more, so we confirm the price first.</span>
+              <span className="text-ice font-semibold text-sm block">{t.ca}</span>
+              <span className="text-chrome text-sm">{t.caBody}</span>
             </span>
             <span className="shrink-0"><Price plus regular={EXTRAS.managedDomainMonthly} payable={withCode(data, EXTRAS.managedDomainMonthly)} suffix="/mo" /></span>
           </span>
         </Choice>
       </div>
       {data.domain === "own" && (
-        <input className="intake-input mb-2" placeholder="yourbusiness.ca" value={data.ownDomain}
+        <input className="intake-input mb-2" placeholder={t.ownPh} value={data.ownDomain}
           onChange={(e) => patch({ ownDomain: e.target.value })} />
       )}
       {data.domain === "managed" && (
         <>
-          <input className="intake-input mb-1" placeholder="The name you would like, e.g. yourbusiness.ca" maxLength={200}
+          <input className="intake-input mb-1" placeholder={t.wantedPh} maxLength={200}
             value={data.wantedDomain} onChange={(e) => patch({ wantedDomain: e.target.value })} />
-          <p className="text-chrome text-xs mb-2">
-            We check that it is free and confirm with you before buying. It is registered in your business&apos;s name, and we renew and look after it.
-            If you leave, we transfer it to you; a one-time {money(EXTRAS.domainReleaseFee)} transfer fee applies in your first 12 months.
-          </p>
+          <p className="text-chrome text-xs mb-2">{t.wantedNote}</p>
         </>
       )}
 
       {/* AI receptionist */}
-      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Optional add-ons</h3>
+      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">{t.addonsTitle}</h3>
       <AddonCard
-        title="📞 AI receptionist"
-        summary="Answers every call, books visits and answers questions about your prices and hours."
+        title={t.aiTitle}
+        summary={t.aiSummary}
         price={<Price plus regular={AI.regularMonthly} payable={withCode(data, AI.bundleMonthly)} suffix="/mo" />}
         checked={hasAI}
         onToggle={() => toggle("ai_receptionist")}
-        details={AI_ADDON_DETAILS}
+        details={c.aiDetails}
       >
         <label className="intake-addon-upgrade">
           <input type="checkbox" checked={hasPremium} onChange={() => toggle("ai_premium")} disabled={!hasAI} />
           <span>
-            <span className="text-ice font-semibold">Upgrade to Premium AI (+{money(AI.premiumMonthly)}/mo, not discounted)</span>
-            <span className="block text-chrome">Claude (5.5 Sonnet) or ChatGPT (GPT 6.1 Sol), for longer and more detailed calls. Most businesses don&apos;t need it.</span>
+            <span className="text-ice font-semibold">{t.premiumUp}</span>
+            <span className="block text-chrome">{t.premiumUpBody}</span>
           </span>
         </label>
-        <Link href="/ai-receptionist" target="_blank" className="text-ice underline text-xs">How the AI receptionist works</Link>
+        <Link href="/ai-receptionist" target="_blank" className="text-ice underline text-xs">{t.howAi}</Link>
       </AddonCard>
       <p className="text-chrome text-xs mt-3 mb-0">
-        The AI monthly fee is {AI.bundleOffPercent}% lower with a website ({money(AI.bundleMonthly)} instead of {money(AI.regularMonthly)}).
-        Coming soon: {ADDONS_SOON.join(" · ")}.
+        {t.aiLower} {t.soonPrefix} {c.soon.join(" · ")}.
       </p>
       <p className="text-chrome text-xs mt-2 mb-0">
-        Want a custom logo ({money(EXTRAS.logoDesign)} once; a simple text logo is free) or help running ads on Google, Facebook and Instagram (quoted)?
-        Tell us in the notes on the last screen.
+        {t.logoAds}
       </p>
 
       {/* Delivery */}
-      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">How fast should it go live?</h3>
+      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">{t.speedTitle}</h3>
       <div className="grid gap-3 mb-6">
         <Choice selected={data.delivery === "standard"} onClick={() => patch({ delivery: "standard" })}>
-          <span className="text-ice font-semibold text-sm block">Standard · {PRICING.standardDaysMin} to {PRICING.standardDaysMax} business days · included</span>
-          <span className="text-chrome text-sm">The usual pace. No extra fee.</span>
+          <span className="text-ice font-semibold text-sm block">{t.standard}</span>
+          <span className="text-chrome text-sm">{t.standardBody}</span>
         </Choice>
         <Choice selected={data.delivery === "priority"} onClick={() => patch({ delivery: "priority" })}>
           <span className="flex items-center justify-between gap-3">
             <span>
-              <span className="text-ice font-semibold text-sm block">Priority · {PRICING.priorityDays} business days</span>
-              <span className="text-chrome text-sm">Added to your total now.</span>
+              <span className="text-ice font-semibold text-sm block">{t.priority}</span>
+              <span className="text-chrome text-sm">{t.priorityBody}</span>
             </span>
             <span className="shrink-0"><Price plus regular={PRICING.priorityFee} payable={withCode(data, PRICING.priorityFee)} /></span>
           </span>
@@ -1072,29 +981,31 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
 
 // ── Step 4b: AI receptionist only ──────────────────────────────────
 function StepAIOptions({ data, patch }: StepProps) {
+  const c = useIntakeCopy();
+  const t = c.s4ai;
   const hasPremium = data.addons.includes("ai_premium");
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Your AI receptionist</h2>
+      <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
       <p className="text-chrome mb-4 text-sm">
-        Here&apos;s what&apos;s included.{" "}
-        <Link href="/ai-receptionist" target="_blank" className="text-ice underline">How it works</Link>
+        {t.lead}{" "}
+        <Link href="/ai-receptionist" target="_blank" className="text-ice underline">{t.how}</Link>
       </p>
-      <IncludedList items={INCLUDED_AI} />
+      <IncludedList items={c.includedAi} />
 
-      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">Which AI answers your calls</h3>
+      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">{t.which}</h3>
       <div className="grid gap-3 mb-6">
         <Choice selected={!hasPremium} onClick={() => patch({ addons: data.addons.filter((a) => a !== "ai_premium") })}>
-          <span className="text-ice font-semibold text-sm block">Standard · included</span>
-          <span className="text-chrome text-sm">Uses ChatGPT (GPT 5.4 mini). Best for everyday calls: bookings, hours, prices and directions. Extra minutes: {money(AI.extraPackPrice)} per {AI.extraPackMinutes}-minute pack.</span>
+          <span className="text-ice font-semibold text-sm block">{t.standard}</span>
+          <span className="text-chrome text-sm">{t.standardBody}</span>
         </Choice>
         <Choice selected={hasPremium} onClick={() => patch({ addons: [...data.addons.filter((a) => a !== "ai_premium"), "ai_premium"] })}>
           <span className="flex items-center justify-between gap-3">
             <span>
-              <span className="text-ice font-semibold text-sm block">Premium</span>
-              <span className="text-chrome text-sm">A smarter AI (Claude 5.5 Sonnet or ChatGPT GPT 6.1 Sol) for longer, more detailed calls. It doesn&apos;t add minutes.</span>
+              <span className="text-ice font-semibold text-sm block">{t.premium}</span>
+              <span className="text-chrome text-sm">{t.premiumBody}</span>
             </span>
-            <span className="intake-price-now shrink-0">+{money(AI.premiumMonthly)}/mo</span>
+            <span className="intake-price-now shrink-0">+{c.$(AI.premiumMonthly)}{c.perMonth}</span>
           </span>
         </Choice>
       </div>
@@ -1104,17 +1015,18 @@ function StepAIOptions({ data, patch }: StepProps) {
 }
 
 function Referral({ data, patch }: StepProps) {
+  const c = useIntakeCopy();
   return (
     <label className="block">
-      <span className="text-ice font-semibold text-sm">Referred by another business?</span>
+      <span className="text-ice font-semibold text-sm">{c.referral.title}</span>
       <input
         className="intake-input mt-2"
         value={data.referrer}
-        placeholder="Their business name"
+        placeholder={c.referral.ph}
         onChange={(e) => patch({ referrer: e.target.value })}
       />
       <span className="text-chrome text-xs">
-        If we confirm the referral, we apply another {PRICING.referralOffPercent}% off before billing.
+        {c.referral.note}
       </span>
     </label>
   );
@@ -1122,6 +1034,9 @@ function Referral({ data, patch }: StepProps) {
 
 // ── Step 5: Review & pay ───────────────────────────────────────────
 function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps & { onSubmit: () => void; onBack: () => void; submitting: boolean }) {
+  const c = useIntakeCopy();
+  const t = c.s5;
+  const $ = c.$;
   const [agreed, setAgreed] = useState(false);
   const [draftCode, setDraftCode] = useState(data.promoCode);
   const [codeRejected, setCodeRejected] = useState(false);
@@ -1129,9 +1044,8 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const hasAI = !website || data.addons.includes("ai_receptionist");
   const quote = computeQuote({ plan: data.plan as Plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
   const savedNow = Math.round((quote.todayRegular - quote.todayPayable) * 100) / 100;
-  const nextCharge = longDate(oneMonthAfter(new Date()));
+  const nextCharge = longDate(oneMonthAfter(new Date()), c.dateLocale);
   const savedMonthly = Math.round((quote.monthlyLater - quote.monthlyPayable) * 100) / 100;
-  const standard = `${PRICING.standardDaysMin} to ${PRICING.standardDaysMax} business days`;
 
   const applyCode = () => {
     const code = draftCode.trim();
@@ -1141,14 +1055,12 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">Review and pay</h2>
-      <p className="text-chrome mb-6 text-sm">
-        Today you pay the first-month fee: the one-time setup and your first month together. The monthly fee starts on {nextCharge}, on the same card.
-      </p>
+      <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
+      <p className="text-chrome mb-6 text-sm">{t.lead(nextCharge)}</p>
 
       {/* Promo code */}
       <div className="intake-field">
-        <label className="intake-label" htmlFor="promo">Discount code</label>
+        <label className="intake-label" htmlFor="promo">{t.code}</label>
         <div className="intake-code-row">
           <input
             id="promo"
@@ -1159,87 +1071,85 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
             onChange={(e) => { setDraftCode(e.target.value); setCodeRejected(false); }}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
           />
-          <button type="button" className="btn btn-glass" onClick={applyCode}>Apply</button>
+          <button type="button" className="btn btn-glass" onClick={applyCode}>{t.apply}</button>
         </div>
         {quote.codeApplied ? (
           <p className="intake-promo is-on mt-2" role="status">
-            ✓ CHRISTMAS applied. You save {money(savedNow)} today{savedMonthly > 0 ? ` and ${money(savedMonthly)} a month for your first ${PRICING.launchMonths} months` : ""}.
+            {t.applied($(savedNow), savedMonthly > 0 ? $(savedMonthly) : null, PRICING.launchMonths)}
           </p>
         ) : codeRejected ? (
           <span className="text-chrome text-xs">
-            We don&apos;t know that code. If you have another code, you can enter it on the payment page.
+            {t.unknown}
           </span>
         ) : null}
       </div>
 
       {/* Quote */}
       <div className="pane p-4 mb-4">
-        <QuoteBlock title={`First-month fee, today (${longDate(new Date())})`} lines={[...quote.dueNowLines, ...quote.monthlyLines.map((l) => ({ ...l, label: `${l.label}: first month` }))]} regular={quote.todayRegular} payable={quote.todayPayable} suffix="" />
+        <QuoteBlock title={t.today(longDate(new Date(), c.dateLocale))} lines={[...quote.dueNowLines.map((l) => ({ ...l, label: c.lines[l.key] })), ...quote.monthlyLines.map((l) => ({ ...l, label: c.firstMonthOf(c.lines[l.key]) }))]} regular={quote.todayRegular} payable={quote.todayPayable} suffix="" />
         <div className="h-px bg-white/10 my-3" />
-        <QuoteBlock title={`Monthly, from ${nextCharge}`} lines={quote.monthlyLines} regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
+        <QuoteBlock title={t.monthlyFrom(nextCharge)} lines={quote.monthlyLines.map((l) => ({ ...l, label: c.lines[l.key] }))} regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
         <p className="text-chrome text-xs mt-3 m-0">
-          Your next payment is on <strong className="text-ice">{nextCharge}</strong>, then on the same day each month.
-          {hasAI && ` The AI receptionist includes ${AI.includedMinutes} minutes of calls a month.`}
+          {t.next} <strong className="text-ice">{nextCharge}</strong>{t.nextAfter}
+          {hasAI && t.aiMinutes}
         </p>
         <p className="text-chrome text-xs mt-2 m-0">
-          Prices in CAD, before GST. Crossed-out amounts are the regular prices.
-          {quote.codeApplied && ` The discounted monthly price is for your first ${PRICING.launchMonths} months; after that it is ${money(quote.monthlyLater)}/mo.`}
-          {website && ` Two change requests a month are included; extra ones are ${money(EXTRAS.extraRevision)} each.`}
-          {website && data.languages.length > 0 && ` Languages: ${chosenLanguages(data).join(" and ")}.`}
+          {t.cad}
+          {quote.codeApplied && t.codeLater(PRICING.launchMonths, $(quote.monthlyLater))}
+          {website && t.changes}
+          {website && data.languages.length > 0 && t.languages(chosenLanguages(data).map((l) => c.langNames[l] ?? l).join(t.and))}
         </p>
       </div>
 
       {/* When it will be ready */}
       <div className="pane p-4 mb-4 text-sm text-chrome">
-        <p className="text-ice font-semibold m-0 mb-1">When it will be ready</p>
+        <p className="text-ice font-semibold m-0 mb-1">{t.readyTitle}</p>
         <ul className="portal-list portal-list-yes m-0">
           {website && (
             <li>
-              Website: {data.delivery === "priority" ? `${PRICING.priorityDays} business days (Priority)` : standard}, counted from the day we have your services, team and hours.
+              {t.readyWeb(data.delivery === "priority" ? t.readyPriority : t.readyStandard)}
             </li>
           )}
           {hasAI && (
-            <li>AI receptionist: {standard}, counted from the day you have given us everything it should know: hours, services, prices and common questions.</li>
+            <li>{t.readyAi(t.readyStandard)}</li>
           )}
         </ul>
       </div>
 
       <div className="intake-field">
-        <label className="intake-label" htmlFor="notes">Anything else? (optional)</label>
+        <label className="intake-label" htmlFor="notes">{t.notes}</label>
         <textarea id="notes" className="intake-input" rows={4} maxLength={NOTES_MAX}
-          placeholder="Special requests, instructions, or questions for us."
+          placeholder={t.notesPh}
           value={data.notes} onChange={(e) => patch({ notes: e.target.value })} />
-        <span className="text-chrome text-xs">Sent to our team with your order. Please don&apos;t include card numbers or health details.</span>
+        <span className="text-chrome text-xs">{t.notesNote}</span>
       </div>
 
       <div className="pane p-4 mb-4 text-sm text-chrome">
         <p className="m-0">
-          <strong className="text-ice">{CANCEL.days}-day no-questions cancellation.</strong> Cancel within {CANCEL.days} days of today and we refund 100% of what you paid,
-          less any use beyond {CANCEL.freeMinutes} AI call minutes ({money(CANCEL.perMinute)} a minute) or {CANCEL.freeTexts} texts ({money(CANCEL.perText)} each).
-          After {CANCEL.days} days you can still cancel anytime: we stop billing that day, and the first-month fee is not refunded.{" "}
-          <Link href="/refund" target="_blank" className="text-ice underline">Refund policy</Link>
+          <strong className="text-ice">{t.cancelStrong}</strong> {t.cancel}{" "}
+          <Link href="/refund" target="_blank" className="text-ice underline">{t.refund}</Link>
         </p>
       </div>
 
       <label className="flex items-start gap-3 mb-4 text-sm text-chrome">
         <input type="checkbox" className="mt-1" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
         <span>
-          I&apos;ve read{" "}
-          <Link href={website ? "/services" : "/ai-receptionist"} target="_blank" className="text-ice underline">what&apos;s included</Link>{" "}
-          and <Link href="/pricing" target="_blank" className="text-ice underline">what isn&apos;t</Link>, and I agree to the{" "}
-          <Link href="/terms" target="_blank" className="text-ice underline">Terms</Link> and the{" "}
-          <Link href="/privacy" target="_blank" className="text-ice underline">Privacy policy</Link>.
+          {t.agree1}{" "}
+          <Link href={website ? "/services" : "/ai-receptionist"} target="_blank" className="text-ice underline">{t.agree2}</Link>{" "}
+          {t.agree3} <Link href="/pricing" target="_blank" className="text-ice underline">{t.agree4}</Link>{t.agree5}{" "}
+          <Link href="/terms" target="_blank" className="text-ice underline">{t.terms}</Link> {t.agree6}{" "}
+          <Link href="/privacy" target="_blank" className="text-ice underline">{t.privacy}</Link>.
         </span>
       </label>
 
       <div className="intake-nav flex-col gap-3">
         <button className="btn btn-primary w-full text-base py-4" onClick={onSubmit} disabled={!agreed || submitting}>
-          {submitting ? "Taking you to secure checkout…" : `Pay ${money(quote.todayPayable)} and get started`}
+          {submitting ? t.paying : t.pay($(quote.todayPayable))}
         </button>
-        <button className="btn btn-glass w-full" onClick={onBack}>← Back</button>
+        <button className="btn btn-glass w-full" onClick={onBack}>{c.back}</button>
         <p className="text-chrome text-xs text-center">
-          Secure payment by Stripe. Cancel the monthly anytime. Questions:{" "}
-          <a className="text-ice underline" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">Book a free call</a>.
+          {t.secure}{" "}
+          <a className="text-ice underline" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">{t.bookCall}</a>.
         </p>
       </div>
     </>
@@ -1255,6 +1165,8 @@ function QuoteBlock({
   payable: number;
   suffix: string;
 }) {
+  const c = useIntakeCopy();
+  const unit = suffix === "/mo" ? c.perMonth : suffix;
   return (
     <>
       <p className="text-ice font-semibold text-sm mb-2">{title}</p>
@@ -1263,19 +1175,19 @@ function QuoteBlock({
           <span className="text-chrome">{line.label}</span>
           <span className={`shrink-0 ${line.payable !== line.regular ? "intake-saved" : "text-ice"}`}>
             {line.payable !== line.regular && (
-              <span className="text-chrome line-through mr-2">{money(line.regular)}</span>
+              <span className="text-chrome line-through mr-2">{c.$(line.regular)}</span>
             )}
-            {money(line.payable)}{suffix}
+            {c.$(line.payable)}{unit}
           </span>
         </div>
       ))}
       <div className="flex justify-between mt-2 pt-2 border-t border-white/10">
-        <span className="text-ice font-semibold text-sm">Total</span>
+        <span className="text-ice font-semibold text-sm">{c.s5.total}</span>
         <span className={`font-semibold ${payable !== regular ? "intake-saved" : "text-ice"}`}>
           {payable !== regular && (
-            <span className="text-chrome line-through mr-2 font-normal">{money(regular)}</span>
+            <span className="text-chrome line-through mr-2 font-normal">{c.$(regular)}</span>
           )}
-          {money(payable)}{suffix}
+          {c.$(payable)}{unit}
         </span>
       </div>
     </>
@@ -1283,26 +1195,26 @@ function QuoteBlock({
 }
 
 function ConfirmationScreen({ data }: { data: IntakeData }) {
-  const days = data.delivery === "priority" ? String(PRICING.priorityDays) : `${PRICING.standardDaysMin} to ${PRICING.standardDaysMax}`;
+  const c = useIntakeCopy();
+  const t = c.done;
+  const days = data.delivery === "priority" ? t.daysPriority : t.daysStandard;
   const website = data.plan !== "ai_only";
   return (
     <div className="pane intake-pane text-center">
       <div className="text-5xl mb-4">🎉</div>
-      <h2 className="display text-2xl mb-3 text-ice">You&apos;re all set!</h2>
+      <h2 className="display text-2xl mb-3 text-ice">{t.title}</h2>
       <p className="text-chrome mb-2">
-        Thanks — we&apos;ve got your request for <strong className="text-ice">{data.businessName}</strong>.
+        {t.thanks} <strong className="text-ice">{data.businessName}</strong>.
       </p>
       <p className="text-chrome mb-6">
         {website
-          ? <>Next, we&apos;ll collect your services, team and hours, then build your site. We&apos;ll email
-            <strong className="text-ice"> {data.email}</strong> your receipt and the first draft within {days} business days of having your details.</>
-          : <>Next, we&apos;ll collect your hours, services and common questions to set up your AI receptionist. We&apos;ll email
-            <strong className="text-ice"> {data.email}</strong> your receipt and next steps.</>}{" "}
-        <a className="text-ice underline" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">Book a free call</a> if you want to talk it through.
+          ? <>{t.nextWeb(days)} <strong className="text-ice">{data.email}</strong>.</>
+          : <>{t.nextAi} <strong className="text-ice">{data.email}</strong>.</>}{" "}
+        <a className="text-ice underline" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">{t.bookCall}</a> {t.talk}
       </p>
-      <Link href="/onboarding" className="btn btn-primary mb-3">Add my details now →</Link>
+      <Link href="/onboarding" className="btn btn-primary mb-3">{t.addDetails}</Link>
       <div>
-        <Link href="/demos" className="btn btn-glass">See a demo while you wait</Link>
+        <Link href="/demos" className="btn btn-glass">{t.seeDemo}</Link>
       </div>
     </div>
   );

@@ -2,73 +2,61 @@
 
 import Link from "next/link";
 import { PageIntro, PortalShell } from "@/components/portal/PortalShell";
-import { CANCEL, EXTRAS, PRICING, money } from "@/lib/pricing";
+import { useSupportCopy } from "@/lib/i18n/context";
+import { PRICING } from "@/lib/pricing";
 
 /**
  * Support: where a customer goes for help with their site, their bill or their AI receptionist.
- * This is the support link on Stripe receipts and the checkout page. English for now.
+ * This is the support link on Stripe receipts and the checkout page. EN/FR/ES since 2026-11-18.
  */
 export function SupportView() {
+  const s = useSupportCopy();
   return (
     <PortalShell>
-      <PageIntro
-        eyebrow="Support"
-        title="How can we help?"
-        lead="Email is the fastest way to reach us. We reply within one business day, Monday to Friday, Alberta time."
-      />
+      <PageIntro eyebrow={s.eyebrow} title={s.title} lead={s.lead} />
 
       <section className="portal-section portal-spread">
         <div className="support-grid">
           <div className="pane support-card">
-            <h2>Contact us</h2>
+            <h2>{s.contactTitle}</h2>
             <ul>
-              <li>Email: <a href={`mailto:${PRICING.email}`}>{PRICING.email}</a></li>
-              <li>Phone: <a href={PRICING.phoneHref}>{PRICING.phoneDisplay}</a>. Our AI assistant answers day and night, takes a message and can book you a call.</li>
-              <li>Talk to a person: book a free 15-minute call.</li>
+              <li>{s.email} <a href={`mailto:${PRICING.email}`}>{PRICING.email}</a></li>
+              <li>{s.phone} <a href={PRICING.phoneHref}>{PRICING.phoneDisplay}</a>. {s.phoneNote}</li>
+              <li>{s.person}</li>
             </ul>
-            <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Book a 15-minute call</a>
+            <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{s.bookCall}</a>
           </div>
 
           <div className="pane support-card">
-            <h2>Change something on your website</h2>
-            <p>
-              Email us what you would like changed: hours, prices, photos, staff, wording. Two change requests a month are
-              included; more are {money(EXTRAS.extraRevision)} each. Most changes are done within two business days.
-            </p>
-            <a href={`mailto:${PRICING.email}?subject=${encodeURIComponent("Change request for my website")}`} className="btn btn-glass">Email a change request</a>
+            <h2>{s.changeTitle}</h2>
+            <p>{s.changeBody}</p>
+            <a href={`mailto:${PRICING.email}?subject=${encodeURIComponent(s.changeSubject)}`} className="btn btn-glass">{s.changeCta}</a>
           </div>
 
           <div className="pane support-card">
-            <h2>Billing, receipts and refunds</h2>
+            <h2>{s.billingTitle}</h2>
             <p>
-              Stripe emails a receipt for every payment to the address you signed up with. To update your card, get a copy of an
-              invoice or ask about a charge, email us from that address. Changed your mind? Cancel within {CANCEL.days} days of ordering for a full refund; the details are in our <Link href="/refund">refund policy</Link>.
+              {s.billingBody} <Link href="/refund">{s.refund}</Link>.
             </p>
           </div>
 
           <div className="pane support-card">
-            <h2>Cancel or pause</h2>
+            <h2>{s.cancelTitle}</h2>
             <p>
-              There is no contract. Email <a href={`mailto:${PRICING.email}?subject=${encodeURIComponent("Cancel my plan")}`}>{PRICING.email}</a> from
-              the address you signed up with, and we stop your plan at the end of the month you have paid for. See
-              the <Link href="/terms">Terms</Link>.
+              {s.cancel1} <a href={`mailto:${PRICING.email}?subject=${encodeURIComponent(s.cancelSubject)}`}>{PRICING.email}</a> {s.cancel2}{" "}
+              <Link href="/terms">{s.terms}</Link>.
             </p>
           </div>
 
           <div className="pane support-card">
-            <h2>AI receptionist</h2>
-            <p>
-              To change what your AI receptionist says, its hours, or where messages go, email us. If calls are not being
-              answered, email us with the time of the call and the number you called from, and we look at it the same business day.
-            </p>
+            <h2>{s.aiTitle}</h2>
+            <p>{s.aiBody}</p>
           </div>
 
           <div className="pane support-card">
-            <h2>Texts from Bookfront</h2>
+            <h2>{s.textsTitle}</h2>
             <p>
-              Reply STOP to any text to stop them, or HELP for help. What we send and when is on
-              our <Link href="/messaging">Messaging</Link> page, and how we handle your information is in
-              our <Link href="/privacy">Privacy Policy</Link>.
+              {s.texts1} <Link href="/messaging">{s.messaging}</Link> {s.texts2} <Link href="/privacy">{s.privacy}</Link>.
             </p>
           </div>
         </div>
