@@ -257,6 +257,8 @@ const sumLines = (lines: QuoteLine[], key: "regular" | "payable" | "later") =>
 
 /** The offer ends 31 December 2026 at 11:59 pm Alberta time (UTC-6 all year since 2026-11-01). */
 export const CHRISTMAS_ENDS_MS = Date.UTC(2027, 0, 1, 6, 0, 0);
+/** The offer is for the first this-many businesses (Harry, 2026-11-15); counted at checkout. */
+export const CHRISTMAS_CAP = 1000;
 
 /** True for the code CHRISTMAS (any case) while the offer runs (WEB-030). */
 export function isChristmasCode(code: string, now: number = Date.now()): boolean {

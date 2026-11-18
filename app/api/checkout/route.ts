@@ -2,6 +2,22 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { buildCheckoutSessionParams, type CheckoutInput } from "@/lib/checkout";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
+import { dbCount, isDbConfigured } from "@/lib/db";
+import { CHRISTMAS_CAP, isChristmasCode } from "@/lib/pricing";
+
+/**
+ * WEB-030: the CHRISTMAS offer is for the first 1,000 businesses. Paid live sign-ups record the code
+ * (signups.record.code). If the count cannot be read, the offer stays open rather than blocking a sale.
+ */
+async function christmasIsFull(): Promise<boolean> {
+  if (!isDbConfigured()) return false;
+  try {
+    return (await dbCount("signups", "mode=eq.live&record->>code=eq.CHRISTMAS")) >= CHRISTMAS_CAP;
+  } catch (err) {
+    console.error("[checkout] could not count CHRISTMAS sign-ups", err);
+    return false;
+  }
+}
 
 /**
  * Creates a Stripe Checkout Session for a new shop and returns its URL (ADR 0011).
@@ -32,6 +48,10 @@ export async function POST(req: NextRequest) {
   const text = (v: unknown, max: number) => typeof v === "string" && v.length <= max;
   if (!text(input.email, 200) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) || !text(input.businessName, 200) || !text(input.businessType, 60) || !Array.isArray(input.addons)) {
     return NextResponse.json({ error: "invalid_fields" }, { status: 400 });
+  }
+
+  if (isChristmasCode(input.code ?? "") && (await christmasIsFull())) {
+    return NextResponse.json({ error: "offer_full" }, { status: 409 });
   }
 
   const config = {

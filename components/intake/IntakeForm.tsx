@@ -245,6 +245,13 @@ function IntakeFormBody() {
           referrer: data.referrer,
         }),
       });
+      if (res.status === 409) {
+        // The CHRISTMAS offer is full (first 1,000 businesses): drop the code and say so.
+        patch({ promoCode: "" });
+        setSubmitting(false);
+        window.alert(c.s5.offerFull);
+        return;
+      }
       if (res.ok) {
         const { url } = (await res.json()) as { url?: string };
         if (url) {
