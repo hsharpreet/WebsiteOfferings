@@ -23,6 +23,13 @@ _Last updated: 2026-11-17 (evening) by lead. Older entries are in Git history._
 | Twilio texts | Approved for 10 texts a month. Resubmit only if texts start failing (error 30032 or 30035 in `sms_log`) |
 | truagenticai.com Insights | n8n workflow `TruInsightsPub001` (Mondays 9 AM) saves a WordPress draft and emails Harry a link to it; Harry publishes. The duplicate sign-up email from n8n is removed. Backups: `/root/.secrets/n8n-backup-2026-11-16/` |
 
+## 2026-11-18
+
+- Live: the call script says calls may be recorded; Privacy keeps recordings up to 2 years; the site
+  credit links to https://bookfront.ca; CHRISTMAS stops at 11:59 pm Alberta on 31 Dec 2026 (commit 82fd1a0).
+- Test site only: new home headline on branch `review/hero-wording` (Harry to review).
+- Retell: Harry published v9 (animated $9.99); a new draft exists for future changes.
+
 ## LIVE since 2026-11-17 night (commit 11b620c): first-month pricing — ADR 0020
 
 - Deployed to bookfront.ca after Harry said go live. Rollback image `bookfront:before-2026-11-17`.
