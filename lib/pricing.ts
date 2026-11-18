@@ -249,8 +249,12 @@ export interface Quote {
 const sumLines = (lines: QuoteLine[], key: "regular" | "payable" | "later") =>
   round2(lines.reduce((total, line) => total + line[key], 0));
 
-export function isChristmasCode(code: string): boolean {
-  return code.trim().toUpperCase() === "CHRISTMAS";
+/** The offer ends 31 December 2026 at 11:59 pm Alberta time (UTC-6 all year since 2026-11-01). */
+export const CHRISTMAS_ENDS_MS = Date.UTC(2027, 0, 1, 6, 0, 0);
+
+/** True for the code CHRISTMAS (any case) while the offer runs (WEB-030). */
+export function isChristmasCode(code: string, now: number = Date.now()): boolean {
+  return now < CHRISTMAS_ENDS_MS && code.trim().toUpperCase() === "CHRISTMAS";
 }
 
 /**

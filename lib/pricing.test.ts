@@ -7,6 +7,10 @@ describe("isChristmasCode", () => {
     expect(isChristmasCode("  christmas ")).toBe(true);
     expect(isChristmasCode("Christmas")).toBe(true);
   });
+  it("stops at 11:59 pm Alberta time on 31 December 2026", () => {
+    expect(isChristmasCode("CHRISTMAS", Date.UTC(2027, 0, 1, 5, 59))).toBe(true);
+    expect(isChristmasCode("CHRISTMAS", Date.UTC(2027, 0, 1, 6, 0))).toBe(false);
+  });
   it("rejects anything else", () => {
     expect(isChristmasCode("")).toBe(false);
     expect(isChristmasCode("XMAS")).toBe(false);
