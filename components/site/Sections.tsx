@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { BookButton } from "@/components/booking/BookingContext";
 import { useSiteChrome } from "@/lib/i18n/context";
 import { FrostIn, StaggerRow, ZoomIn } from "@/components/site/motion";
@@ -288,7 +287,7 @@ export function Footer({ site }: { site: TenantSite }) {
         <BookButton className="btn btn-primary self-start md:self-auto">{site.content.hero.ctaLabel}</BookButton>
       </div>
       <p className="m-0 mt-6 text-center text-xs text-chrome/80">
-        {chrome.by} <Link href="/" className="text-chrome underline underline-offset-2">Bookfront</Link>
+        {chrome.by} <a href="https://bookfront.ca" target="_blank" rel="noopener" className="text-chrome underline underline-offset-2">Bookfront</a>
       </p>
       <p className="m-0 mt-2 text-center text-xs text-chrome/70">{chrome.draftNote}</p>
     </footer>

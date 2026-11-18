@@ -26,7 +26,7 @@ export const PLAYBOOK: PlaybookSection[] = [
   {
     title: "The call, step by step",
     items: [
-      { q: "1. Say who you are", a: "\"Hi, this is [your name] calling from Bookfront, a Canadian company here in Alberta. Am I speaking with the owner or manager? ... Do you have one minute?\"" },
+      { q: "1. Say who you are", a: "\"Hi, this is [your name] calling from Bookfront, a Canadian company here in Alberta. This call may be recorded for quality and training purposes. Am I speaking with the owner or manager? ... Do you have one minute?\" Always say the recording sentence, even when you are not recording. If they ask you not to record, stop the recording and carry on, or offer to call back." },
       { q: "2. Say why you picked them", a: "Read the opening line on their card. It names something true about their business, such as their Google reviews or their website." },
       { q: "3. Say what we do, in one breath", a: "\"We build websites for local businesses, with online booking and text reminders built in. We do all the work, and you don't have to learn any software.\"" },
       { q: "4. Ask one question", a: "\"How do most of your clients book with you right now?\" Then listen. If they say by phone: \"And what happens to calls when you're with a client?\"" },

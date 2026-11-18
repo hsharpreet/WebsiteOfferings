@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BookButton, BookingProvider } from "@/components/booking/BookingContext";
 import { DemoPortalTop } from "@/components/site/DemoPortalTop";
@@ -33,7 +32,7 @@ export function SimpleSitePage({ site }: { site: TenantSite & { simple: SimpleLo
       <footer className="ss-footer">
         <div className="ss-wrap ss-footer-row">
           <span>© {site.name}</span>
-          <span>Website by <Link href="/">Bookfront</Link></span>
+          <span>Website by <a href="https://bookfront.ca" target="_blank" rel="noopener">Bookfront</a></span>
         </div>
       </footer>
       <MobileBar site={site} />

@@ -21,7 +21,7 @@ export interface LegalDocCopy {
 const en: LegalDocCopy = {
   privacyTitle: "Privacy",
   termsTitle: "Terms",
-  updated: "Updated 17 November 2026",
+  updated: "Updated 18 November 2026",
   back: "Back to Bookfront",
   offerTitle: "Christmas offer terms",
   offer: [
@@ -108,7 +108,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "How long we keep it",
-      p: "While the shop's subscription is active. After cancellation we delete or return the shop's client list within 30 days, except records we have to keep for tax or to answer a dispute.",
+      p: "While the shop's subscription is active. After cancellation we delete or return the shop's client list within 30 days, except records we have to keep for tax or to answer a dispute. Calls with our team or our AI line may be recorded, for quality, for training and as a record of what was agreed. We keep a recording for up to 2 years after the call, or, for a customer, until 2 years after the end of their subscription, and then delete it. You can ask us not to record a call.",
     },
     {
       h: "Your choices",
@@ -182,7 +182,7 @@ const en: LegalDocCopy = {
 const fr: LegalDocCopy = {
   privacyTitle: "Confidentialité",
   termsTitle: "Conditions",
-  updated: "Mis à jour le 17 novembre 2026",
+  updated: "Mis à jour le 18 novembre 2026",
   back: "Retour à Bookfront",
   offerTitle: "Conditions de l'offre des Fêtes",
   offer: [
@@ -269,7 +269,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Combien de temps",
-      p: "Tant que l'abonnement du commerce est actif. Après l'annulation, nous supprimons ou rendons la liste de clients dans les 30 jours, sauf les dossiers à garder pour l'impôt ou un différend.",
+      p: "Tant que l'abonnement du commerce est actif. Après l'annulation, nous supprimons ou rendons la liste de clients dans les 30 jours, sauf les dossiers à garder pour l'impôt ou un différend. Les appels avec notre équipe ou notre ligne IA peuvent être enregistrés, pour la qualité, la formation et comme trace de ce qui a été convenu. Nous gardons un enregistrement jusqu'à 2 ans après l'appel ou, pour un client, jusqu'à 2 ans après la fin de son abonnement, puis nous le supprimons. Vous pouvez demander que l'appel ne soit pas enregistré.",
     },
     {
       h: "Vos choix",
@@ -343,7 +343,7 @@ const fr: LegalDocCopy = {
 const es: LegalDocCopy = {
   privacyTitle: "Privacidad",
   termsTitle: "Condiciones",
-  updated: "Actualizado el 17 de noviembre de 2026",
+  updated: "Actualizado el 18 de noviembre de 2026",
   back: "Volver a Bookfront",
   offerTitle: "Condiciones de la oferta de Navidad",
   offer: [
@@ -430,7 +430,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Cuánto tiempo",
-      p: "Mientras la suscripción del negocio está activa. Después de cancelar, borramos o devolvemos la lista de clientes en 30 días, salvo lo que haya que guardar por impuestos o por un reclamo.",
+      p: "Mientras la suscripción del negocio está activa. Después de cancelar, borramos o devolvemos la lista de clientes en 30 días, salvo lo que haya que guardar por impuestos o por un reclamo. Las llamadas con nuestro equipo o nuestra línea de IA pueden grabarse, para calidad, capacitación y como registro de lo acordado. Guardamos una grabación hasta 2 años después de la llamada o, para un cliente, hasta 2 años después del fin de su suscripción, y luego la borramos. Puede pedir que no se grabe la llamada.",
     },
     {
       h: "Sus opciones",
