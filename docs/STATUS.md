@@ -27,7 +27,10 @@ _Last updated: 2026-11-17 (evening) by lead. Older entries are in Git history._
 
 - Live: the call script says calls may be recorded; Privacy keeps recordings up to 2 years; the site
   credit links to https://bookfront.ca; CHRISTMAS stops at 11:59 pm Alberta on 31 Dec 2026 (commit 82fd1a0).
-- Test site only: new home headline on branch `review/hero-wording` (Harry to review).
+- Live: new home headline (merged); sign-up, /demos rows, Support, success page and details form in
+  EN/FR/ES (`lib/i18n/intake.ts`, `support.ts`, `onboarding.ts`); CHRISTMAS closes after 1,000 paid live
+  sign-ups (`signups.record.code`, checkout returns 409 `offer_full`); French demo `/s/paws-pantry-fr`;
+  French times shown as "10 h" (commit 03cc9c3).
 - Retell: Harry published v9 (animated $9.99); a new draft exists for future changes.
 
 ## LIVE since 2026-11-17 night (commit 11b620c): first-month pricing — ADR 0020

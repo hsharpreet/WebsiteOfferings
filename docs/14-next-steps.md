@@ -40,12 +40,10 @@ studio), demos page in three groups, Supabase RLS fixed on `leads` and `call_log
    page player and for ads (Harry asked to hold this until he says so).
 4. **Calling from the laptop**: once Harry picks a service (Quo, Zoom Phone or Dialpad), note the
    number in `docs/20-leads.md` and the playbook.
-5. **WEB-030**: done for the date (code stops 31 Dec 2026 11:59 pm Alberta, 2026-11-18). Left: the
-   1,000 sign-up counter, and on 1 Jan remove the offer bar, home offer tile and code hints.
-   **Home headline** "We handle the tech. You run the business." and "Start my order" buttons are on
-   branch `review/hero-wording`, on the test site only, waiting for Harry. Merge to main when he says so.
-6. **French and Spanish** for the demo shop, `/support`, onboarding, the details note and the
-   sign-up form's new plan tile.
+5. **WEB-030**: done (date and 1,000 cap, 2026-11-18). On 1 Jan 2027 remove the offer bar, home offer
+   tile and launch prices from Pricing/AI pages (the code itself already stops).
+6. **French and Spanish**: done 2026-11-18 for sign-up, demos rows, Support, success page and details
+   form; French Paws & Pantry demo at /s/paws-pantry-fr. Left: customer emails, demo shop, /leads.
 7. **Call list clean-up job** (first rows due 2026-12-14).
 8. Lower priority, when Harry says "continue": record where each sign-up came from; anonymous
    visitor statistics beyond Google Analytics; a headless browser for websites that block our
