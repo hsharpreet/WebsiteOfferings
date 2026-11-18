@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { OFFER_LABEL } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
-import { AI_RECEPTIONIST as AI, EXTRAS, PRICING, money } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, CANCEL, EXTRAS, FIRST_MONTH, PLAN_NAMES, PRICING, longDate, money, oneMonthAfter } from "@/lib/pricing";
 
 /**
  * Bookfront's private call list. A caller signs in once, works through the businesses (best
@@ -60,10 +60,9 @@ const SCORE_LABELS: ["website" | "newWebsite" | "ai", string][] = [
   ["ai", "Likely to want an AI receptionist"],
 ];
 
-/** The date a monthly fee would first be charged if they signed up today: build time plus the free month. */
+/** The date of the second payment if they signed up today: the same day next month (ADR 0020). */
 function firstMonthlyDate(): string {
-  const d = new Date(Date.now() + PRICING.trialDaysStandard * 86_400_000);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", day: "numeric", month: "long", year: "numeric" }).format(d);
+  return longDate(oneMonthAfter(new Date()));
 }
 
 /**
@@ -80,31 +79,32 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
       <h3 className="leads-h">Prices · say them only if they ask</h3>
       {web && (
         <div className="leads-price-block">
-          <strong>Website (no appointments)</strong>
-          <p>Regular: {money(PRICING.setupRegular)} once to set up, then {money(PRICING.basicMonthlyRegular)} a month.</p>
-          <p className="leads-price-now">Christmas offer: {money(PRICING.setupLaunch)} once, then {money(PRICING.basicMonthlyLaunch)} a month for the first {PRICING.launchMonths} months.</p>
+          <strong>{PLAN_NAMES.basic} (no appointments)</strong>
+          <p>Regular: first month {money(FIRST_MONTH.basic)} (setup and first month together), then {money(PRICING.basicMonthlyRegular)} a month.</p>
+          <p className="leads-price-now">Christmas offer: first month {money(FIRST_MONTH.basicLaunch)}, then {money(PRICING.basicMonthlyLaunch)} a month for the first {PRICING.launchMonths} months.</p>
+          <p>Animated look: {money(EXTRAS.animatedMonthly)} a month more ({money(EXTRAS.animatedLaunch)} with the offer).</p>
           <p>Changes are {money(EXTRAS.extraRevision)} each.</p>
         </div>
       )}
       {web && (
         <div className="leads-price-block">
-          <strong>Website with booking (they take appointments)</strong>
-          <p>Regular: {money(PRICING.setupRegular)} once to set up, then {money(PRICING.monthlyRegular)} a month.</p>
-          <p className="leads-price-now">Christmas offer: {money(PRICING.setupLaunch)} once, then {money(PRICING.monthlyLaunch)} a month for the first {PRICING.launchMonths} months.</p>
+          <strong>{PLAN_NAMES.booking} (they take appointments)</strong>
+          <p>Regular: first month {money(FIRST_MONTH.booking)}, then {money(PRICING.monthlyRegular)} a month.</p>
+          <p className="leads-price-now">Christmas offer: first month {money(FIRST_MONTH.bookingLaunch)}, then {money(PRICING.monthlyLaunch)} a month for the first {PRICING.launchMonths} months.</p>
           <p>Online booking, reminder texts, two changes a month.</p>
         </div>
       )}
       {ai && (
         <div className="leads-price-block">
           <strong>AI receptionist{web ? " (added to a website)" : ""}</strong>
-          <p>Regular: {money(AI.setupFee)} once to set up, then {money(aiMonthly)} a month, with {AI.includedMinutes} minutes of calls.</p>
-          <p className="leads-price-now">Christmas offer: {money(AI.setupLaunch)} once, then {money(aiMonthlyOffer)} a month for the first {PRICING.launchMonths} months.</p>
+          <p>Regular: first month {money(AI.setupFee + aiMonthly)}, then {money(aiMonthly)} a month, with {AI.includedMinutes} minutes of calls.</p>
+          <p className="leads-price-now">Christmas offer: first month {money(AI.setupLaunch + aiMonthlyOffer)}, then {money(aiMonthlyOffer)} a month for the first {PRICING.launchMonths} months.</p>
+          <p>Premium AI pack +{money(AI.premiumMonthly)} a month. Extra minutes {money(AI.extraPackPrice)} per {AI.extraPackMinutes}, only if they run out.</p>
         </div>
       )}
       <div className="leads-price-block">
         <strong>Free with it</strong>
         <ul>
-          <li>The first month after going live.</li>
           {web && <li>The website in two languages (English and French).</li>}
           <li>No contract. Cancel anytime.</li>
         </ul>
@@ -112,9 +112,9 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
       <div className="leads-price-block">
         <strong>When they pay</strong>
         <ul>
-          <li>Today: only the one-time setup.</li>
-          <li>The monthly fee starts in the second month after going live. If they sign up today, that is about {firstMonthlyDate()}.</li>
-          <li>Not happy after that first paid month? They ask within {EXTRAS.guaranteeDays} days and get that month back. The setup fee is not refunded.</li>
+          <li>Today: the first-month fee (setup and the first month together).</li>
+          <li>The monthly fee starts one month later. If they sign up today, that is {firstMonthlyDate()}.</li>
+          <li>Changed their mind? Cancel within {CANCEL.days} days and they get 100% back (less use beyond {CANCEL.freeMinutes} call minutes or {CANCEL.freeTexts} texts). After that, cancel anytime; the first-month fee is not refunded.</li>
         </ul>
       </div>
       <div className="leads-price-block">

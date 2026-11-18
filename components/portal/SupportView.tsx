@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { PageIntro, PortalShell } from "@/components/portal/PortalShell";
-import { EXTRAS, PRICING, money } from "@/lib/pricing";
+import { CANCEL, EXTRAS, PRICING, money } from "@/lib/pricing";
 
 /**
  * Support: where a customer goes for help with their site, their bill or their AI receptionist.
@@ -42,8 +42,7 @@ export function SupportView() {
             <h2>Billing, receipts and refunds</h2>
             <p>
               Stripe emails a receipt for every payment to the address you signed up with. To update your card, get a copy of an
-              invoice or ask about a charge, email us from that address. Your first paid monthly fee is refundable for{" "}
-              {EXTRAS.guaranteeDays} days; the details are in our <Link href="/refund">refund policy</Link>.
+              invoice or ask about a charge, email us from that address. Changed your mind? Cancel within {CANCEL.days} days of ordering for a full refund; the details are in our <Link href="/refund">refund policy</Link>.
             </p>
           </div>
 

@@ -4,7 +4,7 @@ import { LegalDoc } from "@/components/legal/LegalDoc";
 export const metadata: Metadata = {
   title: "Refund policy — Bookfront",
   description:
-    "Monthly fees are refunded in full for your first 30 days after going live. One-time setup fees are not refunded once work has started.",
+    "Cancel within 7 days of your order for a 100% refund, no questions asked. After that, cancel anytime and billing stops that day.",
 };
 
 export default function RefundPage() {

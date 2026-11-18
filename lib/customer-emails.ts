@@ -18,7 +18,7 @@ const SIGN_OFF = [
 export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subject: string; text: string } {
   const test = record.mode === "test" ? "[TEST] " : "";
   const name = record.owner_name.trim().split(/\s+/)[0] || "there";
-  const website = record.ordered.includes("Website");
+  const website = record.ordered.includes("website");
   const detailsUrl = `${appUrl}/onboarding?session_id=${encodeURIComponent(record.stripe_session)}`;
   const lines = [
     `Hi ${name},`,
@@ -27,7 +27,7 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
     "",
     `You ordered: ${record.ordered}`,
     `Paid today: ${record.paid_today}`,
-    record.first_monthly_charge ? `First monthly charge: about ${record.first_monthly_charge}. Your first month after going live is free, so we move this date if you go live later.` : "",
+    record.first_monthly_charge ? `Today you paid your first-month fee (setup and your first month). Your next monthly charge: ${record.first_monthly_charge}. Changed your mind? Cancel within 7 days and we refund you in full.` : "",
     "Your receipt comes in a separate email from our payment provider, Stripe. It may show \"Link\" as the sender. On your card statement the charge has BOOKFRONT in its name.",
     "",
     "What happens next:",

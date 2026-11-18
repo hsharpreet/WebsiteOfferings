@@ -66,10 +66,10 @@ export function AIReceptionistView() {
               <div className="pane portal-plan-card mt-3">
                 <p className="portal-plan-label">{p.pricing.setupLabel}</p>
                 <p className="portal-plan-amount">
-                  <span className="portal-price-was">{$(AI.setupFee)}</span>
-                  {$(AI.setupLaunch)}
+                  <span className="portal-price-was">{$(AI.firstMonth)}</span>
+                  {$(AI.firstMonthLaunch)}
                 </p>
-                <p className="portal-plan-tag">{a.withCode} · {a.regular} {$(AI.setupFee)}</p>
+                <p className="portal-plan-tag">{a.withCode} · {a.regular} {$(AI.firstMonth)} · {p.pricing.freeMonth}</p>
               </div>
             </div>
             <div>

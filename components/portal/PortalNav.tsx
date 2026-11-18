@@ -4,15 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
-import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
-import { PRICING } from "@/lib/pricing";
+import { usePagesCopy } from "@/lib/i18n/context";
 
 /**
  * Site header for every marketing page: animated wordmark, page menu, language, booking and the
  * main call to action. On narrow screens the menu folds behind a "Menu" button (mobile first).
  */
 export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
-  const t = usePortalCopy();
   const p = usePagesCopy();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -23,7 +21,6 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
     { href: "/ai-receptionist", label: p.nav.ai },
     { href: "/pricing", label: p.nav.pricing },
     { href: "/demos", label: p.nav.demos },
-    { href: "/about", label: p.nav.about },
   ];
 
   return (
@@ -53,14 +50,22 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
               </Link>
             </li>
           ))}
+          <li>
+            {/* Contact us, highlighted, with the free call above it (Harry, 2026-11-17). */}
+            <Link
+              href="/about"
+              className="portal-menu-contact"
+              aria-current={pathname === "/about" ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              <span className="portal-menu-contact-kicker">{p.nav.aboutKicker}</span>
+              <span>{p.nav.about}</span>
+            </Link>
+          </li>
         </ul>
       </nav>
       <div className="portal-nav-tools">
         <LanguageSwitch />
-        <a className="portal-nav-call" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">
-          <span className="portal-nav-call-kicker">{t.callKicker}</span>
-          <span className="portal-nav-call-num">{t.callAction}</span>
-        </a>
       </div>
       {showRequest && (
         <div className="portal-nav-actions">

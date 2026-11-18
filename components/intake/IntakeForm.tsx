@@ -8,11 +8,16 @@ import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
 import { BOOKFRONT_SMS_OPT_IN } from "@/lib/sms-templates";
 import {
   AI_RECEPTIONIST as AI,
+  CANCEL,
   computeQuote,
   EXTRAS,
+  FIRST_MONTH,
   isChristmasCode,
   launchPrice,
+  longDate,
   money,
+  oneMonthAfter,
+  PLAN_NAMES,
   PRICING,
   type Delivery,
   type DomainChoice,
@@ -75,15 +80,15 @@ const INCLUDED_WEBSITE: [string, string, string][] = [
   ["✉️", "Reminders", "Confirmation, day-before and morning-of email reminders."],
   ["🎁", "Bonus: bilingual website", "English and French, added for free."],
   ["🌐", "A free web address", "Hosting, security and backups included."],
-  ["✏️", "Two change requests a month", `A new team member, a price or colour change, holiday hours. Extra ones ${money(EXTRAS.extraRevision)}.`],
+  ["✏️", "Changes", `With booking: two change requests a month (a new team member, a price, holiday hours). Otherwise, or beyond that, ${money(EXTRAS.extraRevision)} each.`],
 ];
 
 const INCLUDED_AI: [string, string, string][] = [
   ["📞", "A phone number answered by AI, 24/7", "Books, moves and cancels appointments and answers your FAQs."],
   ["⏱️", `${AI.includedMinutes} minutes of calls a month`, `About ${AI.includedCalls} calls. Uses the Standard AI.`],
   ["🗣️", "English, French or Spanish", "It always tells callers it's an automated assistant."],
-  ["🎁", "First month free", `Your first month after going live is on us, with ${AI.freeMonthMinutes} minutes of calls to try it.`],
-  ["🔓", "Cancel anytime", "No contract. Your first paid month is refunded if you ask within 30 days."],
+  ["✅", `${CANCEL.days}-day no-questions cancellation`, `Cancel within ${CANCEL.days} days and we refund everything you paid, less any use beyond ${CANCEL.freeMinutes} call minutes or ${CANCEL.freeTexts} texts.`],
+  ["🔓", "Cancel anytime after that", "No contract. We stop billing the day you cancel."],
 ];
 
 // Shown under the AI receptionist checkbox on the website plan.
@@ -93,8 +98,8 @@ const AI_ADDON_DETAILS = [
   `Up to ${AI.simultaneousCalls} calls at the same time, 24/7`,
   "English, French or Spanish, and your choice of voice",
   "A phone number for your AI, or forward the one you have",
-  `Your first month is free, with ${AI.freeMonthMinutes} minutes of calls to try it`,
-  `One-time setup ${money(AI.setupFee)}, added to what you pay now. Cancel anytime.`,
+  `First-month fee ${money(AI.firstMonth)} (setup and your first month; ${money(AI.setupFee + AI.bundleMonthly)} with a website), then the monthly fee`,
+  `Cancel within ${CANCEL.days} days for a full refund (less use beyond ${CANCEL.freeMinutes} minutes), or anytime after that`,
 ];
 
 const TOTAL_STEPS = 5;
@@ -367,28 +372,14 @@ function RunningTotal({ data }: { data: IntakeData }) {
   return (
     <div className="intake-running" aria-live="polite">
       <span>
-        <span className="intake-running-label">Today</span>
-        <Price regular={quote.dueNowRegular} payable={quote.dueNowPayable} />
+        <span className="intake-running-label">First-month fee, today</span>
+        <Price regular={quote.todayRegular} payable={quote.todayPayable} />
       </span>
       <span>
-        <span className="intake-running-label">Then, after your free first month</span>
+        <span className="intake-running-label">Then monthly from {longDate(oneMonthAfter(new Date()))}</span>
         <Price regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
       </span>
     </div>
-  );
-}
-
-/** A big tick-box tile for step 2. */
-function PickTile({ checked, onToggle, title, body, children }: { checked: boolean; onToggle: () => void; title: string; body: string; children: ReactNode }) {
-  return (
-    <label className={`pane intake-pick${checked ? " is-on" : ""}`}>
-      <input type="checkbox" checked={checked} onChange={onToggle} />
-      <span className="intake-pick-text">
-        <span className="text-ice font-semibold text-sm block">{title}</span>
-        <span className="text-chrome text-sm block">{body}</span>
-        <span className="intake-pick-prices">{children}</span>
-      </span>
-    </label>
   );
 }
 
@@ -512,54 +503,346 @@ function AddonCard({
 }
 
 // ── Step 2: Plan + business type ───────────────────────────────────
+// A build-your-plan grid, like a computer maker's configurator (Harry, 2026-11-17): one row per
+// product, the plain version on the left and its upgrade on the right, with a summary beside it
+// that says what is paid today and from which date the monthly fee runs (ADR 0020).
+
+type InfoKey = "basic" | "booking" | "animated" | "ai" | "premium" | "minutes";
+
+const INFO: Record<InfoKey, { title: string; items: string[] }> = {
+  basic: {
+    title: `${PLAN_NAMES.basic}: what's included`,
+    items: [
+      "A custom-built, modern website: your services or products, prices, photos and reviews",
+      "Opening hours, Google Maps pin and one-tap directions",
+      "Tap-to-call and contact details",
+      "A free web address, hosting, security and backups",
+      `Changes are ${money(EXTRAS.extraRevision)} each`,
+    ],
+  },
+  booking: {
+    title: `${PLAN_NAMES.booking}: what's included`,
+    items: [
+      `Everything in the ${PLAN_NAMES.basic}`,
+      "Online booking for your services, hours and team",
+      "Confirmation and reminder emails and texts",
+      "Two change requests a month",
+    ],
+  },
+  animated: {
+    title: "Animated design: what's included",
+    items: [
+      "The richer look of our animated demos: scroll scenes, motion and a custom hero",
+      "Works with either website, with or without booking",
+      `${money(EXTRAS.animatedMonthly)} a month on top of your website, or ${money(EXTRAS.animatedLaunch)} a month for 12 months with the code CHRISTMAS.`,
+    ],
+  },
+  ai: {
+    title: "AI receptionist: what's included",
+    items: AI_ADDON_DETAILS,
+  },
+  premium: {
+    title: "Premium AI pack: what's included",
+    items: [
+      "A stronger AI model (Claude 5.5 Sonnet or ChatGPT GPT 6.1 Sol) for longer or more complex calls",
+      "Recommended if you already know what you want an AI receptionist to handle",
+      "Just trying it out? Start with the Standard AI and add Premium any time",
+      "Same minutes as your plan; it adds no minutes",
+      `${money(AI.premiumMonthly)} a month, never discounted`,
+    ],
+  },
+  minutes: {
+    title: "Extra minutes pack",
+    items: [
+      `${AI.extraPackMinutes} more minutes for ${money(AI.extraPackPrice)}, used only after your ${AI.includedMinutes} included minutes run out`,
+      "Nothing to choose now: we email you when you reach 80% of your minutes and add a pack only if you say yes",
+      "Never discounted",
+    ],
+  },
+};
+
+function ConfigTile({
+  on, onClick, tag, upgrade = false, name, body, points, price, priceNote, was, sub, demoHref, demoLabel = "Demo", info, onInfo, disabled = false,
+}: {
+  on: boolean;
+  onClick: () => void;
+  tag: string;
+  upgrade?: boolean;
+  name: string;
+  body: string;
+  points?: string[];
+  price: string;
+  priceNote?: string;
+  was?: string;
+  sub?: string;
+  demoHref?: string;
+  demoLabel?: string;
+  info: InfoKey;
+  onInfo: (k: InfoKey) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="cfg-cell">
+      <button type="button" className={`pane cfg-tile${on ? " is-on" : ""}${upgrade ? " is-upgrade" : ""}`} aria-pressed={on} aria-disabled={disabled || undefined} onClick={disabled ? undefined : onClick}>
+        {!disabled && <span className="cfg-tick" aria-hidden>✓</span>}
+        <span className={`cfg-tag${upgrade ? " is-up" : ""}`}>{tag}</span>
+        <span className="cfg-name">{name}</span>
+        <span className="cfg-body">{body}</span>
+        {points && (
+          <span className="cfg-points">
+            {points.map((p) => <span key={p}>✓ {p}</span>)}
+          </span>
+        )}
+        <span className="cfg-price">
+          {priceNote && <span className="cfg-price-note">{priceNote}</span>}
+          {was && <span className="cfg-price-was">{was}</span>}
+          <span className="cfg-price-main">{price}</span>
+          {sub && <span className="cfg-price-sub">{sub}</span>}
+        </span>
+      </button>
+      <div className="cfg-links">
+        {demoHref && <a href={demoHref} target="_blank" rel="noopener">{demoLabel} ↗</a>}
+        <button type="button" onClick={() => onInfo(info)}>What&apos;s included</button>
+      </div>
+    </div>
+  );
+}
+
+function InfoPanel({ open }: { open: InfoKey | null }) {
+  if (!open) return null;
+  const info = INFO[open];
+  return (
+    <div className="cfg-info" aria-live="polite">
+      <p className="cfg-info-title">{info.title}</p>
+      <ul>{info.items.map((i) => <li key={i}>{i}</li>)}</ul>
+    </div>
+  );
+}
+
+/**
+ * The order summary beside the grid: what is paid today (the first-month fee, which bundles the
+ * one-time setup with the first month), from which date the monthly fee runs, the price lock and
+ * the bonuses. Dates are worked out from today.
+ */
+function PlanSummary({ data }: { data: IntakeData }) {
+  if (!data.plan) {
+    return (
+      <aside className="pane cfg-summary">
+        <p className="cfg-sum-title">Your plan</p>
+        <p className="text-chrome text-sm m-0">Pick a tile to see exactly what you pay today and each month after.</p>
+        <Bonuses website />
+      </aside>
+    );
+  }
+  const plan = data.plan as Plan;
+  const website = plan !== "ai_only";
+  const hasAI = !website || data.addons.includes("ai_receptionist");
+  const q = computeQuote({ plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
+  const offer = computeQuote({ plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: "CHRISTMAS" });
+  const today = new Date();
+  const next = oneMonthAfter(today);
+  const items = [
+    website ? (plan === "website_basic" ? (data.addons.includes("animated") ? PLAN_NAMES.animated : PLAN_NAMES.basic) : (data.addons.includes("animated") ? PLAN_NAMES.animatedBooking : PLAN_NAMES.booking)) : "",
+    hasAI ? PLAN_NAMES.ai : "",
+    hasAI && data.addons.includes("ai_premium") ? "Premium AI pack" : "",
+  ].filter(Boolean);
+
+  return (
+    <aside className="pane cfg-summary" aria-live="polite">
+      <p className="cfg-sum-title">Your plan</p>
+      <ul className="cfg-sum-items">{items.map((i) => <li key={i}>{i}</li>)}</ul>
+
+      <div className="cfg-sum-row">
+        <span>
+          <span className="cfg-sum-label">First-month fee</span>
+          <span className="cfg-sum-small">One-time setup + your first month</span>
+        </span>
+        <Price regular={q.todayRegular} payable={q.todayPayable} />
+      </div>
+      <div className="cfg-sum-row">
+        <span>
+          <span className="cfg-sum-label">Then monthly</span>
+          <span className="cfg-sum-small">Same card, cancel anytime</span>
+        </span>
+        <Price regular={q.monthlyRegular} payable={q.monthlyPayable} suffix="/mo" />
+      </div>
+
+      <ol className="cfg-sum-dates">
+        <li><strong>{longDate(today)}</strong>: you pay the first-month fee, {money(q.todayPayable)}.</li>
+        <li><strong>{longDate(next)}</strong>: your monthly fee of {money(q.monthlyPayable)} starts, then the same day each month.</li>
+      </ol>
+
+      {!q.codeApplied && (
+        <p className="cfg-sum-code">
+          🎄 With code <strong>CHRISTMAS</strong> (last step): {money(offer.todayPayable)} today, then {money(offer.monthlyPayable)}/mo for your first {PRICING.launchMonths} months.
+        </p>
+      )}
+      {q.codeApplied && (
+        <p className="cfg-sum-code">
+          🎄 CHRISTMAS applied: {money(q.monthlyPayable)}/mo for your first {PRICING.launchMonths} months, then {money(q.monthlyLater)}/mo.
+        </p>
+      )}
+
+      <p className="cfg-sum-lock">
+        <span aria-hidden>🔒</span>{" "}
+        {website
+          ? `Price lock: your regular website price stays the same for ${EXTRAS.priceLockYears} years.`
+          : `Price lock: your regular AI receptionist price stays the same for ${EXTRAS.aiPriceLockYears} years.`}
+        {website && hasAI && ` The AI receptionist price is locked for ${EXTRAS.aiPriceLockYears} years.`}
+      </p>
+
+      <Bonuses website={website} />
+      <p className="text-chrome text-xs m-0 mt-3">Prices in CAD, before GST.</p>
+    </aside>
+  );
+}
+
+/** The bonus box: styled like the upgrade tiles so it stands apart from the prices. */
+function Bonuses({ website }: { website: boolean }) {
+  return (
+    <div className="cfg-bonus">
+      <p className="cfg-bonus-title">🎁 Included with your order</p>
+      <ul>
+        {website && <li><strong>Bilingual website, free.</strong> English and French, or two languages you choose.</li>}
+        <li>
+          <strong>{CANCEL.days}-day no-questions cancellation.</strong> Cancel within {CANCEL.days} days and we refund 100% of what you paid.
+          {" "}The only exception is use beyond {CANCEL.freeMinutes} AI call minutes or {CANCEL.freeTexts} texts.{" "}
+          <Link href="/refund" target="_blank" className="underline">Details</Link>
+        </li>
+        <li><strong>Cancel anytime after that.</strong> No contract; we simply stop billing.</li>
+      </ul>
+    </div>
+  );
+}
+
 function StepPlanAndType({ data, patch }: StepProps) {
-  /** Which website plan is ticked, if any. Only one of the two can be. */
+  const [info, setInfo] = useState<{ row: number; key: InfoKey } | null>(null);
   const site: "" | "website" | "website_basic" = data.plan === "website" || data.plan === "website_basic" ? data.plan : "";
   const wantsWebsite = site !== "";
+  const animated = wantsWebsite && data.addons.includes("animated");
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
-  /** The plan and add-ons are derived from the tick boxes. */
-  const choose = (website: "" | "website" | "website_basic", ai: boolean) => {
-    const rest = data.addons.filter((a) => a !== "ai_receptionist" && (ai || a !== "ai_premium"));
-    if (website) patch({ plan: website, addons: ai ? [...rest, "ai_receptionist"] : rest });
-    else if (ai) patch({ plan: "ai_only", addons: rest });
+  const premium = wantsAI && data.addons.includes("ai_premium");
+  const code = isChristmasCode(data.promoCode);
+
+  /** Every tile writes the whole choice, so the plan and add-ons can never disagree. */
+  const set = (next: { site: "" | "website" | "website_basic"; animated: boolean; ai: boolean; premium: boolean }) => {
+    const keep = data.addons.filter((a) => !["animated", "ai_receptionist", "ai_premium"].includes(a));
+    const addons = [
+      ...keep,
+      ...(next.site && next.animated ? ["animated"] : []),
+      ...(next.site && next.ai ? ["ai_receptionist"] : []),
+      ...(next.ai && next.premium ? ["ai_premium"] : []),
+    ];
+    if (next.site) patch({ plan: next.site, addons });
+    else if (next.ai) patch({ plan: "ai_only", addons });
     else patch({ plan: "", addons: [] });
   };
+  const pickSite = (s: "website" | "website_basic", anim: boolean) => {
+    const same = site === s && animated === anim;
+    set({ site: same ? "" : s, animated: anim, ai: wantsAI, premium });
+  };
+  const toggleInfo = (row: number) => (key: InfoKey) =>
+    setInfo((cur) => (cur && cur.row === row && cur.key === key ? null : { row, key }));
+
+  const pay = (regular: number) => money(withCode(data, regular));
+  const was = (regular: number) => (code ? money(regular) : undefined);
+  /** "then $49.99/mo" under a first-month fee. */
+  const then = (monthly: number) => `then ${pay(monthly)}/mo${code ? ` for ${PRICING.launchMonths} months` : ""}${code ? "" : ` · ${money(launchPrice(monthly))}/mo with code CHRISTMAS`}`;
+  const plusAnim = (monthly: number) => `Total ${money(withCode(data, monthly) + withCode(data, EXTRAS.animatedMonthly))}/mo after the first month${code ? "" : ` · +${money(EXTRAS.animatedLaunch)}/mo with code CHRISTMAS`}`;
   const aiMonthly = wantsWebsite ? AI.bundleMonthly : AI.regularMonthly;
+  const aiFirst = AI.setupFee + aiMonthly;
 
   return (
     <>
-      <h2 className="display text-2xl mb-1 text-ice">What would you like?</h2>
-      <p className="text-chrome mb-4 text-sm">Pick a website, the AI receptionist, or a website and the AI receptionist. Each has a one-time setup fee today, then a monthly fee. Your first month is free.</p>
-      <div className="grid gap-3 mb-3">
-        <PickTile checked={site === "website_basic"} onToggle={() => choose(site === "website_basic" ? "" : "website_basic", wantsAI)}
-          title="🪟 A website"
-          body="Custom-built for you, with your services, prices, photos, map and reviews, plus hosting and security. For a business that does not take appointments. Changes are $25 each.">
-          <span><span className="intake-pick-label">One-time setup</span><Price regular={PRICING.setupRegular} payable={withCode(data, PRICING.setupRegular)} /></span>
-          <span><span className="intake-pick-label">Monthly</span><Price regular={PRICING.basicMonthlyRegular} payable={withCode(data, PRICING.basicMonthlyRegular)} suffix="/mo" /></span>
-        </PickTile>
-        <PickTile checked={site === "website"} onToggle={() => choose(site === "website" ? "" : "website", wantsAI)}
-          title="📅 A website with online booking"
-          body="Everything in the website, plus online booking for your team, reminder texts and emails, and two changes a month.">
-          <span><span className="intake-pick-label">One-time setup</span><Price regular={PRICING.setupRegular} payable={withCode(data, PRICING.setupRegular)} /></span>
-          <span><span className="intake-pick-label">Monthly</span><Price regular={PRICING.monthlyRegular} payable={withCode(data, PRICING.monthlyRegular)} suffix="/mo" /></span>
-        </PickTile>
-        <PickTile checked={wantsAI} onToggle={() => choose(site, !wantsAI)}
-          title={wantsWebsite ? "📞 Add the AI receptionist" : "📞 The AI receptionist"}
-          body={`A phone line answered by AI, 24/7, with ${AI.includedMinutes} minutes of calls a month. Works with or without a website.`}>
-          <span><span className="intake-pick-label">One-time setup</span><Price regular={AI.setupFee} payable={withCode(data, AI.setupFee)} /></span>
-          <span><span className="intake-pick-label">Monthly</span><Price regular={AI.regularMonthly} payable={withCode(data, aiMonthly)} suffix="/mo" /></span>
-          <span className={`intake-pick-deal${wantsWebsite ? " is-on" : ""}`}>
-            {wantsWebsite
-              ? `✓ ${AI.bundleOffPercent}% off the monthly fee, because you are getting a website too`
-              : `Get a website too and the AI monthly fee is ${AI.bundleOffPercent}% lower`}
-          </span>
-        </PickTile>
-      </div>
-      <p className="text-chrome text-xs mb-6">
-        Prices in CAD, before GST. Add-ons such as your own .ca domain, the Premium AI and Priority delivery are on the next screens.
+      <h2 className="display text-2xl mb-1 text-ice">Build your plan</h2>
+      <p className="text-chrome mb-5 text-sm">
+        Pick one website, then add what you like. Your first-month fee covers the setup and your first month; the monthly fee starts a month later.
       </p>
 
-      <h3 className="text-ice font-semibold mb-1">What type of business?</h3>
+      <div className="cfg-layout">
+        <div className="cfg-main">
+          <section className="cfg-row">
+            <div className="cfg-row-head">
+              <h3 className="cfg-row-title">🪟 {PLAN_NAMES.basic}</h3>
+              <span className="cfg-row-note">Your business online. No booking.</span>
+            </div>
+            <div className="cfg-grid">
+              <ConfigTile on={site === "website_basic" && !animated} onClick={() => pickSite("website_basic", false)}
+                tag="Business website" name={PLAN_NAMES.basic}
+                body="A modern, quick website made for your business."
+                points={["Services or products, prices, photos", "Hours, map, reviews, tap-to-call", "Hosting, security, free web address"]}
+                priceNote="First-month fee" price={pay(FIRST_MONTH.basic)} was={was(FIRST_MONTH.basic)} sub={then(PRICING.basicMonthlyRegular)}
+                demoHref="/s/paws-pantry" info="basic" onInfo={toggleInfo(1)} />
+              <ConfigTile on={site === "website_basic" && animated} onClick={() => pickSite("website_basic", true)}
+                tag="Upgrade" upgrade name={PLAN_NAMES.animated}
+                body="The same website with scroll scenes, motion and video-style effects."
+                points={["Everything on the left", "Animated hero and scroll scenes", "Stands out on phones"]}
+                priceNote="Add to your monthly" price={`+${pay(EXTRAS.animatedMonthly)}/mo`} was={was(EXTRAS.animatedMonthly)} sub={plusAnim(PRICING.basicMonthlyRegular)}
+                demoHref="/s/brentwood-dental" info="animated" onInfo={toggleInfo(1)} />
+            </div>
+            {info?.row === 1 && <InfoPanel open={info.key} />}
+          </section>
+
+          <section className="cfg-row">
+            <div className="cfg-row-head">
+              <h3 className="cfg-row-title">📅 {PLAN_NAMES.booking}</h3>
+              <span className="cfg-row-note">Clients book online, with text reminders.</span>
+            </div>
+            <div className="cfg-grid">
+              <ConfigTile on={site === "website" && !animated} onClick={() => pickSite("website", false)}
+                tag="Business website + booking" name={PLAN_NAMES.booking}
+                body={`Everything in the ${PLAN_NAMES.basic}, plus online booking.`}
+                points={["Booking for your services, hours and team", "Confirmation and reminder texts", "Two change requests a month"]}
+                priceNote="First-month fee" price={pay(FIRST_MONTH.booking)} was={was(FIRST_MONTH.booking)} sub={then(PRICING.monthlyRegular)}
+                demoHref="/s/stillwater" info="booking" onInfo={toggleInfo(2)} />
+              <ConfigTile on={site === "website" && animated} onClick={() => pickSite("website", true)}
+                tag="Upgrade" upgrade name={PLAN_NAMES.animatedBooking}
+                body="Online booking and reminders in the animated look."
+                points={["Everything on the left", "Animated hero and scroll scenes", "Booking button on every screen"]}
+                priceNote="Add to your monthly" price={`+${pay(EXTRAS.animatedMonthly)}/mo`} was={was(EXTRAS.animatedMonthly)} sub={plusAnim(PRICING.monthlyRegular)}
+                demoHref="/s/northline" info="animated" onInfo={toggleInfo(2)} />
+            </div>
+            {info?.row === 2 && <InfoPanel open={info.key} />}
+          </section>
+
+          <section className="cfg-row">
+            <div className="cfg-row-head">
+              <h3 className="cfg-row-title">📞 AI receptionist</h3>
+              <span className="cfg-row-note">{wantsWebsite ? "Optional: add it to your website" : "Add it to a website, or take it on its own"}</span>
+            </div>
+            <div className="cfg-grid cfg-grid-3">
+              <ConfigTile on={wantsAI} onClick={() => set({ site, animated, ai: !wantsAI, premium: false })}
+                tag={wantsWebsite ? "Add-on" : "On its own"} name="AI receptionist"
+                body="Answers your phone 24/7, books appointments and answers questions."
+                points={[`${AI.includedMinutes} minutes a month (about ${AI.includedCalls} calls)`, "Standard AI, great for everyday calls", "English, French or Spanish"]}
+                priceNote="First-month fee" price={pay(aiFirst)} was={was(aiFirst)} sub={then(aiMonthly)}
+                demoHref="/ai-receptionist" demoLabel="Hear a demo" info="ai" onInfo={toggleInfo(3)} />
+              <ConfigTile on={premium} onClick={() => set({ site, animated, ai: true, premium: !premium })}
+                tag="Pack · recommended" upgrade name="Premium AI pack"
+                body="A stronger AI model for longer or more detailed calls. Recommended if you know what you want it to handle; just trying it out? Standard is fine."
+                priceNote="Add to your monthly" price={`+${money(AI.premiumMonthly)}/mo`} sub="Turns on the AI receptionist too · adds no minutes"
+                info="premium" onInfo={toggleInfo(3)} />
+              <ConfigTile on={false} onClick={() => undefined} disabled
+                tag="Pack · only if needed" upgrade name="Extra minutes pack"
+                body={`${AI.extraPackMinutes} more minutes in a month you run out. We ask you first; nothing is charged now.`}
+                priceNote="When you need it" price={money(AI.extraPackPrice)} sub={`per ${AI.extraPackMinutes} minutes`}
+                info="minutes" onInfo={toggleInfo(3)} />
+            </div>
+            {info?.row === 3 && <InfoPanel open={info.key} />}
+            <p className={`cfg-deal${wantsWebsite && wantsAI ? " is-on" : ""}`}>
+              {wantsWebsite
+                ? `✓ ${AI.bundleOffPercent}% off the AI monthly fee, because you are getting a website too`
+                : `Get a website too and the AI monthly fee is ${AI.bundleOffPercent}% lower`}
+            </p>
+          </section>
+        </div>
+
+        <div className="cfg-side">
+          <PlanSummary data={data} />
+        </div>
+      </div>
+
+      <h3 className="text-ice font-semibold mb-1 mt-6">What type of business?</h3>
       <p className="text-chrome mb-4 text-sm">Choose the one that fits best.</p>
       <div className="intake-type-grid">
         {BUSINESS_TYPES.map((t) => (
@@ -838,12 +1121,6 @@ function Referral({ data, patch }: StepProps) {
 }
 
 // ── Step 5: Review & pay ───────────────────────────────────────────
-/** A date some days from now, e.g. "28 December 2026". */
-function dateInDays(days: number): string {
-  const d = new Date(Date.now() + days * 86400000);
-  return d.toLocaleDateString("en-CA", { day: "numeric", month: "long", year: "numeric" });
-}
-
 function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps & { onSubmit: () => void; onBack: () => void; submitting: boolean }) {
   const [agreed, setAgreed] = useState(false);
   const [draftCode, setDraftCode] = useState(data.promoCode);
@@ -851,7 +1128,8 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const website = data.plan !== "ai_only";
   const hasAI = !website || data.addons.includes("ai_receptionist");
   const quote = computeQuote({ plan: data.plan as Plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
-  const savedNow = quote.dueNowRegular - quote.dueNowPayable;
+  const savedNow = Math.round((quote.todayRegular - quote.todayPayable) * 100) / 100;
+  const nextCharge = longDate(oneMonthAfter(new Date()));
   const savedMonthly = Math.round((quote.monthlyLater - quote.monthlyPayable) * 100) / 100;
   const standard = `${PRICING.standardDaysMin} to ${PRICING.standardDaysMax} business days`;
 
@@ -865,7 +1143,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
     <>
       <h2 className="display text-2xl mb-1 text-ice">Review and pay</h2>
       <p className="text-chrome mb-6 text-sm">
-        You pay the one-time setup today. Your first month after going live is free, so the monthly fee starts later, on the same card.
+        Today you pay the first-month fee: the one-time setup and your first month together. The monthly fee starts on {nextCharge}, on the same card.
       </p>
 
       {/* Promo code */}
@@ -896,14 +1174,12 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 
       {/* Quote */}
       <div className="pane p-4 mb-4">
-        <QuoteBlock title="Due today (one-time)" lines={quote.dueNowLines} regular={quote.dueNowRegular} payable={quote.dueNowPayable} suffix="" />
+        <QuoteBlock title={`First-month fee, today (${longDate(new Date())})`} lines={[...quote.dueNowLines, ...quote.monthlyLines.map((l) => ({ ...l, label: `${l.label}: first month` }))]} regular={quote.todayRegular} payable={quote.todayPayable} suffix="" />
         <div className="h-px bg-white/10 my-3" />
-        <p className="intake-free-month">🎁 First month free</p>
-        <QuoteBlock title="Monthly, after your free first month" lines={quote.monthlyLines} regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
+        <QuoteBlock title={`Monthly, from ${nextCharge}`} lines={quote.monthlyLines} regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
         <p className="text-chrome text-xs mt-3 m-0">
-          Nothing monthly is charged today. Your first monthly payment is on about <strong className="text-ice">{dateInDays(quote.trialDays)}</strong>:
-          that allows for the build and then your free first month. If your launch is later, we move that date so the month after launch is still free.
-          {hasAI && ` The free month includes ${AI.freeMonthMinutes} minutes of AI calls; after that the plan has ${AI.includedMinutes} minutes a month.`}
+          Your next payment is on <strong className="text-ice">{nextCharge}</strong>, then on the same day each month.
+          {hasAI && ` The AI receptionist includes ${AI.includedMinutes} minutes of calls a month.`}
         </p>
         <p className="text-chrome text-xs mt-2 m-0">
           Prices in CAD, before GST. Crossed-out amounts are the regular prices.
@@ -938,8 +1214,9 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 
       <div className="pane p-4 mb-4 text-sm text-chrome">
         <p className="m-0">
-          <strong className="text-ice">Try it for a month, free.</strong> Still not happy after your first paid month?
-          Tell us within {EXTRAS.guaranteeDays} days of that payment and we refund that monthly fee. One-time setup fees are not refunded once work has started.{" "}
+          <strong className="text-ice">{CANCEL.days}-day no-questions cancellation.</strong> Cancel within {CANCEL.days} days of today and we refund 100% of what you paid,
+          less any use beyond {CANCEL.freeMinutes} AI call minutes ({money(CANCEL.perMinute)} a minute) or {CANCEL.freeTexts} texts ({money(CANCEL.perText)} each).
+          After {CANCEL.days} days you can still cancel anytime: we stop billing that day, and the first-month fee is not refunded.{" "}
           <Link href="/refund" target="_blank" className="text-ice underline">Refund policy</Link>
         </p>
       </div>
@@ -957,7 +1234,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 
       <div className="intake-nav flex-col gap-3">
         <button className="btn btn-primary w-full text-base py-4" onClick={onSubmit} disabled={!agreed || submitting}>
-          {submitting ? "Taking you to secure checkout…" : `Pay ${money(quote.dueNowPayable)} and get started`}
+          {submitting ? "Taking you to secure checkout…" : `Pay ${money(quote.todayPayable)} and get started`}
         </button>
         <button className="btn btn-glass w-full" onClick={onBack}>← Back</button>
         <p className="text-chrome text-xs text-center">

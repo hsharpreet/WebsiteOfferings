@@ -51,6 +51,15 @@ function albertaDate(epochSeconds: number): string {
     .format(new Date(epochSeconds * 1000));
 }
 
+/** The same day next month (clamped), as an Alberta "YYYY-MM-DD": the second monthly charge (ADR 0020). */
+function albertaNextMonth(epochSeconds: number): string {
+  const [y, m, d] = albertaDate(epochSeconds).split("-").map(Number);
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  const last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  return `${ny}-${String(nm).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+
 export function buildSignupRecord(session: PaidSession): SignupRecord {
   const m = session.metadata ?? {};
   const addons = (m.addons ?? "").split(",").filter(Boolean);
@@ -58,7 +67,7 @@ export function buildSignupRecord(session: PaidSession): SignupRecord {
   const ai = !website || addons.includes("ai_receptionist");
 
   const ordered = [
-    !website ? "" : m.plan === "website_basic" ? "Website (no booking)" : "Website with booking",
+    !website ? "" : m.plan === "website_basic" ? "Business website" : "Business website with online booking",
     ai ? "AI receptionist" : "",
     addons.includes("ai_premium") ? "Premium AI model" : "",
     m.delivery === "priority" ? "Priority delivery" : "",
@@ -91,7 +100,8 @@ export function buildSignupRecord(session: PaidSession): SignupRecord {
     referrer: m.referrer ?? "",
     code: m.christmas === "yes" ? "CHRISTMAS" : "",
     paid_today: `${((session.amount_total ?? 0) / 100).toFixed(2)} ${(session.currency ?? "cad").toUpperCase()}`,
-    first_monthly_charge: Number.isFinite(trialDays) && trialDays > 0 ? albertaDate(session.created + trialDays * 86400) : "",
+    // Checkouts before 2026-11-17 had a trial; since then the first month is paid today (ADR 0020).
+    first_monthly_charge: Number.isFinite(trialDays) && trialDays > 0 ? albertaDate(session.created + trialDays * 86400) : albertaNextMonth(session.created),
     notes: `${m.notes ?? ""}${m.notes_2 ?? ""}`,
     stripe_customer: idOf(session.customer),
     stripe_subscription: idOf(session.subscription),
@@ -117,7 +127,7 @@ const LABELS: [keyof SignupRecord, string][] = [
   ["referrer", "Referred by"],
   ["code", "Code"],
   ["paid_today", "Paid today"],
-  ["first_monthly_charge", "First monthly charge (move it in Stripe if go-live moves)"],
+  ["first_monthly_charge", "Next monthly charge"],
   ["notes", "Notes"],
   ["stripe_customer", "Stripe customer"],
   ["stripe_subscription", "Stripe subscription"],

@@ -62,4 +62,33 @@ export interface TenantSite {
   services: Service[];
   staff: StaffMember[];
   content: SiteContent;
+  /**
+   * Set for the plain, lightly-styled template (the $49 "Website" look, no scroll scenes).
+   * Absent = the animated template the first five demos use.
+   */
+  simple?: SimpleLook;
+}
+
+/** Colours and a few words for the simple template. */
+export interface SimpleLook {
+  /** Main brand colour (buttons, links), as a CSS colour. */
+  accent: string;
+  /** A soft background tint for alternate sections. */
+  tint: string;
+  /** Dark ink for headings. */
+  ink: string;
+  /** False = no online booking: the page offers call, email and directions instead. */
+  booking: boolean;
+  /** Short line above the headline, e.g. "Pet supplies in Kensington". */
+  eyebrow: string;
+  /** Heading of the services/products section. */
+  servicesTitle: string;
+  /** Three short highlights shown under the hero. */
+  highlights: { title: string; body: string }[];
+  /** Optional email shown in the contact section. */
+  email?: string;
+  /** The drawing in the hero card. */
+  glyph: "paw" | "leaf";
+  /** Prices are "from" amounts (products) rather than fixed service prices. */
+  pricesFrom?: boolean;
 }

@@ -34,8 +34,13 @@ describe("buildSignupRecord", () => {
   const record = buildSignupRecord(session);
 
   it("lists everything that was ordered in plain words", () => {
-    expect(record.ordered).toBe("Website with booking + AI receptionist + Premium AI model + Priority delivery + Managed .ca domain");
+    expect(record.ordered).toBe("Business website with online booking + AI receptionist + Premium AI model + Priority delivery + Managed .ca domain");
     expect(record.domain).toBe("Register for them: northlinebarber.ca");
+  });
+
+  it("next monthly charge is one month after the order when there is no trial", () => {
+    const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, trial_days: "" } });
+    expect(r.first_monthly_charge).toBe("2026-12-13");
   });
 
   it("uses Alberta dates and works out the first monthly charge", () => {

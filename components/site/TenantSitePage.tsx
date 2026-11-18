@@ -12,6 +12,7 @@ import { SignatureReveal } from "@/components/site/SignatureReveal";
 import { ParallaxDivider } from "@/components/site/ParallaxDivider";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { DemoPortalTop } from "@/components/site/DemoPortalTop";
+import { SimpleSitePage } from "@/components/site/SimpleSitePage";
 import type { TenantSite } from "@/lib/site/types";
 
 const KIND_THEME: Partial<Record<TenantSite["kind"], string>> = {
@@ -32,6 +33,7 @@ export function TenantSitePage({ site }: { site: TenantSite }) {
   const shown = useMemo(() => localizeDemo(site, locale), [site, locale]);
   const partial = !demoHasLocale(site.slug, locale);
   const themeClass = KIND_THEME[shown.kind] ?? "";
+  if (shown.simple) return <SimpleSitePage site={{ ...shown, simple: shown.simple }} />;
   return (
     <div className={themeClass}>
     <BookingProvider site={shown}>

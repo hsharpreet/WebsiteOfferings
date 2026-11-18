@@ -7,7 +7,7 @@ import { PortalShell, SectionHeading } from "@/components/portal/PortalShell";
 import { ScrollReveal } from "@/components/portal/ScrollReveal";
 import { RiseIn, TradeMarquee } from "@/components/portal/StageMotion";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
-import { EXTRAS, PRICING } from "@/lib/pricing";
+import { EXTRAS, FIRST_MONTH, PRICING } from "@/lib/pricing";
 
 /**
  * Home: what Bookfront is and why, in one scroll. Details live on their own pages —
@@ -49,8 +49,8 @@ export function HomeView() {
         <div className="pane portal-offer-tile">
           <p className="portal-eyebrow">🎄 {p.home.offer.eyebrow}</p>
           <h2 className="portal-offer-tile-from">
-            {p.home.offer.from(p.price(Math.ceil(PRICING.basicMonthlyLaunch)))}{" "}
-            <small>{p.home.offer.fromNote(p.price(PRICING.setupLaunch), EXTRAS.promoEnds)}</small>
+            {p.home.offer.from(p.price(PRICING.basicMonthlyLaunch))}{" "}
+            <small>{p.home.offer.fromNote(p.price(FIRST_MONTH.basicLaunch), EXTRAS.promoEnds)}</small>
           </h2>
           <ul className="portal-offer-tile-grid">
             {p.home.offer.bonuses.map((bonus) => (
@@ -65,7 +65,7 @@ export function HomeView() {
             <Link href="/pricing" className="btn btn-glass">{p.home.offer.cta} →</Link>
           </div>
           <p className="portal-offer-tile-small">
-            {p.home.offer.small(p.price(PRICING.setupRegular), p.price(PRICING.basicMonthlyRegular), PRICING.launchMonths, p.price(PRICING.monthlyRegular))}
+            {p.home.offer.small(p.price(FIRST_MONTH.basic), p.price(PRICING.basicMonthlyRegular), PRICING.launchMonths, p.price(PRICING.monthlyRegular))}
           </p>
         </div>
       </section>

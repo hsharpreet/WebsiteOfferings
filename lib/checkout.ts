@@ -1,15 +1,14 @@
 import type Stripe from "stripe";
-import { hasWebsite, isChristmasCode, trialDaysFor, type DomainChoice, type Plan } from "@/lib/pricing";
+import { hasWebsite, isChristmasCode, type DomainChoice, type Plan } from "@/lib/pricing";
 
 /**
  * Builds the Stripe Checkout Session for a new shop (ADR 0011, ADR 0016).
  *
- * One checkout, in `subscription` mode: the ONE-TIME fees are charged today and the monthly plan
- * is set up in the same step, so there is no second transaction with the customer.
- * - Website plan: today = website setup (+ priority) (+ AI setup when the AI is added).
- * - AI-only plan: today = AI setup.
- * The monthly items start billing after a trial of `trialDaysFor(...)` days: the build time plus
- * the free first month. If go-live moves, Harry moves the trial end date in Stripe.
+ * One checkout, in `subscription` mode, no trial (ADR 0020): the first invoice is the FIRST-MONTH
+ * FEE, i.e. the one-time setup part(s) plus the first month of every monthly item. Stripe then
+ * bills the monthly items again on the same day each month.
+ * - Website plan: setup for that plan (+ priority) (+ AI setup when the AI is added) + monthlies.
+ * - AI-only plan: AI setup + AI monthly.
  * CHRISTMAS is one coupon (`couponChristmas`): 60% off, repeating, restricted to the discounted
  * products, so it takes 60% off today's one-time fees and off the monthly fees for the first
  * 12 billed months, and leaves the Premium AI model at full price.
@@ -49,7 +48,10 @@ export interface CheckoutInput {
 }
 
 export interface CheckoutConfig {
+  /** Setup part of the first-month fee, Business website with booking ($200). */
   priceSetup: string;
+  /** Setup part of the first-month fee, Business website without booking ($150). Same product as priceSetup. */
+  priceSetupBasic?: string;
   pricePriority: string;
   priceMonthly: string;
   /** Monthly price of the Website plan without booking. Same Stripe product as `priceMonthly`, so the coupon covers it. */
@@ -61,6 +63,8 @@ export interface CheckoutConfig {
   priceAiSetup: string;
   priceAiPremium: string;
   priceManagedDomain: string;
+  /** Monthly "Animated design" upgrade ($9.99), a price on the website monthly product so CHRISTMAS covers it. */
+  priceAnimated?: string;
   /** Stripe coupon id for CHRISTMAS. If absent, Stripe's promo field is shown. */
   couponChristmas?: string;
   appUrl: string;
@@ -76,22 +80,27 @@ export function buildCheckoutSessionParams(
   const plan: Plan = input.plan ?? "website";
   const withWebsite = hasWebsite(plan);
   if (plan === "website_basic" && !config.priceMonthlyBasic) throw new Error("STRIPE_PRICE_MONTHLY_BASIC is not set");
+  if (plan === "website_basic" && !config.priceSetupBasic) throw new Error("STRIPE_PRICE_SETUP_BASIC is not set");
   const hasAI = !withWebsite || input.addons.includes("ai_receptionist");
   const hasPremium = hasAI && input.addons.includes("ai_premium");
   const managedDomain = withWebsite && input.domain === "managed";
   const christmas = isChristmasCode(input.code);
   const notes = (input.notes ?? "").trim().slice(0, NOTES_MAX);
 
-  // One-time fees, charged today on the first invoice.
+  // One-time parts of the first-month fee.
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
   if (withWebsite) {
-    lineItems.push({ price: config.priceSetup, quantity: 1 });
+    lineItems.push({ price: plan === "website_basic" ? (config.priceSetupBasic as string) : config.priceSetup, quantity: 1 });
     if (input.delivery === "priority") lineItems.push({ price: config.pricePriority, quantity: 1 });
   }
   if (hasAI) lineItems.push({ price: config.priceAiSetup, quantity: 1 });
 
-  // Monthly fees, billed from the end of the trial.
+  // Monthly fees: the first one is on today's invoice, then the same day every month.
   if (withWebsite) lineItems.push({ price: plan === "website_basic" ? config.priceMonthlyBasic : config.priceMonthly, quantity: 1 });
+  if (withWebsite && input.addons.includes("animated")) {
+    if (!config.priceAnimated) throw new Error("STRIPE_PRICE_ANIMATED is not set");
+    lineItems.push({ price: config.priceAnimated, quantity: 1 });
+  }
   if (managedDomain && config.priceManagedDomain) lineItems.push({ price: config.priceManagedDomain, quantity: 1 });
   if (hasAI) {
     const aiPrice = withWebsite ? (config.priceAiReceptionistBundle || config.priceAiReceptionist) : config.priceAiReceptionist;
@@ -99,7 +108,6 @@ export function buildCheckoutSessionParams(
   }
   if (hasPremium && config.priceAiPremium) lineItems.push({ price: config.priceAiPremium, quantity: 1 });
 
-  const trialDays = trialDaysFor(plan, input.delivery);
   const metadata: Record<string, string> = {
     business_name: input.businessName,
     business_type: input.businessType,
@@ -121,7 +129,6 @@ export function buildCheckoutSessionParams(
     addons: input.addons.join(","),
     referrer: input.referrer ?? "",
     christmas: christmas ? "yes" : "no",
-    trial_days: String(trialDays),
   };
 
   const params: Stripe.Checkout.SessionCreateParams = {
@@ -129,7 +136,6 @@ export function buildCheckoutSessionParams(
     customer_email: input.email,
     line_items: lineItems,
     subscription_data: {
-      trial_period_days: trialDays,
       // The business name on the subscription makes it easy to find at go-live.
       description: input.businessName.slice(0, 200),
       metadata: { business_name: input.businessName, plan, christmas: christmas ? "yes" : "no" },

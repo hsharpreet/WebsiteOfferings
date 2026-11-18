@@ -37,6 +37,20 @@ export function AboutView() {
         </div>
       </section>
 
+      <section className="portal-section portal-spread">
+        <div className="portal-two-up">
+          <div className="pane portal-list-pane">
+            <h2 className="section-title">{a.visionTitle}</h2>
+            {a.vision.map((para) => <p key={para} className="text-chrome">{para}</p>)}
+          </div>
+          <div className="pane portal-list-pane">
+            <h2 className="section-title">{a.parentTitle}</h2>
+            <p className="text-chrome">{a.parentBody}</p>
+            <a href={PRICING.parentSite} target="_blank" rel="noopener" className="btn btn-glass mt-2">{a.parentCta} ↗</a>
+          </div>
+        </div>
+      </section>
+
       <section id="contact" className="portal-section portal-spread">
         <div className="portal-two-up">
           <div className="pane portal-list-pane">

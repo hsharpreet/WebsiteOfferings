@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
-import { AI_RECEPTIONIST as AI, EXTRAS, PRICING } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, EXTRAS, FIRST_MONTH, PRICING } from "@/lib/pricing";
 
 interface ExtraRow {
   label: string;
@@ -56,6 +56,7 @@ export function PricingView() {
     { label: r.extras.domainEmail, sub: r.extras.domainEmailSub, value: r.extras.free },
     { label: r.extras.mailbox, sub: r.extras.mailboxSub, value: r.extras.quoted },
     { label: r.extras.domainRelease, sub: r.extras.domainReleaseSub, value: $(EXTRAS.domainReleaseFee) },
+    { label: r.extras.animated, sub: r.extras.animatedSub, value: `+${$(EXTRAS.animatedLaunch)}${mo} (${r.regular.toLowerCase()} ${$(EXTRAS.animatedMonthly)})` },
     { label: r.extras.priority, value: `${$(PRICING.priorityLaunch)} (${r.regular.toLowerCase()} ${$(PRICING.priorityFee)})` },
     { label: r.extras.revision, value: $(EXTRAS.extraRevision) },
     { label: r.extras.reviews, value: `${$(EXTRAS.liveReviewsLaunch)}${mo} (${r.regular.toLowerCase()} ${$(EXTRAS.liveReviewsRegular)})` },
@@ -78,8 +79,8 @@ export function PricingView() {
               <div>
                 <p className="portal-plan-label">{r.setupLabel}</p>
                 <p className="portal-plan-amount">
-                  <span className="portal-price-was">{$(PRICING.setupRegular)}</span>
-                  {$(PRICING.setupLaunch)}
+                  <span className="portal-price-was">{$(FIRST_MONTH.basic)}</span>
+                  {$(FIRST_MONTH.basicLaunch)}
                 </p>
               </div>
               <div>
@@ -91,9 +92,9 @@ export function PricingView() {
               </div>
             </div>
             <p className="portal-plan-tag">
-              {r.withCode}, {r.firstYear} · {r.regular} {$(PRICING.setupRegular)} + {$(PRICING.basicMonthlyRegular)}{mo}
+              {r.withCode}, {r.firstYear} · {r.regular} {$(FIRST_MONTH.basic)} → {$(PRICING.basicMonthlyRegular)}{mo}
             </p>
-            <p className="portal-plan-free">🎁 {r.freeMonth}</p>
+            <p className="portal-plan-free">🧾 {r.freeMonth}</p>
             <ul className="portal-list portal-list-yes">
               <li>{r.deliveryWebsite(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
               {r.basicPoints($(EXTRAS.extraRevision)).map((point) => <li key={point}>{point}</li>)}
@@ -112,8 +113,8 @@ export function PricingView() {
               <div>
                 <p className="portal-plan-label">{r.setupLabel}</p>
                 <p className="portal-plan-amount">
-                  <span className="portal-price-was">{$(PRICING.setupRegular)}</span>
-                  {$(PRICING.setupLaunch)}
+                  <span className="portal-price-was">{$(FIRST_MONTH.booking)}</span>
+                  {$(FIRST_MONTH.bookingLaunch)}
                 </p>
               </div>
               <div>
@@ -125,9 +126,9 @@ export function PricingView() {
               </div>
             </div>
             <p className="portal-plan-tag">
-              {r.withCode}, {r.firstYear} · {r.regular} {$(PRICING.setupRegular)} + {$(PRICING.monthlyRegular)}{mo}
+              {r.withCode}, {r.firstYear} · {r.regular} {$(FIRST_MONTH.booking)} → {$(PRICING.monthlyRegular)}{mo}
             </p>
-            <p className="portal-plan-free">🎁 {r.freeMonth}</p>
+            <p className="portal-plan-free">🧾 {r.freeMonth}</p>
             <ul className="portal-list portal-list-yes">
               <li>{r.deliveryWebsite(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
               {r.websitePoints.map((point) => <li key={point}>{point}</li>)}
@@ -141,8 +142,8 @@ export function PricingView() {
               <div>
                 <p className="portal-plan-label">{r.setupLabel}</p>
                 <p className="portal-plan-amount">
-                  <span className="portal-price-was">{$(AI.setupFee)}</span>
-                  {$(AI.setupLaunch)}
+                  <span className="portal-price-was">{$(AI.firstMonth)}</span>
+                  {$(AI.firstMonthLaunch)}
                 </p>
               </div>
               <div>
@@ -154,9 +155,9 @@ export function PricingView() {
               </div>
             </div>
             <p className="portal-plan-tag">
-              {r.withCode}, {r.firstYear} · {r.regular} {$(AI.setupFee)} + {$(AI.regularMonthly)}{mo}
+              {r.withCode}, {r.firstYear} · {r.regular} {$(AI.firstMonth)} → {$(AI.regularMonthly)}{mo}
             </p>
-            <p className="portal-plan-free">🎁 {r.aiFreeMonth(AI.freeMonthMinutes)}</p>
+            <p className="portal-plan-free">🧾 {r.aiFreeMonth(AI.includedMinutes)}</p>
             <ul className="portal-list portal-list-yes">
               <li>{r.aiBundle(AI.bundleOffPercent, `${$(AI.bundleMonthly)}${mo}`)}</li>
               <li>{r.deliveryAI(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>

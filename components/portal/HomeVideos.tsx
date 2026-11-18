@@ -22,6 +22,16 @@ export function HomeVideos() {
   const [muted, setMuted] = useState(true);
   const [seen, setSeen] = useState(false);
   const [playing, setPlaying] = useState(false);
+  /** Full screen with sound on: the standard API, or the iPhone video player (Harry, 2026-11-17). */
+  const fullScreen = () => {
+    const v = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!v) return;
+    setMuted(false);
+    if (v.paused) void v.play().catch(() => undefined);
+    if (v.requestFullscreen) void v.requestFullscreen().catch(() => v.webkitEnterFullscreen?.());
+    else v.webkitEnterFullscreen?.();
+  };
+
   /** People who ask their device for less motion get the poster and a play button, never autoplay. */
   const [calm] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -104,6 +114,9 @@ export function HomeVideos() {
         {!playing && (
           <button type="button" className="home-videos-play" onClick={toggle} aria-label={copy.play}>▶</button>
         )}
+        <button type="button" className="home-videos-full" onClick={fullScreen} aria-label={copy.fullScreen} title={copy.fullScreen}>
+          <span aria-hidden>⛶</span>
+        </button>
         <button type="button" className="home-videos-sound" onClick={() => setMuted((m) => !m)} aria-pressed={!muted}>
           <span aria-hidden>{muted ? "🔇" : "🔊"}</span> {muted ? copy.soundOn : copy.soundOff}
         </button>

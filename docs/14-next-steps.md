@@ -1,6 +1,6 @@
 # 14. Next steps
 
-_Updated 2026-11-16. Launch target: first paying shop by **Nov 27, 2026**.
+_Updated 2026-11-17. Launch target: first paying shop by **Nov 27, 2026**.
 Harry's own steps are in `../YOUR_STEPS.md`; current state is in `docs/STATUS.md`. Start the next
 session here._
 
@@ -23,13 +23,28 @@ removed · voiced ad with the name question.
 Two website plans live (ADR 0018) with a live checkout check · prices out of the Terms · home page
 video player · phone agent knowledge base updated · Notion: "Video, TikTok and ads plan".
 
+## Done on 2026-11-17 (on the test site)
+
+Plan grid on the sign-up form, animated design +$4.99 upgrade, two simple demos (pet shop, massage
+studio), demos page in three groups, Supabase RLS fixed on `leads` and `call_log`.
+
 ## Next session, in order
 
-1. **Phone agent prompt**: once Harry has started a new draft in Retell, run
-   `/root/retell_plans_2026-11-16.py` on the server; it adds the two plans and the price promise.
-2. **Harry's answer on the guarantee wording** (one money-back guarantee, or keep first month free
-   plus a refund on the first paid month). Then pricing page, home tile, refund page, Terms, call
-   list price box, phone agent.
+0. **Go-live of the 2026-11-17 work** (plan grid, first-month pricing ADR 0020, 7-day cancellation,
+   demos, header) once Harry has looked at bookfront-test and says "go live". Order matters:
+   a. `python3 /root/stripe_animated_price.py /opt/bookfront/.env` and
+      `python3 /root/stripe_prices_2026-11-17.py /opt/bookfront/.env`. The live key is a restricted
+      key (rk_live): if it cannot create prices, ask Harry to allow "Prices: write" or run it with a
+      full key he pastes into the env file himself.
+   b. Commit, push main, deploy (`git pull && docker compose up -d --build`). Check a live checkout
+      page shows $199.99 (then expire it).
+   c. Harry publishes Retell version 8; then `python3 /root/retell_firstmonth_2026-11-17.py --kb-only`.
+   d. French and Spanish for the step-2 grid, summary panel and /demos rows (English only today).
+   e. Existing subscriptions keep their old prices (none are live customers yet).
+
+1. Done 2026-11-17: phone agent draft (v8) and the guarantee wording (ADR 0020).
+2. **VoIP.ms texts for the Stillwater demo** once Harry's account and API keys are ready:
+   `docs/21-voipms-sms-plan.md`.
 3. **New versions of the ads** without a price card and without "three languages", for the home
    page player and for ads (Harry asked to hold this until he says so).
 4. **Calling from the laptop**: once Harry picks a service (Quo, Zoom Phone or Dialpad), note the

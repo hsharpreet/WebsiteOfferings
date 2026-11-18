@@ -10,6 +10,8 @@ const config: CheckoutConfig = {
   priceAiSetup: "price_ai_setup",
   priceAiPremium: "price_ai_premium",
   priceManagedDomain: "price_domain",
+  priceAnimated: "price_animated",
+  priceSetupBasic: "price_setup_basic",
   couponChristmas: "coupon_xmas",
   appUrl: "https://app.bookfront.ca",
 };
@@ -54,6 +56,14 @@ describe("buildCheckoutSessionParams", () => {
     }
   });
 
+  it("adds the animated design monthly on a website plan, and never on the AI receptionist alone", () => {
+    const basic = buildCheckoutSessionParams({ ...base, plan: "website_basic", addons: ["animated"] }, { ...config, priceMonthlyBasic: "price_basic" });
+    expect(prices(basic)).toEqual(["price_setup_basic", "price_basic", "price_animated"]);
+    const aiOnly = buildCheckoutSessionParams({ ...base, plan: "ai_only", addons: ["animated"] }, config);
+    expect(prices(aiOnly)).not.toContain("price_animated");
+    expect(() => buildCheckoutSessionParams({ ...base, addons: ["animated"] }, { ...config, priceAnimated: undefined })).toThrow();
+  });
+
   it("charges the setup today and sets up the monthly plan in the same checkout", () => {
     const p = buildCheckoutSessionParams(base, config);
     expect(p.mode).toBe("subscription");
@@ -61,12 +71,10 @@ describe("buildCheckoutSessionParams", () => {
     expect(p.customer_email).toBe("jordan@example.com");
   });
 
-  it("starts monthly billing after the build time plus the free first month", () => {
+  it("bills the first month today with no trial: monthly billing runs from the order date", () => {
     const standard = buildCheckoutSessionParams(base, config);
-    expect(standard.subscription_data?.trial_period_days).toBe(45);
-    expect(standard.metadata?.trial_days).toBe("45");
-    const priority = buildCheckoutSessionParams({ ...base, delivery: "priority" }, config);
-    expect(priority.subscription_data?.trial_period_days).toBe(35);
+    expect(standard.subscription_data?.trial_period_days).toBeUndefined();
+    expect(standard.metadata?.trial_days).toBeUndefined();
   });
 
   it("adds the priority line item only when priority is chosen", () => {
@@ -135,7 +143,7 @@ describe("buildCheckoutSessionParams — AI receptionist on its own", () => {
   it("charges the AI setup today and the regular AI monthly: no website, priority or domain", () => {
     const p = buildCheckoutSessionParams(aiOnly, config);
     expect(prices(p)).toEqual(["price_ai_setup", "price_ai"]);
-    expect(p.subscription_data?.trial_period_days).toBe(45);
+    expect(p.subscription_data?.trial_period_days).toBeUndefined();
   });
 
   it("applies the CHRISTMAS coupon to the AI plan too", () => {
@@ -162,5 +170,10 @@ describe("buildCheckoutSessionParams: the Website plan without booking", () => {
   });
   it("refuses to build a checkout when the basic price is not configured", () => {
     expect(() => buildCheckoutSessionParams({ ...base, plan: "website_basic" }, { ...config, priceMonthlyBasic: undefined })).toThrow();
+    expect(() => buildCheckoutSessionParams({ ...base, plan: "website_basic" }, { ...config, priceMonthlyBasic: "price_basic", priceSetupBasic: undefined })).toThrow();
+  });
+  it("uses the $150 basic setup on the Business website and the $200 one with booking", () => {
+    expect(prices(buildCheckoutSessionParams({ ...base, plan: "website_basic" }, { ...config, priceMonthlyBasic: "price_basic" }))[0]).toBe("price_setup_basic");
+    expect(prices(buildCheckoutSessionParams(base, config))[0]).toBe("price_setup");
   });
 });

@@ -39,11 +39,13 @@ export async function POST(req: NextRequest) {
     pricePriority: process.env.STRIPE_PRICE_PRIORITY!,
     priceMonthly: process.env.STRIPE_PRICE_MONTHLY!,
     priceMonthlyBasic: process.env.STRIPE_PRICE_MONTHLY_BASIC || undefined,
+    priceSetupBasic: process.env.STRIPE_PRICE_SETUP_BASIC || undefined,
     priceAiReceptionist: process.env.STRIPE_PRICE_AI_RECEPTIONIST!,
     priceAiReceptionistBundle: process.env.STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE || undefined,
     priceAiSetup: process.env.STRIPE_PRICE_AI_SETUP ?? "",
     priceAiPremium: process.env.STRIPE_PRICE_AI_PREMIUM ?? "",
     priceManagedDomain: process.env.STRIPE_PRICE_MANAGED_DOMAIN ?? "",
+    priceAnimated: process.env.STRIPE_PRICE_ANIMATED || undefined,
     couponChristmas: process.env.STRIPE_COUPON_CHRISTMAS || undefined,
     appUrl: process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin,
   };

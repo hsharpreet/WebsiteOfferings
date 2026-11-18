@@ -1,15 +1,23 @@
 /**
  * What the site charges. These numbers must match the Stripe prices (docs/18).
- * Two website plans since 2026-11-16 (ADR 0018), same $299 setup:
- *   "Website" (plan `website_basic`): $49/mo. No online booking, no included change requests.
- *   "Website with booking" (plan `website`): $99/mo. Booking, reminders, two changes a month.
- * Regular prices: website $299 setup + $49 or $99/mo; AI receptionist $299 setup + $249/mo
- * ($224.10/mo, 10% off, when ordered with a website); priority $249; managed .ca domain $4.99/mo.
- * The first month after go-live is free: monthly billing starts one month later (ADR 0016).
- * The code CHRISTMAS takes 60% off everything in the order: one-time fees at checkout, and
- * every monthly fee for the first 12 months after go-live. From month 13 the regular monthly
- * price applies. The Premium AI model and extra-minute packs are never discounted (they are
- * priced close to our per-minute cost).
+ *
+ * Since 2026-11-17 (ADR 0020) every plan has a FIRST-MONTH FEE paid on the day of the order. It
+ * bundles the one-time setup with the first month, so nobody hears "free month" and wonders what
+ * the catch is. Monthly billing then starts one month after the order, on the same day of the month.
+ *   Business website (plan `website_basic`): first month $199.99, then $49.99/mo.
+ *   Business website with online booking (plan `website`): first month $299.99, then $99.99/mo.
+ *   AI receptionist: first month $499.99, then $249.99/mo ($224.99/mo with a website, 10% off).
+ *   Animated design upgrade: +$9.99/mo on either website, from the first month ($4 with CHRISTMAS).
+ * In Stripe the first-month fee is two lines on the first invoice: the setup part (one-time) and
+ * the first monthly charge (the subscription starts billing right away, no trial).
+ *
+ * The code CHRISTMAS takes 60% off everything in the order: the first-month fee and every monthly
+ * fee for the first 12 months. From month 13 the regular monthly price applies. The Premium AI
+ * model and extra-minute packs are never discounted.
+ *
+ * Cancelling (ADR 0020): within 7 days of the order, a full refund of everything paid, less any
+ * use over the free trial allowance (100 call minutes, 100 texts). After 7 days, cancel anytime:
+ * billing stops, nothing more is charged, and the first-month fee is not refunded.
  */
 
 /** Price with the 60% CHRISTMAS discount, rounded to the cent the way Stripe rounds it. */
@@ -17,29 +25,29 @@ export function launchPrice(regular: number): number {
   return Math.round(regular * 40) / 100;
 }
 
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
 export const PRICING = {
-  setupRegular: 299,
-  setupLaunch: launchPrice(299),
-  /** "Website with booking": online booking, reminders and two change requests a month. */
-  monthlyRegular: 99,
-  monthlyLaunch: launchPrice(99),
-  /** "Website": the site, hosting and security. No booking; each change request is paid. */
-  basicMonthlyRegular: 49,
-  basicMonthlyLaunch: launchPrice(49),
+  /** Business website with online booking: setup part of the first-month fee. */
+  setupRegular: 200,
+  setupLaunch: launchPrice(200),
+  /** Business website with online booking: booking, reminders and two change requests a month. */
+  monthlyRegular: 99.99,
+  monthlyLaunch: launchPrice(99.99),
+  /** Business website (no booking): setup part of the first-month fee. */
+  basicSetupRegular: 150,
+  basicSetupLaunch: launchPrice(150),
+  /** Business website: the site, hosting and security. No booking; each change request is paid. */
+  basicMonthlyRegular: 49.99,
+  basicMonthlyLaunch: launchPrice(49.99),
   priorityFee: 249,
   priorityLaunch: launchPrice(249),
   /** Standard delivery is a range, counted from the day we have the customer's details. */
   standardDaysMin: 5,
   standardDaysMax: 10,
   priorityDays: 2,
-  /**
-   * Days from payment to the first monthly charge: the build time plus the free first month.
-   * Stripe runs this as a trial on the subscription; Harry moves the date if go-live moves.
-   */
-  trialDaysStandard: 45,
-  trialDaysPriority: 35,
   launchOffPercent: 60,
-  /** How many months of monthly fees the CHRISTMAS discount covers. */
+  /** How many months of monthly fees the CHRISTMAS discount covers (the first month is month 1). */
   launchMonths: 12,
   referralOffPercent: 15,
   phoneDisplay: "(855) 772-2650",
@@ -50,6 +58,8 @@ export const PRICING = {
   bookCallHref: "https://cal.com/harpreet-singh-qs7u6a/15min",
   /** Legal entity behind the Bookfront brand — must match carrier/payment registrations. */
   legalName: "Tru Agentic AI Inc.",
+  /** Parent company's website, linked from the Contact page. */
+  parentSite: "https://truagenticai.com",
   /** Federal (CBCA) corporation number and CRA business number — must match the Twilio registration. */
   corporationNumber: "1745833-9",
   businessNumber: "759274830",
@@ -66,26 +76,34 @@ export const PRICING = {
   aiLineLive: true,
 } as const;
 
+/** First-month fee of each website plan (setup + first month), regular and with the code. */
+export const FIRST_MONTH = {
+  basic: round2(PRICING.basicSetupRegular + PRICING.basicMonthlyRegular), // 199.99
+  basicLaunch: round2(PRICING.basicSetupLaunch + PRICING.basicMonthlyLaunch), // 80.00
+  booking: round2(PRICING.setupRegular + PRICING.monthlyRegular), // 299.99
+  bookingLaunch: round2(PRICING.setupLaunch + PRICING.monthlyLaunch), // 120.00
+} as const;
+
 /**
  * AI receptionist (Retell). Our cost is per minute (about C$0.16 Standard, C$0.22 Premium), so
- * the plan defines what is included. $249/mo covers 500 minutes on the Standard model, with or
- * without a website. Two optional packs, never discounted:
+ * the plan defines what is included. $249.99/mo covers 500 minutes on the Standard model. Two
+ * optional packs, never discounted:
  * - Premium AI model: +$49/mo. A stronger model; adds no minutes.
  * - Extra minutes: $129 for 500 more minutes in that month. Added when the 500 run out.
- * One-time setup $299 covers building the agent. Cancel anytime.
+ * First month $499.99 ($250 setup + the first month). Cancel anytime.
  */
 export const AI_RECEPTIONIST = {
-  regularMonthly: 249,
-  launchMonthly: launchPrice(249),
+  regularMonthly: 249.99,
+  launchMonthly: launchPrice(249.99),
   /** 10% off the AI monthly fee when it is ordered together with a website. */
   bundleOffPercent: 10,
-  bundleMonthly: 224.1,
-  bundleLaunchMonthly: launchPrice(224.1),
-  setupFee: 299,
-  setupLaunch: launchPrice(299),
+  bundleMonthly: 224.99,
+  bundleLaunchMonthly: launchPrice(224.99),
+  setupFee: 250,
+  setupLaunch: launchPrice(250),
+  firstMonth: 499.99,
+  firstMonthLaunch: round2(launchPrice(250) + launchPrice(249.99)),
   includedMinutes: 500,
-  /** Minutes included in the free first month (our cost is per minute). */
-  freeMonthMinutes: 100,
   /** Upgrade to a stronger model (Claude 5.5 Sonnet / GPT 6.1 Sol) for complex calls. */
   premiumMonthly: 49,
   /** Extra minutes are sold as a pack, used after the included minutes in the same month. */
@@ -97,6 +115,19 @@ export const AI_RECEPTIONIST = {
   simultaneousCalls: 5,
   /** Our estimate of one full-time front-desk hire in Canada, for the comparison table. */
   typicalWageMonthly: 3000,
+} as const;
+
+/**
+ * The 7-day no-questions cancellation (Harry, 2026-11-17, ADR 0020). Cancel within `days` of the
+ * order and we refund everything paid, keeping only use beyond the free trial allowance, at these
+ * rates (our cost plus a margin for running it).
+ */
+export const CANCEL = {
+  days: 7,
+  freeMinutes: 100,
+  freeTexts: 100,
+  perMinute: 0.25,
+  perText: 0.05,
 } as const;
 
 /** Reminder texts included with a website plan; extras are sold in blocks. ~1¢ each to us. */
@@ -114,11 +145,16 @@ export const EXTRAS = {
   domainReleaseFee: 50,
   /** A custom logo designed for the business, on request. A simple text logo is free. */
   logoDesign: 49,
+  /**
+   * "Animated design" upgrade on either website plan (Harry, 2026-11-17): the scroll scenes and
+   * motion of the five original demos. $9.99 a month, 60% off with CHRISTMAS ($4.00), so the code
+   * leaves it at about $4 (Harry, 2026-11-17). Same Stripe product as the website monthly fee.
+   */
+  animatedMonthly: 9.99,
+  animatedLaunch: launchPrice(9.99),
   /** Languages included in a website; more are quoted. */
   includedLanguages: 2,
   extraRevision: 25,
-  /** The first paid monthly fee is refundable for this many days after it is charged (see /refund). */
-  guaranteeDays: 30,
   /** Years the regular WEBSITE price stays the same after go-live. */
   priceLockYears: 5,
   /** Years the regular AI receptionist price stays the same. Shorter: its cost depends on call minutes. */
@@ -130,8 +166,33 @@ export const EXTRAS = {
   promoEnds: "31 December 2026",
 } as const;
 
+/** Plan names used everywhere (Harry, 2026-11-17: "Business website", never "simple"). */
+export const PLAN_NAMES = {
+  basic: "Business website",
+  booking: "Business website with online booking",
+  animated: "Animated business website",
+  animatedBooking: "Animated business website with online booking",
+  ai: "AI receptionist",
+} as const;
+
 export function money(amount: number): string {
   return Number.isInteger(amount) ? `$${amount.toLocaleString("en-CA")}` : `$${amount.toFixed(2)}`;
+}
+
+/**
+ * The same day next month (clamped to the month's last day), which is when Stripe takes the
+ * second monthly payment of a subscription that started on `from`.
+ */
+export function oneMonthAfter(from: Date): Date {
+  const y = from.getFullYear();
+  const m = from.getMonth() + 1;
+  const last = new Date(y, m + 1, 0).getDate();
+  return new Date(y, m, Math.min(from.getDate(), last), from.getHours(), from.getMinutes());
+}
+
+/** "November 17, 2026" in Alberta time. */
+export function longDate(d: Date): string {
+  return d.toLocaleDateString("en-CA", { timeZone: "America/Edmonton", year: "numeric", month: "long", day: "numeric" });
 }
 
 export type Delivery = "standard" | "priority";
@@ -151,7 +212,7 @@ export type DomainChoice = "subdomain" | "own" | "managed";
 export interface QuoteInput {
   /** Defaults to "website". */
   plan?: Plan;
-  /** "ai_receptionist" (website plan only — implied on ai_only) and "ai_premium". */
+  /** "ai_receptionist" (website plan only — implied on ai_only), "ai_premium" and "animated" (website plans only). */
   addons: string[];
   delivery: Delivery;
   domain?: DomainChoice;
@@ -171,26 +232,22 @@ export interface QuoteLine {
 
 export interface Quote {
   codeApplied: boolean;
+  /** One-time parts only (setup, priority). */
   dueNowRegular: number;
   dueNowPayable: number;
+  /** Paid on the day of the order: the one-time parts plus the first month. */
+  todayRegular: number;
+  todayPayable: number;
   monthlyRegular: number;
   monthlyPayable: number;
   /** Monthly total once the CHRISTMAS months are over (equals monthlyPayable without the code). */
   monthlyLater: number;
-  /** Days from payment to the first monthly charge (build time + the free first month). */
-  trialDays: number;
   dueNowLines: QuoteLine[];
   monthlyLines: QuoteLine[];
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
 const sumLines = (lines: QuoteLine[], key: "regular" | "payable" | "later") =>
   round2(lines.reduce((total, line) => total + line[key], 0));
-
-/** Days from payment to the first monthly charge. */
-export function trialDaysFor(plan: Plan, delivery: Delivery): number {
-  return hasWebsite(plan) && delivery === "priority" ? PRICING.trialDaysPriority : PRICING.trialDaysStandard;
-}
 
 export function isChristmasCode(code: string): boolean {
   return code.trim().toUpperCase() === "CHRISTMAS";
@@ -198,10 +255,10 @@ export function isChristmasCode(code: string): boolean {
 
 /**
  * The single source of truth for what the checkout shows and charges.
- * Due now = one-time items (website setup, optional priority build, AI setup).
- * Monthly = recurring items. The first month after go-live is free. With CHRISTMAS, `payable` on a monthly line
- * is the price for the first PRICING.launchMonths months; `regular` applies after that.
- * The Premium AI model is flat and never discounted.
+ * Today = one-time items (setup parts, optional priority build) + the first month of every monthly
+ * item. Monthly = recurring items, billed again one month after the order. With CHRISTMAS,
+ * `payable` on a monthly line is the price for the first PRICING.launchMonths months; `regular`
+ * applies after that. The animated upgrade and the Premium AI model are flat and never discounted.
  * Referral pricing is applied by Harry after the referral is confirmed (ADR 0011).
  */
 export function computeQuote(input: QuoteInput): Quote {
@@ -222,22 +279,29 @@ export function computeQuote(input: QuoteInput): Quote {
   const monthlyLines: QuoteLine[] = [];
 
   if (withWebsite) {
-    dueNowLines.push(line("Website setup", PRICING.setupRegular));
+    dueNowLines.push(
+      plan === "website_basic"
+        ? line(`${PLAN_NAMES.basic}: setup`, PRICING.basicSetupRegular)
+        : line(`${PLAN_NAMES.booking}: setup`, PRICING.setupRegular),
+    );
     if (input.delivery === "priority") {
       dueNowLines.push(line("Priority build (2 business days)", PRICING.priorityFee));
     }
     monthlyLines.push(
       plan === "website_basic"
-        ? line("Website monthly (no online booking)", PRICING.basicMonthlyRegular)
-        : line("Website with booking, monthly", PRICING.monthlyRegular),
+        ? line(`${PLAN_NAMES.basic}, monthly`, PRICING.basicMonthlyRegular)
+        : line(`${PLAN_NAMES.booking}, monthly`, PRICING.monthlyRegular),
     );
+    if (input.addons.includes("animated")) {
+      monthlyLines.push(line("Animated design", EXTRAS.animatedMonthly));
+    }
     if (input.domain === "managed") {
       monthlyLines.push(line(".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly));
     }
   }
 
   if (wantsAI) {
-    dueNowLines.push(line("AI receptionist setup", ai.setupFee));
+    dueNowLines.push(line("AI receptionist: setup", ai.setupFee));
     monthlyLines.push(
       withWebsite
         ? line(`AI receptionist (${ai.includedMinutes} min a month, ${ai.bundleOffPercent}% off with a website)`, ai.regularMonthly, true, ai.bundleMonthly)
@@ -248,14 +312,19 @@ export function computeQuote(input: QuoteInput): Quote {
     }
   }
 
+  const dueNowRegular = sumLines(dueNowLines, "regular");
+  const dueNowPayable = sumLines(dueNowLines, "payable");
+  const monthlyRegular = sumLines(monthlyLines, "regular");
+  const monthlyPayable = sumLines(monthlyLines, "payable");
   return {
     codeApplied,
-    dueNowRegular: sumLines(dueNowLines, "regular"),
-    dueNowPayable: sumLines(dueNowLines, "payable"),
-    monthlyRegular: sumLines(monthlyLines, "regular"),
-    monthlyPayable: sumLines(monthlyLines, "payable"),
+    dueNowRegular,
+    dueNowPayable,
+    todayRegular: round2(dueNowRegular + monthlyRegular),
+    todayPayable: round2(dueNowPayable + monthlyPayable),
+    monthlyRegular,
+    monthlyPayable,
     monthlyLater: sumLines(monthlyLines, "later"),
-    trialDays: trialDaysFor(plan, input.delivery),
     dueNowLines,
     monthlyLines,
   };

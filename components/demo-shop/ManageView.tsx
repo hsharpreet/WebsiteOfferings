@@ -172,7 +172,7 @@ export function ManageView({ data }: { data: ManageData }) {
             Online booking, reminder texts and one-tap confirm, move or cancel come with every Bookfront website. Fewer no-shows, no phone tag.
           </p>
           <div className="ds-actions">
-            <Link href="/request" className="btn btn-primary">Get my website</Link>
+            <Link href="/request" className="btn btn-primary">Start my order</Link>
             <Link href="/pricing" className="btn btn-glass">See prices</Link>
           </div>
         </div>

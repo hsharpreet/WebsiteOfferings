@@ -9,12 +9,13 @@ and pays a one-time setup fee; Harry builds and publishes their site from an adm
 One Next.js app serves every tenant; a site is JSON in Postgres rendered by shared templates.
 **Adding a customer never needs a deploy.**
 
-**Business model:** $299 CAD setup (one-time) + $99 CAD/month. AI receptionist $299 setup +
-$249/month (sold alone or with a website). 2 revision requests included per month; extras $25 each.
-AI monthly is 10% lower with a website. First month after go-live is free. Code CHRISTMAS: 60% off
-everything, monthly fees for the first 12 months. The first paid month is refundable for 30 days;
-one-time fees are not once work has started. Customers have no login: Stripe emails receipts, and
-they email us. See `docs/06-pricing.md`, ADR 0015, ADR 0016 (test site only until Harry says go). Cancel anytime.
+**Business model (ADR 0020, 2026-11-17):** every plan has a first-month fee (setup + month 1), then a
+monthly fee from one month later. Business website $199.99 then $49.99/mo; with online booking
+$299.99 then $99.99/mo; AI receptionist $499.99 then $249.99/mo (10% lower monthly with a website);
+animated design +$4.99/mo. Code CHRISTMAS: 60% off the first-month fee and 12 months of monthly fees.
+Cancel within 7 days for a full refund (less use over 100 AI minutes or 100 texts); after that cancel
+anytime, billing stops that day. Customers have no login: Stripe emails receipts, and they email us.
+See `lib/pricing.ts`, `docs/06-pricing.md`, ADR 0015 to 0020.
 
 Launch target: first paying shop by **Nov 27, 2026**. Market: Alberta, Canada. Currency: CAD.
 

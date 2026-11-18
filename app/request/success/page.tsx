@@ -7,7 +7,7 @@ import { TalkToPerson } from "@/components/onboarding/OnboardingForm";
 
 export const metadata: Metadata = {
   title: "Payment received — Bookfront",
-  description: "Thanks — your setup payment went through. Next, tell us your details.",
+  description: "Thanks — your first-month payment went through. Next, tell us your details.",
 };
 
 type Search = Promise<{ session_id?: string | string[] }>;
@@ -37,9 +37,9 @@ export default function CheckoutSuccessPage({ searchParams }: { searchParams: Se
           <div className="text-5xl mb-4">🎉</div>
           <h2 className="display text-2xl mb-3 text-ice">Payment received — thank you!</h2>
           <p className="text-chrome mb-6">
-            Your setup is paid and your receipt is on its way by email. Next, tell us your team,
+            Your first-month fee is paid and your receipt is on its way by email. Next, tell us your team,
             hours, services and prices so we can start: it is ready 5 to 10 business days after we have them.
-            Your first month after going live is free; the monthly fee starts after that, on the same card.
+            Today you paid your first-month fee; your monthly fee starts one month from today, on the same card. Changed your mind? Cancel within 7 days for a full refund.
           </p>
           <Suspense fallback={<Link href="/onboarding" className="btn btn-primary mb-3">Add my details →</Link>}>
             <DetailsLink searchParams={searchParams} />

@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-11-16 by lead. Older entries are in Git history._
+_Last updated: 2026-11-17 (evening) by lead. Older entries are in Git history._
 
 ## What is live
 
@@ -22,6 +22,56 @@ _Last updated: 2026-11-16 by lead. Older entries are in Git history._
 | Ads | Four vertical videos: `brag-output/`, `brag-output-demos/`, `brag-output-ai/` (silent) and `brag-output-ai-voice/` (the call, spoken, 39 s, with the name question). Each has `share-copy.txt` |
 | Twilio texts | Approved for 10 texts a month. Resubmit only if texts start failing (error 30032 or 30035 in `sms_log`) |
 | truagenticai.com Insights | n8n workflow `TruInsightsPub001` (Mondays 9 AM) saves a WordPress draft and emails Harry a link to it; Harry publishes. The duplicate sign-up email from n8n is removed. Backups: `/root/.secrets/n8n-backup-2026-11-16/` |
+
+## Changed on 2026-11-17, evening (test site only, not on bookfront.ca yet) — ADR 0020
+
+- **First-month fee pricing.** Business website $199.99 then $49.99/mo; with online booking $299.99
+  then $99.99/mo; AI receptionist $499.99 then $249.99/mo ($224.99 with a website); animated +$4.99/mo
+  from month 1. CHRISTMAS 60% off the first-month fee and 12 months. No Stripe trial any more: the first
+  invoice is setup + first month, then monthly on the same day. Proven on the test site with four
+  checkouts ($199.99, $84.99 animated with code, $120.00, $499.99).
+- **7-day no-questions cancellation** replaces "first month free" and the 30-day refund, everywhere:
+  sign-up form, Pricing, home tile, Terms, Refund, Offer terms (EN/FR/ES), welcome email, call list
+  price box and playbook, support page.
+- **Stripe test prices** made by `/root/stripe_prices_2026-11-17.py /opt/bookfront/.env.test` on the same
+  products as before (coupon still applies). New env var `STRIPE_PRICE_SETUP_BASIC` ($150). Old prices are
+  kept active for existing subscriptions. Backup of the env file in `/root/.secrets/`.
+- **Step 2 is wide on laptops** (1240 px): grid on the left, "Your plan" summary on the right with the
+  first-month fee, both dates (today and one month later), the code price, the price lock and a dashed
+  "Included with your order" bonus box. Rows separated by a rule. AI row has three tiles: AI receptionist,
+  Premium AI pack (recommended), Extra minutes pack (information only).
+- **Names**: "Business website", "Business website with online booking", "Animated business website";
+  "simple" is gone from customer-facing copy. "Your website includes" → "may include".
+- **Header**: "About" is now "Contact us", highlighted, with a small blinking "Free 15-min call" above it;
+  the separate call link and the footer Contact link are gone. Button: "Start my order" (FR "Commander",
+  ES "Hacer mi pedido"). Contact page has the vision and the Tru Agentic AI section with a link.
+- **/demos**: 1120 px wide, one row per plan (demo on the left, what it means on the right), animated
+  demos three across. Paws & Pantry and Stillwater have illustrated heroes (`public/portal/*.svg`) that
+  are also their thumbnails.
+- Call list drop-downs readable (dark list, light text). Home video has a full-screen button.
+- **Phone agent**: draft version 8 has the new prices and the 7-day rule (Harry publishes at go-live).
+  The knowledge base is shared with the live agent, so it changes at go-live:
+  `python3 /root/retell_firstmonth_2026-11-17.py --kb-only` (text in `/root/retell-kb-2026-11-17.md`).
+- VoIP.ms plan for Stillwater texts: `docs/21-voipms-sms-plan.md`.
+
+## Changed on 2026-11-17 (test site only, not on bookfront.ca yet)
+
+- **Sign-up step 2 is a plan grid** (ADR 0019): Website / Website with booking / AI receptionist rows,
+  plain tile left, upgrade right, "Demo" and "What's included" under each tile.
+- **Animated design upgrade:** +$4.99/mo flat on either website plan (`addons: ["animated"]`).
+  Stripe **test** price `price_1Ucp0tKIALrFelw6tZGcXikA` (product `prod_Ve7FrQegf3O4lJ`) is in
+  `.env.test`. **Live price not created yet:** at go-live run
+  `python3 /root/stripe_animated_price.py /opt/bookfront/.env` on the server first, or checkout
+  fails for anyone who ticks the animated tile.
+- **Two new demos in the simple look:** `/s/paws-pantry` (pet shop, no booking) and `/s/stillwater`
+  (massage studio, with booking). `/demos` now has three groups: Simple, Animated (+$4.99), and
+  booking texts / AI receptionist.
+- **Supabase advisor fixed:** tables `leads` and `call_log` (old, empty, unused) had row-level
+  security off. RLS is now on in the live database (migration `0005_rls_old_leads.sql`), and the
+  public key reads nothing from them.
+- Next.js 16.4.2 has a moderate advisory (GHSA-mfr8-8qww-v76h, `use cache` with
+  `unstable_cache`). We use neither. The local `next build` now refuses to run because of it; the
+  Docker build on the server still works. Patch to 16.4.6 when convenient.
 
 ## Decisions in force
 

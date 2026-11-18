@@ -3,6 +3,8 @@ import { brentwoodDental } from "@/lib/demo/dental";
 import { velvetNails } from "@/lib/demo/nail-studio";
 import { apexAuto } from "@/lib/demo/auto-detailing";
 import { rowanCourt } from "@/lib/demo/rowan-court";
+import { pawsPantry } from "@/lib/demo/paws-pantry";
+import { stillwater } from "@/lib/demo/stillwater";
 import { royalFades } from "@/lib/clients/royal-fades";
 import type { TenantSite } from "@/lib/site/types";
 
@@ -21,6 +23,8 @@ const DEMO_TENANTS: Record<string, TenantSite> = {
   [velvetNails.slug]: velvetNails,
   [apexAuto.slug]: apexAuto,
   [rowanCourt.slug]: rowanCourt,
+  [pawsPantry.slug]: pawsPantry,
+  [stillwater.slug]: stillwater,
 };
 
 const CLIENT_TENANTS: Record<string, TenantSite> = {
