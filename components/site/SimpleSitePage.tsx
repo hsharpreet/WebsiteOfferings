@@ -5,7 +5,7 @@ import { BookButton, BookingProvider } from "@/components/booking/BookingContext
 import { DemoPortalTop } from "@/components/site/DemoPortalTop";
 import { openStatus } from "@/lib/site/open-status";
 import type { SimpleLook, TenantSite, Weekday } from "@/lib/site/types";
-import { formatMinutes } from "@/lib/time/local";
+import { formatMinutes, formatMinutesFr } from "@/lib/time/local";
 import { useLocalNow } from "@/lib/time/use-clock";
 
 /**
@@ -15,6 +15,7 @@ import { useLocalNow } from "@/lib/time/use-clock";
  */
 export function SimpleSitePage({ site }: { site: TenantSite & { simple: SimpleLook } }) {
   const look = site.simple;
+  const w = wordsFor(look);
   const style = { "--ss-accent": look.accent, "--ss-tint": look.tint, "--ss-ink": look.ink } as CSSProperties;
   const page = (
     <div className="ss" style={style}>
@@ -32,7 +33,7 @@ export function SimpleSitePage({ site }: { site: TenantSite & { simple: SimpleLo
       <footer className="ss-footer">
         <div className="ss-wrap ss-footer-row">
           <span>© {site.name}</span>
-          <span>Website by <a href="https://bookfront.ca" target="_blank" rel="noopener">Bookfront</a></span>
+          <span>{w.by} <a href="https://bookfront.ca" target="_blank" rel="noopener">Bookfront</a></span>
         </div>
       </footer>
       <MobileBar site={site} />
@@ -42,6 +43,38 @@ export function SimpleSitePage({ site }: { site: TenantSite & { simple: SimpleLo
 }
 
 type Props = { site: TenantSite & { simple: SimpleLook } };
+
+/** The template's own words, per site language (the business's text comes from the site data). */
+const WORDS = {
+  en: {
+    by: "Website by", treatments: "Treatments", shop: "Shop", about: "About", visit: "Visit", book: "Book", call: "Call",
+    checking: "Checking today's hours", bookOnline: "Book online", walkIns: "Walk-ins welcome", anyTime: "Any time, in a minute",
+    reviews: (n: number) => `${n} Google reviews`, directions: "Get directions", bookThese: "Book any of these online",
+    inStore: "In store every day", bookArrow: "Book →", whoYouSee: "Who you will see", team: "Our team",
+    bookWith: (name: string) => `Book with ${name} →`, aboutUs: "About us", outOf: (n: number) => `${n} out of 5`,
+    hoursTitle: "Hours and location", openingHours: "Opening hours", to: "to", closed: "Closed",
+    address: "Address", phone: "Phone", email: "Email", callNum: (p: string) => `Call ${p}`,
+    questions: "Questions", goodToKnow: "Good to know", directionsShort: "Directions",
+    days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    price: (n: number, from?: boolean) => { const t = Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`; return from ? `from ${t}` : t; },
+    other: "Français",
+  },
+  fr: {
+    by: "Site web par", treatments: "Soins", shop: "Boutique", about: "À propos", visit: "Nous visiter", book: "Réserver", call: "Appeler",
+    checking: "Vérification des heures du jour", bookOnline: "Réserver en ligne", walkIns: "Sans rendez-vous", anyTime: "En tout temps, en une minute",
+    reviews: (n: number) => `${n} avis Google`, directions: "Itinéraire", bookThese: "Réservez en ligne",
+    inStore: "En magasin tous les jours", bookArrow: "Réserver →", whoYouSee: "Qui vous verrez", team: "Notre équipe",
+    bookWith: (name: string) => `Réserver avec ${name} →`, aboutUs: "À propos de nous", outOf: (n: number) => `${n} sur 5`,
+    hoursTitle: "Heures et adresse", openingHours: "Heures d'ouverture", to: "à", closed: "Fermé",
+    address: "Adresse", phone: "Téléphone", email: "Courriel", callNum: (p: string) => `Appeler le ${p}`,
+    questions: "Questions", goodToKnow: "Bon à savoir", directionsShort: "Itinéraire",
+    days: ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"],
+    price: (n: number, from?: boolean) => { const t = `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} $`; return from ? `à partir de ${t}` : t; },
+    other: "English",
+  },
+};
+const wordsFor = (look: SimpleLook) => WORDS[look.lang ?? "en"];
+
 
 const telHref = (phone: string) => `tel:+1${phone.replace(/\D/g, "").slice(-10)}`;
 const dirHref = (q: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
@@ -57,6 +90,7 @@ function MainAction({ site, className = "ss-btn", children }: Props & { classNam
 }
 
 function Header({ site }: Props) {
+  const w = wordsFor(site.simple);
   return (
     <header className="ss-header">
       <div className="ss-wrap ss-header-row">
@@ -65,11 +99,12 @@ function Header({ site }: Props) {
           {site.wordmark}
         </a>
         <nav className="ss-nav" aria-label="Sections">
-          <a href="#services">{site.simple.booking ? "Treatments" : "Shop"}</a>
-          <a href="#about">About</a>
-          <a href="#visit">Visit</a>
+          <a href="#services">{site.simple.booking ? w.treatments : w.shop}</a>
+          <a href="#about">{w.about}</a>
+          <a href="#visit">{w.visit}</a>
+          {site.simple.altLangHref && <a href={site.simple.altLangHref} lang={site.simple.lang === "fr" ? "en" : "fr"}>{w.other}</a>}
         </nav>
-        <MainAction site={site} className="ss-btn ss-btn-sm">{site.simple.booking ? "Book" : "Call"}</MainAction>
+        <MainAction site={site} className="ss-btn ss-btn-sm">{site.simple.booking ? w.book : w.call}</MainAction>
       </div>
     </header>
   );
@@ -77,11 +112,12 @@ function Header({ site }: Props) {
 
 function OpenLine({ site }: Props) {
   const now = useLocalNow(site.timezone);
-  const status = now ? openStatus(site, now) : null;
+  const w = wordsFor(site.simple);
+  const status = now ? openStatus(site, now, site.simple.lang ?? "en") : null;
   return (
     <p className="ss-open" aria-live="polite">
       <span className={`ss-dot${status?.open ? " is-open" : ""}`} aria-hidden />
-      {status?.label ?? "Checking today's hours"}
+      {status?.label ?? w.checking}
     </p>
   );
 }
@@ -95,6 +131,7 @@ const HERO_ART: Record<SimpleLook["glyph"], string> = {
 function Hero({ site }: Props) {
   const { hero } = site.content;
   const best = site.content.reviews.items.length;
+  const w = wordsFor(site.simple);
   return (
     <section className="ss-hero">
       <div className="ss-wrap ss-hero-grid">
@@ -105,7 +142,7 @@ function Hero({ site }: Props) {
           <div className="ss-actions">
             <MainAction site={site} />
             <a className="ss-btn ss-btn-ghost" href={dirHref(site.content.contact.mapQuery)} target="_blank" rel="noopener noreferrer">
-              Get directions
+              {w.directions}
             </a>
           </div>
           <OpenLine site={site} />
@@ -113,11 +150,11 @@ function Hero({ site }: Props) {
         <div className="ss-hero-card has-art" aria-hidden style={{ backgroundImage: `url(${HERO_ART[site.simple.glyph]})` }}>
           <div className="ss-float ss-float-a">
             <strong>★ 4.9</strong>
-            <span>{best * 41} Google reviews</span>
+            <span>{w.reviews(best * 41)}</span>
           </div>
           <div className="ss-float ss-float-b">
-            <strong>{site.simple.booking ? "Book online" : "Walk-ins welcome"}</strong>
-            <span>{site.simple.booking ? "Any time, in a minute" : site.content.contact.address.split(",")[0]}</span>
+            <strong>{site.simple.booking ? w.bookOnline : w.walkIns}</strong>
+            <span>{site.simple.booking ? w.anyTime : site.content.contact.address.split(",")[0]}</span>
           </div>
         </div>
       </div>
@@ -141,19 +178,18 @@ function Highlights({ look }: { look: SimpleLook }) {
   );
 }
 
-function price(cents: number | null, from?: boolean) {
+function price(look: SimpleLook, cents: number | null) {
   if (cents === null) return "";
-  const n = cents / 100;
-  const text = Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`;
-  return from ? `from ${text}` : text;
+  return wordsFor(look).price(cents / 100, look.pricesFrom);
 }
 
 function ServicesGrid({ site }: Props) {
   const look = site.simple;
+  const w = wordsFor(look);
   return (
     <section id="services" className="ss-section">
       <div className="ss-wrap">
-        <p className="ss-eyebrow">{look.booking ? "Book any of these online" : "In store every day"}</p>
+        <p className="ss-eyebrow">{look.booking ? w.bookThese : w.inStore}</p>
         <h2 className="ss-h2">{look.servicesTitle}</h2>
         <div className="ss-cards">
           {site.services.map((s, i) => (
@@ -162,9 +198,9 @@ function ServicesGrid({ site }: Props) {
               <h3>{s.name}</h3>
               <p>{s.blurb}</p>
               <div className="ss-card-foot">
-                <span className="ss-price">{price(s.priceCents, look.pricesFrom)}</span>
+                <span className="ss-price">{price(look, s.priceCents)}</span>
                 {look.booking && (
-                  <BookButton className="ss-link" preset={{ serviceId: s.id }}>Book →</BookButton>
+                  <BookButton className="ss-link" preset={{ serviceId: s.id }}>{w.bookArrow}</BookButton>
                 )}
               </div>
             </article>
@@ -176,11 +212,12 @@ function ServicesGrid({ site }: Props) {
 }
 
 function TeamRow({ site }: Props) {
+  const w = wordsFor(site.simple);
   return (
     <section className="ss-section ss-tinted">
       <div className="ss-wrap">
-        <p className="ss-eyebrow">Who you will see</p>
-        <h2 className="ss-h2">Our team</h2>
+        <p className="ss-eyebrow">{w.whoYouSee}</p>
+        <h2 className="ss-h2">{w.team}</h2>
         <div className="ss-team">
           {site.staff.map((p) => (
             <div key={p.id} className="ss-person">
@@ -190,7 +227,7 @@ function TeamRow({ site }: Props) {
                 <span className="ss-muted">{p.role}</span>
                 {p.bio && <p>{p.bio}</p>}
                 {site.simple.booking && (
-                  <BookButton className="ss-link" preset={{ staffId: p.id }}>Book with {p.name} →</BookButton>
+                  <BookButton className="ss-link" preset={{ staffId: p.id }}>{w.bookWith(p.name)}</BookButton>
                 )}
               </div>
             </div>
@@ -202,18 +239,19 @@ function TeamRow({ site }: Props) {
 }
 
 function AboutReviews({ site }: Props) {
+  const w = wordsFor(site.simple);
   return (
     <section id="about" className="ss-section">
       <div className="ss-wrap ss-split">
         <div>
-          <p className="ss-eyebrow">About us</p>
+          <p className="ss-eyebrow">{w.aboutUs}</p>
           <h2 className="ss-h2">{site.name}</h2>
           <p className="ss-body">{site.content.about.body}</p>
         </div>
         <div className="ss-reviews">
           {site.content.reviews.items.map((r) => (
             <figure key={r.name} className="ss-review">
-              <div className="ss-stars" aria-label={`${r.rating} out of 5`}>{"★".repeat(r.rating)}</div>
+              <div className="ss-stars" aria-label={w.outOf(r.rating)}>{"★".repeat(r.rating)}</div>
               <blockquote>{r.text}</blockquote>
               <figcaption>{r.name}</figcaption>
             </figure>
@@ -225,26 +263,27 @@ function AboutReviews({ site }: Props) {
 }
 
 const ORDER: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
-const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 function VisitBlock({ site }: Props) {
   const { contact } = site.content;
   const today = useLocalNow(site.timezone)?.weekday ?? null;
+  const w = wordsFor(site.simple);
+  const clock = site.simple.lang === "fr" ? formatMinutesFr : formatMinutes;
   return (
     <section id="visit" className="ss-section ss-tinted">
       <div className="ss-wrap ss-split">
         <div>
-          <p className="ss-eyebrow">Visit</p>
-          <h2 className="ss-h2">Hours and location</h2>
+          <p className="ss-eyebrow">{w.visit}</p>
+          <h2 className="ss-h2">{w.hoursTitle}</h2>
           <table className="ss-hours">
-            <caption className="sr-only">Opening hours</caption>
+            <caption className="sr-only">{w.openingHours}</caption>
             <tbody>
               {ORDER.map((d) => {
-                const w = site.hours.filter((x) => x.weekday === d);
+                const win = site.hours.filter((x) => x.weekday === d);
                 return (
                   <tr key={d} className={d === today ? "is-today" : undefined}>
-                    <th scope="row">{DAY[d]}</th>
-                    <td>{w.length ? w.map((x) => `${formatMinutes(x.open)} to ${formatMinutes(x.close)}`).join(", ") : "Closed"}</td>
+                    <th scope="row">{w.days[d]}</th>
+                    <td>{win.length ? win.map((x) => `${clock(x.open)} ${w.to} ${clock(x.close)}`).join(", ") : w.closed}</td>
                   </tr>
                 );
               })}
@@ -252,20 +291,20 @@ function VisitBlock({ site }: Props) {
           </table>
         </div>
         <div className="ss-contact">
-          <div className="ss-contact-row"><span>Address</span><strong>{contact.address}</strong></div>
-          <div className="ss-contact-row"><span>Phone</span><a href={telHref(contact.phone)}>{contact.phone}</a></div>
+          <div className="ss-contact-row"><span>{w.address}</span><strong>{contact.address}</strong></div>
+          <div className="ss-contact-row"><span>{w.phone}</span><a href={telHref(contact.phone)}>{contact.phone}</a></div>
           {site.simple.email && (
-            <div className="ss-contact-row"><span>Email</span><a href={`mailto:${site.simple.email}`}>{site.simple.email}</a></div>
+            <div className="ss-contact-row"><span>{w.email}</span><a href={`mailto:${site.simple.email}`}>{site.simple.email}</a></div>
           )}
           {contact.instagram && (
             <div className="ss-contact-row"><span>Instagram</span><strong>@{contact.instagram}</strong></div>
           )}
           <div className="ss-actions">
-            <a className="ss-btn" href={dirHref(contact.mapQuery)} target="_blank" rel="noopener noreferrer">Get directions</a>
+            <a className="ss-btn" href={dirHref(contact.mapQuery)} target="_blank" rel="noopener noreferrer">{w.directions}</a>
             {site.simple.booking ? (
-              <BookButton className="ss-btn ss-btn-ghost">Book online</BookButton>
+              <BookButton className="ss-btn ss-btn-ghost">{w.bookOnline}</BookButton>
             ) : (
-              <a className="ss-btn ss-btn-ghost" href={telHref(contact.phone)}>Call {contact.phone}</a>
+              <a className="ss-btn ss-btn-ghost" href={telHref(contact.phone)}>{w.callNum(contact.phone)}</a>
             )}
           </div>
         </div>
@@ -275,11 +314,12 @@ function VisitBlock({ site }: Props) {
 }
 
 function FaqBlock({ site }: Props) {
+  const w = wordsFor(site.simple);
   return (
     <section className="ss-section">
       <div className="ss-wrap ss-faq-wrap">
-        <p className="ss-eyebrow">Questions</p>
-        <h2 className="ss-h2">Good to know</h2>
+        <p className="ss-eyebrow">{w.questions}</p>
+        <h2 className="ss-h2">{w.goodToKnow}</h2>
         {site.content.faq.items.map((f) => (
           <details key={f.q} className="ss-faq">
             <summary>{f.q}</summary>
@@ -292,13 +332,14 @@ function FaqBlock({ site }: Props) {
 }
 
 function MobileBar({ site }: Props) {
+  const w = wordsFor(site.simple);
   return (
     <div className="ss-mobilebar">
-      <a className="ss-btn ss-btn-ghost" href={telHref(site.content.contact.phone)}>Call</a>
+      <a className="ss-btn ss-btn-ghost" href={telHref(site.content.contact.phone)}>{w.call}</a>
       {site.simple.booking ? (
-        <BookButton className="ss-btn">Book online</BookButton>
+        <BookButton className="ss-btn">{w.bookOnline}</BookButton>
       ) : (
-        <a className="ss-btn" href={dirHref(site.content.contact.mapQuery)} target="_blank" rel="noopener noreferrer">Directions</a>
+        <a className="ss-btn" href={dirHref(site.content.contact.mapQuery)} target="_blank" rel="noopener noreferrer">{w.directionsShort}</a>
       )}
     </div>
   );

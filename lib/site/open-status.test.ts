@@ -39,7 +39,7 @@ describe("openStatus", () => {
 
   it("says the same facts in French", () => {
     expect(openStatus(northline, { date: "2026-10-22", weekday: 4, minutes: 1230 }, "fr").label).toBe(
-      "Fermé. Ouvre demain à 9 am",
+      "Fermé. Ouvre demain à 9 h",
     );
   });
 

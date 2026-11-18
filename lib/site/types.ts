@@ -91,4 +91,8 @@ export interface SimpleLook {
   glyph: "paw" | "leaf";
   /** Prices are "from" amounts (products) rather than fixed service prices. */
   pricesFrom?: boolean;
+  /** Language of the template's own words (buttons, headings). Defaults to English. */
+  lang?: "en" | "fr";
+  /** The same demo in the other language, linked from the header. */
+  altLangHref?: string;
 }

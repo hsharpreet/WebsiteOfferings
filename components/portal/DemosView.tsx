@@ -24,12 +24,14 @@ const PLAN_ROWS = [
     name: "Paws & Pantry Pet Supply",
     location: "Calgary, AB",
     art: "/portal/paws-pantry.svg",
+    frHref: "/s/paws-pantry-fr" as string | undefined,
   },
   {
     href: "/s/stillwater",
     name: "Stillwater Massage Studio",
     location: "Calgary, AB",
     art: "/portal/stillwater.svg",
+    frHref: undefined as string | undefined,
   },
 ];
 
@@ -46,6 +48,7 @@ export function DemosView() {
       <section className="portal-section demo-page">
         {PLAN_ROWS.map((row, i) => (
           <div key={row.href} className="demo-cat">
+            <div className="demo-tile-stack">
             <Link href={row.href} className="pane demo-simple-tile">
               <div className="demo-simple-swatch" style={{ backgroundImage: `url(${row.art})` }} aria-hidden />
               <div className="portal-demo-tile-body">
@@ -54,6 +57,12 @@ export function DemosView() {
                 <span className="portal-demo-link">{d.open} →</span>
               </div>
             </Link>
+            {row.frHref && (
+              <Link href={row.frHref} className="demo-lang-tile" lang="fr">
+                <span className="demo-lang-badge" aria-hidden>FR</span> {d.frVersion} →
+              </Link>
+            )}
+            </div>
             <div className="demo-cat-text">
               <p className="demo-cat-kicker">{d.kickerExample}</p>
               <h2 className="demo-group-title">{d.rows[i].plan}</h2>

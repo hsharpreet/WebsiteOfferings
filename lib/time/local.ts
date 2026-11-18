@@ -46,6 +46,13 @@ export function formatMinutes(total: Minutes): string {
   return mins === 0 ? `${hours12} ${suffix}` : `${hours12}:${String(mins).padStart(2, "0")} ${suffix}`;
 }
 
+/** French Canadian clock: "10 h", "19 h 30". */
+export function formatMinutesFr(total: Minutes): string {
+  const h = Math.floor(total / 60) % 24;
+  const m = total % 60;
+  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
+}
+
 export const WEEKDAY_NAMES = [
   "Sunday",
   "Monday",

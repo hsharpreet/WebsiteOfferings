@@ -5520,3 +5520,8 @@ select.intake-input option:checked { background-color: #2a3550; color: #fff; }
 .cfg-bonus ul, .cfg-sum-items, .cfg-sum-dates { list-style: disc; }
 .cfg-sum-dates { list-style: decimal; }
 .cfg-bonus li + li { margin-top: 0.3rem; }
+/* /demos: the French version of a demo, as a small tile under its main tile (2026-11-18). */
+.demo-tile-stack { display: flex; flex-direction: column; gap: 0.6rem; }
+.demo-lang-tile { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 1rem; border: 1px solid rgba(255, 201, 120, 0.45); background: rgba(255, 201, 120, 0.07); color: var(--ice); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+.demo-lang-tile:hover { border-color: rgba(255, 201, 120, 0.8); }
+.demo-lang-badge { display: inline-grid; place-items: center; width: 1.9rem; height: 1.4rem; border-radius: 0.4rem; background: #ffc978; color: #1a1206; font-size: 0.72rem; font-weight: 800; }

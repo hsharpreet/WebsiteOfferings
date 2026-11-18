@@ -75,6 +75,7 @@ export const pawsPantry: TenantSite = {
     eyebrow: "Pet supplies in Kensington, Calgary",
     servicesTitle: "What you will find in store",
     pricesFrom: true,
+    altLangHref: "/s/paws-pantry-fr",
     email: "hello@pawspantry.example",
     highlights: [
       { title: "Canadian food brands", body: "Over 40 brands, and we order in what you need." },

@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/i18n/types";
 import type { TenantSite } from "@/lib/site/types";
-import { addDays, formatMinutes, type LocalNow, WEEKDAY_NAMES, weekdayOf } from "@/lib/time/local";
+import { addDays, formatMinutes, formatMinutesFr, type LocalNow, WEEKDAY_NAMES, weekdayOf } from "@/lib/time/local";
 
 const DAYS: Record<Exclude<Locale, "en">, string[]> = {
   fr: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
@@ -25,12 +25,13 @@ export function openStatus(
       ? []
       : site.hours.filter((w) => w.weekday === weekdayOf(date)).sort((a, b) => a.open - b.open);
 
+  const clock = locale === "fr" ? formatMinutesFr : formatMinutes;
   const today = windowsOn(now.date);
   const current = today.find((w) => now.minutes >= w.open && now.minutes < w.close);
-  if (current) return say(locale, "open", formatMinutes(current.close));
+  if (current) return say(locale, "open", clock(current.close));
 
   const laterToday = today.find((w) => w.open > now.minutes);
-  if (laterToday) return say(locale, "later", formatMinutes(laterToday.open));
+  if (laterToday) return say(locale, "later", clock(laterToday.open));
 
   for (let i = 1; i <= 14; i++) {
     const date = addDays(now.date, i);
@@ -38,7 +39,7 @@ export function openStatus(
     if (first) {
       const weekday = weekdayOf(date);
       const day = i === 1 ? "tomorrow" : locale === "en" ? WEEKDAY_NAMES[weekday] : DAYS[locale][weekday];
-      return say(locale, "closed", formatMinutes(first.open), day, i === 1);
+      return say(locale, "closed", clock(first.open), day, i === 1);
     }
   }
   return say(locale, "shut");
