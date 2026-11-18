@@ -38,3 +38,4 @@ Ideas that are out of MVP scope. One line each: date - idea - who raised it.
 - 2026-11-15 · Move the database (Supabase Canada Central) and the web server to Canada, then say so on the Privacy page · Harry
 - 2026-11-16 · Record where each sign-up came from (ad or site), and anonymous statistics on visitors who do not sign up. Not a priority; when Harry says "continue" · Harry
 - 2026-11-16 · New cuts of the first three ads without a price card or "three languages", then add them to the home page player · Harry
+- 2026-11-18 · 3D characters that move as you scroll. Not on Bookfront's own pages (phone load time, distracts from the order button); try it as one demo of the Animated design upgrade, with a still image for reduced motion and slow phones. · Harry
