@@ -74,7 +74,6 @@ export function DemoShopView() {
   return (
     <PortalShell>
       <PageIntro
-        eyebrow="Live demo"
         title="Try it yourself: the texts and the AI receptionist"
         lead="Two demos on one page. Book a call and get the texts your clients would get, or phone our AI receptionist and hear it answer. Both are real."
       />

@@ -43,7 +43,7 @@ export function DemosView() {
 
   return (
     <PortalShell>
-      <PageIntro eyebrow={d.eyebrow} title={d.title} lead={d.lead} />
+      <PageIntro title={d.title} lead={d.lead} />
 
       <section className="portal-section demo-page">
         {PLAN_ROWS.map((row, i) => (

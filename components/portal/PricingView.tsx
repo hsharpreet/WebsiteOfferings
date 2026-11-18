@@ -68,7 +68,7 @@ export function PricingView() {
   return (
     <PortalShell>
       <Flow>
-      <FlowIntro eyebrow={r.eyebrow} title={r.title} lead={r.lead} />
+      <FlowIntro title={r.title} lead={r.lead} />
 
       <FlowBlock>
         <div className="portal-two-up portal-three-up">

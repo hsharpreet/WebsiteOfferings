@@ -29,7 +29,7 @@ export function AboutView() {
 
   return (
     <PortalShell>
-      <PageIntro eyebrow={a.eyebrow} title={a.title} lead={a.body[0]} />
+      <PageIntro title={a.title} lead={a.body[0]} />
 
       <section className="portal-section portal-spread">
         <div className="portal-included-wrap pane portal-about-body">

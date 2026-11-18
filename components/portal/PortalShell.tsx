@@ -47,11 +47,11 @@ export function SectionHeading({ title, lead }: { title: string; lead?: string }
 }
 
 /** Standard page heading block used at the top of each inner page. */
-export function PageIntro({ eyebrow, title, lead }: { eyebrow: string; title: string; lead: string }) {
+/** Page heading. No label above it on inner pages: the menu already says where you are (2026-11-18). */
+export function PageIntro({ title, lead }: { title: string; lead: string }) {
   return (
     <section className="portal-section portal-page-intro">
       <div className="pane portal-page-intro-pane">
-        <p className="portal-eyebrow">{eyebrow}</p>
         <h1 className="display portal-page-title">{title}</h1>
         <p className="portal-page-lead">{lead}</p>
       </div>
@@ -80,10 +80,9 @@ export function FlowBlock({ title, lead, children }: { title?: string; lead?: st
 }
 
 /** The opening block of a Flow: the page's heading, plus any facts or buttons. */
-export function FlowIntro({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead: string; children?: ReactNode }) {
+export function FlowIntro({ title, lead, children }: { title: string; lead: string; children?: ReactNode }) {
   return (
     <div className="portal-flow-block portal-flow-intro">
-      <p className="portal-eyebrow">{eyebrow}</p>
       <h1 className="display portal-page-title">{title}</h1>
       <p className="portal-page-lead">{lead}</p>
       {children}

@@ -29,7 +29,7 @@ export function ServicesView() {
   return (
     <PortalShell>
       <Flow>
-        <FlowIntro eyebrow={s.eyebrow} title={s.customTitle} lead={s.customBody}>
+        <FlowIntro title={s.customTitle} lead={s.customBody}>
           <ul className="portal-custom-points">
             {s.customPoints.map((point) => <li key={point}>{point}</li>)}
           </ul>

@@ -19,7 +19,7 @@ export function AIReceptionistView() {
   return (
     <PortalShell>
       <Flow>
-        <FlowIntro eyebrow={a.eyebrow} title={a.title} lead={a.lead}>
+        <FlowIntro title={a.title} lead={a.lead}>
           <p className="portal-flow-price">
             {a.fromPrice(`${$(AI.launchMonthly)}${p.perMonth}`)}
           </p>

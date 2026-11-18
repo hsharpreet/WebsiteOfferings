@@ -13,7 +13,7 @@ export function SupportView() {
   const s = useSupportCopy();
   return (
     <PortalShell>
-      <PageIntro eyebrow={s.eyebrow} title={s.title} lead={s.lead} />
+      <PageIntro title={s.title} lead={s.lead} />
 
       <section className="portal-section portal-spread">
         <div className="support-grid">
