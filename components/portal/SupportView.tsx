@@ -21,7 +21,7 @@ export function SupportView() {
             <h2>{s.contactTitle}</h2>
             <ul>
               <li>{s.email} <a href={`mailto:${PRICING.email}`}>{PRICING.email}</a></li>
-              <li>{s.phone} <a href={PRICING.phoneHref}>{PRICING.phoneDisplay}</a>. {s.phoneNote}</li>
+              <li>{s.phone} <a href={PRICING.phoneHref}><span className="nowrap">{PRICING.phoneDisplay}</span></a>. {s.phoneNote}</li>
               <li>{s.person}</li>
             </ul>
             <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{s.bookCall}</a>

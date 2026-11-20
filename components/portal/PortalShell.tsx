@@ -17,10 +17,11 @@ export function PortalShell({ children }: { children: ReactNode }) {
       <ShopField />
       <Stars />
       <div className="backdrop backdrop-clear" aria-hidden>
-        <div className="glow glow-red" style={{ top: "-5%", left: "15%", opacity: 0.16 }} />
-        <div className="glow glow-blue" style={{ top: "30%", right: "5%", opacity: 0.14 }} />
-        <div className="glow glow-red" style={{ top: "65%", left: "50%", opacity: 0.1, width: "45vmax", height: "45vmax" }} />
-        <div className="glow glow-blue" style={{ top: "85%", left: "5%", opacity: 0.12, width: "38vmax", height: "38vmax" }} />
+        {/* Soft, slow brand light behind the glass, so the panes have something to frost (WEB-033). */}
+        <div className="glow glow-red" style={{ top: "-12%", left: "-8%", opacity: 0.26 }} />
+        <div className="glow glow-blue" style={{ top: "22%", right: "-14%", left: "auto", opacity: 0.2 }} />
+        <div className="glow glow-red" style={{ top: "62%", left: "40%", opacity: 0.16, width: "45vmax", height: "45vmax" }} />
+        <div className="glow glow-blue" style={{ top: "80%", left: "-6%", opacity: 0.16, width: "38vmax", height: "38vmax" }} />
       </div>
       <div className="grain" aria-hidden />
 
@@ -32,16 +33,6 @@ export function PortalShell({ children }: { children: ReactNode }) {
       <main className="relative z-10">{children}</main>
 
       <PortalFooter />
-    </div>
-  );
-}
-
-/** A section heading on its own glass panel, so it stays readable over the photo background. */
-export function SectionHeading({ title, lead }: { title: string; lead?: string }) {
-  return (
-    <div className="portal-heading">
-      <h2 className="section-title text-center">{title}</h2>
-      {lead && <p className="section-lead text-center mx-auto">{lead}</p>}
     </div>
   );
 }

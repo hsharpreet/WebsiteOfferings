@@ -72,3 +72,29 @@ describe("buildSignupEmail", () => {
     expect(text).not.toContain("Instagram:");
   });
 });
+
+describe("buildSignupRecord: CHRISTMAS prepaid year (ADR 0021)", () => {
+  it("uses the recorded month-13 charge date and lists the prepaid year and team members", () => {
+    const r = buildSignupRecord({
+      ...session,
+      metadata: { ...session.metadata, trial_days: "", addons: "", delivery: "standard", domain: "subdomain", team_members: "2", prepaid_months: "12", first_monthly_charge: "2027-11-13" },
+    });
+    expect(r.first_monthly_charge).toBe("2027-11-13");
+    expect(r.ordered).toBe("Business website with online booking + 2 extra team members + 12 months prepaid");
+  });
+  it("lists the Phone bookings add-on on the AI alone", () => {
+    const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, plan: "ai_only", addons: "ai_booking", delivery: "", domain: "" } });
+    expect(r.ordered).toBe("AI receptionist + Phone bookings with text confirmations");
+  });
+});
+
+describe("buildSignupRecord: Premium AI only with the AI receptionist (WEB-032)", () => {
+  it("does not list Premium on a website order without the AI", () => {
+    const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, addons: "ai_premium", delivery: "standard", domain: "subdomain" } });
+    expect(r.ordered).toBe("Business website with online booking");
+  });
+  it("lists Premium on the AI alone", () => {
+    const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, plan: "ai_only", addons: "ai_premium", delivery: "", domain: "" } });
+    expect(r.ordered).toBe("AI receptionist + Premium AI model");
+  });
+});

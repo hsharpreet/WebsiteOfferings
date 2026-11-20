@@ -64,7 +64,6 @@ export function DemosView() {
             )}
             </div>
             <div className="demo-cat-text">
-              <p className="demo-cat-kicker">{d.kickerExample}</p>
               <h2 className="demo-group-title">{d.rows[i].plan}</h2>
               <p className="demo-group-lead">{d.rows[i].means}</p>
               <p className="demo-cat-may">{d.mayInclude}</p>
@@ -78,9 +77,8 @@ export function DemosView() {
 
         <div className="demo-cat demo-cat-wide">
           <div className="demo-cat-text">
-            <p className="demo-cat-kicker">{d.kickerUpgrade}</p>
             <h2 className="demo-group-title">
-              {d.animTitle} <span className="demo-group-price">+{p.price(EXTRAS.animatedMonthly)}{p.perMonth} · {p.price(EXTRAS.animatedLaunch)} {d.withCode}</span>
+              {d.animTitle} <span className="demo-group-price">+{p.price(EXTRAS.animatedMonthly)}{p.perMonth} · {p.price(EXTRAS.animatedLaunch)}{p.perMonth} {d.withCode}</span>
             </h2>
             <p className="demo-group-lead">
               {d.animLead}
@@ -104,7 +102,6 @@ export function DemosView() {
 
         <div className="demo-cat demo-cat-wide">
           <div className="demo-cat-text">
-            <p className="demo-cat-kicker">{d.kickerTry}</p>
             <h2 className="demo-group-title">{d.extrasTitle}</h2>
           </div>
           <div className="demo-extra-row">

@@ -70,3 +70,6 @@ brag-output*/
 
 # real customer emails and Stripe pages (personal data)
 realcustomer/
+
+# Playwright MCP snapshots and logs (may contain personal data)
+.playwright-mcp/

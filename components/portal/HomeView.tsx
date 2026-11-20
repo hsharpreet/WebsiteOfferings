@@ -1,145 +1,193 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { AddonIcon } from "@/components/portal/AddonIcon";
 import { HomeVideos } from "@/components/portal/HomeVideos";
 import { JourneyTimeline } from "@/components/portal/JourneyTimeline";
-import { PortalShell, SectionHeading } from "@/components/portal/PortalShell";
-import { ScrollReveal } from "@/components/portal/ScrollReveal";
-import { RiseIn, TradeMarquee } from "@/components/portal/StageMotion";
+import { PortalShell } from "@/components/portal/PortalShell";
+import { PriceCount, Reveal, TradeMarquee } from "@/components/portal/StageMotion";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
-import { EXTRAS, FIRST_MONTH, PRICING } from "@/lib/pricing";
+import { EXTRAS, PRICING } from "@/lib/pricing";
+
+/** Three trades for the proof row: the demo page has all of them. */
+const PROOF = [
+  { href: "/s/northline", photo: "/portal/barber.jpg" },
+  { href: "/s/velvet-nails", photo: "/portal/nails.jpg" },
+  { href: "/s/brentwood-dental", photo: "/portal/clinic.jpg" },
+];
 
 /**
- * Home: what Bookfront is and why, in one scroll. Details live on their own pages —
- * Services (what's included), AI receptionist, Pricing (the only place prices appear),
- * Demos and About.
+ * Home, in five sections (WEB-033): hero with the call video, proof, what your shop gets
+ * (features beside the customer's journey), a slim price teaser, and how it works with the close.
+ * Every number comes from lib/pricing; the full prices and fine print live on /pricing.
  */
 export function HomeView() {
   const t = usePortalCopy();
   const p = usePagesCopy();
+  const h = p.home;
+  const from = `${p.price(PRICING.basicMonthlyLaunch)}`;
+
+  // The phone bar appears once the hero's button has scrolled away, so the two never stack.
+  const heroCta = useRef<HTMLAnchorElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    const el = heroCta.current;
+    if (!el) return;
+    const watcher = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, []);
 
   return (
     <PortalShell>
-      <section className="portal-section portal-strip portal-ribbon-first">
-        <p className="portal-eyebrow portal-strip-label">{t.ribbonLabel}</p>
-        <TradeMarquee />
-      </section>
-
-      <section className="portal-open">
-        <div className="pane pane-hero portal-hero-pane portal-home-hero">
-          <p className="portal-eyebrow">{t.eyebrow}</p>
-          <h1 className="display portal-headline">
-            <span className="text-shimmer">{t.headlineA}</span>
-            <br />
-            {t.headlineB}
-          </h1>
-          <p className="portal-subheadline">{t.sub}</p>
-          <div className="portal-hero-actions">
-            <Link href="/request" className="btn btn-primary portal-cta">{t.cta}</Link>
-            <Link href="/demos" className="btn btn-glass portal-cta-secondary">{t.ctaSecondary}</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="portal-section portal-spread">
-        <HomeVideos />
-      </section>
-
-      <section className="portal-section portal-spread">
-        <div className="pane portal-offer-tile">
-          <p className="portal-eyebrow">🎄 {p.home.offer.eyebrow}</p>
-          <h2 className="portal-offer-tile-from">
-            {p.home.offer.from(p.price(PRICING.basicMonthlyLaunch))}{" "}
-            <small>{p.home.offer.fromNote(p.price(FIRST_MONTH.basicLaunch), EXTRAS.promoEnds)}</small>
-          </h2>
-          <ul className="portal-offer-tile-grid">
-            {p.home.offer.bonuses.map((bonus) => (
-              <li key={bonus.title}>
-                <strong>🎁 {bonus.title}</strong>
-                {bonus.body}
-              </li>
-            ))}
-          </ul>
-          <div className="portal-hero-actions">
-            <Link href="/request" className="btn btn-primary">{t.cta}</Link>
-            <Link href="/pricing" className="btn btn-glass">{p.home.offer.cta} →</Link>
-          </div>
-          <p className="portal-offer-tile-small">
-            {p.home.offer.small(p.price(FIRST_MONTH.basic), p.price(PRICING.basicMonthlyRegular), PRICING.launchMonths, p.price(PRICING.monthlyRegular))}
-          </p>
-        </div>
-      </section>
-
-      <section className="portal-section portal-spread">
-        <div className="pane portal-path">
-          <h2 className="portal-flow-title">{p.home.pathTitle}</h2>
-          <ol className="portal-path-steps">
-            {p.home.path.map((step, i) => (
-              <li key={step.href}>
-                <span className="portal-demo-step-num" aria-hidden>{i + 1}</span>
-                <h3 className="portal-tile-title">{step.title}</h3>
-                <p className="portal-tile-body">{step.body}</p>
-                <Link href={step.href} className="portal-addon-call">{step.cta} →</Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="portal-section portal-spread">
-        <div className="portal-included-wrap pane">
-          <ScrollReveal>
-            <h2 className="section-title text-center">{p.home.highlightsTitle}</h2>
-            <p className="section-lead text-center mx-auto mb-8">{p.home.highlightsLead}</p>
-          </ScrollReveal>
-          <div className="portal-highlights">
-            {p.home.highlights.map((h, i) => (
-              <ScrollReveal key={h.title} delay={i * 0.06}>
-                <Link href={h.href} className="portal-highlight">
-                  <span className="portal-highlight-icon" aria-hidden>{h.icon}</span>
-                  <span className="portal-highlight-title">{h.title}</span>
-                  <span className="portal-highlight-body">{h.body}</span>
-                </Link>
-              </ScrollReveal>
-            ))}
-          </div>
-          <p className="text-center mt-6">
-            <Link href="/services" className="btn btn-glass">{p.home.seeServices} →</Link>
-          </p>
-        </div>
-      </section>
-
-      <section className="portal-section portal-spread">
-        <ScrollReveal>
-          <SectionHeading title={t.journeyTitle} lead={t.journeyLead} />
-        </ScrollReveal>
-        <JourneyTimeline />
-      </section>
-
-      <section className="portal-section portal-cta-section">
-        <RiseIn>
-          <div className="pane pane-strong portal-cta-pane">
-            <h2 className="display text-3xl sm:text-4xl mb-4">
-              <span className="text-shimmer">{t.ctaTitleA}</span> {t.ctaTitleB}
-            </h2>
-            <p className="text-chrome mb-8 max-w-prose">{t.ctaBody}</p>
-            <div className="portal-hero-actions justify-center">
-              <Link href="/request" className="btn btn-primary text-base px-8 py-4">{t.ctaButton}</Link>
-              <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-glass text-base px-8 py-4">{p.home.bookCall}</a>
+      {/* 1. Hero: the promise and the call video together */}
+      <section className="home-sec home-hero-sec">
+        <div className="pane glass-strong home-hero">
+          <div className="home-hero-copy home-stagger">
+            <h1 className="display portal-headline">
+              <span className="home-stagger-line">{t.headlineA}</span>{" "}
+              <span className="home-stagger-line home-headline-accent">{t.headlineB}</span>
+            </h1>
+            <p className="portal-subheadline">{t.sub}</p>
+            <div className="home-hero-actions">
+              <Link ref={heroCta} href="/request" className="btn btn-primary portal-cta">{t.cta}</Link>
             </div>
-            <p className="mt-4 text-sm text-chrome">
-              {t.questions}{" "}
-              {PRICING.aiLineLive && (
-                <>
-                  <a href={t.phoneHref} className="text-ice underline">{t.phoneDisplay}</a>
-                  {" · "}
-                </>
-              )}
-              <a href={`mailto:${t.email}`} className="text-ice underline">{t.email}</a>
+            <p className="home-trust">{h.trust(PRICING.standardDaysMin, PRICING.standardDaysMax)}</p>
+          </div>
+          <HomeVideos />
+        </div>
+      </section>
+
+      <div className="home-trust-strip">
+        <TradeMarquee />
+      </div>
+
+      {/* 2. Proof: three real demo sites */}
+      <section className="home-sec">
+        <div className="home-head">
+          <h2 className="home-title">{h.proofTitle}</h2>
+          <p className="home-lead">{h.proofLead}</p>
+        </div>
+        <ul className="home-proof">
+          {t.demos
+            .filter((d) => PROOF.some((x) => x.href === d.href))
+            .map((d, i) => (
+              <li key={d.href}>
+                <Reveal delay={i * 0.08}>
+                  <Link href={d.href} className="home-proof-card">
+                    <span className="home-proof-photo" style={{ backgroundImage: `url(${PROOF.find((x) => x.href === d.href)?.photo})` }} aria-hidden />
+                    <span className="home-proof-meta">
+                      <span className="home-proof-name">{d.name}</span>
+                      <span className="home-proof-trade">{d.badge}</span>
+                    </span>
+                  </Link>
+                </Reveal>
+              </li>
+            ))}
+        </ul>
+        <p className="home-more">
+          <Link href="/demos" className="home-link">{h.proofCta} →</Link>
+        </p>
+      </section>
+
+      {/* 3. What your shop gets: features beside the customer's journey */}
+      <section className="home-sec">
+        <div className="home-gets">
+          <div className="home-features">
+            <h2 className="home-title">{h.getsTitle}</h2>
+            <p className="home-lead">{h.getsLead}</p>
+            <ul className="home-feature-list">
+              {h.highlights.map((f) => (
+                <li key={f.title}>
+                  <Link href={f.href} className="home-feature">
+                    <AddonIcon kind={f.kind} />
+                    <span>
+                      <span className="home-feature-title">{f.title}</span>
+                      <span className="home-feature-body">{f.body}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="home-more home-more-start">
+              <Link href="/services" className="home-link">{h.seeServices} →</Link>
             </p>
           </div>
-        </RiseIn>
+          <JourneyTimeline />
+        </div>
       </section>
+
+      {/* 4. Slim price teaser */}
+      <section className="home-sec">
+        <div className="pane glass-strong home-price">
+          <div className="home-price-copy">
+            <p className="home-price-line">
+              {h.offer.teaser(from).split(from).map((part, i, all) => (
+                <span key={i}>
+                  {part}
+                  {i < all.length - 1 && <PriceCount from={PRICING.basicMonthlyRegular} to={PRICING.basicMonthlyLaunch} format={p.price} />}
+                </span>
+              ))}
+            </p>
+            <p className="home-price-note">{h.offer.teaserNote(EXTRAS.promoEnds)}</p>
+            <ul className="home-chips">
+              {h.offer.bonuses.map((b) => (
+                <li key={b.title} className="home-chip">
+                  <AddonIcon kind={b.kind} />
+                  {b.title}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="home-price-actions">
+            <Link href="/request" className="btn btn-primary">{t.cta}</Link>
+            <Link href="/pricing" className="home-link">{h.offer.cta} →</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. How it works, then the close */}
+      <section className="home-sec">
+        <div className="home-head">
+          <h2 className="home-title">{h.pathTitle}</h2>
+        </div>
+        <ol className="home-steps">
+          {h.path.map((step, i) => (
+            <li key={step.href} className="home-step">
+              <span className="home-step-num" aria-hidden>{i + 1}</span>
+              <h3 className="home-step-title">{step.title}</h3>
+              <p className="home-step-body">{step.body}</p>
+              <Link href={step.href} className="home-link">{step.cta} →</Link>
+            </li>
+          ))}
+        </ol>
+        <Reveal y={0} className="home-close">
+          <h2 className="display home-close-title">{t.ctaTitleA} {t.ctaTitleB}</h2>
+          <p className="home-close-body">{t.ctaBody}</p>
+          <div className="home-close-actions">
+            <Link href="/request" className="btn btn-primary portal-cta">{t.ctaButton}</Link>
+            <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-glass portal-cta-secondary">{h.bookCall}</a>
+          </div>
+          <p className="home-close-contact">
+            {t.questions}{" "}
+            {PRICING.aiLineLive && (
+              <>
+                <a href={t.phoneHref}>{t.phoneDisplay}</a>
+                {" · "}
+              </>
+            )}
+            <a href={`mailto:${t.email}`}>{t.email}</a>
+          </p>
+        </Reveal>
+      </section>
+
+      {/* Phone only: one sticky call to action once the hero button is gone */}
+      <div className={`home-mobilebar${showBar ? " is-on" : ""}`} aria-hidden={!showBar}>
+        <Link href="/request" className="btn btn-primary" tabIndex={showBar ? undefined : -1}>
+          {h.mobileBar(from)}
+        </Link>
+      </div>
     </PortalShell>
   );
 }

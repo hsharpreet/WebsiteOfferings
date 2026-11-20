@@ -6,7 +6,7 @@ import { PortalNav } from "@/components/portal/PortalNav";
 export const metadata: Metadata = {
   title: "Request your website — Bookfront",
   description:
-    "Build your plan and pay the first-month fee securely by Stripe. Cancel within 7 days for a full refund.",
+    "Build your plan and pay securely by Stripe: setup and your first month, or the year with CHRISTMAS. Cancel within 7 days for a full refund.",
 };
 
 export default function RequestPage() {

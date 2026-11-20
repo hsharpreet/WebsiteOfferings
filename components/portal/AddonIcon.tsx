@@ -1,6 +1,53 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { LiveLine } from "@/components/portal/StageMotion";
+
+/** Plain line marks in the same stroke as the SMS, globe and language icons (home page, 2026-11-19). */
+const LINE_ICONS: Record<string, ReactNode> = {
+  calendar: (
+    <>
+      <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6" />
+      <path d="M15 15l5 5" />
+    </>
+  ),
+  tap: (
+    <>
+      <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11" />
+      <path d="M12 10.5a1.5 1.5 0 0 1 3 0V12a1.5 1.5 0 0 1 3 0v3.5a5.5 5.5 0 0 1-5.5 5.5h-.6a5 5 0 0 1-4.1-2.1L5 15.2a1.5 1.5 0 0 1 2.3-1.9L9 15" />
+    </>
+  ),
+  check: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 12.3l2.7 2.7L16 9.6" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" />
+      <path d="M10 20.5a2 2 0 0 0 4 0" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.4" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+      <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
+    </>
+  ),
+};
 
 /** Small looping mark for an add-on. The phone uses the same bars as the receptionist. */
 export function AddonIcon({ kind }: { kind: string }) {
@@ -30,7 +77,6 @@ export function AddonIcon({ kind }: { kind: string }) {
         </svg>
       </span>
     );
-  if (kind === "calendar") return <span className="addon-ico addon-ico-cal" aria-hidden />;
   if (kind === "camera")
     return (
       <span className="addon-ico addon-ico-brand" aria-hidden>
@@ -76,6 +122,15 @@ export function AddonIcon({ kind }: { kind: string }) {
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 5h9M7.5 3v2M5 5c.6 3.5 3 6.5 6 8M10 5c-.8 3.6-3.4 6.8-6.5 8.2" />
           <path d="M13 21l4-9 4 9M14.4 18h5.2" />
+        </svg>
+      </span>
+    );
+  const line = LINE_ICONS[kind];
+  if (line)
+    return (
+      <span className="addon-ico addon-ico-brand" aria-hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {line}
         </svg>
       </span>
     );

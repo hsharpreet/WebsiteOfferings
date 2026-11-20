@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+import { intakeCopy } from "@/lib/i18n/intake";
+import { legalCopy } from "@/lib/i18n/legal";
+import { pagesCopy } from "@/lib/i18n/pages";
+import { portalCopy } from "@/lib/i18n/portal";
+import { AI_BOOKING, computeQuote, PREPAID_YEAR, type Plan } from "@/lib/pricing";
+
+/** Every key path in an object (functions count as leaves), so the three languages can be compared. */
+function keyPaths(value: unknown, prefix = ""): string[] {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return [prefix];
+  return Object.entries(value as Record<string, unknown>).flatMap(([k, v]) => keyPaths(v, prefix ? `${prefix}.${k}` : k)).sort();
+}
+
+/** All plain strings in a copy object (function copy is checked through its callers). */
+function strings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(strings);
+  if (value && typeof value === "object") return Object.values(value).flatMap(strings);
+  return [];
+}
+
+const NOW = Date.UTC(2026, 10, 19, 18); // 19 Nov 2026, while CHRISTMAS runs
+
+/** What a tile adds to today's CHRISTMAS charge: the same difference the sign-up form shows. */
+function addedWithCode(plan: Plan, base: string[], extra: string[], teamMembers = 0): number {
+  const q = (addons: string[], team: number) => computeQuote({ plan, addons, delivery: "standard", teamMembers: team, code: "CHRISTMAS", now: NOW }).todayPayable;
+  return Math.round((q([...base, ...extra], teamMembers) - q(base, 0)) * 100) / 100;
+}
+
+describe("price copy (WEB-034, ADR 0021)", () => {
+  it("has the same keys in English, French and Spanish", () => {
+    for (const copy of [pagesCopy, intakeCopy]) {
+      expect(keyPaths(copy.fr)).toEqual(keyPaths(copy.en));
+      expect(keyPaths(copy.es)).toEqual(keyPaths(copy.en));
+    }
+    expect(legalCopy.fr.terms.length).toBe(legalCopy.en.terms.length);
+    expect(legalCopy.es.terms.length).toBe(legalCopy.en.terms.length);
+  });
+
+  it("prints French amounts with a space between thousands", () => {
+    expect(pagesCopy.fr.price(1023.6)).toBe("1 023,60 $");
+    expect(pagesCopy.fr.price(20)).toBe("20 $");
+    expect(intakeCopy.fr.$(1499)).toBe("1 499 $");
+    expect(intakeCopy.fr.$(0.35)).toBe("0,35 $");
+    expect(pagesCopy.en.price(2519.6)).toBe("$2,519.60");
+  });
+
+  it("shows the cheat-sheet prices for a prepaid year", () => {
+    expect(PREPAID_YEAR.basic).toBe(439.6);
+    expect(PREPAID_YEAR.booking).toBe(1023.6);
+    expect(PREPAID_YEAR.aiAlone).toBe(2519.6);
+    expect(pagesCopy.en.pricing.codeNote(12)).toBe("The CHRISTMAS price is for paying the setup and 12 months up front.");
+    expect(pagesCopy.en.pricing.fromMonth(13, "$129.99")).toBe("From month 13: $129.99/mo.");
+    // The order summary: "That works out to $85.30 a month for your first year" ($1,023.60 / 12).
+    expect(intakeCopy.en.sum.perMonthYear("$85.30")).toBe("That works out to $85.30 a month for your first year");
+    expect(intakeCopy.en.aiFor("Fade & Co")).toBe("Custom AI receptionist for Fade & Co");
+    for (const l of ["en", "fr", "es"] as const) {
+      // The business name replaces the plain product name at the start of each AI line label.
+      expect(intakeCopy[l].lines.aiSetup.startsWith(intakeCopy[l].planNames.ai)).toBe(true);
+      expect(intakeCopy[l].lines.aiBundle.startsWith(intakeCopy[l].planNames.ai)).toBe(true);
+      expect(intakeCopy[l].lines.aiAlone.startsWith(intakeCopy[l].planNames.ai)).toBe(true);
+    }
+  });
+
+  it("leads each plan with its own discounted setup and monthly price (Harry, 2026-11-19)", () => {
+    // Booking plan: $999 -> $399.60 setup, $129.99 -> $52/mo, $1,023.60 today, saving $1,535.28.
+    const q = computeQuote({ plan: "website", addons: [], delivery: "standard", code: "CHRISTMAS", now: NOW });
+    expect(q.allDueNowLines[0]).toMatchObject({ regular: 999, payable: 399.6 });
+    expect(q.allMonthlyLines[0]).toMatchObject({ regular: 129.99, payable: 52, later: 129.99 });
+    expect(q.todayPayable).toBe(1023.6);
+    expect(q.yearSavings).toBe(1535.28);
+    // The summary's "Code CHRISTMAS applied" line is today's regular total minus today's charge.
+    expect(Math.round((q.todayRegular - q.todayPayable) * 100) / 100).toBe(1535.28);
+  });
+
+  it("gives each step-2 tile its own price, whatever else is ticked", () => {
+    // The AI tile adds the same amount with or without two extra team members ticked.
+    const ai = addedWithCode("website", [], ["ai_receptionist"]);
+    const aiWithTeam = Math.round((computeQuote({ plan: "website", addons: ["ai_receptionist"], delivery: "standard", teamMembers: 2, code: "CHRISTMAS", now: NOW }).todayPayable
+      - computeQuote({ plan: "website", addons: [], delivery: "standard", teamMembers: 2, code: "CHRISTMAS", now: NOW }).todayPayable) * 100) / 100;
+    expect(aiWithTeam).toBe(ai);
+  });
+
+  it("says the new website, delivery and AI receptionist wording in all three languages", () => {
+    expect(pagesCopy.en.pricing.websiteCustom).toBe("A modern, custom-designed website with high-quality graphics — built for you, not a WordPress or drag-and-drop template.");
+    expect(pagesCopy.en.pricing.carrierShort).toBe("Phone line and texts: 1 to 4 weeks for carrier verification.");
+    expect(pagesCopy.en.pricing.deliveryWebsite(5, 10)).toContain("Website live in 5 to 10 business days");
+    expect(intakeCopy.en.planNames.ai).toBe("Custom AI receptionist");
+    expect(pagesCopy.fr.pricing.aiTitle).toBe("Réceptionniste IA sur mesure");
+    expect(pagesCopy.es.pricing.aiTitle).toBe("Recepcionista IA personalizada");
+    for (const copy of [pagesCopy, intakeCopy, portalCopy]) {
+      const all = [copy.en, copy.fr, copy.es].flatMap(strings).join("\n");
+      expect(all).not.toContain("Not WordPress");
+      expect(all).not.toContain("Pas WordPress");
+    }
+  });
+
+  it("adds what the cheat sheet says for each step-2 tile with CHRISTMAS", () => {
+    // Website + AI receptionist $2,687.60; booking website + AI $3,251.60 today.
+    expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2687.6, 2);
+    expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeCloseTo(3251.6, 2);
+    // Extra team member +$111.20 ($20 + 12 × $7.60); Phone bookings $199.60 + 12 × $20.
+    expect(addedWithCode("website", [], [], 1)).toBe(111.2);
+    expect(addedWithCode("ai_only", [], [AI_BOOKING.key])).toBe(439.6);
+    // Animated design: 12 × $4.
+    expect(addedWithCode("website_basic", [], ["animated"])).toBe(48);
+  });
+
+  it("no longer talks about a first-month fee or the old allowances", () => {
+    const all = [pagesCopy, intakeCopy, legalCopy, portalCopy].flatMap((copy) => [copy.en, copy.fr, copy.es]).flatMap(strings).join("\n");
+    for (const old of ["first-month fee", "frais du premier mois", "pago del primer mes", "500 minutes of calls", "500 minutes d'appels", "500 minutos de llamadas", "$0.25", "0,25 $", "per 1,000", "Setup included", "$99.60", "99,60 $", "$249", "500 minutes included", "$119.60", "119,60 $", "$39.60", "39,60 $"]) {
+      expect(all).not.toContain(old);
+    }
+  });
+
+  it("states the refund, overage, text and consent rules in the Terms and Refund policy", () => {
+    const en = [...legalCopy.en.terms, ...legalCopy.en.refund].map((s) => s.p).join("\n");
+    expect(en).toContain("setup included");
+    expect(en).toContain("$0.35 a minute");
+    expect(en).toContain("$5 per 100");
+    expect(en).toContain("forwarded to your own phone number at no charge");
+    expect(en).toContain("A year paid up front with CHRISTMAS is not refunded");
+    expect(en).toContain("calls your AI receptionist and books, agrees that your business may text them");
+    expect(en).toContain("replying STOP");
+    const fr = legalCopy.fr.terms.map((s) => s.p).join("\n");
+    expect(fr).toContain("0,35 $ la minute");
+    expect(fr).toContain("5 $ par 100");
+    const es = legalCopy.es.terms.map((s) => s.p).join("\n");
+    expect(es).toContain("$0.35 el minuto");
+    expect(es).toContain("respondiendo STOP");
+  });
+
+  it("tells the team-member and text rules on step 2", () => {
+    expect(intakeCopy.en.s2.textsNote(500, 300, "$5", 100, 160)).toBe(
+      "500 texts a month for your business, plus 300 for each extra team member. More texts: $5 per 100, added to your next bill. A text is up to 160 characters; all our messages fit in one.",
+    );
+    expect(intakeCopy.en.s2.teamBody("$50", "$19", 300, 20)).toContain("+$50 setup and $19/mo");
+  });
+});

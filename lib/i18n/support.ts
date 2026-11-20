@@ -33,7 +33,7 @@ const en = {
   privacy: "Privacy Policy",
   success: {
     title: "Payment received — thank you!",
-    body: `Your first-month fee is paid and your receipt is on its way by email. Next, tell us your team, hours, services and prices so we can start: it is ready 5 to 10 business days after we have them. Your monthly fee starts one month from today, on the same card. Changed your mind? Cancel within ${CANCEL.days} days for a full refund.`,
+    body: `Your payment is through and your receipt is on its way by email. Next, tell us your team, hours, services and prices so we can start: it is ready 5 to 10 business days after we have them. Your monthly fee starts one month from today, on the same card; if you paid for the year with CHRISTMAS, it starts in month 13. Changed your mind? Cancel within ${CANCEL.days} days for a full refund, setup included.`,
     details: "Add my details →",
     demo: "See a demo while you wait",
   },
@@ -72,7 +72,7 @@ const fr: SupportCopy = {
   privacy: "Politique de confidentialité",
   success: {
     title: "Paiement reçu, merci!",
-    body: `Vos frais du premier mois sont payés et votre reçu arrive par courriel. Ensuite, donnez-nous votre équipe, vos heures, vos services et vos prix pour que nous commencions : c'est prêt 5 à 10 jours ouvrables après les avoir reçus. Vos frais mensuels commencent dans un mois, sur la même carte. Vous changez d'idée? Annulez dans les ${CANCEL.days} jours pour un remboursement complet.`,
+    body: `Votre paiement est passé et votre reçu arrive par courriel. Ensuite, donnez-nous votre équipe, vos heures, vos services et vos prix pour que nous commencions : c'est prêt 5 à 10 jours ouvrables après les avoir reçus. Vos frais mensuels commencent dans un mois, sur la même carte; si vous avez payé l'année avec CHRISTMAS, ils commencent au 13e mois. Vous changez d'idée? Annulez dans les ${CANCEL.days} jours pour un remboursement complet, mise en place comprise.`,
     details: "Ajouter mes renseignements →",
     demo: "Voir une démo en attendant",
   },
@@ -109,7 +109,7 @@ const es: SupportCopy = {
   privacy: "Política de privacidad",
   success: {
     title: "Pago recibido, ¡gracias!",
-    body: `Su pago del primer mes está hecho y su recibo llega por correo. Ahora díganos su equipo, horarios, servicios y precios para empezar: queda listo de 5 a 10 días hábiles después de tenerlos. Su mensualidad empieza en un mes, con la misma tarjeta. ¿Cambió de idea? Cancele dentro de ${CANCEL.days} días para un reembolso completo.`,
+    body: `Su pago está hecho y su recibo llega por correo. Ahora díganos su equipo, horarios, servicios y precios para empezar: queda listo de 5 a 10 días hábiles después de tenerlos. Su mensualidad empieza en un mes, con la misma tarjeta; si pagó el año con CHRISTMAS, empieza en el mes 13. ¿Cambió de idea? Cancele dentro de ${CANCEL.days} días para un reembolso completo, configuración incluida.`,
     details: "Agregar mis datos →",
     demo: "Ver una demo mientras espera",
   },

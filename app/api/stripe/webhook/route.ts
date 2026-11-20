@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { buildSignupEmail, buildSignupRecord, type PaidSession } from "@/lib/signup-notify";
-import { dbInsertIgnore, isDbConfigured } from "@/lib/db";
+import { dbInsertIgnoreCreated, isDbConfigured } from "@/lib/db";
 import { notifyRecipients, sendEmail } from "@/lib/email";
 import { buildWelcomeEmail } from "@/lib/customer-emails";
 
@@ -10,7 +10,14 @@ import { buildWelcomeEmail } from "@/lib/customer-emails";
  * an email (Resend) and a row for the tracker spreadsheet (SIGNUP_WEBHOOK_URL, an n8n webhook).
  * Nothing is trusted until the Stripe signature is verified against STRIPE_WEBHOOK_SECRET.
  * Stripe retries on a non-2xx answer, so we answer 500 only when every channel failed.
+ *
+ * WEB-032: only a paid session counts (checkout.session.completed with payment_status "paid" or
+ * "no_payment_required", or checkout.session.async_payment_succeeded for delayed methods). The
+ * sign-up row is inserted first; emails and the tracker row go out only when that insert created a
+ * new row, so a redelivered event (or completed + async_payment_succeeded) notifies once.
  */
+
+const PAID_STATUSES = new Set(["paid", "no_payment_required"]);
 
 async function sendToTracker(record: unknown): Promise<boolean> {
   const url = process.env.SIGNUP_WEBHOOK_URL;
@@ -24,19 +31,23 @@ async function sendToTracker(record: unknown): Promise<boolean> {
   return res.ok;
 }
 
-/** Our own copy of the sign-up (table `signups`). Stripe may deliver an event twice; the second insert is ignored. */
-async function saveSignup(record: ReturnType<typeof buildSignupRecord>): Promise<boolean> {
-  if (!isDbConfigured()) return false;
+/**
+ * Our own copy of the sign-up (table `signups`, unique on stripe_session).
+ * "new" = this delivery created the row; "duplicate" = already handled; "unsaved" = no database or
+ * it failed, so we cannot tell and notify anyway (a missed sale is worse than a second email).
+ */
+async function saveSignup(record: ReturnType<typeof buildSignupRecord>): Promise<"new" | "duplicate" | "unsaved"> {
+  if (!isDbConfigured()) return "unsaved";
   try {
-    await dbInsertIgnore(
+    const created = await dbInsertIgnoreCreated(
       "signups",
       { stripe_session: record.stripe_session, mode: record.mode, business_name: record.business_name, email: record.email, record },
       "stripe_session",
     );
-    return true;
+    return created ? "new" : "duplicate";
   } catch (err) {
     console.error("[webhook] sign-up not saved", err);
-    return false;
+    return "unsaved";
   }
 }
 
@@ -54,12 +65,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "bad_signature" }, { status: 400 });
   }
 
-  if (event.type !== "checkout.session.completed") return NextResponse.json({ received: true });
+  if (event.type === "checkout.session.async_payment_failed") {
+    // A delayed payment (e.g. a bank debit) failed: no sale. Stripe emails the customer.
+    console.warn("[webhook] async payment failed", event.data.object.id);
+    return NextResponse.json({ received: true });
+  }
+  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
+    return NextResponse.json({ received: true });
+  }
 
-  const record = buildSignupRecord(event.data.object as unknown as PaidSession);
+  const session = event.data.object;
+  if (!PAID_STATUSES.has(session.payment_status)) {
+    // Completed but not paid yet (delayed method): async_payment_succeeded follows if it clears.
+    console.info("[webhook] checkout not paid yet", session.id, session.payment_status);
+    return NextResponse.json({ received: true });
+  }
+
+  const record = buildSignupRecord(session as unknown as PaidSession);
+  const saved = await saveSignup(record);
+  if (saved === "duplicate") return NextResponse.json({ received: true, duplicate: true });
+
   const { subject, text } = buildSignupEmail(record);
-  const results = await Promise.allSettled([sendEmail({ to: notifyRecipients(), subject, text, replyTo: record.email || undefined }), sendToTracker(record), saveSignup(record)]);
-  const anyOk = results.some((r) => r.status === "fulfilled" && r.value);
+  const results = await Promise.allSettled([sendEmail({ to: notifyRecipients(), subject, text, replyTo: record.email || undefined }), sendToTracker(record)]);
+  const anyOk = saved === "new" || results.some((r) => r.status === "fulfilled" && r.value);
   if (!anyOk) {
     console.error("[webhook] sign-up not delivered anywhere", record.stripe_session);
     return NextResponse.json({ error: "notify_failed" }, { status: 500 });

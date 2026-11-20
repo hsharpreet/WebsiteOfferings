@@ -54,6 +54,20 @@ export async function dbInsertIgnore(table: string, row: Row, onConflict: string
   await request("POST", `${table}?on_conflict=${onConflict}`, row, "resolution=ignore-duplicates,return=minimal");
 }
 
+/**
+ * Like dbInsertIgnore, but says whether a new row was created (true) or one already existed
+ * (false). PostgREST returns only the rows actually inserted. Used for webhook idempotency.
+ */
+export async function dbInsertIgnoreCreated(table: string, row: Row, onConflict: string): Promise<boolean> {
+  const rows = await request<Row[]>(
+    "POST",
+    `${table}?on_conflict=${onConflict}&select=${onConflict}`,
+    row,
+    "resolution=ignore-duplicates,return=representation",
+  );
+  return Array.isArray(rows) && rows.length > 0;
+}
+
 export function dbUpdate<T = Row>(table: string, query: string, patch: Row): Promise<T[]> {
   return request<T[]>("PATCH", `${table}?${query}`, patch, "return=representation");
 }

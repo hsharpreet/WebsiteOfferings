@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { OFFER_LABEL } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
-import { AI_RECEPTIONIST as AI, CANCEL, EXTRAS, FIRST_MONTH, PLAN_NAMES, PRICING, longDate, money, oneMonthAfter } from "@/lib/pricing";
+import { AI_BOOKING, AI_RECEPTIONIST as AI, BUNDLE_SETUP, CANCEL, CHRISTMAS_PREPAID_MONTHS, EXTRAS, FIRST_MONTH, PLAN_NAMES, PREPAID_YEAR, PRICING, SMS_ALLOWANCE, TEAM_MEMBERS, launchPrice, longDate, money, oneMonthAfter } from "@/lib/pricing";
 
 /**
  * Bookfront's private call list. A caller signs in once, works through the businesses (best
@@ -74,32 +74,36 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
   const ai = offer !== "website";
   const aiMonthly = web ? AI.bundleMonthly : AI.regularMonthly;
   const aiMonthlyOffer = web ? AI.bundleLaunchMonthly : AI.launchMonthly;
+  const m = CHRISTMAS_PREPAID_MONTHS;
   return (
     <aside className="leads-price">
       <h3 className="leads-h">Prices · say them only if they ask</h3>
       {web && (
         <div className="leads-price-block">
           <strong>{PLAN_NAMES.basic} (no appointments)</strong>
-          <p>Regular: first month {money(FIRST_MONTH.basic)} (setup and first month together), then {money(PRICING.basicMonthlyRegular)} a month.</p>
-          <p className="leads-price-now">Christmas offer: first month {money(FIRST_MONTH.basicLaunch)}, then {money(PRICING.basicMonthlyLaunch)} a month for the first {PRICING.launchMonths} months.</p>
-          <p>Animated look: {money(EXTRAS.animatedMonthly)} a month more ({money(EXTRAS.animatedLaunch)} with the offer).</p>
+          <p>Regular: setup {money(PRICING.basicSetupRegular)}, then {money(PRICING.basicMonthlyRegular)} a month. Today without a code: {money(FIRST_MONTH.basic)} (setup and first month).</p>
+          <p className="leads-price-now">CHRISTMAS, paid for the year: {money(PREPAID_YEAR.basic)} today ({money(PRICING.basicSetupLaunch)} setup + {m} × {money(PRICING.basicMonthlyLaunch)}), then {money(PRICING.basicMonthlyRegular)} a month from month {m + 1}.</p>
+          <p>Animated look: {money(EXTRAS.animatedMonthly)} a month more ({money(EXTRAS.animatedLaunch)} a month with the prepaid year).</p>
           <p>Changes are {money(EXTRAS.extraRevision)} each.</p>
         </div>
       )}
       {web && (
         <div className="leads-price-block">
           <strong>{PLAN_NAMES.booking} (they take appointments)</strong>
-          <p>Regular: first month {money(FIRST_MONTH.booking)}, then {money(PRICING.monthlyRegular)} a month.</p>
-          <p className="leads-price-now">Christmas offer: first month {money(FIRST_MONTH.bookingLaunch)}, then {money(PRICING.monthlyLaunch)} a month for the first {PRICING.launchMonths} months.</p>
+          <p>Regular: setup {money(PRICING.setupRegular)}, then {money(PRICING.monthlyRegular)} a month. Today without a code: {money(FIRST_MONTH.booking)}.</p>
+          <p className="leads-price-now">CHRISTMAS, paid for the year: {money(PREPAID_YEAR.booking)} today ({money(PRICING.setupLaunch)} + {m} × {money(PRICING.monthlyLaunch)}), then {money(PRICING.monthlyRegular)} a month from month {m + 1}.</p>
+          <p>Extra team member: +{money(TEAM_MEMBERS.setupFee)} setup and {money(TEAM_MEMBERS.monthly)} a month each (+{money(TEAM_MEMBERS.setupLaunch)} + {m} × {money(TEAM_MEMBERS.monthlyLaunch)} with the code), {TEAM_MEMBERS.textsEach} more texts each.</p>
+          <p>Texts: {SMS_ALLOWANCE.included} a month per business. More: {money(SMS_ALLOWANCE.blockPrice)} per {SMS_ALLOWANCE.blockSize}, on the next bill.</p>
           <p>Online booking, reminder texts, two changes a month.</p>
         </div>
       )}
       {ai && (
         <div className="leads-price-block">
           <strong>AI receptionist{web ? " (added to a website)" : ""}</strong>
-          <p>Regular: first month {money(AI.setupFee + aiMonthly)}, then {money(aiMonthly)} a month, with {AI.includedMinutes} minutes of calls.</p>
-          <p className="leads-price-now">Christmas offer: first month {money(AI.setupLaunch + aiMonthlyOffer)}, then {money(aiMonthlyOffer)} a month for the first {PRICING.launchMonths} months.</p>
-          <p>Premium AI pack +{money(AI.premiumMonthly)} a month. Extra minutes {money(AI.extraPackPrice)} per {AI.extraPackMinutes}, only if they run out.</p>
+          <p>Regular: setup {money(web ? AI.setupWithBooking : AI.setupFee)}{web ? ` (${money(AI.setupWithBasic)} with the Business website; ${money(BUNDLE_SETUP.basicAi)} / ${money(BUNDLE_SETUP.bookingAi)} for both)` : ""}, then {money(aiMonthly)} a month. {AI.baseMinutes} minutes + {AI.bonusMinutes} bonus, {AI.simultaneousCalls} calls at once, own toll-free number.</p>
+          <p className="leads-price-now">CHRISTMAS, paid for the year: {web ? `+${money(launchPrice(AI.setupWithBooking))} setup (with booking) + ${m} × ${money(aiMonthlyOffer)}` : `${money(PREPAID_YEAR.aiAlone)} today (${money(AI.setupLaunch)} + ${m} × ${money(aiMonthlyOffer)})`}, then {money(aiMonthly)} a month from month {m + 1}.</p>
+          <p>Premium AI +{money(AI.premiumMonthly)} a month (never discounted). Past the minutes: {money(AI.overagePerMinute)} a minute, or {AI.extraPackMinutes} for {money(AI.extraPackPrice)}.</p>
+          {!web && <p>{AI_BOOKING.name}: +{money(AI_BOOKING.setupFee)} setup, {money(AI_BOOKING.monthly)} a month with {AI_BOOKING.texts} texts.</p>}
         </div>
       )}
       <div className="leads-price-block">
@@ -112,9 +116,9 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
       <div className="leads-price-block">
         <strong>When they pay</strong>
         <ul>
-          <li>Today: the first-month fee (setup and the first month together).</li>
-          <li>The monthly fee starts one month later. If they sign up today, that is {firstMonthlyDate()}.</li>
-          <li>Changed their mind? Cancel within {CANCEL.days} days and they get 100% back (less use beyond {CANCEL.freeMinutes} call minutes or {CANCEL.freeTexts} texts). After that, cancel anytime; the first-month fee is not refunded.</li>
+          <li>No code: setup and the first month today; the monthly fee starts one month later. If they sign up today, that is {firstMonthlyDate()}.</li>
+          <li>CHRISTMAS: setup and {m} months today, 60% off; regular monthly from month {m + 1}. No discount for paying monthly.</li>
+          <li>Changed their mind? Cancel within {CANCEL.days} days and they get 100% back (less use beyond {CANCEL.freeMinutes} call minutes or {CANCEL.freeTexts} texts). Setup is refunded too. After that, monthly stops the day they cancel; a prepaid year is not refunded but runs to its end.</li>
         </ul>
       </div>
       <div className="leads-price-block">

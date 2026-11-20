@@ -27,7 +27,11 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
     "",
     `You ordered: ${record.ordered}`,
     `Paid today: ${record.paid_today}`,
-    record.first_monthly_charge ? `Today you paid your first-month fee (setup and your first month). Your next monthly charge: ${record.first_monthly_charge}. Changed your mind? Cancel within 7 days and we refund you in full.` : "",
+    record.first_monthly_charge
+      ? record.ordered.includes("months prepaid")
+        ? `Today you paid your setup and your first 12 months (the CHRISTMAS prepaid year). Your first monthly charge, at the regular price: ${record.first_monthly_charge}. Changed your mind? Cancel within 7 days and we refund you in full.`
+        : `Today you paid your first-month fee (setup and your first month). Your next monthly charge: ${record.first_monthly_charge}. Changed your mind? Cancel within 7 days and we refund you in full.`
+      : "",
     "Your receipt comes in a separate email from our payment provider, Stripe. It may show \"Link\" as the sender. On your card statement the charge has BOOKFRONT in its name.",
     "",
     "What happens next:",

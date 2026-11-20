@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { PageIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy } from "@/lib/i18n/context";
@@ -8,7 +9,7 @@ import { PRICING } from "@/lib/pricing";
 /**
  * About + Contact. The form opens the visitor's email app with the message filled in
  * (mailto) — no backend needed today. Swap to Resend or the n8n webhook later; the fields stay
- * the same. "Text us" appears only once inbound texts are actually read (PRICING.textUsEnabled).
+ * the same. Every other way to reach us is on /support, linked from here.
  */
 export function AboutView() {
   const a = usePagesCopy().about;
@@ -57,18 +58,12 @@ export function AboutView() {
             <h2 className="section-title">{a.contactTitle}</h2>
             <p className="text-chrome mb-5">{a.contactLead}</p>
             <div className="portal-contact-buttons">
-              <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">📅 {a.bookCall}</a>
-              <a href={`mailto:${PRICING.email}`} className="btn btn-glass">✉️ {a.email}</a>
-              {PRICING.aiLineLive && (
-                <a href={PRICING.phoneHref} className="btn btn-glass">📞 {a.call} · {PRICING.phoneDisplay}</a>
-              )}
-              {PRICING.textUsEnabled && (
-                <a href={PRICING.smsHref} className="btn btn-glass">💬 {a.text}</a>
-              )}
+              <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{a.bookCall}</a>
             </div>
-            {!PRICING.aiLineLive && (
-              <p className="text-chrome text-sm mt-4">{a.phoneNote} {PRICING.phoneDisplay}</p>
-            )}
+            {/* Phone, email and help with a site all live on /support (WEB-033: one home per block). */}
+            <p className="mt-4">
+              <Link href="/support" className="home-link">{a.allWays} →</Link>
+            </p>
           </div>
 
           <form className="pane portal-form" onSubmit={onSubmit} noValidate>

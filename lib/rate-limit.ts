@@ -16,7 +16,14 @@ export function allowRequest(key: string, max: number, windowMs: number, now: nu
   return true;
 }
 
-/** The caller's address as Traefik reports it. */
+/**
+ * The caller's address. Cloudflare's CF-Connecting-IP first (a client cannot set it through the
+ * proxy); else the LAST X-Forwarded-For entry, which our own proxy (Traefik) appended — the first
+ * entries are whatever the client sent; else X-Real-IP.
+ */
 export function clientIp(headers: Headers): string {
-  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "unknown";
+  const cf = headers.get("cf-connecting-ip")?.trim();
+  if (cf) return cf;
+  const last = headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean).at(-1);
+  return last || headers.get("x-real-ip")?.trim() || "unknown";
 }

@@ -65,13 +65,18 @@ export function buildSignupRecord(session: PaidSession): SignupRecord {
   const addons = (m.addons ?? "").split(",").filter(Boolean);
   const website = m.plan !== "ai_only";
   const ai = !website || addons.includes("ai_receptionist");
+  const team = Number(m.team_members ?? "0");
+  const prepaid = Number(m.prepaid_months ?? "0");
 
   const ordered = [
     !website ? "" : m.plan === "website_basic" ? "Business website" : "Business website with online booking",
+    website && m.plan !== "website_basic" && team > 0 ? `${team} extra team member${team > 1 ? "s" : ""}` : "",
     ai ? "AI receptionist" : "",
-    addons.includes("ai_premium") ? "Premium AI model" : "",
+    !website && addons.includes("ai_booking") ? "Phone bookings with text confirmations" : "",
+    ai && addons.includes("ai_premium") ? "Premium AI model" : "",
     m.delivery === "priority" ? "Priority delivery" : "",
     m.domain === "managed" ? "Managed .ca domain" : "",
+    prepaid > 0 ? `${prepaid} months prepaid` : "",
   ].filter(Boolean).join(" + ");
 
   const domain =
@@ -100,8 +105,11 @@ export function buildSignupRecord(session: PaidSession): SignupRecord {
     referrer: m.referrer ?? "",
     code: m.christmas === "yes" ? "CHRISTMAS" : "",
     paid_today: `${((session.amount_total ?? 0) / 100).toFixed(2)} ${(session.currency ?? "cad").toUpperCase()}`,
-    // Checkouts before 2026-11-17 had a trial; since then the first month is paid today (ADR 0020).
-    first_monthly_charge: Number.isFinite(trialDays) && trialDays > 0 ? albertaDate(session.created + trialDays * 86400) : albertaNextMonth(session.created),
+    // Since ADR 0021 the checkout records the date (month 13 for a CHRISTMAS prepaid year). Checkouts
+    // before 2026-11-17 had a trial; between then and ADR 0021 the first month was paid today.
+    first_monthly_charge: /^\d{4}-\d{2}-\d{2}$/.test(m.first_monthly_charge ?? "")
+      ? (m.first_monthly_charge as string)
+      : Number.isFinite(trialDays) && trialDays > 0 ? albertaDate(session.created + trialDays * 86400) : albertaNextMonth(session.created),
     notes: `${m.notes ?? ""}${m.notes_2 ?? ""}`,
     stripe_customer: idOf(session.customer),
     stripe_subscription: idOf(session.subscription),

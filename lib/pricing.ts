@@ -1,23 +1,27 @@
 /**
  * What the site charges. These numbers must match the Stripe prices (docs/18).
  *
- * Since 2026-11-17 (ADR 0020) every plan has a FIRST-MONTH FEE paid on the day of the order. It
- * bundles the one-time setup with the first month, so nobody hears "free month" and wonders what
- * the catch is. Monthly billing then starts one month after the order, on the same day of the month.
- *   Business website (plan `website_basic`): first month $199.99, then $49.99/mo.
- *   Business website with online booking (plan `website`): first month $299.99, then $99.99/mo.
- *   AI receptionist: first month $499.99, then $249.99/mo ($224.99/mo with a website, 10% off).
- *   Animated design upgrade: +$9.99/mo on either website, from the first month ($4 with CHRISTMAS).
- * In Stripe the first-month fee is two lines on the first invoice: the setup part (one-time) and
- * the first monthly charge (the subscription starts billing right away, no trial).
+ * Since 2026-11-19 (ADR 0021, replaces the numbers in ADR 0020). All amounts CAD.
+ *   Business website (plan `website_basic`): setup $499, then $49.99/mo.
+ *   Business website with online booking (plan `website`): setup $999, then $129.99/mo, 500 texts a
+ *     month; extra team members +$50 setup and +$19/mo each (300 more texts each).
+ *   AI receptionist: setup $1,499, then $399.99/mo ($359.99/mo with a website, 10% off). Setup with
+ *     a website is a combined total: website + AI $1,799, booking + AI $2,249.
+ *   AI-only add-on "Phone bookings with text confirmations": +$499 setup, +$49.99/mo, 500 texts.
+ *   Animated design upgrade: +$9.99/mo on either website. Premium AI model: +$49/mo.
  *
- * The code CHRISTMAS takes 60% off everything in the order: the first-month fee and every monthly
- * fee for the first 12 months. From month 13 the regular monthly price applies. The Premium AI
- * model and extra-minute packs are never discounted.
+ * WITHOUT a code: setup + the first month are paid on the day of the order, then monthly from one
+ * month later. Cancel anytime.
  *
- * Cancelling (ADR 0020): within 7 days of the order, a full refund of everything paid, less any
- * use over the free trial allowance (100 call minutes, 100 texts). After 7 days, cancel anytime:
- * billing stops, nothing more is charged, and the first-month fee is not refunded.
+ * WITH the code CHRISTMAS (to 31 Dec 2026, first 1,000 businesses): only as a PREPAID YEAR. Today =
+ * 40% of every one-time fee + 12 x 40% of every discounted monthly item + 12 x the full price of the
+ * never-discounted ones (Premium AI). From month 13 the regular monthly prices are billed monthly.
+ * There is no discount for monthly payers. Premium AI and minute packs are never discounted.
+ *
+ * Cancelling (ADR 0021): within 7 days of the order, a full refund of everything paid (setup
+ * included, on every plan), less use over 100 AI minutes ($0.35/min) or 100 texts ($0.05 each).
+ * After 7 days: monthly payers cancel anytime and billing stops; a prepaid year is not refunded
+ * and the service runs to its end.
  */
 
 /** Price with the 60% CHRISTMAS discount, rounded to the cent the way Stripe rounds it. */
@@ -28,15 +32,15 @@ export function launchPrice(regular: number): number {
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export const PRICING = {
-  /** Business website with online booking: setup part of the first-month fee. */
-  setupRegular: 200,
-  setupLaunch: launchPrice(200),
-  /** Business website with online booking: booking, reminders and two change requests a month. */
-  monthlyRegular: 99.99,
-  monthlyLaunch: launchPrice(99.99),
-  /** Business website (no booking): setup part of the first-month fee. */
-  basicSetupRegular: 150,
-  basicSetupLaunch: launchPrice(150),
+  /** Business website with online booking: one-time setup ($999). */
+  setupRegular: 999,
+  setupLaunch: launchPrice(999),
+  /** Business website with online booking: booking, reminders, 500 texts a month ($129.99). */
+  monthlyRegular: 129.99,
+  monthlyLaunch: launchPrice(129.99),
+  /** Business website (no booking): one-time setup ($499). */
+  basicSetupRegular: 499,
+  basicSetupLaunch: launchPrice(499),
   /** Business website: the site, hosting and security. No booking; each change request is paid. */
   basicMonthlyRegular: 49.99,
   basicMonthlyLaunch: launchPrice(49.99),
@@ -47,7 +51,7 @@ export const PRICING = {
   standardDaysMax: 10,
   priorityDays: 2,
   launchOffPercent: 60,
-  /** How many months of monthly fees the CHRISTMAS discount covers (the first month is month 1). */
+  /** Months prepaid with CHRISTMAS (ADR 0021): the code only applies to a prepaid year. */
   launchMonths: 12,
   referralOffPercent: 15,
   phoneDisplay: "(855) 772-2650",
@@ -76,41 +80,66 @@ export const PRICING = {
   aiLineLive: true,
 } as const;
 
-/** First-month fee of each website plan (setup + first month), regular and with the code. */
+/** Months paid up front with CHRISTMAS (ADR 0021). Regular monthly billing starts after them. */
+export const CHRISTMAS_PREPAID_MONTHS = 12;
+
+/** What is paid on the day of the order WITHOUT a code: setup + the first month (ADR 0021). */
 export const FIRST_MONTH = {
-  basic: round2(PRICING.basicSetupRegular + PRICING.basicMonthlyRegular), // 199.99
-  basicLaunch: round2(PRICING.basicSetupLaunch + PRICING.basicMonthlyLaunch), // 80.00
-  booking: round2(PRICING.setupRegular + PRICING.monthlyRegular), // 299.99
-  bookingLaunch: round2(PRICING.setupLaunch + PRICING.monthlyLaunch), // 120.00
+  /** Business website, no code: setup + first month. */
+  basic: round2(PRICING.basicSetupRegular + PRICING.basicMonthlyRegular), // 548.99
+  /**
+   * @deprecated There is no discounted first month any more (CHRISTMAS is prepaid-year only).
+   * Kept so the UI compiles: 40% of setup + 40% of one month. Use PREPAID_YEAR.basic.
+   */
+  basicLaunch: round2(PRICING.basicSetupLaunch + PRICING.basicMonthlyLaunch), // 219.60
+  /** Business website with online booking, no code: setup + first month. */
+  booking: round2(PRICING.setupRegular + PRICING.monthlyRegular), // 1128.99
+  /** @deprecated See basicLaunch. Use PREPAID_YEAR.booking. */
+  bookingLaunch: round2(PRICING.setupLaunch + PRICING.monthlyLaunch), // 451.60
 } as const;
 
 /**
  * AI receptionist (Retell). Our cost is per minute (about C$0.16 Standard, C$0.22 Premium), so
- * the plan defines what is included. $249.99/mo covers 500 minutes on the Standard model. Two
- * optional packs, never discounted:
- * - Premium AI model: +$49/mo. A stronger model; adds no minutes.
- * - Extra minutes: $129 for 500 more minutes in that month. Added when the 500 run out.
- * First month $499.99 ($250 setup + the first month). Cancel anytime.
+ * the plan defines what is included: "200 minutes + 100 bonus" (300) a month on the Standard model.
+ * Over 300: $0.35/min, or a 500-minute pack for $149. Never discounted: Premium model, packs.
+ * Setup $1,499 alone; with a website the AI setup line is the difference to the combined total
+ * ($1,300 with the Business website -> $1,799; $1,250 with booking -> $2,249).
  */
 export const AI_RECEPTIONIST = {
-  regularMonthly: 249.99,
-  launchMonthly: launchPrice(249.99),
+  /** AI receptionist alone, monthly. */
+  regularMonthly: 399.99,
+  launchMonthly: launchPrice(399.99),
   /** 10% off the AI monthly fee when it is ordered together with a website. */
   bundleOffPercent: 10,
-  bundleMonthly: 224.99,
-  bundleLaunchMonthly: launchPrice(224.99),
-  setupFee: 250,
-  setupLaunch: launchPrice(250),
-  firstMonth: 499.99,
-  firstMonthLaunch: round2(launchPrice(250) + launchPrice(249.99)),
-  includedMinutes: 500,
-  /** Upgrade to a stronger model (Claude 5.5 Sonnet / GPT 6.1 Sol) for complex calls. */
+  /** AI monthly with a website (10% off). */
+  bundleMonthly: 359.99,
+  bundleLaunchMonthly: launchPrice(359.99),
+  /** AI setup when ordered alone. */
+  setupFee: 1499,
+  setupLaunch: launchPrice(1499),
+  /** AI setup line with the Business website: $1,799 combined - $499 website setup. */
+  setupWithBasic: 1300,
+  /** AI setup line with the booking website: $2,249 combined - $999 website setup. */
+  setupWithBooking: 1250,
+  /** AI alone, no code: setup + first month paid on the day of the order. */
+  firstMonth: round2(1499 + 399.99), // 1898.99
+  /** @deprecated No discounted first month any more (prepaid year only). Use PREPAID_YEAR.aiAlone. */
+  firstMonthLaunch: round2(launchPrice(1499) + launchPrice(399.99)),
+  /** Minutes included a month (baseMinutes + bonusMinutes). */
+  includedMinutes: 300,
+  /** The "200 minutes" part of the allowance, as marketed. */
+  baseMinutes: 200,
+  /** The "+100 bonus" part of the allowance, as marketed. */
+  bonusMinutes: 100,
+  /** Price per minute over the included minutes, Standard model. */
+  overagePerMinute: 0.35,
+  /** Upgrade to a stronger model (Claude 5.5 Sonnet / GPT 6.1 Sol) for complex calls. Never discounted. */
   premiumMonthly: 49,
-  /** Extra minutes are sold as a pack, used after the included minutes in the same month. */
+  /** Extra minutes are sold as a pack, used after the included minutes in the same month. Never discounted. */
   extraPackMinutes: 500,
-  extraPackPrice: 129,
+  extraPackPrice: 149,
   /** Plain-language size of the allowance: minutes at a typical 2.5-minute call. */
-  includedCalls: 200,
+  includedCalls: 120,
   /** Calls one business can have at once. Retell allows 20 per account across all customers (+US$8/mo each). */
   simultaneousCalls: 5,
   /** Our estimate of one full-time front-desk hire in Canada, for the comparison table. */
@@ -118,23 +147,82 @@ export const AI_RECEPTIONIST = {
 } as const;
 
 /**
- * The 7-day no-questions cancellation (Harry, 2026-11-17, ADR 0020). Cancel within `days` of the
- * order and we refund everything paid, keeping only use beyond the free trial allowance, at these
- * rates (our cost plus a margin for running it).
+ * The 7-day no-questions cancellation (ADR 0020, amounts ADR 0021). Cancel within `days` of the
+ * order and we refund everything paid, setup included on every plan, keeping only use beyond the
+ * free allowance, at these rates.
  */
 export const CANCEL = {
   days: 7,
   freeMinutes: 100,
   freeTexts: 100,
-  perMinute: 0.25,
+  perMinute: 0.35,
   perText: 0.05,
+  /** The 7-day refund includes the setup fee, on every plan (ADR 0021). */
+  refundsSetup: true,
 } as const;
 
-/** Reminder texts included with a website plan; extras are sold in blocks. ~1¢ each to us. */
+/**
+ * Texts (ADR 0021). 500 a month per business on booking plans (and with the AI "Phone bookings"
+ * add-on), +300 per extra team member. More: $5 per 100, billed at month end in blocks of 100.
+ * One text = up to 160 characters (GSM-7, one segment). Our cost is about C$0.017 a segment.
+ */
 export const SMS_ALLOWANCE = {
+  /** Texts a month included per business on a booking plan. */
+  included: 500,
+  /** Extra texts a month per extra team member. */
+  perMember: 300,
+  /** Extra texts are billed in blocks of this many, at month end. */
+  blockSize: 100,
+  /** Price of one block of extra texts. */
+  blockPrice: 5,
+  /** Characters in one text (one GSM-7 segment). */
+  oneTextChars: 160,
+  /** Same as `included` (older name). */
   includedMonthly: 500,
-  extraBlockSize: 1000,
-  extraBlockPrice: 15,
+  /** Same as `blockSize` (older name). */
+  extraBlockSize: 100,
+  /** Same as `blockPrice` (older name). */
+  extraBlockPrice: 5,
+} as const;
+
+/** Extra team members on the booking plan (ADR 0021). One member is included; CHRISTMAS applies. */
+export const TEAM_MEMBERS = {
+  /** Members included in the booking plan. */
+  included: 1,
+  /** Most extra members one order can add (QuoteInput.teamMembers is clamped to 0..maxExtra). */
+  maxExtra: 20,
+  /** One-time setup per extra member. */
+  setupFee: 50,
+  setupLaunch: launchPrice(50),
+  /** Monthly fee per extra member. */
+  monthly: 19,
+  monthlyLaunch: launchPrice(19),
+  /** Extra texts a month that come with each extra member. */
+  textsEach: 300,
+} as const;
+
+/**
+ * AI-only add-on "Phone bookings with text confirmations" (addon key "ai_booking", ADR 0021):
+ * the AI books into a calendar and texts the confirmation. Only on plan ai_only. CHRISTMAS applies.
+ */
+export const AI_BOOKING = {
+  /** The addon key in QuoteInput.addons / CheckoutInput.addons. */
+  key: "ai_booking",
+  name: "Phone bookings with text confirmations",
+  setupFee: 499,
+  setupLaunch: launchPrice(499),
+  monthly: 49.99,
+  monthlyLaunch: launchPrice(49.99),
+  /** Texts a month included with the add-on. */
+  texts: 500,
+} as const;
+
+/** Setup totals when the AI receptionist is ordered with a website (ADR 0021). */
+export const BUNDLE_SETUP = {
+  /** Business website + AI receptionist: $499 + $1,300. */
+  basicAi: 1799,
+  /** Business website with booking + AI receptionist: $999 + $1,250. */
+  bookingAi: 2249,
 } as const;
 
 export const EXTRAS = {
@@ -176,7 +264,22 @@ export const PLAN_NAMES = {
 } as const;
 
 export function money(amount: number): string {
-  return Number.isInteger(amount) ? `$${amount.toLocaleString("en-CA")}` : `$${amount.toFixed(2)}`;
+  return Number.isInteger(amount)
+    ? `$${amount.toLocaleString("en-CA")}`
+    : `$${amount.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/**
+ * The same day `months` months later (clamped to that month's last day), in local time. With
+ * `months = 1` it is when Stripe takes the second monthly payment; with 12 it is when regular
+ * monthly billing starts after a CHRISTMAS prepaid year.
+ */
+export function monthsAfter(from: Date, months: number): Date {
+  const total = from.getMonth() + months;
+  const y = from.getFullYear() + Math.floor(total / 12);
+  const m = ((total % 12) + 12) % 12;
+  const last = new Date(y, m + 1, 0).getDate();
+  return new Date(y, m, Math.min(from.getDate(), last), from.getHours(), from.getMinutes());
 }
 
 /**
@@ -184,10 +287,7 @@ export function money(amount: number): string {
  * second monthly payment of a subscription that started on `from`.
  */
 export function oneMonthAfter(from: Date): Date {
-  const y = from.getFullYear();
-  const m = from.getMonth() + 1;
-  const last = new Date(y, m + 1, 0).getDate();
-  return new Date(y, m, Math.min(from.getDate(), last), from.getHours(), from.getMinutes());
+  return monthsAfter(from, 1);
 }
 
 /** "November 17, 2026" in Alberta time. */
@@ -212,12 +312,19 @@ export type DomainChoice = "subdomain" | "own" | "managed";
 export interface QuoteInput {
   /** Defaults to "website". */
   plan?: Plan;
-  /** "ai_receptionist" (website plan only — implied on ai_only), "ai_premium" and "animated" (website plans only). */
+  /**
+   * "ai_receptionist" (website plans only — implied on ai_only), "ai_premium" (with the AI),
+   * "animated" (website plans only), "ai_booking" (ai_only only: Phone bookings with text confirmations).
+   */
   addons: string[];
   delivery: Delivery;
   domain?: DomainChoice;
-  /** Promo code the customer typed. "CHRISTMAS" (any case) applies the launch rate. */
+  /** Extra team members beyond the one included. Booking plan ("website") only; clamped to 0..20. */
+  teamMembers?: number;
+  /** Promo code the customer typed. "CHRISTMAS" (any case) turns the order into a prepaid year. */
   code: string;
+  /** Time of the quote (ms), for the offer's end date. Defaults to now. */
+  now?: number;
 }
 
 /** Stable id of a quote line, so the sign-up form can show it in any language. */
@@ -225,34 +332,97 @@ export type QuoteKey =
   | "basicSetup" | "bookingSetup" | "priority" | "basicMonthly" | "bookingMonthly" | "animated"
   | "domain" | "aiSetup" | "aiBundle" | "aiAlone" | "premium";
 
-export interface QuoteLine {
-  key: QuoteKey;
+/**
+ * Line ids added by ADR 0021 (team members, Phone bookings). Kept out of QuoteKey so the existing
+ * label dictionaries (Record<QuoteKey, string>) still compile; they appear only in allDueNowLines /
+ * allMonthlyLines. The frontend ticket adds labels for these, then may merge the two types.
+ */
+export type ExtraQuoteKey = "teamSetup" | "teamMonthly" | "aiBookingSetup" | "aiBookingMonthly";
+/** Any line id. */
+export type AnyQuoteKey = QuoteKey | ExtraQuoteKey;
+
+interface QuoteLineFields {
   label: string;
-  /** The list price, shown crossed out when a discount applies. */
+  /** The list price, shown crossed out when a discount applies (all units together). */
   regular: number;
-  /** What is charged now (one-time) or for the first 12 billed months (monthly). */
+  /**
+   * One-time lines: what is charged today. Monthly lines: the price per month (all units)
+   * during the CHRISTMAS prepaid year, or the regular price without the code.
+   */
   payable: number;
-  /** Monthly lines only: the price once the CHRISTMAS months are over. */
+  /** Monthly lines only: the price per month once the prepaid year is over (all units). */
   later: number;
+  /** How many units the line is for (extra team members); 1 otherwise. */
+  quantity?: number;
+  /** False for items CHRISTMAS never discounts (Premium AI model). */
+  discounted?: boolean;
+}
+
+/** A quote line whose label the UI already translates. */
+export interface QuoteLine extends QuoteLineFields {
+  key: QuoteKey;
+}
+/** A line added by ADR 0021 (see ExtraQuoteKey). */
+export interface ExtraQuoteLine extends QuoteLineFields {
+  key: ExtraQuoteKey;
+}
+/** Any quote line. */
+export type AnyQuoteLine = QuoteLine | ExtraQuoteLine;
+
+const EXTRA_KEYS: readonly string[] = ["teamSetup", "teamMonthly", "aiBookingSetup", "aiBookingMonthly"] satisfies ExtraQuoteKey[];
+/** True for lines whose key is in QuoteKey (the ones the existing UI can label). */
+export function isBaseQuoteLine(line: AnyQuoteLine): line is QuoteLine {
+  return !EXTRA_KEYS.includes(line.key);
 }
 
 export interface Quote {
   codeApplied: boolean;
-  /** One-time parts only (setup, priority). */
+  /** 12 when CHRISTMAS is applied (prepaid year), 0 otherwise. */
+  prepaidMonths: number;
+  /** One-time parts only (setups, priority). */
   dueNowRegular: number;
   dueNowPayable: number;
-  /** Paid on the day of the order: the one-time parts plus the first month. */
+  /**
+   * What is charged on the day of the order. Without the code: one-time parts + the first month.
+   * With CHRISTMAS: one-time parts + 12 prepaid months. `todayRegular` is the same span at list prices.
+   */
   todayRegular: number;
   todayPayable: number;
+  /** Monthly total at list prices. */
   monthlyRegular: number;
+  /** Monthly total per month: during the prepaid year with the code, else the regular monthly. */
   monthlyPayable: number;
-  /** Monthly total once the CHRISTMAS months are over (equals monthlyPayable without the code). */
+  /** Regular monthly total once the prepaid year is over (equals monthlyPayable without the code). */
   monthlyLater: number;
+  /** The 12 prepaid months in today's charge (0 without the code). */
+  prepaidPayable: number;
+  /** The same 12 months at list prices (0 without the code). */
+  prepaidRegular: number;
+  /** Months after the order when regular monthly billing first charges: 12 with the code, 1 without. */
+  monthlyStartsAfterMonths: number;
+  /** Setup + the first 12 months at list prices. */
+  yearRegular: number;
+  /** Setup + the first 12 months as this quote charges them. */
+  yearPayable: number;
+  /** yearRegular - yearPayable: what the code saves over the first year (0 without it). */
+  yearSavings: number;
+  /** Extra team members actually counted (after clamping and the booking-plan rule). */
+  teamMembers: number;
+  /** Texts included a month (booking plan or the ai_booking add-on), 0 if none. */
+  textsMonthly: number;
+  /** AI minutes included a month, 0 without the AI receptionist. */
+  aiMinutesMonthly: number;
+  /** One-time lines with a QuoteKey (no team member / Phone bookings lines). Totals include all lines. */
   dueNowLines: QuoteLine[];
+  /** Monthly lines with a QuoteKey (no team member / Phone bookings lines). Totals include all lines. */
   monthlyLines: QuoteLine[];
+  /** Every one-time line, in display order (includes ExtraQuoteKey lines). Use this in new UI. */
+  allDueNowLines: AnyQuoteLine[];
+  /** Every monthly line, in display order (includes ExtraQuoteKey lines). Use this in new UI. */
+  allMonthlyLines: AnyQuoteLine[];
 }
 
-const sumLines = (lines: QuoteLine[], key: "regular" | "payable" | "later") =>
+const sumLines = (lines: AnyQuoteLine[], key: "regular" | "payable" | "later") =>
   round2(lines.reduce((total, line) => total + line[key], 0));
 
 /** The offer ends 31 December 2026 at 11:59 pm Alberta time (UTC-6 all year since 2026-11-01). */
@@ -265,31 +435,41 @@ export function isChristmasCode(code: string, now: number = Date.now()): boolean
   return now < CHRISTMAS_ENDS_MS && code.trim().toUpperCase() === "CHRISTMAS";
 }
 
+/** Extra team members as a whole number in 0..TEAM_MEMBERS.maxExtra (anything else counts as 0). */
+export function clampTeamMembers(n: unknown): number {
+  const v = Math.floor(Number(n));
+  return Number.isFinite(v) ? Math.max(0, Math.min(TEAM_MEMBERS.maxExtra, v)) : 0;
+}
+
 /**
- * The single source of truth for what the checkout shows and charges.
- * Today = one-time items (setup parts, optional priority build) + the first month of every monthly
- * item. Monthly = recurring items, billed again one month after the order. With CHRISTMAS,
- * `payable` on a monthly line is the price for the first PRICING.launchMonths months; `regular`
- * applies after that. The animated upgrade and the Premium AI model are flat and never discounted.
+ * The single source of truth for what the checkout shows and charges (lib/checkout.ts builds the
+ * Stripe session from it).
+ * Without a code: today = one-time items + the first month of every monthly item; monthly billing
+ * from one month later. With CHRISTMAS (ADR 0021): today = 40% of every one-time item + 12 months
+ * of every monthly item at 40% (the Premium AI model at full price); regular monthly from month 13.
  * Referral pricing is applied by Harry after the referral is confirmed (ADR 0011).
  */
 export function computeQuote(input: QuoteInput): Quote {
-  const codeApplied = isChristmasCode(input.code);
+  const codeApplied = isChristmasCode(input.code, input.now);
   const plan: Plan = input.plan ?? "website";
   const withWebsite = hasWebsite(plan);
   const wantsAI = !withWebsite || input.addons.includes("ai_receptionist");
+  const teamMembers = plan === "website" ? clampTeamMembers(input.teamMembers ?? 0) : 0;
+  const aiBooking = plan === "ai_only" && input.addons.includes(AI_BOOKING.key);
   const ai = AI_RECEPTIONIST;
   /** `base` is the price before the code, when it differs from the list price (the bundle rate). */
-  const line = (key: QuoteKey, label: string, regular: number, discounted = true, base = regular): QuoteLine => ({
-    key,
+  const line = (key: AnyQuoteKey, label: string, regular: number, discounted = true, base = regular, quantity = 1): AnyQuoteLine => ({
+    key: key as QuoteKey,
     label,
-    regular,
-    payable: codeApplied && discounted ? launchPrice(base) : base,
-    later: base,
+    regular: round2(regular * quantity),
+    payable: round2((codeApplied && discounted ? launchPrice(base) : base) * quantity),
+    later: round2(base * quantity),
+    quantity,
+    discounted,
   });
 
-  const dueNowLines: QuoteLine[] = [];
-  const monthlyLines: QuoteLine[] = [];
+  const dueNowLines: AnyQuoteLine[] = [];
+  const monthlyLines: AnyQuoteLine[] = [];
 
   if (withWebsite) {
     dueNowLines.push(
@@ -300,11 +480,17 @@ export function computeQuote(input: QuoteInput): Quote {
     if (input.delivery === "priority") {
       dueNowLines.push(line("priority", "Priority build (2 business days)", PRICING.priorityFee));
     }
+    if (teamMembers > 0) {
+      dueNowLines.push(line("teamSetup", `Extra team member${teamMembers > 1 ? "s" : ""}: setup`, TEAM_MEMBERS.setupFee, true, TEAM_MEMBERS.setupFee, teamMembers));
+    }
     monthlyLines.push(
       plan === "website_basic"
         ? line("basicMonthly", `${PLAN_NAMES.basic}, monthly`, PRICING.basicMonthlyRegular)
         : line("bookingMonthly", `${PLAN_NAMES.booking}, monthly`, PRICING.monthlyRegular),
     );
+    if (teamMembers > 0) {
+      monthlyLines.push(line("teamMonthly", `Extra team member${teamMembers > 1 ? "s" : ""} (${TEAM_MEMBERS.textsEach} texts a month each)`, TEAM_MEMBERS.monthly, true, TEAM_MEMBERS.monthly, teamMembers));
+    }
     if (input.addons.includes("animated")) {
       monthlyLines.push(line("animated", "Animated design", EXTRAS.animatedMonthly));
     }
@@ -314,31 +500,69 @@ export function computeQuote(input: QuoteInput): Quote {
   }
 
   if (wantsAI) {
-    dueNowLines.push(line("aiSetup", "AI receptionist: setup", ai.setupFee));
+    // With a website the AI setup line is the difference to the combined setup total (BUNDLE_SETUP).
+    const aiSetup = !withWebsite ? ai.setupFee : plan === "website_basic" ? ai.setupWithBasic : ai.setupWithBooking;
+    dueNowLines.push(line("aiSetup", "AI receptionist: setup", aiSetup));
+    if (aiBooking) dueNowLines.push(line("aiBookingSetup", `${AI_BOOKING.name}: setup`, AI_BOOKING.setupFee));
     monthlyLines.push(
       withWebsite
-        ? line("aiBundle", `AI receptionist (${ai.includedMinutes} min a month, ${ai.bundleOffPercent}% off with a website)`, ai.regularMonthly, true, ai.bundleMonthly)
+        ? line("aiBundle", `AI receptionist (${ai.includedMinutes} min a month, ${ai.bundleOffPercent}% off with a website)`, ai.bundleMonthly)
         : line("aiAlone", `AI receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly),
     );
+    if (aiBooking) monthlyLines.push(line("aiBookingMonthly", `${AI_BOOKING.name} (${AI_BOOKING.texts} texts a month)`, AI_BOOKING.monthly));
     if (input.addons.includes("ai_premium")) {
       monthlyLines.push(line("premium", "Premium AI model", ai.premiumMonthly, false));
     }
   }
 
+  const prepaidMonths = codeApplied ? CHRISTMAS_PREPAID_MONTHS : 0;
   const dueNowRegular = sumLines(dueNowLines, "regular");
   const dueNowPayable = sumLines(dueNowLines, "payable");
   const monthlyRegular = sumLines(monthlyLines, "regular");
   const monthlyPayable = sumLines(monthlyLines, "payable");
+  const prepaidPayable = round2(monthlyPayable * prepaidMonths);
+  const prepaidRegular = round2(monthlyRegular * prepaidMonths);
+  const yearRegular = round2(dueNowRegular + monthlyRegular * 12);
+  const yearPayable = round2(dueNowPayable + monthlyPayable * 12);
+  const textsMonthly =
+    (plan === "website" ? SMS_ALLOWANCE.included + teamMembers * SMS_ALLOWANCE.perMember : 0) + (aiBooking ? AI_BOOKING.texts : 0);
   return {
     codeApplied,
+    prepaidMonths,
     dueNowRegular,
     dueNowPayable,
-    todayRegular: round2(dueNowRegular + monthlyRegular),
-    todayPayable: round2(dueNowPayable + monthlyPayable),
+    todayRegular: codeApplied ? round2(dueNowRegular + prepaidRegular) : round2(dueNowRegular + monthlyRegular),
+    todayPayable: codeApplied ? round2(dueNowPayable + prepaidPayable) : round2(dueNowPayable + monthlyPayable),
     monthlyRegular,
     monthlyPayable,
     monthlyLater: sumLines(monthlyLines, "later"),
-    dueNowLines,
-    monthlyLines,
+    prepaidPayable,
+    prepaidRegular,
+    monthlyStartsAfterMonths: codeApplied ? CHRISTMAS_PREPAID_MONTHS : 1,
+    yearRegular,
+    yearPayable,
+    yearSavings: round2(yearRegular - yearPayable),
+    teamMembers,
+    textsMonthly,
+    aiMinutesMonthly: wantsAI ? ai.includedMinutes : 0,
+    dueNowLines: dueNowLines.filter(isBaseQuoteLine),
+    monthlyLines: monthlyLines.filter(isBaseQuoteLine),
+    allDueNowLines: dueNowLines,
+    allMonthlyLines: monthlyLines,
   };
 }
+
+/** When regular monthly billing first charges for an order placed on `orderDate` (month 2, or month 13 with CHRISTMAS). */
+export function firstMonthlyCharge(quote: Pick<Quote, "monthlyStartsAfterMonths">, orderDate: Date = new Date()): Date {
+  return monthsAfter(orderDate, quote.monthlyStartsAfterMonths);
+}
+
+/** Today's charge with CHRISTMAS for each plan on its own (setup + 12 prepaid months, 40%). */
+export const PREPAID_YEAR = {
+  /** Business website: 40% of $499 + 12 x 40% of $49.99. */
+  basic: computeQuote({ plan: "website_basic", addons: [], delivery: "standard", code: "CHRISTMAS", now: 0 }).todayPayable,
+  /** Business website with online booking: 40% of $999 + 12 x 40% of $129.99. */
+  booking: computeQuote({ plan: "website", addons: [], delivery: "standard", code: "CHRISTMAS", now: 0 }).todayPayable,
+  /** AI receptionist alone: 40% of $1,499 + 12 x 40% of $399.99. */
+  aiAlone: computeQuote({ plan: "ai_only", addons: [], delivery: "standard", code: "CHRISTMAS", now: 0 }).todayPayable,
+} as const;

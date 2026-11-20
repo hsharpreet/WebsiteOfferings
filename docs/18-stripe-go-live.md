@@ -1,5 +1,18 @@
 # 18. Stripe for Bookfront
 
+> **New prices (ADR 0021, 2026-11-19), needed before go-live.** Setups and the CHRISTMAS prepaid
+> year are sent as inline amounts from `lib/pricing.ts`, so they need no Stripe price and no coupon.
+> Create these monthly CAD prices and put the IDs in `/opt/bookfront/.env` (old IDs can't be edited;
+> checkout refuses to start if a price doesn't match `lib/pricing.ts`):
+> booking website $129.99 `STRIPE_PRICE_MONTHLY` (new) · business website $49.99 `STRIPE_PRICE_MONTHLY_BASIC`
+> · animated $9.99 `STRIPE_PRICE_ANIMATED` · AI receptionist $399.99 `STRIPE_PRICE_AI_RECEPTIONIST` (new)
+> · AI with a website $359.99 `STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE` (new) · Premium AI $49 `STRIPE_PRICE_AI_PREMIUM`
+> · managed .ca $4.99 `STRIPE_PRICE_MANAGED_DOMAIN` · extra team member $19 `STRIPE_PRICE_TEAM_MEMBER` (new)
+> · phone bookings $49.99 `STRIPE_PRICE_AI_BOOKING` (new) · 500 extra minutes $149 one-time `STRIPE_PRICE_AI_EXTRA_MINUTES` (new).
+> Then one test-mode order without a code and one with CHRISTMAS (check the wording Stripe shows for the
+> 12-month trial). The old `CHRISTMAS-60` coupon and setup prices are no longer used.
+
+
 > **Current prices (since 2026-11-17, ADR 0020):** every plan has a first-month fee (setup + month 1), then monthly from one month later. Business website $199.99 then $49.99/mo; with online booking $299.99 then $99.99/mo; AI receptionist $499.99 then $249.99/mo ($224.99 with a website); animated +$9.99/mo. CHRISTMAS: 60% off the first-month fee and 12 months, ends 31 Dec 2026 or after 1,000 paid sign-ups. Cancel within 7 days for a full refund (less use over 100 AI minutes or 100 texts); after that, billing stops the day they cancel. The source of truth is `lib/pricing.ts`. Older numbers below are history.
 
 _Rewritten 2026-11-13 to match what is in Stripe. **The evening changes (ADR 0016) are in the

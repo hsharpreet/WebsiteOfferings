@@ -7,7 +7,7 @@ import { DemoButton, DetailsButton, SuccessMessage } from "@/components/intake/S
 
 export const metadata: Metadata = {
   title: "Payment received — Bookfront",
-  description: "Thanks — your first-month payment went through. Next, tell us your details.",
+  description: "Thanks — your payment went through. Next, tell us your details.",
 };
 
 type Search = Promise<{ session_id?: string | string[] }>;

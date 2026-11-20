@@ -75,26 +75,7 @@ export function HomeVideos() {
 
   const current = VIDEOS[index];
   return (
-    <div className="pane home-videos">
-      <div className="home-videos-text">
-        <p className="portal-eyebrow">{copy.eyebrow}</p>
-        <h2 className="portal-flow-title">{copy.title}</h2>
-        <p className="text-chrome">{copy.lead}</p>
-        <ol className="home-videos-list">
-          {VIDEOS.map((v, i) => (
-            <li key={v.id}>
-              <button type="button" className={`home-videos-pick${i === index ? " is-on" : ""}`} aria-pressed={i === index} onClick={() => pick(i)}>
-                <span className="home-videos-num" aria-hidden>{i === index && playing ? "▶" : i + 1}</span>
-                <span>
-                  <strong>{copy.items[i].title}</strong>
-                  <small>{copy.items[i].body}</small>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
-
+    <div className="home-videos">
       <div className="home-videos-frame">
         <video
           ref={video}
@@ -112,15 +93,71 @@ export function HomeVideos() {
           onEnded={() => setIndex((i) => (i + 1) % VIDEOS.length)}
         />
         {!playing && (
-          <button type="button" className="home-videos-play" onClick={toggle} aria-label={copy.play}>▶</button>
+          <button type="button" className="home-videos-play" onClick={toggle} aria-label={copy.play}><PlayIcon /></button>
         )}
         <button type="button" className="home-videos-full" onClick={fullScreen} aria-label={copy.fullScreen} title={copy.fullScreen}>
-          <span aria-hidden>⛶</span>
+          <FullIcon />
         </button>
         <button type="button" className="home-videos-sound" onClick={() => setMuted((m) => !m)} aria-pressed={!muted}>
-          <span aria-hidden>{muted ? "🔇" : "🔊"}</span> {muted ? copy.soundOn : copy.soundOff}
+          <SpeakerIcon muted={muted} /> {muted ? copy.soundOn : copy.soundOff}
         </button>
       </div>
+
+      <ol className="home-videos-list">
+        {VIDEOS.map((v, i) => {
+          const on = i === index;
+          return (
+            <li key={v.id}>
+              {/* The chosen video: brand-red pill with moving bars while it plays (still bars when
+                  paused or with reduced motion); the others show a small play icon. */}
+              <button type="button" className={`home-videos-pick${on ? " is-on" : ""}${on && playing ? " is-playing" : ""}`}
+                aria-current={on ? "true" : undefined} onClick={() => pick(i)}>
+                {on ? (
+                  <span className="home-videos-eq" aria-hidden><i /><i /><i /></span>
+                ) : (
+                  <span className="home-videos-pick-icon" aria-hidden><SmallPlayIcon /></span>
+                )}
+                {on && <span className="sr-only">{copy.nowPlaying}: </span>}
+                {copy.items[i].title}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
     </div>
+  );
+}
+
+/** Drawn icons for the player, in the same stroke as the rest of the page (no emoji). */
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      {muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />}
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden>
+      <path d="M8 5.5v13l10.5-6.5z" />
+    </svg>
+  );
+}
+
+function SmallPlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden>
+      <path d="M7 4.5v15l12-7.5z" />
+    </svg>
+  );
+}
+
+function FullIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </svg>
   );
 }

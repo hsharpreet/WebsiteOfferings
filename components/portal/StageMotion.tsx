@@ -5,153 +5,124 @@ import {
   motion,
   useInView,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from "motion/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { usePortalCopy } from "@/lib/i18n/context";
 
 /**
- * Homepage motion, one idea per section. All of it is the Motion library
- * already in the project (scroll progress → transform), plus two CSS loops
- * for the trade marquee and the receptionist equalizer.
- * prefers-reduced-motion renders the finished, still version.
+ * Home page motion (WEB-033): five moments, each played once and never reversed.
+ * 1. Hero headline stagger: CSS only (.home-stagger in globals.css), so it runs before hydration.
+ * 2. Proof thumbnails rise once (Reveal).
+ * 3. Journey connector draws with scroll, the one scroll-linked effect (JourneyTimeline).
+ * 4. Price counts down once (PriceCount).
+ * 5. Closing call to action fades in once (Reveal).
+ * Transform and opacity only. prefers-reduced-motion renders the final state and stops the marquee.
  */
 
-export function HeroDrift({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  const y = useTransform(scrollYProgress, [0.25, 1], [0, -48]);
-  const opacity = useTransform(scrollYProgress, [0, 0.4, 1], [1, 1, 0.4]);
-  const scale = useTransform(scrollYProgress, [0.25, 1], [1, 0.97]);
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-  if (reduce) return <div>{children}</div>;
+/** Rises (or only fades, with y = 0) into place the first time it is on screen. Never reverses. */
+export function Reveal({
+  children,
+  className,
+  delay = 0,
+  y = 20,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  y?: number;
+}) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
   return (
-    <motion.div ref={ref} style={{ y, opacity, scale }}>
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.6, delay, ease: EASE }}
+    >
       {children}
     </motion.div>
   );
 }
 
-function MarqueeRow({ items, reverse = false }: { items: string[]; reverse?: boolean }) {
+/** A connector line that draws as the reader scrolls through `target`. */
+export function ScrollLine({ target, className }: { target: RefObject<HTMLElement | null>; className?: string }) {
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target, offset: ["start 0.75", "end 0.6"] });
+  // Smooths wheel steps a little; the line only ever grows (never reverses).
+  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+  const drawn = useMotionValue(0);
+  useMotionValueEvent(smooth, "change", (v) => {
+    if (v > drawn.get()) drawn.set(Math.min(1, v));
+  });
+  if (reduce) return <span className={className} aria-hidden />;
+  return <motion.span className={className} style={{ scaleY: drawn }} aria-hidden />;
+}
+
+/** Counts a price down once, from `from` to `to`, the first time it is on screen. */
+export function PriceCount({ from, to, format }: { from: number; to: number; format: (n: number) => string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reduce = useReducedMotion();
+  const inView = useInView(ref, { once: true, amount: 0.8 });
+  // The server (and anyone without JavaScript) gets the real price; the count is only an extra.
+  const value = useMotionValue(to);
+  const text = useTransform(value, (v) => format(v === to || v === from ? v : Math.round(v)));
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (reduce || started.current) return;
+    if (!inView) {
+      value.set(from);
+      return;
+    }
+    started.current = true;
+    const controls = animate(value, to, { duration: 1.1, ease: EASE });
+    return () => controls.stop();
+  }, [inView, reduce, from, to, value]);
+
   return (
-    <div className="portal-marquee" aria-hidden>
-      <div className={`portal-marquee-track${reverse ? " is-reverse" : ""}`}>
-        {[0, 1].map((copy) => (
-          <span key={copy} className="portal-marquee-row">
-            {items.map((name) => (
-              <span key={`${copy}-${name}`} className="portal-marquee-item">
-                {name}
-                <span className={`portal-marquee-dot${reverse ? " is-blue" : ""}`} />
-              </span>
-            ))}
-          </span>
-        ))}
-      </div>
-    </div>
+    <span ref={ref} className="home-price-count">
+      <span className="sr-only">{format(to)}</span>
+      <motion.span aria-hidden>{text}</motion.span>
+    </span>
   );
 }
 
+/** One thin row of trades, sliding slowly. Reduced motion: a still, centred line. */
 export function TradeMarquee() {
   const reduce = useReducedMotion();
   const t = usePortalCopy();
 
   if (reduce) {
-    return (
-      <div className="text-center text-sm text-ice">
-        <p className="m-0">{t.trades.join(" · ")}</p>
-        <p className="m-0 mt-2">{t.offers.join(" · ")}</p>
-      </div>
-    );
+    return <p className="home-trust-static">{t.trades.join(" · ")}</p>;
   }
 
   return (
     <>
-      <p className="sr-only">
-        {t.trades.join(", ")}. {t.offers.join(", ")}.
-      </p>
-      <div className="portal-marquee-stack">
-        <MarqueeRow items={t.trades} />
-        <MarqueeRow items={t.offers} reverse />
+      <p className="sr-only">{t.trades.join(", ")}.</p>
+      <div className="portal-marquee" aria-hidden>
+        <div className="portal-marquee-track">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="portal-marquee-row">
+              {t.trades.map((name) => (
+                <span key={`${copy}-${name}`} className="portal-marquee-item">
+                  {name}
+                  <span className="portal-marquee-dot" />
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
       </div>
     </>
-  );
-}
-
-export function StatValue({ value, prefix = "" }: { value: number; prefix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const motionVal = useMotionValue(reduce ? value : 0);
-  const text = useTransform(motionVal, (v) => `${prefix}${Math.round(v)}`);
-
-  useEffect(() => {
-    if (reduce) {
-      motionVal.set(value);
-      return;
-    }
-    if (!inView) return;
-    const controls = animate(motionVal, value, {
-      duration: 1.15,
-      ease: [0.22, 1, 0.36, 1],
-    });
-    return () => controls.stop();
-  }, [inView, motionVal, reduce, value]);
-
-  return (
-    <motion.span ref={ref} className="portal-stat-value">
-      {text}
-    </motion.span>
-  );
-}
-
-export function SideIn({
-  children,
-  from,
-  className,
-}: {
-  children: ReactNode;
-  from: "left" | "right";
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "start 0.75"],
-  });
-  const x = useTransform(scrollYProgress, [0, 1], [from === "left" ? -56 : 56, 0]);
-  const opacity = useTransform(scrollYProgress, [0, 0.4, 1], [0, 0.5, 1]);
-
-  if (reduce) return <div className={className}>{children}</div>;
-  return (
-    <motion.div ref={ref} className={className} style={{ x, opacity }}>
-      {children}
-    </motion.div>
-  );
-}
-
-export function RiseIn({ children, className }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "start 0.7"],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [36, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [0, 1]);
-
-  if (reduce) return <div className={className}>{children}</div>;
-  return (
-    <motion.div ref={ref} className={className} style={{ y, scale, opacity }}>
-      {children}
-    </motion.div>
   );
 }
 

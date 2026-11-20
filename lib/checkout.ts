@@ -1,18 +1,24 @@
 import type Stripe from "stripe";
-import { hasWebsite, isChristmasCode, type DomainChoice, type Plan } from "@/lib/pricing";
+import {
+  CHRISTMAS_ENDS_MS, computeQuote, hasWebsite, isChristmasCode,
+  type AnyQuoteKey, type AnyQuoteLine, type DomainChoice, type Plan, type Quote,
+} from "@/lib/pricing";
 
 /**
- * Builds the Stripe Checkout Session for a new shop (ADR 0011, ADR 0016).
+ * Builds the Stripe Checkout Session for a new shop (ADR 0011, ADR 0016, ADR 0021).
  *
- * One checkout, in `subscription` mode, no trial (ADR 0020): the first invoice is the FIRST-MONTH
- * FEE, i.e. the one-time setup part(s) plus the first month of every monthly item. Stripe then
- * bills the monthly items again on the same day each month.
- * - Website plan: setup for that plan (+ priority) (+ AI setup when the AI is added) + monthlies.
- * - AI-only plan: AI setup + AI monthly.
- * CHRISTMAS is one coupon (`couponChristmas`): 60% off, repeating, restricted to the discounted
- * products, so it takes 60% off today's one-time fees and off the monthly fees for the first
- * 12 billed months, and leaves the Premium AI model at full price.
- * With a website the AI receptionist uses the bundle price (10% off).
+ * The amounts come from computeQuote (lib/pricing.ts), so the page and the charge cannot drift.
+ * One checkout, in `subscription` mode, two paths:
+ * - No code: today's invoice = the one-time lines (inline `price_data`) + the first month of every
+ *   monthly item (fixed recurring Stripe prices). Stripe bills the monthly items again on the same
+ *   day each month. Cancel anytime.
+ * - CHRISTMAS (prepaid year): today's invoice = the one-time lines at 40% + one "12 months prepaid"
+ *   line per monthly item (40%, Premium AI at full price), all inline `price_data`. The regular
+ *   recurring prices start with `subscription_data.trial_end` 12 months after the order, so the
+ *   first monthly charge is month 13, at the regular price. Stripe charges one-time items at once
+ *   even when the subscription starts with a trial ("Combining trials with add_invoice_items",
+ *   docs.stripe.com/billing/subscriptions/trials/free-trials). No coupon is used.
+ * No Stripe promotion-code field: CHRISTMAS is typed on our form, and monthly payers get no discount.
  *
  * This is a pure function (no network, no env reads) so the money logic is unit-tested.
  */
@@ -34,8 +40,11 @@ export interface CheckoutInput {
   notes?: string;
   /** Defaults to "website". */
   plan?: Plan;
+  /** See QuoteInput.addons ("ai_receptionist", "ai_premium", "animated", "ai_booking"). */
   addons: string[];
   delivery: "standard" | "priority";
+  /** Extra team members beyond the one included (booking plan only; clamped to 0..20). */
+  teamMembers?: number;
   domain?: DomainChoice;
   /** The domain they already own, when domain === "own" (we connect it). */
   ownDomain?: string;
@@ -48,65 +57,176 @@ export interface CheckoutInput {
 }
 
 export interface CheckoutConfig {
-  /** Setup part of the first-month fee, Business website with booking ($200). */
-  priceSetup: string;
-  /** Setup part of the first-month fee, Business website without booking ($150). Same product as priceSetup. */
-  priceSetupBasic?: string;
-  pricePriority: string;
+  /** Recurring: Business website with online booking, monthly ($129.99). */
   priceMonthly: string;
-  /** Monthly price of the Website plan without booking. Same Stripe product as `priceMonthly`, so the coupon covers it. */
+  /** Recurring: Business website (no booking), monthly ($49.99). */
   priceMonthlyBasic?: string;
+  /** Recurring: AI receptionist alone, monthly ($399.99). */
   priceAiReceptionist: string;
-  /** AI receptionist monthly at the bundle rate (with a website). Falls back to the regular price. */
+  /** Recurring: AI receptionist with a website ($359.99). Required when the AI is ordered with a website. */
   priceAiReceptionistBundle?: string;
-  /** One-time AI receptionist setup. */
-  priceAiSetup: string;
-  priceAiPremium: string;
-  priceManagedDomain: string;
-  /** Monthly "Animated design" upgrade ($9.99), a price on the website monthly product so CHRISTMAS covers it. */
+  /** Recurring: Premium AI model ($49/mo). */
+  priceAiPremium?: string;
+  /** Recurring: managed .ca domain ($4.99/mo). */
+  priceManagedDomain?: string;
+  /** Recurring: "Animated design" upgrade ($9.99/mo). */
   priceAnimated?: string;
-  /** Stripe coupon id for CHRISTMAS. If absent, Stripe's promo field is shown. */
-  couponChristmas?: string;
+  /** Recurring: extra team member ($19/mo each, quantity = members). */
+  priceTeamMember?: string;
+  /** Recurring: AI-only add-on "Phone bookings with text confirmations" ($49.99/mo). */
+  priceAiBooking?: string;
   appUrl: string;
 }
+
+/** Which config field (and env var, for the error) holds the recurring price of each monthly line. */
+const RECURRING: Partial<Record<AnyQuoteKey, { field: keyof CheckoutConfig; env: string }>> = {
+  bookingMonthly: { field: "priceMonthly", env: "STRIPE_PRICE_MONTHLY" },
+  basicMonthly: { field: "priceMonthlyBasic", env: "STRIPE_PRICE_MONTHLY_BASIC" },
+  aiAlone: { field: "priceAiReceptionist", env: "STRIPE_PRICE_AI_RECEPTIONIST" },
+  aiBundle: { field: "priceAiReceptionistBundle", env: "STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE" },
+  premium: { field: "priceAiPremium", env: "STRIPE_PRICE_AI_PREMIUM" },
+  domain: { field: "priceManagedDomain", env: "STRIPE_PRICE_MANAGED_DOMAIN" },
+  animated: { field: "priceAnimated", env: "STRIPE_PRICE_ANIMATED" },
+  teamMonthly: { field: "priceTeamMember", env: "STRIPE_PRICE_TEAM_MEMBER" },
+  aiBookingMonthly: { field: "priceAiBooking", env: "STRIPE_PRICE_AI_BOOKING" },
+};
+
+/** The fixed recurring price of a monthly line. Throws rather than silently leave a paid item out. */
+function recurringPrice(key: AnyQuoteKey, config: CheckoutConfig): string {
+  const r = RECURRING[key];
+  const id = r ? (config[r.field] as string | undefined) : undefined;
+  if (!id) throw new Error(`${r?.env ?? key} is not set`);
+  return id;
+}
+
+const cents = (amount: number) => Math.round(amount * 100);
+
+/** One inline one-time line (no fixed Stripe price needed): the amount comes from the quote. */
+function inlineLine(name: string, unitAmount: number, quantity: number): Stripe.Checkout.SessionCreateParams.LineItem {
+  return { price_data: { currency: "cad", unit_amount: cents(unitAmount), product_data: { name: name.slice(0, 250) } }, quantity };
+}
+
+/** The same calendar day `months` later in UTC (clamped to the month's end). */
+export function addMonthsUtc(from: Date, months: number): Date {
+  const total = from.getUTCMonth() + months;
+  const y = from.getUTCFullYear() + Math.floor(total / 12);
+  const m = total % 12;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(from.getUTCDate(), last), from.getUTCHours(), from.getUTCMinutes(), from.getUTCSeconds()));
+}
+
+/** "2027-11-19" in Alberta time. */
+const albertaDay = (d: Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 
 /** Stripe caps a metadata value at 500 characters, so the notes span two keys. */
 export const NOTES_MAX = 1000;
 
+/** Stripe's limit on one metadata value. */
+export const METADATA_VALUE_MAX = 500;
+
+/**
+ * Stripe wants a Checkout Session to stay open at least 30 minutes. With CHRISTMAS the session must
+ * also close when the offer ends, so the code is refused when less than this is left (2 min margin).
+ */
+export const CHRISTMAS_MIN_SESSION_MS = 32 * 60 * 1000;
+/** Stripe's default (and longest) session life. */
+const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
+
+/** True when the code is CHRISTMAS but the offer ends too soon to open a Stripe session for it. */
+export function christmasEndsTooSoon(code: string, now: Date = new Date()): boolean {
+  return isChristmasCode(code, now.getTime()) && CHRISTMAS_ENDS_MS - now.getTime() < CHRISTMAS_MIN_SESSION_MS;
+}
+
+export class ChristmasEndingError extends Error {
+  constructor() {
+    super("The CHRISTMAS offer ends too soon to open a checkout");
+  }
+}
+
+/** A fixed recurring Stripe price in the session and the amount lib/pricing.ts says it must have. */
+export interface ExpectedRecurringPrice {
+  priceId: string;
+  /** The env var that holds the ID (safe to log). */
+  env: string;
+  /** Per unit, in cents (CAD, monthly). */
+  unitAmount: number;
+}
+
+export interface BuiltCheckout {
+  params: Stripe.Checkout.SessionCreateParams;
+  quote: Quote;
+  christmas: boolean;
+  /** What today's charge must be, in cents. */
+  todayCents: number;
+  expectedRecurring: ExpectedRecurringPrice[];
+}
+
+/** The add-on names (as the sign-up record reads them) for what the quote actually priced. */
+const ADDON_OF_KEY: Partial<Record<AnyQuoteKey, string>> = {
+  aiBundle: "ai_receptionist",
+  premium: "ai_premium",
+  animated: "animated",
+  aiBookingMonthly: "ai_booking",
+};
+
 export function buildCheckoutSessionParams(
   input: CheckoutInput,
   config: CheckoutConfig,
+  now: Date = new Date(),
 ): Stripe.Checkout.SessionCreateParams {
+  return buildCheckout(input, config, now).params;
+}
+
+/**
+ * The session params plus what the route must check against Stripe before and after creating it
+ * (WEB-032): the expected amount of every recurring price and today's total in cents.
+ * Throws when a needed price is not configured, or ChristmasEndingError near the offer's end.
+ */
+export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now: Date = new Date()): BuiltCheckout {
   const plan: Plan = input.plan ?? "website";
   const withWebsite = hasWebsite(plan);
-  if (plan === "website_basic" && !config.priceMonthlyBasic) throw new Error("STRIPE_PRICE_MONTHLY_BASIC is not set");
-  if (plan === "website_basic" && !config.priceSetupBasic) throw new Error("STRIPE_PRICE_SETUP_BASIC is not set");
-  const hasAI = !withWebsite || input.addons.includes("ai_receptionist");
-  const hasPremium = hasAI && input.addons.includes("ai_premium");
   const managedDomain = withWebsite && input.domain === "managed";
-  const christmas = isChristmasCode(input.code);
+  const code = typeof input.code === "string" ? input.code : "";
+  if (christmasEndsTooSoon(code, now)) throw new ChristmasEndingError();
+  const christmas = isChristmasCode(code, now.getTime());
   const notes = (input.notes ?? "").trim().slice(0, NOTES_MAX);
+  const quote = computeQuote({
+    plan,
+    addons: input.addons,
+    delivery: input.delivery,
+    domain: input.domain,
+    teamMembers: input.teamMembers,
+    code,
+    now: now.getTime(),
+  });
+  const qty = (l: AnyQuoteLine) => l.quantity ?? 1;
 
-  // One-time parts of the first-month fee.
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
-  if (withWebsite) {
-    lineItems.push({ price: plan === "website_basic" ? (config.priceSetupBasic as string) : config.priceSetup, quantity: 1 });
-    if (input.delivery === "priority") lineItems.push({ price: config.pricePriority, quantity: 1 });
-  }
-  if (hasAI) lineItems.push({ price: config.priceAiSetup, quantity: 1 });
+  // Every monthly item needs its fixed recurring Stripe price, in both paths (it bills from month 2 or 13).
+  // `later` is the regular monthly price: what the recurring Stripe price must be, per unit.
+  const expectedRecurring: ExpectedRecurringPrice[] = quote.allMonthlyLines.map((l) => ({
+    priceId: recurringPrice(l.key, config),
+    env: RECURRING[l.key]?.env ?? l.key,
+    unitAmount: cents(l.later / qty(l)),
+  }));
+  const recurring: Stripe.Checkout.SessionCreateParams.LineItem[] = quote.allMonthlyLines.map((l, i) => ({
+    price: expectedRecurring[i].priceId,
+    quantity: qty(l),
+  }));
 
-  // Monthly fees: the first one is on today's invoice, then the same day every month.
-  if (withWebsite) lineItems.push({ price: plan === "website_basic" ? config.priceMonthlyBasic : config.priceMonthly, quantity: 1 });
-  if (withWebsite && input.addons.includes("animated")) {
-    if (!config.priceAnimated) throw new Error("STRIPE_PRICE_ANIMATED is not set");
-    lineItems.push({ price: config.priceAnimated, quantity: 1 });
+  // One-time parts (setups, priority), charged today at the amount the quote shows.
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = quote.allDueNowLines.map((l) => inlineLine(l.label, l.payable / qty(l), qty(l)));
+
+  let trialEnd: Date | null = null;
+  if (quote.prepaidMonths > 0) {
+    // The prepaid year, one line per monthly item; the regular subscription then starts at month 13.
+    for (const l of quote.allMonthlyLines) {
+      lineItems.push(inlineLine(`${l.label}: ${quote.prepaidMonths} months prepaid`, (l.payable / qty(l)) * quote.prepaidMonths, qty(l)));
+    }
+    trialEnd = addMonthsUtc(now, quote.prepaidMonths);
   }
-  if (managedDomain && config.priceManagedDomain) lineItems.push({ price: config.priceManagedDomain, quantity: 1 });
-  if (hasAI) {
-    const aiPrice = withWebsite ? (config.priceAiReceptionistBundle || config.priceAiReceptionist) : config.priceAiReceptionist;
-    lineItems.push({ price: aiPrice, quantity: 1 });
-  }
-  if (hasPremium && config.priceAiPremium) lineItems.push({ price: config.priceAiPremium, quantity: 1 });
+  lineItems.push(...recurring);
+  const firstMonthlyCharge = albertaDay(trialEnd ?? addMonthsUtc(now, 1));
 
   const metadata: Record<string, string> = {
     business_name: input.businessName,
@@ -126,10 +246,15 @@ export function buildCheckoutSessionParams(
     own_domain: withWebsite && input.domain === "own" ? (input.ownDomain ?? "").slice(0, 200) : "",
     wanted_domain: managedDomain ? (input.wantedDomain ?? "").slice(0, 200) : "",
     languages: withWebsite ? (input.languages ?? []).join(",").slice(0, 200) : "",
-    addons: input.addons.join(","),
+    // What the quote priced, not the raw list the browser sent.
+    addons: [...new Set(quote.allMonthlyLines.map((l) => ADDON_OF_KEY[l.key]).filter((a): a is string => Boolean(a)))].join(","),
+    team_members: String(quote.teamMembers),
     referrer: input.referrer ?? "",
     christmas: christmas ? "yes" : "no",
+    prepaid_months: String(quote.prepaidMonths),
+    first_monthly_charge: firstMonthlyCharge,
   };
+  for (const [k, v] of Object.entries(metadata)) metadata[k] = String(v ?? "").slice(0, METADATA_VALUE_MAX);
 
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: "subscription",
@@ -138,11 +263,21 @@ export function buildCheckoutSessionParams(
     subscription_data: {
       // The business name on the subscription makes it easy to find at go-live.
       description: input.businessName.slice(0, 200),
-      metadata: { business_name: input.businessName, plan, christmas: christmas ? "yes" : "no" },
+      metadata: {
+        business_name: input.businessName.slice(0, METADATA_VALUE_MAX),
+        plan,
+        christmas: christmas ? "yes" : "no",
+        prepaid_months: String(quote.prepaidMonths),
+        first_monthly_charge: firstMonthlyCharge,
+      },
+      // With CHRISTMAS the year is prepaid today; the regular monthly prices first bill at month 13.
+      ...(trialEnd ? { trial_end: Math.floor(trialEnd.getTime() / 1000) } : {}),
     },
     success_url: `${config.appUrl}/request/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${config.appUrl}/request?canceled=1`,
     metadata,
+    // With CHRISTMAS the session closes when the offer does (Stripe allows 30 min to 24 h ahead).
+    ...(christmas ? { expires_at: Math.floor(Math.min(now.getTime() + SESSION_MAX_MS, CHRISTMAS_ENDS_MS) / 1000) } : {}),
   };
 
   // We are the seller, not Stripe. With Managed Payments on, Stripe (as "Link") becomes the merchant of
@@ -150,12 +285,44 @@ export function buildCheckoutSessionParams(
   // (2026-11-15) went through that way without our asking, so every checkout now says no explicitly.
   (params as Stripe.Checkout.SessionCreateParams & { managed_payments?: { enabled: boolean } }).managed_payments = { enabled: false };
 
-  // Stripe forbids `discounts` together with `allow_promotion_codes`.
-  if (christmas && config.couponChristmas) {
-    params.discounts = [{ coupon: config.couponChristmas }];
-  } else {
-    params.allow_promotion_codes = true;
-  }
+  return { params, quote, christmas, todayCents: cents(quote.todayPayable), expectedRecurring };
+}
 
-  return params;
+/** The fields of a Stripe Price the check reads. */
+export interface PriceFacts {
+  unit_amount: number | null;
+  currency: string;
+  recurring: { interval: string; interval_count?: number } | null;
+}
+
+/**
+ * Checks every recurring price ID from env against lib/pricing.ts (WEB-032): amount per unit,
+ * CAD, billed every month. Returns the env var names that are wrong (empty when all match).
+ * A price that cannot be read counts as wrong, so the checkout refuses rather than guesses.
+ */
+export async function findPriceMismatches(
+  expected: ExpectedRecurringPrice[],
+  retrieve: (id: string) => Promise<PriceFacts>,
+): Promise<string[]> {
+  const wrong = await Promise.all(
+    expected.map(async (e) => {
+      try {
+        const p = await retrieve(e.priceId);
+        const ok =
+          p.unit_amount === e.unitAmount &&
+          p.currency?.toLowerCase() === "cad" &&
+          p.recurring?.interval === "month" &&
+          (p.recurring.interval_count ?? 1) === 1;
+        return ok ? null : e.env;
+      } catch {
+        return e.env;
+      }
+    }),
+  );
+  return [...new Set(wrong.filter((w): w is string => w !== null))];
+}
+
+/** True when Stripe's session total is today's quoted charge (±1 cent for rounding). */
+export function sessionTotalMatches(amountTotal: number | null | undefined, todayCents: number): boolean {
+  return typeof amountTotal === "number" && Math.abs(amountTotal - todayCents) <= 1;
 }

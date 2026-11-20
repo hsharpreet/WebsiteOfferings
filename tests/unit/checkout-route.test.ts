@@ -1,0 +1,144 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+
+/** WEB-032: the checkout route's checks against Stripe and its input validation. Stripe is mocked. */
+const mocks = vi.hoisted(() => ({
+  create: vi.fn(),
+  expire: vi.fn(async () => ({})),
+  retrievePriceCached: vi.fn(),
+}));
+vi.mock("@/lib/stripe", () => ({
+  isStripeConfigured: () => true,
+  getStripe: () => ({ checkout: { sessions: { create: mocks.create, expire: mocks.expire } } }),
+  retrievePriceCached: mocks.retrievePriceCached,
+}));
+vi.mock("@/lib/db", () => ({ isDbConfigured: () => false, dbCount: vi.fn() }));
+
+import { POST } from "@/app/api/checkout/route";
+
+const PRICES: Record<string, number> = {
+  STRIPE_PRICE_MONTHLY: 12999, STRIPE_PRICE_MONTHLY_BASIC: 4999, STRIPE_PRICE_AI_RECEPTIONIST: 39999,
+  STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE: 35999, STRIPE_PRICE_AI_PREMIUM: 4900, STRIPE_PRICE_MANAGED_DOMAIN: 499,
+  STRIPE_PRICE_ANIMATED: 999, STRIPE_PRICE_TEAM_MEMBER: 1900, STRIPE_PRICE_AI_BOOKING: 4999,
+};
+/** Each env var holds "price_<ENV>" and Stripe answers with these amounts unless a test overrides one. */
+let stripeAmounts: Record<string, number>;
+
+const order = {
+  plan: "website", businessName: "Northline Barber Co.", businessType: "barbershop", ownerName: "Jordan",
+  email: "jordan@example.com", phone: "4035550123", city: "Calgary, AB", addons: [], delivery: "standard",
+  teamMembers: 0, languages: ["English", "French"], code: "",
+};
+let ip = 0;
+const call = (body: unknown) =>
+  POST(new NextRequest("http://localhost/api/checkout", {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: { "content-type": "application/json", "cf-connecting-ip": `203.0.113.${++ip % 250}` },
+  }));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  for (const [env] of Object.entries(PRICES)) process.env[env] = `price_${env}`;
+  process.env.NEXT_PUBLIC_APP_URL = "https://app.bookfront.ca";
+  stripeAmounts = Object.fromEntries(Object.entries(PRICES).map(([env, cents]) => [`price_${env}`, cents]));
+  mocks.retrievePriceCached.mockImplementation(async (id: string) => ({
+    unit_amount: stripeAmounts[id], currency: "cad", recurring: { interval: "month", interval_count: 1 },
+  }));
+  mocks.create.mockImplementation(async () => ({ id: "cs_1", url: "https://checkout.stripe.com/c/cs_1", amount_total: 99900 + 12999 }));
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
+
+describe("POST /api/checkout (WEB-032)", () => {
+  it("creates the session when every price matches and Stripe's total equals the quote", async () => {
+    const res = await call(order);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ url: "https://checkout.stripe.com/c/cs_1" });
+    expect(mocks.create.mock.calls[0][0].success_url).toMatch(/^https:\/\/app\.bookfront\.ca\/request\/success/);
+  });
+
+  it("refuses with 501 and names the env var when a Stripe price has the wrong amount, without creating a session", async () => {
+    stripeAmounts.price_STRIPE_PRICE_MONTHLY = 9999;
+    const res = await call(order);
+    expect(res.status).toBe(501);
+    expect(mocks.create).not.toHaveBeenCalled();
+    const logged = (console.error as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().join(" ");
+    expect(logged).toContain("STRIPE_PRICE_MONTHLY");
+    expect(logged).not.toContain("jordan@example.com");
+  });
+
+  it("checks team members per unit", async () => {
+    mocks.create.mockResolvedValue({ id: "cs_2", url: "u", amount_total: 99900 + 3 * 5000 + 12999 + 3 * 1900 });
+    expect((await call({ ...order, teamMembers: 3 })).status).toBe(200);
+    expect(mocks.retrievePriceCached).toHaveBeenCalledWith("price_STRIPE_PRICE_TEAM_MEMBER");
+  });
+
+  it("expires the session and answers 501 when Stripe's total differs from the quote", async () => {
+    mocks.create.mockResolvedValue({ id: "cs_3", url: "u", amount_total: 99900 + 12999 + 500 });
+    const res = await call(order);
+    expect(res.status).toBe(501);
+    expect(mocks.expire).toHaveBeenCalledWith("cs_3");
+  });
+
+  it("allows a one-cent rounding difference", async () => {
+    mocks.create.mockResolvedValue({ id: "cs_4", url: "u", amount_total: 99900 + 12999 + 1 });
+    expect((await call(order)).status).toBe(200);
+    expect(mocks.expire).not.toHaveBeenCalled();
+  });
+
+  it("refuses when the AI bundle price is missing instead of using the $399.99 price", async () => {
+    delete process.env.STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE;
+    expect((await call({ ...order, addons: ["ai_receptionist"] })).status).toBe(501);
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects a non-string code and bad plan, delivery, domain, text and language values with 400", async () => {
+    const bad: Record<string, unknown>[] = [
+      { code: 123 }, { code: ["CHRISTMAS"] }, { plan: "enterprise" }, { plan: undefined }, { delivery: "tomorrow" },
+      { domain: "stolen" }, { ownerName: "x".repeat(201) }, { city: 42 }, { referrer: { a: 1 } }, { notes: "n".repeat(1001) },
+      { languages: ["English", "<script>"] }, { languages: ["English", "French", "Spanish"] }, { languages: "English" },
+      { smsOptIn: "yes" }, { addons: Array(11).fill("animated") },
+    ];
+    for (const patch of bad) {
+      const res = await call({ ...order, ...patch });
+      expect(res.status, JSON.stringify(patch).slice(0, 60)).toBe(400);
+    }
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it("accepts a typed 'Other' language", async () => {
+    expect((await call({ ...order, languages: ["English", "Punjabi"] })).status).toBe(200);
+  });
+
+  it("in production, refuses (501) without NEXT_PUBLIC_APP_URL instead of trusting the request host", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    expect((await call(order)).status).toBe(501);
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it("with CHRISTMAS: sets expires_at and skips the no-code total check", async () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 10, 19, 18), toFake: ["Date"] });
+    try {
+      mocks.create.mockResolvedValue({ id: "cs_5", url: "u", amount_total: 1 });
+      expect((await call({ ...order, code: "christmas" })).status).toBe(200);
+      expect(mocks.create.mock.calls[0][0].expires_at).toBe(Date.UTC(2026, 10, 20, 18) / 1000);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("with CHRISTMAS in its last half hour: refuses the code (409)", async () => {
+    vi.useFakeTimers({ now: Date.UTC(2027, 0, 1, 5, 45), toFake: ["Date"] });
+    try {
+      expect((await call({ ...order, code: "CHRISTMAS" })).status).toBe(409);
+      expect(mocks.create).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

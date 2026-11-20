@@ -1,6 +1,6 @@
 # Bookfront AI Receptionist: agent setup
 
-> **Current prices (since 2026-11-17, ADR 0020):** every plan has a first-month fee (setup + month 1), then monthly from one month later. Business website $199.99 then $49.99/mo; with online booking $299.99 then $99.99/mo; AI receptionist $499.99 then $249.99/mo ($224.99 with a website); animated +$9.99/mo. CHRISTMAS: 60% off the first-month fee and 12 months, ends 31 Dec 2026 or after 1,000 paid sign-ups. Cancel within 7 days for a full refund (less use over 100 AI minutes or 100 texts); after that, billing stops the day they cancel. The source of truth is `lib/pricing.ts`. Older numbers below are history.
+> **Current prices (since 2026-11-19, ADR 0021; local, not live yet):** see `docs/22-call-cheat-sheet.md` and the updated `docs/retell-knowledge-base.md` (upload it to the agent at go-live). The source of truth is `lib/pricing.ts`. Older numbers below are history.
 
 _Last updated 2026-11-01. The agent that answers the Bookfront number, (855) 772-2650. It answers
 questions, books a free 15-minute call with Harry, and doubles as the live demo of the add-on we

@@ -31,11 +31,16 @@ kanban-plugin: basic
 
 ## In Progress
 
+
 - [ ] WEB-027 Bookfront agent books Harry's calls through Cal.com (ADR 0013). Live on (855) 772-2650 and booking works. Draft v6 has the 2026-11-14 prices and the clock fix (time zone `America/Regina`, the same UTC-6 clock; Retell's Edmonton data is an hour behind). Left: Harry tests the time and publishes v6. `PRICING.aiLineLive` is on in code. Record: docs/17-agent-go-live.md
 - [ ] WEB-016 Checkout at intake (Stripe + CHRISTMAS code) — ADR 0011, ADR 0015. One checkout with the monthly plan (ADR 0016), verified in Stripe test mode. Left for go-live on bookfront.ca: the live bundle price, the live `CHRISTMAS-60` coupon, a live webhook endpoint and secret, the live price IDs in `/opt/bookfront/.env`, then Harry's go-ahead (docs/18).
 - [ ] WEB-018 Calendar feed (one-way iCal) — ADR 0010. iCal generator + tests in progress; feed route (token-signed, personal data, no cache) is the next slice. spec: docs/specs/WEB-018-calendar-feed.md
 
 ## Review
+
+- [x] WEB-032 New prices (ADR 0021): `lib/pricing.ts`, CHRISTMAS as a prepaid year in checkout, team members, phone-bookings add-on, text blocks. Local branch `feat/pricing-and-home-redesign`; Stripe prices + go-live wait for Harry — built locally 2026-11-19; lint/typecheck/218 tests green; security review fixed; waiting on Stripe prices, the Next.js upgrade (build blocked on 16.4.2) and Harry's go-live
+- [x] WEB-033 Home redesign from the 2026-11-19 Impeccable critique: 5 sections, video in hero, merged tiles, de-duplicated pages, real glass, play-once motion, /about 380px fix, full-screen video fix — built locally 2026-11-19; lint/typecheck/218 tests green; security review fixed; waiting on Stripe prices, the Next.js upgrade (build blocked on 16.4.2) and Harry's go-live
+- [x] WEB-034 Price copy on every page, intake step-2 tiles (incl. "Phone bookings with text confirmations"), terms and refund (EN/FR/ES) for ADR 0021 — built locally 2026-11-19; lint/typecheck/218 tests green; security review fixed; waiting on Stripe prices, the Next.js upgrade (build blocked on 16.4.2) and Harry's go-live
 
 
 

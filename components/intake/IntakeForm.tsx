@@ -8,19 +8,24 @@ import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
 import { BOOKFRONT_SMS_OPT_IN } from "@/lib/sms-templates";
 import { useIntakeCopy } from "@/lib/i18n/context";
 import {
+  AI_BOOKING,
   AI_RECEPTIONIST as AI,
+  BUNDLE_SETUP,
+  CHRISTMAS_PREPAID_MONTHS,
+  clampTeamMembers,
   computeQuote,
   EXTRAS,
-  FIRST_MONTH,
+  firstMonthlyCharge,
   isChristmasCode,
   launchPrice,
   longDate,
-  oneMonthAfter,
   PRICING,
+  SMS_ALLOWANCE,
+  TEAM_MEMBERS,
+  type AnyQuoteLine,
   type Delivery,
   type DomainChoice,
   type Plan,
-  type Quote,
 } from "@/lib/pricing";
 
 // ── Types ──────────────────────────────────────────────────────────
@@ -42,8 +47,10 @@ interface IntakeData {
   address: string;
   taxInfo: string;
   notes: string;
-  /** "ai_receptionist" (website plan) and "ai_premium". */
+  /** "ai_receptionist" and "animated" (website plans), "ai_premium", "ai_booking" (AI on its own). */
   addons: string[];
+  /** Extra team members beyond the one included (booking plan only, 0..TEAM_MEMBERS.maxExtra). */
+  teamMembers: number;
   delivery: Delivery;
   domain: DomainChoice;
   ownDomain: string;
@@ -85,6 +92,7 @@ const defaultData = (): IntakeData => ({
   taxInfo: "",
   notes: "",
   addons: [],
+  teamMembers: 0,
   delivery: "standard",
   domain: "subdomain",
   ownDomain: "",
@@ -104,6 +112,7 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     const data = raw ? { ...defaultData(), ...(JSON.parse(raw) as Partial<IntakeData>) } : defaultData();
     // Never restore a ticked SMS box: consent is given fresh, on this visit (Twilio 30508).
     data.smsOptIn = false;
+    data.teamMembers = clampTeamMembers(data.teamMembers);
     // /request?plan=ai (from the AI receptionist and Pricing pages) pre-selects the AI-only plan.
     const wanted = new URLSearchParams(window.location.search).get("plan");
     if (wanted === "ai") data.plan = "ai_only";
@@ -236,6 +245,7 @@ function IntakeFormBody() {
           taxInfo: data.taxInfo,
           notes: data.notes,
           addons: data.addons,
+          teamMembers: data.plan === "website" ? data.teamMembers : 0,
           delivery: data.delivery,
           domain: data.domain,
           ownDomain: data.ownDomain,
@@ -331,7 +341,7 @@ function Price({ regular, payable, suffix = "", plus = false }: { regular: numbe
   const unit = suffix === "/mo" ? c.perMonth : suffix;
   return (
     <span className="intake-price">
-      {payable !== regular && <span className="intake-price-was">{c.$(regular)}</span>}
+      {payable !== regular && <Was>{plus ? "+" : ""}{c.$(regular)}{unit}</Was>}
       <span className="intake-price-now">{plus ? "+" : ""}{c.$(payable)}{unit}</span>
     </span>
   );
@@ -342,11 +352,37 @@ function withCode(data: IntakeData, regular: number): number {
   return isChristmasCode(data.promoCode) ? launchPrice(regular) : regular;
 }
 
+/** The quote for everything chosen so far, with the given code (the person's own by default). */
+function quoteOf(data: IntakeData, code: string = data.promoCode) {
+  return computeQuote({
+    plan: (data.plan || "website") as Plan,
+    addons: data.addons,
+    delivery: data.delivery,
+    domain: data.domain,
+    teamMembers: data.teamMembers,
+    code,
+  });
+}
+
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * A quote line's label in this language, with "× 3" for several extra team members. Once the
+ * business name is known, the AI lines read "Custom AI receptionist for {name}" (Harry, 2026-11-19).
+ */
+function lineLabel(c: ReturnType<typeof useIntakeCopy>, l: AnyQuoteLine, business: string): string {
+  const biz = business.trim();
+  const base = c.lines[l.key];
+  const text = biz && base.startsWith(c.planNames.ai) ? c.aiFor(biz) + base.slice(c.planNames.ai.length) : base;
+  return `${text}${(l.quantity ?? 1) > 1 ? ` × ${l.quantity}` : ""}`;
+}
+
 /** Steps 2 to 4: what the choices so far add up to. */
 function RunningTotal({ data }: { data: IntakeData }) {
   const c = useIntakeCopy();
   if (!data.plan) return null;
-  const quote = computeQuote({ plan: data.plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
+  const quote = quoteOf(data);
+  const from = longDate(firstMonthlyCharge(quote), c.dateLocale);
   return (
     <div className="intake-running" aria-live="polite">
       <span>
@@ -354,8 +390,8 @@ function RunningTotal({ data }: { data: IntakeData }) {
         <Price regular={quote.todayRegular} payable={quote.todayPayable} />
       </span>
       <span>
-        <span className="intake-running-label">{c.running.from(longDate(oneMonthAfter(new Date()), c.dateLocale))}</span>
-        <Price regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
+        <span className="intake-running-label">{quote.codeApplied ? c.running.fromCode(from) : c.running.from(from)}</span>
+        <Price regular={quote.monthlyLater} payable={quote.monthlyLater} suffix="/mo" />
       </span>
     </div>
   );
@@ -487,10 +523,27 @@ function AddonCard({
 // product, the plain version on the left and its upgrade on the right, with a summary beside it
 // that says what is paid today and from which date the monthly fee runs (ADR 0020).
 
-type InfoKey = "basic" | "booking" | "animated" | "ai" | "premium" | "minutes";
+type InfoKey = "basic" | "booking" | "animated" | "ai" | "premium" | "minutes" | "aiBooking";
+
+/**
+ * One price line on a tile: a label ("Setup, one time", "Monthly"), the price, and with CHRISTMAS
+ * the regular price crossed out before it. Always the tile's OWN price, never a running total.
+ */
+interface TilePriceRow {
+  label: string;
+  now: string;
+  was?: string;
+  note?: string;
+}
+
+/** A regular price, crossed out, that screen readers announce as the regular price. */
+function Was({ children, className = "intake-price-was" }: { children: ReactNode; className?: string }) {
+  const c = useIntakeCopy();
+  return <s className={className}><span className="sr-only">{c.regularSr} </span>{children}</s>;
+}
 
 function ConfigTile({
-  on, onClick, tag, upgrade = false, name, body, points, price, priceNote, was, sub, demoHref, demoLabel, info, onInfo, disabled = false,
+  on, onClick, tag, upgrade = false, name, body, points, rows, sub, demoHref, demoLabel, info, onInfo, disabled = false,
 }: {
   on: boolean;
   onClick: () => void;
@@ -499,9 +552,7 @@ function ConfigTile({
   name: string;
   body: string;
   points?: string[];
-  price: string;
-  priceNote?: string;
-  was?: string;
+  rows: TilePriceRow[];
   sub?: string;
   demoHref?: string;
   demoLabel?: string;
@@ -523,9 +574,16 @@ function ConfigTile({
           </span>
         )}
         <span className="cfg-price">
-          {priceNote && <span className="cfg-price-note">{priceNote}</span>}
-          {was && <span className="cfg-price-was">{was}</span>}
-          <span className="cfg-price-main">{price}</span>
+          {rows.map((row) => (
+            <span key={row.label} className="cfg-price-row">
+              <span className="cfg-price-note">{row.label}</span>
+              <span className="cfg-price-val">
+                {row.was && <Was className="cfg-price-was">{row.was}</Was>}
+                <span className={`cfg-price-main${row.was ? " is-deal" : ""}`}>{row.now}</span>
+                {row.note && <span className="cfg-price-rownote">{row.note}</span>}
+              </span>
+            </span>
+          ))}
           {sub && <span className="cfg-price-sub">{sub}</span>}
         </span>
       </button>
@@ -550,18 +608,30 @@ function InfoPanel({ open }: { open: InfoKey | null }) {
 }
 
 /**
- * The order summary beside the grid: what is paid today (the first-month fee, which bundles the
- * one-time setup with the first month), from which date the monthly fee runs, the price lock and
- * the bonuses. Dates are worked out from today.
+ * The order summary beside the grid (ADR 0021): "Today" and "Monthly" without a code (setup +
+ * first month, then monthly from next month); "Today" and "From month 13" with CHRISTMAS (setup +
+ * 12 prepaid months), with the first-year saving. The CHRISTMAS box here sets the same code as the
+ * field on the last step. Then the price lock and the bonuses. Dates are worked out from today.
  */
-function PlanSummary({ data }: { data: IntakeData }) {
+function PlanSummary({ data, patch }: StepProps) {
   const c = useIntakeCopy();
   const $ = c.$;
+  const offerOpen = isChristmasCode("CHRISTMAS");
+  const months = CHRISTMAS_PREPAID_MONTHS;
+  const coded = isChristmasCode(data.promoCode);
+  const toggleCode = () => patch({ promoCode: coded ? "" : "CHRISTMAS" });
   if (!data.plan) {
+    // The code box stays here with nothing picked, so a ticked code can always be unticked.
     return (
       <aside className="pane cfg-summary">
         <p className="cfg-sum-title">{c.sum.yourPlan}</p>
-        <p className="text-chrome text-sm m-0">{c.sum.pick}</p>
+        <p className="text-chrome text-sm m-0 mb-3">{c.sum.pick}</p>
+        {offerOpen && (
+          <label className={`cfg-sum-code${coded ? " is-on" : ""}`}>
+            <input type="checkbox" checked={coded} onChange={toggleCode} />
+            <span><strong>{c.sum.codeToggle}</strong> {c.sum.codeHintEmpty(months)}</span>
+          </label>
+        )}
         <Bonuses website />
       </aside>
     );
@@ -569,48 +639,72 @@ function PlanSummary({ data }: { data: IntakeData }) {
   const plan = data.plan as Plan;
   const website = plan !== "ai_only";
   const hasAI = !website || data.addons.includes("ai_receptionist");
-  const q = computeQuote({ plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
-  const offer = computeQuote({ plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: "CHRISTMAS" });
+  const q = quoteOf(data);
+  const offer = quoteOf(data, "CHRISTMAS");
   const today = new Date();
-  const next = oneMonthAfter(today);
-  const n = c.planNames;
-  const items = [
-    website ? (plan === "website_basic" ? (data.addons.includes("animated") ? n.animated : n.basic) : (data.addons.includes("animated") ? n.animatedBooking : n.booking)) : "",
-    hasAI ? n.ai : "",
-    hasAI && data.addons.includes("ai_premium") ? n.premium : "",
+  const next = firstMonthlyCharge(q, today);
+  const includes = [
+    q.textsMonthly > 0 ? c.sum.texts(q.textsMonthly) : "",
+    q.aiMinutesMonthly > 0 ? c.sum.minutes(AI.baseMinutes, AI.bonusMinutes) : "",
   ].filter(Boolean);
+  /** Every line of the order with its own price: setups, then monthly fees per month. */
+  const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName);
+  const lines = [
+    ...q.allDueNowLines.map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "" })),
+    ...q.allMonthlyLines.map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "/mo" })),
+  ];
+  const discount = cents(q.todayRegular - q.todayPayable);
 
   return (
     <aside className="pane cfg-summary" aria-live="polite">
       <p className="cfg-sum-title">{c.sum.yourPlan}</p>
-      <ul className="cfg-sum-items">{items.map((i) => <li key={i}>{i}</li>)}</ul>
+      <ul className="cfg-sum-lines">
+        {lines.map((l) => (
+          <li key={l.key}>
+            <span>{l.label}</span>
+            <Price regular={l.regular} payable={l.payable} suffix={l.suffix} />
+          </li>
+        ))}
+      </ul>
 
+      {q.codeApplied && discount > 0 && (
+        <div className="cfg-sum-row cfg-sum-discount">
+          <span className="cfg-sum-label">{c.sum.codeApplied}</span>
+          <span className="deal-now">−{$(discount)}</span>
+        </div>
+      )}
       <div className="cfg-sum-row">
         <span>
-          <span className="cfg-sum-label">{c.sum.firstMonth}</span>
-          <span className="cfg-sum-small">{c.sum.firstMonthSmall}</span>
+          <span className="cfg-sum-label">{q.codeApplied ? c.sum.todayCode(months) : c.sum.today}</span>
+          {!q.codeApplied && <span className="cfg-sum-small">{c.sum.todaySmall}</span>}
         </span>
         <Price regular={q.todayRegular} payable={q.todayPayable} />
       </div>
+      {q.codeApplied && (
+        <p className="cfg-sum-permonth">{c.sum.perMonthYear($(cents(q.todayPayable / months)))}</p>
+      )}
       <div className="cfg-sum-row">
         <span>
-          <span className="cfg-sum-label">{c.sum.monthly}</span>
-          <span className="cfg-sum-small">{c.sum.monthlySmall}</span>
+          <span className="cfg-sum-label">{q.codeApplied ? c.sum.later(months) : c.sum.monthly}</span>
+          <span className="cfg-sum-small">{q.codeApplied ? c.sum.laterSmall : c.sum.monthlySmall}</span>
         </span>
-        <Price regular={q.monthlyRegular} payable={q.monthlyPayable} suffix="/mo" />
+        <Price regular={q.monthlyLater} payable={q.monthlyLater} suffix="/mo" />
       </div>
+      {includes.length > 0 && <p className="cfg-sum-includes">{includes.join(" · ")}</p>}
 
       <ol className="cfg-sum-dates">
-        <li><strong>{longDate(today, c.dateLocale)}</strong>{c.sum.today("", $(q.todayPayable))}</li>
-        <li><strong>{longDate(next, c.dateLocale)}</strong>{c.sum.starts("", $(q.monthlyPayable))}</li>
+        <li><strong>{longDate(today, c.dateLocale)}</strong>{q.codeApplied ? c.sum.todayLineCode($(q.todayPayable), months) : c.sum.todayLine($(q.todayPayable))}</li>
+        <li><strong>{longDate(next, c.dateLocale)}</strong>{c.sum.starts($(q.monthlyLater))}</li>
       </ol>
 
-      {isChristmasCode("CHRISTMAS") && (
-        <p className="cfg-sum-code">
-          🎄 {q.codeApplied
-            ? c.sum.codeOn($(q.monthlyPayable), PRICING.launchMonths, $(q.monthlyLater))
-            : c.sum.codeHint($(offer.todayPayable), $(offer.monthlyPayable), PRICING.launchMonths)}
-        </p>
+      {offerOpen && (
+        <label className={`cfg-sum-code${q.codeApplied ? " is-on" : ""}`}>
+          <input type="checkbox" checked={q.codeApplied} onChange={toggleCode} />
+          <span>
+            <strong>{c.sum.codeToggle}</strong>{" "}
+            {q.codeApplied ? c.sum.codeOn($(q.yearSavings), months) : c.sum.codeHint($(offer.todayPayable), $(offer.yearSavings), months)}
+          </span>
+        </label>
       )}
 
       <p className="cfg-sum-lock">
@@ -653,17 +747,20 @@ function StepPlanAndType({ data, patch }: StepProps) {
   const animated = wantsWebsite && data.addons.includes("animated");
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
   const premium = wantsAI && data.addons.includes("ai_premium");
+  const aiBooking = data.plan === "ai_only" && data.addons.includes(AI_BOOKING.key);
   const code = isChristmasCode(data.promoCode);
   const offerOpen = isChristmasCode("CHRISTMAS");
+  const months = CHRISTMAS_PREPAID_MONTHS;
 
   /** Every tile writes the whole choice, so the plan and add-ons can never disagree. */
-  const set = (next: { site: "" | "website" | "website_basic"; animated: boolean; ai: boolean; premium: boolean }) => {
-    const keep = data.addons.filter((a) => !["animated", "ai_receptionist", "ai_premium"].includes(a));
+  const set = (next: { site: "" | "website" | "website_basic"; animated: boolean; ai: boolean; premium: boolean; aiBooking?: boolean }) => {
+    const keep = data.addons.filter((a) => !["animated", "ai_receptionist", "ai_premium", AI_BOOKING.key].includes(a));
     const addons = [
       ...keep,
       ...(next.site && next.animated ? ["animated"] : []),
       ...(next.site && next.ai ? ["ai_receptionist"] : []),
       ...(next.ai && next.premium ? ["ai_premium"] : []),
+      ...(!next.site && next.ai && next.aiBooking ? [AI_BOOKING.key] : []),
     ];
     if (next.site) patch({ plan: next.site, addons });
     else if (next.ai) patch({ plan: "ai_only", addons });
@@ -671,18 +768,53 @@ function StepPlanAndType({ data, patch }: StepProps) {
   };
   const pickSite = (s: "website" | "website_basic", anim: boolean) => {
     const same = site === s && animated === anim;
-    set({ site: same ? "" : s, animated: anim, ai: wantsAI, premium });
+    set({ site: same ? "" : s, animated: anim, ai: wantsAI, premium, aiBooking });
   };
   const toggleInfo = (row: number) => (key: InfoKey) =>
     setInfo((cur) => (cur && cur.row === row && cur.key === key ? null : { row, key }));
 
-  const pay = (regular: number) => $(withCode(data, regular));
-  const was = (regular: number) => (code ? $(regular) : undefined);
-  /** "then $49.99/mo" under a first-month fee. */
-  const then = (monthly: number) => t.then(pay(monthly), code ? PRICING.launchMonths : null, !code && offerOpen ? $(launchPrice(monthly)) : null);
-  const plusAnim = (monthly: number) => t.plusAnim($(withCode(data, monthly) + withCode(data, EXTRAS.animatedMonthly)), !code && offerOpen ? $(EXTRAS.animatedLaunch) : null);
+  const mo = c.perMonth;
+  /**
+   * A tile's own price (ADR 0021), the same whatever else is ticked (only the AI tile changes,
+   * because its price really is lower with a website). Without the code: setup, then monthly, and
+   * what the first year costs with CHRISTMAS. With the code: each line crossed out -> discounted,
+   * then what the tile adds to today's charge (setup + 12 months) and the fee from month 13.
+   */
+  const tilePrice = (setup: number, monthly: number, plus = false): { rows: TilePriceRow[]; sub?: string } => {
+    const sign = plus ? "+" : "";
+    const setupLabel = plus ? t.noteSetupAdd : t.noteSetup;
+    return code
+      ? {
+          rows: [
+            { label: setupLabel, was: `${sign}${$(setup)}`, now: `${sign}${$(launchPrice(setup))}` },
+            { label: t.monthlyLabel, was: `${sign}${$(monthly)}${mo}`, now: `${sign}${$(launchPrice(monthly))}${mo}`, note: t.monthsPaid(months) },
+          ],
+          sub: t.laterCode($(monthly), months),
+        }
+      : {
+          rows: [
+            { label: setupLabel, now: `${sign}${$(setup)}` },
+            { label: t.monthlyLabel, now: `${sign}${$(monthly)}${mo}` },
+          ],
+          sub: offerOpen ? t.yearHint(PRICING.launchOffPercent) : undefined,
+        };
+  };
+  const animPrice = (monthly: number): { rows: TilePriceRow[]; sub?: string } => {
+    return code
+      ? {
+          rows: [{ label: t.noteAdd, was: `+${$(EXTRAS.animatedMonthly)}${mo}`, now: `+${$(EXTRAS.animatedLaunch)}${mo}`, note: t.monthsPaid(months) }],
+          sub: t.animCode($(EXTRAS.animatedMonthly), months),
+        }
+      : {
+          rows: [{ label: t.noteAdd, now: `+${$(EXTRAS.animatedMonthly)}${mo}` }],
+          sub: t.plusAnim($(cents(monthly + EXTRAS.animatedMonthly)), offerOpen ? $(EXTRAS.animatedLaunch) : null),
+        };
+  };
+
+  const aiSetup = !wantsWebsite ? AI.setupFee : site === "website_basic" ? AI.setupWithBasic : AI.setupWithBooking;
   const aiMonthly = wantsWebsite ? AI.bundleMonthly : AI.regularMonthly;
-  const aiFirst = AI.setupFee + aiMonthly;
+  const team = data.teamMembers;
+  const setTeam = (n: number) => patch({ teamMembers: clampTeamMembers(n) });
   const n = c.planNames;
 
   return (
@@ -700,11 +832,11 @@ function StepPlanAndType({ data, patch }: StepProps) {
             <div className="cfg-grid">
               <ConfigTile on={site === "website_basic" && !animated} onClick={() => pickSite("website_basic", false)}
                 tag={t.tagBasic} name={n.basic} body={t.basicBody} points={t.basicPoints}
-                priceNote={t.noteFirst} price={pay(FIRST_MONTH.basic)} was={was(FIRST_MONTH.basic)} sub={then(PRICING.basicMonthlyRegular)}
+                {...tilePrice(PRICING.basicSetupRegular, PRICING.basicMonthlyRegular)}
                 demoHref="/s/paws-pantry" info="basic" onInfo={toggleInfo(1)} />
               <ConfigTile on={site === "website_basic" && animated} onClick={() => pickSite("website_basic", true)}
                 tag={t.tagUpgrade} upgrade name={n.animated} body={t.animBody} points={t.animPoints}
-                priceNote={t.noteAdd} price={`+${pay(EXTRAS.animatedMonthly)}${c.perMonth}`} was={was(EXTRAS.animatedMonthly)} sub={plusAnim(PRICING.basicMonthlyRegular)}
+                {...animPrice(PRICING.basicMonthlyRegular)}
                 demoHref="/s/brentwood-dental" info="animated" onInfo={toggleInfo(1)} />
             </div>
             {info?.row === 1 && <InfoPanel open={info.key} />}
@@ -718,14 +850,41 @@ function StepPlanAndType({ data, patch }: StepProps) {
             <div className="cfg-grid">
               <ConfigTile on={site === "website" && !animated} onClick={() => pickSite("website", false)}
                 tag={t.tagBooking} name={n.booking} body={t.bookingBody} points={t.bookingPoints}
-                priceNote={t.noteFirst} price={pay(FIRST_MONTH.booking)} was={was(FIRST_MONTH.booking)} sub={then(PRICING.monthlyRegular)}
+                {...tilePrice(PRICING.setupRegular, PRICING.monthlyRegular)}
                 demoHref="/s/stillwater" info="booking" onInfo={toggleInfo(2)} />
               <ConfigTile on={site === "website" && animated} onClick={() => pickSite("website", true)}
                 tag={t.tagUpgrade} upgrade name={n.animatedBooking} body={t.animBookingBody} points={t.animBookingPoints}
-                priceNote={t.noteAdd} price={`+${pay(EXTRAS.animatedMonthly)}${c.perMonth}`} was={was(EXTRAS.animatedMonthly)} sub={plusAnim(PRICING.monthlyRegular)}
+                {...animPrice(PRICING.monthlyRegular)}
                 demoHref="/s/northline" info="animated" onInfo={toggleInfo(2)} />
             </div>
             {info?.row === 2 && <InfoPanel open={info.key} />}
+            {site === "website" && (
+              <div className="cfg-team">
+                <div>
+                  <p className="cfg-team-title">{t.teamTitle}</p>
+                  <p className="cfg-team-body">
+                    {t.teamBody($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly), TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra)}
+                  </p>
+                  {code && (
+                    <p className="cfg-team-code">
+                      {t.teamCode}{" "}
+                      <span className="nowrap"><Was>+{$(TEAM_MEMBERS.setupFee)}</Was> <span className="deal-now">+{$(TEAM_MEMBERS.setupLaunch)}</span> {t.setupWord}</span>
+                      {" · "}
+                      <span className="nowrap"><Was>{$(TEAM_MEMBERS.monthly)}{mo}</Was> <span className="deal-now">{$(TEAM_MEMBERS.monthlyLaunch)}{mo}</span></span>
+                    </p>
+                  )}
+                </div>
+                <div className="cfg-stepper" role="group" aria-label={t.teamTitle}>
+                  <button type="button" aria-label={t.teamLess} disabled={team <= 0} onClick={() => setTeam(team - 1)}>−</button>
+                  <output aria-live="polite">{t.teamCount(team)}</output>
+                  <button type="button" aria-label={t.teamMore} disabled={team >= TEAM_MEMBERS.maxExtra} onClick={() => setTeam(team + 1)}>+</button>
+                </div>
+              </div>
+            )}
+            <p className="cfg-row-foot">
+              {t.textsNote(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, $(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize, SMS_ALLOWANCE.oneTextChars)}{" "}
+              {t.carrierShort}
+            </p>
           </section>
 
           <section className="cfg-row">
@@ -734,28 +893,42 @@ function StepPlanAndType({ data, patch }: StepProps) {
               <span className="cfg-row-note">{wantsWebsite ? t.aiNoteWith : t.aiNoteAlone}</span>
             </div>
             <div className="cfg-grid cfg-grid-3">
-              <ConfigTile on={wantsAI} onClick={() => set({ site, animated, ai: !wantsAI, premium: false })}
+              <ConfigTile on={wantsAI} onClick={() => set({ site, animated, ai: !wantsAI, premium: false, aiBooking: false })}
                 tag={wantsWebsite ? t.tagAddon : t.tagAlone} name={n.ai} body={t.aiBody} points={t.aiPoints}
-                priceNote={t.noteFirst} price={pay(aiFirst)} was={was(aiFirst)} sub={then(aiMonthly)}
+                {...tilePrice(aiSetup, aiMonthly, wantsWebsite)}
                 demoHref="/ai-receptionist" demoLabel={t.hearDemo} info="ai" onInfo={toggleInfo(3)} />
-              <ConfigTile on={premium} onClick={() => set({ site, animated, ai: true, premium: !premium })}
+              <ConfigTile on={premium} onClick={() => set({ site, animated, ai: true, premium: !premium, aiBooking })}
                 tag={t.tagPremium} upgrade name={n.premium} body={t.premiumBody}
-                priceNote={t.noteAdd} price={`+${$(AI.premiumMonthly)}${c.perMonth}`} sub={t.premiumSub}
+                rows={[{ label: t.noteAdd, now: `+${$(AI.premiumMonthly)}${mo}` }]}
+                sub={code ? t.premiumCode : t.premiumSub}
                 info="premium" onInfo={toggleInfo(3)} />
-              <ConfigTile on={false} onClick={() => undefined} disabled
-                tag={t.tagMinutes} upgrade name={c.info.minutes.title} body={t.minutesBody}
-                priceNote={t.noteWhen} price={$(AI.extraPackPrice)} sub={t.minutesSub}
-                info="minutes" onInfo={toggleInfo(3)} />
+              {wantsWebsite ? (
+                <ConfigTile on={false} onClick={() => undefined} disabled
+                  tag={t.tagMinutes} upgrade name={c.info.minutes.title} body={t.minutesBody}
+                  rows={[{ label: t.noteWhen, now: $(AI.extraPackPrice) }]} sub={t.minutesSub}
+                  info="minutes" onInfo={toggleInfo(3)} />
+              ) : (
+                <ConfigTile on={aiBooking} onClick={() => set({ site: "", animated: false, ai: true, premium, aiBooking: !aiBooking })}
+                  tag={t.tagAiBooking} upgrade name={n.aiBooking} body={t.aiBookingBody}
+                  {...tilePrice(AI_BOOKING.setupFee, AI_BOOKING.monthly, true)}
+                  points={[t.aiBookingTexts(AI_BOOKING.texts)]}
+                  info="aiBooking" onInfo={toggleInfo(3)} />
+              )}
             </div>
             {info?.row === 3 && <InfoPanel open={info.key} />}
             <p className={`cfg-deal${wantsWebsite && wantsAI ? " is-on" : ""}`}>
               {wantsWebsite ? t.dealOn(AI.bundleOffPercent) : t.dealOff(AI.bundleOffPercent)}
             </p>
+            <p className="cfg-row-foot">
+              {t.bundleNote($(BUNDLE_SETUP.basicAi), $(BUNDLE_SETUP.bookingAi))}{" "}
+              {t.overage($(AI.overagePerMinute), AI.extraPackMinutes, $(AI.extraPackPrice))}{" "}
+              {t.carrierShort}
+            </p>
           </section>
         </div>
 
         <div className="cfg-side">
-          <PlanSummary data={data} />
+          <PlanSummary data={data} patch={patch} />
         </div>
       </div>
 
@@ -942,7 +1115,13 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
       <AddonCard
         title={t.aiTitle}
         summary={t.aiSummary}
-        price={<Price plus regular={AI.regularMonthly} payable={withCode(data, AI.bundleMonthly)} suffix="/mo" />}
+        price={
+          <span className="flex flex-col items-end gap-1">
+            <Price plus regular={data.plan === "website_basic" ? AI.setupWithBasic : AI.setupWithBooking}
+              payable={withCode(data, data.plan === "website_basic" ? AI.setupWithBasic : AI.setupWithBooking)} suffix={` ${c.s2.setupWord}`} />
+            <Price plus regular={AI.bundleMonthly} payable={withCode(data, AI.bundleMonthly)} suffix="/mo" />
+          </span>
+        }
         checked={hasAI}
         onToggle={() => toggle("ai_receptionist")}
         details={c.aiDetails}
@@ -1049,10 +1228,21 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const [codeRejected, setCodeRejected] = useState(false);
   const website = data.plan !== "ai_only";
   const hasAI = !website || data.addons.includes("ai_receptionist");
-  const quote = computeQuote({ plan: data.plan as Plan, addons: data.addons, delivery: data.delivery, domain: data.domain, code: data.promoCode });
-  const savedNow = Math.round((quote.todayRegular - quote.todayPayable) * 100) / 100;
-  const nextCharge = longDate(oneMonthAfter(new Date()), c.dateLocale);
-  const savedMonthly = Math.round((quote.monthlyLater - quote.monthlyPayable) * 100) / 100;
+  const quote = quoteOf(data);
+  const months = quote.prepaidMonths;
+  const nextCharge = longDate(firstMonthlyCharge(quote), c.dateLocale);
+  /** A line's label in this language, with "× 3" for several extra team members. */
+  const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName);
+  // Today: one-time lines, then each monthly line for the first month, or for the 12 prepaid months.
+  const todayLines = [
+    ...quote.allDueNowLines.map((l) => ({ label: label(l), regular: l.regular, payable: l.payable })),
+    ...quote.allMonthlyLines.map((l) =>
+      months > 0
+        ? { label: c.prepaidOf(label(l), months), regular: cents(l.regular * months), payable: cents(l.payable * months) }
+        : { label: c.firstMonthOf(label(l)), regular: l.regular, payable: l.payable },
+    ),
+  ];
+  const monthlyLines = quote.allMonthlyLines.map((l) => ({ label: label(l), regular: l.later, payable: l.later }));
 
   const applyCode = () => {
     const code = draftCode.trim();
@@ -1063,7 +1253,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   return (
     <>
       <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
-      <p className="text-chrome mb-6 text-sm">{t.lead(nextCharge)}</p>
+      <p className="text-chrome mb-6 text-sm">{quote.codeApplied ? t.leadCode(nextCharge, months) : t.lead(nextCharge)}</p>
 
       {/* Promo code */}
       <div className="intake-field">
@@ -1080,9 +1270,10 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
           />
           <button type="button" className="btn btn-glass" onClick={applyCode}>{t.apply}</button>
         </div>
+        <p className="text-chrome text-xs mt-2 mb-0">{t.codeHelp(CHRISTMAS_PREPAID_MONTHS)}</p>
         {quote.codeApplied ? (
           <p className="intake-promo is-on mt-2" role="status">
-            {t.applied($(savedNow), savedMonthly > 0 ? $(savedMonthly) : null, PRICING.launchMonths)}
+            {t.applied($(quote.yearSavings), months)}
           </p>
         ) : codeRejected ? (
           <span className="text-chrome text-xs">
@@ -1093,16 +1284,18 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 
       {/* Quote */}
       <div className="pane p-4 mb-4">
-        <QuoteBlock title={t.today(longDate(new Date(), c.dateLocale))} lines={[...quote.dueNowLines.map((l) => ({ ...l, label: c.lines[l.key] })), ...quote.monthlyLines.map((l) => ({ ...l, label: c.firstMonthOf(c.lines[l.key]) }))]} regular={quote.todayRegular} payable={quote.todayPayable} suffix="" />
+        <QuoteBlock title={t.today(longDate(new Date(), c.dateLocale))} lines={todayLines} regular={quote.todayRegular} payable={quote.todayPayable} suffix=""
+          discount={quote.codeApplied ? cents(quote.todayRegular - quote.todayPayable) : 0} />
         <div className="h-px bg-white/10 my-3" />
-        <QuoteBlock title={t.monthlyFrom(nextCharge)} lines={quote.monthlyLines.map((l) => ({ ...l, label: c.lines[l.key] }))} regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
+        <QuoteBlock title={t.monthlyFrom(nextCharge)} lines={monthlyLines} regular={quote.monthlyLater} payable={quote.monthlyLater} suffix="/mo" />
         <p className="text-chrome text-xs mt-3 m-0">
           {t.next} <strong className="text-ice">{nextCharge}</strong>{t.nextAfter}
           {hasAI && t.aiMinutes}
+          {quote.textsMonthly > 0 && t.texts(quote.textsMonthly)}
         </p>
         <p className="text-chrome text-xs mt-2 m-0">
           {t.cad}
-          {quote.codeApplied && t.codeLater(PRICING.launchMonths, $(quote.monthlyLater))}
+          {quote.codeApplied && t.codeLater(months, $(quote.monthlyLater))}
           {website && t.changes}
           {website && data.languages.length > 0 && t.languages(chosenLanguages(data).map((l) => c.langNames[l] ?? l).join(t.and))}
         </p>
@@ -1120,6 +1313,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
           {hasAI && (
             <li>{t.readyAi(t.readyStandard)}</li>
           )}
+          {(hasAI || quote.textsMonthly > 0) && <li>{t.readyCarrier}</li>}
         </ul>
       </div>
 
@@ -1164,13 +1358,15 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 }
 
 function QuoteBlock({
-  title, lines, regular, payable, suffix,
+  title, lines, regular, payable, suffix, discount = 0,
 }: {
   title: string;
-  lines: Quote["dueNowLines"];
+  lines: { label: string; regular: number; payable: number }[];
   regular: number;
   payable: number;
   suffix: string;
+  /** What CHRISTMAS takes off this block, shown as its own line before the total. */
+  discount?: number;
 }) {
   const c = useIntakeCopy();
   const unit = suffix === "/mo" ? c.perMonth : suffix;
@@ -1182,17 +1378,23 @@ function QuoteBlock({
           <span className="text-chrome">{line.label}</span>
           <span className={`shrink-0 ${line.payable !== line.regular ? "intake-saved" : "text-ice"}`}>
             {line.payable !== line.regular && (
-              <span className="text-chrome line-through mr-2">{c.$(line.regular)}</span>
+              <Was className="text-chrome line-through mr-2">{c.$(line.regular)}</Was>
             )}
             {c.$(line.payable)}{unit}
           </span>
         </div>
       ))}
+      {discount > 0 && (
+        <div className="flex justify-between gap-3 mt-2 text-sm">
+          <span className="text-ice font-semibold">{c.sum.codeApplied}</span>
+          <span className="shrink-0 intake-saved">−{c.$(discount)}</span>
+        </div>
+      )}
       <div className="flex justify-between mt-2 pt-2 border-t border-white/10">
         <span className="text-ice font-semibold text-sm">{c.s5.total}</span>
         <span className={`font-semibold ${payable !== regular ? "intake-saved" : "text-ice"}`}>
           {payable !== regular && (
-            <span className="text-chrome line-through mr-2 font-normal">{c.$(regular)}</span>
+            <Was className="text-chrome line-through mr-2 font-normal">{c.$(regular)}</Was>
           )}
           {c.$(payable)}{unit}
         </span>
