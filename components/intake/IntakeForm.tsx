@@ -662,7 +662,6 @@ function PlanSummary({ data, patch }: StepProps) {
   }
   const plan = data.plan as Plan;
   const website = plan !== "ai_only";
-  const hasAI = !website || data.addons.includes("ai_receptionist");
   const q = quoteOf(data);
   const offer = quoteOf(data, "CHRISTMAS");
   const today = new Date();
@@ -733,11 +732,12 @@ function PlanSummary({ data, patch }: StepProps) {
         </label>
       )}
 
-      <p className="cfg-sum-lock">
-        <span aria-hidden>🔒</span>{" "}
-        {website ? c.sum.lockWeb(EXTRAS.priceLockYears) : c.sum.lockAi(EXTRAS.aiPriceLockYears)}
-        {website && hasAI && c.sum.lockAiToo(EXTRAS.aiPriceLockYears)}
-      </p>
+      {/* The website price is locked; the AI receptionist has no lock (its costs follow call minutes). */}
+      {website && (
+        <p className="cfg-sum-lock">
+          <span aria-hidden>🔒</span> {c.sum.lockWeb(EXTRAS.priceLockYears)}
+        </p>
+      )}
       {q.codeApplied && <p className="cfg-sum-lock">{c.sum.yearTwo($(renewalMonthly(q)), $(q.monthlyLater), RENEWAL.offPercent)}</p>}
 
       <Bonuses website={website} />

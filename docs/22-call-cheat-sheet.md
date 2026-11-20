@@ -1,6 +1,6 @@
 # 22. Call cheat sheet (prices and answers for sales calls)
 
-_For whoever makes or takes sales calls. Prices since 2026-11-20 (ADR 0021, whole-dollar monthly prices ADR 0022). The website and
+_For whoever makes or takes sales calls. Prices since 2026-11-20 (ADR 0021, whole-dollar prices ADR 0022). The website and
 `lib/pricing.ts` are the source of truth; if this sheet and the site disagree, the site wins and
 this sheet needs fixing. All prices CAD, taxes extra._
 
@@ -8,13 +8,13 @@ this sheet needs fixing. All prices CAD, taxes extra._
 
 | Plan | Setup (one-time) | Monthly | With CHRISTMAS, paid for the year | Year 2, paid up front (30% off) |
 |---|---|---|---|---|
-| Business website | $499 | $50 | **$439.60 today** ($199.60 setup + 12 × $20) | $35/mo ($420) |
-| Website with online booking | $999 | $130 | **$1,023.60 today** ($399.60 + 12 × $52) | $91/mo ($1,092) |
+| Business website | $500 | $50 | **$440 today** ($200 setup + 12 × $20) | $35/mo ($420) |
+| Website with online booking | $1,000 | $130 | **$1,024 today** ($400 + 12 × $52) | $91/mo ($1,092) |
 | Extra team member (booking) | $50 | $20 | **+$116** ($20 + 12 × $8) | $14/mo |
-| AI receptionist | $1,499 | $400 | **$2,519.60 today** ($599.60 + 12 × $160) | $280/mo |
-| Website + AI receptionist | $1,799 | $410 | **$2,687.60 today** | $287/mo |
-| Booking website + AI receptionist | $2,249 | $490 | **$3,251.60 today** | $343/mo |
-| Phone bookings with text confirmations (add-on to AI only) | $499 | $50 | $199.60 + 12 × $20 | $35/mo |
+| AI receptionist | $1,500 | $400 | **$2,520 today** ($600 + 12 × $160) | $280/mo |
+| Website + AI receptionist | $1,800 | $410 | **$2,688 today** | $287/mo |
+| Booking website + AI receptionist | $2,250 | $490 | **$3,252 today** | $343/mo |
+| Phone bookings with text confirmations (add-on to AI only) | $500 | $50 | $200 + 12 × $20 | $35/mo |
 | Animated design | — | $10 | 12 × $4 | $7/mo |
 
 ## How to say CHRISTMAS
@@ -22,7 +22,7 @@ this sheet needs fixing. All prices CAD, taxes extra._
 - "It's 50% off for Christmas, plus another 10% when you lock in the year, so 60% off in total."
 - It only applies when they **pay the setup and 12 months up front**. No code for month-to-month.
 - Year 2 on: renew the year up front at 30% off, or pay the regular monthly price. One year at a time, every year. Code ends 31 Dec 2026.
-- If they worry about year 2: "Year 2 is 30% off when you renew the year, and the regular price is locked for 5 years (AI: 2)."
+- If they worry about year 2: "Year 2 is 30% off when you renew the year, and the regular website price is locked for 5 years." (No price lock on the AI receptionist.)
 - Without the code: setup + first month today, then monthly. Cancel anytime; billing stops that day.
 
 ## Refunds (the "no-brainer")
@@ -53,8 +53,8 @@ this sheet needs fixing. All prices CAD, taxes extra._
 ## Timing
 
 - Website: live in 5 to 10 business days once we have their services, team and hours.
-- Texting and the AI phone line: the phone carriers must verify the business first. We do the
-  paperwork; approval usually takes 1 to 4 weeks, depending on the business.
+- Texting and the AI phone line: ready within 4 weeks, subject to the phone carriers approving the
+  business. We do the paperwork.
 
 ## How to describe them
 

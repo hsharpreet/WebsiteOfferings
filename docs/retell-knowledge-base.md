@@ -34,19 +34,19 @@ Examples are at bookfront.ca/demos.
 ## Website plans
 
 - Business website (for a business that does not take appointments, such as a shop, a pet store
-  or a trade): $499 setup, then $50 a month. With CHRISTMAS: $439.60 today for the setup and
+  or a trade): $500 setup, then $50 a month. With CHRISTMAS: $440 today for the setup and
   the whole first year, which works out to $20 a month. No online booking or reminders. Each
   change is $25.
 - Business website with online booking (online booking, reminder texts and two changes a month):
-  $999 setup, then $130 a month. With CHRISTMAS: $1,023.60 today for the setup and the first
+  $1,000 setup, then $130 a month. With CHRISTMAS: $1,024 today for the setup and the first
   year, which works out to $52 a month.
 - Extra team members on the booking website: one is included. Each extra person is $50 setup and
   $20 a month, with 300 more texts a month. The Christmas discount applies to them too.
 - Animated design: either website can have scroll scenes, motion and video-style effects for $10
   more a month, or $4 a month in the Christmas year.
 - Not sure which plan? Ask whether their clients book appointments. If yes, online booking.
-- Price promise: the regular website price stays the same for 5 years, and the regular AI
-  receptionist price for 2 years. A promise on price, not a contract.
+- Price promise: the regular website price stays the same for 5 years. A promise on price, not a
+  contract. The AI receptionist has no price lock.
 - Standard delivery: 5 to 10 business days from payment and receiving your services, team and
   hours. Included.
 
@@ -82,11 +82,11 @@ Examples are at bookfront.ca/demos.
 
 An AI that answers your business phone at any hour. You're talking to one now.
 
-- $1,499 setup, then $400 a month. We train it on your business, set up your own toll-free
-  number (we pay for it) and look after it every month. With CHRISTMAS: $2,519.60 today for the
+- $1,500 setup, then $400 a month. We train it on your business, set up your own toll-free
+  number (we pay for it) and look after it every month. With CHRISTMAS: $2,520 today for the
   setup and the first year, which works out to $160 a month.
-- With a Bookfront website the monthly fee is 10% lower: $360. Setup for both together: $1,799
-  with the business website, $2,249 with the booking website.
+- With a Bookfront website the monthly fee is 10% lower: $360. Setup for both together: $1,800
+  with the business website, $2,250 with the booking website.
 - Included: 200 call minutes a month plus 100 bonus minutes (300, about 120 calls), up to 5 calls
   at the same time, natural voices, English, French and Spanish, set up with your hours, services
   and prices. If more than 5 people call at once, the extra callers are forwarded to the business's
@@ -96,7 +96,7 @@ An AI that answers your business phone at any hour. You're talking to one now.
 - Premium AI pack: $49 more a month, a stronger model for longer, detailed calls. Recommended for
   owners who know what they want the AI to handle; to just try it out, Standard is fine. It does
   not add minutes and is not discounted. Minutes on stronger models are quoted.
-- Phone bookings with text confirmations (for the AI receptionist without a website): $499 setup
+- Phone bookings with text confirmations (for the AI receptionist without a website): $500 setup
   and $50 a month with 500 texts. Callers who book get a text with a link to change or cancel.
 - Custom work, like a cloned voice, is quoted on a call with Harry.
 ## Calls with Harry

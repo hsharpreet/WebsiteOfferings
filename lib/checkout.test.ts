@@ -86,10 +86,10 @@ describe("buildCheckoutSessionParams: metadata", () => {
 });
 
 describe("no code: setup + first month today, then monthly", () => {
-  it("booking website: $999 setup inline + the monthly price, no trial", () => {
+  it("booking website: $1,000 setup inline + the monthly price, no trial", () => {
     const p = build(base);
     expect(p.mode).toBe("subscription");
-    expect(inline(p)).toEqual([["Business website with online booking: setup", 99900, 1]]);
+    expect(inline(p)).toEqual([["Business website with online booking: setup", 100000, 1]]);
     expect(recurring(p)).toEqual(["price_monthly"]);
     expect(p.subscription_data?.trial_end).toBeUndefined();
     expect(p.metadata?.christmas).toBe("no");
@@ -97,9 +97,9 @@ describe("no code: setup + first month today, then monthly", () => {
     expect(p.metadata?.first_monthly_charge).toBe("2026-12-19");
   });
 
-  it("Business website: $499 setup + the basic monthly; refuses without the basic price", () => {
+  it("Business website: $500 setup + the basic monthly; refuses without the basic price", () => {
     const p = build({ ...base, plan: "website_basic", addons: ["animated"] });
-    expect(inline(p)).toEqual([["Business website: setup", 49900, 1]]);
+    expect(inline(p)).toEqual([["Business website: setup", 50000, 1]]);
     expect(recurring(p)).toEqual(["price_basic", "price_animated"]);
     expect(() => build({ ...base, plan: "website_basic" }, { ...config, priceMonthlyBasic: undefined })).toThrow(/STRIPE_PRICE_MONTHLY_BASIC/);
     expect(() => build({ ...base, addons: ["animated"] }, { ...config, priceAnimated: undefined })).toThrow(/STRIPE_PRICE_ANIMATED/);
@@ -107,10 +107,10 @@ describe("no code: setup + first month today, then monthly", () => {
 
   it("with the AI: the AI setup is the bundle difference ($1,300 / $1,250) and the AI monthly is the bundle price", () => {
     const basic = build({ ...base, plan: "website_basic", addons: ["ai_receptionist"] });
-    expect(inlineTotalCents(basic)).toBe(179900);
+    expect(inlineTotalCents(basic)).toBe(180000);
     const booking = build({ ...base, addons: ["ai_receptionist"] });
     expect(inline(booking)).toEqual([
-      ["Business website with online booking: setup", 99900, 1],
+      ["Business website with online booking: setup", 100000, 1],
       ["AI receptionist: setup", 125000, 1],
     ]);
     expect(recurring(booking)).toEqual(["price_monthly", "price_ai_bundle"]);
@@ -137,18 +137,18 @@ describe("no code: setup + first month today, then monthly", () => {
     expect(() => build({ ...base, teamMembers: 1 }, { ...config, priceTeamMember: undefined })).toThrow(/STRIPE_PRICE_TEAM_MEMBER/);
   });
 
-  it("AI alone: $1,499 setup + the regular AI monthly, no website details", () => {
+  it("AI alone: $1500 setup + the regular AI monthly, no website details", () => {
     const p = build({ ...base, plan: "ai_only", delivery: "priority", domain: "managed", addons: ["animated"] });
-    expect(inline(p)).toEqual([["AI receptionist: setup", 149900, 1]]);
+    expect(inline(p)).toEqual([["AI receptionist: setup", 150000, 1]]);
     expect(recurring(p)).toEqual(["price_ai"]);
     expect(p.metadata?.plan).toBe("ai_only");
     expect(p.metadata?.delivery).toBe("");
     expect(p.metadata?.domain).toBe("");
   });
 
-  it("AI alone + Phone bookings: $499 setup and its own monthly price", () => {
+  it("AI alone + Phone bookings: $500 setup and its own monthly price", () => {
     const p = build({ ...base, plan: "ai_only", addons: ["ai_booking"] });
-    expect(inlineTotalCents(p)).toBe(149900 + 49900);
+    expect(inlineTotalCents(p)).toBe(150000 + 50000);
     expect(recurring(p)).toEqual(["price_ai", "price_ai_booking"]);
     expect(() => build({ ...base, plan: "ai_only", addons: ["ai_booking"] }, { ...config, priceAiBooking: undefined })).toThrow(/STRIPE_PRICE_AI_BOOKING/);
   });
@@ -158,10 +158,10 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
   it("booking website: 40% setup + 12 x $52 inline, the regular monthly price on a 12-month trial", () => {
     const p = build(xmas);
     expect(inline(p)).toEqual([
-      ["Business website with online booking: setup", 39960, 1],
+      ["Business website with online booking: setup", 40000, 1],
       ["Business website with online booking, monthly: 12 months prepaid", 62400, 1],
     ]);
-    expect(inlineTotalCents(p)).toBe(102360);
+    expect(inlineTotalCents(p)).toBe(102400);
     expect(recurring(p)).toEqual(["price_monthly"]);
     expect(p.subscription_data?.trial_end).toBe(Date.UTC(2027, 10, 19, 18, 0) / 1000);
     expect(p.metadata?.christmas).toBe("yes");
@@ -172,10 +172,10 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
 
   it("charges today exactly what the quote shows, for every plan", () => {
     const cases: [CheckoutInput, number][] = [
-      [{ ...xmas, plan: "website_basic" }, 43960],
-      [{ ...xmas, plan: "ai_only" }, 251960],
-      [{ ...xmas, plan: "website_basic", addons: ["ai_receptionist"] }, 71960 + 12 * (2000 + 14400)],
-      [{ ...xmas, addons: ["ai_receptionist"] }, 89960 + 12 * (5200 + 14400)],
+      [{ ...xmas, plan: "website_basic" }, 44000],
+      [{ ...xmas, plan: "ai_only" }, 252000],
+      [{ ...xmas, plan: "website_basic", addons: ["ai_receptionist"] }, 72000 + 12 * (2000 + 14400)],
+      [{ ...xmas, addons: ["ai_receptionist"] }, 90000 + 12 * (5200 + 14400)],
     ];
     for (const [input, cents] of cases) expect(inlineTotalCents(build(input))).toBe(cents);
   });
@@ -193,14 +193,14 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
       .toEqual(["Extra team members (300 texts a month each): 12 months prepaid", 9600, 2]);
     expect(lines(team).find((l) => l.price === "price_team")?.quantity).toBe(2);
     const booking = build({ ...xmas, plan: "ai_only", addons: ["ai_booking"] });
-    expect(inlineTotalCents(booking)).toBe(59960 + 19960 + 12 * (16000 + 2000));
+    expect(inlineTotalCents(booking)).toBe(60000 + 20000 + 12 * (16000 + 2000));
   });
 
   it("is a normal monthly order once the offer has ended", () => {
     const p = buildCheckoutSessionParams(xmas, config, new Date(Date.UTC(2027, 0, 1, 6, 0)));
     expect(p.subscription_data?.trial_end).toBeUndefined();
     expect(p.metadata?.christmas).toBe("no");
-    expect(inlineTotalCents(p)).toBe(99900);
+    expect(inlineTotalCents(p)).toBe(100000);
   });
 });
 
@@ -265,10 +265,10 @@ describe("WEB-032: recurring Stripe prices are checked against lib/pricing.ts", 
 
   it("gives today's charge in cents and compares a session total to it within one cent", () => {
     const built = buildCheckout(base, config, NOW);
-    expect(built.todayCents).toBe(99900 + 13000);
-    expect(sessionTotalMatches(112899, built.todayCents)).toBe(true);
-    expect(sessionTotalMatches(112900, built.todayCents)).toBe(true);
-    expect(sessionTotalMatches(112897, built.todayCents)).toBe(false);
+    expect(built.todayCents).toBe(100000 + 13000);
+    expect(sessionTotalMatches(112999, built.todayCents)).toBe(true);
+    expect(sessionTotalMatches(113000, built.todayCents)).toBe(true);
+    expect(sessionTotalMatches(112997, built.todayCents)).toBe(false);
     expect(sessionTotalMatches(null, built.todayCents)).toBe(false);
   });
 });
@@ -306,11 +306,16 @@ describe("WEB-032: CHRISTMAS sessions close when the offer ends", () => {
 });
 
 describe("Stripe calls the prepaid year a trial (Harry, 2026-11-20)", () => {
-  it("explains it above the pay button with CHRISTMAS, and says nothing without the code", async () => {
-    const { prepaidYearNote } = await import("@/lib/checkout");
-    const note = prepaidYearNote("2027-11-19");
-    expect(note).toContain("not charged again until November 19, 2027");
+  it("explains the prepaid year above the pay button and links the refund policy on every order", async () => {
+    const { checkoutNote } = await import("@/lib/checkout");
+    const note = checkoutNote("2027-11-19", "https://bookfront.ca");
+    expect(note).toContain("Today you pay the setup and your first 12 months up front");
+    expect(note).toContain("nothing more is charged until November 19, 2027");
     expect(note).toContain("30% off");
-    expect(note.length).toBeLessThan(1200);
+    expect(note).toContain("[refund and cancellation policy](https://bookfront.ca/refund)");
+    expect(note.length).toBeLessThan(500);
+    const monthly = checkoutNote(null, "https://bookfront.ca");
+    expect(monthly).not.toContain("trial");
+    expect(monthly).toContain("full refund, setup included");
   });
 });

@@ -125,7 +125,6 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
         <strong>Price promise</strong>
         <ul>
           {web && <li>The regular website price will not go up for {EXTRAS.priceLockYears} years.</li>}
-          {ai && <li>The regular AI receptionist price will not go up for {EXTRAS.aiPriceLockYears} years.</li>}
           <li>The Christmas offer is for the first 1,000 businesses, until {EXTRAS.promoEnds}. Code: CHRISTMAS.</li>
         </ul>
       </div>

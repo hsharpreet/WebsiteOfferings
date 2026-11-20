@@ -46,7 +46,7 @@ beforeEach(() => {
   mocks.retrievePriceCached.mockImplementation(async (id: string) => ({
     unit_amount: stripeAmounts[id], currency: "cad", recurring: { interval: "month", interval_count: 1 },
   }));
-  mocks.create.mockImplementation(async () => ({ id: "cs_1", url: "https://checkout.stripe.com/c/cs_1", amount_total: 99900 + 13000 }));
+  mocks.create.mockImplementation(async () => ({ id: "cs_1", url: "https://checkout.stripe.com/c/cs_1", amount_total: 100000 + 13000 }));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -72,20 +72,20 @@ describe("POST /api/checkout (WEB-032)", () => {
   });
 
   it("checks team members per unit", async () => {
-    mocks.create.mockResolvedValue({ id: "cs_2", url: "u", amount_total: 99900 + 3 * 5000 + 13000 + 3 * 2000 });
+    mocks.create.mockResolvedValue({ id: "cs_2", url: "u", amount_total: 100000 + 3 * 5000 + 13000 + 3 * 2000 });
     expect((await call({ ...order, teamMembers: 3 })).status).toBe(200);
     expect(mocks.retrievePriceCached).toHaveBeenCalledWith("price_STRIPE_PRICE_TEAM_MEMBER");
   });
 
   it("expires the session and answers 501 when Stripe's total differs from the quote", async () => {
-    mocks.create.mockResolvedValue({ id: "cs_3", url: "u", amount_total: 99900 + 13000 + 500 });
+    mocks.create.mockResolvedValue({ id: "cs_3", url: "u", amount_total: 100000 + 13000 + 500 });
     const res = await call(order);
     expect(res.status).toBe(501);
     expect(mocks.expire).toHaveBeenCalledWith("cs_3");
   });
 
   it("allows a one-cent rounding difference", async () => {
-    mocks.create.mockResolvedValue({ id: "cs_4", url: "u", amount_total: 99900 + 13000 + 1 });
+    mocks.create.mockResolvedValue({ id: "cs_4", url: "u", amount_total: 100000 + 13000 + 1 });
     expect((await call(order)).status).toBe(200);
     expect(mocks.expire).not.toHaveBeenCalled();
   });

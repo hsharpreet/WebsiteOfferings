@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import {
-  CHRISTMAS_ENDS_MS, computeQuote, hasWebsite, isChristmasCode, RENEWAL,
+  CANCEL, CHRISTMAS_ENDS_MS, computeQuote, hasWebsite, isChristmasCode, RENEWAL,
   type AnyQuoteKey, type AnyQuoteLine, type DomainChoice, type Plan, type Quote,
 } from "@/lib/pricing";
 
@@ -273,11 +273,9 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
       // With CHRISTMAS the year is prepaid today; the regular monthly prices first bill at month 13.
       ...(trialEnd ? { trial_end: Math.floor(trialEnd.getTime() / 1000) } : {}),
     },
-    // Stripe words a prepaid year as a "trial" ("Start trial", "365 days free"). Say what it is
-    // right above the button (Harry, 2026-11-20). Not the 7-day refund: that is in our Terms.
-    ...(trialEnd
-      ? { custom_text: { submit: { message: prepaidYearNote(firstMonthlyCharge) } } }
-      : {}),
+    // Above the pay button (Harry, 2026-11-20): Stripe words a prepaid year as a "trial" ("Start
+    // trial", "365 days free"), so say plainly what it is; every order links the refund policy.
+    custom_text: { submit: { message: checkoutNote(trialEnd ? firstMonthlyCharge : null, config.appUrl) } },
     success_url: `${config.appUrl}/request/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${config.appUrl}/request?canceled=1`,
     metadata,
@@ -294,12 +292,15 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
 }
 
 /**
- * The note above Stripe's pay button with CHRISTMAS (max 1,200 characters). `firstCharge` is
- * "2027-11-20" (Alberta day).
+ * The note above Stripe's pay button (max 1,200 characters; Stripe renders Markdown links).
+ * `prepaidUntil` is the first monthly charge ("2027-11-20", Alberta day) for a CHRISTMAS prepaid
+ * year, or null for a monthly order.
  */
-export function prepaidYearNote(firstCharge: string): string {
-  const date = new Date(`${firstCharge}T12:00:00Z`).toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-  return `Your first year is paid today: the setup and 12 months, 60% off with CHRISTMAS. Stripe shows the prepaid months as a "trial": you are not charged again until ${date}. Then the regular monthly price applies, unless you renew the year up front at ${RENEWAL.offPercent}% off. Cancel within 7 days for a full refund.`;
+export function checkoutNote(prepaidUntil: string | null, appUrl: string): string {
+  const refund = `Cancel within ${CANCEL.days} days for a full refund, setup included (less any use over ${CANCEL.freeMinutes} AI minutes or ${CANCEL.freeTexts} texts): [refund and cancellation policy](${appUrl}/refund).`;
+  if (!prepaidUntil) return refund;
+  const date = new Date(`${prepaidUntil}T12:00:00Z`).toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  return `Today you pay the setup and your first 12 months up front, 60% off with CHRISTMAS. That is why the prepaid months show as a trial: nothing more is charged until ${date}. Then the regular monthly price applies, or you can renew the year up front at ${RENEWAL.offPercent}% off. ${refund}`;
 }
 
 /** The fields of a Stripe Price the check reads. */

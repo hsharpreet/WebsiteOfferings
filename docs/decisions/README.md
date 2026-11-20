@@ -13,6 +13,6 @@
 | 0010 | Calendar sync: portal is the source of truth (iCal feed free, two-way is an add-on) |
 | 0011 | Take payment at intake, with a public discount code (CHRISTMAS) |
 | 0021 | Prices of 19 Nov 2026: CHRISTMAS = 60% off a prepaid year; texts $5 per 100; team members |
-| 0022 | Whole-dollar monthly prices ($50 / $130 / $400); renew the year at 30% off from year 2 |
+| 0022 | Whole-dollar prices ($500 / $1,000 / $1,500 setup; $50 / $130 / $400 a month); renew the year at 30% off; no AI price lock |
 
 New decision: copy the format, 10 lines max, add a row here.

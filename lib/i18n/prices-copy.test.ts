@@ -40,18 +40,18 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   it("prints French amounts with a space between thousands", () => {
     expect(pagesCopy.fr.price(1023.6)).toBe("1 023,60 $");
     expect(pagesCopy.fr.price(20)).toBe("20 $");
-    expect(intakeCopy.fr.$(1499)).toBe("1 499 $");
+    expect(intakeCopy.fr.$(1500)).toBe("1 500 $");
     expect(intakeCopy.fr.$(0.35)).toBe("0,35 $");
     expect(pagesCopy.en.price(2519.6)).toBe("$2,519.60");
   });
 
   it("shows the cheat-sheet prices for a prepaid year", () => {
-    expect(PREPAID_YEAR.basic).toBe(439.6);
-    expect(PREPAID_YEAR.booking).toBe(1023.6);
-    expect(PREPAID_YEAR.aiAlone).toBe(2519.6);
+    expect(PREPAID_YEAR.basic).toBe(440);
+    expect(PREPAID_YEAR.booking).toBe(1024);
+    expect(PREPAID_YEAR.aiAlone).toBe(2520);
     expect(pagesCopy.en.pricing.codeNote(12)).toBe("The CHRISTMAS price is for paying the setup and 12 months up front.");
     expect(pagesCopy.en.pricing.fromMonth(30, "$91")).toBe("Year 2: 30% off when you renew the year ($91/mo).");
-    // The order summary: "That works out to $85.30 a month for your first year" ($1,023.60 / 12).
+    // The order summary: "That works out to $85.30 a month for your first year" ($1,024 / 12).
     expect(intakeCopy.en.sum.perMonthYear("$85.30")).toBe("That works out to $85.30 a month for your first year");
     expect(intakeCopy.en.aiFor("Fade & Co")).toBe("Custom AI receptionist for Fade & Co");
     for (const l of ["en", "fr", "es"] as const) {
@@ -63,14 +63,14 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   });
 
   it("leads each plan with its own discounted setup and monthly price (Harry, 2026-11-19)", () => {
-    // Booking plan: $999 -> $399.60 setup, $130 -> $52/mo, $1,023.60 today, saving $1,535.40.
+    // Booking plan: $1,000 -> $400 setup, $130 -> $52/mo, $1,024 today, saving $1,535.40.
     const q = computeQuote({ plan: "website", addons: [], delivery: "standard", code: "CHRISTMAS", now: NOW });
-    expect(q.allDueNowLines[0]).toMatchObject({ regular: 999, payable: 399.6 });
+    expect(q.allDueNowLines[0]).toMatchObject({ regular: 1000, payable: 400 });
     expect(q.allMonthlyLines[0]).toMatchObject({ regular: 130, payable: 52, later: 130 });
-    expect(q.todayPayable).toBe(1023.6);
-    expect(q.yearSavings).toBe(1535.40);
+    expect(q.todayPayable).toBe(1024);
+    expect(q.yearSavings).toBe(1536);
     // The summary's "Code CHRISTMAS applied" line is today's regular total minus today's charge.
-    expect(Math.round((q.todayRegular - q.todayPayable) * 100) / 100).toBe(1535.40);
+    expect(Math.round((q.todayRegular - q.todayPayable) * 100) / 100).toBe(1536);
   });
 
   it("gives each step-2 tile its own price, whatever else is ticked", () => {
@@ -83,7 +83,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
 
   it("says the new website, delivery and AI receptionist wording in all three languages", () => {
     expect(pagesCopy.en.pricing.websiteCustom).toBe("A modern, custom-designed website with high-quality graphics — built for you, not a WordPress or drag-and-drop template.");
-    expect(pagesCopy.en.pricing.carrierShort).toBe("Phone line and texts: 1 to 4 weeks for carrier verification.");
+    expect(pagesCopy.en.pricing.carrierShort).toBe("Phone line and texts: ready within 4 weeks, once the phone carriers approve your business.");
     expect(pagesCopy.en.pricing.deliveryWebsite(5, 10)).toContain("Website live in 5 to 10 business days");
     expect(intakeCopy.en.planNames.ai).toBe("Custom AI receptionist");
     expect(pagesCopy.fr.pricing.aiTitle).toBe("Réceptionniste IA sur mesure");
@@ -97,11 +97,11 @@ describe("price copy (WEB-034, ADR 0021)", () => {
 
   it("adds what the cheat sheet says for each step-2 tile with CHRISTMAS", () => {
     // Website + AI receptionist $2,687.60; booking website + AI $3,251.60 today.
-    expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2687.6, 2);
-    expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeCloseTo(3251.6, 2);
-    // Extra team member +$116 ($20 + 12 × $8); Phone bookings $199.60 + 12 × $20.
+    expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2688, 2);
+    expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeCloseTo(3252, 2);
+    // Extra team member +$116 ($20 + 12 × $8); Phone bookings $200 + 12 × $20.
     expect(addedWithCode("website", [], [], 1)).toBe(116);
-    expect(addedWithCode("ai_only", [], [AI_BOOKING.key])).toBe(439.6);
+    expect(addedWithCode("ai_only", [], [AI_BOOKING.key])).toBe(440);
     // Animated design: 12 × $4.
     expect(addedWithCode("website_basic", [], ["animated"])).toBe(48);
   });
