@@ -38,13 +38,16 @@ kanban-plugin: basic
 
 ## Review
 
-- [x] WEB-032 New prices (ADR 0021): `lib/pricing.ts`, CHRISTMAS as a prepaid year in checkout, team members, phone-bookings add-on, text blocks. Local branch `feat/pricing-and-home-redesign`; Stripe prices + go-live wait for Harry — built locally 2026-11-19; lint/typecheck/218 tests green; security review fixed; waiting on Stripe prices, the Next.js upgrade (build blocked on 16.4.2) and Harry's go-live
-- [x] WEB-033 Home redesign from the 2026-11-19 Impeccable critique: 5 sections, video in hero, merged tiles, de-duplicated pages, real glass, play-once motion, /about 380px fix, full-screen video fix — built locally 2026-11-19; lint/typecheck/218 tests green; security review fixed; waiting on Stripe prices, the Next.js upgrade (build blocked on 16.4.2) and Harry's go-live
-- [x] WEB-034 Price copy on every page, intake step-2 tiles (incl. "Phone bookings with text confirmations"), terms and refund (EN/FR/ES) for ADR 0021 — built locally 2026-11-19; lint/typecheck/218 tests green; security review fixed; waiting on Stripe prices, the Next.js upgrade (build blocked on 16.4.2) and Harry's go-live
 
 
 
 ## Done
+
+- [x] WEB-034 Price copy on every page, intake step-2 tiles (incl. "Phone bookings with text confirmations"), terms and refund (EN/FR/ES) for ADR 0021 — LIVE 2026-11-19 (e0f5d44)
+
+- [x] WEB-033 Home redesign from the 2026-11-19 Impeccable critique: 5 sections, video in hero, merged tiles, de-duplicated pages, real glass, play-once motion, /about 380px fix, full-screen video fix — LIVE 2026-11-19 (e0f5d44)
+
+- [x] WEB-032 New prices (ADR 0021): `lib/pricing.ts`, CHRISTMAS as a prepaid year in checkout, team members, phone-bookings add-on, text blocks. Local branch `feat/pricing-and-home-redesign`; Stripe prices + go-live wait for Harry — LIVE 2026-11-19 (e0f5d44)
 
 - [x] WEB-031 Go-live 2026-11-14: bookfront.ca on the new sign-up and one-checkout billing, live Stripe bundle price, coupon and webhook, customer emails, `/offer` terms, demo shop two-column layout, phone invitations on, GA4 hook (off until an ID is set). Verified: 141 tests, tsc, lint, build, seven live checkout sessions compared and expired.
 - [x] WEB-004b Call list `/leads`: daily Google Places search, website check, talking points, statuses and notes, playbook, CSV (docs/20-leads.md). Verified with a first run of 30 Calgary businesses.

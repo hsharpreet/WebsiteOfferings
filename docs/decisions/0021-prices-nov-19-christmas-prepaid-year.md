@@ -8,4 +8,4 @@ Date: 2026-11-19 · Decided by: Harry · Replaces the numbers in ADR 0020 (the 7
 - Texts: 500/month per business on booking plans; extra team member +$50 setup and $19/mo with 300 more texts each (CHRISTMAS applies). More texts: $5 per 100, billed at month end in 100s. One text = up to 160 characters; our templates always fit one segment (GSM-7, no emoji, own short links). Twilio cost ≈ C$0.017/segment.
 - New add-on for AI-only: "Phone bookings with text confirmations" +$499 setup, +$49.99/mo with 500 texts.
 - 7 days: full refund of everything (setup included), less use over 100 AI minutes ($0.35/min) or 100 texts ($0.05 each).
-- Built locally on `feat/pricing-and-home-redesign`; Stripe prices and live deploy wait for Harry's "go live".
+- LIVE on bookfront.ca 2026-11-19 (commit e0f5d44) after Harry's go-ahead. Live Stripe prices made by `/root/stripe_prices_2026-11-19.py`; old .env in /root/.secrets. Checked: live sessions $2,807.98 / $3,362.80 / $2,447.98 as expected.

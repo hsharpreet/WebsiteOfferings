@@ -6,7 +6,7 @@ _Last updated: 2026-11-17 (evening) by lead. Older entries are in Git history._
 
 | Thing | State |
 |---|---|
-| bookfront.ca | Live since 2026-11-14. Now on commit `109b77a` or later (VPS `/opt/bookfront`, container `bookfront`). Deploy: `git pull && docker compose up -d --build`. Rollback images: `bookfront:before-2026-11-15`, `bookfront:before-golive-2026-11-14` |
+| bookfront.ca | Live since 2026-11-14. Now on commit `e0f5d44` or later (ADR 0021 prices + home redesign + Next 16.4.6, live 2026-11-19) (VPS `/opt/bookfront`, container `bookfront`). Deploy: `git pull && docker compose up -d --build`. Rollback images: `bookfront:before-2026-11-19`, `bookfront:before-2026-11-15`, `bookfront:before-golive-2026-11-14` |
 | Live checkout | **On, and proven with a real card on 2026-11-15** (HS's Salon, $125.58, refunded). Both customer emails, both of ours, the Stripe receipt, the sheet row and the details form all worked. Findings: `docs/14-next-steps.md` |
 | Stripe | **Managed Payments is off** (Harry agreed, 2026-11-16). Every checkout now sends `managed_payments.enabled = false` (`lib/checkout.ts`), and a live check on 2026-11-16 (`/root/mp_check.py`) showed no Managed Payments and no tax on a new checkout. We are the seller, receipts carry our name, and **no GST is charged** until Harry registers. The test customer and subscription are deleted |
 | Test site | https://bookfront-test.truagenticai.com (container `bookfront_test`, image `bookfront:test`, source in `/opt/bookfront-test`, Stripe test mode). Redeploy: copy the source, `docker build -t bookfront:test /opt/bookfront-test`, `/root/deploy_test_v2.sh` |
