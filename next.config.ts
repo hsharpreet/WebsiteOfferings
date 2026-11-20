@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: !previewExport,
   partialPrefetching: !previewExport,
+  experimental: {
+    // Lets Next.js upgrade tooling apply security patch releases (Next 16.4.6 upgrade, 18 Nov 2026).
+    agentUpgrade: "security",
+  },
   // Normal production build emits a standalone server (small Docker image); preview exports static HTML.
   ...(previewExport ? { output: "export" as const, images: { unoptimized: true } } : { output: "standalone" as const }),
   // The SMS opt-in now lives on the first screen of /request (one sign-up form, docs/19).
