@@ -1,16 +1,16 @@
 # Status
 
-_Last updated: 2026-11-17 (evening) by lead. Older entries are in Git history._
+_Last updated: 2026-11-20 by lead. Older entries are in Git history._
 
 ## What is live
 
 | Thing | State |
 |---|---|
-| bookfront.ca | Live since 2026-11-14. Now on commit `e0f5d44` or later (ADR 0021 prices + home redesign + Next 16.4.6, live 2026-11-19) (VPS `/opt/bookfront`, container `bookfront`). Deploy: `git pull && docker compose up -d --build`. Rollback images: `bookfront:before-2026-11-19`, `bookfront:before-2026-11-15`, `bookfront:before-golive-2026-11-14` |
+| bookfront.ca | Live since 2026-11-14. Now on commit `69a1cbf` (ADR 0022 whole-dollar prices, live 2026-11-20) (VPS `/opt/bookfront`, container `bookfront`). Deploy: `git pull && docker compose up -d --build`. Rollback images: `bookfront:before-2026-11-20`, `bookfront:before-2026-11-19`, `bookfront:before-2026-11-15`, `bookfront:before-golive-2026-11-14` |
 | Live checkout | **On, and proven with a real card on 2026-11-15** (HS's Salon, $125.58, refunded). Both customer emails, both of ours, the Stripe receipt, the sheet row and the details form all worked. Findings: `docs/14-next-steps.md` |
 | Stripe | **Managed Payments is off** (Harry agreed, 2026-11-16). Every checkout now sends `managed_payments.enabled = false` (`lib/checkout.ts`), and a live check on 2026-11-16 (`/root/mp_check.py`) showed no Managed Payments and no tax on a new checkout. We are the seller, receipts carry our name, and **no GST is charged** until Harry registers. The test customer and subscription are deleted |
 | Test site | https://bookfront-test.truagenticai.com (container `bookfront_test`, image `bookfront:test`, source in `/opt/bookfront-test`, Stripe test mode). Redeploy: copy the source, `docker build -t bookfront:test /opt/bookfront-test`, `/root/deploy_test_v2.sh` |
-| Prices | **Two website plans since 2026-11-16 (ADR 0018):** Website $49/mo ($19.60 with the code, no booking, changes $25 each) and Website with booking $99/mo ($39.60). Same $299 setup. The Terms carry no amounts. `lib/pricing.ts` (ADR 0015 to 0018). Coupon wording is only in the top bar and on `/offer`. The Christmas offer is capped at the first 1,000 businesses (Harry confirmed 2026-11-15); nothing counts them yet |
+| Prices | **ADR 0022, live 2026-11-20:** Business website $500 setup + $50/mo; with online booking $1,000 + $130/mo (+$50 and $20/mo per extra team member); AI receptionist $1,500 + $400/mo ($360 with a website). CHRISTMAS (to 31 Dec, first 1,000): 60% off when paying setup + 12 months up front. Year 2: 30% off when the year is renewed up front, else regular monthly. 7-day full refund less use over 100 minutes/100 texts. `lib/pricing.ts`, `docs/22-call-cheat-sheet.md` |
 | Emails | From hello@bookfront.ca (Resend, free plan: 3,000 a month, 100 a day). To us: "New customer: …" on payment, then again with the build details. To the customer: welcome on payment, "we have your details" after the form (only to the address that paid). A third email, "New Bookfront sign-up: …", comes from n8n through a Gmail account, so it shows that Gmail address as the sender; it duplicates ours |
 | Sign-up records | Email, Google Sheet "Bookfront sign-ups" (n8n), table `signups` |
 | Details form | After payment. It now says the customer can email the details or book a call instead |
@@ -22,6 +22,13 @@ _Last updated: 2026-11-17 (evening) by lead. Older entries are in Git history._
 | Ads | Four vertical videos: `brag-output/`, `brag-output-demos/`, `brag-output-ai/` (silent) and `brag-output-ai-voice/` (the call, spoken, 39 s, with the name question). Each has `share-copy.txt` |
 | Twilio texts | Approved for 10 texts a month. Resubmit only if texts start failing (error 30032 or 30035 in `sms_log`) |
 | truagenticai.com Insights | n8n workflow `TruInsightsPub001` (Mondays 9 AM) saves a WordPress draft and emails Harry a link to it; Harry publishes. The duplicate sign-up email from n8n is removed. Backups: `/root/.secrets/n8n-backup-2026-11-16/` |
+
+## 2026-11-20: ADR 0022 LIVE (commit 69a1cbf)
+
+- Whole-dollar prices live after Harry said go live: $500/$50, $1,000/$130, $1,500/$400 ($360 with a website). CHRISTMAS prepaid year $440 / $1,024 / $2,520 / $2,688 / $3,252. Year 2: renew the year up front at 30% off (manual until built). No AI price lock; website keeps 5 years. A note above the Stripe pay button explains the "trial" label and links /refund.
+- Stripe live prices made by `/root/stripe_prices_2026-11-20.py /opt/bookfront/.env` (env backup in `/root/.secrets/`). Eight live sessions checked and expired by `/root/verify_2026-11-20.py`: all totals matched, refund link present.
+- New: `docs/23-services-credits-alerts.md` (who pays what, what breaks when credit runs out; no automatic alerts today).
+- Retell knowledge base draft (`docs/retell-knowledge-base.md`) NOT uploaded: the phone line still quotes ADR 0021 prices until Harry approves.
 
 ## 2026-11-18
 

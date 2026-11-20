@@ -65,7 +65,7 @@ The **main Claude Code session is the orchestrator** (subagents cannot call othe
 Current state and gotchas: `docs/STATUS.md` (read it at the start of every session) · Next.js 16 docs: `node_modules/next/dist/docs/`
 Brief `docs/01` · Scope `docs/02` · Architecture `docs/03` · Data model `docs/04`
 · Pricing `docs/06` · Build plan `docs/07` · Risks/compliance `docs/08` · GTM `docs/09` · Design direction `docs/10`
-· Glass theme `docs/11` · AI receptionist `docs/12` · Tools & vendors `docs/13` · **Next steps roadmap `docs/14`**
+· Glass theme `docs/11` · AI receptionist `docs/12` · Tools & vendors `docs/13` · **Next steps roadmap `docs/14`** · Paid services, credits, alerts `docs/23`
 · Project overview `docs/PROJECT.md`
 
 
