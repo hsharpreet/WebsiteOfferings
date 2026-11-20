@@ -35,7 +35,7 @@ const en: LegalDocCopy = {
   offer: [
     {
       h: "The offer",
-      p: `The code CHRISTMAS gives 60% off when you pay for your first year up front: the one-time setup and any other one-time fees in your order, plus ${CHRISTMAS_PREPAID_MONTHS} months of your monthly fees, all paid on the day you order. Think of it as 50% off for Christmas and another 10% for paying the year. From month ${CHRISTMAS_PREPAID_MONTHS + 1} you pay the regular monthly prices shown on our Pricing page, month to month. There is no discount for paying monthly: without the code you pay the setup and your first month when you order, then the regular monthly price.`,
+      p: `The code CHRISTMAS gives 60% off when you pay for your first year up front: the one-time setup and any other one-time fees in your order, plus ${CHRISTMAS_PREPAID_MONTHS} months of your monthly fees, all paid on the day you order. Think of it as 50% off for Christmas and another 10% for paying the year. From month ${CHRISTMAS_PREPAID_MONTHS + 1} you pay the regular monthly prices shown on our Pricing page, month to month, unless you renew the next year up front: every year paid up front after the first is 30% off the regular monthly prices (Premium AI and minute packs excluded), one year at a time. We remind you before your first year ends. There is no discount for paying monthly: without the code you pay the setup and your first month when you order, then the regular monthly price.`,
     },
     {
       h: "How to use it",
@@ -200,7 +200,7 @@ const fr: LegalDocCopy = {
   offer: [
     {
       h: "L'offre",
-      p: `Le code CHRISTMAS donne 60 % de rabais quand vous payez votre première année d'avance : la mise en place unique et les autres frais uniques de votre commande, plus ${CHRISTMAS_PREPAID_MONTHS} mois de frais mensuels, le tout payé le jour de la commande. Voyez-le comme 50 % de rabais pour les Fêtes, plus 10 % pour l'année payée d'avance. À partir du mois ${CHRISTMAS_PREPAID_MONTHS + 1}, vous payez les prix mensuels réguliers affichés sur notre page Tarifs, mois par mois. Il n'y a aucun rabais pour le paiement mensuel : sans le code, vous payez la mise en place et votre premier mois à la commande, puis le prix mensuel régulier.`,
+      p: `Le code CHRISTMAS donne 60 % de rabais quand vous payez votre première année d'avance : la mise en place unique et les autres frais uniques de votre commande, plus ${CHRISTMAS_PREPAID_MONTHS} mois de frais mensuels, le tout payé le jour de la commande. Voyez-le comme 50 % de rabais pour les Fêtes, plus 10 % pour l'année payée d'avance. À partir du mois ${CHRISTMAS_PREPAID_MONTHS + 1}, vous payez les prix mensuels réguliers affichés sur notre page Tarifs, mois par mois, sauf si vous renouvelez l'année suivante d'avance : chaque année payée d'avance après la première a 30 % de rabais sur les prix mensuels réguliers (sauf l'IA Premium et les forfaits de minutes), une année à la fois. Nous vous le rappelons avant la fin de votre première année. Il n'y a aucun rabais pour le paiement mensuel : sans le code, vous payez la mise en place et votre premier mois à la commande, puis le prix mensuel régulier.`,
     },
     {
       h: "Comment l'utiliser",
@@ -365,7 +365,7 @@ const es: LegalDocCopy = {
   offer: [
     {
       h: "La oferta",
-      p: `El código CHRISTMAS da 60% de descuento cuando paga su primer año por adelantado: la configuración única y los demás cargos únicos de su pedido, más ${CHRISTMAS_PREPAID_MONTHS} meses de mensualidades, todo pagado el día del pedido. Piénselo como 50% de descuento por Navidad y otro 10% por pagar el año. Desde el mes ${CHRISTMAS_PREPAID_MONTHS + 1} paga las mensualidades regulares que aparecen en nuestra página de Precios, mes a mes. No hay descuento para el pago mensual: sin el código paga la configuración y su primer mes al hacer el pedido, y luego la mensualidad regular.`,
+      p: `El código CHRISTMAS da 60% de descuento cuando paga su primer año por adelantado: la configuración única y los demás cargos únicos de su pedido, más ${CHRISTMAS_PREPAID_MONTHS} meses de mensualidades, todo pagado el día del pedido. Piénselo como 50% de descuento por Navidad y otro 10% por pagar el año. Desde el mes ${CHRISTMAS_PREPAID_MONTHS + 1} paga las mensualidades regulares que aparecen en nuestra página de Precios, mes a mes, salvo que renueve el año siguiente por adelantado: cada año pagado por adelantado después del primero tiene 30% de descuento sobre las mensualidades regulares (excepto la IA Premium y los paquetes de minutos), un año a la vez. Se lo recordamos antes de que termine su primer año. No hay descuento para el pago mensual: sin el código paga la configuración y su primer mes al hacer el pedido, y luego la mensualidad regular.`,
     },
     {
       h: "Cómo usarla",

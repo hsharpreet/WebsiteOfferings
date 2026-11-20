@@ -1,14 +1,14 @@
 /**
  * What the site charges. These numbers must match the Stripe prices (docs/18).
  *
- * Since 2026-11-19 (ADR 0021, replaces the numbers in ADR 0020). All amounts CAD.
- *   Business website (plan `website_basic`): setup $499, then $49.99/mo.
- *   Business website with online booking (plan `website`): setup $999, then $129.99/mo, 500 texts a
- *     month; extra team members +$50 setup and +$19/mo each (300 more texts each).
- *   AI receptionist: setup $1,499, then $399.99/mo ($359.99/mo with a website, 10% off). Setup with
+ * Since 2026-11-19 (ADR 0021; whole-dollar monthly prices and the 30% renewal year ADR 0022). All amounts CAD.
+ *   Business website (plan `website_basic`): setup $499, then $50/mo.
+ *   Business website with online booking (plan `website`): setup $999, then $130/mo, 500 texts a
+ *     month; extra team members +$50 setup and +$20/mo each (300 more texts each).
+ *   AI receptionist: setup $1,499, then $400/mo ($360/mo with a website, 10% off). Setup with
  *     a website is a combined total: website + AI $1,799, booking + AI $2,249.
- *   AI-only add-on "Phone bookings with text confirmations": +$499 setup, +$49.99/mo, 500 texts.
- *   Animated design upgrade: +$9.99/mo on either website. Premium AI model: +$49/mo.
+ *   AI-only add-on "Phone bookings with text confirmations": +$499 setup, +$50/mo, 500 texts.
+ *   Animated design upgrade: +$10/mo on either website. Premium AI model: +$49/mo.
  *
  * WITHOUT a code: setup + the first month are paid on the day of the order, then monthly from one
  * month later. Cancel anytime.
@@ -35,15 +35,15 @@ export const PRICING = {
   /** Business website with online booking: one-time setup ($999). */
   setupRegular: 999,
   setupLaunch: launchPrice(999),
-  /** Business website with online booking: booking, reminders, 500 texts a month ($129.99). */
-  monthlyRegular: 129.99,
-  monthlyLaunch: launchPrice(129.99),
+  /** Business website with online booking: booking, reminders, 500 texts a month ($130, ADR 0022: whole dollars). */
+  monthlyRegular: 130,
+  monthlyLaunch: launchPrice(130),
   /** Business website (no booking): one-time setup ($499). */
   basicSetupRegular: 499,
   basicSetupLaunch: launchPrice(499),
   /** Business website: the site, hosting and security. No booking; each change request is paid. */
-  basicMonthlyRegular: 49.99,
-  basicMonthlyLaunch: launchPrice(49.99),
+  basicMonthlyRegular: 50,
+  basicMonthlyLaunch: launchPrice(50),
   priorityFee: 249,
   priorityLaunch: launchPrice(249),
   /** Standard delivery is a range, counted from the day we have the customer's details. */
@@ -80,20 +80,34 @@ export const PRICING = {
   aiLineLive: true,
 } as const;
 
+/**
+ * Paying a year up front after the first year (ADR 0022, Harry 2026-11-20): every renewal year paid
+ * up front is 30% off the regular monthly prices, or they pay monthly at the regular price. One
+ * year at a time, no multi-year commitment. Whole-dollar prices keep these exact ($130 -> $91).
+ */
+export const RENEWAL = {
+  offPercent: 30,
+} as const;
+
+/** A regular monthly price with the 30% renew-the-year discount (ADR 0022). */
+export function renewalPrice(regular: number): number {
+  return Math.round(regular * (100 - RENEWAL.offPercent)) / 100;
+}
+
 /** Months paid up front with CHRISTMAS (ADR 0021). Regular monthly billing starts after them. */
 export const CHRISTMAS_PREPAID_MONTHS = 12;
 
 /** What is paid on the day of the order WITHOUT a code: setup + the first month (ADR 0021). */
 export const FIRST_MONTH = {
   /** Business website, no code: setup + first month. */
-  basic: round2(PRICING.basicSetupRegular + PRICING.basicMonthlyRegular), // 548.99
+  basic: round2(PRICING.basicSetupRegular + PRICING.basicMonthlyRegular), // 549
   /**
    * @deprecated There is no discounted first month any more (CHRISTMAS is prepaid-year only).
    * Kept so the UI compiles: 40% of setup + 40% of one month. Use PREPAID_YEAR.basic.
    */
   basicLaunch: round2(PRICING.basicSetupLaunch + PRICING.basicMonthlyLaunch), // 219.60
   /** Business website with online booking, no code: setup + first month. */
-  booking: round2(PRICING.setupRegular + PRICING.monthlyRegular), // 1128.99
+  booking: round2(PRICING.setupRegular + PRICING.monthlyRegular), // 1129
   /** @deprecated See basicLaunch. Use PREPAID_YEAR.booking. */
   bookingLaunch: round2(PRICING.setupLaunch + PRICING.monthlyLaunch), // 451.60
 } as const;
@@ -107,13 +121,13 @@ export const FIRST_MONTH = {
  */
 export const AI_RECEPTIONIST = {
   /** AI receptionist alone, monthly. */
-  regularMonthly: 399.99,
-  launchMonthly: launchPrice(399.99),
+  regularMonthly: 400,
+  launchMonthly: launchPrice(400),
   /** 10% off the AI monthly fee when it is ordered together with a website. */
   bundleOffPercent: 10,
   /** AI monthly with a website (10% off). */
-  bundleMonthly: 359.99,
-  bundleLaunchMonthly: launchPrice(359.99),
+  bundleMonthly: 360,
+  bundleLaunchMonthly: launchPrice(360),
   /** AI setup when ordered alone. */
   setupFee: 1499,
   setupLaunch: launchPrice(1499),
@@ -122,9 +136,9 @@ export const AI_RECEPTIONIST = {
   /** AI setup line with the booking website: $2,249 combined - $999 website setup. */
   setupWithBooking: 1250,
   /** AI alone, no code: setup + first month paid on the day of the order. */
-  firstMonth: round2(1499 + 399.99), // 1898.99
+  firstMonth: round2(1499 + 400), // 1899
   /** @deprecated No discounted first month any more (prepaid year only). Use PREPAID_YEAR.aiAlone. */
-  firstMonthLaunch: round2(launchPrice(1499) + launchPrice(399.99)),
+  firstMonthLaunch: round2(launchPrice(1499) + launchPrice(400)),
   /** Minutes included a month (baseMinutes + bonusMinutes). */
   includedMinutes: 300,
   /** The "200 minutes" part of the allowance, as marketed. */
@@ -195,8 +209,8 @@ export const TEAM_MEMBERS = {
   setupFee: 50,
   setupLaunch: launchPrice(50),
   /** Monthly fee per extra member. */
-  monthly: 19,
-  monthlyLaunch: launchPrice(19),
+  monthly: 20,
+  monthlyLaunch: launchPrice(20),
   /** Extra texts a month that come with each extra member. */
   textsEach: 300,
 } as const;
@@ -211,8 +225,8 @@ export const AI_BOOKING = {
   name: "Phone bookings with text confirmations",
   setupFee: 499,
   setupLaunch: launchPrice(499),
-  monthly: 49.99,
-  monthlyLaunch: launchPrice(49.99),
+  monthly: 50,
+  monthlyLaunch: launchPrice(50),
   /** Texts a month included with the add-on. */
   texts: 500,
 } as const;
@@ -227,19 +241,19 @@ export const BUNDLE_SETUP = {
 
 export const EXTRAS = {
   /** We register and manage the customer's own domain. */
-  managedDomainMonthly: 4.99,
-  managedDomainLaunch: launchPrice(4.99),
+  managedDomainMonthly: 5,
+  managedDomainLaunch: launchPrice(5),
   /** One-time fee to transfer a domain we registered to a customer who leaves in their first 12 months. The domain is in the customer's name. */
   domainReleaseFee: 50,
   /** A custom logo designed for the business, on request. A simple text logo is free. */
   logoDesign: 49,
   /**
    * "Animated design" upgrade on either website plan (Harry, 2026-11-17): the scroll scenes and
-   * motion of the five original demos. $9.99 a month, 60% off with CHRISTMAS ($4.00), so the code
+   * motion of the five original demos. $10 a month, 60% off with CHRISTMAS ($4), so the code
    * leaves it at about $4 (Harry, 2026-11-17). Same Stripe product as the website monthly fee.
    */
-  animatedMonthly: 9.99,
-  animatedLaunch: launchPrice(9.99),
+  animatedMonthly: 10,
+  animatedLaunch: launchPrice(10),
   /** Languages included in a website; more are quoted. */
   includedLanguages: 2,
   extraRevision: 25,
@@ -559,10 +573,18 @@ export function firstMonthlyCharge(quote: Pick<Quote, "monthlyStartsAfterMonths"
 
 /** Today's charge with CHRISTMAS for each plan on its own (setup + 12 prepaid months, 40%). */
 export const PREPAID_YEAR = {
-  /** Business website: 40% of $499 + 12 x 40% of $49.99. */
+  /** Business website: 40% of $499 + 12 x 40% of $50. */
   basic: computeQuote({ plan: "website_basic", addons: [], delivery: "standard", code: "CHRISTMAS", now: 0 }).todayPayable,
-  /** Business website with online booking: 40% of $999 + 12 x 40% of $129.99. */
+  /** Business website with online booking: 40% of $999 + 12 x 40% of $130. */
   booking: computeQuote({ plan: "website", addons: [], delivery: "standard", code: "CHRISTMAS", now: 0 }).todayPayable,
-  /** AI receptionist alone: 40% of $1,499 + 12 x 40% of $399.99. */
+  /** AI receptionist alone: 40% of $1,499 + 12 x 40% of $400. */
   aiAlone: computeQuote({ plan: "ai_only", addons: [], delivery: "standard", code: "CHRISTMAS", now: 0 }).todayPayable,
 } as const;
+
+/**
+ * The monthly price of an order when its next year is paid up front (ADR 0022): 30% off every
+ * discounted monthly line; items never discounted (Premium AI) stay at the full price.
+ */
+export function renewalMonthly(quote: Pick<Quote, "allMonthlyLines">): number {
+  return round2(quote.allMonthlyLines.reduce((sum, l) => sum + (l.discounted === false ? l.later : renewalPrice(l.later)), 0));
+}

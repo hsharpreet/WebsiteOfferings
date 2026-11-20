@@ -50,7 +50,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(PREPAID_YEAR.booking).toBe(1023.6);
     expect(PREPAID_YEAR.aiAlone).toBe(2519.6);
     expect(pagesCopy.en.pricing.codeNote(12)).toBe("The CHRISTMAS price is for paying the setup and 12 months up front.");
-    expect(pagesCopy.en.pricing.fromMonth(13, "$129.99")).toBe("From month 13: $129.99/mo.");
+    expect(pagesCopy.en.pricing.fromMonth(30, "$91")).toBe("Year 2: 30% off when you renew the year ($91/mo).");
     // The order summary: "That works out to $85.30 a month for your first year" ($1,023.60 / 12).
     expect(intakeCopy.en.sum.perMonthYear("$85.30")).toBe("That works out to $85.30 a month for your first year");
     expect(intakeCopy.en.aiFor("Fade & Co")).toBe("Custom AI receptionist for Fade & Co");
@@ -63,14 +63,14 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   });
 
   it("leads each plan with its own discounted setup and monthly price (Harry, 2026-11-19)", () => {
-    // Booking plan: $999 -> $399.60 setup, $129.99 -> $52/mo, $1,023.60 today, saving $1,535.28.
+    // Booking plan: $999 -> $399.60 setup, $130 -> $52/mo, $1,023.60 today, saving $1,535.40.
     const q = computeQuote({ plan: "website", addons: [], delivery: "standard", code: "CHRISTMAS", now: NOW });
     expect(q.allDueNowLines[0]).toMatchObject({ regular: 999, payable: 399.6 });
-    expect(q.allMonthlyLines[0]).toMatchObject({ regular: 129.99, payable: 52, later: 129.99 });
+    expect(q.allMonthlyLines[0]).toMatchObject({ regular: 130, payable: 52, later: 130 });
     expect(q.todayPayable).toBe(1023.6);
-    expect(q.yearSavings).toBe(1535.28);
+    expect(q.yearSavings).toBe(1535.40);
     // The summary's "Code CHRISTMAS applied" line is today's regular total minus today's charge.
-    expect(Math.round((q.todayRegular - q.todayPayable) * 100) / 100).toBe(1535.28);
+    expect(Math.round((q.todayRegular - q.todayPayable) * 100) / 100).toBe(1535.40);
   });
 
   it("gives each step-2 tile its own price, whatever else is ticked", () => {
@@ -99,8 +99,8 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     // Website + AI receptionist $2,687.60; booking website + AI $3,251.60 today.
     expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2687.6, 2);
     expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeCloseTo(3251.6, 2);
-    // Extra team member +$111.20 ($20 + 12 × $7.60); Phone bookings $199.60 + 12 × $20.
-    expect(addedWithCode("website", [], [], 1)).toBe(111.2);
+    // Extra team member +$116 ($20 + 12 × $8); Phone bookings $199.60 + 12 × $20.
+    expect(addedWithCode("website", [], [], 1)).toBe(116);
     expect(addedWithCode("ai_only", [], [AI_BOOKING.key])).toBe(439.6);
     // Animated design: 12 × $4.
     expect(addedWithCode("website_basic", [], ["animated"])).toBe(48);
@@ -134,6 +134,6 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(intakeCopy.en.s2.textsNote(500, 300, "$5", 100, 160)).toBe(
       "500 texts a month for your business, plus 300 for each extra team member. More texts: $5 per 100, added to your next bill. A text is up to 160 characters; all our messages fit in one.",
     );
-    expect(intakeCopy.en.s2.teamBody("$50", "$19", 300, 20)).toContain("+$50 setup and $19/mo");
+    expect(intakeCopy.en.s2.teamBody("$50", "$20", 300, 20)).toContain("+$50 setup and $20/mo");
   });
 });

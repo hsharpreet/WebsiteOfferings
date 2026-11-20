@@ -17,9 +17,9 @@ vi.mock("@/lib/db", () => ({ isDbConfigured: () => false, dbCount: vi.fn() }));
 import { POST } from "@/app/api/checkout/route";
 
 const PRICES: Record<string, number> = {
-  STRIPE_PRICE_MONTHLY: 12999, STRIPE_PRICE_MONTHLY_BASIC: 4999, STRIPE_PRICE_AI_RECEPTIONIST: 39999,
-  STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE: 35999, STRIPE_PRICE_AI_PREMIUM: 4900, STRIPE_PRICE_MANAGED_DOMAIN: 499,
-  STRIPE_PRICE_ANIMATED: 999, STRIPE_PRICE_TEAM_MEMBER: 1900, STRIPE_PRICE_AI_BOOKING: 4999,
+  STRIPE_PRICE_MONTHLY: 13000, STRIPE_PRICE_MONTHLY_BASIC: 5000, STRIPE_PRICE_AI_RECEPTIONIST: 40000,
+  STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE: 36000, STRIPE_PRICE_AI_PREMIUM: 4900, STRIPE_PRICE_MANAGED_DOMAIN: 500,
+  STRIPE_PRICE_ANIMATED: 1000, STRIPE_PRICE_TEAM_MEMBER: 2000, STRIPE_PRICE_AI_BOOKING: 5000,
 };
 /** Each env var holds "price_<ENV>" and Stripe answers with these amounts unless a test overrides one. */
 let stripeAmounts: Record<string, number>;
@@ -46,7 +46,7 @@ beforeEach(() => {
   mocks.retrievePriceCached.mockImplementation(async (id: string) => ({
     unit_amount: stripeAmounts[id], currency: "cad", recurring: { interval: "month", interval_count: 1 },
   }));
-  mocks.create.mockImplementation(async () => ({ id: "cs_1", url: "https://checkout.stripe.com/c/cs_1", amount_total: 99900 + 12999 }));
+  mocks.create.mockImplementation(async () => ({ id: "cs_1", url: "https://checkout.stripe.com/c/cs_1", amount_total: 99900 + 13000 }));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -72,25 +72,25 @@ describe("POST /api/checkout (WEB-032)", () => {
   });
 
   it("checks team members per unit", async () => {
-    mocks.create.mockResolvedValue({ id: "cs_2", url: "u", amount_total: 99900 + 3 * 5000 + 12999 + 3 * 1900 });
+    mocks.create.mockResolvedValue({ id: "cs_2", url: "u", amount_total: 99900 + 3 * 5000 + 13000 + 3 * 2000 });
     expect((await call({ ...order, teamMembers: 3 })).status).toBe(200);
     expect(mocks.retrievePriceCached).toHaveBeenCalledWith("price_STRIPE_PRICE_TEAM_MEMBER");
   });
 
   it("expires the session and answers 501 when Stripe's total differs from the quote", async () => {
-    mocks.create.mockResolvedValue({ id: "cs_3", url: "u", amount_total: 99900 + 12999 + 500 });
+    mocks.create.mockResolvedValue({ id: "cs_3", url: "u", amount_total: 99900 + 13000 + 500 });
     const res = await call(order);
     expect(res.status).toBe(501);
     expect(mocks.expire).toHaveBeenCalledWith("cs_3");
   });
 
   it("allows a one-cent rounding difference", async () => {
-    mocks.create.mockResolvedValue({ id: "cs_4", url: "u", amount_total: 99900 + 12999 + 1 });
+    mocks.create.mockResolvedValue({ id: "cs_4", url: "u", amount_total: 99900 + 13000 + 1 });
     expect((await call(order)).status).toBe(200);
     expect(mocks.expire).not.toHaveBeenCalled();
   });
 
-  it("refuses when the AI bundle price is missing instead of using the $399.99 price", async () => {
+  it("refuses when the AI bundle price is missing instead of using the $400 price", async () => {
     delete process.env.STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE;
     expect((await call({ ...order, addons: ["ai_receptionist"] })).status).toBe(501);
     expect(mocks.create).not.toHaveBeenCalled();

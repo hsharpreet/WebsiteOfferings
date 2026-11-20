@@ -4254,6 +4254,8 @@
 }
 .portal-plan-row {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* A label that wraps ("Setup, one time" at 380px) must not push its price below the other one. */
+  align-items: end;
 }
 .portal-plan-free {
   align-self: flex-start;

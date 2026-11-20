@@ -114,7 +114,7 @@ describe("no code: setup + first month today, then monthly", () => {
       ["AI receptionist: setup", 125000, 1],
     ]);
     expect(recurring(booking)).toEqual(["price_monthly", "price_ai_bundle"]);
-    // No silent fallback to the $399.99 price: a missing bundle price refuses the order (WEB-032).
+    // No silent fallback to the $400 price: a missing bundle price refuses the order (WEB-032).
     expect(() => build({ ...base, addons: ["ai_receptionist"] }, { ...config, priceAiReceptionistBundle: undefined })).toThrow(/STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE/);
   });
 
@@ -190,7 +190,7 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
     const team = build({ ...xmas, teamMembers: 2 });
     expect(inline(team)).toContainEqual(["Extra team members: setup", 2000, 2]);
     expect(inline(team).find((l) => String(l[0]).startsWith("Extra team members (")))
-      .toEqual(["Extra team members (300 texts a month each): 12 months prepaid", 9120, 2]);
+      .toEqual(["Extra team members (300 texts a month each): 12 months prepaid", 9600, 2]);
     expect(lines(team).find((l) => l.price === "price_team")?.quantity).toBe(2);
     const booking = build({ ...xmas, plan: "ai_only", addons: ["ai_booking"] });
     expect(inlineTotalCents(booking)).toBe(59960 + 19960 + 12 * (16000 + 2000));
@@ -214,8 +214,8 @@ describe("addMonthsUtc", () => {
 /** A Stripe price as the check reads it: the regular CAD monthly amount for each test ID. */
 const STRIPE_PRICES: Record<string, PriceFacts> = Object.fromEntries(
   ([
-    ["price_monthly", 12999], ["price_basic", 4999], ["price_ai", 39999], ["price_ai_bundle", 35999],
-    ["price_ai_premium", 4900], ["price_domain", 499], ["price_animated", 999], ["price_team", 1900], ["price_ai_booking", 4999],
+    ["price_monthly", 13000], ["price_basic", 5000], ["price_ai", 40000], ["price_ai_bundle", 36000],
+    ["price_ai_premium", 4900], ["price_domain", 500], ["price_animated", 1000], ["price_team", 2000], ["price_ai_booking", 5000],
   ] as const).map(([id, amount]) => [id, { unit_amount: amount, currency: "cad", recurring: { interval: "month", interval_count: 1 } }]),
 );
 const retrieveFrom = (prices: Record<string, PriceFacts>) => async (id: string) => {
@@ -231,11 +231,11 @@ describe("WEB-032: recurring Stripe prices are checked against lib/pricing.ts", 
     for (const input of [everything, { ...everything, code: "CHRISTMAS" }]) {
       const { expectedRecurring } = buildCheckout(input, config, NOW);
       expect(expectedRecurring).toEqual([
-        { priceId: "price_monthly", env: "STRIPE_PRICE_MONTHLY", unitAmount: 12999 },
-        { priceId: "price_team", env: "STRIPE_PRICE_TEAM_MEMBER", unitAmount: 1900 },
-        { priceId: "price_animated", env: "STRIPE_PRICE_ANIMATED", unitAmount: 999 },
-        { priceId: "price_domain", env: "STRIPE_PRICE_MANAGED_DOMAIN", unitAmount: 499 },
-        { priceId: "price_ai_bundle", env: "STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE", unitAmount: 35999 },
+        { priceId: "price_monthly", env: "STRIPE_PRICE_MONTHLY", unitAmount: 13000 },
+        { priceId: "price_team", env: "STRIPE_PRICE_TEAM_MEMBER", unitAmount: 2000 },
+        { priceId: "price_animated", env: "STRIPE_PRICE_ANIMATED", unitAmount: 1000 },
+        { priceId: "price_domain", env: "STRIPE_PRICE_MANAGED_DOMAIN", unitAmount: 500 },
+        { priceId: "price_ai_bundle", env: "STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE", unitAmount: 36000 },
         { priceId: "price_ai_premium", env: "STRIPE_PRICE_AI_PREMIUM", unitAmount: 4900 },
       ]);
     }
@@ -265,7 +265,7 @@ describe("WEB-032: recurring Stripe prices are checked against lib/pricing.ts", 
 
   it("gives today's charge in cents and compares a session total to it within one cent", () => {
     const built = buildCheckout(base, config, NOW);
-    expect(built.todayCents).toBe(99900 + 12999);
+    expect(built.todayCents).toBe(99900 + 13000);
     expect(sessionTotalMatches(112899, built.todayCents)).toBe(true);
     expect(sessionTotalMatches(112900, built.todayCents)).toBe(true);
     expect(sessionTotalMatches(112897, built.todayCents)).toBe(false);
@@ -302,5 +302,15 @@ describe("WEB-032: CHRISTMAS sessions close when the offer ends", () => {
   it("refuses the code when less than Stripe's 30-minute minimum (plus margin) remains", () => {
     expect(() => buildCheckoutSessionParams(xmas, config, new Date(CHRISTMAS_ENDS_MS - 20 * 60 * 1000))).toThrow(ChristmasEndingError);
     expect(() => buildCheckoutSessionParams(xmas, config, new Date(CHRISTMAS_ENDS_MS - 40 * 60 * 1000))).not.toThrow();
+  });
+});
+
+describe("Stripe calls the prepaid year a trial (Harry, 2026-11-20)", () => {
+  it("explains it above the pay button with CHRISTMAS, and says nothing without the code", async () => {
+    const { prepaidYearNote } = await import("@/lib/checkout");
+    const note = prepaidYearNote("2027-11-19");
+    expect(note).toContain("not charged again until November 19, 2027");
+    expect(note).toContain("30% off");
+    expect(note.length).toBeLessThan(1200);
   });
 });

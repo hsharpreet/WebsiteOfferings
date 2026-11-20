@@ -20,6 +20,9 @@ import {
   launchPrice,
   longDate,
   PRICING,
+  RENEWAL,
+  renewalMonthly,
+  renewalPrice,
   SMS_ALLOWANCE,
   TEAM_MEMBERS,
   type AnyQuoteLine,
@@ -389,10 +392,17 @@ function RunningTotal({ data }: { data: IntakeData }) {
         <span className="intake-running-label">{c.running.today}</span>
         <Price regular={quote.todayRegular} payable={quote.todayPayable} />
       </span>
-      <span>
-        <span className="intake-running-label">{quote.codeApplied ? c.running.fromCode(from) : c.running.from(from)}</span>
-        <Price regular={quote.monthlyLater} payable={quote.monthlyLater} suffix="/mo" />
-      </span>
+      {quote.codeApplied ? (
+        <span>
+          <span className="intake-running-label">{c.running.perMonthCode}</span>
+          <Price regular={cents(quote.todayPayable / quote.prepaidMonths)} payable={cents(quote.todayPayable / quote.prepaidMonths)} suffix="/mo" />
+        </span>
+      ) : (
+        <span>
+          <span className="intake-running-label">{c.running.from(from)}</span>
+          <Price regular={quote.monthlyLater} payable={quote.monthlyLater} suffix="/mo" />
+        </span>
+      )}
     </div>
   );
 }
@@ -448,6 +458,20 @@ function AddressField({ value, onChange }: { value: string; onChange: (v: string
       )}
     </div>
   );
+}
+
+/**
+ * What the order includes, built from what is ticked (Harry, 2026-11-20): the Business website
+ * leaves out online booking and reminders, the booking plan shows them without "(with the
+ * booking plan)", changes match the plan, and the AI receptionist's first two rows join when it
+ * is ticked.
+ */
+function websiteIncluded(c: ReturnType<typeof useIntakeCopy>, booking: boolean, ai: boolean): [string, string, string][] {
+  const rows = c.includedWebsite
+    .filter(([icon]) => booking || (icon !== "📅" && icon !== "✉️"))
+    .map(([icon, title, body]): [string, string, string] =>
+      icon === "✏️" ? [icon, title, booking ? c.changesBooking : c.changesBasic] : [icon, title.replace(/\s*\([^)]*\)$/, ""), body]);
+  return ai ? [...rows, ...c.includedAi.slice(0, 2)] : rows;
 }
 
 function IncludedList({ items }: { items: [string, string, string][] }) {
@@ -683,18 +707,20 @@ function PlanSummary({ data, patch }: StepProps) {
       {q.codeApplied && (
         <p className="cfg-sum-permonth">{c.sum.perMonthYear($(cents(q.todayPayable / months)))}</p>
       )}
-      <div className="cfg-sum-row">
-        <span>
-          <span className="cfg-sum-label">{q.codeApplied ? c.sum.later(months) : c.sum.monthly}</span>
-          <span className="cfg-sum-small">{q.codeApplied ? c.sum.laterSmall : c.sum.monthlySmall}</span>
-        </span>
-        <Price regular={q.monthlyLater} payable={q.monthlyLater} suffix="/mo" />
-      </div>
+      {!q.codeApplied && (
+        <div className="cfg-sum-row">
+          <span>
+            <span className="cfg-sum-label">{c.sum.monthly}</span>
+            <span className="cfg-sum-small">{c.sum.monthlySmall}</span>
+          </span>
+          <Price regular={q.monthlyLater} payable={q.monthlyLater} suffix="/mo" />
+        </div>
+      )}
       {includes.length > 0 && <p className="cfg-sum-includes">{includes.join(" · ")}</p>}
 
       <ol className="cfg-sum-dates">
         <li><strong>{longDate(today, c.dateLocale)}</strong>{q.codeApplied ? c.sum.todayLineCode($(q.todayPayable), months) : c.sum.todayLine($(q.todayPayable))}</li>
-        <li><strong>{longDate(next, c.dateLocale)}</strong>{c.sum.starts($(q.monthlyLater))}</li>
+        {!q.codeApplied && <li><strong>{longDate(next, c.dateLocale)}</strong>{c.sum.starts($(q.monthlyLater))}</li>}
       </ol>
 
       {offerOpen && (
@@ -712,6 +738,7 @@ function PlanSummary({ data, patch }: StepProps) {
         {website ? c.sum.lockWeb(EXTRAS.priceLockYears) : c.sum.lockAi(EXTRAS.aiPriceLockYears)}
         {website && hasAI && c.sum.lockAiToo(EXTRAS.aiPriceLockYears)}
       </p>
+      {q.codeApplied && <p className="cfg-sum-lock">{c.sum.yearTwo($(renewalMonthly(q)), $(q.monthlyLater), RENEWAL.offPercent)}</p>}
 
       <Bonuses website={website} />
       <p className="text-chrome text-xs m-0 mt-3">{c.sum.cad}</p>
@@ -789,7 +816,7 @@ function StepPlanAndType({ data, patch }: StepProps) {
             { label: setupLabel, was: `${sign}${$(setup)}`, now: `${sign}${$(launchPrice(setup))}` },
             { label: t.monthlyLabel, was: `${sign}${$(monthly)}${mo}`, now: `${sign}${$(launchPrice(monthly))}${mo}`, note: t.monthsPaid(months) },
           ],
-          sub: t.laterCode($(monthly), months),
+          sub: t.laterCode($(renewalPrice(monthly)), RENEWAL.offPercent),
         }
       : {
           rows: [
@@ -803,7 +830,7 @@ function StepPlanAndType({ data, patch }: StepProps) {
     return code
       ? {
           rows: [{ label: t.noteAdd, was: `+${$(EXTRAS.animatedMonthly)}${mo}`, now: `+${$(EXTRAS.animatedLaunch)}${mo}`, note: t.monthsPaid(months) }],
-          sub: t.animCode($(EXTRAS.animatedMonthly), months),
+          sub: t.animCode($(renewalPrice(EXTRAS.animatedMonthly)), RENEWAL.offPercent),
         }
       : {
           rows: [{ label: t.noteAdd, now: `+${$(EXTRAS.animatedMonthly)}${mo}` }],
@@ -1055,7 +1082,7 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
         {t.lead}{" "}
         <Link href="/services" target="_blank" className="text-ice underline">{t.seeAll}</Link>
       </p>
-      <IncludedList items={c.includedWebsite} />
+      <IncludedList items={websiteIncluded(c, data.plan === "website", data.addons.includes("ai_receptionist"))} />
 
       {/* Languages */}
       <h3 className="text-ice font-semibold text-sm mb-1 mt-6">{t.langTitle}</h3>
@@ -1295,7 +1322,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
         </p>
         <p className="text-chrome text-xs mt-2 m-0">
           {t.cad}
-          {quote.codeApplied && t.codeLater(months, $(quote.monthlyLater))}
+          {quote.codeApplied && t.codeLater(months, $(quote.monthlyLater), $(renewalMonthly(quote)), RENEWAL.offPercent)}
           {website && t.changes}
           {website && data.languages.length > 0 && t.languages(chosenLanguages(data).map((l) => c.langNames[l] ?? l).join(t.and))}
         </p>

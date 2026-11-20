@@ -46,22 +46,23 @@ describe("isChristmasCode", () => {
 
 describe("launchPrice", () => {
   it("is 60% off, rounded to the cent", () => {
-    expect(launchPrice(49.99)).toBe(20);
-    expect(launchPrice(129.99)).toBe(52);
-    expect(launchPrice(399.99)).toBe(160);
-    expect(launchPrice(359.99)).toBe(144);
+    expect(launchPrice(50)).toBe(20);
+    expect(launchPrice(130)).toBe(52);
+    expect(launchPrice(400)).toBe(160);
+    expect(launchPrice(360)).toBe(144);
     expect(launchPrice(499)).toBe(199.6);
-    expect(launchPrice(9.99)).toBe(4);
+    expect(launchPrice(10)).toBe(4);
+    expect(launchPrice(20)).toBe(8);
     expect(launchPrice(19)).toBe(7.6);
   });
 });
 
 describe("ADR 0021 numbers", () => {
   it("has the new setups and monthlies", () => {
-    expect([PRICING.basicSetupRegular, PRICING.basicMonthlyRegular]).toEqual([499, 49.99]);
-    expect([PRICING.setupRegular, PRICING.monthlyRegular]).toEqual([999, 129.99]);
-    expect([AI_RECEPTIONIST.setupFee, AI_RECEPTIONIST.regularMonthly, AI_RECEPTIONIST.bundleMonthly]).toEqual([1499, 399.99, 359.99]);
-    expect(EXTRAS.animatedMonthly).toBe(9.99);
+    expect([PRICING.basicSetupRegular, PRICING.basicMonthlyRegular]).toEqual([499, 50]);
+    expect([PRICING.setupRegular, PRICING.monthlyRegular]).toEqual([999, 130]);
+    expect([AI_RECEPTIONIST.setupFee, AI_RECEPTIONIST.regularMonthly, AI_RECEPTIONIST.bundleMonthly]).toEqual([1499, 400, 360]);
+    expect(EXTRAS.animatedMonthly).toBe(10);
     expect(AI_RECEPTIONIST.premiumMonthly).toBe(49);
   });
   it("splits the AI setup with a website so the combined setups are $1,799 and $2,249", () => {
@@ -78,14 +79,14 @@ describe("ADR 0021 numbers", () => {
   });
   it("texts, team members, cancel terms", () => {
     expect(SMS_ALLOWANCE).toMatchObject({ included: 500, perMember: 300, blockSize: 100, blockPrice: 5, oneTextChars: 160 });
-    expect(TEAM_MEMBERS).toMatchObject({ setupFee: 50, monthly: 19, textsEach: 300 });
-    expect(AI_BOOKING).toMatchObject({ key: "ai_booking", setupFee: 499, monthly: 49.99, texts: 500 });
+    expect(TEAM_MEMBERS).toMatchObject({ setupFee: 50, monthly: 20, textsEach: 300 });
+    expect(AI_BOOKING).toMatchObject({ key: "ai_booking", setupFee: 499, monthly: 50, texts: 500 });
     expect(CANCEL).toMatchObject({ days: 7, perMinute: 0.35, perText: 0.05, freeMinutes: 100, freeTexts: 100, refundsSetup: true });
   });
   it("first-month fees without a code are setup + month 1", () => {
-    expect(FIRST_MONTH.basic).toBe(548.99);
-    expect(FIRST_MONTH.booking).toBe(1128.99);
-    expect(AI_RECEPTIONIST.firstMonth).toBe(1898.99);
+    expect(FIRST_MONTH.basic).toBe(549);
+    expect(FIRST_MONTH.booking).toBe(1129);
+    expect(AI_RECEPTIONIST.firstMonth).toBe(1899);
   });
   it("prepaid-year totals with CHRISTMAS", () => {
     expect(PREPAID_YEAR.basic).toBe(199.6 + 12 * 20); // 439.60
@@ -95,47 +96,47 @@ describe("ADR 0021 numbers", () => {
 });
 
 describe("computeQuote without a code: setup + first month today, then monthly", () => {
-  it("Business website: $548.99 today, then $49.99", () => {
+  it("Business website: $549 today, then $50", () => {
     const r = q({ plan: "website_basic" });
     expect(r.codeApplied).toBe(false);
     expect(r.prepaidMonths).toBe(0);
-    expect(r.todayPayable).toBe(548.99);
-    expect(r.monthlyPayable).toBe(49.99);
-    expect(r.monthlyLater).toBe(49.99);
+    expect(r.todayPayable).toBe(549);
+    expect(r.monthlyPayable).toBe(50);
+    expect(r.monthlyLater).toBe(50);
     expect(r.monthlyStartsAfterMonths).toBe(1);
     expect(r.prepaidPayable).toBe(0);
     expect(r.yearSavings).toBe(0);
     expect(r.textsMonthly).toBe(0);
   });
-  it("booking website: $1,128.99 today, then $129.99, 500 texts", () => {
+  it("booking website: $1,129 today, then $130, 500 texts", () => {
     const r = q({});
-    expect(r.todayPayable).toBe(1128.99);
+    expect(r.todayPayable).toBe(1129);
     expect(r.dueNowPayable).toBe(999);
-    expect(r.monthlyPayable).toBe(129.99);
+    expect(r.monthlyPayable).toBe(130);
     expect(r.textsMonthly).toBe(500);
   });
-  it("AI alone: $1,898.99 today, then $399.99, 300 minutes", () => {
+  it("AI alone: $1,899 today, then $400, 300 minutes", () => {
     const r = q({ plan: "ai_only" });
-    expect(r.todayPayable).toBe(1898.99);
-    expect(r.monthlyLater).toBe(399.99);
+    expect(r.todayPayable).toBe(1899);
+    expect(r.monthlyLater).toBe(400);
     expect(r.aiMinutesMonthly).toBe(300);
   });
   it("Business website + AI: setup $1,799, AI monthly at the bundle rate", () => {
     const r = q({ plan: "website_basic", addons: ["ai_receptionist"] });
     expect(r.dueNowPayable).toBe(1799);
-    expect(r.monthlyPayable).toBe(49.99 + 359.99);
-    expect(r.todayPayable).toBe(1799 + 409.98);
+    expect(r.monthlyPayable).toBe(50 + 360);
+    expect(r.todayPayable).toBe(1799 + 410);
   });
   it("booking + AI: setup $2,249", () => {
     const r = q({ addons: ["ai_receptionist"] });
     expect(r.dueNowPayable).toBe(2249);
     expect(r.dueNowLines.find((l) => l.key === "aiSetup")?.payable).toBe(1250);
-    expect(r.monthlyPayable).toBe(129.99 + 359.99);
+    expect(r.monthlyPayable).toBe(130 + 360);
   });
   it("adds priority, animated, managed domain and Premium", () => {
     const r = q({ addons: ["ai_receptionist", "ai_premium", "animated"], delivery: "priority", domain: "managed" });
     expect(r.dueNowPayable).toBe(2249 + 249);
-    expect(r.monthlyPayable).toBe(Math.round((129.99 + 9.99 + 4.99 + 359.99 + 49) * 100) / 100);
+    expect(r.monthlyPayable).toBe(Math.round((130 + 10 + 5 + 360 + 49) * 100) / 100);
   });
   it("ignores website extras on the AI alone, and Premium without the AI", () => {
     const ai = q({ plan: "ai_only", delivery: "priority", domain: "managed", addons: ["animated"], teamMembers: 3 });
@@ -154,25 +155,25 @@ describe("computeQuote with CHRISTMAS: a prepaid year", () => {
     expect(r.monthlyPayable).toBe(20);
     expect(r.prepaidPayable).toBe(240);
     expect(r.todayPayable).toBe(439.6);
-    expect(r.todayRegular).toBe(Math.round((499 + 12 * 49.99) * 100) / 100);
-    expect(r.monthlyLater).toBe(49.99);
+    expect(r.todayRegular).toBe(Math.round((499 + 12 * 50) * 100) / 100);
+    expect(r.monthlyLater).toBe(50);
     expect(r.monthlyStartsAfterMonths).toBe(12);
     expect(r.yearSavings).toBe(Math.round((r.todayRegular - r.todayPayable) * 100) / 100);
   });
   it("booking website: $1,023.60 today", () => {
     expect(xmas({}).todayPayable).toBe(1023.6);
   });
-  it("AI alone: $2,519.60 today, then $399.99", () => {
+  it("AI alone: $2,519.60 today, then $400", () => {
     const r = xmas({ plan: "ai_only" });
     expect(r.todayPayable).toBe(2519.6);
-    expect(r.monthlyLater).toBe(399.99);
+    expect(r.monthlyLater).toBe(400);
   });
   it("bundle setups are 40% of $1,799 and $2,249", () => {
     expect(xmas({ plan: "website_basic", addons: ["ai_receptionist"] }).dueNowPayable).toBe(719.6);
     expect(xmas({ addons: ["ai_receptionist"] }).dueNowPayable).toBe(899.6);
     const r = xmas({ addons: ["ai_receptionist"] });
     expect(r.todayPayable).toBe(Math.round((899.6 + 12 * (52 + 144)) * 100) / 100);
-    expect(r.monthlyLater).toBe(129.99 + 359.99);
+    expect(r.monthlyLater).toBe(130 + 360);
   });
   it("prepays Premium AI at full price: 12 x $49", () => {
     const r = xmas({ plan: "ai_only", addons: ["ai_premium"] });
@@ -189,27 +190,27 @@ describe("computeQuote with CHRISTMAS: a prepaid year", () => {
     const r = computeQuote({ addons: [], delivery: "standard", code: "CHRISTMAS", now: CHRISTMAS_ENDS_MS });
     expect(r.codeApplied).toBe(false);
     expect(r.prepaidMonths).toBe(0);
-    expect(r.todayPayable).toBe(1128.99);
+    expect(r.todayPayable).toBe(1129);
   });
 });
 
 describe("extra team members (booking plan only)", () => {
-  it("adds $50 setup and $19/mo each, with 300 more texts each", () => {
+  it("adds $50 setup and $20/mo each, with 300 more texts each", () => {
     const r = q({ teamMembers: 2 });
     expect(r.teamMembers).toBe(2);
     expect(r.allDueNowLines.find((l) => l.key === "teamSetup")).toMatchObject({ payable: 100, quantity: 2 });
-    expect(r.allMonthlyLines.find((l) => l.key === "teamMonthly")).toMatchObject({ payable: 38, later: 38, quantity: 2 });
-    expect(r.todayPayable).toBe(Math.round((999 + 100 + 129.99 + 38) * 100) / 100);
+    expect(r.allMonthlyLines.find((l) => l.key === "teamMonthly")).toMatchObject({ payable: 40, later: 40, quantity: 2 });
+    expect(r.todayPayable).toBe(Math.round((999 + 100 + 130 + 40) * 100) / 100);
     expect(r.textsMonthly).toBe(500 + 600);
     // Existing UI lists keep only the keys it can label; totals still include the members.
     expect(r.dueNowLines.some((l) => (l.key as string) === "teamSetup")).toBe(false);
   });
-  it("CHRISTMAS applies: $20 setup and $7.60/mo each, prepaid", () => {
+  it("CHRISTMAS applies: $20 setup and $8/mo each, prepaid", () => {
     const r = xmas({ teamMembers: 2 });
     expect(r.dueNowPayable).toBe(399.6 + 40);
-    expect(r.monthlyPayable).toBe(Math.round((52 + 15.2) * 100) / 100);
-    expect(r.todayPayable).toBe(Math.round((439.6 + 12 * 67.2) * 100) / 100);
-    expect(r.monthlyLater).toBe(Math.round((129.99 + 38) * 100) / 100);
+    expect(r.monthlyPayable).toBe(52 + 16);
+    expect(r.todayPayable).toBe(Math.round((439.6 + 12 * 68) * 100) / 100);
+    expect(r.monthlyLater).toBe(Math.round((130 + 40) * 100) / 100);
   });
   it("is ignored on the Business website and the AI alone, and clamped to 0..20", () => {
     expect(q({ plan: "website_basic", teamMembers: 3 }).teamMembers).toBe(0);
@@ -222,10 +223,10 @@ describe("extra team members (booking plan only)", () => {
 });
 
 describe("ai_booking add-on (AI alone only)", () => {
-  it("adds $499 setup and $49.99/mo with 500 texts", () => {
+  it("adds $499 setup and $50/mo with 500 texts", () => {
     const r = q({ plan: "ai_only", addons: ["ai_booking"] });
     expect(r.dueNowPayable).toBe(1499 + 499);
-    expect(r.monthlyPayable).toBe(399.99 + 49.99);
+    expect(r.monthlyPayable).toBe(400 + 50);
     expect(r.textsMonthly).toBe(500);
   });
   it("CHRISTMAS applies", () => {
@@ -261,7 +262,16 @@ describe("dates", () => {
 describe("money", () => {
   it("formats with thousands separators", () => {
     expect(money(2249)).toBe("$2,249");
-    expect(money(1128.99)).toBe("$1,128.99");
+    expect(money(1129)).toBe("$1,129");
     expect(money(7.6)).toBe("$7.60");
+  });
+});
+
+describe("renew the year at 30% off (ADR 0022)", () => {
+  it("keeps whole dollars and leaves Premium AI at full price", async () => {
+    const { renewalPrice, renewalMonthly, computeQuote: cq } = await import("@/lib/pricing");
+    expect([renewalPrice(50), renewalPrice(130), renewalPrice(400), renewalPrice(360), renewalPrice(20), renewalPrice(10)]).toEqual([35, 91, 280, 252, 14, 7]);
+    const r = cq({ plan: "ai_only", addons: ["ai_premium"], delivery: "standard", code: "CHRISTMAS", now: Date.UTC(2026, 10, 20) });
+    expect(renewalMonthly(r)).toBe(280 + 49);
   });
 });

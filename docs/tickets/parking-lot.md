@@ -43,3 +43,8 @@ Ideas that are out of MVP scope. One line each: date - idea - who raised it.
 - 2026-11-19 · Retell overflow: set each shop's own phone as the concurrency fallback; for Bookfront's (855) line, forward to Harry's mobile only when all 20 lines are busy (changes the "never transfer" rule in docs/retell-bookfront-agent.md). Keep burst off · Harry
 - 2026-11-19 · Text templates: GSM-7 only (no emoji, curly quotes, or ê ç â î ô û in French), own short links like bookfront.ca/r/XXXX, count segments in `sms_log` for billing in blocks of 100 · lead
 - 2026-11-19 · Caller name (CNAM) when we phone leads: check which Canadian provider can register an outbound name for a local number (VoIP.ms?) · Harry
+
+## Added 2026-11-20 (ADR 0022)
+- **Year-2 renewal at 30% off (needed by Oct 2027):** email each CHRISTMAS customer about 30 days before their prepaid year ends with a Stripe link to pay the next year at 30% off; on payment, move the subscription's trial end out 12 months. Until it is built, Harry does it by hand in Stripe (invoice for the year + edit the trial end). Also turn on Stripe's "trial ending" reminder email.
+- **Pay-the-year option without a code after 31 Dec 2026:** once CHRISTMAS ends, the order form could offer "pay the year, 30% off" to new customers (same checkout path as the prepaid year).
+- **Phone bookings add-on, interim delivery:** until the Retell -> booking engine connection exists, deliver it like Harry's own line (Retell's Cal.com booking + Twilio text confirmation), after carrier verification (1 to 4 weeks).

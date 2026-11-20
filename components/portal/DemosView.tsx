@@ -35,7 +35,7 @@ const PLAN_ROWS = [
   },
 ];
 
-/** Demos grouped by plan: business website, with booking, animated (+$9.99/mo, $4 with the code), then texts and AI. */
+/** Demos grouped by plan: business website, with booking, animated (+$10/mo, $4 with the code), then texts and AI. */
 export function DemosView() {
   const t = usePortalCopy();
   const p = usePagesCopy();
