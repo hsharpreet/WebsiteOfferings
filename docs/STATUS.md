@@ -2,7 +2,7 @@
 
 _Last updated: 2026-11-23 by lead. Older entries are in Git history._
 
-**Next step:** none in progress. Lock-in removal is live on bookfront.ca (2026-11-23). WEB-039 (3-tile order screen) is plan-only, waiting on owner answers D-002 to D-005.
+**Next step:** WEB-040 · step 0: set up the HyperFrames project and capture bookfront.ca (`media/bookfront-ai-demo/`). Demo video only. No app code.
 
 - 2026-11-23 (plan only): wrote docs/specs/start-order-3-tiles.md, added WEB-039 to Backlog, D-002 to D-005 to Open. No code changed; tests not run (docs only). Notion sync skipped: not attempted in this unattended run (Bash approval was denied mid-run; Notion step left for the next session).
 

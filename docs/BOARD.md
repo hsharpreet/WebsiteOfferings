@@ -14,7 +14,7 @@ kanban-plugin: basic
 
 ## Backlog
 
-- [ ] WEB-039 Simplify Start my order to 3 tiles (Website / Online Booking / AI receptionist with texts) + click-to-expand panels — spec: docs/specs/start-order-3-tiles.md (plan only; waiting on D-002 to D-005)
+- [ ] WEB-039 Simplify Start my order to 3 tiles (Website / Online Booking / AI receptionist with texts) + click-to-expand panels — spec: docs/specs/start-order-3-tiles.md (plan only; D-002 to D-005 answered 2026-11-23, ready for owner approval)
 - [ ] WEB-035 [idea] "No marketplace fees, keep your clients" comparison page and 3-staff cost one-pager vs Vagaro/Booksy — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-036 [idea] Google Business Profile setup included at go-live (onboarding checklist step) — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-037 [idea] Free trial or listen-first demo for the AI receptionist (rivals offer 7-day trials) — research: docs/research/2026-11-23-scan.md
@@ -36,7 +36,7 @@ kanban-plugin: basic
 
 ## In Progress
 
-
+- [ ] WEB-040 [media] Bookfront demo video: website + AI receptionist, booking, reschedule, SMS, all in one place — spec: docs/media/2026-11-23-ai-receptionist-demo.md
 - [ ] WEB-027 Bookfront agent books Harry's calls through Cal.com (ADR 0013). Live on (855) 772-2650 and booking works. Draft v6 has the 2026-11-14 prices and the clock fix (time zone `America/Regina`, the same UTC-6 clock; Retell's Edmonton data is an hour behind). Left: Harry tests the time and publishes v6. `PRICING.aiLineLive` is on in code. Record: docs/17-agent-go-live.md
 - [ ] WEB-016 Checkout at intake (Stripe + CHRISTMAS code) — ADR 0011, ADR 0015. One checkout with the monthly plan (ADR 0016), verified in Stripe test mode. Left for go-live on bookfront.ca: the live bundle price, the live `CHRISTMAS-60` coupon, a live webhook endpoint and secret, the live price IDs in `/opt/bookfront/.env`, then Harry's go-ahead (docs/18).
 - [ ] WEB-018 Calendar feed (one-way iCal) — ADR 0010. iCal generator + tests in progress; feed route (token-signed, personal data, no cache) is the next slice. spec: docs/specs/WEB-018-calendar-feed.md

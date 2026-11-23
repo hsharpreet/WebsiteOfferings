@@ -23,23 +23,23 @@ Format (agents copy this exactly):
 - Recommendation: A for launch, with a 7-day AI demo trial (B) if shops hesitate. Revisit after the first 5 sales.
 - Answer:
 
+
+## Decided
+
 ### D-002 Price of the AI receptionist tile now that texts are always included? (card WEB-039)
 - Asked: 2026-11-23 by lead
 - Context: Today AI alone is $1,500 + $400/mo, and texts are a +$500 + $50/mo add-on. Owner wants texts always included.
 - Options: A) $1,500 + $400/mo, include 500 texts · B) $2,000 + $450/mo (today's AI + texts total)
 - Recommendation: A, simplest headline; text cost is under $25/mo. Revisit after 5 sales.
-- Owner note (2026-11-23, Telegram): "we definitely need to take the pricing out for AI receptionist only now, and we would only need to consider now AI receptionist with the SMS online booking system. And then we can probably showcase somewhere in the pricing that it includes SMS reminders and whatever description we have." → AI-only price is removed; the AI tile's price card lists text reminders as included. Price A or B still to confirm.
-- Answer:
+- Owner note (2026-11-23, Telegram): "we definitely need to take the pricing out for AI receptionist only now, and we would only need to consider now AI receptionist with the SMS online booking system. And then we can probably showcase somewhere in the pricing that it includes SMS reminders and whatever description we have."
+- Answer (2026-11-23, owner via Telegram): "D-002 is B) Make sure to highlight what kind of booking is included, like it's an effort for us to configure their services" → B) $2,000 + $450/mo. AI-only option removed. The price card must spell out the included booking setup (we configure their services, staff/hours, online booking, text confirmations and reminders).
 
 ### D-003 Wording for the website style picker, and is a hero video offered? (card WEB-039)
 - Asked: 2026-11-23 by lead
 - Context: "Heavy graphics" is unconvincing. Today's $10/mo add-on is scroll motion only, no video.
 - Options: A) "Clean & fast" (included) vs "Eye-catching" (+$10/mo), no video · B) same plus a priced "Hero video" option
 - Recommendation: A for launch; add video only when a customer asks.
-- Answer:
-
-
-## Decided
+- Answer (2026-11-23, owner via Telegram): "I think animated websites or hero video can just go into custom request and then there could be little description in case you have anything in particular then it could have additional service charge." → Neither A nor B: no style picker. Animations and hero video are handled through the "Custom" request (short description: tell us what you want; extra work may carry an additional service charge).
 
 ### D-004 AI receptionist with a website: toggle inside tiles 1 and 2, or its own combined tile? (card WEB-039)
 - Asked: 2026-11-23 by lead

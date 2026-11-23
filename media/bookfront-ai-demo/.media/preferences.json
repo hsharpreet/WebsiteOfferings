@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "preferences": {
+    "destination": {
+      "value": "website",
+      "confirmed_in": [
+        "bookfront-ai-demo"
+      ],
+      "updated_at": "2026-11-23T23:55:45.499Z"
+    },
+    "aspect": {
+      "value": "1920x1080",
+      "confirmed_in": [
+        "bookfront-ai-demo"
+      ],
+      "updated_at": "2026-11-23T23:55:49.933Z"
+    },
+    "language": {
+      "value": "en",
+      "confirmed_in": [
+        "bookfront-ai-demo"
+      ],
+      "updated_at": "2026-11-23T23:55:49.991Z"
+    },
+    "flow": {
+      "value": "automation",
+      "confirmed_in": [
+        "bookfront-ai-demo"
+      ],
+      "updated_at": "2026-11-23T23:55:50.050Z"
+    },
+    "storyboard": {
+      "value": "no",
+      "confirmed_in": [
+        "bookfront-ai-demo"
+      ],
+      "updated_at": "2026-11-23T23:55:50.108Z"
+    }
+  },
+  "sightings": {}
+}

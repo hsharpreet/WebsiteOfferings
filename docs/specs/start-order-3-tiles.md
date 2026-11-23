@@ -80,9 +80,11 @@ Options:
 - No "SMS" or "heavy graphics" wording shown to customers.
 
 ## 8. Open questions
-D-002 AI tile price (owner confirmed AI-only is removed; tile price card must say text reminders are included; A vs B price still open) · D-003 "Eye-catching" wording and whether a hero video is offered/priced.
+None; all answered 2026-11-23 (see section 9). Section 9 overrides earlier sections where they differ.
 
 ## 9. Owner answers (2026-11-23)
+- D-002: **B) AI tile = $2,000 + $450/mo**, AI-only removed. The tile's price card must highlight the booking setup we do for them (we configure their services, staff and hours, online booking, text confirmations and reminders). So step 1 becomes: make the AI tile always include `ai_booking` at today's combined price (no price cut).
+- D-003: **no style picker** (drop the "Clean & fast / Eye-catching" chips from section 4). Animated designs and hero videos go through the **Custom** request: a short box ("Want animations, a hero video or anything special? Tell us; extra work may have an additional service charge."). Decide later whether to keep the `animated` add-on in code (hidden).
 - D-005: tile 2 is **Online Booking** with the text-reminders subtitle.
 - D-004: add-ons (e.g. "Add the AI receptionist") go **outside the tiles, right underneath, as checkboxes**, not toggles inside a tile.
 - New: a **Custom** option in that checkbox area: "Need something else?" with a short free-text box (sent with the order) and/or a link to the Contact us page. Steps 2–4 should include it.
