@@ -6,6 +6,8 @@ _Last updated: 2026-11-23 by lead. Older entries are in Git history._
 
 ## 2026-11-23: 5-year price lock removed (ADR 0023)
 
+- Notion hub synced (Live Status, Build Updates Log) with the pricing: no lock-in; year 1 60% off, year 2 30% off, then regular. The hub's top "Business model" text still shows old $299/$99 prices (owner's page, left untouched).
+
 - Removed from /pricing (card now "Your price, year by year"), home offer bonus (now "Year 2 is 30% off"), order form summary, /leads price box, call playbook, EN/FR/ES Terms, meta description, docs and Retell KB. `EXTRAS.priceLockYears` deleted.
 - Not deployed to the live site. The Retell phone line prompt/KB is not updated (needs Harry's publish).
 
