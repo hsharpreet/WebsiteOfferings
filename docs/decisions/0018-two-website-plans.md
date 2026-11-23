@@ -11,5 +11,5 @@ _2026-11-16, Harry and lead._
 - The AI receptionist can be added to either plan at the bundle rate, or bought alone.
 - Stripe: the $49 price is on the same product as the $99 price, so the coupon covers it
   (`STRIPE_PRICE_MONTHLY_BASIC`).
-- Price promise: 5 years on the regular website price, 2 years on the AI receptionist.
+- Price promise: ~~5 years on the regular website price, 2 years on the AI receptionist~~ (removed, see ADR 0023).
 - The Terms no longer state amounts; they point to the Pricing page (`lib/pricing.ts` is the source).

@@ -732,12 +732,6 @@ function PlanSummary({ data, patch }: StepProps) {
         </label>
       )}
 
-      {/* The website price is locked; the AI receptionist has no lock (its costs follow call minutes). */}
-      {website && (
-        <p className="cfg-sum-lock">
-          <span aria-hidden>🔒</span> {c.sum.lockWeb(EXTRAS.priceLockYears)}
-        </p>
-      )}
       {q.codeApplied && <p className="cfg-sum-lock">{c.sum.yearTwo($(renewalMonthly(q)), $(q.monthlyLater), RENEWAL.offPercent)}</p>}
 
       <Bonuses website={website} />

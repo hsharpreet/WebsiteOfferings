@@ -22,7 +22,7 @@ this sheet needs fixing. All prices CAD, taxes extra._
 - "It's 50% off for Christmas, plus another 10% when you lock in the year, so 60% off in total."
 - It only applies when they **pay the setup and 12 months up front**. No code for month-to-month.
 - Year 2 on: renew the year up front at 30% off, or pay the regular monthly price. One year at a time, every year. Code ends 31 Dec 2026.
-- If they worry about year 2: "Year 2 is 30% off when you renew the year, and the regular website price is locked for 5 years." (No price lock on the AI receptionist.)
+- If they worry about year 2: "Year 1 is 60% off, year 2 is 30% off when you renew the year, then the regular price. No contract; cancel anytime." (No price lock on any plan.)
 - Without the code: setup + first month today, then monthly. Cancel anytime; billing stops that day.
 
 ## Refunds (the "no-brainer")

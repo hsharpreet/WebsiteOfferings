@@ -177,9 +177,9 @@ export function PricingView() {
             <Link href="/refund" className="text-ice underline text-sm">{p.footer.refund} →</Link>
           </div>
           <div className="pane portal-guarantee">
-            <div className="portal-guarantee-badge"><AddonIcon kind="lock" /></div>
-            <h2 className="portal-flow-title">{r.lockTitle}</h2>
-            <p className="text-chrome">{r.lockBody}</p>
+            <div className="portal-guarantee-badge"><AddonIcon kind="star" /></div>
+            <h2 className="portal-flow-title">{r.yearsTitle}</h2>
+            <p className="text-chrome">{r.yearsBody}</p>
           </div>
         </div>
       </FlowBlock>

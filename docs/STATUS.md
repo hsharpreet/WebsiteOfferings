@@ -1,6 +1,13 @@
 # Status
 
-_Last updated: 2026-11-20 by lead. Older entries are in Git history._
+_Last updated: 2026-11-23 by lead. Older entries are in Git history._
+
+**Next step:** none in progress for the lock-in request · done; next is deploying branch `feat/pricing-and-home-redesign` (bookfront.ca still shows the 5-year lock until deployed).
+
+## 2026-11-23: 5-year price lock removed (ADR 0023)
+
+- Removed from /pricing (card now "Your price, year by year"), home offer bonus (now "Year 2 is 30% off"), order form summary, /leads price box, call playbook, EN/FR/ES Terms, meta description, docs and Retell KB. `EXTRAS.priceLockYears` deleted.
+- Not deployed to the live site. The Retell phone line prompt/KB is not updated (needs Harry's publish).
 
 ## What is live
 
@@ -26,7 +33,7 @@ _Last updated: 2026-11-20 by lead. Older entries are in Git history._
 
 ## 2026-11-20: ADR 0022 LIVE (commit 69a1cbf)
 
-- Whole-dollar prices live after Harry said go live: $500/$50, $1,000/$130, $1,500/$400 ($360 with a website). CHRISTMAS prepaid year $440 / $1,024 / $2,520 / $2,688 / $3,252. Year 2: renew the year up front at 30% off (manual until built). No AI price lock; website keeps 5 years. A note above the Stripe pay button explains the "trial" label and links /refund.
+- Whole-dollar prices live after Harry said go live: $500/$50, $1,000/$130, $1,500/$400 ($360 with a website). CHRISTMAS prepaid year $440 / $1,024 / $2,520 / $2,688 / $3,252. Year 2: renew the year up front at 30% off (manual until built). No AI price lock; website lock of 5 years was removed 2026-11-23 (ADR 0023). A note above the Stripe pay button explains the "trial" label and links /refund.
 - Stripe live prices made by `/root/stripe_prices_2026-11-20.py /opt/bookfront/.env` (env backup in `/root/.secrets/`). Eight live sessions checked and expired by `/root/verify_2026-11-20.py`: all totals matched, refund link present.
 - New: `docs/23-services-credits-alerts.md` (who pays what, what breaks when credit runs out; no automatic alerts today).
 - Retell knowledge base draft (`docs/retell-knowledge-base.md`) NOT uploaded: the phone line still quotes ADR 0021 prices until Harry approves.
@@ -105,10 +112,10 @@ _Last updated: 2026-11-20 by lead. Older entries are in Git history._
 
 - **Customers have no login.** Stripe emails receipts; customers email hello@bookfront.ca or use `/support`.
 - **Pricing and refunds:** ADR 0015, 0016, 0017. CHRISTMAS = 60% off everything, monthly fees for 12 months, first 1,000 businesses or 31 Dec 2026.
-- **Price lock:** the regular website price for 5 years, the regular AI receptionist price for 2 years (Harry, 2026-11-16). It is a promise on price, not a minimum term.
+- **Price lock: removed 2026-11-23 (ADR 0023).** No lock on any plan; year 1 60% off, year 2 30% off, then regular. No minimum term.
 - **Terms (2026-11-16):** our footer credit and the right to show a customer's site as our work (with an opt-out), content rights, failed payments, changes to the Terms. Not yet read by a lawyer.
 - **Details form stays after payment**, with "email us or book a call" as the other way.
-- **Lawyer review waits** until there are paying customers (Harry, 2026-11-15). Harry has read and accepted the refund policy, offer terms and 5-year price lock.
+- **Lawyer review waits** until there are paying customers (Harry, 2026-11-15). Harry has read and accepted the refund policy and offer terms (the 5-year price lock was removed 2026-11-23; the changed Terms wording has not been lawyer-read).
 - **Time zone:** `America/Edmonton` in our code; the Retell agent uses `America/Regina`.
 
 ## Known risks

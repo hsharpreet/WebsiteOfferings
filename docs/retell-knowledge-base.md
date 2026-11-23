@@ -45,8 +45,8 @@ Examples are at bookfront.ca/demos.
 - Animated design: either website can have scroll scenes, motion and video-style effects for $10
   more a month, or $4 a month in the Christmas year.
 - Not sure which plan? Ask whether their clients book appointments. If yes, online booking.
-- Price promise: the regular website price stays the same for 5 years. A promise on price, not a
-  contract. The AI receptionist has no price lock.
+- No price lock and no contract. Year 1 with CHRISTMAS is 60% off, year 2 is 30% off when the
+  year is renewed up front, then the regular price. We give 30 days' notice of any price change.
 - Standard delivery: 5 to 10 business days from payment and receiving your services, team and
   hours. Included.
 

@@ -257,8 +257,6 @@ export const EXTRAS = {
   /** Languages included in a website; more are quoted. */
   includedLanguages: 2,
   extraRevision: 25,
-  /** Years the regular WEBSITE price stays the same after go-live. */
-  priceLockYears: 5,
   /** Nightly-refreshed Google reviews; regular vs CHRISTMAS. Added by Harry on request. */
   liveReviewsRegular: 25,
   liveReviewsLaunch: 10,
