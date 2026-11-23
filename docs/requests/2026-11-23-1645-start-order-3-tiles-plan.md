@@ -23,3 +23,9 @@ What to deliver (docs only):
 5. Pricing impact and any open questions.
 - Write it to `docs/specs/start-order-3-tiles.md`, add a Backlog card for it, and log any owner choices in `docs/DECISIONS.md` under `## Open`.
 - In the Result, give a short summary of the recommendation.
+
+## Result
+Plan only, no code changed. Files: `docs/specs/start-order-3-tiles.md` (new), `docs/BOARD.md` (card WEB-039), `docs/DECISIONS.md` (D-002 to D-005), `docs/STATUS.md`.
+Checked: read `lib/pricing.ts` and `IntakeForm.tsx`; one quick competitor search (Square calls it "Online booking website" + "Automated appointment reminders and confirmations"; Vagaro/Booksy are generic). Lint/tests not run (docs only).
+Recommendation: tiles = Website $500/$50 · Online Booking ("clients book online and get text reminders") $1,000/$130 · AI receptionist with texts always included, priced $1,500/$400 (D-002). Tapping a tile expands below with a style picker ("Clean & fast" vs "Eye-catching" +$10/mo), what's included and demo links.
+Left: owner answers D-002 to D-005, then build steps in the spec. Notion sync skipped: not done this run.
