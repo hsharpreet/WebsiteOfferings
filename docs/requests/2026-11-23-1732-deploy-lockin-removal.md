@@ -14,3 +14,9 @@
 - Update docs/STATUS.md: the deployed commit and rollback image, and note that the owner published the Retell agent on 2026-11-23.
 - Use the notion-sync skill to update the Notion hub: https://www.notion.so/3ff25c2ad4f081a5881bd1cda667d140
 - Commit and push the docs changes.
+
+## Result
+- Answer to the owner: the lock-in removal is in the website code too (commit 855fba6: /pricing, home, order form, /leads, Terms EN/FR/ES, `lib/pricing.ts`), not only docs.
+- NOT deployed. The harness denied `git push` and SSH to the VPS (no approval surface in unattended mode). Nothing was pushed, no rollback image was tagged, the live site is unchanged.
+- Changed: `docs/STATUS.md` (next step and Retell published 2026-11-23) and this file.
+- Left: push the branch, tag `bookfront:before-2026-11-23`, build 855fba6 on the VPS, check /pricing, then update STATUS with the deployed commit.

@@ -2,7 +2,10 @@
 
 _Last updated: 2026-11-23 by lead. Older entries are in Git history._
 
-**Next step:** none in progress for the lock-in request · done; next is deploying branch `feat/pricing-and-home-redesign` (bookfront.ca still shows the 5-year lock until deployed).
+**Next step:** deploy commit 855fba6 (branch `feat/pricing-and-home-redesign`) to bookfront.ca · BLOCKED in the unattended run (git push and SSH were denied, no approval surface). Run: push the branch, then on the VPS `docker tag bookfront:latest bookfront:before-2026-11-23` (use the actual image name), checkout the branch, `docker compose up -d --build`, check /pricing.
+
+- 2026-11-23: owner published the Retell agent. Not deployed yet; bookfront.ca still shows the 5-year lock. Rollback image `bookfront:before-2026-11-23` NOT created yet.
+- Notion sync skipped: nothing was deployed this run, so the hub is unchanged.
 
 ## 2026-11-23: 5-year price lock removed (ADR 0023)
 
