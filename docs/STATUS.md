@@ -2,23 +2,23 @@
 
 _Last updated: 2026-11-23 by lead. Older entries are in Git history._
 
-**Next step:** deploy commit 855fba6 (branch `feat/pricing-and-home-redesign`) to bookfront.ca · BLOCKED in the unattended run (git push and SSH were denied, no approval surface). Run: push the branch, then on the VPS `docker tag bookfront:latest bookfront:before-2026-11-23` (use the actual image name), checkout the branch, `docker compose up -d --build`, check /pricing.
+**Next step:** none in progress. Lock-in removal is live on bookfront.ca (2026-11-23).
 
-- 2026-11-23: owner published the Retell agent. Not deployed yet; bookfront.ca still shows the 5-year lock. Rollback image `bookfront:before-2026-11-23` NOT created yet.
-- Notion sync skipped: nothing was deployed this run, so the hub is unchanged.
+- 2026-11-23: owner published the Retell agent. Deployed commit `9876bd8` to bookfront.ca from HQ (main fast-forwarded to `feat/pricing-and-home-redesign`). Rollback image `bookfront:before-2026-11-23`. Checked live /pricing and /terms: no 5-year lock, year 2 30% off shown.
+- The hub's top "Business model" text in Notion still shows old $299/$99 prices (owner's page).
 
 ## 2026-11-23: 5-year price lock removed (ADR 0023)
 
 - Notion hub synced (Live Status, Build Updates Log) with the pricing: no lock-in; year 1 60% off, year 2 30% off, then regular. The hub's top "Business model" text still shows old $299/$99 prices (owner's page, left untouched).
 
 - Removed from /pricing (card now "Your price, year by year"), home offer bonus (now "Year 2 is 30% off"), order form summary, /leads price box, call playbook, EN/FR/ES Terms, meta description, docs and Retell KB. `EXTRAS.priceLockYears` deleted.
-- Not deployed to the live site. The Retell phone line prompt/KB is not updated (needs Harry's publish).
+- Deployed 2026-11-23 (see above). Retell published by the owner.
 
 ## What is live
 
 | Thing | State |
 |---|---|
-| bookfront.ca | Live since 2026-11-14. Now on commit `69a1cbf` (ADR 0022 whole-dollar prices, live 2026-11-20) (VPS `/opt/bookfront`, container `bookfront`). Deploy: `git pull && docker compose up -d --build`. Rollback images: `bookfront:before-2026-11-20`, `bookfront:before-2026-11-19`, `bookfront:before-2026-11-15`, `bookfront:before-golive-2026-11-14` |
+| bookfront.ca | Live since 2026-11-14. Now on commit `9876bd8` (ADR 0023 no 5-year lock, live 2026-11-23) (VPS `/opt/bookfront`, container `bookfront`). Deploy: `git pull && docker compose up -d --build`. Rollback images: `bookfront:before-2026-11-23`, `bookfront:before-2026-11-20`, `bookfront:before-2026-11-19`, `bookfront:before-2026-11-15`, `bookfront:before-golive-2026-11-14` |
 | Live checkout | **On, and proven with a real card on 2026-11-15** (HS's Salon, $125.58, refunded). Both customer emails, both of ours, the Stripe receipt, the sheet row and the details form all worked. Findings: `docs/14-next-steps.md` |
 | Stripe | **Managed Payments is off** (Harry agreed, 2026-11-16). Every checkout now sends `managed_payments.enabled = false` (`lib/checkout.ts`), and a live check on 2026-11-16 (`/root/mp_check.py`) showed no Managed Payments and no tax on a new checkout. We are the seller, receipts carry our name, and **no GST is charged** until Harry registers. The test customer and subscription are deleted |
 | Test site | https://bookfront-test.truagenticai.com (container `bookfront_test`, image `bookfront:test`, source in `/opt/bookfront-test`, Stripe test mode). Redeploy: copy the source, `docker build -t bookfront:test /opt/bookfront-test`, `/root/deploy_test_v2.sh` |
