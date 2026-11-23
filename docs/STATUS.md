@@ -5,6 +5,7 @@ _Last updated: 2026-11-23 by lead. Older entries are in Git history._
 **Next step:** none in progress. Lock-in removal is live on bookfront.ca (2026-11-23).
 
 - 2026-11-23: owner published the Retell agent. Deployed commit `9876bd8` to bookfront.ca from HQ (main fast-forwarded to `feat/pricing-and-home-redesign`). Rollback image `bookfront:before-2026-11-23`. Checked live /pricing and /terms: no 5-year lock, year 2 30% off shown.
+- 2026-11-23 17:50: Notion Live Status and Build Updates Log synced with the deploy (9876bd8, rollback image, Retell published).
 - The hub's top "Business model" text in Notion still shows old $299/$99 prices (owner's page).
 
 ## 2026-11-23: 5-year price lock removed (ADR 0023)
