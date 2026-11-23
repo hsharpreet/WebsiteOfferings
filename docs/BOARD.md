@@ -14,6 +14,10 @@ kanban-plugin: basic
 
 ## Backlog
 
+- [ ] WEB-035 [idea] "No marketplace fees, keep your clients" comparison page and 3-staff cost one-pager vs Vagaro/Booksy — research: docs/research/2026-11-23-scan.md
+- [ ] WEB-036 [idea] Google Business Profile setup included at go-live (onboarding checklist step) — research: docs/research/2026-11-23-scan.md
+- [ ] WEB-037 [idea] Free trial or listen-first demo for the AI receptionist (rivals offer 7-day trials) — research: docs/research/2026-11-23-scan.md
+- [ ] WEB-038 [idea] Deposits / no-show card holds (parked Phase 2; evidence in scan) — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-008 Client preview path (/preview/[slug]) for demo handoff — spec: docs/specs/WEB-008-preview-path.md
 - [ ] WEB-009 Admin portal MVP (view intake requests, create tenant, publish site) — spec: docs/specs/WEB-009-admin.md
 - [ ] WEB-010 Wire Supabase: apply migration 0001, generate types, server/browser clients, RLS tests — spec: docs/specs/WEB-010-supabase.md
