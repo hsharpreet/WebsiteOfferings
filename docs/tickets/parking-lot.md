@@ -50,3 +50,5 @@ Ideas that are out of MVP scope. One line each: date - idea - who raised it.
 - **Phone bookings add-on, interim delivery:** until the Retell -> booking engine connection exists, deliver it like Harry's own line (Retell's Cal.com booking + Twilio text confirmation), after carrier verification (1 to 4 weeks).
 - 2026-11-20 · **Alerts when a service fails or runs out of credit:** daily health check that tries each key (Claude, Google Places, OpenAI, Twilio, Retell, Resend) and emails Harry only on failure; an n8n error workflow for the Insights run. Today errors only reach the server logs (docs/23) · lead
 - 2026-11-20 · Priority delivery is still $249 ($99.60 with CHRISTMAS), the only price with cents. Round to $250 if Harry agrees · Harry
+- 2026-11-20 · **Meta Pixel + conversions on bookfront.ca:** only behind the analytics consent (like GA4), Privacy page update, so Meta can optimise ads for paid sign-ups instead of lead forms · lead
+- 2026-11-20 · **Meta lead form -> Google Sheet / call list:** n8n pulls new Instant Form leads into "Bookfront sign-ups" or `/leads`, so Harry calls them the same day · lead
