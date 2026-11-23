@@ -28,6 +28,7 @@ Format (agents copy this exactly):
 - Context: Today AI alone is $1,500 + $400/mo, and texts are a +$500 + $50/mo add-on. Owner wants texts always included.
 - Options: A) $1,500 + $400/mo, include 500 texts · B) $2,000 + $450/mo (today's AI + texts total)
 - Recommendation: A, simplest headline; text cost is under $25/mo. Revisit after 5 sales.
+- Owner note (2026-11-23, Telegram): "we definitely need to take the pricing out for AI receptionist only now, and we would only need to consider now AI receptionist with the SMS online booking system. And then we can probably showcase somewhere in the pricing that it includes SMS reminders and whatever description we have." → AI-only price is removed; the AI tile's price card lists text reminders as included. Price A or B still to confirm.
 - Answer:
 
 ### D-003 Wording for the website style picker, and is a hero video offered? (card WEB-039)
@@ -37,20 +38,20 @@ Format (agents copy this exactly):
 - Recommendation: A for launch; add video only when a customer asks.
 - Answer:
 
+
+## Decided
+
 ### D-004 AI receptionist with a website: toggle inside tiles 1 and 2, or its own combined tile? (card WEB-039)
 - Asked: 2026-11-23 by lead
 - Context: Three tiles only. Today AI + website has combined prices ($1,800 / $2,250) and a 10% monthly discount.
 - Options: A) "Add the AI receptionist" toggle inside tiles 1 and 2 · B) AI tile includes a website choice
 - Recommendation: A, keeps 3 tiles and today's bundle prices.
-- Answer:
+- Answer (2026-11-23, owner via Telegram): "I was thinking we keep it outside the tile right underneath with the checkboxes option. One thing I forgot to mention was I wanted to put a custom option or something around the custom if you have more ideas or require any information like they can write in there, or maybe it can lead to contact us page." → Neither A nor B: add-ons sit below the 3 tiles as checkboxes, plus a "Custom" option (free-text box and/or link to Contact us).
 
 ### D-005 Name for tile 2 (card WEB-039)
 - Asked: 2026-11-23 by lead
 - Context: Wife was confused by the current booking name.
 - Options: A) Online Booking (subtitle: clients book online and get text reminders) · B) Website with Booking & Text Reminders · C) Booking Website · D) Website + Appointments & Reminders · E) Book Online + Text Reminders
 - Recommendation: A for the title, with the subtitle spelling out text reminders.
-- Answer:
-
-
-## Decided
+- Answer (2026-11-23, owner via Telegram): "D-005 sounds good to me" → A) Online Booking, with the text-reminders subtitle.
 

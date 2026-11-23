@@ -80,4 +80,9 @@ Options:
 - No "SMS" or "heavy graphics" wording shown to customers.
 
 ## 8. Open questions
-D-002 AI tile price · D-003 "Eye-catching" wording and whether a hero video is offered/priced · D-004 AI with website as a toggle vs separate · D-005 tile 2 name.
+D-002 AI tile price (owner confirmed AI-only is removed; tile price card must say text reminders are included; A vs B price still open) · D-003 "Eye-catching" wording and whether a hero video is offered/priced.
+
+## 9. Owner answers (2026-11-23)
+- D-005: tile 2 is **Online Booking** with the text-reminders subtitle.
+- D-004: add-ons (e.g. "Add the AI receptionist") go **outside the tiles, right underneath, as checkboxes**, not toggles inside a tile.
+- New: a **Custom** option in that checkbox area: "Need something else?" with a short free-text box (sent with the order) and/or a link to the Contact us page. Steps 2–4 should include it.
