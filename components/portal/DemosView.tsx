@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { PageIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
-import { EXTRAS } from "@/lib/pricing";
 
 /** A photo for each animated demo tile. The townhome demo has no shop photo, so it gets the salon interior. */
 const PHOTOS: Record<string, string> = {
@@ -35,7 +34,7 @@ const PLAN_ROWS = [
   },
 ];
 
-/** Demos grouped by plan: business website, with booking, animated (+$10/mo, $4 with the code), then texts and AI. */
+/** Demos: the live texts + AI demo first (WEB-055), then business website, with booking, and animated (on request, no price). */
 export function DemosView() {
   const t = usePortalCopy();
   const p = usePagesCopy();
@@ -46,6 +45,27 @@ export function DemosView() {
       <PageIntro title={d.title} lead={d.lead} />
 
       <section className="portal-section demo-page">
+        {/* WEB-055: the live demo and the Custom AI Receptionist come first. */}
+        <div className="demo-cat demo-cat-wide">
+          <div className="demo-cat-text">
+            <h2 className="demo-group-title">{d.extrasTitle}</h2>
+          </div>
+          <div className="demo-extra-row">
+            <Link href="/demo-shop" className="pane portal-live-demo">
+              <span className="portal-live-demo-badge">● {d.liveBadge}</span>
+              <h2 className="portal-live-demo-title">{d.liveTitle}</h2>
+              <p className="portal-live-demo-body">{d.liveBody}</p>
+              <span className="btn btn-primary">{d.liveCta} →</span>
+            </Link>
+            <Link href="/ai-receptionist" className="pane portal-live-demo">
+              <span className="portal-live-demo-badge">● {d.aiBadge}</span>
+              <h2 className="portal-live-demo-title">{d.aiTitle}</h2>
+              <p className="portal-live-demo-body">{d.aiBody}</p>
+              <span className="btn btn-primary">{d.aiCta}</span>
+            </Link>
+          </div>
+        </div>
+
         {PLAN_ROWS.map((row, i) => (
           <div key={row.href} className="demo-cat">
             <div className="demo-tile-stack">
@@ -78,7 +98,7 @@ export function DemosView() {
         <div className="demo-cat demo-cat-wide">
           <div className="demo-cat-text">
             <h2 className="demo-group-title">
-              {d.animTitle} <span className="demo-group-price">+{p.price(EXTRAS.animatedMonthly)}{p.perMonth} · {p.price(EXTRAS.animatedLaunch)}{p.perMonth} {d.withCode}</span>
+              {d.animTitle} <span className="demo-group-price">{d.animNote}</span>
             </h2>
             <p className="demo-group-lead">
               {d.animLead}
@@ -97,26 +117,6 @@ export function DemosView() {
                 </div>
               </Link>
             ))}
-          </div>
-        </div>
-
-        <div className="demo-cat demo-cat-wide">
-          <div className="demo-cat-text">
-            <h2 className="demo-group-title">{d.extrasTitle}</h2>
-          </div>
-          <div className="demo-extra-row">
-            <Link href="/demo-shop" className="pane portal-live-demo">
-              <span className="portal-live-demo-badge">● {d.liveBadge}</span>
-              <h2 className="portal-live-demo-title">{d.liveTitle}</h2>
-              <p className="portal-live-demo-body">{d.liveBody}</p>
-              <span className="btn btn-primary">{d.liveCta} →</span>
-            </Link>
-            <Link href="/ai-receptionist" className="pane portal-live-demo">
-              <span className="portal-live-demo-badge">● {d.aiBadge}</span>
-              <h2 className="portal-live-demo-title">{d.aiTitle}</h2>
-              <p className="portal-live-demo-body">{d.aiBody}</p>
-              <span className="btn btn-primary">{d.aiCta}</span>
-            </Link>
           </div>
         </div>
 

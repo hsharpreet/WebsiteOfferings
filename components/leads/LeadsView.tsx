@@ -4,14 +4,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { OFFER_LABEL } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
-import { AI_BOOKING, AI_RECEPTIONIST as AI, BUNDLE_SETUP, CANCEL, CHRISTMAS_PREPAID_MONTHS, EXTRAS, FIRST_MONTH, PLAN_NAMES, PREPAID_YEAR, PRICING, SMS_ALLOWANCE, TEAM_MEMBERS, launchPrice, longDate, money, oneMonthAfter } from "@/lib/pricing";
+import { PricingTable } from "@/components/portal/PricingTable";
+import { AI_BOOKING, AI_RECEPTIONIST as AI, BUNDLE_SETUP, CANCEL, CHRISTMAS_PREPAID_MONTHS, CUSTOM_PRICING_TEXT, EXTRAS, FIRST_MONTH, PLAN_NAMES, PREPAID_YEAR, PRICING, SMS_ALLOWANCE, TEAM_MEMBERS, launchPrice, longDate, money, oneMonthAfter } from "@/lib/pricing";
 
 /**
  * Bookfront's private call list. A caller signs in once, works through the businesses (best
  * first), and records what happened on each call. The Playbook tab is the script and the answers.
  */
 
-type Tab = "list" | "playbook";
+type Tab = "list" | "playbook" | "pricing";
 type Filter = "to_call" | "follow_up" | "interested" | "done" | "all";
 type OfferFilter = "any" | "website" | "ai_receptionist" | "both";
 
@@ -83,7 +84,7 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
           <strong>{PLAN_NAMES.basic} (no appointments)</strong>
           <p>Regular: setup {money(PRICING.basicSetupRegular)}, then {money(PRICING.basicMonthlyRegular)} a month. Today without a code: {money(FIRST_MONTH.basic)} (setup and first month).</p>
           <p className="leads-price-now">CHRISTMAS, paid for the year: {money(PREPAID_YEAR.basic)} today ({money(PRICING.basicSetupLaunch)} setup + {m} × {money(PRICING.basicMonthlyLaunch)}), then {money(PRICING.basicMonthlyRegular)} a month from month {m + 1}.</p>
-          <p>Animated look: {money(EXTRAS.animatedMonthly)} a month more ({money(EXTRAS.animatedLaunch)} a month with the prepaid year).</p>
+          <p>Animated look: available on request; additional charges may apply.</p>
           <p>Changes are {money(EXTRAS.extraRevision)} each.</p>
         </div>
       )}
@@ -100,9 +101,9 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
       {ai && (
         <div className="leads-price-block">
           <strong>AI receptionist{web ? " (added to a website)" : ""}</strong>
-          <p>Regular: setup {money(web ? AI.setupWithBooking : AI.setupFee)}{web ? ` (${money(AI.setupWithBasic)} with the Business website; ${money(BUNDLE_SETUP.basicAi)} / ${money(BUNDLE_SETUP.bookingAi)} for both)` : ""}, then {money(aiMonthly)} a month. {AI.baseMinutes} minutes + {AI.bonusMinutes} bonus, {AI.simultaneousCalls} calls at once, own toll-free number.</p>
+          <p>Regular: setup {money(web ? AI.setupWithBooking : AI.setupFee)}{web ? ` (${money(AI.setupWithBasic)} with the Business website; ${money(BUNDLE_SETUP.basicAi)} / ${money(BUNDLE_SETUP.bookingAi)} for both)` : ""}, then {money(aiMonthly)} a month. {AI.baseMinutes} minutes + {AI.bonusMinutes} bonus, own toll-free number.</p>
           <p className="leads-price-now">CHRISTMAS, paid for the year: {web ? `+${money(launchPrice(AI.setupWithBooking))} setup (with booking) + ${m} × ${money(aiMonthlyOffer)}` : `${money(PREPAID_YEAR.aiAlone)} today (${money(AI.setupLaunch)} + ${m} × ${money(aiMonthlyOffer)})`}, then {money(aiMonthly)} a month from month {m + 1}.</p>
-          <p>Premium AI +{money(AI.premiumMonthly)} a month (never discounted). Past the minutes: {money(AI.overagePerMinute)} a minute, or {AI.extraPackMinutes} for {money(AI.extraPackPrice)}.</p>
+          <p>Premium AI and custom agents: {CUSTOM_PRICING_TEXT.toLowerCase()}. Past the minutes: {AI.extraPackMinutes} for {money(AI.extraPackPrice)} (packs are never discounted).</p>
           {!web && <p>{AI_BOOKING.name}: +{money(AI_BOOKING.setupFee)} setup, {money(AI_BOOKING.monthly)} a month with {AI_BOOKING.texts} texts.</p>}
         </div>
       )}
@@ -118,7 +119,7 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
         <ul>
           <li>No code: setup and the first month today; the monthly fee starts one month later. If they sign up today, that is {firstMonthlyDate()}.</li>
           <li>CHRISTMAS: setup and {m} months today, 60% off; regular monthly from month {m + 1}. No discount for paying monthly.</li>
-          <li>Changed their mind? Cancel within {CANCEL.days} days and they get 100% back (less use beyond {CANCEL.freeMinutes} call minutes or {CANCEL.freeTexts} texts). Setup is refunded too. After that, monthly stops the day they cancel; a prepaid year is not refunded but runs to its end.</li>
+          <li>Changed their mind? Cancel within {CANCEL.days} days and they get 100% back (less use beyond {CANCEL.freeMinutes} call minutes or {CANCEL.freeTexts} texts). Setup is refunded too. After that they can cancel anytime: we charge to the cancel day and refund the unused prepaid time; the setup fee is kept.</li>
         </ul>
       </div>
       <div className="leads-price-block">
@@ -309,9 +310,11 @@ function Playbook() {
         <section key={section.title} className="pane leads-pb">
           <h2 className="leads-title">{section.title}</h2>
           {section.items.map((item) => (
-            <div key={item.a} className="leads-pb-item">
+            <div key={item.q ?? item.lines[0]} className="leads-pb-item">
               {item.q && <p className="leads-pb-q">{item.q}</p>}
-              <p>{item.a}</p>
+              <ul className="leads-pb-lines">
+                {item.lines.map((line) => <li key={line}>{line}</li>)}
+              </ul>
             </div>
           ))}
         </section>
@@ -380,10 +383,11 @@ export function LeadsView() {
         <div className="leads-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === "list"} className={`ds-chip${tab === "list" ? " is-on" : ""}`} onClick={() => setTab("list")}>Businesses</button>
           <button type="button" role="tab" aria-selected={tab === "playbook"} className={`ds-chip${tab === "playbook" ? " is-on" : ""}`} onClick={() => setTab("playbook")}>Playbook: what to say</button>
+          <button type="button" role="tab" aria-selected={tab === "pricing"} className={`ds-chip${tab === "pricing" ? " is-on" : ""}`} onClick={() => setTab("pricing")}>Pricing table</button>
         </div>
       </header>
 
-      {tab === "playbook" ? <Playbook /> : (
+      {tab === "pricing" ? <PricingTable locale="en" /> : tab === "playbook" ? <Playbook /> : (
         <>
           <div className="leads-filters">
             {FILTERS.map(([f, label]) => (

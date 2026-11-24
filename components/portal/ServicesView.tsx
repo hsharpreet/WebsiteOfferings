@@ -5,7 +5,7 @@ import { AddonIcon } from "@/components/portal/AddonIcon";
 import { CompareTable } from "@/components/portal/CompareTable";
 import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy } from "@/lib/i18n/context";
-import { EXTRAS, PRICING, SMS_ALLOWANCE } from "@/lib/pricing";
+import { PRICING } from "@/lib/pricing";
 
 /** One drawn icon per "Your website may include" item, in the same order as the copy. */
 const WEBSITE_ICONS = ["globe", "search", "pin", "calendar", "bell", "lang", "globe", "star", "check", "lock"];
@@ -50,7 +50,7 @@ export function ServicesView() {
 
         <FlowBlock title={s.monthlyTitle}>
           <ul className="portal-list portal-list-yes">
-            {s.monthly(p.price(EXTRAS.extraRevision), p.pricing.textsPoint(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember)).map((item) => <li key={item}>{item}</li>)}
+            {s.monthly().map((item) => <li key={item}>{item}</li>)}
           </ul>
         </FlowBlock>
 

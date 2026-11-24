@@ -6037,6 +6037,55 @@ body:has(.consent) .home-mobilebar { display: none; }
 .cfg-team-code { margin: 0.3rem 0 0; color: var(--ice); font-size: 0.78rem; line-height: 1.5; }
 .cfg-team-code .intake-price-was { margin-right: 0.15rem; }
 
+/* WEB-051: step-2 tiles are plain: no stage, no slide; the selected tile's details sit once below the grid */
+.cfg-info { margin: 1rem 0 0; padding: 1rem 1.1rem; border: 1px solid var(--frost-edge); border-radius: 16px; background: rgba(255, 255, 255, 0.035); }
+.cfg-info-title { margin: 0 0 0.4rem; color: var(--ice); font-weight: 700; }
+.cfg-info ul { margin: 0 0 0.6rem; padding-left: 1.1rem; color: var(--chrome); font-size: 0.9rem; line-height: 1.55; }
+.cfg-demo { color: var(--ice); font-size: 0.85rem; text-decoration: underline; }
+
+/* WEB-049: the shared PricingTable (/pricing and the /leads "Pricing table" tab). Phone first. */
+.pt { display: grid; gap: 1.1rem; min-width: 0; }
+.pt-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.4rem 1rem; }
+.pt-title { margin: 0; color: var(--ice); font-family: var(--font-display); font-size: 1.5rem; }
+.pt-lead { margin: 0.25rem 0 0; color: var(--chrome); font-size: 0.95rem; }
+.pt-cad { order: -1; margin: 0 0 0 auto; padding: 0.2rem 0.7rem; border: 1px solid var(--frost-edge); border-radius: 999px; color: var(--chrome); font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.pt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+.pt-col { position: relative; display: flex; flex-direction: column; gap: 0.7rem; padding: 1.25rem 1.15rem; }
+.pt-col.is-featured { border-color: rgba(255, 77, 94, 0.55); box-shadow: 0 0 0 1px rgba(255, 77, 94, 0.3), 0 18px 50px rgba(255, 77, 94, 0.14); }
+.pt-flag { align-self: flex-start; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--pole-red); color: #fff; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.pt-name { margin: 0; color: var(--ice); font-family: var(--font-display); font-size: 1.25rem; line-height: 1.2; }
+.pt-sub { margin: 0; color: var(--chrome); font-size: 0.88rem; line-height: 1.45; min-height: 2.6em; }
+.pt-row { display: grid; gap: 0.15rem; padding-top: 0.6rem; border-top: 1px solid var(--frost-edge); }
+.pt-label { margin: 0; color: var(--chrome); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.pt-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; margin: 0; }
+.pt-was { color: var(--chrome); font-size: 0.95rem; }
+.pt-now { color: #86efac; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pt-code { width: 100%; color: var(--chrome); font-size: 0.72rem; }
+.pt-val { margin: 0; color: var(--ice); font-size: 0.92rem; line-height: 1.5; }
+.pt-val.is-no { color: var(--chrome); font-size: 1.1rem; }
+.pt-col .btn { margin-top: auto; }
+.pt-fine { margin: 0; color: var(--chrome); font-size: 0.8rem; line-height: 1.5; }
+.pt-lock { display: grid; gap: 0.2rem; padding: 0.9rem 1.1rem; border: 1px solid rgba(134, 239, 172, 0.5); border-radius: 16px; background: rgba(134, 239, 172, 0.08); color: var(--ice); font-size: 0.9rem; line-height: 1.5; }
+.pt-lock strong { color: #86efac; font-size: 1.05rem; }
+.pt-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+.pt-box { display: grid; gap: 0.6rem; padding: 1.1rem; align-content: start; }
+.pt-box-title { margin: 0; color: var(--ice); font-family: var(--font-display); font-size: 1.1rem; }
+.pt-list { margin: 0; padding-left: 1.1rem; color: var(--ice); font-size: 0.92rem; line-height: 1.6; }
+.pt-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
+.pt-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.pt-order { display: grid; gap: 0.7rem; padding: 1.1rem; }
+@media (min-width: 900px) {
+  .pt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .pt-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .pt-layout { grid-template-columns: minmax(0, 1fr) 17rem; }
+  .pt-order { position: sticky; top: 5.5rem; }
+}
+
+/* WEB-057: short call lines on the /leads playbook */
+.leads-pb-lines { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.2rem; }
+
 /* Order summary: every line with its own price, then the code's saving and the totals */
 .cfg-sum-lines { display: grid; gap: 0.4rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
 .cfg-sum-lines li { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; color: var(--chrome); font-size: 0.8rem; line-height: 1.4; }

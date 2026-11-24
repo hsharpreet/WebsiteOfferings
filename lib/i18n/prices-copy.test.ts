@@ -103,8 +103,8 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(addedWithCode("website", [], [], 1)).toBe(116);
     // On the AI tile Phone bookings are always included (D-002), so the add-on adds nothing more.
     expect(addedWithCode("ai_only", [], [AI_BOOKING.key])).toBe(0);
-    // Animated design: 12 × $4.
-    expect(addedWithCode("website_basic", [], ["animated"])).toBe(48);
+    // Animated design has no price (2026-11-24): the add-on is ignored and adds nothing.
+    expect(addedWithCode("website_basic", [], ["animated"])).toBe(0);
   });
 
   it("no longer talks about a first-month fee or the old allowances", () => {
@@ -119,8 +119,11 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(en).toContain("setup included");
     expect(en).toContain("$0.35 a minute");
     expect(en).toContain("$5 per 100");
-    expect(en).toContain("forwarded to your own phone number at no charge");
-    expect(en).toContain("A year paid up front with CHRISTMAS is not refunded");
+    expect(en).toContain("pack of 100 minutes for $29");
+    expect(en).toContain("refund the unused part of anything you prepaid, including a year paid with CHRISTMAS");
+    expect(en).toContain("the setup fee is kept");
+    expect(en).not.toContain("runs to its end");
+    expect(en).not.toContain("runs to the end of the prepaid year");
     expect(en).toContain("calls your Custom AI Receptionist and books, agrees that your business may text them");
     expect(en).toContain("replying STOP");
     const fr = legalCopy.fr.terms.map((s) => s.p).join("\n");

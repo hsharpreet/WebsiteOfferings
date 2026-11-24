@@ -1,13 +1,14 @@
-import { AI_BOOKING, AI_RECEPTIONIST as AI, BUNDLE_SETUP, CANCEL, CHRISTMAS_PREPAID_MONTHS as MONTHS, EXTRAS, FIRST_MONTH, PLAN_NAMES, PREPAID_YEAR, PRICING, SMS_ALLOWANCE, TEAM_MEMBERS, money } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, AI_TILE, CANCEL, CHRISTMAS_PREPAID_MONTHS as MONTHS, CUSTOM_PRICING_TEXT, PACKS, PREPAID_YEAR, PRICING, SMS_ALLOWANCE, money } from "@/lib/pricing";
 
 /**
- * What a Bookfront caller needs to know, shown on the Playbook tab of /leads.
- * Prices come from lib/pricing so this never drifts from the website.
+ * What a Bookfront caller says, shown on the "Playbook: what to say" tab of /leads (WEB-057).
+ * Short lines a caller can read at a glance (about 12 words each). Prices come from lib/pricing so
+ * this never drifts from the website. English only: callers work in English.
  */
 export interface PlaybookSection {
   title: string;
-  /** Plain paragraphs or question-and-answer pairs. */
-  items: { q?: string; a: string }[];
+  /** Short bullet lines. A line may be a question and its answer (`q` is shown above it). */
+  items: { q?: string; lines: string[] }[];
 }
 
 const m = (n: number) => money(n);
@@ -16,69 +17,132 @@ export const PLAYBOOK: PlaybookSection[] = [
   {
     title: "Before you dial",
     items: [
-      { a: "Open the business's card. It says what to offer (a website, the AI receptionist, or both) and has a script written for that business. Tap their website and their Google listing so you have seen what a client sees." },
-      { a: "If the card says \"Offer: AI receptionist\", their website is already good. Do not offer them a new one. Talk about the calls they miss." },
-      { a: "The talking points come from an automatic check of their page. It can be wrong. If a point says the site is broken or the phone number is missing, look for yourself before you say it." },
-      { a: "Call Monday to Friday, 9:30 to 11:30 am or 1:30 to 4 pm. Shops are busiest at lunch, after 4 pm and on Saturdays." },
-      { a: "You are calling a business about a business service. Be brief, be kind, and stop the moment they say they are not interested." },
+      {
+        lines: [
+          "Open their card: it says what to offer.",
+          "Look at their website and Google listing first.",
+          "Card says \"AI receptionist\"? Their site is fine. Talk about missed calls.",
+          "The talking points can be wrong. Check before you say them.",
+          "Call Monday to Friday, 9:30 to 11:30 or 1:30 to 4.",
+          "Be brief and kind. Stop when they say no.",
+        ],
+      },
     ],
   },
   {
-    title: "The call, step by step",
+    title: "The call",
     items: [
-      { q: "1. Say who you are", a: "\"Hi, this is [your name] calling from Bookfront, a Canadian company here in Alberta. This call may be recorded for quality and training purposes. Am I speaking with the owner or manager? ... Do you have one minute?\" Always say the recording sentence, even when you are not recording. If they ask you not to record, stop the recording and carry on, or offer to call back." },
-      { q: "2. Say why you picked them", a: "Read the opening line on their card. It names something true about their business, such as their Google reviews or their website." },
-      { q: "3. Say what we do, in one breath", a: "\"We build websites for local businesses, with online booking and text reminders built in. We do all the work, and you don't have to learn any software.\"" },
-      { q: "4. Ask one question", a: "\"How do most of your clients book with you right now?\" Then listen. If they say by phone: \"And what happens to calls when you're with a client?\"" },
-      { q: "5. Offer the next step", a: `"The easiest way to see it is to try it. Can I text or email you a link to a demo? You can book a pretend appointment and see the reminder texts. Or you can book 15 minutes with our founder, Harpreet." The demo is bookfront.ca/demo-shop and the examples are at bookfront.ca/demos.` },
-      { q: "6. Write it down", a: "Set the status, write what they said in Notes, and set a follow-up date if they asked you to call back. Do this before the next call." },
+      { q: "1. Who you are", lines: [
+        "\"Hi, I'm [name] from Bookfront, an Alberta company.\"",
+        "\"This call may be recorded for quality and training.\" Always say it.",
+        "\"Am I speaking with the owner or manager? Got one minute?\"",
+      ] },
+      { q: "2. Why them", lines: ["Read the opening line on their card. It is true about them."] },
+      { q: "3. What we do", lines: [
+        "\"We build websites with online booking and text reminders.\"",
+        "\"We do all the work. You learn no software.\"",
+      ] },
+      { q: "4. One question", lines: [
+        "\"How do most clients book with you today?\" Then listen.",
+        "If by phone: \"What happens to calls when you're with a client?\"",
+      ] },
+      { q: "5. Next step", lines: [
+        "\"Can I text you a link to a demo? Try booking a pretend appointment.\"",
+        "Or: \"Book 15 minutes with our founder, Harpreet.\"",
+        "Demo: bookfront.ca/demo-shop. Examples: bookfront.ca/demos.",
+      ] },
+      { q: "6. Write it down", lines: ["Set the status, add Notes, set a follow-up date. Do it before the next call."] },
     ],
   },
   {
-    title: "What we sell, and the prices",
+    title: "The price, in one line",
     items: [
-      { q: "Website", a: `Two plans. Each has a one-time setup and a monthly fee. Without a code they pay the setup and the first month today, then monthly. "${PLAN_NAMES.basic}": a custom website with their services, prices, photos, map and reviews, in English and French, for a business that does not take appointments. Setup ${m(PRICING.basicSetupRegular)}, then ${m(PRICING.basicMonthlyRegular)} a month (${m(FIRST_MONTH.basic)} today). Changes are ${m(EXTRAS.extraRevision)} each. "${PLAN_NAMES.booking}": the same, plus online booking, reminders, two changes a month and ${SMS_ALLOWANCE.included} texts a month. Setup ${m(PRICING.setupRegular)}, then ${m(PRICING.monthlyRegular)} a month (${m(FIRST_MONTH.booking)} today). Extra team members: +${m(TEAM_MEMBERS.setupFee)} setup and ${m(TEAM_MEMBERS.monthly)} a month each, with ${TEAM_MEMBERS.textsEach} more texts. More texts: ${m(SMS_ALLOWANCE.blockPrice)} per ${SMS_ALLOWANCE.blockSize}. CHRISTMAS (until ${EXTRAS.promoEnds}) is 60% off only when they pay the setup and ${MONTHS} months up front: ${m(PREPAID_YEAR.basic)} today for the Business website, ${m(PREPAID_YEAR.booking)} with online booking, then the regular monthly from month ${MONTHS + 1}. No discount for paying monthly. The animated look adds ${m(EXTRAS.animatedMonthly)} a month to either (${m(EXTRAS.animatedLaunch)} a month in a prepaid year).` },
-      { q: "AI receptionist", a: `A phone number answered by AI day and night. We train it on their business, set up their own toll-free number (we pay for it) and look after it. ${AI.baseMinutes} minutes a month plus ${AI.bonusMinutes} bonus minutes, up to ${AI.simultaneousCalls} calls at once; extra callers are forwarded to their own phone. Over the minutes: ${m(AI.overagePerMinute)} a minute, or ${AI.extraPackMinutes} minutes for ${m(AI.extraPackPrice)}. Setup ${m(AI.setupFee)}, then ${m(AI.regularMonthly)} a month (${m(AI.firstMonth)} today). With CHRISTMAS, paid for the year: ${m(PREPAID_YEAR.aiAlone)} today. With a website the monthly is ${AI.bundleOffPercent}% lower (${m(AI.bundleMonthly)}) and setup for both is ${m(BUNDLE_SETUP.basicAi)}, or ${m(BUNDLE_SETUP.bookingAi)} with booking. On its own it can add "${AI_BOOKING.name}": +${m(AI_BOOKING.setupFee)} setup, ${m(AI_BOOKING.monthly)} a month with ${AI_BOOKING.texts} texts. Premium AI +${m(AI.premiumMonthly)} a month, never discounted.` },
-      { q: "Their own web address", a: `They can connect a domain they already own for free. Or we register a .ca in their business's name for ${m(EXTRAS.managedDomainMonthly)} a month (${m(EXTRAS.managedDomainLaunch)} a month in a CHRISTMAS prepaid year). It comes with up to three email addresses, like contact@theirbusiness.ca, forwarded to the inbox they already use. A mailbox to send from that address costs extra.` },
-      { q: "How long it takes", a: `${PRICING.standardDaysMin} to ${PRICING.standardDaysMax} business days from the day we have their details. Priority build is ${PRICING.priorityDays} business days for ${m(PRICING.priorityFee)} (${m(PRICING.priorityLaunch)} with CHRISTMAS).` },
-      { q: "Contract and refunds", a: `No contract. Cancel within ${CANCEL.days} days of ordering and they get everything back, setup included, less any use beyond ${CANCEL.freeMinutes} AI call minutes (${m(CANCEL.perMinute)} a minute) or ${CANCEL.freeTexts} texts (${m(CANCEL.perText)} each). After ${CANCEL.days} days: a monthly plan stops billing the day they cancel; a prepaid CHRISTMAS year is not refunded, but the service runs to the end of the year. There is no price lock and no minimum term; the customer can cancel anytime. Year 1 with CHRISTMAS is 60% off, year 2 is 30% off when they renew the year up front, then the regular price.` },
-      { q: "All prices", a: "In Canadian dollars, before GST. The full list is at bookfront.ca/pricing. Never quote a price that is not on that page: say \"I'll have Harpreet confirm that for you\"." },
+      { q: "Say this if they ask", lines: [
+        `"Websites start at ${m(PRICING.basicSetupRegular)} to set up, then ${m(PRICING.basicMonthlyRegular)} a month."`,
+        `"Until Christmas it's 60% off when you pay the year: ${m(PREPAID_YEAR.basic)} today."`,
+        `"Cancel in ${CANCEL.days} days and you get everything back."`,
+      ] },
+      { q: "Quick facts", lines: [
+        `Website with booking: ${m(PRICING.setupRegular)} setup, then ${m(PRICING.monthlyRegular)} a month. ${m(PREPAID_YEAR.booking)} with CHRISTMAS.`,
+        `AI receptionist: ${m(AI_TILE.setup)} setup, then ${m(AI_TILE.monthly)} a month. ${m(PREPAID_YEAR.aiAlone)} with CHRISTMAS.`,
+        `AI includes booking, ${SMS_ALLOWANCE.included} texts, and ${AI.baseMinutes} minutes + ${AI.bonusMinutes} bonus a month.`,
+        `More minutes: ${PACKS.minutes.size} for ${m(PACKS.minutes.price)}. More texts: ${PACKS.texts.size} for ${m(PACKS.texts.price)}.`,
+        `Premium AI, custom agents, animations, video: ${CUSTOM_PRICING_TEXT.toLowerCase()}. Hand to Harpreet.`,
+        "Ready in 5 to 10 business days. No contract.",
+        "Full table is on the Pricing table tab. All prices in CAD.",
+      ] },
+      { q: "Cancelling", lines: [
+        `Within ${CANCEL.days} days: full refund, setup included.`,
+        "After that: cancel anytime. We charge to the cancel day.",
+        "Unused prepaid time is refunded. The setup fee is kept.",
+      ] },
+      { q: "Never quote anything else", lines: ["Not on the pricing page? Say \"I'll have Harpreet confirm that.\""] },
     ],
   },
   {
     title: "Questions they ask",
     items: [
-      { q: "\"I already have a website.\"", a: "\"That's great. Can clients book on it, and does it remind them by text? That's the part most sites don't do. We can also move you over and keep your address.\" If their site is modern and has booking, talk about the AI receptionist instead." },
-      { q: "\"I use Booksy / Fresha / Square for booking.\"", a: "\"Those work well. They also list you beside your competitors. A website of your own shows only you, and it's what Google shows when people search your name.\" Don't argue. Offer the demo." },
-      { q: "\"I get all my clients from Instagram or word of mouth.\"", a: "\"That's the best kind. A website is for the people who hear about you and look you up before they call. Right now they find only the map listing.\"" },
-      { q: "\"How much is it?\"", a: `Give the price plainly: "A business website is ${m(PRICING.basicSetupRegular)} to set up, then ${m(PRICING.basicMonthlyRegular)} a month. Until Christmas it's 50% off, plus another 10% when you pay the year: ${m(PREPAID_YEAR.basic)} today covers the setup and your first 12 months. With online booking it's ${m(PREPAID_YEAR.booking)} for the year. And if you change your mind within ${CANCEL.days} days, you get all of it back."` },
-      { q: "\"Is it WordPress? Do I have to update it?\"", a: "\"No. We build it and look after it. If you want something changed, you tell us. Two changes a month are included.\"" },
-      { q: "\"Who are you? Is this a scam?\"", a: "\"Fair question. Bookfront is run by Tru Agentic AI Inc., a federally registered Canadian corporation. Everything is on bookfront.ca, including our prices and refund policy. You pay by card through Stripe and can cancel anytime.\"" },
-      { q: "\"Is the AI going to sound like a robot to my clients?\"", a: "\"You can hear it yourself: call (855) 772-2650, that's our own line and it's answered by the same AI. It always tells callers it's an automated assistant, and it takes a message for you when someone needs a person.\"" },
-      { q: "\"Can you help me with Google ads or my Google ranking?\"", a: "\"We can set up and run ads; that's quoted separately because it depends on your budget. We don't promise a ranking, and you should be careful with anyone who does.\"" },
-      { q: "\"Send me an email.\"", a: "Ask for the address, write it in Notes, set status to Call back with a date a few days out. Harpreet sends the email." },
-      { q: "A question you can't answer", a: "\"Good question. I want to give you the right answer, so I'll have Harpreet get back to you today.\" Write the question in Notes." },
+      { q: "\"I already have a website.\"", lines: [
+        "\"Great. Can clients book on it, with text reminders?\"",
+        "\"Most sites can't. We can move you over and keep your address.\"",
+        "Modern site with booking? Talk about the AI receptionist instead.",
+      ] },
+      { q: "\"I use Booksy / Fresha / Square.\"", lines: [
+        "\"Those work well. They also list you beside your competitors.\"",
+        "\"Your own site shows only you. Google shows it when people search your name.\"",
+        "Don't argue. Offer the demo.",
+      ] },
+      { q: "\"I get clients from Instagram or word of mouth.\"", lines: [
+        "\"That's the best kind. Those people look you up before they call.\"",
+        "\"Right now they only find the map listing.\"",
+      ] },
+      { q: "\"How much is it?\"", lines: ["Use the one-line price above. Then offer the demo."] },
+      { q: "\"Is it WordPress? Do I update it?\"", lines: [
+        "\"No. We build it and look after it.\"",
+        "\"Want a change? Tell us. Two a month with booking.\"",
+      ] },
+      { q: "\"Is this a scam?\"", lines: [
+        "\"Fair question. We're Tru Agentic AI Inc., a registered Canadian company.\"",
+        "\"Prices and refund policy are on bookfront.ca. You pay by card through Stripe.\"",
+      ] },
+      { q: "\"Will the AI sound like a robot?\"", lines: [
+        "\"Hear it yourself: call (855) 772-2650. It's our own line.\"",
+        "\"It tells callers it's automated, and takes a message when needed.\"",
+      ] },
+      { q: "\"Can you do Google ads or ranking?\"", lines: [
+        "\"We can run ads. The price depends on your budget.\"",
+        "\"We never promise a ranking. Be careful with anyone who does.\"",
+      ] },
+      { q: "\"Send me an email.\"", lines: ["Get the address, add to Notes, set Call back with a date. Harpreet sends it."] },
+      { q: "A question you can't answer", lines: [
+        "\"Good question. Harpreet will get back to you today.\"",
+        "Write the question in Notes.",
+      ] },
     ],
   },
   {
     title: "What never to say",
     items: [
-      { a: "Never promise more bookings, a Google ranking, or a number of new clients." },
-      { a: "Never say their website is bad or that they are losing money. Say what you saw: \"it didn't open on my phone\", \"it still says 2017 at the bottom\"." },
-      { a: "Never say you are calling from Google, or that their listing has a problem." },
-      { a: "Never take a card number on the phone. They sign up at bookfront.ca/request." },
-      { a: "If they say \"don't call again\", say \"Of course, sorry to bother you\", set the status to Do not call again, and move on. We never call that business again." },
+      {
+        lines: [
+          "Never promise more bookings, a ranking, or new clients.",
+          "Never say their site is bad. Say what you saw: \"it didn't open on my phone\".",
+          "Never say you are calling from Google.",
+          "Never take a card number. They sign up at bookfront.ca/request.",
+          "\"Don't call again\"? Say \"Of course, sorry.\" Set Do not call again.",
+        ],
+      },
     ],
   },
   {
     title: "What each status means",
     items: [
-      { q: "No answer", a: "Nobody picked up, or you reached voicemail. Don't leave more than one voicemail. Try twice more on other days, then leave it." },
-      { q: "Call back", a: "They asked for another time or for an email. Always set the follow-up date." },
-      { q: "Interested", a: "They want the demo, a call with Harpreet, or a price in writing. Write exactly what they asked for. Harpreet follows up the same day." },
-      { q: "Not interested", a: "A polite no. Write the reason if they gave one; it helps us learn." },
-      { q: "Do not call again", a: "They asked not to be called. This is permanent." },
-      { q: "Signed up", a: "They became a customer." },
+      { q: "No answer", lines: ["Voicemail or no pick-up. One voicemail only. Try twice more on other days."] },
+      { q: "Call back", lines: ["They asked for another time or an email. Always set the date."] },
+      { q: "Interested", lines: ["They want a demo, a call or a quote. Write exactly what. Harpreet follows up today."] },
+      { q: "Not interested", lines: ["A polite no. Write the reason if they gave one."] },
+      { q: "Do not call again", lines: ["They asked not to be called. Permanent."] },
+      { q: "Signed up", lines: [`They became a customer. (CHRISTMAS: setup + ${MONTHS} months.)`] },
     ],
   },
 ];

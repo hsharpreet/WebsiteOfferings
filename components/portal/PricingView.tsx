@@ -2,18 +2,12 @@
 
 import Link from "next/link";
 import { AddonIcon } from "@/components/portal/AddonIcon";
-import { PlanPrices } from "@/components/portal/PlanPrices";
 import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
+import { PricingTable } from "@/components/portal/PricingTable";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 import {
-  AI_RECEPTIONIST as AI,
-  AI_TILE,
-  BUNDLE_SETUP,
   CANCEL,
-  CHRISTMAS_PREPAID_MONTHS,
   EXTRAS,
-  FIRST_MONTH,
-  launchPrice,
   PRICING,
   SMS_ALLOWANCE,
   TEAM_MEMBERS,
@@ -48,10 +42,10 @@ function ExtrasGroup({ title, rows }: { title: string; rows: ExtraRow[] }) {
 }
 
 /**
- * The one place prices are listed. Every number comes from lib/pricing (the same constants
- * checkout charges from). CHRISTMAS is shown as what it is since ADR 0021: 60% off when the setup
- * and 12 months are paid up front, with the regular prices beside it and the end date in the
- * fine print (Competition Act — ADR 0012).
+ * The one place prices are listed (WEB-049). The plan table, packs and custom requests are the
+ * shared PricingTable; below it the website extras. Every number comes from lib/pricing (the same
+ * constants checkout charges from). CHRISTMAS is 60% off when the setup and 12 months are paid up
+ * front, with the end date in the fine print (Competition Act, ADR 0012).
  */
 export function PricingView() {
   const t = usePortalCopy();
@@ -62,11 +56,6 @@ export function PricingView() {
   const mo = p.perMonth;
   const coded = (regular: number, launch: number, unit = "") => `${$(regular)}${unit} (${r.extras.withCode(`${$(launch)}${unit}`)})`;
 
-  const aiExtras: ExtraRow[] = [
-    { label: r.extras.overage, sub: r.extras.overageSub, value: r.extras.perMinute($(AI.overagePerMinute)) },
-    { label: r.extras.minutes, sub: r.extras.minutesSub(AI.extraPackMinutes), value: $(AI.extraPackPrice) },
-    { label: r.extras.premium, sub: r.extras.premiumSub, value: `+${$(AI.premiumMonthly)}${mo}` },
-  ];
   const siteExtras: ExtraRow[] = [
     { label: r.extras.team, sub: r.extras.teamSub(TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra), value: r.extras.addOnValue($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly)) },
     { label: r.extras.texts, sub: r.extras.textsSub(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, SMS_ALLOWANCE.oneTextChars), value: r.extras.textsValue($(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize) },
@@ -89,64 +78,13 @@ export function PricingView() {
       <FlowIntro title={r.title} lead={r.lead} />
 
       <FlowBlock>
-        <div className="portal-two-up portal-three-up">
-          <div className="pane portal-plan-card">
-            <h2 className="portal-plan-title">{r.basicTitle}</h2>
-            <p className="portal-plan-note">{r.basicNote}</p>
-            <PlanPrices setup={PRICING.basicSetupRegular} monthly={PRICING.basicMonthlyRegular}
-              setupLaunch={PRICING.basicSetupLaunch} monthlyLaunch={PRICING.basicMonthlyLaunch} noCodeToday={FIRST_MONTH.basic} />
-            <ul className="portal-list portal-list-yes">
-              <li>{r.deliveryWebsite(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
-              {r.basicPoints($(EXTRAS.extraRevision)).map((point) => <li key={point}>{point}</li>)}
-            </ul>
-            <ul className="portal-list portal-list-no">
-              <li>{r.basicNoBooking}</li>
-            </ul>
-            <Link href="/request?plan=basic" className="btn btn-glass w-full mt-4">{r.ctaWebsite}</Link>
-          </div>
-
-          <div className="pane portal-plan-card portal-plan-card-featured">
-            <span className="portal-bonus">{r.bonus}</span>
-            <h2 className="portal-plan-title">{r.websiteTitle}</h2>
-            <p className="portal-plan-note">{r.websiteCustom}</p>
-            <PlanPrices setup={PRICING.setupRegular} monthly={PRICING.monthlyRegular}
-              setupLaunch={PRICING.setupLaunch} monthlyLaunch={PRICING.monthlyLaunch} noCodeToday={FIRST_MONTH.booking} />
-            <ul className="portal-list portal-list-yes">
-              <li>{r.deliveryWebsite(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
-              {r.websitePoints.map((point) => <li key={point}>{point}</li>)}
-              <li>{r.textsPoint(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember)}</li>
-              <li>{r.carrierShort}</li>
-              <li>{r.teamPoint($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly), TEAM_MEMBERS.maxExtra)}</li>
-            </ul>
-            <Link href="/request?plan=booking" className="btn btn-primary w-full mt-4">{r.ctaWebsite}</Link>
-          </div>
-
-          <div className="pane portal-plan-card">
-            <h2 className="portal-plan-title">{r.aiTitle}</h2>
-            <p className="portal-plan-note">{r.aiNote}</p>
-            <PlanPrices setup={AI_TILE.setup} monthly={AI_TILE.monthly}
-              setupLaunch={launchPrice(AI_TILE.setup)} monthlyLaunch={launchPrice(AI_TILE.monthly)} noCodeToday={AI_TILE.setup + AI_TILE.monthly} />
-            <ul className="portal-list portal-list-yes">
-              <li>{r.aiNumber}</li>
-              <li>{r.aiMinutes(AI.baseMinutes, AI.bonusMinutes)}</li>
-              <li>{r.aiCalls(AI.simultaneousCalls)}</li>
-              <li>{r.aiModel}</li>
-              <li>{r.aiBundle(AI.bundleOffPercent, `${$(AI.bundleMonthly)}${mo}`)}</li>
-              <li>{r.aiBundleSetup($(BUNDLE_SETUP.basicAi), $(BUNDLE_SETUP.bookingAi))}</li>
-              <li>{r.deliveryAI(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
-              <li>{r.carrierShort}</li>
-            </ul>
-            <Link href="/ai-receptionist" className="text-ice underline text-sm">{r.aiMore} →</Link>
-            <Link href="/request?plan=ai" className="btn btn-glass w-full mt-4">{r.ctaAI}</Link>
-          </div>
-        </div>
+        <PricingTable withOrder />
       </FlowBlock>
 
       <FlowBlock>
         <div>
           <h2 className="portal-flow-title">{r.extrasTitle}</h2>
           <p className="portal-flow-lead">{r.extrasLead}</p>
-          <ExtrasGroup title={r.extrasAiGroup} rows={aiExtras} />
           <ExtrasGroup title={r.extrasSiteGroup} rows={siteExtras} />
         </div>
       </FlowBlock>
@@ -185,14 +123,7 @@ export function PricingView() {
 
       <FlowBlock>
         <div className="text-center">
-          <div className="portal-hero-actions">
-            <Link href="/request" className="btn btn-primary">{r.ctaWebsite}</Link>
-            <Link href="/request?plan=ai" className="btn btn-glass">{r.ctaAI}</Link>
-          </div>
           <p className="portal-fineprint">{r.carrierNote}</p>
-          <p className="portal-fineprint">
-            {r.offerSmall($(PRICING.basicSetupRegular), $(PRICING.basicMonthlyRegular), $(PRICING.setupRegular), $(PRICING.monthlyRegular), CHRISTMAS_PREPAID_MONTHS, EXTRAS.promoEnds)}
-          </p>
           <p className="portal-fineprint">
             {r.smallPrint} <Link href="/terms" className="underline">{t.terms}</Link> · <Link href="/offer" className="underline">{t.offerTerms}</Link>
           </p>

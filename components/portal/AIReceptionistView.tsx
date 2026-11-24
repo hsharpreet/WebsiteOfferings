@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { CompareTable } from "@/components/portal/CompareTable";
-import { PlanPrices } from "@/components/portal/PlanPrices";
 import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy } from "@/lib/i18n/context";
-import { AI_BOOKING, AI_RECEPTIONIST as AI, BUNDLE_SETUP, CANCEL, PRICING } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, AI_TILE, CANCEL, launchPrice, PRICING } from "@/lib/pricing";
 
 /**
  * The AI receptionist, for a reader who isn't technical. The price is near the top: comparison
@@ -17,16 +16,17 @@ export function AIReceptionistView() {
   const $ = p.price;
   const r = p.pricing;
   const mo = p.perMonth;
-  const faq = [a.faqOver($(AI.overagePerMinute), $(AI.extraPackPrice), AI.extraPackMinutes), ...a.faq(CANCEL.days, CANCEL.freeMinutes, CANCEL.freeTexts)];
+  const from = `${$(launchPrice(AI_TILE.monthly))}${mo}`;
+  const faq = [a.faqOver($(AI.extraPackPrice), AI.extraPackMinutes), ...a.faq(CANCEL.days, CANCEL.freeMinutes, CANCEL.freeTexts)];
 
   return (
     <PortalShell>
       <Flow>
         <FlowIntro title={a.name} lead={`${a.title}. ${a.lead}`}>
           <p className="portal-flow-price">
-            {a.fromPrice(`${$(AI.launchMonthly)}${mo}`)}
+            {a.fromPrice(from)}
           </p>
-          <p className="portal-flow-price-note">{a.fromNote(`${$(AI.regularMonthly)}${mo}`)}</p>
+          <p className="portal-flow-price-note">{a.fromNote}</p>
           <div className="portal-hero-actions">
             <Link href="/request?plan=ai" className="btn btn-primary">{a.ctaAlone}</Link>
             <Link href="/request" className="btn btn-glass">{a.ctaWithSite}</Link>
@@ -46,7 +46,7 @@ export function AIReceptionistView() {
               {
                 label: a.compareCostLabel,
                 them: a.compareCostThem($(AI.typicalWageMonthly)),
-                us: a.compareCostUs(`${$(AI.launchMonthly)}${mo}`),
+                us: a.compareCostUs(from),
               },
               ...a.compare,
             ]}
@@ -59,24 +59,20 @@ export function AIReceptionistView() {
             <div>
               <h2 className="portal-flow-title">{a.costTitle}</h2>
               <div className="pane portal-plan-card mt-4">
-                <PlanPrices setup={AI.setupFee} monthly={AI.regularMonthly}
-                  setupLaunch={AI.setupLaunch} monthlyLaunch={AI.launchMonthly} noCodeToday={AI.firstMonth} />
                 <ul className="portal-list portal-list-yes">
-                  <li>{r.aiBundle(AI.bundleOffPercent, `${$(AI.bundleMonthly)}${mo}`)}</li>
-                  <li>{r.aiBundleSetup($(BUNDLE_SETUP.basicAi), $(BUNDLE_SETUP.bookingAi))}</li>
+                  <li>{a.costBody}</li>
                   <li>{r.deliveryAI(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
-                  <li>{a.bookingAddon(r.extras.aiBooking, $(AI_BOOKING.setupFee), $(AI_BOOKING.monthly), AI_BOOKING.texts)}</li>
                 </ul>
+                <Link href="/pricing" className="btn btn-glass w-full mt-4">{a.seePricing}</Link>
               </div>
             </div>
             <div>
               <h2 className="portal-flow-title">{a.includedTitle}</h2>
-              <p className="text-chrome mt-3">{a.includedLead(AI.baseMinutes, AI.bonusMinutes, AI.simultaneousCalls)}</p>
+              <p className="text-chrome mt-3">{a.includedLead(AI.baseMinutes, AI.bonusMinutes)}</p>
               <ul className="portal-list portal-list-yes mt-4">
-                {a.included(AI.baseMinutes, AI.bonusMinutes, AI.simultaneousCalls).map((item) => <li key={item}>{item}</li>)}
+                {a.included(AI.baseMinutes, AI.bonusMinutes).map((item) => <li key={item}>{item}</li>)}
               </ul>
               <p className="text-chrome text-sm mt-4">{r.carrierNote}</p>
-              <p className="text-chrome text-sm mt-4">{a.overNote($(AI.overagePerMinute), $(AI.extraPackPrice), AI.extraPackMinutes)}</p>
             </div>
           </div>
         </FlowBlock>
@@ -88,10 +84,9 @@ export function AIReceptionistView() {
               <h3 className="portal-tier-name">{a.standardName}</h3>
               <p className="portal-tier-model">{a.standardModel}</p>
               <p className="portal-tier-body">{a.standardBody}</p>
-              <p className="portal-tier-meta">{a.tierExtra($(AI.overagePerMinute), $(AI.extraPackPrice), AI.extraPackMinutes)}</p>
             </div>
             <div className="pane portal-tier">
-              <p className="portal-tier-tag">+{$(AI.premiumMonthly)}{p.perMonth}</p>
+              <p className="portal-tier-tag">{a.premiumTag}</p>
               <h3 className="portal-tier-name">{a.premiumName}</h3>
               <p className="portal-tier-model">{a.premiumModel}</p>
               <p className="portal-tier-body">{a.premiumBody}</p>

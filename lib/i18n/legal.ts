@@ -365,7 +365,7 @@ const es: LegalDocCopy = {
   offer: [
     {
       h: "La oferta",
-      p: `El código CHRISTMAS da 60% de descuento cuando paga su primer año por adelantado: la configuración única y los demás cargos únicos de su pedido, más ${CHRISTMAS_PREPAID_MONTHS} meses de mensualidades, todo pagado el día del pedido. Piénselo como 50% de descuento por Navidad y otro 10% por pagar el año. Desde el mes ${CHRISTMAS_PREPAID_MONTHS + 1} paga las mensualidades regulares que aparecen en nuestra página de Precios, mes a mes, salvo que renueve el año siguiente por adelantado: cada año pagado por adelantado después del primero tiene 30% de descuento sobre las mensualidades regulares (excepto la IA Premium y los paquetes de minutos), un año a la vez. Se lo recordamos antes de que termine su primer año. No hay descuento para el pago mensual: sin el código paga la configuración y su primer mes al hacer el pedido, y luego la mensualidad regular.`,
+      p: `El código CHRISTMAS da 60% de descuento cuando paga su primer año por adelantado: la configuración única y los demás cargos únicos de su pedido, más ${CHRISTMAS_PREPAID_MONTHS} meses de mensualidades, todo pagado el día del pedido. Piénselo como 50% de descuento por Navidad y otro 10% por pagar el año. Desde el mes ${CHRISTMAS_PREPAID_MONTHS + 1} paga las mensualidades regulares que aparecen en nuestra página de Precios, mes a mes, salvo que renueve el año siguiente por adelantado: cada año pagado por adelantado después del primero tiene 30% de descuento sobre las mensualidades regulares (excepto los paquetes de minutos y de mensajes), un año a la vez. Se lo recordamos antes de que termine su primer año. No hay descuento para el pago mensual: sin el código paga la configuración y su primer mes al hacer el pedido, y luego la mensualidad regular.`,
     },
     {
       h: "Cómo usarla",
@@ -400,7 +400,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Después de 7 días: cancele cuando quiera",
-      p: "No hay contrato. Si paga cada mes, cancele cuando quiera por correo o por teléfono y dejamos de cobrar ese día: no se cobran más mensualidades. Las mensualidades ya pagadas no se devuelven, y su servicio sigue hasta el final del mes pagado. Si pagó un año por adelantado con CHRISTMAS, cancelar detiene la mensualidad regular que empezaría en el mes 13, y su servicio sigue hasta el final del año pagado.",
+      p: "No hay contrato ni permanencia. Cancele cuando quiera por correo o por teléfono. Le cobramos hasta el día en que cancela y le devolvemos la parte sin usar de lo que pagó por adelantado, incluido un año pagado con CHRISTMAS (en un año prepagado, se devuelven los meses sin usar). La configuración se conserva. No se cobra nada más después del día de la cancelación, y su servicio se detiene ese día.",
     },
     {
       h: "Cómo pedirla, y cuándo la recibe",
