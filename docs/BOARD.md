@@ -36,7 +36,6 @@ kanban-plugin: basic
 
 ## In Progress
 
-- [ ] WEB-040 [media] Bookfront demo video: website + AI receptionist, booking, reschedule, SMS, all in one place — spec: docs/media/2026-11-23-ai-receptionist-demo.md
 - [ ] WEB-027 Bookfront agent books Harry's calls through Cal.com (ADR 0013). Live on (855) 772-2650 and booking works. Draft v6 has the 2026-11-14 prices and the clock fix (time zone `America/Regina`, the same UTC-6 clock; Retell's Edmonton data is an hour behind). Left: Harry tests the time and publishes v6. `PRICING.aiLineLive` is on in code. Record: docs/17-agent-go-live.md
 - [ ] WEB-016 Checkout at intake (Stripe + CHRISTMAS code) — ADR 0011, ADR 0015. One checkout with the monthly plan (ADR 0016), verified in Stripe test mode. Left for go-live on bookfront.ca: the live bundle price, the live `CHRISTMAS-60` coupon, a live webhook endpoint and secret, the live price IDs in `/opt/bookfront/.env`, then Harry's go-ahead (docs/18).
 - [ ] WEB-018 Calendar feed (one-way iCal) — ADR 0010. iCal generator + tests in progress; feed route (token-signed, personal data, no cache) is the next slice. spec: docs/specs/WEB-018-calendar-feed.md
@@ -47,6 +46,8 @@ kanban-plugin: basic
 
 
 ## Done
+
+- [x] WEB-040 [media] Bookfront demo video: website + AI receptionist, booking, reschedule, SMS, all in one place — rendered 2026-11-23, 42.5s, `media/bookfront-ai-demo/renders/video.mp4`. Harry: the video says 20 calls at once; a shop plan is 5. Notes: `docs/media/2026-11-23-ai-receptionist-demo.md`
 
 - [x] WEB-034 Price copy on every page, intake step-2 tiles (incl. "Phone bookings with text confirmations"), terms and refund (EN/FR/ES) for ADR 0021 — LIVE 2026-11-19 (e0f5d44)
 

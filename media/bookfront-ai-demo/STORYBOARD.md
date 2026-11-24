@@ -124,7 +124,7 @@ keyMessage: Booking, confirmation, and reminders.
 
 Adapt: keep the stepwise surface. The camera locks onto each text card as the voice names it. Do not redraw the message bubbles. Voice ends near 6.4s.
 
-Scene 1 (0.0–1.8s): scroll-062.png, cropped to "Online booking" and "Books in under 60 seconds", large, upper area. Eyebrow "Booking" above.
+Scene 1 (0.0–1.8s): scroll-062.png, locked on the timeline step "Books in under 60 seconds" (full line, including "Four taps. No account."). Eyebrow "Booking" above. The wider two-column crop clipped that line, so the lock stays on the timeline.
 Scene 2 (1.8–3.6s): on "A text confirms it", pan / focus-lock (viewport-change) to the "Booked! Haircut with Marcus" card. That card is the sharp plane (depth-of-field-blur on the rest).
 Scene 3 (3.6–5.8s): on "the day before", the same move locks onto the day-before reminder card.
 Scene 4 (5.8–9.0s): on "the morning of", lock onto the morning reminder. Hold still.
@@ -143,7 +143,7 @@ Scene 4 (5.8–9.0s): on "the morning of", lock onto the morning reminder. Hold 
 - beat: control
 - blueprint: grid-card-assemble (Adapt)
 - focal: assets/bookfront-icon-rounded-512.png
-- roles: bookfront-icon-rounded-512.png = supporting · scroll-000.png = supporting
+- roles: bookfront-icon-rounded-512.png = supporting
 - sfx: impact-soft
 - asset_candidates: assets/bookfront-icon-rounded-512.png — mark beside the jobs; assets/scroll-000.png — the live call player, cropped in as a small proof, not a full-bleed page
 
@@ -154,7 +154,7 @@ Adapt: keep the grid assembling on spoken cues. Four short job cards, then the s
 
 Scene 1 (0.0–0.3s): night ground. Eyebrow "AI receptionist" and the rounded mark, small, upper left of the content area.
 Scene 2 (0.3–3.5s): three glass cards assemble in a row as the voice says each verb — Books, Moves, Cancels (cluster to outward expansion, center-outward-expansion, one card per word). A fourth card, "Day and night", settles under them on that phrase.
-Scene 3 (3.5–8.0s): the grid eases smaller to the left. On the right, 20 counts up (counting-dynamic-scale) with the words "calls at once" underneath, landing as the voice says "twenty calls at once". A small crop of the call player from scroll-000 sits under the number. Hold.
+Scene 3 (3.5–8.0s): the grid stays on the left. On the right, 20 counts up (counting-dynamic-scale) with the words "calls at once" underneath, landing as the voice says "twenty calls at once". The call-player crop was dropped: the only crop available was a dark corner, not the player. Hold.
 
 ## Frame 6 — All in one place
 

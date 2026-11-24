@@ -2,7 +2,9 @@
 
 _Last updated: 2026-11-23 by lead. Older entries are in Git history._
 
-**Next step:** WEB-040 · step 5: build the six frames after audio (`media/bookfront-ai-demo/`). Storyboard and script are written. No app code.
+**Next step:** WEB-018 · calendar feed route (token-signed, personal data, no cache). WEB-040 demo video is rendered; Harry watches the 20-call line before it is used as an ad.
+
+- 2026-11-23: WEB-040 demo video rendered. 42.5s, 1920×1080, `media/bookfront-ai-demo/renders/video.mp4`. Notes: `docs/media/2026-11-23-ai-receptionist-demo.md`. Spoken line is 20 calls at once (owner request). A shop plan is 5 at once. No app code. No music (HeyGen signed out).
 
 - 2026-11-23 (plan only): wrote docs/specs/start-order-3-tiles.md, added WEB-039 to Backlog, D-002 to D-005 to Open. No code changed; tests not run (docs only). Notion sync skipped: not attempted in this unattended run (Bash approval was denied mid-run; Notion step left for the next session).
 
