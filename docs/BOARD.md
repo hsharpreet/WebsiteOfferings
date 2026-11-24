@@ -31,10 +31,10 @@ kanban-plugin: basic
 
 ## Ready
 
-- [ ] WEB-039 Simplify Start my order to 3 tiles (Website / Online Booking / AI receptionist with texts) + click-to-expand panels — spec: docs/specs/start-order-3-tiles.md (decisions D-002 to D-005 answered; owner approved 2026-11-23)
-
 
 ## In Progress
+
+- [ ] WEB-039 Simplify Start my order to 3 tiles (Website / Online Booking / AI receptionist with texts) + click-to-expand panels — spec: docs/specs/start-order-3-tiles.md (decisions D-002 to D-005 answered; owner approved 2026-11-23) → backend, frontend, qa
 
 - [ ] WEB-027 Bookfront agent books Harry's calls through Cal.com (ADR 0013). Live on (855) 772-2650 and booking works. Draft v6 has the 2026-11-14 prices and the clock fix (time zone `America/Regina`, the same UTC-6 clock; Retell's Edmonton data is an hour behind). Left: Harry tests the time and publishes v6. `PRICING.aiLineLive` is on in code. Record: docs/17-agent-go-live.md
 - [ ] WEB-016 Checkout at intake (Stripe + CHRISTMAS code) — ADR 0011, ADR 0015. One checkout with the monthly plan (ADR 0016), verified in Stripe test mode. Left for go-live on bookfront.ca: the live bundle price, the live `CHRISTMAS-60` coupon, a live webhook endpoint and secret, the live price IDs in `/opt/bookfront/.env`, then Harry's go-ahead (docs/18).
