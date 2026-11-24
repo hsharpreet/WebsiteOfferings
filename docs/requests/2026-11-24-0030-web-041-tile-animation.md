@@ -23,3 +23,11 @@ and its details show on the right. There must be an obvious way back to all thre
 5. Lint, typecheck and tests. If a browser is available, record a short screen capture or screenshots at 1280 px
    and 380 px into `docs/test-reports/`.
 Don't deploy. In the Result, say how the owner sees it (`npm run dev` → http://localhost:3000/request, step 2).
+
+## Result
+- Built the stage layout + FLIP animation (spec: "## WEB-041 animation"). Files: `components/intake/IntakeForm.tsx`, `app/globals.css`, `lib/i18n/intake.ts`, `docs/specs/start-order-3-tiles.md`.
+- Checked: `tsc --noEmit` clean, lint 0 errors (1 old img warning), 234 tests pass.
+- NOT checked in a browser: the Playwright tool was denied in this unattended run, and `npm run dev` exited with an error in the background (not investigated). No screenshots in `docs/test-reports/`. The design skills were not invoked as tools; I applied their rules from the brief.
+- Choices: tucked tiles show the name only; the way back is the "← All plans" button or tapping the selected tile.
+- See it: `npm run dev`, then http://localhost:3000/request, step 2, at 1280 px and 380 px. Check the chips and the details height on laptop.
+- Left: browser check at both widths; a Playwright test. Prices/Stripe untouched (D-006).

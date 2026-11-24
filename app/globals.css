@@ -5332,6 +5332,44 @@ ul.onb-problems {
 @media (prefers-reduced-motion: reduce) {
   .cfg-expand, .cfg-expand.is-open, .cfg-chev { transition: none; }
 }
+/* ── WEB-041: stage layout. The tapped tile moves to first place, the other two tuck into small
+   chips, and its details sit beside it (laptop) or below it (phone). JS slides the tiles (FLIP);
+   this is the layout they slide into. ── */
+.cfg-grid.has-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cfg-cell.is-stage { display: contents; }
+.cfg-cell.is-stage .cfg-tile { grid-column: 1 / -1; grid-row: 1; }
+.cfg-cell.is-stage .cfg-expand { grid-column: 1 / -1; grid-row: 2; margin-top: -0.25rem; }
+.cfg-cell.is-tucked .cfg-tile { padding: 0.7rem 0.85rem; gap: 0.15rem; }
+.cfg-cell.is-tucked .cfg-tile:hover { transform: none; }
+.cfg-cell.is-tucked :is(.cfg-body, .cfg-points, .cfg-price, .cfg-more, .cfg-tag) { display: none; }
+.cfg-cell.is-tucked .cfg-name { font-size: 0.88rem; }
+.cfg-cell.is-tucked .cfg-tick { top: 0.6rem; right: 0.6rem; width: 1.15rem; height: 1.15rem; font-size: 0.65rem; }
+.cfg-grid.has-stage .cfg-expand, .cfg-grid.has-stage .cfg-expand.is-open { transition: none; }
+.cfg-grid.has-stage .cfg-expand.is-open { animation: cfg-reveal 380ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.cfg-grid.has-stage .cfg-info { margin-top: 0; }
+@media (min-width: 1000px) {
+  .cfg-grid.has-stage { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr); }
+  .cfg-cell.is-stage .cfg-tile { grid-column: 1; grid-row: 1; }
+  .cfg-cell.is-stage .cfg-expand { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; align-self: stretch; }
+  .cfg-grid.has-stage .cfg-info { height: 100%; box-sizing: border-box; padding: 1.15rem 1.3rem; }
+  .cfg-grid.has-stage .cfg-expand-inner { overflow: visible; }
+  .cfg-cell.is-tucked .cfg-tile { grid-column: 1; }
+  .cfg-grid.has-stage .cfg-cell.is-tucked { grid-column: 1; }
+}
+@keyframes cfg-reveal {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 999px) {
+  @keyframes cfg-reveal { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfg-grid.has-stage .cfg-expand.is-open { animation: cfg-fade 200ms ease both; }
+  .cfg-tile, .cfg-tile:hover { transition: none; }
+}
+@keyframes cfg-fade { from { opacity: 0; } to { opacity: 1; } }
+.cfg-back { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 0 0.6rem; padding: 0.3rem 0.65rem; min-height: 2.25rem; border-radius: 999px; border: 1px solid var(--frost-edge); background: rgba(255, 255, 255, 0.05); color: #9ec5ff; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.cfg-back:hover { background: rgba(255, 255, 255, 0.1); }
 .cfg-demo { display: inline-block; margin-top: 0.6rem; color: #9ec5ff; font-weight: 600; font-size: 0.82rem; text-decoration: none; }
 .cfg-demo:hover { text-decoration: underline; }
 .cfg-addons, .cfg-custom { margin-top: 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }

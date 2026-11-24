@@ -88,3 +88,12 @@ None; all answered 2026-11-23 (see section 9). Section 9 overrides earlier secti
 - D-005: tile 2 is **Online Booking** with the text-reminders subtitle.
 - D-004: add-ons (e.g. "Add the AI receptionist") go **outside the tiles, right underneath, as checkboxes**, not toggles inside a tile.
 - New: a **Custom** option in that checkbox area: "Need something else?" with a short free-text box (sent with the order) and/or a link to the Contact us page. Steps 2–4 should include it.
+
+## WEB-041 animation
+Design (impeccable critique + choreograph + emil-design-eng rules applied from the brief; no browser look was possible, see the request's Result):
+- Problem with WEB-039: the height-expand under a tile pushed the page and the other tiles stayed put, so it felt like an accordion, not a choice.
+- **Stage layout.** Tap a tile: it moves to first place; the other two tuck into compact chips (name only). Details sit to the **right** on laptop (>=1000 px, columns 0.85fr / 1.5fr, details span the chip rows) and **below** the selected tile on phones (chips in a 2-up row under the details). Tapping another tile or chip swaps the stage. A "← All plans" button in the details, or tapping the selected tile again, returns to all three.
+- **Motion.** FLIP with the Web Animations API on the tile buttons: translate only (no scale, so text never stretches), 380 ms, `cubic-bezier(0.23, 1, 0.32, 1)` (strong ease-out). Details fade and slide in 380 ms (14 px from the left; 8 px down on phones). Interruptible: old rects include any running transform and old animations are cancelled, so a second tap mid-move starts from where the tile visibly is.
+- **Reduced motion:** no FLIP; details crossfade 200 ms only.
+- Accessibility: tiles stay buttons (`aria-pressed`, `aria-expanded`, `aria-controls`); hidden panels stay inert; Back is a real button. No horizontal scroll by construction (`minmax(0, ...)` columns).
+- Unchanged: prices, add-on checkboxes, Custom box, quote logic. Files: `components/intake/IntakeForm.tsx`, `app/globals.css`, `lib/i18n/intake.ts` (`showAll`).

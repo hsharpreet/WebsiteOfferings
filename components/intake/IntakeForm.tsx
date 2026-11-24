@@ -1,7 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics";
-import { useState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { NOTES_MAX } from "@/lib/checkout";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
@@ -587,12 +587,15 @@ function Was({ children, className = "intake-price-was" }: { children: ReactNode
  * and the demo link right below it; tapping the selected tile again closes the panel.
  */
 function ConfigTile({
-  id, on, open, onClick, tag, name, body, pointsTitle, points, rows, sub, panel, demoHref, demoLabel,
+  id, on, open, anyOpen, onClick, onBack, tag, name, body, pointsTitle, points, rows, sub, panel, demoHref, demoLabel,
 }: {
   id: string;
   on: boolean;
   open: boolean;
+  /** Some tile is open: this one is either the stage tile or tucked away as a compact chip. */
+  anyOpen: boolean;
   onClick: () => void;
+  onBack: () => void;
   tag: string;
   name: string;
   body: string;
@@ -607,8 +610,8 @@ function ConfigTile({
   const c = useIntakeCopy();
   const panelId = `cfg-panel-${id}`;
   return (
-    <div className="cfg-cell">
-      <button type="button" className={`pane cfg-tile${on ? " is-on" : ""}`} aria-pressed={on} aria-expanded={open} aria-controls={panelId} onClick={onClick}>
+    <div className={`cfg-cell${open ? " is-stage" : anyOpen ? " is-tucked" : ""}`}>
+      <button type="button" data-tile={id} className={`pane cfg-tile${on ? " is-on" : ""}`} aria-pressed={on} aria-expanded={open} aria-controls={panelId} onClick={onClick}>
         <span className="cfg-tick" aria-hidden>✓</span>
         <span className="cfg-tag">{tag}</span>
         <span className="cfg-name">{name}</span>
@@ -637,6 +640,7 @@ function ConfigTile({
       <div id={panelId} className={`cfg-expand${open ? " is-open" : ""}`} inert={!open}>
         <div className="cfg-expand-inner">
           <div className="cfg-info">
+            <button type="button" className="cfg-back" onClick={onBack}><span aria-hidden>←</span> {c.s2.showAll}</button>
             <p className="cfg-info-title">{panel.title}</p>
             <ul>{panel.items.map((i) => <li key={i}>{i}</li>)}</ul>
             <a className="cfg-demo" href={demoHref} target="_blank" rel="noopener">{demoLabel ?? c.s2.demo} ↗</a>
@@ -784,6 +788,39 @@ function StepPlanAndType({ data, patch }: StepProps) {
   /** One tile open at a time; tapping the open one closes it. */
   const [open, setOpen] = useState<TileId | null>(null);
   const [customOpen, setCustomOpen] = useState(() => data.customRequest !== "");
+
+  /**
+   * WEB-041: FLIP. Before the open tile changes we record where every tile is on screen (including
+   * any transform still running, so a second tap mid-move starts from where the tile visibly is).
+   * After the layout changes we slide each tile from its old spot to its new one (translate only,
+   * so text is never stretched). 380 ms, ease-out; skipped when the visitor prefers reduced motion.
+   */
+  const gridRef = useRef<HTMLDivElement>(null);
+  const firstRects = useRef<Map<string, DOMRect> | null>(null);
+  const recordRects = () => {
+    const map = new Map<string, DOMRect>();
+    gridRef.current?.querySelectorAll<HTMLElement>("[data-tile]").forEach((el) => map.set(el.dataset.tile!, el.getBoundingClientRect()));
+    firstRects.current = map;
+  };
+  useLayoutEffect(() => {
+    const first = firstRects.current;
+    firstRects.current = null;
+    const grid = gridRef.current;
+    if (!first || !grid || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    grid.querySelectorAll<HTMLElement>("[data-tile]").forEach((el) => {
+      const from = first.get(el.dataset.tile!);
+      if (!from) return;
+      el.getAnimations().forEach((a) => a.cancel());
+      const to = el.getBoundingClientRect();
+      const dx = from.left - to.left;
+      const dy = from.top - to.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      el.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }],
+        { duration: 380, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+      );
+    });
+  }, [open]);
   const site: "" | "website" | "website_basic" = data.plan === "website" || data.plan === "website_basic" ? data.plan : "";
   const wantsWebsite = site !== "";
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
@@ -808,7 +845,12 @@ function StepPlanAndType({ data, patch }: StepProps) {
     else if (next.ai) patch({ plan: "ai_only", addons, teamMembers: 0 });
     else patch({ plan: "", addons: [], teamMembers: 0 });
   };
+  const showAll = () => {
+    recordRects();
+    setOpen(null);
+  };
   const pickTile = (id: TileId) => {
+    recordRects();
     if (data.plan === TILE_PLAN[id]) {
       setOpen((cur) => (cur === id ? null : id));
       return;
@@ -860,16 +902,16 @@ function StepPlanAndType({ data, patch }: StepProps) {
 
       <div className="cfg-layout">
         <div className="cfg-main">
-          <div className="cfg-grid cfg-grid-3" role="group" aria-label={t.title}>
-            <ConfigTile id="basic" on={data.plan === "website_basic"} open={open === "basic"} onClick={() => pickTile("basic")}
+          <div ref={gridRef} className={`cfg-grid cfg-grid-3${open ? " has-stage" : ""}`} role="group" aria-label={t.title}>
+            <ConfigTile id="basic" on={data.plan === "website_basic"} open={open === "basic"} anyOpen={open !== null} onBack={showAll} onClick={() => pickTile("basic")}
               tag={t.tagBasic} name={t.websiteName} body={t.basicBody} points={t.basicPoints}
               {...tilePrice(PRICING.basicSetupRegular, PRICING.basicMonthlyRegular)}
               panel={c.info.basic} demoHref="/s/paws-pantry" />
-            <ConfigTile id="booking" on={data.plan === "website"} open={open === "booking"} onClick={() => pickTile("booking")}
+            <ConfigTile id="booking" on={data.plan === "website"} open={open === "booking"} anyOpen={open !== null} onBack={showAll} onClick={() => pickTile("booking")}
               tag={t.tagBooking} name={t.onlineBookingName} body={t.onlineBookingSub} points={t.bookingPoints}
               {...tilePrice(PRICING.setupRegular, PRICING.monthlyRegular)}
               panel={c.info.booking} demoHref="/s/stillwater" />
-            <ConfigTile id="ai" on={data.plan === "ai_only"} open={open === "ai"} onClick={() => pickTile("ai")}
+            <ConfigTile id="ai" on={data.plan === "ai_only"} open={open === "ai"} anyOpen={open !== null} onBack={showAll} onClick={() => pickTile("ai")}
               tag={t.tagAlone} name={t.aiTileName} body={t.aiTileBody}
               pointsTitle={t.aiSetupTitle} points={[...t.aiSetupItems, t.aiTileTexts(AI_TILE.texts)]}
               {...tilePrice(AI_TILE.setup, AI_TILE.monthly)}
