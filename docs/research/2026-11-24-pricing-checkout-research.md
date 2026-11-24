@@ -8,6 +8,7 @@ Checked 24 Nov 2026 on vendor pages. Research only. "Unverified" means it was no
 2. **Squarespace** ([pricing](https://www.squarespace.com/pricing)). Four columns. Core is "Recommended". Monthly price struck beside annual (US: $39/mo beside $29/mo). Cells say Included or Not included. "We make it simple to start—and stop—your plan at any time." Their Canada list puts CA$ on every price ([list](https://www.squarespace.com/pricing.txt)).
 3. **Square Appointments, Canada** ([pricing](https://squareup.com/ca/en/appointments/pricing)). Free $0, Plus $35, Premium $85. Labels on the left, Included in the cells. US page: Plus is "Best value" ([US](https://squareup.com/us/en/appointments/pricing)). Phone layout unverified.
 4. **Jobber** ([pricing](https://www.getjobber.com/pricing/)). "The Connect plan is our most popular plan" ([help](https://help.getjobber.com/en/articles/the-connect-plan/), 18 Nov 2026). Team size, three ways to pay, prices in USD. Blog dollar figures unverified.
+
 **Ours.** Labels left, three columns with a gap, summary on the right. Struck regular price, then CHRISTMAS ("60% off, 12 months up front"). Rows: Setup, Monthly, Texts, AI minutes, packs ($5/100 texts, $29/100 minutes, never discounted). Cells: ✓, ✗, or a number. "Most shops" on the middle column only if fair. At 380 px, one plan at a time and the summary below. Currency top right. Refund line under the table.
 
 ## 2. Currency
@@ -50,7 +51,7 @@ The cap is **per workspace**. Not per account, per agent, or per number.
 
 [Workspaces](https://docs.retellai.com/accounts/workspace): an agency should "create one workspace per client". A product that resells Retell should "keep all Retell resources in a single workspace". There is no API to create a workspace.
 
-**For us.** One workspace shares 20 across every shop. Not 5 per shop, and not 20 per number. Say **5 calls at once per business** on the pricing page only, and enforce it ourselves (app check unverified). Four shops at 5 fill the free 20. More is $8 a month per slot, or burst at $0.10/min for the whole call. A workspace per shop isolates 20, with a card and hand setup. First customers: one workspace, our cap of 5. Do not advertise 20.
+**For us.** One workspace shares 20 across every shop. Not 5 per shop, and not 20 per number. Say **5 calls at once per business** on the pricing page only, and enforce it ourselves (app check unverified). Four shops at 5 fill the free 20. More is $8 a month per slot, or burst at $0.10/min for the whole call. First customers: one workspace, our cap of 5. Do not advertise 20.
 
 ## Recommendations
 
