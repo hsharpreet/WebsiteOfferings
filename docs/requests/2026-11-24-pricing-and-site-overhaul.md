@@ -19,3 +19,15 @@
 6. **Contact page:** add the phone **403-713-1007** (VoIP.ms, Red Deer AB; caller ID shows "bookfront ca").
 7. **Contact form bug:** "Send message" opens Outlook/Chrome (a `mailto:` in `components/portal/AboutView.tsx`). Make it send directly from the server (same email setup the sign-up webhook uses) and show a "sent" message.
 Holds still in force: no live Stripe changes until pricing is final (D-006); no deploy without the owner.
+
+## Owner answers (2026-11-24, Telegram)
+- Calls at once: the owner thought 20 was per number. HQ explained that Retell concurrency is per account, shared by every agent. Research the limits and the cost of more (in WEB-048). Until confirmed, the site says **5 calls at once per business**.
+- Custom AI Receptionist: **$2,000 setup + $450/mo**. **Go ahead with Stripe** once pricing is final (HQ does it on the server with the owner).
+- Packs: **100 texts $5, 100 minutes $29**, standard AI only. **No packs or prices for Premium**: premium models and custom agents are "reach out for custom pricing" (setup may be about 2x, quoted per business).
+- Refunds: within 7 days a **full refund including setup**. After that, cancel anytime: charge up to the cancel day and **refund the unused prepaid time**; setup is kept. **Highlight "no lock-in, cancel anytime"** even though the year is paid up front. Manual refunds in Stripe are fine.
+  (The old wording "a prepaid year runs to its end" is in the order page's "Included with your order" box; replace it everywhere.)
+- Remove prices from all pages except /pricing. The **home page may say "Websites from $20/mo"** ($50 with 60% off).
+- New: **checkout research only**: can sign-up have fewer steps? The owner's wife finds it too many. Recommend, don't change.
+- New: after pricing is done, **update our own Bookfront AI receptionist** (Retell agent) with the new pricing.
+- New: **Demos page:** should the "Booking texts + AI receptionist, try the live demo" group move up? (HQ recommends moving it to the top.)
+- New: **/leads dashboard:** add a **"Pricing table" tab** reusing the same table as /pricing, and **simplify "What to say"** into short phrases you can read during a call.

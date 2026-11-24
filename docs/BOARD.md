@@ -14,14 +14,6 @@ kanban-plugin: basic
 
 ## Backlog
 
-- [ ] WEB-045 Contact form sends directly (no mail app): server route + "sent" message — bug from owner 2026-11-24 — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#7)
-- [ ] WEB-046 Contact us: add phone 403-713-1007 (VoIP.ms, Red Deer) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#6)
-- [ ] WEB-047 Rename "AI receptionist" → "Custom AI Receptionist" site-wide (EN/FR/ES) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#2)
-- [ ] WEB-048 [research] Comparison-table pricing examples (Google One/AI style), CAD display and refund-wording best practice — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
-- [ ] WEB-049 Pricing page: 3-column comparison table + order window, packs, coupon/refund lines, CAD note; remove prices and fluff from all other pages; calls-at-once on one page — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1, #3)
-- [ ] WEB-050 Pricing rules in code: minute pack $29/100, coupon excludes packs, prorated refund wording in Terms (EN/FR/ES); no live Stripe (D-006) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
-- [ ] WEB-051 /request step 2: plain 3 tiles (replace WEB-041 animation); animated add-on → "additional charges may apply" — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#4)
-- [ ] WEB-052 [design] Colour + font refresh: 2–3 palette options from Velvet Nails / Townhomes demos (WCAG AA), larger base font; owner picks, then apply site-wide; Stripe branding after — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#5)
 - [ ] WEB-035 [idea] "No marketplace fees, keep your clients" comparison page and 3-staff cost one-pager vs Vagaro/Booksy — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-036 [idea] Google Business Profile setup included at go-live (onboarding checklist step) — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-037 [idea] Free trial or listen-first demo for the AI receptionist (rivals offer 7-day trials) — research: docs/research/2026-11-23-scan.md
@@ -39,6 +31,19 @@ kanban-plugin: basic
 
 ## Ready
 
+- [ ] WEB-045 Contact form sends directly (no mail app): server route + "sent" message — bug from owner 2026-11-24 — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#7)
+- [ ] WEB-046 Contact us: add phone 403-713-1007 (VoIP.ms, Red Deer) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#6)
+- [ ] WEB-047 Rename "AI receptionist" → "Custom AI Receptionist" site-wide (EN/FR/ES) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#2)
+- [ ] WEB-048 [research] Comparison-table pricing examples (Google One/AI style), CAD display and refund-wording best practice — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
+- [ ] WEB-049 Pricing page: 3-column comparison table + order window, packs, coupon/refund lines, CAD note; remove prices and fluff from all other pages; calls-at-once on one page — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1, #3)
+- [ ] WEB-050 Pricing rules in code: minute pack $29/100, coupon excludes packs, prorated refund wording in Terms (EN/FR/ES); no live Stripe (D-006) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
+- [ ] WEB-051 /request step 2: plain 3 tiles (replace WEB-041 animation); animated add-on → "additional charges may apply" — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#4)
+- [ ] WEB-052 [design] (PROPOSAL ONLY until the owner picks an option) Colour + font refresh: 2–3 palette options from Velvet Nails / Townhomes demos (WCAG AA), larger base font; owner picks, then apply site-wide; Stripe branding after — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#5)
+- [ ] WEB-053 [research] Shorter sign-up/checkout: how few steps can /request have? Recommend only, no changes — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
+- [ ] WEB-054 Update Bookfront's own AI receptionist (Retell agent prompt) with the new pricing, after WEB-049/050 — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
+- [ ] WEB-055 Demos page: move "Booking texts + AI receptionist, try the live demo" to the top — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
+- [ ] WEB-056 /leads: "Pricing table" tab using the same table component as /pricing — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
+- [ ] WEB-057 /leads: simplify "What to say" into short call-friendly phrases — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
 
 ## In Progress
 
