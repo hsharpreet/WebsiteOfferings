@@ -13,7 +13,7 @@ import {
  *   monthly item (fixed recurring Stripe prices). Stripe bills the monthly items again on the same
  *   day each month. Cancel anytime.
  * - CHRISTMAS (prepaid year): today's invoice = the one-time lines at 40% + one "12 months prepaid"
- *   line per monthly item (40%, Premium AI at full price), all inline `price_data`. The regular
+ *   line per monthly item (40%), all inline `price_data`. The regular
  *   recurring prices start with `subscription_data.trial_end` 12 months after the order, so the
  *   first monthly charge is month 13, at the regular price. Stripe charges one-time items at once
  *   even when the subscription starts with a trial ("Combining trials with add_invoice_items",
@@ -40,7 +40,7 @@ export interface CheckoutInput {
   notes?: string;
   /** Defaults to "website". */
   plan?: Plan;
-  /** See QuoteInput.addons ("ai_receptionist", "ai_premium", "animated", "ai_booking"). */
+  /** See QuoteInput.addons ("ai_receptionist"; "ai_premium", "animated" and "ai_booking" are ignored: no price). */
   addons: string[];
   delivery: "standard" | "priority";
   /** Extra team members beyond the one included (booking plan only; clamped to 0..20). */
@@ -65,12 +65,8 @@ export interface CheckoutConfig {
   priceAiReceptionist: string;
   /** Recurring: AI receptionist with a website ($359.99). Required when the AI is ordered with a website. */
   priceAiReceptionistBundle?: string;
-  /** Recurring: Premium AI model ($49/mo). */
-  priceAiPremium?: string;
   /** Recurring: managed .ca domain ($4.99/mo). */
   priceManagedDomain?: string;
-  /** Recurring: "Animated design" upgrade ($9.99/mo). */
-  priceAnimated?: string;
   /** Recurring: extra team member ($19/mo each, quantity = members). */
   priceTeamMember?: string;
   /** Recurring: AI-only add-on "Phone bookings with text confirmations" ($49.99/mo). */
@@ -84,9 +80,7 @@ const RECURRING: Partial<Record<AnyQuoteKey, { field: keyof CheckoutConfig; env:
   basicMonthly: { field: "priceMonthlyBasic", env: "STRIPE_PRICE_MONTHLY_BASIC" },
   aiAlone: { field: "priceAiReceptionist", env: "STRIPE_PRICE_AI_RECEPTIONIST" },
   aiBundle: { field: "priceAiReceptionistBundle", env: "STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE" },
-  premium: { field: "priceAiPremium", env: "STRIPE_PRICE_AI_PREMIUM" },
   domain: { field: "priceManagedDomain", env: "STRIPE_PRICE_MANAGED_DOMAIN" },
-  animated: { field: "priceAnimated", env: "STRIPE_PRICE_ANIMATED" },
   teamMonthly: { field: "priceTeamMember", env: "STRIPE_PRICE_TEAM_MEMBER" },
   aiBookingMonthly: { field: "priceAiBooking", env: "STRIPE_PRICE_AI_BOOKING" },
 };
@@ -165,8 +159,6 @@ export interface BuiltCheckout {
 /** The add-on names (as the sign-up record reads them) for what the quote actually priced. */
 const ADDON_OF_KEY: Partial<Record<AnyQuoteKey, string>> = {
   aiBundle: "ai_receptionist",
-  premium: "ai_premium",
-  animated: "animated",
   aiBookingMonthly: "ai_booking",
 };
 

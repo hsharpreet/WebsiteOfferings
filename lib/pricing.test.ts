@@ -9,6 +9,8 @@ import {
   CHRISTMAS_PREPAID_MONTHS,
   clampTeamMembers,
   computeQuote,
+  CUSTOM_PRICING_TEXT,
+  PACKS,
   EXTRAS,
   FIRST_MONTH,
   firstMonthlyCharge,
@@ -63,26 +65,28 @@ describe("ADR 0021 numbers", () => {
     expect([PRICING.basicSetupRegular, PRICING.basicMonthlyRegular]).toEqual([500, 50]);
     expect([PRICING.setupRegular, PRICING.monthlyRegular]).toEqual([1000, 130]);
     expect([AI_RECEPTIONIST.setupFee, AI_RECEPTIONIST.regularMonthly, AI_RECEPTIONIST.bundleMonthly]).toEqual([1500, 400, 360]);
-    expect(EXTRAS.animatedMonthly).toBe(10);
-    expect(AI_RECEPTIONIST.premiumMonthly).toBe(49);
+    expect(EXTRAS).not.toHaveProperty("animatedMonthly");
+    expect(AI_RECEPTIONIST).not.toHaveProperty("premiumMonthly");
+    expect(CUSTOM_PRICING_TEXT).toMatch(/custom pricing/i);
   });
   it("splits the AI setup with a website so the combined setups are $1800 and $2250", () => {
     expect(PRICING.basicSetupRegular + AI_RECEPTIONIST.setupWithBasic).toBe(BUNDLE_SETUP.basicAi);
     expect(PRICING.setupRegular + AI_RECEPTIONIST.setupWithBooking).toBe(BUNDLE_SETUP.bookingAi);
     expect([BUNDLE_SETUP.basicAi, BUNDLE_SETUP.bookingAi]).toEqual([1800, 2250]);
   });
-  it("includes 300 AI minutes as 200 + 100 bonus, $0.35 over, 500 for $149, 5 calls at once", () => {
+  it("includes 300 AI minutes as 200 + 100 bonus, no per-minute overage, 100-minute pack for $29, 5 calls at once", () => {
     expect(AI_RECEPTIONIST.baseMinutes + AI_RECEPTIONIST.bonusMinutes).toBe(AI_RECEPTIONIST.includedMinutes);
     expect(AI_RECEPTIONIST.includedMinutes).toBe(300);
-    expect(AI_RECEPTIONIST.overagePerMinute).toBe(0.35);
-    expect([AI_RECEPTIONIST.extraPackMinutes, AI_RECEPTIONIST.extraPackPrice]).toEqual([500, 149]);
+    expect(AI_RECEPTIONIST).not.toHaveProperty("overagePerMinute");
+    expect([AI_RECEPTIONIST.extraPackMinutes, AI_RECEPTIONIST.extraPackPrice]).toEqual([100, 29]);
+    expect(PACKS).toEqual({ texts: { size: 100, price: 5 }, minutes: { size: 100, price: 29 } });
     expect(AI_RECEPTIONIST.simultaneousCalls).toBe(5);
   });
   it("texts, team members, cancel terms", () => {
     expect(SMS_ALLOWANCE).toMatchObject({ included: 500, perMember: 300, blockSize: 100, blockPrice: 5, oneTextChars: 160 });
     expect(TEAM_MEMBERS).toMatchObject({ setupFee: 50, monthly: 20, textsEach: 300 });
     expect(AI_BOOKING).toMatchObject({ key: "ai_booking", setupFee: 500, monthly: 50, texts: 500 });
-    expect(CANCEL).toMatchObject({ days: 7, perMinute: 0.35, perText: 0.05, freeMinutes: 100, freeTexts: 100, refundsSetup: true });
+    expect(CANCEL).toMatchObject({ days: 7, perMinute: 0.35, perText: 0.05, freeMinutes: 100, freeTexts: 100, refundsSetup: true, keepsSetupAfter: true, refundsUnusedPrepaid: true });
   });
   it("first-month fees without a code are setup + month 1", () => {
     expect(FIRST_MONTH.basic).toBe(550);
@@ -137,10 +141,12 @@ describe("computeQuote without a code: setup + first month today, then monthly",
     expect(r.dueNowLines.find((l) => l.key === "aiSetup")?.payable).toBe(1250);
     expect(r.monthlyPayable).toBe(130 + 360);
   });
-  it("adds priority, animated, managed domain and Premium", () => {
+  it("adds priority and managed domain; animated and Premium have no price and are ignored", () => {
     const r = q({ addons: ["ai_receptionist", "ai_premium", "animated"], delivery: "priority", domain: "managed" });
     expect(r.dueNowPayable).toBe(2250 + 249);
-    expect(r.monthlyPayable).toBe(Math.round((130 + 10 + 5 + 360 + 49) * 100) / 100);
+    expect(r.monthlyPayable).toBe(130 + 5 + 360);
+    expect(r.monthlyLines.map((l) => l.key)).not.toContain("animated");
+    expect(r.monthlyLines.map((l) => l.key)).not.toContain("premium");
   });
   it("ignores website extras on the AI alone, and Premium without the AI", () => {
     const ai = q({ plan: "ai_only", delivery: "priority", domain: "managed", addons: ["animated"], teamMembers: 3 });
@@ -180,16 +186,21 @@ describe("computeQuote with CHRISTMAS: a prepaid year", () => {
     expect(r.todayPayable).toBe(Math.round((900 + 12 * (52 + 144)) * 100) / 100);
     expect(r.monthlyLater).toBe(130 + 360);
   });
-  it("prepays Premium AI at full price: 12 x $49", () => {
+  it("ignores Premium AI (no price): same total as the AI tile", () => {
     const r = xmas({ plan: "ai_only", addons: ["ai_premium"] });
-    expect(r.monthlyPayable).toBe(180 + 49);
-    expect(r.todayPayable).toBe(Math.round((800 + 12 * 229) * 100) / 100);
-    expect(r.monthlyLines.find((l) => l.key === "premium")?.discounted).toBe(false);
+    expect(r.monthlyPayable).toBe(180);
+    expect(r.todayPayable).toBe(2960);
+    expect(r.monthlyLines.find((l) => l.key === "premium")).toBeUndefined();
   });
-  it("discounts priority, animated and the managed domain", () => {
+  it("discounts priority and the managed domain; animated is ignored", () => {
     const r = xmas({ plan: "website_basic", addons: ["animated"], delivery: "priority", domain: "managed" });
     expect(r.dueNowPayable).toBe(Math.round((200 + 99.6) * 100) / 100);
-    expect(r.monthlyPayable).toBe(20 + 4 + 2);
+    expect(r.monthlyPayable).toBe(20 + 2);
+  });
+  it("never discounts packs: flat $5 / $29, no launch price", () => {
+    expect(PACKS.texts.price).toBe(5);
+    expect(PACKS.minutes.price).toBe(29);
+    expect(JSON.stringify(PACKS)).not.toMatch(/launch/i);
   });
   it("is not applied after the offer ends: the order is setup + month 1 again", () => {
     const r = computeQuote({ addons: [], delivery: "standard", code: "CHRISTMAS", now: CHRISTMAS_ENDS_MS });
@@ -274,10 +285,10 @@ describe("money", () => {
 });
 
 describe("renew the year at 30% off (ADR 0022)", () => {
-  it("keeps whole dollars and leaves Premium AI at full price", async () => {
+  it("keeps whole dollars; Premium AI has no price so it adds nothing", async () => {
     const { renewalPrice, renewalMonthly, computeQuote: cq } = await import("@/lib/pricing");
     expect([renewalPrice(50), renewalPrice(130), renewalPrice(400), renewalPrice(360), renewalPrice(20), renewalPrice(10)]).toEqual([35, 91, 280, 252, 14, 7]);
     const r = cq({ plan: "ai_only", addons: ["ai_premium"], delivery: "standard", code: "CHRISTMAS", now: Date.UTC(2026, 10, 20) });
-    expect(renewalMonthly(r)).toBe(280 + 35 + 49);
+    expect(renewalMonthly(r)).toBe(280 + 35);
   });
 });

@@ -38,10 +38,11 @@ describe("order tiles quote (WEB-039)", () => {
     expect(booking.monthlyRegular).toBe(PRICING.monthlyRegular + AI.bundleMonthly);
   });
 
-  it("Premium adds its monthly fee and is never discounted by CHRISTMAS", () => {
+  it("Premium has no price: the add-on is ignored", () => {
     const plain = q("ai_only", [], "CHRISTMAS");
     const prem = q("ai_only", ["ai_premium"], "CHRISTMAS");
-    expect(prem.monthlyPayable - plain.monthlyPayable).toBe(AI.premiumMonthly);
+    expect(prem.monthlyPayable).toBe(plain.monthlyPayable);
+    expect(prem.todayPayable).toBe(plain.todayPayable);
   });
 
   it("CHRISTMAS: every tile is 60% off setup and monthly, prepaid 12 months", () => {

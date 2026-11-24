@@ -5,24 +5,41 @@
  *   Business website (plan `website_basic`): setup $500, then $50/mo.
  *   Business website with online booking (plan `website`): setup $1,000, then $130/mo, 500 texts a
  *     month; extra team members +$50 setup and +$20/mo each (300 more texts each).
- *   AI receptionist: setup $1,500, then $400/mo ($360/mo with a website, 10% off). Setup with
- *     a website is a combined total: website + AI $1,800, booking + AI $2,250.
- *   AI-only add-on "Phone bookings with text confirmations": +$500 setup, +$50/mo, 500 texts.
- *   Animated design upgrade: +$10/mo on either website. Premium AI model: +$49/mo.
+ *   AI receptionist (tile, plan `ai_only`): $2,000 setup, then $450/mo, with phone bookings and 500
+ *     texts a month always included (= AI $1,500 + $400/mo, plus "Phone bookings" $500 + $50/mo;
+ *     D-002). With a website the AI line is $360/mo (10% off). Setup with a website is a combined
+ *     total: website + AI $1,800, booking + AI $2,250.
+ *   Packs (flat, never discounted, see PACKS): 100 texts $5, 100 AI minutes $29 (standard AI only).
+ *     No per-minute overage price.
+ *   NO PRICE (2026-11-24 owner answers): Premium AI model, custom agents and the animated design
+ *     upgrade are "reach out for custom pricing" (CUSTOM_PRICING_TEXT), quoted per business.
  *
  * WITHOUT a code: setup + the first month are paid on the day of the order, then monthly from one
  * month later. Cancel anytime.
  *
  * WITH the code CHRISTMAS (to 31 Dec 2026, first 1,000 businesses): only as a PREPAID YEAR. Today =
- * 40% of every one-time fee + 12 x 40% of every discounted monthly item + 12 x the full price of the
- * never-discounted ones (Premium AI). From month 13 the regular monthly prices are billed monthly.
- * There is no discount for monthly payers. Premium AI and minute packs are never discounted.
+ * 40% of every one-time fee + 12 x 40% of every monthly item. From month 13 the regular monthly
+ * prices are billed monthly. There is no discount for monthly payers. CHRISTMAS applies to setup +
+ * monthly only, never to packs.
  *
- * Cancelling (ADR 0021): within 7 days of the order, a full refund of everything paid (setup
- * included, on every plan), less use over 100 AI minutes ($0.35/min) or 100 texts ($0.05 each).
- * After 7 days: monthly payers cancel anytime and billing stops; a prepaid year is not refunded
- * and the service runs to its end.
+ * Cancelling (ADR 0021, updated 2026-11-24): within 7 days of the order, a full refund of everything
+ * paid (setup included, on every plan), less use over 100 AI minutes ($0.35/min) or 100 texts
+ * ($0.05 each). After 7 days: cancel anytime (no lock-in, even on a prepaid year). We charge up to
+ * the cancel day and refund the unused prepaid time; the setup fee is kept. Refunds are done by
+ * hand in Stripe.
  */
+
+/** Wording for anything with no listed price (premium AI model, custom agents, animated design). */
+export const CUSTOM_PRICING_TEXT = "Reach out for custom pricing";
+
+/**
+ * Flat top-up packs (owner, 2026-11-24). Never discounted: no CHRISTMAS price, no launch price.
+ * Texts are billed in blocks at month end; minutes are standard AI only, used after the included minutes.
+ */
+export const PACKS = {
+  texts: { size: 100, price: 5 },
+  minutes: { size: 100, price: 29 },
+} as const;
 
 /** Price with the 60% CHRISTMAS discount, rounded to the cent the way Stripe rounds it. */
 export function launchPrice(regular: number): number {
@@ -118,8 +135,8 @@ export const FIRST_MONTH = {
 /**
  * AI receptionist (Retell). Our cost is per minute (about C$0.16 Standard, C$0.22 Premium), so
  * the plan defines what is included: "200 minutes + 100 bonus" (300) a month on the Standard model.
- * Over 300: $0.35/min, or a 500-minute pack for $149. Never discounted: Premium model, packs.
- * Setup $1,500 alone; with a website the AI setup line is the difference to the combined total
+ * Over 300: a 100-minute pack for $29 (PACKS), never discounted. Premium model and custom agents have
+ * no price (CUSTOM_PRICING_TEXT). Setup $1,500 alone (the tile adds Phone bookings: $2,000 / $450); with a website the AI setup line is the difference to the combined total
  * ($1,300 with the Business website -> $1,800; $1,250 with booking -> $2,250).
  */
 export const AI_RECEPTIONIST = {
@@ -148,13 +165,9 @@ export const AI_RECEPTIONIST = {
   baseMinutes: 200,
   /** The "+100 bonus" part of the allowance, as marketed. */
   bonusMinutes: 100,
-  /** Price per minute over the included minutes, Standard model. */
-  overagePerMinute: 0.35,
-  /** Upgrade to a stronger model (Claude 5.5 Sonnet / GPT 6.1 Sol) for complex calls. Never discounted. */
-  premiumMonthly: 49,
-  /** Extra minutes are sold as a pack, used after the included minutes in the same month. Never discounted. */
-  extraPackMinutes: 500,
-  extraPackPrice: 149,
+  /** Extra minutes are sold only as a pack (PACKS.minutes: 100 for $29), used after the included minutes. Never discounted. No per-minute overage. */
+  extraPackMinutes: PACKS.minutes.size,
+  extraPackPrice: PACKS.minutes.price,
   /** Plain-language size of the allowance: minutes at a typical 2.5-minute call. */
   includedCalls: 120,
   /** Calls one business can have at once. Retell allows 20 per account across all customers (+US$8/mo each). */
@@ -166,7 +179,8 @@ export const AI_RECEPTIONIST = {
 /**
  * The 7-day no-questions cancellation (ADR 0020, amounts ADR 0021). Cancel within `days` of the
  * order and we refund everything paid, setup included on every plan, keeping only use beyond the
- * free allowance, at these rates.
+ * free allowance, at these rates. After `days`: cancel anytime; charged to the cancel day, unused
+ * prepaid time refunded, setup kept (owner, 2026-11-24).
  */
 export const CANCEL = {
   days: 7,
@@ -176,6 +190,10 @@ export const CANCEL = {
   perText: 0.05,
   /** The 7-day refund includes the setup fee, on every plan (ADR 0021). */
   refundsSetup: true,
+  /** After the 7 days the setup fee is kept. */
+  keepsSetupAfter: true,
+  /** After the 7 days unused prepaid time is refunded (no lock-in). */
+  refundsUnusedPrepaid: true,
 } as const;
 
 /**
@@ -189,9 +207,9 @@ export const SMS_ALLOWANCE = {
   /** Extra texts a month per extra team member. */
   perMember: 300,
   /** Extra texts are billed in blocks of this many, at month end. */
-  blockSize: 100,
+  blockSize: PACKS.texts.size,
   /** Price of one block of extra texts. */
-  blockPrice: 5,
+  blockPrice: PACKS.texts.price,
   /** Characters in one text (one GSM-7 segment). */
   oneTextChars: 160,
   /** Same as `included` (older name). */
@@ -260,13 +278,7 @@ export const EXTRAS = {
   domainReleaseFee: 50,
   /** A custom logo designed for the business, on request. A simple text logo is free. */
   logoDesign: 49,
-  /**
-   * "Animated design" upgrade on either website plan (Harry, 2026-11-17): the scroll scenes and
-   * motion of the five original demos. $10 a month, 60% off with CHRISTMAS ($4), so the code
-   * leaves it at about $4 (Harry, 2026-11-17). Same Stripe product as the website monthly fee.
-   */
-  animatedMonthly: 10,
-  animatedLaunch: launchPrice(10),
+  /** The "Animated design" upgrade has no price (2026-11-24): available on request, charges may apply (CUSTOM_PRICING_TEXT). */
   /** Languages included in a website; more are quoted. */
   includedLanguages: 2,
   extraRevision: 25,
@@ -336,8 +348,8 @@ export interface QuoteInput {
   /** Defaults to "website". */
   plan?: Plan;
   /**
-   * "ai_receptionist" (website plans only — implied on ai_only), "ai_premium" (with the AI),
-   * "animated" (website plans only). "ai_booking" is accepted but redundant: plan ai_only always includes it.
+   * "ai_receptionist" (website plans only, implied on ai_only). "ai_premium", "animated" and
+   * "ai_booking" are accepted but ignored: premium and animated have no price, and plan ai_only always includes booking.
    */
   addons: string[];
   delivery: Delivery;
@@ -353,7 +365,9 @@ export interface QuoteInput {
 /** Stable id of a quote line, so the sign-up form can show it in any language. */
 export type QuoteKey =
   | "basicSetup" | "bookingSetup" | "priority" | "basicMonthly" | "bookingMonthly" | "animated"
-  | "domain" | "aiSetup" | "aiBundle" | "aiAlone" | "premium";
+  | "domain" | "aiSetup" | "aiBundle" | "aiAlone"
+  /** "animated" and "premium" are retired (no price, 2026-11-24) and never produced; kept so label dictionaries still compile. */
+  | "premium";
 
 /**
  * Line ids added by ADR 0021 (team members, Phone bookings). Kept out of QuoteKey so the existing
@@ -377,7 +391,7 @@ interface QuoteLineFields {
   later: number;
   /** How many units the line is for (extra team members); 1 otherwise. */
   quantity?: number;
-  /** False for items CHRISTMAS never discounts (Premium AI model). */
+  /** False for items CHRISTMAS never discounts (none now; packs are not quote lines). */
   discounted?: boolean;
 }
 
@@ -469,7 +483,7 @@ export function clampTeamMembers(n: unknown): number {
  * Stripe session from it).
  * Without a code: today = one-time items + the first month of every monthly item; monthly billing
  * from one month later. With CHRISTMAS (ADR 0021): today = 40% of every one-time item + 12 months
- * of every monthly item at 40% (the Premium AI model at full price); regular monthly from month 13.
+ * of every monthly item at 40%; regular monthly from month 13. Packs are not quote lines (PACKS).
  * Referral pricing is applied by Harry after the referral is confirmed (ADR 0011).
  */
 export function computeQuote(input: QuoteInput): Quote {
@@ -516,9 +530,6 @@ export function computeQuote(input: QuoteInput): Quote {
     if (teamMembers > 0) {
       monthlyLines.push(line("teamMonthly", `Extra team member${teamMembers > 1 ? "s" : ""} (${TEAM_MEMBERS.textsEach} texts a month each)`, TEAM_MEMBERS.monthly, true, TEAM_MEMBERS.monthly, teamMembers));
     }
-    if (input.addons.includes("animated")) {
-      monthlyLines.push(line("animated", "Animated design", EXTRAS.animatedMonthly));
-    }
     if (input.domain === "managed") {
       monthlyLines.push(line("domain", ".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly));
     }
@@ -535,9 +546,6 @@ export function computeQuote(input: QuoteInput): Quote {
         : line("aiAlone", `Custom AI Receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly),
     );
     if (aiBooking) monthlyLines.push(line("aiBookingMonthly", `${AI_BOOKING.name} (${AI_BOOKING.texts} texts a month)`, AI_BOOKING.monthly));
-    if (input.addons.includes("ai_premium")) {
-      monthlyLines.push(line("premium", "Premium AI model", ai.premiumMonthly, false));
-    }
   }
 
   const prepaidMonths = codeApplied ? CHRISTMAS_PREPAID_MONTHS : 0;
@@ -594,7 +602,7 @@ export const PREPAID_YEAR = {
 
 /**
  * The monthly price of an order when its next year is paid up front (ADR 0022): 30% off every
- * discounted monthly line; items never discounted (Premium AI) stay at the full price.
+ * discounted monthly line; any line marked discounted:false stays at the full price.
  */
 export function renewalMonthly(quote: Pick<Quote, "allMonthlyLines">): number {
   return round2(quote.allMonthlyLines.reduce((sum, l) => sum + (l.discounted === false ? l.later : renewalPrice(l.later)), 0));

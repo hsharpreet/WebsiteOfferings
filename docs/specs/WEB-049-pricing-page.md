@@ -4,10 +4,10 @@ Brief: `docs/requests/2026-11-24-pricing-and-site-overhaul.md` (Owner answers ov
 
 ## Steps
 ### WEB-050 (backend-dev, first): lib/pricing.ts
-- [ ] 1. Minute pack = 100 min for $29; drop per-minute overage text/field; text pack 100 for $5
-- [ ] 2. CHRISTMAS never applies to packs (setup + monthly only); premium model and custom agents have no price ("custom pricing")
-- [ ] 3. AI tile $2,000 / $450 with texts + booking included (verify, already so)
-- [ ] 4. Update lib/pricing.test.ts, checkout.ts and other tests; list Stripe prices to create/archive in the Result
+- [x] 1. Minute pack = 100 min for $29; drop per-minute overage text/field; text pack 100 for $5
+- [x] 2. CHRISTMAS never applies to packs (setup + monthly only); premium model and custom agents have no price ("custom pricing")
+- [x] 3. AI tile $2,000 / $450 with texts + booking included (verify, already so)
+- [x] 4. Update lib/pricing.test.ts, checkout.ts and other tests; list Stripe prices to create/archive in the Result
 ### WEB-050 copy (frontend-dev): Terms EN/FR/ES
 - [ ] 5. Refund wording in lib/i18n/legal.ts, intake.ts, order box: 7 days full incl. setup; after: cancel anytime, charged to cancel day, unused prepaid refunded, setup kept. Remove "a prepaid year runs to its end" everywhere
 ### WEB-049 (frontend-dev): /pricing
