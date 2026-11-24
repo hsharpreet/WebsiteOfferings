@@ -58,3 +58,65 @@ export async function sendSms(to: string, body: string): Promise<SmsResult> {
     return { ok: false, error: "unreachable" };
   }
 }
+
+// ── VoIP.ms (demo-business texts; Bookfront's own texts stay on Twilio) ──
+const VOIPMS_URL = "https://voip.ms/api/v1/rest.php";
+/** VoIP.ms accepts at most 160 characters per sendSMS call. */
+const VOIPMS_MAX = 160;
+
+export function isVoipmsConfigured(): boolean {
+  return Boolean(process.env.VOIPMS_API_USER && process.env.VOIPMS_API_PASSWORD && process.env.VOIPMS_DID);
+}
+
+/** Splits at spaces or newlines into pieces of at most `max` characters. */
+export function splitForSms(body: string, max: number = VOIPMS_MAX): string[] {
+  const parts: string[] = [];
+  let rest = body.trim();
+  while (rest.length > max) {
+    let cut = Math.max(rest.lastIndexOf(" ", max), rest.lastIndexOf("\n", max));
+    if (cut < max / 2) cut = max;
+    parts.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+
+/** Sends one text from our VoIP.ms number. Same result shape as sendSms; `sid` is VoIP.ms's message id. */
+export async function sendSmsVoipms(to: string, body: string): Promise<SmsResult> {
+  const user = process.env.VOIPMS_API_USER;
+  const password = process.env.VOIPMS_API_PASSWORD;
+  const did = process.env.VOIPMS_DID?.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  if (!user || !password || !did) return { ok: false, error: "not_configured" };
+  const e164 = normalisePhone(to);
+  if (!e164) return { ok: false, error: "bad_number" };
+  const ids: string[] = [];
+  for (const message of splitForSms(body)) {
+    try {
+      const res = await fetch(VOIPMS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ api_username: user, api_password: password, method: "sendSMS", did, dst: e164.slice(2), message }),
+      });
+      const json = (await res.json()) as { status?: string; sms?: number | string };
+      if (!res.ok || json.status !== "success") {
+        console.error("[sms] voipms refused", res.status, json.status);
+        return { ok: false, error: json.status ?? String(res.status) };
+      }
+      ids.push(String(json.sms ?? ""));
+    } catch (err) {
+      console.error("[sms] voipms unreachable", err);
+      return { ok: false, error: "unreachable" };
+    }
+  }
+  return { ok: true, sid: ids.join(",") };
+}
+
+/** The demo shop's sender: VoIP.ms when its keys are set, otherwise Twilio. */
+export function demoProvider(): "voipms" | "twilio" {
+  return isVoipmsConfigured() ? "voipms" : "twilio";
+}
+
+export function sendDemoSms(to: string, body: string): Promise<SmsResult> {
+  return demoProvider() === "voipms" ? sendSmsVoipms(to, body) : sendSms(to, body);
+}

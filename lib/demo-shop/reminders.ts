@@ -32,7 +32,7 @@ export const DEMO_SHOP = {
 
 /** The exact consent wording beside the box on /demo-shop. Optional and never pre-ticked. */
 export const DEMO_SMS_CONSENT =
-  "Text me a confirmation and reminders about this call from Bookfront (Tru Agentic AI Inc.) at (855) 772-2650. " +
+  "Text me a confirmation, any change and reminders about this booking from Bookfront (Tru Agentic AI Inc.) on behalf of this demo shop. " +
   "Up to 6 texts for this booking. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Optional: you can book without it.";
 
 export type ReminderKind = "7d" | "3d" | "1d";
@@ -91,14 +91,16 @@ export function whenText(at: Date, timeZone: string = DEMO_SHOP.timeZone): strin
 }
 
 // ── The texts ────────────────────────────────────────────────────────
+// Every text starts "Bookfront: <business name>." and ends with the STOP line (WEB-043). The
+// business is a demo, so the words say who is really behind it. Kept near one 160-character text.
 const STOP = "Reply STOP to opt out.";
-const FIRST_TEXT_FOOTER = "Msg & data rates may apply. Reply STOP to opt out, HELP for help.";
-const call = `call with ${DEMO_SHOP.host}`;
+const HEAD = `Bookfront: ${DEMO_SHOP.name}.`;
+const booking = "booking";
 
 export interface TextContext {
   firstName: string;
   when: string;
-  /** The short manage link, e.g. https://bookfront.ca/d/ab12… */
+  /** The short link shown in a text, e.g. bookfront.ca/b/x7k2p (no https://). */
   url: string;
   confirmed: boolean;
 }
@@ -108,36 +110,31 @@ export function firstNameOf(fullName: string): string {
 }
 
 export function bookedText(c: TextContext): string {
-  return `Bookfront: Hi ${c.firstName}, your free 15-min ${call} is booked for ${c.when}. Change or cancel: ${c.url}\n${FIRST_TEXT_FOOTER}`;
+  return `${HEAD} Hi ${c.firstName}, your ${booking} is confirmed for ${c.when}. Confirm or change: ${c.url} ${STOP}`;
 }
 
 /** The 3-day text asks for a yes or no. The 1-day text asks again only if there is still no answer. */
 export function reminderText(kind: ReminderKind, c: TextContext): string {
-  if (kind === "7d") return `Bookfront: Your ${call} is in one week, ${c.when}. Change or cancel: ${c.url}\n${STOP}`;
-  if (kind === "3d") {
-    return c.confirmed
-      ? `Bookfront: Your ${call} is in 3 days, ${c.when}. Change or cancel: ${c.url}\n${STOP}`
-      : `Bookfront: Your ${call} is in 3 days, ${c.when}. Still coming? Tap to confirm or change: ${c.url}\n${STOP}`;
-  }
-  return c.confirmed
-    ? `Bookfront: Reminder: your ${call} is tomorrow, ${c.when}. See you then. Change or cancel: ${c.url}\n${STOP}`
-    : `Bookfront: Your ${call} is tomorrow, ${c.when}. Please tap to confirm or change: ${c.url}\n${STOP}`;
+  const ask = c.confirmed ? "Change or cancel" : "Confirm or change";
+  if (kind === "7d") return `${HEAD} Your ${booking} is in one week, ${c.when}. ${ask}: ${c.url} ${STOP}`;
+  if (kind === "3d") return `${HEAD} Your ${booking} is in 3 days, ${c.when}. ${ask}: ${c.url} ${STOP}`;
+  return `${HEAD} Reminder: your ${booking} is tomorrow, ${c.when}. ${ask}: ${c.url} ${STOP}`;
 }
 
 export function confirmedText(c: TextContext): string {
-  return `Bookfront: Thanks ${c.firstName}, you're confirmed for ${c.when}. Change or cancel: ${c.url}\n${STOP}`;
+  return `${HEAD} Thanks ${c.firstName}, you're confirmed for ${c.when}. Change or cancel: ${c.url} ${STOP}`;
 }
 
 export function rescheduledText(c: TextContext): string {
-  return `Bookfront: Your ${call} has moved to ${c.when}. Change or cancel: ${c.url}\n${STOP}`;
+  return `${HEAD} Hi ${c.firstName}, your ${booking} has moved to ${c.when}. Confirm or change: ${c.url} ${STOP}`;
 }
 
-export function cancelledText(c: Pick<TextContext, "when">): string {
-  return `Bookfront: Your ${call} on ${c.when} is cancelled. You won't get any more reminders. Book again anytime at bookfront.ca/demo-shop`;
+export function cancelledText(c: Pick<TextContext, "when" | "firstName">): string {
+  return `${HEAD} Hi ${c.firstName}, your ${booking} for ${c.when} is cancelled. Book again: bookfront.ca/demo-shop ${STOP}`;
 }
 
 /** A reminder sent on request from the manage page, so a visitor can see it without waiting days. */
 export function previewText(kind: ReminderKind, c: TextContext): string {
   const label = kind === "7d" ? "7-day" : kind === "3d" ? "3-day" : "1-day";
-  return reminderText(kind, c).replace("Bookfront: ", `Bookfront (preview of your ${label} reminder): `);
+  return reminderText(kind, c).replace(HEAD, `${HEAD} (Preview of your ${label} reminder)`);
 }

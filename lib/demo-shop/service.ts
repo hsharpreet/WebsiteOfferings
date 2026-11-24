@@ -24,7 +24,8 @@ import {
 import { bookable, dateInZone, fallbackSlots } from "@/lib/demo-shop/slots";
 import { dbCount, dbInsert, dbSelect, dbUpdate } from "@/lib/db";
 import { notifyRecipients, sendEmail } from "@/lib/email";
-import { displayPhone, sendSms } from "@/lib/sms";
+import { demoProvider, displayPhone, sendDemoSms } from "@/lib/sms";
+import { createShortLink, extendShortLink, shortDisplay } from "@/lib/short-links";
 import { addDays } from "@/lib/time/local";
 
 export interface DemoBooking {
@@ -39,6 +40,7 @@ export interface DemoBooking {
   cal_uid: string | null;
   reminders_sent: string[];
   previews_sent: number;
+  short_code?: string | null;
   created_at: string;
 }
 
@@ -61,8 +63,25 @@ export function manageUrl(token: string): string {
   return `${appUrl()}/d/${token}`;
 }
 
-function textContext(b: DemoBooking): TextContext {
-  return { firstName: firstNameOf(b.name), when: whenText(new Date(b.starts_at)), url: manageUrl(b.token), confirmed: b.status === "confirmed" };
+/** A short link stays live until two days after the booking's time. */
+const linkExpiry = (b: Pick<DemoBooking, "starts_at">) => new Date(new Date(b.starts_at).getTime() + 2 * 86_400_000);
+
+/** The link shown in this booking's texts: bookfront.ca/b/<code>, made once. Falls back to the full link if the database can't. */
+async function textLink(b: DemoBooking): Promise<string> {
+  if (b.short_code) return shortDisplay(b.short_code);
+  try {
+    const code = await createShortLink(manageUrl(b.token), linkExpiry(b));
+    await dbUpdate("demo_bookings", `id=eq.${b.id}`, { short_code: code });
+    b.short_code = code;
+    return shortDisplay(code);
+  } catch (err) {
+    console.error("[demo-shop] short link failed", err);
+    return manageUrl(b.token);
+  }
+}
+
+async function textContext(b: DemoBooking): Promise<TextContext> {
+  return { firstName: firstNameOf(b.name), when: whenText(new Date(b.starts_at)), url: await textLink(b), confirmed: b.status === "confirmed" };
 }
 
 // ── Slots ────────────────────────────────────────────────────────────
@@ -79,16 +98,22 @@ export async function openSlots(now: Date = new Date()): Promise<{ slots: string
 }
 
 // ── Texts ────────────────────────────────────────────────────────────
-async function text(b: DemoBooking, kind: string, body: string): Promise<boolean> {
+/** `body` is built lazily so no short link is made for a text that will not go out. */
+async function text(b: DemoBooking, kind: string, build: (c: TextContext) => string): Promise<boolean> {
   if (!b.sms_consent) return false;
+  // Someone who replied STOP to our VoIP.ms number is never texted, whatever the booking says.
+  const stopped = await dbCount("sms_optouts", `phone=eq.${enc(b.phone)}`).catch(() => 0);
+  if (stopped > 0) return false;
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const sentToday = await dbCount("sms_log", `ok=is.true&created_at=gte.${enc(since)}`).catch(() => 0);
-  const result = sentToday >= LIMITS.textsPerDay ? { ok: false, error: "daily_cap" } : await sendSms(b.phone, body);
+  const body = build(await textContext(b));
+  const result = sentToday >= LIMITS.textsPerDay ? { ok: false, error: "daily_cap" } : await sendDemoSms(b.phone, body);
   await dbInsert("sms_log", {
     booking_id: b.id,
     kind,
     to_phone: b.phone,
     body,
+    provider: demoProvider(),
     twilio_sid: "sid" in result ? (result.sid ?? null) : null,
     ok: result.ok,
     error: result.error ?? null,
@@ -142,7 +167,7 @@ export async function createBooking(input: {
     return { error: "unavailable" };
   }
 
-  const texted = await text(booking, "booked", bookedText(textContext(booking)));
+  const texted = await text(booking, "booked", bookedText);
   await sendEmail({
     to: notifyRecipients(),
     replyTo: booking.email,
@@ -182,7 +207,7 @@ export async function confirmBooking(token: string): Promise<{ booking: DemoBook
   if (b.status === "cancelled" || isOver(b, new Date())) return { error: "closed" };
   if (b.status === "confirmed") return { booking: b };
   const booking = await save(b, { status: "confirmed" });
-  await text(booking, "confirmed", confirmedText(textContext(booking)));
+  await text(booking, "confirmed", confirmedText);
   return { booking };
 }
 
@@ -193,7 +218,7 @@ export async function cancelBooking(token: string): Promise<{ booking: DemoBooki
   if (isOver(b, new Date())) return { error: "closed" };
   if (b.cal_uid) await calCancel(b.cal_uid);
   const booking = await save(b, { status: "cancelled" });
-  await text(booking, "cancelled", cancelledText(textContext(booking)));
+  await text(booking, "cancelled", cancelledText);
   await sendEmail({
     to: notifyRecipients(),
     subject: `Demo shop: ${b.name} cancelled ${whenText(new Date(b.starts_at))}`,
@@ -222,7 +247,8 @@ export async function rescheduleBooking(token: string, startIso: string): Promis
   const from = whenText(new Date(b.starts_at));
   // A moved call starts fresh: reminders for the new time, and the new time counts as agreed.
   const booking = await save(b, { starts_at: iso, cal_uid: calUid, status: "confirmed", reminders_sent: [], created_at: now.toISOString() });
-  await text(booking, "rescheduled", rescheduledText(textContext(booking)));
+  if (booking.short_code) await extendShortLink(booking.short_code, linkExpiry(booking)).catch(() => undefined);
+  await text(booking, "rescheduled", rescheduledText);
   await sendEmail({
     to: notifyRecipients(),
     subject: `Demo shop: ${b.name} moved to ${whenText(new Date(iso))}`,
@@ -238,7 +264,7 @@ export async function previewReminder(token: string, kind: ReminderKind): Promis
   if (b.status === "cancelled" || isOver(b, new Date()) || !b.sms_consent) return { error: "closed" };
   if (b.previews_sent >= LIMITS.previewsPerBooking) return { error: "limit" };
   const booking = await save(b, { previews_sent: b.previews_sent + 1 });
-  const texted = await text(booking, `preview_${kind}`, previewText(kind, textContext(booking)));
+  const texted = await text(booking, `preview_${kind}`, (c) => previewText(kind, c));
   return { booking, texted };
 }
 
@@ -257,7 +283,7 @@ export async function runReminders(now: Date = new Date()): Promise<{ checked: n
     if (mark.length === 0) continue;
     // Record first, then send: a crash between the two skips one reminder instead of repeating it.
     const booking = await save(b, { reminders_sent: [...b.reminders_sent, ...mark] });
-    if (send && (await text(booking, `reminder_${send}`, reminderText(send, textContext(booking))))) sent += 1;
+    if (send && (await text(booking, `reminder_${send}`, (c) => reminderText(send, c)))) sent += 1;
   }
   return { checked: rows.length, sent };
 }
