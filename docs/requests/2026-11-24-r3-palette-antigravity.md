@@ -1,4 +1,4 @@
-# Run 3 (Antigravity): WEB-052 palette and font PROPOSAL (no app changes)
+# Run 3 (Grok; Antigravity failed on 2026-11-24): WEB-052 palette and font PROPOSAL (no app changes)
 
 ## Context (HQ's clean brief)
 The owner's wife finds bookfront.ca dull, with low contrast: dark, heavy colours (night navy and pole red today; see the CSS variables in `app/globals.css`).
