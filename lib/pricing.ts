@@ -135,10 +135,10 @@ export const AI_RECEPTIONIST = {
   setupWithBasic: 1300,
   /** AI setup line with the booking website: $2,250 combined - $1,000 website setup. */
   setupWithBooking: 1250,
-  /** AI alone, no code: setup + first month paid on the day of the order. */
-  firstMonth: round2(1500 + 400), // 1900
+  /** AI receptionist tile, no code: setup + first month on the day of the order ($2,000 + $450; booking and 500 texts always included, D-002). */
+  firstMonth: round2(1500 + 500 + 400 + 50), // 2450
   /** @deprecated No discounted first month any more (prepaid year only). Use PREPAID_YEAR.aiAlone. */
-  firstMonthLaunch: round2(launchPrice(1500) + launchPrice(400)),
+  firstMonthLaunch: round2(launchPrice(2000) + launchPrice(450)),
   /** Minutes included a month (baseMinutes + bonusMinutes). */
   includedMinutes: 300,
   /** The "200 minutes" part of the allowance, as marketed. */
@@ -216,8 +216,10 @@ export const TEAM_MEMBERS = {
 } as const;
 
 /**
- * AI-only add-on "Phone bookings with text confirmations" (addon key "ai_booking", ADR 0021):
- * the AI books into a calendar and texts the confirmation. Only on plan ai_only. CHRISTMAS applies.
+ * "Phone bookings with text confirmations" (key "ai_booking", ADR 0021): the AI books into a calendar
+ * and texts the confirmation. Since D-002 = B (2026-11-23) it is ALWAYS part of plan ai_only (not an
+ * add-on a customer picks): tile total $2,000 setup + $450/mo. CHRISTMAS applies. The line items stay
+ * separate so the existing Stripe prices (STRIPE_PRICE_AI_BOOKING) are unchanged.
  */
 export const AI_BOOKING = {
   /** The addon key in QuoteInput.addons / CheckoutInput.addons. */
@@ -229,6 +231,14 @@ export const AI_BOOKING = {
   monthlyLaunch: launchPrice(50),
   /** Texts a month included with the add-on. */
   texts: 500,
+} as const;
+
+/** The AI receptionist tile as the customer sees it: AI + Phone bookings + 500 texts (D-002 = B). */
+export const AI_TILE = {
+  plan: "ai_only",
+  setup: AI_RECEPTIONIST.setupFee + AI_BOOKING.setupFee, // 2000
+  monthly: AI_RECEPTIONIST.regularMonthly + AI_BOOKING.monthly, // 450
+  texts: AI_BOOKING.texts,
 } as const;
 
 /** Setup totals when the AI receptionist is ordered with a website (ADR 0021). */
@@ -324,7 +334,7 @@ export interface QuoteInput {
   plan?: Plan;
   /**
    * "ai_receptionist" (website plans only — implied on ai_only), "ai_premium" (with the AI),
-   * "animated" (website plans only), "ai_booking" (ai_only only: Phone bookings with text confirmations).
+   * "animated" (website plans only). "ai_booking" is accepted but redundant: plan ai_only always includes it.
    */
   addons: string[];
   delivery: Delivery;
@@ -465,7 +475,9 @@ export function computeQuote(input: QuoteInput): Quote {
   const withWebsite = hasWebsite(plan);
   const wantsAI = !withWebsite || input.addons.includes("ai_receptionist");
   const teamMembers = plan === "website" ? clampTeamMembers(input.teamMembers ?? 0) : 0;
-  const aiBooking = plan === "ai_only" && input.addons.includes(AI_BOOKING.key);
+  // D-002 = B (2026-11-23): the AI receptionist tile always includes Phone bookings + 500 texts
+  // ($2,000 setup, $450/mo). The add-on key is ignored: ai_only cannot be quoted without it.
+  const aiBooking = plan === "ai_only";
   const ai = AI_RECEPTIONIST;
   /** `base` is the price before the code, when it differs from the list price (the bundle rate). */
   const line = (key: AnyQuoteKey, label: string, regular: number, discounted = true, base = regular, quantity = 1): AnyQuoteLine => ({

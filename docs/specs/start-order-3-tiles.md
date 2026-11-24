@@ -66,7 +66,7 @@ Options:
 - Risk: existing Stripe prices/tests reference the add-on; changing tile 3 price means updating `lib/pricing.ts` (backend-dev) and Stripe (docs/18). Ask Harry before touching live Stripe.
 
 ## 6. Steps (when approved; owners per CLAUDE.md map)
-- [ ] 1. backend-dev: if D-002 = A, make `ai_only` include `ai_booking` price/texts in `lib/pricing.ts` + update tests (qa-tester).
+- [x] 1. backend-dev: D-002 = B: `ai_only` always includes `ai_booking` ($2,000 + $450/mo, 500 texts) in `lib/pricing.ts` + tests updated. Contract: plan `ai_only`, no `ai_booking` addon needed (ignored if sent); `AI_TILE` constant = {setup 2000, monthly 450, texts 500}.
 - [ ] 2. frontend-dev: 3-tile layout + expand panel in `IntakeForm.tsx` (no new logic yet).
 - [ ] 3. frontend-dev: style picker chips and AI picker, wired to existing `animated`/`ai_premium` add-ons.
 - [ ] 4. frontend-dev: included + demos content per tile, EN/FR/ES strings.

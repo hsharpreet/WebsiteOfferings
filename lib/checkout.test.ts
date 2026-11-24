@@ -137,10 +137,10 @@ describe("no code: setup + first month today, then monthly", () => {
     expect(() => build({ ...base, teamMembers: 1 }, { ...config, priceTeamMember: undefined })).toThrow(/STRIPE_PRICE_TEAM_MEMBER/);
   });
 
-  it("AI alone: $1500 setup + the regular AI monthly, no website details", () => {
+  it("AI tile: $1500 + $500 Phone bookings setup and both monthlies (D-002), no website details", () => {
     const p = build({ ...base, plan: "ai_only", delivery: "priority", domain: "managed", addons: ["animated"] });
-    expect(inline(p)).toEqual([["AI receptionist: setup", 150000, 1]]);
-    expect(recurring(p)).toEqual(["price_ai"]);
+    expect(inline(p)).toEqual([["AI receptionist: setup", 150000, 1], ["Phone bookings with text confirmations: setup", 50000, 1]]);
+    expect(recurring(p)).toEqual(["price_ai", "price_ai_booking"]);
     expect(p.metadata?.plan).toBe("ai_only");
     expect(p.metadata?.delivery).toBe("");
     expect(p.metadata?.domain).toBe("");
@@ -173,7 +173,7 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
   it("charges today exactly what the quote shows, for every plan", () => {
     const cases: [CheckoutInput, number][] = [
       [{ ...xmas, plan: "website_basic" }, 44000],
-      [{ ...xmas, plan: "ai_only" }, 252000],
+      [{ ...xmas, plan: "ai_only" }, 296000],
       [{ ...xmas, plan: "website_basic", addons: ["ai_receptionist"] }, 72000 + 12 * (2000 + 14400)],
       [{ ...xmas, addons: ["ai_receptionist"] }, 90000 + 12 * (5200 + 14400)],
     ];
@@ -183,7 +183,7 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
   it("prepays Premium AI at full price (12 x $49) and still bills it monthly from month 13", () => {
     const p = build({ ...xmas, plan: "ai_only", addons: ["ai_premium"] });
     expect(inline(p)).toContainEqual(["Premium AI model: 12 months prepaid", 58800, 1]);
-    expect(recurring(p)).toEqual(["price_ai", "price_ai_premium"]);
+    expect(recurring(p)).toEqual(["price_ai", "price_ai_booking", "price_ai_premium"]);
   });
 
   it("team members and Phone bookings are discounted too", () => {

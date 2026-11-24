@@ -48,7 +48,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   it("shows the cheat-sheet prices for a prepaid year", () => {
     expect(PREPAID_YEAR.basic).toBe(440);
     expect(PREPAID_YEAR.booking).toBe(1024);
-    expect(PREPAID_YEAR.aiAlone).toBe(2520);
+    expect(PREPAID_YEAR.aiAlone).toBe(2960);
     expect(pagesCopy.en.pricing.codeNote(12)).toBe("The CHRISTMAS price is for paying the setup and 12 months up front.");
     expect(pagesCopy.en.pricing.fromMonth(30, "$91")).toBe("Year 2: 30% off when you renew the year ($91/mo).");
     // The order summary: "That works out to $85.30 a month for your first year" ($1,024 / 12).
@@ -101,7 +101,8 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeCloseTo(3252, 2);
     // Extra team member +$116 ($20 + 12 × $8); Phone bookings $200 + 12 × $20.
     expect(addedWithCode("website", [], [], 1)).toBe(116);
-    expect(addedWithCode("ai_only", [], [AI_BOOKING.key])).toBe(440);
+    // On the AI tile Phone bookings are always included (D-002), so the add-on adds nothing more.
+    expect(addedWithCode("ai_only", [], [AI_BOOKING.key])).toBe(0);
     // Animated design: 12 × $4.
     expect(addedWithCode("website_basic", [], ["animated"])).toBe(48);
   });
