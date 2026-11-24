@@ -10,7 +10,7 @@ import { useIntakeCopy } from "@/lib/i18n/context";
 import {
   AI_BOOKING,
   AI_RECEPTIONIST as AI,
-  BUNDLE_SETUP,
+  AI_TILE,
   CHRISTMAS_PREPAID_MONTHS,
   clampTeamMembers,
   computeQuote,
@@ -50,7 +50,9 @@ interface IntakeData {
   address: string;
   taxInfo: string;
   notes: string;
-  /** "ai_receptionist" and "animated" (website plans), "ai_premium", "ai_booking" (AI on its own). */
+  /** The "Need something else?" box on step 2; sent with the order as part of the notes. Old drafts lack it. */
+  customRequest: string;
+  /** "ai_receptionist" (website plans) and "ai_premium". The retired "animated" and "ai_booking" are stripped. */
   addons: string[];
   /** Extra team members beyond the one included (booking plan only, 0..TEAM_MEMBERS.maxExtra). */
   teamMembers: number;
@@ -77,6 +79,18 @@ const BUSINESS_TYPES = [
 
 const LANGUAGES = ["English", "French", "Spanish", "Other"];
 
+/** Longest "Need something else?" text; with the "Custom request: " label it leaves room in NOTES_MAX. */
+const CUSTOM_REQUEST_MAX = 600;
+
+/** The notes sent with the order: their own notes, then the custom request, trimmed to NOTES_MAX. */
+function notesForCheckout(data: IntakeData): string {
+  const custom = data.customRequest.trim();
+  if (!custom) return data.notes.trim().slice(0, NOTES_MAX);
+  const tail = `Custom request: ${custom}`.slice(0, NOTES_MAX);
+  const head = data.notes.trim().slice(0, Math.max(0, NOTES_MAX - tail.length - 2));
+  return head ? `${head}\n\n${tail}` : tail;
+}
+
 const TOTAL_STEPS = 5;
 // v3: steps were renumbered (contact details first, 2026-11-10); older drafts are dropped.
 const STORAGE_KEY = "bookfront_intake_v4";
@@ -94,6 +108,7 @@ const defaultData = (): IntakeData => ({
   address: "",
   taxInfo: "",
   notes: "",
+  customRequest: "",
   addons: [],
   teamMembers: 0,
   delivery: "standard",
@@ -116,6 +131,9 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     // Never restore a ticked SMS box: consent is given fresh, on this visit (Twilio 30508).
     data.smsOptIn = false;
     data.teamMembers = clampTeamMembers(data.teamMembers);
+    data.customRequest = typeof data.customRequest === "string" ? data.customRequest.slice(0, CUSTOM_REQUEST_MAX) : "";
+    // "animated" is no longer offered and "ai_booking" is part of the AI plan: drop them from old drafts.
+    data.addons = (Array.isArray(data.addons) ? data.addons : []).filter((a) => a !== "animated" && a !== AI_BOOKING.key);
     // /request?plan=ai (from the AI receptionist and Pricing pages) pre-selects the AI-only plan.
     const wanted = new URLSearchParams(window.location.search).get("plan");
     if (wanted === "ai") data.plan = "ai_only";
@@ -246,8 +264,8 @@ function IntakeFormBody() {
           instagram: data.instagram,
           address: data.address,
           taxInfo: data.taxInfo,
-          notes: data.notes,
-          addons: data.addons,
+          notes: notesForCheckout(data),
+          addons: data.addons.filter((a) => a !== "animated" && a !== AI_BOOKING.key),
           teamMembers: data.plan === "website" ? data.teamMembers : 0,
           delivery: data.delivery,
           domain: data.domain,
@@ -547,8 +565,6 @@ function AddonCard({
 // product, the plain version on the left and its upgrade on the right, with a summary beside it
 // that says what is paid today and from which date the monthly fee runs (ADR 0020).
 
-type InfoKey = "basic" | "booking" | "animated" | "ai" | "premium" | "minutes" | "aiBooking";
-
 /**
  * One price line on a tile: a label ("Setup, one time", "Monthly"), the price, and with CHRISTMAS
  * the regular price crossed out before it. Always the tile's OWN price, never a running total.
@@ -566,34 +582,40 @@ function Was({ children, className = "intake-price-was" }: { children: ReactNode
   return <s className={className}><span className="sr-only">{c.regularSr} </span>{children}</s>;
 }
 
+/**
+ * One of the three plan tiles (radio behaviour). Tapping selects it and opens "What's included"
+ * and the demo link right below it; tapping the selected tile again closes the panel.
+ */
 function ConfigTile({
-  on, onClick, tag, upgrade = false, name, body, points, rows, sub, demoHref, demoLabel, info, onInfo, disabled = false,
+  id, on, open, onClick, tag, name, body, pointsTitle, points, rows, sub, panel, demoHref, demoLabel,
 }: {
+  id: string;
   on: boolean;
+  open: boolean;
   onClick: () => void;
   tag: string;
-  upgrade?: boolean;
   name: string;
   body: string;
+  pointsTitle?: string;
   points?: string[];
   rows: TilePriceRow[];
   sub?: string;
-  demoHref?: string;
+  panel: { title: string; items: string[] };
+  demoHref: string;
   demoLabel?: string;
-  info: InfoKey;
-  onInfo: (k: InfoKey) => void;
-  disabled?: boolean;
 }) {
   const c = useIntakeCopy();
+  const panelId = `cfg-panel-${id}`;
   return (
     <div className="cfg-cell">
-      <button type="button" className={`pane cfg-tile${on ? " is-on" : ""}${upgrade ? " is-upgrade" : ""}`} aria-pressed={on} aria-disabled={disabled || undefined} onClick={disabled ? undefined : onClick}>
-        {!disabled && <span className="cfg-tick" aria-hidden>✓</span>}
-        <span className={`cfg-tag${upgrade ? " is-up" : ""}`}>{tag}</span>
+      <button type="button" className={`pane cfg-tile${on ? " is-on" : ""}`} aria-pressed={on} aria-expanded={open} aria-controls={panelId} onClick={onClick}>
+        <span className="cfg-tick" aria-hidden>✓</span>
+        <span className="cfg-tag">{tag}</span>
         <span className="cfg-name">{name}</span>
         <span className="cfg-body">{body}</span>
         {points && (
           <span className="cfg-points">
+            {pointsTitle && <span className="cfg-points-title">{pointsTitle}</span>}
             {points.map((p) => <span key={p}>✓ {p}</span>)}
           </span>
         )}
@@ -610,23 +632,17 @@ function ConfigTile({
           ))}
           {sub && <span className="cfg-price-sub">{sub}</span>}
         </span>
+        <span className="cfg-more">{c.s2.included}<span className="cfg-chev" aria-hidden>▾</span></span>
       </button>
-      <div className="cfg-links">
-        {demoHref && <a href={demoHref} target="_blank" rel="noopener">{demoLabel ?? c.s2.demo} ↗</a>}
-        <button type="button" onClick={() => onInfo(info)}>{c.s2.included}</button>
+      <div id={panelId} className={`cfg-expand${open ? " is-open" : ""}`} inert={!open}>
+        <div className="cfg-expand-inner">
+          <div className="cfg-info">
+            <p className="cfg-info-title">{panel.title}</p>
+            <ul>{panel.items.map((i) => <li key={i}>{i}</li>)}</ul>
+            <a className="cfg-demo" href={demoHref} target="_blank" rel="noopener">{demoLabel ?? c.s2.demo} ↗</a>
+          </div>
+        </div>
       </div>
-    </div>
-  );
-}
-
-function InfoPanel({ open }: { open: InfoKey | null }) {
-  const c = useIntakeCopy();
-  if (!open) return null;
-  const info = open === "ai" ? { title: c.info.aiTitle, items: c.aiDetails } : c.info[open];
-  return (
-    <div className="cfg-info" aria-live="polite">
-      <p className="cfg-info-title">{info.title}</p>
-      <ul>{info.items.map((i) => <li key={i}>{i}</li>)}</ul>
     </div>
   );
 }
@@ -758,48 +774,55 @@ function Bonuses({ website }: { website: boolean }) {
   );
 }
 
+type TileId = "basic" | "booking" | "ai";
+const TILE_PLAN: Record<TileId, Plan> = { basic: "website_basic", booking: "website", ai: "ai_only" };
+
 function StepPlanAndType({ data, patch }: StepProps) {
   const c = useIntakeCopy();
   const t = c.s2;
   const $ = c.$;
-  const [info, setInfo] = useState<{ row: number; key: InfoKey } | null>(null);
+  /** One tile open at a time; tapping the open one closes it. */
+  const [open, setOpen] = useState<TileId | null>(null);
+  const [customOpen, setCustomOpen] = useState(() => data.customRequest !== "");
   const site: "" | "website" | "website_basic" = data.plan === "website" || data.plan === "website_basic" ? data.plan : "";
   const wantsWebsite = site !== "";
-  const animated = wantsWebsite && data.addons.includes("animated");
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
   const premium = wantsAI && data.addons.includes("ai_premium");
-  const aiBooking = data.plan === "ai_only" && data.addons.includes(AI_BOOKING.key);
   const code = isChristmasCode(data.promoCode);
   const offerOpen = isChristmasCode("CHRISTMAS");
   const months = CHRISTMAS_PREPAID_MONTHS;
 
-  /** Every tile writes the whole choice, so the plan and add-ons can never disagree. */
-  const set = (next: { site: "" | "website" | "website_basic"; animated: boolean; ai: boolean; premium: boolean; aiBooking?: boolean }) => {
+  /**
+   * Every choice writes the whole selection, so the plan and add-ons can never disagree.
+   * The retired "animated" and "ai_booking" add-ons are always dropped (the AI plan includes booking).
+   */
+  const set = (next: { site: "" | "website" | "website_basic"; ai: boolean; premium: boolean }) => {
     const keep = data.addons.filter((a) => !["animated", "ai_receptionist", "ai_premium", AI_BOOKING.key].includes(a));
     const addons = [
       ...keep,
-      ...(next.site && next.animated ? ["animated"] : []),
       ...(next.site && next.ai ? ["ai_receptionist"] : []),
       ...(next.ai && next.premium ? ["ai_premium"] : []),
-      ...(!next.site && next.ai && next.aiBooking ? [AI_BOOKING.key] : []),
     ];
-    if (next.site) patch({ plan: next.site, addons });
-    else if (next.ai) patch({ plan: "ai_only", addons });
-    else patch({ plan: "", addons: [] });
+    const teamMembers = next.site === "website" ? data.teamMembers : 0;
+    if (next.site) patch({ plan: next.site, addons, teamMembers });
+    else if (next.ai) patch({ plan: "ai_only", addons, teamMembers: 0 });
+    else patch({ plan: "", addons: [], teamMembers: 0 });
   };
-  const pickSite = (s: "website" | "website_basic", anim: boolean) => {
-    const same = site === s && animated === anim;
-    set({ site: same ? "" : s, animated: anim, ai: wantsAI, premium, aiBooking });
+  const pickTile = (id: TileId) => {
+    if (data.plan === TILE_PLAN[id]) {
+      setOpen((cur) => (cur === id ? null : id));
+      return;
+    }
+    setOpen(id);
+    if (id === "ai") set({ site: "", ai: true, premium });
+    else set({ site: TILE_PLAN[id] as "website" | "website_basic", ai: wantsWebsite && wantsAI, premium: wantsWebsite && premium });
   };
-  const toggleInfo = (row: number) => (key: InfoKey) =>
-    setInfo((cur) => (cur && cur.row === row && cur.key === key ? null : { row, key }));
 
   const mo = c.perMonth;
   /**
-   * A tile's own price (ADR 0021), the same whatever else is ticked (only the AI tile changes,
-   * because its price really is lower with a website). Without the code: setup, then monthly, and
-   * what the first year costs with CHRISTMAS. With the code: each line crossed out -> discounted,
-   * then what the tile adds to today's charge (setup + 12 months) and the fee from month 13.
+   * A tile's own price (ADR 0021), the same whatever else is ticked. Without the code: setup, then
+   * monthly, and what the first year costs with CHRISTMAS. With the code: each line crossed out ->
+   * discounted, then what the tile adds to today's charge (setup + 12 months) and the fee from month 13.
    */
   const tilePrice = (setup: number, monthly: number, plus = false): { rows: TilePriceRow[]; sub?: string } => {
     const sign = plus ? "+" : "";
@@ -820,23 +843,15 @@ function StepPlanAndType({ data, patch }: StepProps) {
           sub: offerOpen ? t.yearHint(PRICING.launchOffPercent) : undefined,
         };
   };
-  const animPrice = (monthly: number): { rows: TilePriceRow[]; sub?: string } => {
-    return code
-      ? {
-          rows: [{ label: t.noteAdd, was: `+${$(EXTRAS.animatedMonthly)}${mo}`, now: `+${$(EXTRAS.animatedLaunch)}${mo}`, note: t.monthsPaid(months) }],
-          sub: t.animCode($(renewalPrice(EXTRAS.animatedMonthly)), RENEWAL.offPercent),
-        }
-      : {
-          rows: [{ label: t.noteAdd, now: `+${$(EXTRAS.animatedMonthly)}${mo}` }],
-          sub: t.plusAnim($(cents(monthly + EXTRAS.animatedMonthly)), offerOpen ? $(EXTRAS.animatedLaunch) : null),
-        };
-  };
 
-  const aiSetup = !wantsWebsite ? AI.setupFee : site === "website_basic" ? AI.setupWithBasic : AI.setupWithBooking;
-  const aiMonthly = wantsWebsite ? AI.bundleMonthly : AI.regularMonthly;
+  const aiSetup = site === "website_basic" ? AI.setupWithBasic : AI.setupWithBooking;
   const team = data.teamMembers;
   const setTeam = (n: number) => patch({ teamMembers: clampTeamMembers(n) });
-  const n = c.planNames;
+  const addAiPrice = tilePrice(aiSetup, AI.bundleMonthly, true);
+  const toggleCustom = () => {
+    if (customOpen) patch({ customRequest: "" });
+    setCustomOpen(!customOpen);
+  };
 
   return (
     <>
@@ -845,106 +860,103 @@ function StepPlanAndType({ data, patch }: StepProps) {
 
       <div className="cfg-layout">
         <div className="cfg-main">
-          <section className="cfg-row">
-            <div className="cfg-row-head">
-              <h3 className="cfg-row-title">🪟 {n.basic}</h3>
-              <span className="cfg-row-note">{t.basicNote}</span>
-            </div>
-            <div className="cfg-grid">
-              <ConfigTile on={site === "website_basic" && !animated} onClick={() => pickSite("website_basic", false)}
-                tag={t.tagBasic} name={n.basic} body={t.basicBody} points={t.basicPoints}
-                {...tilePrice(PRICING.basicSetupRegular, PRICING.basicMonthlyRegular)}
-                demoHref="/s/paws-pantry" info="basic" onInfo={toggleInfo(1)} />
-              <ConfigTile on={site === "website_basic" && animated} onClick={() => pickSite("website_basic", true)}
-                tag={t.tagUpgrade} upgrade name={n.animated} body={t.animBody} points={t.animPoints}
-                {...animPrice(PRICING.basicMonthlyRegular)}
-                demoHref="/s/brentwood-dental" info="animated" onInfo={toggleInfo(1)} />
-            </div>
-            {info?.row === 1 && <InfoPanel open={info.key} />}
-          </section>
+          <div className="cfg-grid cfg-grid-3" role="group" aria-label={t.title}>
+            <ConfigTile id="basic" on={data.plan === "website_basic"} open={open === "basic"} onClick={() => pickTile("basic")}
+              tag={t.tagBasic} name={t.websiteName} body={t.basicBody} points={t.basicPoints}
+              {...tilePrice(PRICING.basicSetupRegular, PRICING.basicMonthlyRegular)}
+              panel={c.info.basic} demoHref="/s/paws-pantry" />
+            <ConfigTile id="booking" on={data.plan === "website"} open={open === "booking"} onClick={() => pickTile("booking")}
+              tag={t.tagBooking} name={t.onlineBookingName} body={t.onlineBookingSub} points={t.bookingPoints}
+              {...tilePrice(PRICING.setupRegular, PRICING.monthlyRegular)}
+              panel={c.info.booking} demoHref="/s/stillwater" />
+            <ConfigTile id="ai" on={data.plan === "ai_only"} open={open === "ai"} onClick={() => pickTile("ai")}
+              tag={t.tagAlone} name={t.aiTileName} body={t.aiTileBody}
+              pointsTitle={t.aiSetupTitle} points={[...t.aiSetupItems, t.aiTileTexts(AI_TILE.texts)]}
+              {...tilePrice(AI_TILE.setup, AI_TILE.monthly)}
+              panel={c.info.aiTile} demoHref="/ai-receptionist" demoLabel={t.hearDemo} />
+          </div>
+          <p className="cfg-row-foot">
+            {t.textsNote(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, $(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize, SMS_ALLOWANCE.oneTextChars)}{" "}
+            {wantsAI && <>{t.overage($(AI.overagePerMinute), AI.extraPackMinutes, $(AI.extraPackPrice))}{" "}</>}
+            {t.carrierShort}
+          </p>
 
-          <section className="cfg-row">
-            <div className="cfg-row-head">
-              <h3 className="cfg-row-title">📅 {n.booking}</h3>
-              <span className="cfg-row-note">{t.bookingNote}</span>
-            </div>
-            <div className="cfg-grid">
-              <ConfigTile on={site === "website" && !animated} onClick={() => pickSite("website", false)}
-                tag={t.tagBooking} name={n.booking} body={t.bookingBody} points={t.bookingPoints}
-                {...tilePrice(PRICING.setupRegular, PRICING.monthlyRegular)}
-                demoHref="/s/stillwater" info="booking" onInfo={toggleInfo(2)} />
-              <ConfigTile on={site === "website" && animated} onClick={() => pickSite("website", true)}
-                tag={t.tagUpgrade} upgrade name={n.animatedBooking} body={t.animBookingBody} points={t.animBookingPoints}
-                {...animPrice(PRICING.monthlyRegular)}
-                demoHref="/s/northline" info="animated" onInfo={toggleInfo(2)} />
-            </div>
-            {info?.row === 2 && <InfoPanel open={info.key} />}
-            {site === "website" && (
-              <div className="cfg-team">
-                <div>
-                  <p className="cfg-team-title">{t.teamTitle}</p>
-                  <p className="cfg-team-body">
-                    {t.teamBody($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly), TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra)}
-                  </p>
-                  {code && (
-                    <p className="cfg-team-code">
-                      {t.teamCode}{" "}
-                      <span className="nowrap"><Was>+{$(TEAM_MEMBERS.setupFee)}</Was> <span className="deal-now">+{$(TEAM_MEMBERS.setupLaunch)}</span> {t.setupWord}</span>
-                      {" · "}
-                      <span className="nowrap"><Was>{$(TEAM_MEMBERS.monthly)}{mo}</Was> <span className="deal-now">{$(TEAM_MEMBERS.monthlyLaunch)}{mo}</span></span>
+          {data.plan && (
+            <section className="cfg-addons" aria-label={t.addonsTitle}>
+              <h3 className="cfg-row-title">{t.addonsTitle}</h3>
+              {wantsWebsite && (
+                <label className={`cfg-check${wantsAI ? " is-on" : ""}`}>
+                  <input type="checkbox" checked={wantsAI} onChange={() => set({ site, ai: !wantsAI, premium: false })} />
+                  <span className="cfg-check-text">
+                    <strong>{t.addAi}</strong>
+                    <span>{t.addAiBody(AI.bundleOffPercent)}</span>
+                    <span className="cfg-check-price">
+                      {addAiPrice.rows.map((row) => (
+                        <span key={row.label} className="nowrap">
+                          {row.label}: {row.was && <Was className="cfg-price-was">{row.was}</Was>} <strong>{row.now}</strong>
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </label>
+              )}
+              {wantsAI && (
+                <label className={`cfg-check${premium ? " is-on" : ""}`}>
+                  <input type="checkbox" checked={premium} onChange={() => set({ site, ai: true, premium: !premium })} />
+                  <span className="cfg-check-text">
+                    <strong>{t.addPremium}</strong>
+                    <span>{t.addPremiumBody}</span>
+                    <span className="cfg-check-price">
+                      <span className="nowrap"><strong>+{$(AI.premiumMonthly)}{mo}</strong></span>
+                      <span>{code ? t.premiumCode : t.premiumSub}</span>
+                    </span>
+                  </span>
+                </label>
+              )}
+              {site === "website" && (
+                <div className="cfg-team">
+                  <div>
+                    <p className="cfg-team-title">{t.teamTitle}</p>
+                    <p className="cfg-team-body">
+                      {t.teamBody($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly), TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra)}
                     </p>
-                  )}
+                    {code && (
+                      <p className="cfg-team-code">
+                        {t.teamCode}{" "}
+                        <span className="nowrap"><Was>+{$(TEAM_MEMBERS.setupFee)}</Was> <span className="deal-now">+{$(TEAM_MEMBERS.setupLaunch)}</span> {t.setupWord}</span>
+                        {" · "}
+                        <span className="nowrap"><Was>{$(TEAM_MEMBERS.monthly)}{mo}</Was> <span className="deal-now">{$(TEAM_MEMBERS.monthlyLaunch)}{mo}</span></span>
+                      </p>
+                    )}
+                  </div>
+                  <div className="cfg-stepper" role="group" aria-label={t.teamTitle}>
+                    <button type="button" aria-label={t.teamLess} disabled={team <= 0} onClick={() => setTeam(team - 1)}>−</button>
+                    <output aria-live="polite">{t.teamCount(team)}</output>
+                    <button type="button" aria-label={t.teamMore} disabled={team >= TEAM_MEMBERS.maxExtra} onClick={() => setTeam(team + 1)}>+</button>
+                  </div>
                 </div>
-                <div className="cfg-stepper" role="group" aria-label={t.teamTitle}>
-                  <button type="button" aria-label={t.teamLess} disabled={team <= 0} onClick={() => setTeam(team - 1)}>−</button>
-                  <output aria-live="polite">{t.teamCount(team)}</output>
-                  <button type="button" aria-label={t.teamMore} disabled={team >= TEAM_MEMBERS.maxExtra} onClick={() => setTeam(team + 1)}>+</button>
+              )}
+            </section>
+          )}
+
+          <section className="cfg-custom">
+            <label className={`cfg-check${customOpen ? " is-on" : ""}`}>
+              <input type="checkbox" checked={customOpen} onChange={toggleCustom} />
+              <span className="cfg-check-text">
+                <strong>{t.customLabel}</strong>
+              </span>
+            </label>
+            <div className={`cfg-expand${customOpen ? " is-open" : ""}`} inert={!customOpen}>
+              <div className="cfg-expand-inner">
+                <div className="cfg-custom-body">
+                  <label className="cfg-custom-help" htmlFor="custom-request">{t.customBody}</label>
+                  <textarea id="custom-request" className="intake-input" rows={3} maxLength={CUSTOM_REQUEST_MAX}
+                    placeholder={t.customPh} value={data.customRequest}
+                    onChange={(e) => patch({ customRequest: e.target.value })} />
+                  <Link href="/about#contact" target="_blank" className="cfg-custom-link">{t.customContact} ↗</Link>
                 </div>
               </div>
-            )}
-            <p className="cfg-row-foot">
-              {t.textsNote(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, $(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize, SMS_ALLOWANCE.oneTextChars)}{" "}
-              {t.carrierShort}
-            </p>
-          </section>
-
-          <section className="cfg-row">
-            <div className="cfg-row-head">
-              <h3 className="cfg-row-title">📞 {n.ai}</h3>
-              <span className="cfg-row-note">{wantsWebsite ? t.aiNoteWith : t.aiNoteAlone}</span>
             </div>
-            <div className="cfg-grid cfg-grid-3">
-              <ConfigTile on={wantsAI} onClick={() => set({ site, animated, ai: !wantsAI, premium: false, aiBooking: false })}
-                tag={wantsWebsite ? t.tagAddon : t.tagAlone} name={n.ai} body={t.aiBody} points={t.aiPoints}
-                {...tilePrice(aiSetup, aiMonthly, wantsWebsite)}
-                demoHref="/ai-receptionist" demoLabel={t.hearDemo} info="ai" onInfo={toggleInfo(3)} />
-              <ConfigTile on={premium} onClick={() => set({ site, animated, ai: true, premium: !premium, aiBooking })}
-                tag={t.tagPremium} upgrade name={n.premium} body={t.premiumBody}
-                rows={[{ label: t.noteAdd, now: `+${$(AI.premiumMonthly)}${mo}` }]}
-                sub={code ? t.premiumCode : t.premiumSub}
-                info="premium" onInfo={toggleInfo(3)} />
-              {wantsWebsite ? (
-                <ConfigTile on={false} onClick={() => undefined} disabled
-                  tag={t.tagMinutes} upgrade name={c.info.minutes.title} body={t.minutesBody}
-                  rows={[{ label: t.noteWhen, now: $(AI.extraPackPrice) }]} sub={t.minutesSub}
-                  info="minutes" onInfo={toggleInfo(3)} />
-              ) : (
-                <ConfigTile on={aiBooking} onClick={() => set({ site: "", animated: false, ai: true, premium, aiBooking: !aiBooking })}
-                  tag={t.tagAiBooking} upgrade name={n.aiBooking} body={t.aiBookingBody}
-                  {...tilePrice(AI_BOOKING.setupFee, AI_BOOKING.monthly, true)}
-                  points={[t.aiBookingTexts(AI_BOOKING.texts)]}
-                  info="aiBooking" onInfo={toggleInfo(3)} />
-              )}
-            </div>
-            {info?.row === 3 && <InfoPanel open={info.key} />}
-            <p className={`cfg-deal${wantsWebsite && wantsAI ? " is-on" : ""}`}>
-              {wantsWebsite ? t.dealOn(AI.bundleOffPercent) : t.dealOff(AI.bundleOffPercent)}
-            </p>
-            <p className="cfg-row-foot">
-              {t.bundleNote($(BUNDLE_SETUP.basicAi), $(BUNDLE_SETUP.bookingAi))}{" "}
-              {t.overage($(AI.overagePerMinute), AI.extraPackMinutes, $(AI.extraPackPrice))}{" "}
-              {t.carrierShort}
-            </p>
           </section>
         </div>
 

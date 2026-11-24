@@ -2,7 +2,9 @@
 
 _Last updated: 2026-11-23 by lead. Older entries are in Git history._
 
-**Next step:** WEB-018 · calendar feed route (token-signed, personal data, no cache). WEB-040 demo video is rendered; Harry watches the 20-call line before it is used as an ad.
+**Next step:** WEB-039 · owner reviews /request step 2 at 380 px, then fix leftover $1,500/$400 AI price in AIReceptionistView + LeadsView. After that WEB-018 · calendar feed route (token-signed, personal data, no cache). WEB-040 demo video is rendered; Harry watches the 20-call line before it is used as an ad.
+
+- 2026-11-23: WEB-039 built (Review). Start my order step 2 is now 3 tiles (Website / Online Booking / AI receptionist $2,000 + $450/mo) with expand panels, add-on checkboxes under the tiles, and a Custom request box (sent in notes). Files: components/intake/IntakeForm.tsx, lib/i18n/intake.ts, app/globals.css, components/portal/PricingView.tsx, lib/intake-tiles.test.ts. Lint 0 errors, tsc clean, 223 + 11 tests pass. NOT checked in a browser (tools were denied in the unattended run). Still shows old AI price: AIReceptionistView, LeadsView. No live Stripe change was made; the AI tile uses plan ai_only with the existing price math, so if live Stripe has no $2,000/$450 AI price, it needs one (docs/18) before deploy. Notion sync skipped: Bash/Notion approval was denied in this unattended run.
 
 - 2026-11-23: WEB-040 demo video rendered. 42.5s, 1920×1080, `media/bookfront-ai-demo/renders/video.mp4`. Notes: `docs/media/2026-11-23-ai-receptionist-demo.md`. Spoken line is 20 calls at once (owner request). A shop plan is 5 at once. No app code. No music (HeyGen signed out).
 

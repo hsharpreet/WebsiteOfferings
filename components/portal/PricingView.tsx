@@ -6,13 +6,14 @@ import { PlanPrices } from "@/components/portal/PlanPrices";
 import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 import {
-  AI_BOOKING,
   AI_RECEPTIONIST as AI,
+  AI_TILE,
   BUNDLE_SETUP,
   CANCEL,
   CHRISTMAS_PREPAID_MONTHS,
   EXTRAS,
   FIRST_MONTH,
+  launchPrice,
   PRICING,
   SMS_ALLOWANCE,
   TEAM_MEMBERS,
@@ -65,7 +66,6 @@ export function PricingView() {
     { label: r.extras.overage, sub: r.extras.overageSub, value: r.extras.perMinute($(AI.overagePerMinute)) },
     { label: r.extras.minutes, sub: r.extras.minutesSub(AI.extraPackMinutes), value: $(AI.extraPackPrice) },
     { label: r.extras.premium, sub: r.extras.premiumSub, value: `+${$(AI.premiumMonthly)}${mo}` },
-    { label: r.extras.aiBooking, sub: r.extras.aiBookingSub(AI_BOOKING.texts), value: r.extras.addOnValue($(AI_BOOKING.setupFee), $(AI_BOOKING.monthly)) },
   ];
   const siteExtras: ExtraRow[] = [
     { label: r.extras.team, sub: r.extras.teamSub(TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra), value: r.extras.addOnValue($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly)) },
@@ -75,7 +75,6 @@ export function PricingView() {
     { label: r.extras.domainEmail, sub: r.extras.domainEmailSub, value: r.extras.free },
     { label: r.extras.mailbox, sub: r.extras.mailboxSub, value: r.extras.quoted },
     { label: r.extras.domainRelease, sub: r.extras.domainReleaseSub, value: $(EXTRAS.domainReleaseFee) },
-    { label: r.extras.animated, sub: r.extras.animatedSub, value: `+${coded(EXTRAS.animatedMonthly, EXTRAS.animatedLaunch, mo)}` },
     { label: r.extras.priority, value: coded(PRICING.priorityFee, PRICING.priorityLaunch) },
     { label: r.extras.revision, value: $(EXTRAS.extraRevision) },
     { label: r.extras.reviews, value: coded(EXTRAS.liveReviewsRegular, EXTRAS.liveReviewsLaunch, mo) },
@@ -125,8 +124,8 @@ export function PricingView() {
           <div className="pane portal-plan-card">
             <h2 className="portal-plan-title">{r.aiTitle}</h2>
             <p className="portal-plan-note">{r.aiNote}</p>
-            <PlanPrices setup={AI.setupFee} monthly={AI.regularMonthly}
-              setupLaunch={AI.setupLaunch} monthlyLaunch={AI.launchMonthly} noCodeToday={AI.firstMonth} />
+            <PlanPrices setup={AI_TILE.setup} monthly={AI_TILE.monthly}
+              setupLaunch={launchPrice(AI_TILE.setup)} monthlyLaunch={launchPrice(AI_TILE.monthly)} noCodeToday={AI_TILE.setup + AI_TILE.monthly} />
             <ul className="portal-list portal-list-yes">
               <li>{r.aiNumber}</li>
               <li>{r.aiMinutes(AI.baseMinutes, AI.bonusMinutes)}</li>

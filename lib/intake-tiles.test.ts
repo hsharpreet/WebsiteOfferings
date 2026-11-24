@@ -1,0 +1,84 @@
+// WEB-039: the three order tiles must quote exactly what lib/pricing.ts says.
+// These mirror the plan/add-on selections StepPlanAndType writes via set() (IntakeForm.tsx).
+import { describe, expect, it } from "vitest";
+import { AI_TILE, PRICING, AI_RECEPTIONIST as AI, computeQuote, launchPrice } from "@/lib/pricing";
+import { intakeCopy } from "@/lib/i18n/intake";
+
+const NOW = Date.UTC(2026, 10, 23);
+const q = (plan: "website_basic" | "website" | "ai_only", addons: string[] = [], code = "") =>
+  computeQuote({ plan, addons, delivery: "standard", code, now: NOW });
+
+describe("order tiles quote (WEB-039)", () => {
+  it("AI tile is $2,000 setup + $450/mo with 500 texts", () => {
+    expect(AI_TILE).toMatchObject({ setup: 2000, monthly: 450, texts: 500 });
+    const quote = q("ai_only");
+    expect(quote.dueNowRegular).toBe(2000);
+    expect(quote.monthlyRegular).toBe(450);
+    expect(quote.textsMonthly).toBe(500);
+    expect(quote.todayPayable).toBe(2450); // setup + first month
+  });
+
+  it("AI tile ignores a stray ai_booking add-on (no double charge)", () => {
+    expect(q("ai_only", ["ai_booking"]).monthlyRegular).toBe(450);
+    expect(q("ai_only", ["ai_booking"]).dueNowRegular).toBe(2000);
+  });
+
+  it("Website tile is $500 then $50/mo; Online Booking is $1,000 then $130/mo", () => {
+    expect(q("website_basic")).toMatchObject({ dueNowRegular: PRICING.basicSetupRegular, monthlyRegular: PRICING.basicMonthlyRegular });
+    expect(q("website")).toMatchObject({ dueNowRegular: PRICING.setupRegular, monthlyRegular: PRICING.monthlyRegular });
+    expect([PRICING.basicSetupRegular, PRICING.basicMonthlyRegular, PRICING.setupRegular, PRICING.monthlyRegular]).toEqual([500, 50, 1000, 130]);
+  });
+
+  it("AI add-on on a website uses the bundle setup and monthly", () => {
+    const basic = q("website_basic", ["ai_receptionist"]);
+    expect(basic.dueNowRegular).toBe(PRICING.basicSetupRegular + AI.setupWithBasic);
+    expect(basic.monthlyRegular).toBe(PRICING.basicMonthlyRegular + AI.bundleMonthly);
+    const booking = q("website", ["ai_receptionist"]);
+    expect(booking.dueNowRegular).toBe(PRICING.setupRegular + AI.setupWithBooking);
+    expect(booking.monthlyRegular).toBe(PRICING.monthlyRegular + AI.bundleMonthly);
+  });
+
+  it("Premium adds its monthly fee and is never discounted by CHRISTMAS", () => {
+    const plain = q("ai_only", [], "CHRISTMAS");
+    const prem = q("ai_only", ["ai_premium"], "CHRISTMAS");
+    expect(prem.monthlyPayable - plain.monthlyPayable).toBe(AI.premiumMonthly);
+  });
+
+  it("CHRISTMAS: every tile is 60% off setup and monthly, prepaid 12 months", () => {
+    for (const plan of ["website_basic", "website", "ai_only"] as const) {
+      const r = q(plan);
+      const c = q(plan, [], "christmas");
+      expect(c.codeApplied).toBe(true);
+      expect(c.dueNowPayable).toBeCloseTo(launchPrice(r.dueNowRegular), 0);
+      expect(c.prepaidMonths).toBe(12);
+      expect(c.monthlyLater).toBe(r.monthlyRegular);
+    }
+  });
+
+  it("team members only count on the Online Booking tile; clamped for abuse", () => {
+    expect(q("website_basic").teamMembers).toBe(0);
+    expect(q("ai_only").teamMembers).toBe(0);
+    const many = computeQuote({ plan: "website", addons: [], delivery: "standard", code: "", teamMembers: 9999, now: NOW });
+    expect(many.teamMembers).toBeLessThanOrEqual(20);
+    expect(computeQuote({ plan: "website", addons: [], delivery: "standard", code: "", teamMembers: -3, now: NOW }).teamMembers).toBe(0);
+  });
+
+  it("the retired 'animated' add-on is not offered on the AI tile", () => {
+    expect(q("ai_only", ["animated"]).monthlyRegular).toBe(450);
+  });
+});
+
+describe("order copy (WEB-039)", () => {
+  const visible = (o: unknown): string[] =>
+    typeof o === "string" ? [o] : Array.isArray(o) ? o.flatMap(visible) : o && typeof o === "object" ? Object.values(o).flatMap(visible) : [];
+  for (const locale of ["en", "fr", "es"] as const) {
+    it(`${locale}: no 'SMS' or 'heavy graphics' in step 2 strings, custom box present`, () => {
+      const c = intakeCopy[locale];
+      const text = visible(c.s2).join("\n");
+      expect(text).not.toMatch(/\bSMS\b/i);
+      expect(text).not.toMatch(/heavy graphics/i);
+      expect(c.s2.customLabel.length).toBeGreaterThan(0);
+      expect(c.s2.customPh.length).toBeGreaterThan(0);
+    });
+  }
+});

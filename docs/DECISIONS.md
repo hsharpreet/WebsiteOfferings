@@ -16,6 +16,13 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-006 Stripe prices for the new AI tile ($2,000 + $450/mo)? (card WEB-039)
+- Asked: 2026-11-23 by lead
+- Context: The AI tile now always bills AI + booking add-on ($2,000 setup, $450/mo). Checkout builds prices from lib/pricing.ts; I did not touch live Stripe. If live checkout needs matching price IDs, they must be created before deploy.
+- Options: A) Check docs/18 and create any missing live prices before deploying · B) Hold the deploy
+- Recommendation: A.
+- Answer:
+
 ### D-001 Is our AI receptionist price ($400/mo) and site setup ($500) defensible against cheap rivals? (cards WEB-035, WEB-037)
 - Asked: 2026-11-23 by market-researcher
 - Context: Rosie about US$49/mo, Goodcall from US$79/mo, SalonAI site $24.99/mo + $79 setup. Sources are third-party USD blogs, unverified in CAD. Our edge is done-for-you, local, and phone-plus-site bundle.

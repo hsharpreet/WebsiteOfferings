@@ -67,10 +67,10 @@ Options:
 
 ## 6. Steps (when approved; owners per CLAUDE.md map)
 - [x] 1. backend-dev: D-002 = B: `ai_only` always includes `ai_booking` ($2,000 + $450/mo, 500 texts) in `lib/pricing.ts` + tests updated. Contract: plan `ai_only`, no `ai_booking` addon needed (ignored if sent); `AI_TILE` constant = {setup 2000, monthly 450, texts 500}.
-- [ ] 2. frontend-dev: 3-tile layout + expand panel in `IntakeForm.tsx` (no new logic yet).
-- [ ] 3. frontend-dev: style picker chips and AI picker, wired to existing `animated`/`ai_premium` add-ons.
-- [ ] 4. frontend-dev: included + demos content per tile, EN/FR/ES strings.
-- [ ] 5. frontend-dev: update the pricing and services pages and the ?plan= links to match the new names.
+- [x] 2. frontend-dev: 3-tile layout + expand panel in `IntakeForm.tsx` (no new logic yet).
+- [x] 3. frontend-dev: (per section 9) no style picker; add-on checkboxes under the tiles (AI add-on, Premium, team stepper) and the "Need something else?" custom box (`customRequest`, appended to notes).
+- [x] 4. frontend-dev: included + demos content per tile, EN/FR/ES strings.
+- [x] 5. frontend-dev: pricing page AI card now uses `AI_TILE`; removed the `ai_booking` and "Animated design" rows. `?plan=` links unchanged (still valid).
 - [ ] 6. qa-tester: Playwright at 380 px (select, expand, collapse, quote matches), lint/typecheck/test.
 
 ## 7. Acceptance criteria

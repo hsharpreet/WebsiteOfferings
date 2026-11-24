@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/types";
-import { AI_BOOKING, AI_RECEPTIONIST as AI, BUNDLE_SETUP, CANCEL, EXTRAS, PRICING, RENEWAL, SMS_ALLOWANCE, money, type AnyQuoteKey } from "@/lib/pricing";
+import { AI_BOOKING, AI_TILE, AI_RECEPTIONIST as AI, BUNDLE_SETUP, CANCEL, EXTRAS, PRICING, RENEWAL, SMS_ALLOWANCE, money, type AnyQuoteKey } from "@/lib/pricing";
 
 /**
  * Copy for the sign-up form (/request), in English, French and Spanish (2026-11-18).
@@ -125,6 +125,14 @@ const en = {
       `+${money(AI_BOOKING.setupFee)} setup, then ${money(AI_BOOKING.monthly)} a month`,
     ] },
     aiTitle: "Custom AI receptionist: what's included",
+    aiTile: { title: "AI receptionist: what's included", items: [
+      "An AI that answers your calls 24/7 on your own toll-free number, set up and paid for by us",
+      "We configure your services, staff and hours, online booking, and text confirmations and reminders",
+      `${AI_TILE.texts} texts a month included; more are ${money(SMS_ALLOWANCE.blockPrice)} per ${SMS_ALLOWANCE.blockSize}`,
+      `${AI.baseMinutes} minutes a month plus ${AI.bonusMinutes} bonus minutes; up to ${AI.simultaneousCalls} calls at once`,
+      "English, French or Spanish; it always says it's an automated assistant",
+      `Cancel within ${CANCEL.days} days for a full refund, setup included (less use beyond ${CANCEL.freeMinutes} minutes), or anytime after that`,
+    ] },
   },
 
   s1: {
@@ -138,7 +146,7 @@ const en = {
 
   s2: {
     title: "Build your plan",
-    lead: "Pick one website, then add what you like. Without a code you pay the setup and your first month today, then monthly. With CHRISTMAS you pay the setup and 12 months today, 60% off.",
+    lead: "Pick one option, then add what you like. Without a code you pay the setup and your first month today, then monthly. With CHRISTMAS you pay the setup and 12 months today, 60% off.",
     basicNote: "Your business online. No booking.",
     bookingNote: "Clients book online, with text reminders.",
     aiNoteWith: "Optional: add it to your website",
@@ -181,6 +189,23 @@ const en = {
     teamMore: "One more team member",
     textsNote: (included: number, perMember: number, blockPrice: string, block: number, chars: number) => `${included} texts a month for your business, plus ${perMember} for each extra team member. More texts: ${blockPrice} per ${block}, added to your next bill. A text is up to ${chars} characters; all our messages fit in one.`,
     demo: "Demo", hearDemo: "Hear a demo", included: "What's included",
+    websiteName: "Website",
+    onlineBookingName: "Online Booking",
+    onlineBookingSub: "Your website, plus clients book online and get text reminders.",
+    aiTileName: "AI receptionist",
+    aiTileBody: "Answers your calls 24/7, books appointments and texts a confirmation and a reminder.",
+    aiSetupTitle: "We set it all up for you",
+    aiSetupItems: ["Your services, staff and hours", "Online booking", "Text confirmations and reminders"],
+    aiTileTexts: (texts: number) => `${texts} texts a month included`,
+    addonsTitle: "Add to your order",
+    addAi: "Add the AI receptionist",
+    addAiBody: (pct: number) => `Answers calls and books for you, 24/7. ${pct}% off its monthly fee when you have a website too.`,
+    addPremium: "Premium AI model",
+    addPremiumBody: "A stronger model for longer or more detailed calls.",
+    customLabel: "Need something else?",
+    customBody: "Want animations, a hero video or anything special? Tell us; extra work may have an additional service charge.",
+    customPh: "Tell us what you have in mind",
+    customContact: "Or contact us",
     typeTitle: "What type of business?", typeLead: "Choose the one that fits best.",
   },
 
@@ -429,6 +454,14 @@ const fr: IntakeCopy = {
       `+${frMoney(AI_BOOKING.setupFee)} de mise en place, puis ${frMoney(AI_BOOKING.monthly)} par mois`,
     ] },
     aiTitle: "Réceptionniste IA sur mesure : ce qui est inclus",
+    aiTile: { title: "Réceptionniste IA : ce qui est inclus", items: [
+      "Une IA qui répond à vos appels 24 h sur 24 sur votre propre numéro sans frais, installé et payé par nous",
+      "Nous configurons vos services, votre équipe et vos heures, la réservation en ligne, et les textos de confirmation et de rappel",
+      `${AI_TILE.texts} textos par mois inclus; les suivants coûtent ${frMoney(SMS_ALLOWANCE.blockPrice)} par ${SMS_ALLOWANCE.blockSize}`,
+      `${AI.baseMinutes} minutes par mois plus ${AI.bonusMinutes} minutes en prime; jusqu'à ${AI.simultaneousCalls} appels à la fois`,
+      "Français, anglais ou espagnol; elle dit toujours qu'elle est une assistante automatisée",
+      `Annulez dans les ${CANCEL.days} jours pour un remboursement complet, mise en place comprise (moins l'usage au-delà de ${CANCEL.freeMinutes} minutes), ou en tout temps ensuite`,
+    ] },
   },
   s1: {
     title: "Commençons par vous",
@@ -440,7 +473,7 @@ const fr: IntakeCopy = {
   },
   s2: {
     title: "Composez votre forfait",
-    lead: "Choisissez un site, puis ajoutez ce que vous voulez. Sans code, vous payez la mise en place et votre premier mois aujourd'hui, puis chaque mois. Avec CHRISTMAS, vous payez la mise en place et 12 mois aujourd'hui, avec 60 % de rabais.",
+    lead: "Choisissez une option, puis ajoutez ce que vous voulez. Sans code, vous payez la mise en place et votre premier mois aujourd'hui, puis chaque mois. Avec CHRISTMAS, vous payez la mise en place et 12 mois aujourd'hui, avec 60 % de rabais.",
     basicNote: "Votre commerce en ligne. Sans réservation.",
     bookingNote: "Les clients réservent en ligne, avec rappels par texto.",
     aiNoteWith: "Facultatif : ajoutez-la à votre site",
@@ -483,6 +516,23 @@ const fr: IntakeCopy = {
     teamMore: "Un membre de plus",
     textsNote: (included, perMember, blockPrice, block, chars) => `${included} textos par mois pour votre commerce, plus ${perMember} par membre d'équipe en plus. Textos en plus : ${blockPrice} par ${block}, ajoutés à votre prochaine facture. Un texto compte jusqu'à ${chars} caractères; tous nos messages tiennent en un seul.`,
     demo: "Démo", hearDemo: "Écouter une démo", included: "Ce qui est inclus",
+    websiteName: "Site web",
+    onlineBookingName: "Réservation en ligne",
+    onlineBookingSub: "Votre site, plus la réservation en ligne pour vos clients, avec rappels par texto.",
+    aiTileName: "Réceptionniste IA",
+    aiTileBody: "Répond à vos appels 24 h sur 24, prend les rendez-vous et envoie un texto de confirmation et de rappel.",
+    aiSetupTitle: "Nous mettons tout en place pour vous",
+    aiSetupItems: ["Vos services, votre équipe et vos heures", "La réservation en ligne", "Les textos de confirmation et de rappel"],
+    aiTileTexts: (texts) => `${texts} textos par mois inclus`,
+    addonsTitle: "Ajoutez à votre commande",
+    addAi: "Ajouter la réceptionniste IA",
+    addAiBody: (pct) => `Répond aux appels et prend les rendez-vous pour vous, 24 h sur 24. ${pct} % de rabais sur ses frais mensuels avec un site.`,
+    addPremium: "Modèle d'IA Premium",
+    addPremiumBody: "Un modèle plus puissant pour les appels plus longs ou plus détaillés.",
+    customLabel: "Besoin d'autre chose?",
+    customBody: "Envie d'animations, d'une vidéo d'accueil ou de quelque chose de spécial? Dites-le-nous; le travail en plus peut entraîner des frais de service additionnels.",
+    customPh: "Dites-nous ce que vous avez en tête",
+    customContact: "Ou nous joindre",
     typeTitle: "Quel type de commerce?", typeLead: "Choisissez celui qui vous ressemble le plus.",
   },
   sum: {
@@ -724,6 +774,14 @@ const es: IntakeCopy = {
       `+${money(AI_BOOKING.setupFee)} de configuración, luego ${money(AI_BOOKING.monthly)} al mes`,
     ] },
     aiTitle: "Recepcionista IA personalizada: qué incluye",
+    aiTile: { title: "Recepcionista IA: qué incluye", items: [
+      "Una IA que atiende sus llamadas las 24 horas en su propio número gratuito, configurado y pagado por nosotros",
+      "Configuramos sus servicios, su personal y sus horarios, las reservas en línea, y los mensajes de confirmación y recordatorio",
+      `${AI_TILE.texts} mensajes al mes incluidos; los adicionales cuestan ${money(SMS_ALLOWANCE.blockPrice)} por ${SMS_ALLOWANCE.blockSize}`,
+      `${AI.baseMinutes} minutos al mes más ${AI.bonusMinutes} de regalo; hasta ${AI.simultaneousCalls} llamadas a la vez`,
+      "Español, inglés o francés; siempre dice que es una asistente automatizada",
+      `Cancele en ${CANCEL.days} días y le devolvemos todo, configuración incluida (menos el uso que pase de ${CANCEL.freeMinutes} minutos), o cancele cuando quiera después`,
+    ] },
   },
   s1: {
     title: "Empecemos por usted",
@@ -735,7 +793,7 @@ const es: IntakeCopy = {
   },
   s2: {
     title: "Arme su plan",
-    lead: "Elija un sitio y agregue lo que quiera. Sin código paga hoy la configuración y su primer mes, y luego cada mes. Con CHRISTMAS paga hoy la configuración y 12 meses, con 60% de descuento.",
+    lead: "Elija una opción y agregue lo que quiera. Sin código paga hoy la configuración y su primer mes, y luego cada mes. Con CHRISTMAS paga hoy la configuración y 12 meses, con 60% de descuento.",
     basicNote: "Su negocio en línea. Sin reservas.",
     bookingNote: "Los clientes reservan en línea, con recordatorios por mensaje.",
     aiNoteWith: "Opcional: agréguela a su sitio",
@@ -778,6 +836,23 @@ const es: IntakeCopy = {
     teamMore: "Un miembro más",
     textsNote: (included, perMember, blockPrice, block, chars) => `${included} mensajes al mes para su negocio, más ${perMember} por cada miembro extra del equipo. Más mensajes: ${blockPrice} por ${block}, sumados a su próxima factura. Un mensaje tiene hasta ${chars} caracteres; todos nuestros mensajes caben en uno.`,
     demo: "Demo", hearDemo: "Escuchar una demo", included: "Qué incluye",
+    websiteName: "Sitio web",
+    onlineBookingName: "Reservas en línea",
+    onlineBookingSub: "Su sitio, y además sus clientes reservan en línea y reciben recordatorios por mensaje.",
+    aiTileName: "Recepcionista IA",
+    aiTileBody: "Atiende sus llamadas las 24 horas, agenda citas y envía un mensaje de confirmación y de recordatorio.",
+    aiSetupTitle: "Nosotros lo configuramos todo",
+    aiSetupItems: ["Sus servicios, su personal y sus horarios", "Las reservas en línea", "Los mensajes de confirmación y recordatorio"],
+    aiTileTexts: (texts) => `${texts} mensajes al mes incluidos`,
+    addonsTitle: "Agregue a su pedido",
+    addAi: "Agregar la recepcionista IA",
+    addAiBody: (pct) => `Atiende llamadas y agenda por usted, las 24 horas. ${pct}% de descuento en su mensualidad si también tiene un sitio.`,
+    addPremium: "Modelo de IA Premium",
+    addPremiumBody: "Un modelo más potente para llamadas más largas o detalladas.",
+    customLabel: "¿Necesita algo más?",
+    customBody: "¿Quiere animaciones, un video de portada o algo especial? Cuéntenos; el trabajo adicional puede tener un cargo de servicio extra.",
+    customPh: "Cuéntenos lo que tiene en mente",
+    customContact: "O contáctenos",
     typeTitle: "¿Qué tipo de negocio?", typeLead: "Elija el que mejor le corresponda.",
   },
   sum: {

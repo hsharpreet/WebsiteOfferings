@@ -5316,6 +5316,38 @@ ul.onb-problems {
 .cfg-deal { margin: 0.5rem 0 0; font-size: 0.8rem; font-weight: 600; color: #ffc978; }
 .cfg-deal.is-on { color: #86efac; }
 
+/* ── WEB-039: three tiles, each expanding below itself; add-ons and the custom box underneath ── */
+.cfg-grid.cfg-grid-3 { grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1000px) { .cfg-grid.cfg-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cfg-cell { min-width: 0; }
+.cfg-tile { overflow-wrap: anywhere; }
+.cfg-points-title { color: var(--ice); font-weight: 700; }
+.cfg-more { display: flex; align-items: center; justify-content: space-between; margin-top: 0.4rem; padding-top: 0.55rem; border-top: 1px solid var(--frost-edge); color: #9ec5ff; font-size: 0.8rem; font-weight: 600; }
+.cfg-chev { display: inline-block; transition: transform 200ms ease; }
+.cfg-tile[aria-expanded="true"] .cfg-chev { transform: rotate(180deg); }
+/* Smooth height: animate a grid row from 0fr to 1fr (no measuring in JS). */
+.cfg-expand { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 240ms ease, visibility 0s linear 240ms; }
+.cfg-expand.is-open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 240ms ease, visibility 0s; }
+.cfg-expand-inner { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .cfg-expand, .cfg-expand.is-open, .cfg-chev { transition: none; }
+}
+.cfg-demo { display: inline-block; margin-top: 0.6rem; color: #9ec5ff; font-weight: 600; font-size: 0.82rem; text-decoration: none; }
+.cfg-demo:hover { text-decoration: underline; }
+.cfg-addons, .cfg-custom { margin-top: 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.cfg-check { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.75rem 0.85rem; border-radius: 0.9rem; border: 1px solid var(--frost-edge); background: rgba(255, 255, 255, 0.03); cursor: pointer; min-width: 0; }
+.cfg-check.is-on { border-color: rgba(255, 77, 94, 0.55); }
+.cfg-check input { margin-top: 0.15rem; width: 1.15rem; height: 1.15rem; flex-shrink: 0; accent-color: var(--lamp); }
+.cfg-check-text { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; color: var(--chrome); font-size: 0.8rem; line-height: 1.45; }
+.cfg-check-text strong { color: var(--ice); font-size: 0.9rem; }
+.cfg-check-price { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; color: var(--chrome); font-size: 0.78rem; }
+.cfg-check-price strong { color: var(--ice); font-size: inherit; }
+.cfg-custom-body { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.1rem; }
+.cfg-custom-help { color: var(--chrome); font-size: 0.8rem; line-height: 1.45; }
+.cfg-custom-body textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+.cfg-custom-link { color: #9ec5ff; font-weight: 600; font-size: 0.82rem; text-decoration: none; }
+.cfg-custom-link:hover { text-decoration: underline; }
+
 /* ── Step 2, wider on laptops (Harry, 2026-11-17): grid + order summary side by side ── */
 @media (min-width: 1000px) {
   .intake-wrap:has(.cfg-layout) { max-width: 1240px; }
