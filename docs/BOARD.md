@@ -31,6 +31,8 @@ kanban-plugin: basic
 
 ## Ready
 
+- [ ] WEB-058 Demo: AI receptionist + booking + text, end to end. A caller books, reschedules or cancels by phone with a demo AI agent (Retell, the same Cal.com tools as WEB-027), the booking lands in the demo shop, and the caller gets the VoIP.ms text "Bookfront: <shop>. ..." with the confirm/change link. Test it first, then adjust pricing if needed (owner, 2026-11-24). Starts after the VoIP.ms go-live (WEB-043); builds toward WEB-014
+- [ ] WEB-059 [research] Can we text clients for many businesses from VoIP.ms numbers ("Bookfront: <shop> ...") instead of Twilio per-business verification? VoIP.ms SMS policy, Canadian carrier A2P rules, CASL, volume limits, one number vs one per shop
 - [ ] WEB-049 Pricing page: 3-column comparison table + order window, packs, coupon/refund lines, CAD note; remove prices and fluff from all other pages; calls-at-once on one page — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1, #3). Research: docs/research/2026-11-24-pricing-checkout-research.md
 - [ ] WEB-050 Pricing rules in code: minute pack $29/100, coupon excludes packs, prorated refund wording in Terms (EN/FR/ES); no live Stripe (D-006) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
 - [ ] WEB-051 /request step 2: plain 3 tiles (replace WEB-041 animation); animated add-on → "additional charges may apply" — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#4)
