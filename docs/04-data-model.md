@@ -48,6 +48,10 @@ ADR 0017 (2026-11-14), all through `lib/db.ts`, on the tables of migration 0003 
 `app/api/onboarding`, `app/api/demo-shop/*`, `app/d/[token]` (reads one booking by its token) and
 `app/api/cron/reminders`.
 
+Migration 0006 (2026-11-24; `short_links`, `sms_optouts`, `call_attempts`, same rules): `app/b/[code]`
+(short-link redirect), `app/api/sms/voipms` (VoIP.ms STOP/START callback, shared secret) and
+`app/api/leads` (the "call" action, behind the /leads password).
+
 1. `POST /api/bookings` (create) and manage-token reschedule/cancel
 2. Stripe webhook handler
 3. Reminder cron route

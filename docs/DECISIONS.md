@@ -16,6 +16,13 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-007 Which demo site sends the VoIP.ms booking texts? (cards WEB-043, WEB-044)
+- Asked: 2026-11-24 by lead (unattended)
+- Context: Northline and Stillwater are display demos with no real booking behind them. The only real booking is /demo-shop (Cal.com + `demo_bookings`), so the texts were wired there, with the business name "Bookfront Demo Shop". Without VOIPMS_* keys the demo shop keeps texting through Twilio, as before.
+- Options: A) Keep /demo-shop (built) · B) Make a real booking behind Northline Barbers (a bigger build) so the text says "Northline Barbers"
+- Recommendation: A for launch; B only if the call script needs the barbershop story.
+- Answer:
+
 ### D-006 Stripe prices for the new AI tile ($2,000 + $450/mo)? (card WEB-039)
 - Asked: 2026-11-23 by lead
 - Context: The AI tile now always bills AI + booking add-on ($2,000 setup, $450/mo). Checkout builds prices from lib/pricing.ts; I did not touch live Stripe. If live checkout needs matching price IDs, they must be created before deploy.

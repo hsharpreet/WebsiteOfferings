@@ -78,6 +78,7 @@ export function ManageView({ data }: { data: ManageData }) {
       <section className="portal-section portal-spread">
         <div className="pane ds-card">
           <p className="ds-shop">{DEMO_SHOP.name}</p>
+          <p className="ds-note">A demo booking site run by Bookfront at bookfront.ca/demo-shop. Questions? Email <a href="mailto:hello@bookfront.ca">hello@bookfront.ca</a>.</p>
           <h1 className="ds-service">
             {cancelled ? "Your call is cancelled" : data.over ? "This call has passed" : status === "confirmed" ? `You're confirmed, ${data.firstName}` : data.isNew ? `You're booked, ${data.firstName}` : `Hi ${data.firstName}, are you still coming?`}
           </h1>

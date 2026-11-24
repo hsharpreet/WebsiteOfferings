@@ -31,9 +31,6 @@ kanban-plugin: basic
 
 ## Ready
 
-- [ ] WEB-042 VoIP.ms calling: confirm outbound calls work from the 403 DID, then click-to-call from the /leads dashboard (step 1: a call link that opens the softphone; step 2: research calling inside the browser) — plan: docs/21-voipms-sms-plan.md (owner approved 2026-11-23; owner said go 2026-11-23)
-- [ ] WEB-043 Demo booking-confirmation text via VoIP.ms: "Bookfront: Northline Barbers. Hi Marcus, your booking is confirmed for Nov 24, 9:00 AM. Confirm: <short link>. Reply STOP to opt out." Only after an unticked opt-in box; daily cap — plan: docs/21-voipms-sms-plan.md (owner approved 2026-11-23; owner said go 2026-11-23)
-- [ ] WEB-044 Short links on our own domain for texts (e.g. bookfront.ca/b/abc12 → full confirm/booking URL), with expiry and click logging (owner approved 2026-11-23; owner said go 2026-11-23)
 
 ## In Progress
 
@@ -43,6 +40,9 @@ kanban-plugin: basic
 
 ## Review
 
+- [ ] WEB-044 Short links bookfront.ca/b/<code> (expiry, click count, Supabase, RLS) — built 2026-11-24, unit-tested. Left: run migration 0006 and deploy — spec: docs/specs/voipms-texts-links-calls.md
+- [ ] WEB-043 Demo-shop booking texts via VoIP.ms (made / changed / cancelled / reminders, opt-in only, daily cap, STOP/START callback) — built 2026-11-24, unit-tested with mocked VoIP.ms. Left: owner setup docs/23-voipms-setup.md, then live test — spec: docs/specs/voipms-texts-links-calls.md
+- [ ] WEB-042 Click-to-call on /leads (tel: link + call attempt log) — built 2026-11-24; step 2 research written (docs/research/2026-11-24-browser-calling.md), not built — spec: docs/specs/voipms-texts-links-calls.md
 - [ ] WEB-041 [design] Start my order tile animation (stage layout + FLIP, reduced-motion fallback) — built 2026-11-23, tsc/lint/234 tests green. Left: owner looks at /request step 2 at 1280 and 380 px (no browser check possible in the unattended run) — spec: docs/specs/start-order-3-tiles.md "## WEB-041 animation"
 - [ ] WEB-039 Start my order: 3 tiles + expand panels + add-on checkboxes + Custom box — built 2026-11-23, lint/types/tests green. Left: owner looks at /request at 380 px (no browser check was possible in the unattended run); AIReceptionistView and LeadsView still show the old $1,500/$400 AI price — spec: docs/specs/start-order-3-tiles.md
 

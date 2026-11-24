@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { dbSelect, dbUpdate, isDbConfigured } from "@/lib/db";
+import { dbInsert, dbSelect, dbUpdate, isDbConfigured } from "@/lib/db";
 import { cookieForPassword, isLeadsCookieValid, LEADS_COOKIE, leadsEnabled } from "@/lib/leads/auth";
 import { findLeads, LEAD_TYPES } from "@/lib/leads/run";
 import { LEAD_COLUMNS, LEAD_STATUSES, type Lead, type LeadStatus } from "@/lib/leads/types";
@@ -9,7 +9,8 @@ import { allowRequest, clientIp } from "@/lib/rate-limit";
  * The private call list behind /leads. Every action needs the password cookie except "login".
  * GET            the list (add ?format=csv to download it)
  * POST login     { action: "login", password }
- * POST find      { action: "find", city, type, count }  searches Google Places for new businesses
+ * POST call      { action: "call", id }  logs a press of the Call button (click-to-call, WEB-042)
+ * POST find     { action: "find", city, type, count }  searches Google Places for new businesses
  * PATCH          { id, status?, notes?, followUp? }
  */
 
@@ -55,6 +56,19 @@ export async function POST(req: NextRequest) {
   }
 
   if (!authed(req)) return denied();
+
+  if (body.action === "call") {
+    // The Call button was pressed: note the attempt (the softphone itself opens from the tel: link).
+    const id = typeof body.id === "string" && /^[0-9a-f-]{36}$/.test(body.id) ? body.id : "";
+    if (!id) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+    const rows = await dbSelect<Pick<Lead, "id" | "phone" | "status">>("call_list", `id=eq.${id}&select=id,phone,status`);
+    const lead = rows[0];
+    if (!lead) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    if (lead.status === "do_not_call" || !lead.phone) return NextResponse.json({ error: "no_call" }, { status: 409 });
+    await dbInsert("call_attempts", { lead_id: lead.id, phone: lead.phone });
+    const updated = await dbUpdate<Lead>("call_list", `id=eq.${id}&select=${LEAD_COLUMNS}`, { last_called_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+    return NextResponse.json({ lead: updated[0] });
+  }
 
   if (body.action === "find") {
     if (!allowRequest("leads-find", 6, 60 * 60 * 1000)) return NextResponse.json({ error: "too_many" }, { status: 429 });

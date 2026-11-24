@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   bookedText,
   cancelledText,
+  confirmedText,
+  rescheduledText,
   dueReminder,
   firstNameOf,
   previewText,
@@ -74,29 +76,39 @@ describe("reminderPlan", () => {
 });
 
 describe("texts", () => {
-  const c = { firstName: "Sam", when: whenText(start), url: "https://bookfront.ca/d/ab12cd34ef56ab78cd90", confirmed: false };
+  const c = { firstName: "Sam", when: whenText(start), url: "bookfront.ca/b/x7k2p", confirmed: false };
 
   it("formats the time in Alberta time (UTC-6 all year)", () => {
     expect(whenText(start)).toBe("Mon, Nov 30 at 5:00 PM");
     expect(whenText(new Date("2027-07-10T16:30:00Z"))).toBe("Sat, Jul 10 at 10:30 AM");
   });
 
-  it("every text is in Bookfront's name and the first carries the rates and opt-out line", () => {
-    const all = [bookedText(c), reminderText("7d", c), reminderText("3d", c), reminderText("1d", c), cancelledText(c), previewText("1d", c)];
-    for (const t of all) expect(t.startsWith("Bookfront")).toBe(true);
-    expect(bookedText(c)).toContain("Msg & data rates may apply. Reply STOP to opt out, HELP for help.");
+  it("every text starts with Bookfront and the business name, and ends with the STOP line", () => {
+    const all = [bookedText(c), confirmedText(c), rescheduledText(c), reminderText("7d", c), reminderText("3d", c), reminderText("1d", c), cancelledText(c), previewText("1d", c)];
+    for (const t of all) {
+      expect(t.startsWith("Bookfront: Bookfront Demo Shop.")).toBe(true);
+      expect(t.endsWith("Reply STOP to opt out.")).toBe(true);
+    }
   });
 
-  it("asks for a confirmation at 3 days, and at 1 day only if there is still no answer", () => {
-    expect(reminderText("7d", c)).not.toContain("confirm");
-    expect(reminderText("3d", c)).toContain("Tap to confirm or change");
-    expect(reminderText("1d", c)).toContain("tap to confirm or change");
-    expect(reminderText("1d", { ...c, confirmed: true })).toContain("See you then");
-    expect(reminderText("1d", { ...c, confirmed: true })).not.toContain("confirm or change");
+  it("the booking text matches the owner's format", () => {
+    expect(bookedText({ ...c, firstName: "Marcus", when: "Tue, Nov 24 at 9:00 AM" })).toBe(
+      "Bookfront: Bookfront Demo Shop. Hi Marcus, your booking is confirmed for Tue, Nov 24 at 9:00 AM. Confirm or change: bookfront.ca/b/x7k2p Reply STOP to opt out.",
+    );
+  });
+
+  it("asks to confirm until the person has, then offers change or cancel", () => {
+    expect(reminderText("3d", c)).toContain("Confirm or change");
+    expect(reminderText("1d", { ...c, confirmed: true })).toContain("Change or cancel");
+    expect(reminderText("1d", { ...c, confirmed: true })).not.toContain("Confirm or change");
+  });
+
+  it("uses a short link, not the long manage link", () => {
+    for (const t of [bookedText(c), rescheduledText(c), reminderText("1d", c)]) expect(t).toContain("bookfront.ca/b/x7k2p");
   });
 
   it("stays within two text segments", () => {
-    for (const t of [bookedText(c), reminderText("7d", c), reminderText("3d", c), reminderText("1d", c), previewText("3d", c)]) {
+    for (const t of [bookedText(c), confirmedText(c), rescheduledText(c), cancelledText(c), reminderText("7d", c), reminderText("3d", c), reminderText("1d", c), previewText("3d", c)]) {
       expect(t.length).toBeLessThanOrEqual(306);
     }
   });

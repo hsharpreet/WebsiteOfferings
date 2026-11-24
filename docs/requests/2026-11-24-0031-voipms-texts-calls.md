@@ -30,3 +30,22 @@ Order of work (each step: build → test → tick in the spec):
 Tests: unit tests with mocked VoIP.ms fetch; lint; typecheck. You can't reach the server unattended: don't
 deploy, and list in the Result exactly what the owner or HQ must do on the server to test live.
 Don't touch Stripe or AI receptionist prices (owner hold, D-006).
+
+## Result
+
+**Built (not deployed):** WEB-044 short links, WEB-043 demo booking texts via VoIP.ms, WEB-042 click-to-call. Cards are in Review.
+
+**Choices made:** the real booking is `/demo-shop` (Northline and Stillwater have no booking behind them), so the business name in texts is "Bookfront Demo Shop" (D-007). Without `VOIPMS_*` keys the demo shop keeps using Twilio. Short link lives until 2 days after the booking time. Texts over 160 characters are split. START re-enables texts for upcoming bookings. Bookfront's own account texts and Stripe/AI prices were not touched.
+
+**Files:** `supabase/migrations/0006_short_links_voipms.sql`, `lib/short-links.ts`, `lib/sms.ts`, `lib/db.ts`, `lib/demo-shop/{reminders,service,inbound}.ts`, `app/b/[code]/route.ts`, `app/api/sms/voipms/route.ts`, `app/api/leads/route.ts`, `components/leads/LeadsView.tsx`, `components/demo-shop/ManageView.tsx`, `app/messaging/page.tsx`, `.env.example`, tests (`lib/sms-voipms.test.ts`, `lib/short-links.test.ts`, `lib/demo-shop/inbound.test.ts`, `lib/demo-shop/reminders.test.ts`), docs (`23-voipms-setup.md`, research `2026-11-24-browser-calling.md`, spec, BOARD, STATUS, DECISIONS, 04-data-model).
+
+**Checked:** `tsc --noEmit` clean, lint 0 errors (1 old warning), 253 unit tests pass (VoIP.ms fetch mocked). Not run: browser check, live VoIP.ms, Supabase migration, qa-tester/security-reviewer subagents (done inline; the public callback and redirect routes deserve a security review).
+
+**To test live (owner / HQ on the server):**
+1. Apply `supabase/migrations/0006_short_links_voipms.sql` in Supabase.
+2. Add `VOIPMS_CALLBACK_SECRET=<long random>` to `/opt/bookfront/.env` (the other three VOIPMS keys are already there).
+3. Owner does `docs/23-voipms-setup.md` (routing, email forward, caller ID, callback URL, API allow list for 72.61.11.37).
+4. Deploy (`git pull && docker compose up -d --build`).
+5. Book a call at /demo-shop with the text box ticked: expect the text from the 403 number, link opens /d/<token>. Reply STOP, then START. Press Call on a /leads card and check `call_attempts`.
+
+**Left:** step 2 browser calling is research only. Live test and the D-007 answer.

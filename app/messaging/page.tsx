@@ -21,7 +21,7 @@ import {
  * disabled box reads as ticked to reviewers. Kept in English: it is the carrier-facing disclosure.
  */
 /** A sample booking, so the page shows the texts word for word. */
-const DEMO_SAMPLE = { firstName: "Jordan", when: "Mon, Nov 30 at 5:00 PM", url: "https://bookfront.ca/d/ab12cd34ef56ab78cd90", confirmed: false };
+const DEMO_SAMPLE = { firstName: "Jordan", when: "Mon, Nov 30 at 5:00 PM", url: "bookfront.ca/b/x7k2p", confirmed: false };
 
 export const metadata: Metadata = {
   title: "Messaging terms — Bookfront",

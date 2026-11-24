@@ -72,6 +72,12 @@ export function dbUpdate<T = Row>(table: string, query: string, patch: Row): Pro
   return request<T[]>("PATCH", `${table}?${query}`, patch, "return=representation");
 }
 
+/** Deletes the rows matching a filter (the filter is required, so a call can never empty a table). */
+export async function dbDelete(table: string, query: string): Promise<void> {
+  if (!query.trim()) throw new DbError(0, "dbDelete needs a filter");
+  await request("DELETE", `${table}?${query}`, undefined, "return=minimal");
+}
+
 /** Number of rows matching a filter. */
 export async function dbCount(table: string, query: string): Promise<number> {
   const rows = await dbSelect<{ count: number }>(table, `${query}${query ? "&" : ""}select=count`);

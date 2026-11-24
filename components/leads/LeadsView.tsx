@@ -165,6 +165,13 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
   const report = lead.site_report ?? {};
   const facts = siteFacts(lead);
 
+  // The tel: link opens the softphone; this notes the attempt without delaying it.
+  const logCall = () => {
+    void fetch("/api/leads", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "call", id: lead.id }) })
+      .then(async (res) => { if (res.ok) onSaved(((await res.json()) as { lead: Lead }).lead); })
+      .catch(() => undefined);
+  };
+
   const save = async () => {
     setState("saving");
     const res = await fetch("/api/leads", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: lead.id, status, notes, followUp }) });
@@ -195,7 +202,7 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
         <div className="leads-body">
           <div className="leads-actions">
             {noCall ? <span className="leads-site">Asked not to be called.</span>
-              : lead.phone ? <a className="btn btn-primary" href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}>Call {lead.phone}</a>
+              : lead.phone ? <a className="btn btn-primary" href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`} onClick={logCall}>Call {lead.phone}</a>
               : <span className="leads-missing">No phone number available</span>}
             {lead.website ? <a className="btn btn-glass" href={lead.website} target="_blank" rel="noopener noreferrer nofollow">Their website</a> : <span className="leads-missing">No website</span>}
             {lead.maps_url && <a className="btn btn-glass" href={lead.maps_url} target="_blank" rel="noopener noreferrer">Google listing</a>}
