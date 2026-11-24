@@ -14,6 +14,10 @@ kanban-plugin: basic
 
 ## Backlog
 
+- [ ] WEB-041 [design] Start my order: high-quality tile selection animation. Owner's idea (a suggestion, not a must): the tapped tile moves to first place, the other tiles tuck behind it, and its details slide in on the right (desktop); find a polished phone version. Use the design skills (impeccable / emil-design-eng / choreograph); reduced-motion fallback — spec: docs/specs/start-order-3-tiles.md (owner approved 2026-11-23; waiting on the owner's go before starting)
+- [ ] WEB-042 VoIP.ms calling: confirm outbound calls work from the 403 DID, then click-to-call from the /leads dashboard (step 1: a call link that opens the softphone; step 2: research calling inside the browser) — plan: docs/21-voipms-sms-plan.md (owner approved 2026-11-23; waiting on the owner's go)
+- [ ] WEB-043 Demo booking-confirmation text via VoIP.ms: "Bookfront: Northline Barbers. Hi Marcus, your booking is confirmed for Nov 24, 9:00 AM. Confirm: <short link>. Reply STOP to opt out." Only after an unticked opt-in box; daily cap — plan: docs/21-voipms-sms-plan.md (owner approved 2026-11-23; waiting on the owner's go; needs WEB-044)
+- [ ] WEB-044 Short links on our own domain for texts (e.g. bookfront.ca/b/abc12 → full confirm/booking URL), with expiry and click logging (owner approved 2026-11-23; waiting on the owner's go)
 - [ ] WEB-035 [idea] "No marketplace fees, keep your clients" comparison page and 3-staff cost one-pager vs Vagaro/Booksy — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-036 [idea] Google Business Profile setup included at go-live (onboarding checklist step) — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-037 [idea] Free trial or listen-first demo for the AI receptionist (rivals offer 7-day trials) — research: docs/research/2026-11-23-scan.md

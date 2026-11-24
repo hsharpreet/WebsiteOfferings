@@ -21,7 +21,7 @@ Format (agents copy this exactly):
 - Context: The AI tile now always bills AI + booking add-on ($2,000 setup, $450/mo). Checkout builds prices from lib/pricing.ts; I did not touch live Stripe. If live checkout needs matching price IDs, they must be created before deploy.
 - Options: A) Check docs/18 and create any missing live prices before deploying · B) Hold the deploy
 - Recommendation: A.
-- Answer:
+- Answer: ON HOLD (2026-11-23, owner): "put that on hold don't make the changes for now and even hold the changes for agent AI receptionist. Let me confirm with my spouse… We will keep on making edits to the website." → No Stripe changes and no further AI receptionist price edits (AIReceptionistView, LeadsView) until the owner confirms pricing. Owner will have Claude make the Stripe changes once pricing is final.
 
 ### D-001 Is our AI receptionist price ($400/mo) and site setup ($500) defensible against cheap rivals? (cards WEB-035, WEB-037)
 - Asked: 2026-11-23 by market-researcher
