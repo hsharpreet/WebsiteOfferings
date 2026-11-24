@@ -14,7 +14,6 @@ kanban-plugin: basic
 
 ## Backlog
 
-- [ ] WEB-039 Simplify Start my order to 3 tiles (Website / Online Booking / AI receptionist with texts) + click-to-expand panels — spec: docs/specs/start-order-3-tiles.md (plan only; D-002 to D-005 answered 2026-11-23, ready for owner approval)
 - [ ] WEB-035 [idea] "No marketplace fees, keep your clients" comparison page and 3-staff cost one-pager vs Vagaro/Booksy — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-036 [idea] Google Business Profile setup included at go-live (onboarding checklist step) — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-037 [idea] Free trial or listen-first demo for the AI receptionist (rivals offer 7-day trials) — research: docs/research/2026-11-23-scan.md
@@ -32,6 +31,7 @@ kanban-plugin: basic
 
 ## Ready
 
+- [ ] WEB-039 Simplify Start my order to 3 tiles (Website / Online Booking / AI receptionist with texts) + click-to-expand panels — spec: docs/specs/start-order-3-tiles.md (decisions D-002 to D-005 answered; owner approved 2026-11-23)
 
 
 ## In Progress
