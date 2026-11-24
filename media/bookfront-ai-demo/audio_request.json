@@ -1,0 +1,43 @@
+{
+  "lines": [
+    {
+      "id": "01",
+      "sfx": [
+        "impact-soft"
+      ]
+    },
+    {
+      "id": "02",
+      "sfx": [
+        "whoosh-soft"
+      ]
+    },
+    {
+      "id": "03",
+      "sfx": [
+        "ui-tick"
+      ]
+    },
+    {
+      "id": "04",
+      "sfx": [
+        "ui-tick"
+      ]
+    },
+    {
+      "id": "05",
+      "sfx": [
+        "impact-soft"
+      ]
+    },
+    {
+      "id": "06",
+      "sfx": [
+        "whoosh-soft"
+      ]
+    }
+  ],
+  "bgm": {
+    "mode": "none"
+  }
+}

@@ -35,6 +35,13 @@
         "bookfront-ai-demo"
       ],
       "updated_at": "2026-11-23T23:55:50.108Z"
+    },
+    "style_preset.product-launch-video": {
+      "value": "blue-professional",
+      "confirmed_in": [
+        "bookfront-ai-demo"
+      ],
+      "updated_at": "2026-11-24T00:01:52.995Z"
     }
   },
   "sightings": {}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Onest Variable";
+          src: url("assets/fonts/onest-latin-wght-normal.woff2") format("woff2");
+          font-weight: 100 900;
+          font-display: block;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .clip {
+          position: absolute;
+          inset: 0;
+        }
+        .ground {
+          background: #070d18;
+        }
+        #f4-eye {
+          position: absolute;
+          left: 80px;
+          top: 36px;
+          font-family: "Onest Variable", sans-serif;
+          font-weight: 600;
+          font-size: 30px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #aeb8c8;
+          opacity: 0;
+        }
+        #f4-window {
+          position: absolute;
+          left: 70px;
+          top: 90px;
+          width: 1780px;
+          height: 760px;
+          border-radius: 28px;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          opacity: 0;
+        }
+        #f4-shot {
+          width: 2100px;
+          height: 1181px;
+          display: block;
+        }
+      </style>
+      <div
+        id="root"
+        data-composition-id="04-book-and-text"
+        data-width="1920"
+        data-height="1080"
+        data-duration="9.4"
+      >
+        <div class="clip ground" data-start="0" data-duration="9.4" data-track-index="0"></div>
+        <div class="clip" data-start="0" data-duration="9.4" data-track-index="1">
+          <div id="f4-eye">Booking</div>
+          <div id="f4-window" data-layout-allow-overflow>
+            <img id="f4-shot" src="assets/scroll-062.png" alt="" />
+          </div>
+        </div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#f4-eye", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power3.out" }, 0.1);
+        tl.fromTo("#f4-window", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power3.out" }, 0.15);
+        tl.fromTo("#f4-shot", { x: 0, y: 0 }, { x: -40, y: -20, duration: 1.2, ease: "power3.inOut" }, 0.2);
+        tl.fromTo("#f4-shot", { x: -40, y: -20 }, { x: -520, y: -180, duration: 1.1, ease: "power3.inOut", immediateRender: false }, 1.8);
+        tl.fromTo("#f4-shot", { x: -520, y: -180 }, { x: -560, y: -340, duration: 1.05, ease: "power3.inOut", immediateRender: false }, 3.6);
+        tl.fromTo("#f4-shot", { x: -560, y: -340 }, { x: -580, y: -420, duration: 1.0, ease: "power3.inOut", immediateRender: false }, 5.8);
+        window.__timelines["04-book-and-text"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

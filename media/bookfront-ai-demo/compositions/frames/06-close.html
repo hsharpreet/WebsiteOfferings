@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Unbounded Variable";
+          src: url("assets/fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+          font-weight: 200 900;
+          font-display: block;
+        }
+        @font-face {
+          font-family: "Onest Variable";
+          src: url("assets/fonts/onest-latin-wght-normal.woff2") format("woff2");
+          font-weight: 100 900;
+          font-display: block;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .clip {
+          position: absolute;
+          inset: 0;
+        }
+        .ground {
+          background: #070d18;
+        }
+        #f6-line {
+          position: absolute;
+          left: 120px;
+          top: 48px;
+          font-family: "Unbounded Variable", sans-serif;
+          font-weight: 700;
+          font-size: 54px;
+          color: #eef2f8;
+          opacity: 0;
+        }
+        #f6-plate {
+          position: absolute;
+          left: 140px;
+          top: 160px;
+          width: 1640px;
+          height: 680px;
+          border-radius: 28px;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          opacity: 0;
+        }
+        #f6-shot {
+          width: 1640px;
+          height: 922px;
+          object-fit: cover;
+          object-position: center 55%;
+          display: block;
+        }
+        #f6-end {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding-top: 220px;
+          gap: 28px;
+          opacity: 0;
+        }
+        #f6-logo {
+          width: 780px;
+          height: auto;
+        }
+        #f6-url {
+          font-family: "Onest Variable", sans-serif;
+          font-weight: 600;
+          font-size: 40px;
+          color: #eef2f8;
+        }
+        #f6-pill {
+          margin-top: 8px;
+          padding: 16px 32px;
+          border-radius: 100px;
+          background: #ff4d5e;
+          color: #ffffff;
+          font-family: "Onest Variable", sans-serif;
+          font-weight: 700;
+          font-size: 28px;
+        }
+      </style>
+      <div
+        id="root"
+        data-composition-id="06-close"
+        data-width="1920"
+        data-height="1080"
+        data-duration="6"
+      >
+        <div class="clip ground" data-start="0" data-duration="6" data-track-index="0"></div>
+        <div class="clip" data-start="0" data-duration="6" data-track-index="1">
+          <div id="f6-line">All in one place</div>
+          <div id="f6-plate">
+            <img id="f6-shot" src="assets/scroll-093.png" alt="" />
+          </div>
+          <div id="f6-end">
+            <img id="f6-logo" src="assets/bookfront-logo-dark.png" alt="Bookfront" />
+            <div id="f6-url">bookfront.ca</div>
+            <div id="f6-pill">Start your order</div>
+          </div>
+        </div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#f6-line", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.1);
+        tl.fromTo("#f6-plate", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.25);
+        tl.to("#f6-line", { opacity: 0, duration: 0.25, ease: "power3.in" }, 2.05);
+        tl.to("#f6-plate", { opacity: 0, duration: 0.3, ease: "power3.in" }, 2.1);
+        tl.fromTo("#f6-end", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 2.2);
+        window.__timelines["06-close"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

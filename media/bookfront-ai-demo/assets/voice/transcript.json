@@ -1,0 +1,44 @@
+[
+  {
+    "text": "All",
+    "start": 0.14,
+    "end": 0.23,
+    "id": "w0"
+  },
+  {
+    "text": "in",
+    "start": 0.23,
+    "end": 0.38,
+    "id": "w1"
+  },
+  {
+    "text": "one",
+    "start": 0.38,
+    "end": 0.61,
+    "id": "w2"
+  },
+  {
+    "text": "place,",
+    "start": 0.61,
+    "end": 1.14,
+    "id": "w3"
+  },
+  {
+    "text": "start",
+    "start": 1.14,
+    "end": 1.49,
+    "id": "w4"
+  },
+  {
+    "text": "your",
+    "start": 1.53,
+    "end": 1.82,
+    "id": "w5"
+  },
+  {
+    "text": "order.",
+    "start": 1.82,
+    "end": 2.29,
+    "id": "w6"
+  }
+]

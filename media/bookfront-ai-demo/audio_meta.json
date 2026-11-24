@@ -1,0 +1,451 @@
+{
+  "bgm": null,
+  "bgm_pending": false,
+  "voices": [
+    {
+      "frame": 1,
+      "path": "assets/voice/01.wav",
+      "duration_s": 5,
+      "words": [
+        {
+          "id": "w0",
+          "text": "20",
+          "start": 0.05,
+          "end": 0.5
+        },
+        {
+          "id": "w1",
+          "text": "calls",
+          "start": 0.5,
+          "end": 0.92
+        },
+        {
+          "id": "w2",
+          "text": "at",
+          "start": 0.92,
+          "end": 1.08
+        },
+        {
+          "id": "w3",
+          "text": "once.",
+          "start": 1.08,
+          "end": 1.44
+        }
+      ]
+    },
+    {
+      "frame": 2,
+      "path": "assets/voice/02.wav",
+      "duration_s": 8,
+      "words": [
+        {
+          "id": "w0",
+          "text": "Meet",
+          "start": 0.05,
+          "end": 0.22
+        },
+        {
+          "id": "w1",
+          "text": "Bookfront,",
+          "start": 0.32,
+          "end": 1.2
+        },
+        {
+          "id": "w2",
+          "text": "your",
+          "start": 1.26,
+          "end": 1.49
+        },
+        {
+          "id": "w3",
+          "text": "website",
+          "start": 1.49,
+          "end": 1.92
+        },
+        {
+          "id": "w4",
+          "text": "and",
+          "start": 2.03,
+          "end": 2.16
+        },
+        {
+          "id": "w5",
+          "text": "an",
+          "start": 2.16,
+          "end": 2.22
+        },
+        {
+          "id": "w6",
+          "text": "AI",
+          "start": 2.31,
+          "end": 2.42
+        },
+        {
+          "id": "w7",
+          "text": "receptionist",
+          "start": 2.42,
+          "end": 3.46
+        },
+        {
+          "id": "w8",
+          "text": "in",
+          "start": 3.58,
+          "end": 3.71
+        },
+        {
+          "id": "w9",
+          "text": "one",
+          "start": 3.71,
+          "end": 3.93
+        },
+        {
+          "id": "w10",
+          "text": "place.",
+          "start": 3.93,
+          "end": 4.37
+        }
+      ]
+    },
+    {
+      "frame": 3,
+      "path": "assets/voice/03.wav",
+      "duration_s": 6.5,
+      "words": [
+        {
+          "id": "w0",
+          "text": "A",
+          "start": 0.1,
+          "end": 0.12
+        },
+        {
+          "id": "w1",
+          "text": "real",
+          "start": 0.12,
+          "end": 0.49
+        },
+        {
+          "id": "w2",
+          "text": "site",
+          "start": 0.49,
+          "end": 0.82
+        },
+        {
+          "id": "w3",
+          "text": "for",
+          "start": 0.96,
+          "end": 1.18
+        },
+        {
+          "id": "w4",
+          "text": "your",
+          "start": 1.18,
+          "end": 1.42
+        },
+        {
+          "id": "w5",
+          "text": "shop,",
+          "start": 1.93,
+          "end": 2.15
+        },
+        {
+          "id": "w6",
+          "text": "Barber",
+          "start": 2.15,
+          "end": 2.65
+        },
+        {
+          "id": "w7",
+          "text": "Dental",
+          "start": 2.66,
+          "end": 3.16
+        },
+        {
+          "id": "w8",
+          "text": "Nails.",
+          "start": 3.16,
+          "end": 3.64
+        }
+      ]
+    },
+    {
+      "frame": 4,
+      "path": "assets/voice/04.wav",
+      "duration_s": 9,
+      "words": [
+        {
+          "id": "w0",
+          "text": "They",
+          "start": 0.06,
+          "end": 0.27
+        },
+        {
+          "id": "w1",
+          "text": "book",
+          "start": 0.27,
+          "end": 0.54
+        },
+        {
+          "id": "w2",
+          "text": "in",
+          "start": 0.54,
+          "end": 0.67
+        },
+        {
+          "id": "w3",
+          "text": "under",
+          "start": 0.67,
+          "end": 1.01
+        },
+        {
+          "id": "w4",
+          "text": "a",
+          "start": 1.01,
+          "end": 1.08
+        },
+        {
+          "id": "w5",
+          "text": "minute.",
+          "start": 1.08,
+          "end": 1.74
+        },
+        {
+          "id": "w6",
+          "text": "A",
+          "start": 1.78,
+          "end": 1.83
+        },
+        {
+          "id": "w7",
+          "text": "text",
+          "start": 1.83,
+          "end": 2.14
+        },
+        {
+          "id": "w8",
+          "text": "confirms",
+          "start": 2.23,
+          "end": 2.95
+        },
+        {
+          "id": "w9",
+          "text": "it.",
+          "start": 2.95,
+          "end": 3.46
+        },
+        {
+          "id": "w10",
+          "text": "Then",
+          "start": 3.52,
+          "end": 3.74
+        },
+        {
+          "id": "w11",
+          "text": "a",
+          "start": 3.74,
+          "end": 3.78
+        },
+        {
+          "id": "w12",
+          "text": "reminder",
+          "start": 3.86,
+          "end": 4.38
+        },
+        {
+          "id": "w13",
+          "text": "the",
+          "start": 4.38,
+          "end": 4.59
+        },
+        {
+          "id": "w14",
+          "text": "day",
+          "start": 4.59,
+          "end": 4.71
+        },
+        {
+          "id": "w15",
+          "text": "before",
+          "start": 5.21,
+          "end": 5.26
+        },
+        {
+          "id": "w16",
+          "text": "and",
+          "start": 5.26,
+          "end": 5.44
+        },
+        {
+          "id": "w17",
+          "text": "one",
+          "start": 5.44,
+          "end": 5.62
+        },
+        {
+          "id": "w18",
+          "text": "the",
+          "start": 5.62,
+          "end": 5.8
+        },
+        {
+          "id": "w19",
+          "text": "morning",
+          "start": 5.8,
+          "end": 6.23
+        },
+        {
+          "id": "w20",
+          "text": "of.",
+          "start": 6.23,
+          "end": 6.42
+        }
+      ]
+    },
+    {
+      "frame": 5,
+      "path": "assets/voice/05.wav",
+      "duration_s": 8,
+      "words": [
+        {
+          "id": "w0",
+          "text": "It",
+          "start": 0.04,
+          "end": 0.15
+        },
+        {
+          "id": "w1",
+          "text": "books,",
+          "start": 0.23,
+          "end": 0.7
+        },
+        {
+          "id": "w2",
+          "text": "it",
+          "start": 0.7,
+          "end": 0.86
+        },
+        {
+          "id": "w3",
+          "text": "moves,",
+          "start": 0.86,
+          "end": 1.37
+        },
+        {
+          "id": "w4",
+          "text": "it",
+          "start": 1.43,
+          "end": 1.56
+        },
+        {
+          "id": "w5",
+          "text": "cancels,",
+          "start": 1.56,
+          "end": 2.33
+        },
+        {
+          "id": "w6",
+          "text": "day",
+          "start": 2.33,
+          "end": 2.59
+        },
+        {
+          "id": "w7",
+          "text": "and",
+          "start": 2.59,
+          "end": 2.83
+        },
+        {
+          "id": "w8",
+          "text": "night,",
+          "start": 2.86,
+          "end": 3.4
+        },
+        {
+          "id": "w9",
+          "text": "up",
+          "start": 3.5,
+          "end": 3.59
+        },
+        {
+          "id": "w10",
+          "text": "to",
+          "start": 3.63,
+          "end": 3.74
+        },
+        {
+          "id": "w11",
+          "text": "20",
+          "start": 3.74,
+          "end": 4.16
+        },
+        {
+          "id": "w12",
+          "text": "calls",
+          "start": 4.16,
+          "end": 4.51
+        },
+        {
+          "id": "w13",
+          "text": "at",
+          "start": 4.51,
+          "end": 4.65
+        },
+        {
+          "id": "w14",
+          "text": "once.",
+          "start": 4.65,
+          "end": 4.94
+        }
+      ]
+    },
+    {
+      "frame": 6,
+      "path": "assets/voice/06.wav",
+      "duration_s": 6,
+      "words": [
+        {
+          "id": "w0",
+          "text": "All",
+          "start": 0,
+          "end": 0.254
+        },
+        {
+          "id": "w1",
+          "text": "in",
+          "start": 0.254,
+          "end": 0.424
+        },
+        {
+          "id": "w2",
+          "text": "one",
+          "start": 0.424,
+          "end": 0.679
+        },
+        {
+          "id": "w3",
+          "text": "place,",
+          "start": 0.679,
+          "end": 1.188
+        },
+        {
+          "id": "w4",
+          "text": "start",
+          "start": 1.188,
+          "end": 1.612
+        },
+        {
+          "id": "w5",
+          "text": "your",
+          "start": 1.612,
+          "end": 1.951
+        },
+        {
+          "id": "w6",
+          "text": "order.",
+          "start": 1.951,
+          "end": 2.46
+        }
+      ]
+    }
+  ],
+  "sfx": []
+}

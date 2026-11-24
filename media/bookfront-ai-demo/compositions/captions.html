@@ -1,0 +1,223 @@
+<template id="captions-template" data-composition-id="captions" data-width="1920" data-height="1080">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+
+
+<style data-brand-tokens>
+      :root {
+      --bg: #070D18;
+      --primary: #FF4D5E;
+      --text: #EEF2F8;
+      --text-muted: #AEB8C8;
+      --text-light: #C5CEDB;
+      --accent-light: rgba(255, 77, 94, 0.08);
+      --accent-medium: rgba(255, 77, 94, 0.15);
+      --border: rgba(255, 77, 94, 0.2);
+      --card-bg: rgba(255, 77, 94, 0.04);
+      --positive: #059669;
+      --negative: #dc2626;
+      --cap-ink: #EEF2F8;
+      --cap-canvas: #070D18;
+      --cap-accent: #FF4D5E;
+      --cap-accent-2: #AEB8C8;
+      --font-display: "Unbounded Variable", system-ui, serif;
+      --font-body: "Onest Variable", system-ui, sans-serif;
+      --cap-band-top: 900px;
+      --cap-band-height: 180px;
+      }
+    </style>
+
+<style>
+  #captions-root {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .caption-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+  /* the keep-out band, from captionBand(H) — frame content stays above it */
+  .caption-stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--cap-band-top, 900px);
+    height: var(--cap-band-height, 180px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .caption-group {
+    /* every group is absolutely stacked over the SAME band — exactly one shown at a
+       time via opacity. Must be absolute: in-flow groups would lay out side-by-side. */
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+  }
+
+  /* THE tinted card — 4% cobalt fill, 1.5px 20%-cobalt border, soft 14px corners,
+     NO shadow (the tinted card does the lift; cast depth is forbidden) */
+  .caption-pill {
+    max-width: 78%;
+    padding: 20px 44px 24px;
+    background: color-mix(in srgb, var(--cap-accent, #1e2bfa) 4%, var(--cap-canvas, #fdfae7));
+    border: 1.5px solid color-mix(in srgb, var(--cap-accent, #1e2bfa) 20%, transparent);
+    border-radius: 14px;
+  }
+  .caption-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.1em 0.34em;
+    font-family: "Unbounded Variable", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(40px, 4.4vw, 58px);
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+  }
+
+  /* upcoming — muted gray, no chip */
+  .caption-word {
+    display: inline-block;
+    padding: 0 0.18em;
+    border-radius: 0.32em;
+    color: color-mix(in srgb, var(--cap-ink, #111111) 52%, var(--cap-canvas, #fdfae7));
+  }
+  /* current word — THE solid cobalt chip (the single-accent gesture; pill-rounded
+     fill, NO shadow), cream reading on top */
+  .caption-word.is-active {
+    color: var(--cap-canvas, #fdfae7);
+    background: var(--cap-accent, #1e2bfa);
+    box-shadow: none;
+  }
+  /* already spoken — solid near-black ink, chip cleared */
+  .caption-word.is-spoken {
+    color: var(--cap-ink, #111111);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* optional per-word accents (dormant until a word-classer tags them) */
+  /* brand / key term — cobalt, the system's one accent on a key word */
+  .caption-word.cap-brand {
+    color: var(--cap-accent, #1e2bfa);
+  }
+  /* numerals / data — cobalt 700, the figure voice */
+  .caption-word.cap-num {
+    font-family: "Unbounded Variable", system-ui, sans-serif;
+    font-weight: 700;
+    color: var(--cap-accent, #1e2bfa);
+  }
+  /* emphasis — a directional-red hairline underline (inline only, never a fill) */
+  .caption-word.cap-cta {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--cap-accent-2, #dc2626);
+    text-underline-offset: 0.1em;
+  }
+
+  @media (max-aspect-ratio: 9/16) {
+    .caption-pill {
+      max-width: 92%;
+    }
+    .caption-line {
+      font-size: clamp(34px, 5.4vw, 48px);
+    }
+  }
+</style>
+
+<div
+  id="captions-root"
+  data-composition-id="captions"
+  data-timeline-locked
+  data-start="0"
+  data-duration="42.5"
+  data-fps="30"
+  data-width="1920"
+  data-height="1080"
+>
+  <div class="caption-layer" aria-hidden="true">
+    <div id="caption-stage" class="caption-stage"></div>
+  </div>
+</div>
+
+<script>
+  // captions.mjs injects the engine's scene-aware groups + real duration here.
+  var GROUPS = [{"id":"caption-group-0","frame":1,"start":0.05,"end":1.08,"text":"20 calls at","words":[{"id":"caption-word-0-0","text":"20","start":0.05,"end":0.5},{"id":"caption-word-0-1","text":"calls","start":0.5,"end":0.92},{"id":"caption-word-0-2","text":"at","start":0.92,"end":1.08}]},{"id":"caption-group-1","frame":1,"start":1.08,"end":1.56,"text":"once.","words":[{"id":"caption-word-1-0","text":"once.","start":1.08,"end":1.44}]},{"id":"caption-group-2","frame":2,"start":5.05,"end":6.26,"text":"Meet Bookfront,","words":[{"id":"caption-word-2-0","text":"Meet","start":5.05,"end":5.22},{"id":"caption-word-2-1","text":"Bookfront,","start":5.32,"end":6.2}]},{"id":"caption-group-3","frame":2,"start":6.26,"end":7.03,"text":"your website","words":[{"id":"caption-word-3-0","text":"your","start":6.26,"end":6.49},{"id":"caption-word-3-1","text":"website","start":6.49,"end":6.92}]},{"id":"caption-group-4","frame":2,"start":7.03,"end":7.31,"text":"and an","words":[{"id":"caption-word-4-0","text":"and","start":7.03,"end":7.16},{"id":"caption-word-4-1","text":"an","start":7.16,"end":7.22}]},{"id":"caption-group-5","frame":2,"start":7.31,"end":8.93,"text":"AI receptionist in one","words":[{"id":"caption-word-5-0","text":"AI","start":7.31,"end":7.42},{"id":"caption-word-5-1","text":"receptionist","start":7.42,"end":8.46},{"id":"caption-word-5-2","text":"in","start":8.58,"end":8.71},{"id":"caption-word-5-3","text":"one","start":8.71,"end":8.93}]},{"id":"caption-group-6","frame":2,"start":8.93,"end":9.49,"text":"place.","words":[{"id":"caption-word-6-0","text":"place.","start":8.93,"end":9.37}]},{"id":"caption-group-7","frame":3,"start":13.1,"end":13.49,"text":"A real","words":[{"id":"caption-word-7-0","text":"A","start":13.1,"end":13.12},{"id":"caption-word-7-1","text":"real","start":13.12,"end":13.49}]},{"id":"caption-group-8","frame":3,"start":13.49,"end":14.54,"text":"site for your","words":[{"id":"caption-word-8-0","text":"site","start":13.49,"end":13.82},{"id":"caption-word-8-1","text":"for","start":13.96,"end":14.18},{"id":"caption-word-8-2","text":"your","start":14.18,"end":14.42}]},{"id":"caption-group-9","frame":3,"start":14.93,"end":15.15,"text":"shop,","words":[{"id":"caption-word-9-0","text":"shop,","start":14.93,"end":15.15}]},{"id":"caption-group-10","frame":3,"start":15.15,"end":16.76,"text":"Barber Dental Nails.","words":[{"id":"caption-word-10-0","text":"Barber","start":15.15,"end":15.65},{"id":"caption-word-10-1","text":"Dental","start":15.66,"end":16.16},{"id":"caption-word-10-2","text":"Nails.","start":16.16,"end":16.64}]},{"id":"caption-group-11","frame":4,"start":19.56,"end":20.04,"text":"They book","words":[{"id":"caption-word-11-0","text":"They","start":19.56,"end":19.77},{"id":"caption-word-11-1","text":"book","start":19.77,"end":20.04}]},{"id":"caption-group-12","frame":4,"start":20.04,"end":20.51,"text":"in under","words":[{"id":"caption-word-12-0","text":"in","start":20.04,"end":20.17},{"id":"caption-word-12-1","text":"under","start":20.17,"end":20.51}]},{"id":"caption-group-13","frame":4,"start":20.51,"end":21.28,"text":"a minute.","words":[{"id":"caption-word-13-0","text":"a","start":20.51,"end":20.58},{"id":"caption-word-13-1","text":"minute.","start":20.58,"end":21.24}]},{"id":"caption-group-14","frame":4,"start":21.28,"end":22.45,"text":"A text confirms","words":[{"id":"caption-word-14-0","text":"A","start":21.28,"end":21.33},{"id":"caption-word-14-1","text":"text","start":21.33,"end":21.64},{"id":"caption-word-14-2","text":"confirms","start":21.73,"end":22.45}]},{"id":"caption-group-15","frame":4,"start":22.45,"end":23.02,"text":"it.","words":[{"id":"caption-word-15-0","text":"it.","start":22.45,"end":22.96}]},{"id":"caption-group-16","frame":4,"start":23.02,"end":23.36,"text":"Then a","words":[{"id":"caption-word-16-0","text":"Then","start":23.02,"end":23.24},{"id":"caption-word-16-1","text":"a","start":23.24,"end":23.28}]},{"id":"caption-group-17","frame":4,"start":23.36,"end":24.33,"text":"reminder the day","words":[{"id":"caption-word-17-0","text":"reminder","start":23.36,"end":23.88},{"id":"caption-word-17-1","text":"the","start":23.88,"end":24.09},{"id":"caption-word-17-2","text":"day","start":24.09,"end":24.21}]},{"id":"caption-group-18","frame":4,"start":24.71,"end":24.94,"text":"before and","words":[{"id":"caption-word-18-0","text":"before","start":24.71,"end":24.76},{"id":"caption-word-18-1","text":"and","start":24.76,"end":24.94}]},{"id":"caption-group-19","frame":4,"start":24.94,"end":25.3,"text":"one the","words":[{"id":"caption-word-19-0","text":"one","start":24.94,"end":25.12},{"id":"caption-word-19-1","text":"the","start":25.12,"end":25.3}]},{"id":"caption-group-20","frame":4,"start":25.3,"end":26.04,"text":"morning of.","words":[{"id":"caption-word-20-0","text":"morning","start":25.3,"end":25.73},{"id":"caption-word-20-1","text":"of.","start":25.73,"end":25.92}]},{"id":"caption-group-21","frame":5,"start":28.54,"end":29.2,"text":"It books,","words":[{"id":"caption-word-21-0","text":"It","start":28.54,"end":28.65},{"id":"caption-word-21-1","text":"books,","start":28.73,"end":29.2}]},{"id":"caption-group-22","frame":5,"start":29.2,"end":29.93,"text":"it moves,","words":[{"id":"caption-word-22-0","text":"it","start":29.2,"end":29.36},{"id":"caption-word-22-1","text":"moves,","start":29.36,"end":29.87}]},{"id":"caption-group-23","frame":5,"start":29.93,"end":30.83,"text":"it cancels,","words":[{"id":"caption-word-23-0","text":"it","start":29.93,"end":30.06},{"id":"caption-word-23-1","text":"cancels,","start":30.06,"end":30.83}]},{"id":"caption-group-24","frame":5,"start":30.83,"end":32,"text":"day and night,","words":[{"id":"caption-word-24-0","text":"day","start":30.83,"end":31.09},{"id":"caption-word-24-1","text":"and","start":31.09,"end":31.33},{"id":"caption-word-24-2","text":"night,","start":31.36,"end":31.9}]},{"id":"caption-group-25","frame":5,"start":32,"end":32.24,"text":"up to","words":[{"id":"caption-word-25-0","text":"up","start":32,"end":32.09},{"id":"caption-word-25-1","text":"to","start":32.13,"end":32.24}]},{"id":"caption-group-26","frame":5,"start":32.24,"end":33.01,"text":"20 calls","words":[{"id":"caption-word-26-0","text":"20","start":32.24,"end":32.66},{"id":"caption-word-26-1","text":"calls","start":32.66,"end":33.01}]},{"id":"caption-group-27","frame":5,"start":33.01,"end":33.56,"text":"at once.","words":[{"id":"caption-word-27-0","text":"at","start":33.01,"end":33.15},{"id":"caption-word-27-1","text":"once.","start":33.15,"end":33.44}]},{"id":"caption-group-28","frame":6,"start":36.5,"end":36.924,"text":"All in","words":[{"id":"caption-word-28-0","text":"All","start":36.5,"end":36.754},{"id":"caption-word-28-1","text":"in","start":36.754,"end":36.924}]},{"id":"caption-group-29","frame":6,"start":36.924,"end":37.688,"text":"one place,","words":[{"id":"caption-word-29-0","text":"one","start":36.924,"end":37.179},{"id":"caption-word-29-1","text":"place,","start":37.179,"end":37.688}]},{"id":"caption-group-30","frame":6,"start":37.688,"end":39.08,"text":"start your order.","words":[{"id":"caption-word-30-0","text":"start","start":37.688,"end":38.112},{"id":"caption-word-30-1","text":"your","start":38.112,"end":38.451},{"id":"caption-word-30-2","text":"order.","start":38.451,"end":38.96}]}];
+  var DURATION = 42.5;
+
+  (function () {
+    var stage = document.getElementById("caption-stage");
+
+    // build DOM: one .caption-group per group, .caption-word per word
+    GROUPS.forEach(function (group, g) {
+      var groupEl = document.createElement("div");
+      groupEl.className = "caption-group";
+      groupEl.id = "caption-group-" + g;
+      var pill = document.createElement("div");
+      pill.className = "caption-pill";
+      var line = document.createElement("div");
+      line.className = "caption-line";
+      (group.words || []).forEach(function (w, i) {
+        var span = document.createElement("span");
+        span.className = "caption-word";
+        span.id = "caption-word-" + g + "-" + i;
+        span.textContent = String(w.text);
+        line.appendChild(span);
+      });
+      pill.appendChild(line);
+      groupEl.appendChild(pill);
+      stage.appendChild(groupEl);
+    });
+
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+
+    GROUPS.forEach(function (group, g) {
+      var groupEl = document.getElementById("caption-group-" + g);
+      var words = group.words || [];
+      var next = GROUPS[g + 1];
+      var isLast = g === GROUPS.length - 1;
+      var start = Math.max(0, Number(group.start));
+      var end = isLast ? DURATION : Math.min(Number(next.start), Number(group.end) + 0.3);
+      if (end <= start) end = start + 0.01;
+
+      // group on/off — exactly one group visible at a time
+      tl.set(groupEl, { opacity: 1 }, start);
+      tl.set(groupEl, { opacity: 0 }, end);
+
+      // 3-state karaoke via className SETS — seek-safe (gsap.set applies on the
+      // engine's frame-by-frame seek; .call callbacks would NOT fire).
+      words.forEach(function (w, i) {
+        var el = document.getElementById("caption-word-" + g + "-" + i);
+        var at = Math.max(start, Number(w.start));
+        tl.set(el, { className: "caption-word" }, start); // upcoming (also resets on reverse-seek)
+        tl.set(el, { className: "caption-word is-active" }, at); // current
+        tl.fromTo(el, { scale: 0.985 }, { scale: 1, duration: 0.18, ease: "power1.out" }, at);
+        if (i + 1 < words.length) {
+          var nextAt = Math.max(start, Number(words[i + 1].start));
+          tl.set(el, { className: "caption-word is-spoken" }, nextAt); // demote when next activates
+        }
+      });
+      if (words.length) {
+        var lastEl = document.getElementById("caption-word-" + g + "-" + (words.length - 1));
+        var lastSpoken = Math.min(end, Number(words[words.length - 1].end) + 0.1);
+        tl.set(lastEl, { className: "caption-word is-spoken" }, lastSpoken);
+      }
+    });
+
+    // full-span anchor so the sub-comp timeline spans the whole video
+    tl.to({}, { duration: DURATION }, 0);
+    window.__timelines["captions"] = tl;
+  })();
+</script>
+
+<style>
+  .caption-line { line-height: 1.1 !important; }
+</style>
+</template>

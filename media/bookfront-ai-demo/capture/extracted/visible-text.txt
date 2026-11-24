@@ -1,0 +1,109 @@
+[span] Proudly Canadian
+[span] 60% off
+[span] Christmas offer · code CHRISTMAS when you pay for the year · until 31 December
+[a] Offer terms
+[a] Bookfront
+[a] Services
+[a] AI receptionist
+[span] Free 15-min call
+[span] Contact us
+[span] Language
+[a] Start my order
+[span] We handle the tech.
+[span] You run the business.
+[p] Your website, online booking, reminder texts and an AI receptionist that answers every call. We build it all and look after it.
+[a] Start my order →
+[p] Alberta-built · website live in 5 to 10 business days · 7-day full refund
+[button] Turn sound on
+[span] Now playing
+[button] The AI receptionist takes a call
+[button] Websites for every trade
+[p] Barbershops, Hair salons, Nail studios, Dental offices, Auto detailers, Any service business
+[span] Barbershops
+[span] Hair salons
+[span] Nail studios
+[span] Dental offices
+[span] Auto detailers
+[span] Any service business
+[span] Barbershops
+[span] Hair salons
+[span] Nail studios
+[span] Dental offices
+[span] Auto detailers
+[span] Any service business
+[h2] Real websites, ready to try
+[p] Open one and book an appointment, just as your clients would.
+[span] Northline Barber Co.
+[span] Barbershop
+[span] Brentwood Dental Centre
+[span] Dental office
+[span] Velvet Nail Studio
+[span] Nail studio
+[a] See all demos
+[h2] What your shop gets
+[p] A website made for your business, with booking and reminders that run on their own.
+[span] A custom-designed website
+[span] A modern, custom-designed website with high-quality graphics — built for you, not a WordPress or drag-and-drop template.
+[span] Online booking
+[span] Clients book in under a minute, day or night, and reminder texts cut no-shows.
+[span] Easy to find
+[span] Your address with a Google Maps pin and one-tap directions, plus your Google star rating.
+[span] A custom AI receptionist
+[span] Optional. Trained on your business — your services, prices, hours and policies. It answers questions, books, moves and cancels appointments, and takes messages, 24/7.
+[a] See everything
+[h3] Your customer's experience
+[p] From the first visit to the chair. Any appointment texts come from your shop's own registered number, never from Bookfront.
+[h4] Client finds your site
+[p] From Google, an Instagram link, or the QR sticker on your mirror.
+[h4] Books in under 60 seconds
+[p] Service, person, time, name and phone. Four taps. No account.
+[h4] Booking confirmed
+[span] Immediately
+[p] It lands on your calendar right away.
+[p] Booked! Haircut with Marcus
+Tue Oct 21 · 2:00 pm
+Northline Barber Co.
+[h4] Day-before reminder
+[span] 24 h before
+[p] Reminder: your appointment
+tomorrow at 2:00 pm is confirmed.
+[h4] Morning reminder
+[span] Morning of
+[p] See you at 2pm today!
+Northline Barber Co.
+[span] From
+[span] $20
+[span] $20
+[span] /mo with CHRISTMAS when you pay for the year
+[p] Offer ends 31 December 2026. Regular prices and the fine print are on the pricing page.
+[li] Bilingual website, free
+[li] 7-day no-questions cancellation
+[li] Year 2 is 30% off
+[a] Start my order →
+[a] See all prices
+[h2] How it works
+[h3] See an example
+[p] Open a working website for a business like yours and try booking.
+[a] See examples
+[h3] Choose what you need
+[p] A website, an AI receptionist, or both. Every price is on one page.
+[a] See pricing
+[h3] We build it
+[p] Tell us about your business. We build it, set it up and look after it.
+[a] Get started
+[h2] Ready
+[h2] to get started?
+[p] A short form, then secure checkout. Changed your mind? Cancel within 7 days for a full refund, or anytime after that.
+[a] Start my order
+[a] Book a free 15-minute call
+[p] Questions?
+[a] (855) 772-2650
+[a] hello@bookfront.ca
+[a] Start my order · from $20/mo, paid yearly
+[a] Refund policy
+[a] Offer terms
+[a] Messaging
+[p] A Canadian business
+[p] © 2026 Bookfront, a service of Tru Agentic AI Inc.
+[p] Bookfront is operated by Tru Agentic AI Inc. · BN 759274830 · hello@bookfront.ca
+[p] First drafts are written with AI tools we don't own. A person reviews every page before it goes live.

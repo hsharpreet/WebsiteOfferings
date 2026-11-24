@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Onest Variable";
+          src: url("assets/fonts/onest-latin-wght-normal.woff2") format("woff2");
+          font-weight: 100 900;
+          font-display: block;
+        }
+        @font-face {
+          font-family: "Unbounded Variable";
+          src: url("assets/fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+          font-weight: 200 900;
+          font-display: block;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .clip {
+          position: absolute;
+          inset: 0;
+        }
+        .ground {
+          background: #070d18;
+        }
+        #f3-eye {
+          position: absolute;
+          left: 140px;
+          top: 48px;
+          font-family: "Onest Variable", sans-serif;
+          font-weight: 600;
+          font-size: 30px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #aeb8c8;
+          opacity: 0;
+        }
+        #f3-plate {
+          position: absolute;
+          left: 120px;
+          top: 110px;
+          width: 1680px;
+          height: 740px;
+          border-radius: 28px;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          opacity: 0;
+        }
+        #f3-shot {
+          width: 1680px;
+          height: 945px;
+          object-fit: cover;
+          object-position: center 42%;
+          display: block;
+        }
+        .hot {
+          position: absolute;
+          top: 22%;
+          height: 58%;
+          border-radius: 22px;
+          border: 3px solid rgba(255, 77, 94, 0);
+          box-shadow: 0 0 0 0 rgba(255, 77, 94, 0);
+        }
+        #f3-a {
+          left: 6%;
+          width: 27%;
+        }
+        #f3-b {
+          left: 36.5%;
+          width: 27%;
+        }
+        #f3-c {
+          left: 67%;
+          width: 27%;
+        }
+      </style>
+      <div
+        id="root"
+        data-composition-id="03-real-sites"
+        data-width="1920"
+        data-height="1080"
+        data-duration="7"
+      >
+        <div class="clip ground" data-start="0" data-duration="7" data-track-index="0"></div>
+        <div class="clip" data-start="0" data-duration="7" data-track-index="1">
+          <div id="f3-eye">Your website</div>
+          <div id="f3-plate" data-layout-allow-overflow>
+            <img id="f3-shot" src="assets/scroll-031.png" alt="" />
+            <div class="hot" id="f3-a"></div>
+            <div class="hot" id="f3-b"></div>
+            <div class="hot" id="f3-c"></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        const glow = {
+          borderColor: "rgba(255, 77, 94, 1)",
+          boxShadow: "0 0 0 6px rgba(255, 77, 94, 0.25)",
+        };
+        const dim = {
+          borderColor: "rgba(255, 77, 94, 0)",
+          boxShadow: "0 0 0 0 rgba(255, 77, 94, 0)",
+        };
+        tl.fromTo("#f3-eye", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.15);
+        tl.fromTo("#f3-plate", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.35);
+        tl.fromTo("#f3-a", dim, { ...glow, duration: 0.35, ease: "power3.out" }, 2.15);
+        tl.fromTo("#f3-b", dim, { ...glow, duration: 0.35, ease: "power3.out" }, 2.66);
+        tl.fromTo("#f3-c", dim, { ...glow, duration: 0.35, ease: "power3.out" }, 3.16);
+        window.__timelines["03-real-sites"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

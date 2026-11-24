@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Unbounded Variable";
+          src: url("assets/fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+          font-weight: 200 900;
+          font-display: block;
+        }
+        @font-face {
+          font-family: "Onest Variable";
+          src: url("assets/fonts/onest-latin-wght-normal.woff2") format("woff2");
+          font-weight: 100 900;
+          font-display: block;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .clip {
+          position: absolute;
+          inset: 0;
+        }
+        .ground {
+          background: #070d18;
+        }
+        #f5-head {
+          position: absolute;
+          left: 90px;
+          top: 56px;
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          opacity: 0;
+        }
+        #f5-mark {
+          width: 48px;
+          height: 48px;
+        }
+        #f5-eye {
+          font-family: "Onest Variable", sans-serif;
+          font-weight: 600;
+          font-size: 30px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #aeb8c8;
+        }
+        .card {
+          position: absolute;
+          top: 180px;
+          width: 280px;
+          height: 150px;
+          border-radius: 18px;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-family: "Unbounded Variable", sans-serif;
+          font-weight: 700;
+          font-size: 32px;
+          color: #eef2f8;
+          opacity: 0;
+        }
+        #f5-books {
+          left: 90px;
+        }
+        #f5-moves {
+          left: 400px;
+        }
+        #f5-cancels {
+          left: 710px;
+        }
+        #f5-night {
+          left: 90px;
+          top: 360px;
+          width: 900px;
+        }
+        #f5-stat {
+          position: absolute;
+          right: 120px;
+          top: 200px;
+          text-align: right;
+          opacity: 0;
+        }
+        #f5-num {
+          font-family: "Unbounded Variable", sans-serif;
+          font-weight: 700;
+          font-size: 180px;
+          line-height: 0.9;
+          color: #ff4d5e;
+          font-variant-numeric: tabular-nums;
+        }
+        #f5-label {
+          font-family: "Onest Variable", sans-serif;
+          font-weight: 600;
+          font-size: 28px;
+          color: #eef2f8;
+          letter-spacing: 0.04em;
+        }
+        #f5-phone {
+          position: absolute;
+          right: 140px;
+          top: 560px;
+          width: 280px;
+          height: 180px;
+          object-fit: cover;
+          object-position: right center;
+          border-radius: 16px;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          opacity: 0;
+        }
+      </style>
+      <div
+        id="root"
+        data-composition-id="05-receptionist"
+        data-width="1920"
+        data-height="1080"
+        data-duration="8.5"
+      >
+        <div class="clip ground" data-start="0" data-duration="8.5" data-track-index="0"></div>
+        <div class="clip" data-start="0" data-duration="8.5" data-track-index="1">
+          <div id="f5-head">
+            <img id="f5-mark" src="assets/bookfront-icon-rounded-512.png" alt="" />
+            <div id="f5-eye">AI receptionist</div>
+          </div>
+          <div class="card" id="f5-books">Books</div>
+          <div class="card" id="f5-moves">Moves</div>
+          <div class="card" id="f5-cancels">Cancels</div>
+          <div class="card" id="f5-night">Day and night</div>
+          <div id="f5-stat">
+            <div id="f5-num">0</div>
+            <div id="f5-label">calls at once</div>
+          </div>
+          <img id="f5-phone" src="assets/scroll-000.png" alt="" />
+        </div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        const counter = { n: 0 };
+        const num = document.getElementById("f5-num");
+        tl.fromTo("#f5-head", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.05);
+        tl.fromTo("#f5-books", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.3);
+        tl.fromTo("#f5-moves", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.86);
+        tl.fromTo("#f5-cancels", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 1.56);
+        tl.fromTo("#f5-night", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 2.4);
+        tl.fromTo("#f5-stat", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.5);
+        tl.fromTo(
+          counter,
+          { n: 0 },
+          {
+            n: 20,
+            duration: 0.9,
+            ease: "power3.out",
+            onUpdate: () => {
+              num.textContent = String(Math.round(counter.n));
+            },
+          },
+          3.6,
+        );
+        tl.fromTo("#f5-phone", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 4.4);
+        window.__timelines["05-receptionist"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

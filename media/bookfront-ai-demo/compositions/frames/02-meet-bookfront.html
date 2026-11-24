@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Unbounded Variable";
+          src: url("assets/fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+          font-weight: 200 900;
+          font-display: block;
+        }
+        @font-face {
+          font-family: "Onest Variable";
+          src: url("assets/fonts/onest-latin-wght-normal.woff2") format("woff2");
+          font-weight: 100 900;
+          font-display: block;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .clip {
+          position: absolute;
+          inset: 0;
+        }
+        .ground {
+          background: #070d18;
+        }
+        #f2-logo {
+          position: absolute;
+          left: 640px;
+          top: 280px;
+          width: 640px;
+          height: auto;
+          opacity: 0;
+        }
+        #f2-plate {
+          position: absolute;
+          left: 160px;
+          top: 180px;
+          width: 1600px;
+          height: 700px;
+          border-radius: 28px;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          opacity: 0;
+        }
+        #f2-shot {
+          width: 1600px;
+          height: 900px;
+          object-fit: cover;
+          object-position: center top;
+          display: block;
+        }
+        #f2-pill {
+          position: absolute;
+          left: 200px;
+          top: 760px;
+          padding: 14px 28px;
+          border-radius: 100px;
+          background: #ff4d5e;
+          color: #ffffff;
+          font-family: "Onest Variable", sans-serif;
+          font-weight: 700;
+          font-size: 28px;
+          opacity: 0;
+        }
+      </style>
+      <div
+        id="root"
+        data-composition-id="02-meet-bookfront"
+        data-width="1920"
+        data-height="1080"
+        data-duration="8.5"
+      >
+        <div class="clip ground" data-start="0" data-duration="8.5" data-track-index="0"></div>
+        <div class="clip" data-start="0" data-duration="8.5" data-track-index="1">
+          <img id="f2-logo" src="assets/bookfront-logo-dark.png" alt="Bookfront" />
+          <div id="f2-plate" data-hold data-layout-allow-overflow>
+            <img id="f2-shot" src="assets/scroll-000.png" alt="" />
+          </div>
+          <div id="f2-pill">In one place</div>
+        </div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#f2-logo", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }, 0.15);
+        tl.to("#f2-logo", { x: -560, y: -232, scale: 0.66, duration: 0.7, ease: "power3.inOut" }, 1.45);
+        tl.fromTo("#f2-plate", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }, 1.55);
+        tl.fromTo("#f2-pill", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.6);
+        window.__timelines["02-meet-bookfront"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

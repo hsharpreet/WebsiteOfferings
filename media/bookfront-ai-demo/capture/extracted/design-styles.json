@@ -1,0 +1,348 @@
+{
+  "typography": [
+    {
+      "role": "display",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": "52px",
+      "fontWeight": "700",
+      "lineHeight": "55.12px",
+      "letterSpacing": "-1.04px",
+      "color": "#EEF2F8",
+      "sampleText": "We handle the tech. You run the business."
+    },
+    {
+      "role": "heading",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": "40px",
+      "fontWeight": "700",
+      "lineHeight": "44.8px",
+      "letterSpacing": "-0.8px",
+      "color": "#EEF2F8",
+      "sampleText": "Ready to get started?"
+    },
+    {
+      "role": "heading-2",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": "34.4px",
+      "fontWeight": "700",
+      "lineHeight": "39.56px",
+      "letterSpacing": "-0.344px",
+      "color": "#EEF2F8",
+      "sampleText": "Real websites, ready to try"
+    },
+    {
+      "role": "heading-3",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": "24px",
+      "fontWeight": "700",
+      "lineHeight": "28.8px",
+      "letterSpacing": "normal",
+      "color": "#EEF2F8",
+      "sampleText": "Your customer's experience"
+    },
+    {
+      "role": "link",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": "20px",
+      "fontWeight": "800",
+      "lineHeight": "28px",
+      "letterSpacing": "2.4px",
+      "color": "#EEF2F8",
+      "sampleText": "Bookfront"
+    },
+    {
+      "role": "heading-3",
+      "fontFamily": "Onest Variable",
+      "fontSize": "17.6px",
+      "fontWeight": "700",
+      "lineHeight": "28.16px",
+      "letterSpacing": "normal",
+      "color": "#EEF2F8",
+      "sampleText": "See an example"
+    },
+    {
+      "role": "body",
+      "fontFamily": "Onest Variable",
+      "fontSize": "17.6px",
+      "fontWeight": "400",
+      "lineHeight": "29.04px",
+      "letterSpacing": "normal",
+      "color": "#AEB8C8",
+      "sampleText": "Your website, online booking, reminder texts and an AI recep"
+    },
+    {
+      "role": "heading-4",
+      "fontFamily": "Onest Variable",
+      "fontSize": "16.32px",
+      "fontWeight": "700",
+      "lineHeight": "26.112px",
+      "letterSpacing": "normal",
+      "color": "#EEF2F8",
+      "sampleText": "Client finds your site"
+    }
+  ],
+  "spacing": {
+    "observed": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "baseUnit": 4
+  },
+  "radius": [
+    "24px",
+    "999px"
+  ],
+  "shadows": [
+    {
+      "value": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.6) 0px 8px 20px -10px",
+      "count": 5
+    },
+    {
+      "value": "rgba(255, 255, 255, 0.3) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.85) 0px 30px 80px -40px",
+      "count": 2
+    },
+    {
+      "value": "rgba(255, 77, 94, 0.35) 0px 0px 0px 1px",
+      "count": 1
+    },
+    {
+      "value": "rgb(255, 77, 94) 0px -2px 0px 0px inset",
+      "count": 1
+    },
+    {
+      "value": "rgba(0, 0, 0, 0.45) 0px 18px 60px 0px",
+      "count": 1
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Language",
+      "background": "#FFFFFF",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#EEF2F8",
+      "padding": "0px 11.2px",
+      "borderRadius": "999px",
+      "border": "1px solid rgba(255, 255, 255, 0.14)",
+      "boxShadow": "none",
+      "fontSize": "12.48px",
+      "fontWeight": "700",
+      "height": "36px"
+    },
+    {
+      "label": "Start my order",
+      "background": "#DC2F42",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#FFFFFF",
+      "padding": "0px 22.4px",
+      "borderRadius": "999px",
+      "border": "1px solid rgba(0, 0, 0, 0)",
+      "boxShadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.6) 0px 8px 20px -10px",
+      "fontSize": "14px",
+      "fontWeight": "600",
+      "height": "48px"
+    },
+    {
+      "label": "button",
+      "background": "#FF4D5E",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#FFFFFF",
+      "padding": "0px 0px 0px 4px",
+      "borderRadius": "50%",
+      "border": "0px none rgb(255, 255, 255)",
+      "boxShadow": "none",
+      "fontSize": "24px",
+      "fontWeight": "400",
+      "height": "67.1875px"
+    },
+    {
+      "label": "button",
+      "background": "#0A0E18",
+      "backgroundImage": "",
+      "backdropFilter": "blur(6px)",
+      "color": "#FFFFFF",
+      "padding": "0px",
+      "borderRadius": "11.2px",
+      "border": "1px solid rgba(255, 255, 255, 0.25)",
+      "boxShadow": "none",
+      "fontSize": "18.4px",
+      "fontWeight": "400",
+      "height": "44px"
+    },
+    {
+      "label": "Turn sound on",
+      "background": "#070D18",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#FFFFFF",
+      "padding": "8.8px 12.8px",
+      "borderRadius": "999px",
+      "border": "1px solid rgba(255, 255, 255, 0.3)",
+      "boxShadow": "none",
+      "fontSize": "13.6px",
+      "fontWeight": "600",
+      "height": "44px"
+    },
+    {
+      "label": "Now playing: The AI receptionist takes a",
+      "background": "#DC2F42",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#FFFFFF",
+      "padding": "5.6px 13.6px",
+      "borderRadius": "999px",
+      "border": "1px solid rgb(255, 77, 94)",
+      "boxShadow": "rgba(255, 77, 94, 0.35) 0px 0px 0px 1px",
+      "fontSize": "13.6px",
+      "fontWeight": "600",
+      "height": "44px"
+    }
+  ],
+  "cards": [
+    {
+      "label": "card",
+      "background": "#0E1523",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#EEF2F8",
+      "padding": "0px",
+      "borderRadius": "24px",
+      "border": "1px solid rgba(255, 255, 255, 0.14)",
+      "boxShadow": "none",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "334.719px"
+    },
+    {
+      "label": "card",
+      "background": "transparent",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#EEF2F8",
+      "padding": "0px",
+      "borderRadius": "0px",
+      "border": "0px solid rgb(238, 242, 248)",
+      "boxShadow": "none",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "667.438px"
+    }
+  ],
+  "nav": {
+    "label": "navigation",
+    "background": "#070D18",
+    "backgroundImage": "",
+    "backdropFilter": "blur(20px)",
+    "color": "#EEF2F8",
+    "padding": "12px 20px",
+    "borderRadius": "0px",
+    "border": "",
+    "boxShadow": "none",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "height": "73px"
+  },
+  "chips": [
+    {
+      "label": "Bilingual website, free",
+      "background": "#FFFFFF",
+      "color": "#EEF2F8",
+      "padding": "4.8px 13.6px 4.8px 4.8px",
+      "borderRadius": "999px",
+      "border": "1px solid rgba(255, 255, 255, 0.14)",
+      "boxShadow": "none",
+      "fontSize": "14.08px",
+      "fontWeight": "600",
+      "height": "40.3906px"
+    },
+    {
+      "label": "60% off",
+      "background": "#DC2F42",
+      "color": "#FFFFFF",
+      "padding": "2.4px 8px",
+      "borderRadius": "999px",
+      "border": "0px solid rgb(255, 255, 255)",
+      "boxShadow": "none",
+      "fontSize": "12.48px",
+      "fontWeight": "800",
+      "height": "24.75px"
+    },
+    {
+      "label": "1",
+      "background": "transparent",
+      "color": "#FFC978",
+      "padding": "0px",
+      "borderRadius": "50%",
+      "border": "1px solid rgba(255, 201, 120, 0.5)",
+      "boxShadow": "none",
+      "fontSize": "14.4px",
+      "fontWeight": "700",
+      "height": "32px"
+    }
+  ],
+  "statCells": [],
+  "tabs": [],
+  "backgrounds": [
+    {
+      "value": "radial-gradient(circle, rgb(255, 77, 94) 0%, rgba(0, 0, 0, 0) 65%)",
+      "area": 2230197
+    },
+    {
+      "value": "radial-gradient(circle, rgb(255, 201, 120) 0%, rgba(0, 0, 0, 0) 65%)",
+      "area": 1575332
+    },
+    {
+      "value": "linear-gradient(155deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.05) 38%, rgba(255, 201, 120, 0.06) 70%, rgba(255, 77, 94, 0.22))",
+      "area": 1032108
+    },
+    {
+      "value": "linear-gradient(rgba(20, 29, 47, 0.62), rgba(11, 17, 29, 0.68))",
+      "area": 1032108
+    },
+    {
+      "value": "linear-gradient(170deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 38%)",
+      "area": 1032108
+    }
+  ],
+  "glass": [
+    {
+      "backdropFilter": "blur(20px) saturate(1.6)",
+      "background": "linear-gradient(rgba(20, 29, 47, 0.62), rgba(11, 17, 29, 0.68))",
+      "border": "1px solid rgba(0, 0, 0, 0)",
+      "borderRadius": "24px",
+      "boxShadow": "rgba(255, 255, 255, 0.3) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.85) 0px 30px 80px -40px",
+      "area": 1032108
+    },
+    {
+      "backdropFilter": "blur(14px)",
+      "background": "rgba(8, 12, 22, 0.86)",
+      "border": "",
+      "borderRadius": "0px",
+      "boxShadow": "rgba(0, 0, 0, 0.35) 0px -12px 40px 0px",
+      "area": 181050
+    },
+    {
+      "backdropFilter": "blur(20px)",
+      "background": "rgba(7, 13, 24, 0.82)",
+      "border": "",
+      "borderRadius": "0px",
+      "boxShadow": "",
+      "area": 140160
+    }
+  ]
+}
