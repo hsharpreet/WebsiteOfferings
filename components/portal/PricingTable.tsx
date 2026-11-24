@@ -23,7 +23,7 @@ const DATE_LOCALE: Record<Locale, string> = { en: "en-CA", fr: "fr-CA", es: "es-
 /**
  * The one price table (WEB-049): three plan columns, one highlighted, with the regular price
  * struck through beside the CHRISTMAS price. Used on /pricing and on the "Pricing table" tab of
- * /leads. Every number comes from lib/pricing. "5 calls at once" is written here and nowhere else.
+ * /leads. Every number comes from lib/pricing. The simultaneous-calls claim is written here and nowhere else.
  * At 380 px the plans stack as full-width cards; from 900 px they sit side by side with a gap.
  */
 export function PricingTable({ locale, withOrder = false }: { locale?: Locale; withOrder?: boolean }) {

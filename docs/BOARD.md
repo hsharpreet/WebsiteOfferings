@@ -33,14 +33,8 @@ kanban-plugin: basic
 
 - [ ] WEB-058 Demo: AI receptionist + booking + text, end to end. A caller books, reschedules or cancels by phone with a demo AI agent (Retell, the same Cal.com tools as WEB-027), the booking lands in the demo shop, and the caller gets the VoIP.ms text "Bookfront: <shop>. ..." with the confirm/change link. Test it first, then adjust pricing if needed (owner, 2026-11-24). Starts after the VoIP.ms go-live (WEB-043); builds toward WEB-014
 - [ ] WEB-059 [research] Can we text clients for many businesses from VoIP.ms numbers ("Bookfront: <shop> ...") instead of Twilio per-business verification? VoIP.ms SMS policy, Canadian carrier A2P rules, CASL, volume limits, one number vs one per shop
-- [ ] WEB-049 Pricing page: 3-column comparison table + order window, packs, coupon/refund lines, CAD note; remove prices and fluff from all other pages; calls-at-once on one page — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1, #3). Research: docs/research/2026-11-24-pricing-checkout-research.md
-- [ ] WEB-050 Pricing rules in code: minute pack $29/100, coupon excludes packs, prorated refund wording in Terms (EN/FR/ES); no live Stripe (D-006) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
-- [ ] WEB-051 /request step 2: plain 3 tiles (replace WEB-041 animation); animated add-on → "additional charges may apply" — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#4)
 - [ ] WEB-052 [design] (PROPOSAL ONLY until the owner picks an option) Colour + font refresh: 2–3 palette options from Velvet Nails / Townhomes demos (WCAG AA), larger base font; owner picks, then apply site-wide; Stripe branding after — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#5)
 - [ ] WEB-054 Update Bookfront's own AI receptionist (Retell agent prompt) with the new pricing, after WEB-049/050 — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
-- [ ] WEB-055 Demos page: move "Booking texts + AI receptionist, try the live demo" to the top — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
-- [ ] WEB-056 /leads: "Pricing table" tab using the same table component as /pricing — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
-- [ ] WEB-057 /leads: simplify "What to say" into short call-friendly phrases — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
 
 ## In Progress
 
@@ -50,6 +44,12 @@ kanban-plugin: basic
 
 ## Review
 
+- [x] WEB-049 /pricing 3-column table + order aside, other pages stripped of prices — built Run 4; lint, tsc, 271 tests green; Playwright 1280/380 not run. Spec: docs/specs/WEB-049-pricing-page.md
+- [x] WEB-050 Pricing rules in code (packs $5/100 texts, $29/100 min, coupon excludes packs, premium/animated unpriced, refund wording EN/FR/ES) — built Run 4; no live Stripe, see Result in docs/requests/2026-11-24-r4-pricing-claude.md
+- [x] WEB-051 /request step 2 plain 3 tiles, WEB-041 animation removed — built Run 4
+- [x] WEB-055 /demos live-demo group moved to top — built Run 4
+- [x] WEB-056 /leads "Pricing table" tab — built Run 4
+- [x] WEB-057 /leads "What to say" rewritten short — built Run 4
 - [x] WEB-047 Rename "AI receptionist" → "Custom AI Receptionist" site-wide (EN/FR/ES) — built 2026-11-24; tsc, lint, 260 tests green. Left: owner skims pages for awkward grammar (FR/ES capitalise the name mid-sentence) — request: docs/requests/2026-11-24-r1-quick-fixes.md
 - [x] WEB-046 Contact us: phone 403-713-1007 (tap-to-call) from `PRICING.contactPhoneDisplay/Href` — built 2026-11-24 — request: docs/requests/2026-11-24-r1-quick-fixes.md
 - [x] WEB-045 Contact form POSTs to /api/contact → Resend to hello@bookfront.ca (honeypot + 5 per 10 min rate limit, sent/error states EN/FR/ES, route unit-tested) — built 2026-11-24. Left: needs RESEND_API_KEY in prod (already used by sign-up emails); not deployed — request: docs/requests/2026-11-24-r1-quick-fixes.md

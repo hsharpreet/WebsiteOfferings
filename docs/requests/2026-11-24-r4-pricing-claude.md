@@ -28,3 +28,27 @@ Use the team (frontend-dev, backend-dev, qa-tester) per CLAUDE.md. Write the ste
 - **WEB-055:** on /demos, move the "Booking texts + AI receptionist, try the live demo" group to the top.
 
 Lint, typecheck, tests, and a Playwright check at 1280 and 380 px if the browser is allowed. Don't deploy.
+
+## Result
+**Built (Run 4, not deployed, no live Stripe).**
+- WEB-050 (backend-dev): `lib/pricing.ts` (new `PACKS` flat, minute pack 100 for $29, `CUSTOM_PRICING_TEXT`, premium/animated unpriced, overage removed, refund comments), `lib/checkout.ts`, `app/api/checkout/route.ts`, tests. AI tile verified $2,000 / $450.
+- WEB-049 (frontend-dev): new `components/portal/PricingTable.tsx`, `lib/i18n/pricing-table.ts` (EN/FR/ES), `pt-*` styles in `app/globals.css`, `PricingView.tsx` rewritten; prices/extras removed from Home, Services, AI page; "5 calls at once" only in the table.
+- Refund wording (EN/FR/ES) in `lib/i18n/legal.ts`, `intake.ts`, `pages.ts`; "prepaid year runs to its end" removed.
+- WEB-051 `/request` step 2 plain tiles (FLIP/stage code removed); WEB-056 `/leads` Pricing table tab; WEB-057 `lib/leads/playbook.ts` short lines; WEB-055 `/demos` live-demo group on top.
+- QA: `lib/i18n/pricing-table.test.ts`, `docs/test-reports/2026-11-24-r4-pricing.md` (its pre-run state; later runs below).
+
+**Checked.** `npx vitest run` 271/271, `npx tsc --noEmit` clean, `npm run lint` 0 errors (1 old `<img>` warning). **Playwright at 1280/380 px NOT run** (no browser/Bash for the QA subagent).
+
+**Stripe prices (nothing touched).**
+- Archive `STRIPE_PRICE_AI_PREMIUM` ($49/mo, price_1UbQZAGWsxNM1ILCbXQ3WbUX) and `STRIPE_PRICE_ANIMATED` ($10/mo; find the ID in the dashboard). Remove both env vars and the two lines in `.env.example`.
+- `STRIPE_PRICE_AI_EXTRA_MINUTES` (not read in code): create a one-time $29 / 100 minutes price and archive the old one (price_1Ubk4oGWsxNM1ILC7oVqh7l2), or archive it and sell packs by hand. Needs owner decision.
+- No new recurring prices; text packs are billed at month end. `docs/18-stripe-go-live.md` is stale ($299/$99/$249).
+
+**Choices made.** No "order window" existed on /pricing, so a right-hand aside with "Start my order" was added. On phones the plan columns stack (no swipe). `/request` premium checkbox remains but is ignored by the quote.
+
+**Left.**
+- Playwright check at both widths.
+- "Several calls at once" in `lib/i18n/pages.ts` (AI page): decide if OK.
+- AI minutes: table says "200 + 100 bonus with CHRISTMAS" but code gives 300 always; align with owner.
+- Dead copy (`portal.ts` monthItems etc.), `PlanPrices.tsx`, old tile-animation CSS to remove.
+- WEB-054 (Retell agent update) and Stripe, with HQ.
