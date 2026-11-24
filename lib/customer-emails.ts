@@ -38,7 +38,7 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
     website
       ? `1. Send us your team, hours, services and prices, if you have not yet: ${detailsUrl} (or reply to this email with them, or book a call and tell us)`
       : "1. We email you within 1 business day to collect your hours, services, prices and the questions callers ask most.",
-    website ? "2. We build your website and send you a link to review it." : "2. We set up your AI receptionist and send you a number to test.",
+    website ? "2. We build your website and send you a link to review it." : "2. We set up your Custom AI Receptionist and send you a number to test.",
     "3. You tell us what to change, then we go live.",
     ...SIGN_OFF,
   ];

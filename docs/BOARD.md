@@ -31,9 +31,6 @@ kanban-plugin: basic
 
 ## Ready
 
-- [ ] WEB-045 Contact form sends directly (no mail app): server route + "sent" message — bug from owner 2026-11-24 — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#7)
-- [ ] WEB-046 Contact us: add phone 403-713-1007 (VoIP.ms, Red Deer) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#6)
-- [ ] WEB-047 Rename "AI receptionist" → "Custom AI Receptionist" site-wide (EN/FR/ES) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#2)
 - [ ] WEB-048 [research] Comparison-table pricing examples (Google One/AI style), CAD display and refund-wording best practice — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
 - [ ] WEB-049 Pricing page: 3-column comparison table + order window, packs, coupon/refund lines, CAD note; remove prices and fluff from all other pages; calls-at-once on one page — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1, #3)
 - [ ] WEB-050 Pricing rules in code: minute pack $29/100, coupon excludes packs, prorated refund wording in Terms (EN/FR/ES); no live Stripe (D-006) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
@@ -53,6 +50,9 @@ kanban-plugin: basic
 
 ## Review
 
+- [x] WEB-047 Rename "AI receptionist" → "Custom AI Receptionist" site-wide (EN/FR/ES) — built 2026-11-24; tsc, lint, 260 tests green. Left: owner skims pages for awkward grammar (FR/ES capitalise the name mid-sentence) — request: docs/requests/2026-11-24-r1-quick-fixes.md
+- [x] WEB-046 Contact us: phone 403-713-1007 (tap-to-call) from `PRICING.contactPhoneDisplay/Href` — built 2026-11-24 — request: docs/requests/2026-11-24-r1-quick-fixes.md
+- [x] WEB-045 Contact form POSTs to /api/contact → Resend to hello@bookfront.ca (honeypot + 5 per 10 min rate limit, sent/error states EN/FR/ES, route unit-tested) — built 2026-11-24. Left: needs RESEND_API_KEY in prod (already used by sign-up emails); not deployed — request: docs/requests/2026-11-24-r1-quick-fixes.md
 - [ ] WEB-044 Short links bookfront.ca/b/<code> (expiry, click count, Supabase, RLS) — built 2026-11-24, unit-tested. Left: run migration 0006 and deploy — spec: docs/specs/voipms-texts-links-calls.md
 - [ ] WEB-043 Demo-shop booking texts via VoIP.ms (made / changed / cancelled / reminders, opt-in only, daily cap, STOP/START callback) — built 2026-11-24, unit-tested with mocked VoIP.ms. Left: owner setup docs/23-voipms-setup.md, then live test — spec: docs/specs/voipms-texts-links-calls.md
 - [ ] WEB-042 Click-to-call on /leads (tel: link + call attempt log) — built 2026-11-24; step 2 research written (docs/research/2026-11-24-browser-calling.md), not built — spec: docs/specs/voipms-texts-links-calls.md

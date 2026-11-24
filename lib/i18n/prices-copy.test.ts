@@ -53,7 +53,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(pagesCopy.en.pricing.fromMonth(30, "$91")).toBe("Year 2: 30% off when you renew the year ($91/mo).");
     // The order summary: "That works out to $85.30 a month for your first year" ($1,024 / 12).
     expect(intakeCopy.en.sum.perMonthYear("$85.30")).toBe("That works out to $85.30 a month for your first year");
-    expect(intakeCopy.en.aiFor("Fade & Co")).toBe("Custom AI receptionist for Fade & Co");
+    expect(intakeCopy.en.aiFor("Fade & Co")).toBe("Custom AI Receptionist for Fade & Co");
     for (const l of ["en", "fr", "es"] as const) {
       // The business name replaces the plain product name at the start of each AI line label.
       expect(intakeCopy[l].lines.aiSetup.startsWith(intakeCopy[l].planNames.ai)).toBe(true);
@@ -85,8 +85,8 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(pagesCopy.en.pricing.websiteCustom).toBe("A modern, custom-designed website with high-quality graphics — built for you, not a WordPress or drag-and-drop template.");
     expect(pagesCopy.en.pricing.carrierShort).toBe("Phone line and texts: ready within 4 weeks, once the phone carriers approve your business.");
     expect(pagesCopy.en.pricing.deliveryWebsite(5, 10)).toContain("Website live in 5 to 10 business days");
-    expect(intakeCopy.en.planNames.ai).toBe("Custom AI receptionist");
-    expect(pagesCopy.fr.pricing.aiTitle).toBe("Réceptionniste IA sur mesure");
+    expect(intakeCopy.en.planNames.ai).toBe("Custom AI Receptionist");
+    expect(pagesCopy.fr.pricing.aiTitle).toBe("Réceptionniste IA personnalisée");
     expect(pagesCopy.es.pricing.aiTitle).toBe("Recepcionista IA personalizada");
     for (const copy of [pagesCopy, intakeCopy, portalCopy]) {
       const all = [copy.en, copy.fr, copy.es].flatMap(strings).join("\n");
@@ -121,7 +121,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(en).toContain("$5 per 100");
     expect(en).toContain("forwarded to your own phone number at no charge");
     expect(en).toContain("A year paid up front with CHRISTMAS is not refunded");
-    expect(en).toContain("calls your AI receptionist and books, agrees that your business may text them");
+    expect(en).toContain("calls your Custom AI Receptionist and books, agrees that your business may text them");
     expect(en).toContain("replying STOP");
     const fr = legalCopy.fr.terms.map((s) => s.p).join("\n");
     expect(fr).toContain("0,35 $ la minute");

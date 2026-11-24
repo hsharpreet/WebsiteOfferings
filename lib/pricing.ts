@@ -54,6 +54,9 @@ export const PRICING = {
   /** Months prepaid with CHRISTMAS (ADR 0021): the code only applies to a prepaid year. */
   launchMonths: 12,
   referralOffPercent: 15,
+  /** Harry's direct line, shown in the Contact us section (WEB-046). One place to change it. */
+  contactPhoneDisplay: "403-713-1007",
+  contactPhoneHref: "tel:+14037131007",
   phoneDisplay: "(855) 772-2650",
   phoneHref: "tel:+18557722650",
   smsHref: "sms:+18557722650",
@@ -280,7 +283,7 @@ export const PLAN_NAMES = {
   booking: "Business website with online booking",
   animated: "Animated business website",
   animatedBooking: "Animated business website with online booking",
-  ai: "AI receptionist",
+  ai: "Custom AI Receptionist",
 } as const;
 
 export function money(amount: number): string {
@@ -524,12 +527,12 @@ export function computeQuote(input: QuoteInput): Quote {
   if (wantsAI) {
     // With a website the AI setup line is the difference to the combined setup total (BUNDLE_SETUP).
     const aiSetup = !withWebsite ? ai.setupFee : plan === "website_basic" ? ai.setupWithBasic : ai.setupWithBooking;
-    dueNowLines.push(line("aiSetup", "AI receptionist: setup", aiSetup));
+    dueNowLines.push(line("aiSetup", "Custom AI Receptionist: setup", aiSetup));
     if (aiBooking) dueNowLines.push(line("aiBookingSetup", `${AI_BOOKING.name}: setup`, AI_BOOKING.setupFee));
     monthlyLines.push(
       withWebsite
-        ? line("aiBundle", `AI receptionist (${ai.includedMinutes} min a month, ${ai.bundleOffPercent}% off with a website)`, ai.bundleMonthly)
-        : line("aiAlone", `AI receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly),
+        ? line("aiBundle", `Custom AI Receptionist (${ai.includedMinutes} min a month,${ai.bundleOffPercent}% off with a website)`, ai.bundleMonthly)
+        : line("aiAlone", `Custom AI Receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly),
     );
     if (aiBooking) monthlyLines.push(line("aiBookingMonthly", `${AI_BOOKING.name} (${AI_BOOKING.texts} texts a month)`, AI_BOOKING.monthly));
     if (input.addons.includes("ai_premium")) {

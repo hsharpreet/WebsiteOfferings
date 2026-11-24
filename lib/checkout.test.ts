@@ -111,7 +111,7 @@ describe("no code: setup + first month today, then monthly", () => {
     const booking = build({ ...base, addons: ["ai_receptionist"] });
     expect(inline(booking)).toEqual([
       ["Business website with online booking: setup", 100000, 1],
-      ["AI receptionist: setup", 125000, 1],
+      ["Custom AI Receptionist: setup", 125000, 1],
     ]);
     expect(recurring(booking)).toEqual(["price_monthly", "price_ai_bundle"]);
     // No silent fallback to the $400 price: a missing bundle price refuses the order (WEB-032).
@@ -139,7 +139,7 @@ describe("no code: setup + first month today, then monthly", () => {
 
   it("AI tile: $1500 + $500 Phone bookings setup and both monthlies (D-002), no website details", () => {
     const p = build({ ...base, plan: "ai_only", delivery: "priority", domain: "managed", addons: ["animated"] });
-    expect(inline(p)).toEqual([["AI receptionist: setup", 150000, 1], ["Phone bookings with text confirmations: setup", 50000, 1]]);
+    expect(inline(p)).toEqual([["Custom AI Receptionist: setup", 150000, 1], ["Phone bookings with text confirmations: setup", 50000, 1]]);
     expect(recurring(p)).toEqual(["price_ai", "price_ai_booking"]);
     expect(p.metadata?.plan).toBe("ai_only");
     expect(p.metadata?.delivery).toBe("");

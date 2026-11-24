@@ -74,8 +74,8 @@ export function DemoShopView() {
   return (
     <PortalShell>
       <PageIntro
-        title="Try it yourself: the texts and the AI receptionist"
-        lead="Two demos on one page. Book a call and get the texts your clients would get, or phone our AI receptionist and hear it answer. Both are real."
+        title="Try it yourself: the texts and the Custom AI Receptionist"
+        lead="Two demos on one page. Book a call and get the texts your clients would get, or phone our Custom AI Receptionist and hear it answer. Both are real."
       />
 
       <section className="portal-section portal-spread ds-duo">
@@ -141,9 +141,9 @@ export function DemoShopView() {
         </form>
 
         <div className="pane ds-card ds-call">
-          <p className="ds-demo-kicker">Demo 2 · AI receptionist</p>
+          <p className="ds-demo-kicker">Demo 2 · Custom AI Receptionist</p>
           <h2 className="ds-demo-title">Call it, and hear it answer</h2>
-          <p className="ds-meta">Our own phone line is answered by the same AI receptionist we set up for businesses.</p>
+          <p className="ds-meta">Our own phone line is answered by the same Custom AI Receptionist we set up for businesses.</p>
           <a href={PRICING.phoneHref} className="ds-phone" data-track="demo_call">
             <span aria-hidden>📞</span> {PRICING.phoneDisplay}
           </a>

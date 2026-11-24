@@ -7,25 +7,41 @@ import { usePagesCopy } from "@/lib/i18n/context";
 import { PRICING } from "@/lib/pricing";
 
 /**
- * About + Contact. The form opens the visitor's email app with the message filled in
- * (mailto) — no backend needed today. Swap to Resend or the n8n webhook later; the fields stay
- * the same. Every other way to reach us is on /support, linked from here.
+ * About + Contact. The form POSTs to /api/contact, which emails hello@bookfront.ca through Resend
+ * (WEB-045). A hidden `website` field is the honeypot. Every other way to reach us is on /support.
  */
+type Status = "idle" | "sending" | "sent" | "failed" | "tooMany";
+
 export function AboutView() {
   const a = usePagesCopy().about;
-  const [form, setForm] = useState({ name: "", reach: "", topic: 0, message: "" });
+  const [form, setForm] = useState({ name: "", reach: "", topic: 0, message: "", website: "" });
   const [error, setError] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (status === "sending") return;
     if (!form.name.trim() || !form.message.trim()) {
       setError(true);
       return;
     }
     setError(false);
-    const subject = `${a.topics[form.topic] ?? a.topics[0]} — ${form.name}`;
-    const body = `${form.message}\n\n${form.name}${form.reach ? `\n${form.reach}` : ""}`;
-    window.location.href = `mailto:${PRICING.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, topic: a.topics[form.topic] ?? a.topics[0] }),
+      });
+      if (res.ok) {
+        setStatus("sent");
+        setForm({ name: "", reach: "", topic: 0, message: "", website: "" });
+      } else {
+        setStatus(res.status === 429 ? "tooMany" : "failed");
+      }
+    } catch {
+      setStatus("failed");
+    }
   }
 
   return (
@@ -60,6 +76,10 @@ export function AboutView() {
             <div className="portal-contact-buttons">
               <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{a.bookCall}</a>
             </div>
+            <p className="mt-4">
+              <span className="text-chrome">{a.phoneLabel}: </span>
+              <a href={PRICING.contactPhoneHref} className="home-link">{PRICING.contactPhoneDisplay}</a>
+            </p>
             {/* Phone, email and help with a site all live on /support (WEB-033: one home per block). */}
             <p className="mt-4">
               <Link href="/support" className="home-link">{a.allWays} →</Link>
@@ -90,8 +110,22 @@ export function AboutView() {
               <textarea className="intake-input" rows={5} value={form.message}
                 onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} />
             </label>
+            {/* Honeypot: hidden from people and assistive tech; bots that fill it are dropped server-side. */}
+            <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }}>
+              <label>
+                Website
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website}
+                  onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))} />
+              </label>
+            </div>
             {error && <p className="portal-form-error" role="alert">{a.required}</p>}
-            <button type="submit" className="btn btn-primary w-full">{a.send}</button>
+            {(status === "failed" || status === "tooMany") && (
+              <p className="portal-form-error" role="alert">{status === "tooMany" ? a.tooMany : a.failed}</p>
+            )}
+            {status === "sent" && <p className="text-chrome" role="status">{a.sent}</p>}
+            <button type="submit" className="btn btn-primary w-full" disabled={status === "sending"}>
+              {status === "sending" ? a.sending : a.send}
+            </button>
             <p className="text-chrome text-xs">{a.formNote}</p>
           </form>
         </div>
