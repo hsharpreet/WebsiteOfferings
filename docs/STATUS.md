@@ -1,8 +1,10 @@
 # Status
 
-_Last updated: 2026-11-23 by lead. Older entries are in Git history._
+_Last updated: 2026-11-24 by lead (research run). Older entries are in Git history._
 
-**Next step:** WEB-041 · owner eyeballs /request step 2 (stage animation, not browser-checked; `npm run dev` also exited with an error in the unattended run). Then WEB-039 · owner reviews /request step 2 at 380 px, then fix leftover $1,500/$400 AI price in AIReceptionistView + LeadsView. After that WEB-018 · calendar feed route (token-signed, personal data, no cache). WEB-040 demo video is rendered; Harry watches the 20-call line before it is used as an ad.
+**Next step:** WEB-049 · build the 3-column /pricing table from docs/research/2026-11-24-pricing-checkout-research.md (no live Stripe until the owner says go). Do not shorten /request yet (recommendation only: plan, contact, pay). Owner still eyeballs WEB-041 /request step 2. Then fix leftover $1,500/$400 AI price in AIReceptionistView + LeadsView. WEB-018 calendar feed after that.
+
+- 2026-11-24 (run 2, research only): WEB-048 and WEB-053 done. Wrote docs/research/2026-11-24-pricing-checkout-research.md (comparison tables, one CAD line, three refund lines, 3-step checkout recommendation, Retell concurrency per workspace). No app files. Lint and tests not run. Not deployed.
 
 - 2026-11-24 (run 1): WEB-045/046/047 built (Review). Contact form now POSTs to `app/api/contact/route.ts` (Resend via `lib/email.ts`, honeypot, rate limit; copy in lib/i18n/pages.ts, UI in components/portal/AboutView.tsx); phone in `PRICING.contactPhone*` (lib/pricing.ts); "Custom AI Receptionist" (FR "Réceptionniste IA personnalisée", ES "Recepcionista IA personalizada") renamed across lib/i18n/*, app page metadata, DemoShopView, pricing line labels (which also shows on Stripe checkout lines), customer-emails. Internal emails, /leads and code identifiers left as is. Tests updated: checkout.test, prices-copy.test; new tests/unit/contact-route.test.ts. tsc clean, lint 0 errors, 260 tests pass. Not deployed, no Stripe change, not browser-checked. Stray temp file C:\Users\Harpreet\AppData\Local\Temp\rename-ai.cjs is safe to delete.
 

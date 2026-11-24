@@ -31,12 +31,10 @@ kanban-plugin: basic
 
 ## Ready
 
-- [ ] WEB-048 [research] Comparison-table pricing examples (Google One/AI style), CAD display and refund-wording best practice — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
-- [ ] WEB-049 Pricing page: 3-column comparison table + order window, packs, coupon/refund lines, CAD note; remove prices and fluff from all other pages; calls-at-once on one page — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1, #3)
+- [ ] WEB-049 Pricing page: 3-column comparison table + order window, packs, coupon/refund lines, CAD note; remove prices and fluff from all other pages; calls-at-once on one page — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1, #3). Research: docs/research/2026-11-24-pricing-checkout-research.md
 - [ ] WEB-050 Pricing rules in code: minute pack $29/100, coupon excludes packs, prorated refund wording in Terms (EN/FR/ES); no live Stripe (D-006) — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#1)
 - [ ] WEB-051 /request step 2: plain 3 tiles (replace WEB-041 animation); animated add-on → "additional charges may apply" — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#4)
 - [ ] WEB-052 [design] (PROPOSAL ONLY until the owner picks an option) Colour + font refresh: 2–3 palette options from Velvet Nails / Townhomes demos (WCAG AA), larger base font; owner picks, then apply site-wide; Stripe branding after — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#5)
-- [ ] WEB-053 [research] Shorter sign-up/checkout: how few steps can /request have? Recommend only, no changes — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
 - [ ] WEB-054 Update Bookfront's own AI receptionist (Retell agent prompt) with the new pricing, after WEB-049/050 — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
 - [ ] WEB-055 Demos page: move "Booking texts + AI receptionist, try the live demo" to the top — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
 - [ ] WEB-056 /leads: "Pricing table" tab using the same table component as /pricing — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md
@@ -62,6 +60,9 @@ kanban-plugin: basic
 
 
 ## Done
+
+- [x] WEB-048 [research] Comparison-table pricing, CAD display, refund wording, Retell concurrency — 2026-11-24, docs/research/2026-11-24-pricing-checkout-research.md. Recommend only; no app change
+- [x] WEB-053 [research] Shorter /request: recommend plan → contact → pay; do not build yet — same research file, 2026-11-24
 
 - [x] WEB-040 [media] Bookfront demo video: website + AI receptionist, booking, reschedule, SMS, all in one place — rendered 2026-11-23, 42.5s, `media/bookfront-ai-demo/renders/video.mp4`. Harry: the video says 20 calls at once; a shop plan is 5. Notes: `docs/media/2026-11-23-ai-receptionist-demo.md`
 
