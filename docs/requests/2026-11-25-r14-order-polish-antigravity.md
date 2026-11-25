@@ -38,3 +38,22 @@ He likes the 3-step checkout and the cleaner pricing. Changes:
 
 ## Done means
 Domain "from $5/mo", not discounted, with the availability line; no Premium AI checkbox, the custom-agent note instead; tile 3 reads as booking + texts; no 24/7 wording; "Special instructions or requests"; ~1.2 s skeleton on the step panel only; step-1 sidebar total bigger than the discount, CHRISTMAS checkbox before Year 1/Year 2, "30% off" green; new videos in `public/videos`; all checks and the build pass. Append a `## Result`.
+
+
+## Result
+- **Spec & board:** Created `docs/specs/WEB-063-order-polish.md` (all 8 steps ticked), added `WEB-063` to `docs/BOARD.md` (Review), updated `docs/STATUS.md`.
+- **Files changed:**
+  - Pricing & legal: `lib/pricing.ts` (`domain` line `discounted: false`, removed `EXTRAS.managedDomainLaunch`), `lib/i18n/legal.ts` (moved Priority delivery & managed `.ca` domain out of CHRISTMAS "Covered" in EN/FR/ES).
+  - Copy (EN/FR/ES): `lib/i18n/intake.ts`, `lib/i18n/pages.ts`, `lib/i18n/pricing-table.ts`, `lib/i18n/onboarding.ts`, `lib/i18n/support.ts`, `app/ai-receptionist/page.tsx`, `components/demo-shop/DemoShopView.tsx`, `lib/leads/judge.ts`, `lib/leads/offer.ts`.
+  - UI & styles: `components/intake/IntakeForm.tsx` (removed Premium AI checkbox & stripped `ai_premium` before checkout, added non-clickable custom-agent note under AI add-on / AI tile, `.ca domain: from $5/mo` with confirmation line, "Special instructions or requests", Step 1 "Your plan" sidebar hierarchy/dividers/order/green "30% off", ~1.2 s / 0.4 s step-panel-only skeleton loader), `components/portal/PricingView.tsx` (`.ca domain` → `from $5/mo`, removed `($2/mo with code)`), `app/globals.css`.
+  - Media: copied `media/home-videos/renders/{ai-call,demo-sites}.{mp4,jpg}` (720×1280, 9:16) over `public/videos/`.
+  - Tests: `lib/pricing.test.ts`, `lib/checkout.test.ts`, `lib/intake-tiles.test.ts`, `lib/i18n/pricing-table.test.ts`.
+- **How it was checked:**
+  - `npm run lint`: 0 errors (0 new warnings; 5 pre-existing warnings in unrelated files).
+  - `npm run typecheck`: clean.
+  - `npm test`: 28/28 files, 313/313 tests passed.
+  - `npm run build`: green (47/47 routes).
+  - Grep proof (`git grep -n -i -E "24/7|24 h/24|24 h sur 24|24 heures sur 24|24 hours a day|24 horas|day and night|day or night|jour et nuit|día y noche|de día o de noche|evenings and weekends|soir et la fin de semaine|noches y los fines de semana" -- app components lib/i18n lib/leads`): exit code 1 (0 matches; demo shops' own hours untouched).
+  - Headless Chrome verification against production build (`npm run start`) at 1280 px and 380 px, light and dark themes, EN/FR/ES: 0 px horizontal overflow everywhere; skeleton confirmed on arrival, Step 1→2, Step 2→3 while header/backdrop/progress bar/"Your plan" stayed rendered; `prefers-reduced-motion: reduce` verified (no shimmer animation, clears in ~400 ms); Step 1 sidebar total (`21.24 px`, between top/bottom 1 px dividers) > discount (`15.3 px`, above first divider), CHRISTMAS checkbox before Year 1 & Year 2, `"30% off"` green; SMS opt-in verified untouched and unticked by default; both dark home videos verified playing (`readyState: 4`, `720×1280`, 9:16 aspect fit) in both themes; `/onboarding` domain wording confirmed.
+  - 22 screenshots saved in `docs/test-reports/2026-11-25-order-polish/`.
+- **What's left:** Deploy to the TEST site for the owner's morning review, then deploy to production once approved. No live Stripe changes or deploys were made.

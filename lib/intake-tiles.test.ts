@@ -1,8 +1,13 @@
 // WEB-039: the three order tiles must quote exactly what lib/pricing.ts says.
 // These mirror the plan/add-on selections StepPlanAndType writes via set() (IntakeForm.tsx).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AI_TILE, PRICING, AI_RECEPTIONIST as AI, computeQuote, launchPrice } from "@/lib/pricing";
 import { intakeCopy } from "@/lib/i18n/intake";
+import { pagesCopy } from "@/lib/i18n/pages";
+import { pricingTableCopy } from "@/lib/i18n/pricing-table";
+import { supportCopy } from "@/lib/i18n/support";
 
 const NOW = Date.UTC(2026, 10, 23);
 const q = (plan: "website_basic" | "website" | "ai_only", addons: string[] = [], code = "") =>
@@ -86,9 +91,28 @@ describe("order copy (WEB-039)", () => {
       expect(c.s2.tileBarLabel("Website").length).toBeGreaterThan(0);
       expect(c.s1.businessName.length).toBeGreaterThan(0);
       expect(c.s2.addPriority.length).toBeGreaterThan(0);
-      expect(c.s2.addDomain.length).toBeGreaterThan(0);
+      expect(c.s2.addDomain).toMatch(/from \$5\/mo|à partir de 5 \$\/mois|desde \$5\/mes/);
+      expect(c.s2.addDomainBody.length).toBeGreaterThan(0);
+      expect(c.s2.aiCustomNote.length).toBeGreaterThan(0);
+      expect(c.s2.aiCustomLink.length).toBeGreaterThan(0);
       expect(c.s4.priorityBody).not.toMatch(/CHRISTMAS/i);
       expect(c.s4.logoAds).toMatch(/from \$49|à partir de 49 \$|desde \$49/);
     });
   }
+
+  it("WEB-063: removes 24/7, day-and-night and evenings-and-weekends copy across EN/FR/ES, and removes Premium AI checkbox", () => {
+    const banned = /24\/7|24\s*h\s*(?:\/|sur)\s*24|24 heures sur 24|24 hours a day|24 horas|day and night|day or night|jour et nuit|día y noche|de día o de noche|evenings and weekends|soir et la fin de semaine|noches y los fines de semana/i;
+    for (const locale of ["en", "fr", "es"] as const) {
+      const combined = [
+        ...visible(intakeCopy[locale]),
+        ...visible(pagesCopy[locale]),
+        ...visible(pricingTableCopy[locale]),
+        ...visible(supportCopy[locale]),
+      ].join("\n");
+      expect(combined, `banned wording in ${locale}`).not.toMatch(banned);
+    }
+    const intakeSrc = readFileSync(join(process.cwd(), "components/intake/IntakeForm.tsx"), "utf8");
+    expect(intakeSrc).not.toContain("t.addPremium");
+    expect(intakeSrc).toContain('a !== "ai_premium"');
+  });
 });

@@ -18,9 +18,10 @@
  * month later. Cancel anytime.
  *
  * WITH the code CHRISTMAS (to 31 Dec 2026, first 1,000 businesses): only as a PREPAID YEAR. Today =
- * 40% of setup fees + 12 x 40% of every monthly item (plus any flat one-time extras like priority
- * build at $249). From month 13 the regular monthly prices are billed monthly. There is no discount
- * for monthly payers. CHRISTMAS applies to setup + monthly only, never to packs or priority build.
+ * 40% of setup fees + 12 x 40% of discounted monthly items (plus any non-discounted extras like
+ * priority build at $249 and .ca domain from $5/mo). From month 13 the regular monthly prices are
+ * billed monthly. There is no discount for monthly payers. CHRISTMAS applies to setup + plan
+ * monthly fees only, never to packs, priority build, or .ca domains.
  *
  * Cancelling (ADR 0021, updated 2026-11-24): within 7 days of the order, a full refund of everything
  * paid (setup included, on every plan), less use over 100 AI minutes ($0.35/min) or 100 texts
@@ -274,9 +275,8 @@ export const BUNDLE_SETUP = {
 } as const;
 
 export const EXTRAS = {
-  /** We register and manage the customer's own domain. */
+  /** We register and manage the customer's own .ca domain (from $5/mo, never discounted by CHRISTMAS). */
   managedDomainMonthly: 5,
-  managedDomainLaunch: launchPrice(5),
   /** One-time fee to transfer a domain we registered to a customer who leaves in their first 12 months. The domain is in the customer's name. */
   domainReleaseFee: 50,
   /** A custom logo designed for the business, on request. A simple text logo is free. */
@@ -394,7 +394,7 @@ interface QuoteLineFields {
   later: number;
   /** How many units the line is for (extra team members); 1 otherwise. */
   quantity?: number;
-  /** False for items CHRISTMAS never discounts (priority build; packs are not quote lines). */
+  /** False for items CHRISTMAS never discounts (priority build, .ca domain; packs are not quote lines). */
   discounted?: boolean;
 }
 
@@ -534,7 +534,7 @@ export function computeQuote(input: QuoteInput): Quote {
       monthlyLines.push(line("teamMonthly", `Extra team member${teamMembers > 1 ? "s" : ""} (${TEAM_MEMBERS.textsEach} texts a month each)`, TEAM_MEMBERS.monthly, true, TEAM_MEMBERS.monthly, teamMembers));
     }
     if (input.domain === "managed") {
-      monthlyLines.push(line("domain", ".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly));
+      monthlyLines.push(line("domain", ".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly, false));
     }
   }
 

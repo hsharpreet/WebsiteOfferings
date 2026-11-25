@@ -121,8 +121,10 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     const viewSrc = read("components/portal/PricingView.tsx");
     expect(viewSrc).not.toContain("withOrder");
     expect(viewSrc).not.toContain("priorityLaunch");
+    expect(viewSrc).not.toContain("managedDomainLaunch");
     expect(viewSrc).toContain("$(PRICING.priorityFee)");
     expect(viewSrc).toContain("r.extras.fromPrice($(EXTRAS.logoDesign))");
+    expect(viewSrc).toContain("r.extras.fromPrice(`${$(EXTRAS.managedDomainMonthly)}${mo}`)");
     // Custom requests band sits AFTER optional extras, not glued under packs.
     expect(viewSrc.indexOf("<CustomRequestsBand")).toBeGreaterThan(viewSrc.indexOf("<ExtrasGroup"));
     // Terms · Refund policy links sit at the bottom of /pricing.

@@ -53,7 +53,7 @@ const en: PricingTableCopy = {
   plans: [
     { name: "Business Website", sub: "Your business online. No booking.", cta: "Start with this plan" },
     { name: "Business Website + Text Reminders", sub: "Clients book online and get text reminders.", cta: "Start with this plan" },
-    { name: "Custom AI Receptionist", sub: "Answers your calls 24/7 and books for you.", cta: "Start with this plan" },
+    { name: "Custom AI Receptionist", sub: "Answers your calls on the hours you choose, books appointments and texts confirmations.", cta: "Start with this plan" },
   ],
   rows: {
     setup: "One-time setup",
@@ -97,7 +97,7 @@ const fr: PricingTableCopy = {
   plans: [
     { name: "Site d'entreprise", sub: "Votre entreprise en ligne. Sans réservation.", cta: "Commencer avec ce forfait" },
     { name: "Site d'entreprise + rappels par texto", sub: "Vos clients réservent en ligne et reçoivent des rappels par texto.", cta: "Commencer avec ce forfait" },
-    { name: "Réceptionniste IA personnalisée", sub: "Répond à vos appels 24 h sur 24 et prend vos rendez-vous.", cta: "Commencer avec ce forfait" },
+    { name: "Réceptionniste IA personnalisée", sub: "Répond à vos appels selon les heures que vous choisissez, prend les rendez-vous et envoie des textos de confirmation.", cta: "Commencer avec ce forfait" },
   ],
   rows: {
     setup: "Mise en place unique",
@@ -141,7 +141,7 @@ const es: PricingTableCopy = {
   plans: [
     { name: "Sitio para su negocio", sub: "Su negocio en línea. Sin reservas.", cta: "Empezar con este plan" },
     { name: "Sitio para su negocio + recordatorios por mensaje", sub: "Sus clientes reservan en línea y reciben recordatorios por mensaje.", cta: "Empezar con este plan" },
-    { name: "Recepcionista IA personalizada", sub: "Contesta sus llamadas 24/7 y agenda por usted.", cta: "Empezar con este plan" },
+    { name: "Recepcionista IA personalizada", sub: "Atiende sus llamadas en el horario que usted elija, agenda citas y envía confirmaciones por mensaje.", cta: "Empezar con este plan" },
   ],
   rows: {
     setup: "Configuración única",

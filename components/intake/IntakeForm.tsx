@@ -15,7 +15,6 @@ import {
   CHRISTMAS_PREPAID_MONTHS,
   clampTeamMembers,
   computeQuote,
-  EXTRAS,
   firstMonthlyCharge,
   isChristmasCode,
   launchPrice,
@@ -53,9 +52,9 @@ interface IntakeData {
   address: string;
   taxInfo: string;
   notes: string;
-  /** The "Need something else?" box on step 1; sent with the order as part of the notes. */
+  /** The "Special instructions or requests" box on step 1; sent with the order as part of the notes. */
   customRequest: string;
-  /** "ai_receptionist" (website plans) and "ai_premium". Retired "animated" and "ai_booking" are stripped. */
+  /** "ai_receptionist" (website plans). Retired "animated", "ai_premium" and "ai_booking" are stripped. */
   addons: string[];
   /** Extra team members beyond the one included (booking plan only, 0..TEAM_MEMBERS.maxExtra). */
   teamMembers: number;
@@ -141,8 +140,8 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     data.smsOptIn = false;
     data.teamMembers = clampTeamMembers(data.teamMembers);
     data.customRequest = typeof data.customRequest === "string" ? data.customRequest.slice(0, CUSTOM_REQUEST_MAX) : "";
-    // "animated" is no longer offered and "ai_booking" is part of the AI plan: drop them from old drafts.
-    data.addons = (Array.isArray(data.addons) ? data.addons : []).filter((a) => a !== "animated" && a !== AI_BOOKING.key);
+    // "animated", "ai_premium" and "ai_booking" are not sent from checkout: drop them from old drafts.
+    data.addons = (Array.isArray(data.addons) ? data.addons : []).filter((a) => a !== "animated" && a !== "ai_premium" && a !== AI_BOOKING.key);
 
     // ?plan=basic|booking|ai (from /pricing and /ai-receptionist) pre-selects that plan and lands on Step 1.
     const wanted = new URLSearchParams(window.location.search).get("plan");
@@ -189,16 +188,92 @@ export function IntakeForm() {
 }
 
 function IntakeFirstPaint() {
-  const c = useIntakeCopy();
   const noop = () => {};
   return (
     <div className="pane intake-pane">
       <ProgressBar step={1} />
-      <StepPlan data={defaultData()} patch={noop} now={0} />
-      <div className="intake-nav">
-        <span />
-        <button className="btn btn-primary" disabled>{c.continue}</button>
+      <div className="cfg-layout">
+        <div className="cfg-main" aria-busy="true">
+          <StepSkeleton step={1} />
+        </div>
+        <div className="cfg-side">
+          <PlanSummary data={defaultData()} patch={noop} now={0} />
+        </div>
       </div>
+      <div className="intake-nav" aria-hidden>
+        <span />
+        <span className="step-skel-block step-skel-btn" />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Grey shimmering placeholder matching the active step's layout (WEB-063).
+ * Only replaces the step panel; the header, backdrop, progress bar and Step 1 "Your plan" box stay rendered.
+ */
+function StepSkeleton({ step }: { step: number }) {
+  const c = useIntakeCopy();
+  return (
+    <div className="step-skel" role="status" aria-label={c.loadingStep}>
+      <span className="sr-only">{c.loadingStep}</span>
+      <div className="step-skel-block step-skel-h2" />
+      <div className="step-skel-block step-skel-lead" />
+
+      {step === 1 && (
+        <>
+          <div className="cfg-grid cfg-grid-3 step-skel-tiles">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="pane step-skel-tile">
+                <div className="step-skel-block step-skel-tag" />
+                <div className="step-skel-block step-skel-title" />
+                <div className="step-skel-block step-skel-line" />
+                <div className="step-skel-block step-skel-line is-short" />
+                <div className="step-skel-block step-skel-line" />
+                <div className="step-skel-block step-skel-line is-short" />
+                <div className="step-skel-block step-skel-price" />
+              </div>
+            ))}
+          </div>
+          <div className="step-skel-stack">
+            <div className="step-skel-block step-skel-bar" />
+            <div className="step-skel-block step-skel-bar" />
+            <div className="step-skel-block step-skel-bar is-short" />
+          </div>
+        </>
+      )}
+
+      {step === 2 && (
+        <div className="step-skel-stack">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="step-skel-field">
+              <div className="step-skel-block step-skel-label" />
+              <div className="step-skel-block step-skel-input" />
+            </div>
+          ))}
+          <div className="step-skel-block step-skel-optin" />
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="step-skel-stack">
+          <div className="step-skel-field">
+            <div className="step-skel-block step-skel-label" />
+            <div className="step-skel-block step-skel-input" />
+          </div>
+          <div className="pane step-skel-card">
+            <div className="step-skel-block step-skel-line is-short" />
+            <div className="step-skel-block step-skel-line" />
+            <div className="step-skel-block step-skel-line" />
+            <div className="step-skel-block step-skel-price" />
+          </div>
+          <div className="pane step-skel-card">
+            <div className="step-skel-block step-skel-line is-short" />
+            <div className="step-skel-block step-skel-line" />
+          </div>
+          <div className="step-skel-block step-skel-pay" />
+        </div>
+      )}
     </div>
   );
 }
@@ -224,6 +299,15 @@ function IntakeFormBody() {
   const [data, setData] = useState<IntakeData>(initial.data);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // WEB-063: show a brief step-panel-only skeleton on arrival and on every Next/Back step change.
+  const [stepLoading, setStepLoading] = useState(true);
+  const [loadToken, setLoadToken] = useState(0);
+
+  useEffect(() => {
+    const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => setStepLoading(false), reduce ? 400 : 1200);
+    return () => window.clearTimeout(timer);
+  }, [loadToken]);
 
   useEffect(() => {
     try {
@@ -239,6 +323,8 @@ function IntakeFormBody() {
 
   const goTo = (nextStep: number) => {
     setStep(nextStep);
+    setStepLoading(true);
+    setLoadToken((n) => n + 1);
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   };
   const next = () => goTo(Math.min(step + 1, TOTAL_STEPS));
@@ -278,7 +364,7 @@ function IntakeFormBody() {
           address: data.address,
           taxInfo: data.taxInfo,
           notes: notesForCheckout(data),
-          addons: data.addons.filter((a) => a !== "animated" && a !== AI_BOOKING.key),
+          addons: data.addons.filter((a) => a !== "animated" && a !== "ai_premium" && a !== AI_BOOKING.key),
           teamMembers: data.plan === "website" ? data.teamMembers : 0,
           delivery: data.plan === "ai_only" ? "standard" : data.delivery,
           domain: data.plan === "ai_only" ? "subdomain" : data.domain,
@@ -319,23 +405,39 @@ function IntakeFormBody() {
     <div className="pane intake-pane">
       <ProgressBar step={step} />
 
-      {step === 1 && <StepPlan data={data} patch={patch} />}
-      {step === 2 && <StepContact data={data} patch={patch} />}
-      {step === 3 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />}
-
-      {step === 2 && <RunningTotal data={data} />}
+      {step === 1 && <StepPlan data={data} patch={patch} loading={stepLoading} />}
+      {step === 2 && (
+        stepLoading ? <StepSkeleton step={2} /> : (
+          <>
+            <StepContact data={data} patch={patch} />
+            <RunningTotal data={data} />
+          </>
+        )
+      )}
+      {step === 3 && (
+        stepLoading ? <StepSkeleton step={3} /> : (
+          <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />
+        )
+      )}
 
       {step < TOTAL_STEPS && (
-        <div className="intake-nav">
-          {step > 1 ? (
-            <button type="button" className="btn btn-glass" onClick={back}>{c.back}</button>
-          ) : (
-            <span />
-          )}
-          <button type="button" className="btn btn-primary" onClick={next} disabled={!stepIsValid(step, data)}>
-            {step === TOTAL_STEPS - 1 ? c.reviewPay : c.continue}
-          </button>
-        </div>
+        stepLoading ? (
+          <div className="intake-nav" aria-hidden>
+            {step > 1 ? <span className="step-skel-block step-skel-btn is-back" /> : <span />}
+            <span className="step-skel-block step-skel-btn" />
+          </div>
+        ) : (
+          <div className="intake-nav">
+            {step > 1 ? (
+              <button type="button" className="btn btn-glass" onClick={back}>{c.back}</button>
+            ) : (
+              <span />
+            )}
+            <button type="button" className="btn btn-primary" onClick={next} disabled={!stepIsValid(step, data)}>
+              {step === TOTAL_STEPS - 1 ? c.reviewPay : c.continue}
+            </button>
+          </div>
+        )
       )}
     </div>
   );
@@ -352,11 +454,6 @@ function Price({ regular, payable, suffix = "", plus = false }: { regular: numbe
       <span className="intake-price-now">{plus ? "+" : ""}{c.$(payable)}{unit}</span>
     </span>
   );
-}
-
-/** What a price becomes with the code the person has applied (if any). */
-function withCode(data: IntakeData, regular: number): number {
-  return isChristmasCode(data.promoCode) ? launchPrice(regular) : regular;
 }
 
 /** The quote for everything chosen so far, with the given code (the person's own by default). */
@@ -612,6 +709,7 @@ function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
     ...q.allMonthlyLines.map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "/mo" })),
   ];
   const discount = cents(q.todayRegular - q.todayPayable);
+  const yearTwo = c.sum.yearTwoParts($(renewalMonthly(q)), $(q.monthlyLater), RENEWAL.offPercent);
 
   return (
     <aside className="pane cfg-summary" aria-live="polite">
@@ -626,23 +724,20 @@ function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
       </ul>
 
       {q.codeApplied && discount > 0 && (
-        <div className="cfg-sum-row cfg-sum-discount">
-          <span className="cfg-sum-label">{c.sum.codeApplied}</span>
+        <div className="cfg-sum-discount">
+          <span>{c.sum.codeApplied}</span>
           <span className="deal-now">−{$(discount)}</span>
         </div>
       )}
-      <div className="cfg-sum-row">
+      <div className="cfg-sum-row cfg-sum-total">
         <span>
           <span className="cfg-sum-label">{q.codeApplied ? c.sum.todayCode(months) : c.sum.today}</span>
           {!q.codeApplied && <span className="cfg-sum-small">{c.sum.todaySmall}</span>}
         </span>
         <Price regular={q.todayRegular} payable={q.todayPayable} />
       </div>
-      {q.codeApplied && (
-        <p className="cfg-sum-permonth">{c.sum.perMonthYear($(cents(q.todayPayable / months)))}</p>
-      )}
       {!q.codeApplied && (
-        <div className="cfg-sum-row">
+        <div className="cfg-sum-row cfg-sum-monthly">
           <span>
             <span className="cfg-sum-label">{c.sum.monthly}</span>
             <span className="cfg-sum-small">{c.sum.monthlySmall}</span>
@@ -651,11 +746,6 @@ function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
         </div>
       )}
       {includes.length > 0 && <p className="cfg-sum-includes">{includes.join(" · ")}</p>}
-
-      <ol className="cfg-sum-dates">
-        <li><strong>{longDate(today, c.dateLocale)}</strong>{q.codeApplied ? c.sum.todayLineCode($(q.todayPayable), months) : c.sum.todayLine($(q.todayPayable))}</li>
-        {!q.codeApplied && <li><strong>{longDate(next, c.dateLocale)}</strong>{c.sum.starts($(q.monthlyLater))}</li>}
-      </ol>
 
       {offerOpen && (
         <label className={`cfg-sum-code${q.codeApplied ? " is-on" : ""}`}>
@@ -667,7 +757,24 @@ function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
         </label>
       )}
 
-      {q.codeApplied && <p className="cfg-sum-lock">{c.sum.yearTwo($(renewalMonthly(q)), $(q.monthlyLater), RENEWAL.offPercent)}</p>}
+      {q.codeApplied ? (
+        <div className="cfg-sum-years">
+          <p className="cfg-sum-year1">
+            <strong>{c.sum.yearOneLabel}:</strong> {longDate(today, c.dateLocale)}{c.sum.todayLineCode($(q.todayPayable), months)}
+          </p>
+          <p className="cfg-sum-permonth">{c.sum.perMonthYear($(cents(q.todayPayable / months)))}</p>
+          <p className="cfg-sum-lock">
+            {yearTwo.before}
+            <span className="deal-now">{yearTwo.highlight}</span>
+            {yearTwo.after}
+          </p>
+        </div>
+      ) : (
+        <ol className="cfg-sum-dates">
+          <li><strong>{longDate(today, c.dateLocale)}</strong>{c.sum.todayLine($(q.todayPayable))}</li>
+          <li><strong>{longDate(next, c.dateLocale)}</strong>{c.sum.starts($(q.monthlyLater))}</li>
+        </ol>
+      )}
 
       <Bonuses website={website} />
       <p className="text-chrome text-xs m-0 mt-3">{c.sum.cad}</p>
@@ -696,7 +803,7 @@ function Bonuses({ website }: { website: boolean }) {
 type TileId = "basic" | "booking" | "ai";
 const TILE_PLAN: Record<TileId, Plan> = { basic: "website_basic", booking: "website", ai: "ai_only" };
 
-function StepPlan({ data, patch, now }: StepProps & { now?: number }) {
+function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: number; loading?: boolean }) {
   const c = useIntakeCopy();
   const t = c.s2;
   const $ = c.$;
@@ -705,19 +812,17 @@ function StepPlan({ data, patch, now }: StepProps & { now?: number }) {
   const site: "" | "website" | "website_basic" = data.plan === "website" || data.plan === "website_basic" ? data.plan : "";
   const wantsWebsite = site !== "";
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
-  const premium = wantsAI && data.addons.includes("ai_premium");
   const priority = wantsWebsite && data.delivery === "priority";
   const managedDomain = wantsWebsite && data.domain === "managed";
   const code = isChristmasCode(data.promoCode, now);
   const offerOpen = isChristmasCode("CHRISTMAS", now);
   const months = CHRISTMAS_PREPAID_MONTHS;
 
-  const set = (next: { site: "" | "website" | "website_basic"; ai: boolean; premium: boolean }) => {
+  const set = (next: { site: "" | "website" | "website_basic"; ai: boolean }) => {
     const keep = data.addons.filter((a) => !["animated", "ai_receptionist", "ai_premium", AI_BOOKING.key].includes(a));
     const addons = [
       ...keep,
       ...(next.site && next.ai ? ["ai_receptionist"] : []),
-      ...(next.ai && next.premium ? ["ai_premium"] : []),
     ];
     const teamMembers = next.site === "website" ? data.teamMembers : 0;
     if (next.site) patch({ plan: next.site, addons, teamMembers });
@@ -727,8 +832,8 @@ function StepPlan({ data, patch, now }: StepProps & { now?: number }) {
   const pickTile = (id: TileId) => {
     if (data.plan === TILE_PLAN[id]) return;
     setDetailsOpen(false);
-    if (id === "ai") set({ site: "", ai: true, premium });
-    else set({ site: TILE_PLAN[id] as "website" | "website_basic", ai: wantsWebsite && wantsAI, premium: wantsWebsite && premium });
+    if (id === "ai") set({ site: "", ai: true });
+    else set({ site: TILE_PLAN[id] as "website" | "website_basic", ai: wantsWebsite && wantsAI });
   };
 
   const mo = c.perMonth;
@@ -762,49 +867,60 @@ function StepPlan({ data, patch, now }: StepProps & { now?: number }) {
   };
   const toggleDetails = () => setDetailsOpen((open) => !open);
 
+  const aiCustomNote = (
+    <p className="cfg-ai-note">
+      {t.aiCustomNote}{" "}
+      <Link href="/about#contact" target="_blank" className="cfg-custom-link">{t.aiCustomLink}</Link>.
+    </p>
+  );
+
   return (
-    <>
-      <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
-      <p className="text-chrome mb-5 text-sm">{t.lead}</p>
+    <div className="cfg-layout">
+      <div className="cfg-main" aria-busy={loading || undefined}>
+        {loading ? (
+          <StepSkeleton step={1} />
+        ) : (
+          <>
+            <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
+            <p className="text-chrome mb-5 text-sm">{t.lead}</p>
 
-      <div className="cfg-layout">
-        <div className="cfg-main">
-          <div className="cfg-grid cfg-grid-3" role="group" aria-label={t.title}>
-            <ConfigTile id="basic" on={data.plan === "website_basic"} onClick={() => pickTile("basic")}
-              tag={t.tagBasic} name={t.websiteName} body={t.basicBody} points={t.basicPoints}
-              detailsTitle={c.info.basic.title} details={c.info.basic.items}
-              detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#website"
-              whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
-              barLabel={t.tileBarLabel(t.websiteName)}
-              {...tilePrice(PRICING.basicSetupRegular, PRICING.basicMonthlyRegular)} />
-            <ConfigTile id="booking" on={data.plan === "website"} onClick={() => pickTile("booking")}
-              tag={t.tagBooking} name={t.onlineBookingName} body={t.onlineBookingSub} points={t.bookingPoints}
-              detailsTitle={c.info.booking.title} details={c.info.booking.items}
-              detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#booking"
-              whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
-              barLabel={t.tileBarLabel(t.onlineBookingName)}
-              {...tilePrice(PRICING.setupRegular, PRICING.monthlyRegular)} />
-            <ConfigTile id="ai" on={data.plan === "ai_only"} onClick={() => pickTile("ai")}
-              tag={t.tagAlone} name={t.aiTileName} body={t.aiTileBody}
-              pointsTitle={t.aiSetupTitle} points={[...t.aiSetupItems, t.aiTileTexts(AI_TILE.texts)]}
-              detailsTitle={c.info.aiTile.title} details={c.info.aiTile.items}
-              detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#ai"
-              whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
-              barLabel={t.tileBarLabel(t.aiTileName)}
-              {...tilePrice(AI_TILE.setup, AI_TILE.monthly)} />
-          </div>
-          <p className="cfg-row-foot">
-            {t.textsNote(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, $(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize, SMS_ALLOWANCE.oneTextChars)}{" "}
-            {wantsAI && <>{t.overage(AI.extraPackMinutes, $(AI.extraPackPrice))}{" "}</>}
-            {t.carrierShort}
-          </p>
+            <div className="cfg-grid cfg-grid-3" role="group" aria-label={t.title}>
+              <ConfigTile id="basic" on={data.plan === "website_basic"} onClick={() => pickTile("basic")}
+                tag={t.tagBasic} name={t.websiteName} body={t.basicBody} points={t.basicPoints}
+                detailsTitle={c.info.basic.title} details={c.info.basic.items}
+                detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#website"
+                whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
+                barLabel={t.tileBarLabel(t.websiteName)}
+                {...tilePrice(PRICING.basicSetupRegular, PRICING.basicMonthlyRegular)} />
+              <ConfigTile id="booking" on={data.plan === "website"} onClick={() => pickTile("booking")}
+                tag={t.tagBooking} name={t.onlineBookingName} body={t.onlineBookingSub} points={t.bookingPoints}
+                detailsTitle={c.info.booking.title} details={c.info.booking.items}
+                detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#booking"
+                whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
+                barLabel={t.tileBarLabel(t.onlineBookingName)}
+                {...tilePrice(PRICING.setupRegular, PRICING.monthlyRegular)} />
+              <ConfigTile id="ai" on={data.plan === "ai_only"} onClick={() => pickTile("ai")}
+                tag={t.tagAlone} name={t.aiTileName} body={t.aiTileBody}
+                pointsTitle={t.aiSetupTitle} points={[...t.aiSetupItems, t.aiTileTexts(AI_TILE.texts)]}
+                detailsTitle={c.info.aiTile.title} details={c.info.aiTile.items}
+                detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#ai"
+                whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
+                barLabel={t.tileBarLabel(t.aiTileName)}
+                {...tilePrice(AI_TILE.setup, AI_TILE.monthly)} />
+            </div>
+            <p className="cfg-row-foot">
+              {t.textsNote(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, $(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize, SMS_ALLOWANCE.oneTextChars)}{" "}
+              {wantsAI && <>{t.overage(AI.extraPackMinutes, $(AI.extraPackPrice))}{" "}</>}
+              {t.carrierShort}
+            </p>
 
-          {data.plan && (
-            <section className="cfg-addons" aria-label={t.addonsTitle}>
-              <h3 className="cfg-row-title">{t.addonsTitle}</h3>
-              {wantsWebsite && (
+            {data.plan === "ai_only" && aiCustomNote}
+
+            {wantsWebsite && (
+              <section className="cfg-addons" aria-label={t.addonsTitle}>
+                <h3 className="cfg-row-title">{t.addonsTitle}</h3>
                 <label className={`cfg-check${wantsAI ? " is-on" : ""}`}>
-                  <input type="checkbox" checked={wantsAI} onChange={() => set({ site, ai: !wantsAI, premium: false })} />
+                  <input type="checkbox" checked={wantsAI} onChange={() => set({ site, ai: !wantsAI })} />
                   <span className="cfg-check-text">
                     <strong>{t.addAi}</strong>
                     <span>{t.addAiBody(AI.bundleOffPercent)}</span>
@@ -817,43 +933,30 @@ function StepPlan({ data, patch, now }: StepProps & { now?: number }) {
                     </span>
                   </span>
                 </label>
-              )}
-              {wantsAI && (
-                <label className={`cfg-check${premium ? " is-on" : ""}`}>
-                  <input type="checkbox" checked={premium} onChange={() => set({ site, ai: true, premium: !premium })} />
-                  <span className="cfg-check-text">
-                    <strong>{t.addPremium}</strong>
-                    <span>{t.addPremiumBody}</span>
-                    <span className="cfg-check-price">
-                      <span className="nowrap"><strong>{t.premiumPrice}</strong></span>
-                    </span>
-                  </span>
-                </label>
-              )}
-              {site === "website" && (
-                <div className="cfg-team">
-                  <div>
-                    <p className="cfg-team-title">{t.teamTitle}</p>
-                    <p className="cfg-team-body">
-                      {t.teamBody($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly), TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra)}
-                    </p>
-                    {code && (
-                      <p className="cfg-team-code">
-                        {t.teamCode}{" "}
-                        <span className="nowrap"><Was>+{$(TEAM_MEMBERS.setupFee)}</Was> <span className="deal-now">+{$(TEAM_MEMBERS.setupLaunch)}</span> {t.setupWord}</span>
-                        {" · "}
-                        <span className="nowrap"><Was>{$(TEAM_MEMBERS.monthly)}{mo}</Was> <span className="deal-now">{$(TEAM_MEMBERS.monthlyLaunch)}{mo}</span></span>
+                {aiCustomNote}
+                {site === "website" && (
+                  <div className="cfg-team">
+                    <div>
+                      <p className="cfg-team-title">{t.teamTitle}</p>
+                      <p className="cfg-team-body">
+                        {t.teamBody($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly), TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra)}
                       </p>
-                    )}
+                      {code && (
+                        <p className="cfg-team-code">
+                          {t.teamCode}{" "}
+                          <span className="nowrap"><Was>+{$(TEAM_MEMBERS.setupFee)}</Was> <span className="deal-now">+{$(TEAM_MEMBERS.setupLaunch)}</span> {t.setupWord}</span>
+                          {" · "}
+                          <span className="nowrap"><Was>{$(TEAM_MEMBERS.monthly)}{mo}</Was> <span className="deal-now">{$(TEAM_MEMBERS.monthlyLaunch)}{mo}</span></span>
+                        </p>
+                      )}
+                    </div>
+                    <div className="cfg-stepper" role="group" aria-label={t.teamTitle}>
+                      <button type="button" aria-label={t.teamLess} disabled={team <= 0} onClick={() => setTeam(team - 1)}>−</button>
+                      <output aria-live="polite">{t.teamCount(team)}</output>
+                      <button type="button" aria-label={t.teamMore} disabled={team >= TEAM_MEMBERS.maxExtra} onClick={() => setTeam(team + 1)}>+</button>
+                    </div>
                   </div>
-                  <div className="cfg-stepper" role="group" aria-label={t.teamTitle}>
-                    <button type="button" aria-label={t.teamLess} disabled={team <= 0} onClick={() => setTeam(team - 1)}>−</button>
-                    <output aria-live="polite">{t.teamCount(team)}</output>
-                    <button type="button" aria-label={t.teamMore} disabled={team >= TEAM_MEMBERS.maxExtra} onClick={() => setTeam(team + 1)}>+</button>
-                  </div>
-                </div>
-              )}
-              {wantsWebsite && (
+                )}
                 <label className={`cfg-check${priority ? " is-on" : ""}`}>
                   <input
                     type="checkbox"
@@ -868,8 +971,6 @@ function StepPlan({ data, patch, now }: StepProps & { now?: number }) {
                     </span>
                   </span>
                 </label>
-              )}
-              {wantsWebsite && (
                 <label className={`cfg-check${managedDomain ? " is-on" : ""}`}>
                   <input
                     type="checkbox"
@@ -879,43 +980,38 @@ function StepPlan({ data, patch, now }: StepProps & { now?: number }) {
                   <span className="cfg-check-text">
                     <strong>{t.addDomain}</strong>
                     <span>{t.addDomainBody}</span>
-                    <span className="cfg-check-price">
-                      <span className="nowrap">
-                        <Price plus regular={EXTRAS.managedDomainMonthly} payable={withCode(data, EXTRAS.managedDomainMonthly)} suffix="/mo" />
-                      </span>
-                    </span>
                   </span>
                 </label>
-              )}
-            </section>
-          )}
+              </section>
+            )}
 
-          <section className="cfg-custom">
-            <label className={`cfg-check${customOpen ? " is-on" : ""}`}>
-              <input type="checkbox" checked={customOpen} onChange={toggleCustom} />
-              <span className="cfg-check-text">
-                <strong>{t.customLabel}</strong>
-              </span>
-            </label>
-            <div className={`cfg-expand${customOpen ? " is-open" : ""}`} inert={!customOpen}>
-              <div className="cfg-expand-inner">
-                <div className="cfg-custom-body">
-                  <label className="cfg-custom-help" htmlFor="custom-request">{t.customBody}</label>
-                  <textarea id="custom-request" className="intake-input" rows={3} maxLength={CUSTOM_REQUEST_MAX}
-                    placeholder={t.customPh} value={data.customRequest}
-                    onChange={(e) => patch({ customRequest: e.target.value })} />
-                  <Link href="/about#contact" target="_blank" className="cfg-custom-link">{t.customContact} ↗</Link>
+            <section className="cfg-custom">
+              <label className={`cfg-check${customOpen ? " is-on" : ""}`}>
+                <input type="checkbox" checked={customOpen} onChange={toggleCustom} />
+                <span className="cfg-check-text">
+                  <strong>{t.customLabel}</strong>
+                </span>
+              </label>
+              <div className={`cfg-expand${customOpen ? " is-open" : ""}`} inert={!customOpen}>
+                <div className="cfg-expand-inner">
+                  <div className="cfg-custom-body">
+                    <label className="cfg-custom-help" htmlFor="custom-request">{t.customBody}</label>
+                    <textarea id="custom-request" className="intake-input" rows={3} maxLength={CUSTOM_REQUEST_MAX}
+                      placeholder={t.customPh} value={data.customRequest}
+                      onChange={(e) => patch({ customRequest: e.target.value })} />
+                    <Link href="/about#contact" target="_blank" className="cfg-custom-link">{t.customContact} ↗</Link>
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
-        </div>
-
-        <div className="cfg-side">
-          <PlanSummary data={data} patch={patch} now={now} />
-        </div>
+            </section>
+          </>
+        )}
       </div>
-    </>
+
+      <div className="cfg-side">
+        <PlanSummary data={data} patch={patch} now={now} />
+      </div>
+    </div>
   );
 }
 

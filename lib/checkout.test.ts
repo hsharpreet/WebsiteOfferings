@@ -190,10 +190,11 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
     expect(inlineTotalCents(booking)).toBe(60000 + 20000 + 12 * (16000 + 2000));
   });
 
-  it("keeps priority build at flat $249 even with CHRISTMAS", () => {
-    const p = build({ ...xmas, plan: "website_basic", delivery: "priority" });
+  it("keeps priority build ($249) and managed .ca domain ($5/mo) un-discounted even with CHRISTMAS", () => {
+    const p = build({ ...xmas, plan: "website_basic", delivery: "priority", domain: "managed" });
     expect(inline(p)).toContainEqual(["Priority build (2 business days)", 24900, 1]);
-    expect(inlineTotalCents(p)).toBe(20000 + 24900 + 12 * 2000);
+    expect(inline(p)).toContainEqual([".ca domain registered and looked after for you: 12 months prepaid", 6000, 1]);
+    expect(inlineTotalCents(p)).toBe(20000 + 24900 + 12 * (2000 + 500));
   });
 
   it("is a normal monthly order once the offer has ended", () => {

@@ -6401,13 +6401,108 @@ body:has(.consent) .home-mobilebar { display: none; }
 /* WEB-057: short call lines on the /leads playbook */
 .leads-pb-lines { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.2rem; }
 
-/* Order summary: every line with its own price, then the code's saving and the totals */
-.cfg-sum-lines { display: grid; gap: 0.4rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+/* Order summary: every line with its own price, then the code's saving and the totals (WEB-063) */
+.cfg-sum-lines { display: grid; gap: 0.4rem; margin: 0 0 0.55rem; padding: 0; list-style: none; }
 .cfg-sum-lines li { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; color: var(--chrome); font-size: 0.833rem; line-height: 1.45; }
 .cfg-sum-lines li > span:first-child { min-width: 0; }
 .cfg-sum-lines .intake-price { flex: none; font-size: 0.833rem; }
 .cfg-sum-lines .intake-price-now { font-size: 0.85rem; }
-.cfg-sum-discount { align-items: baseline; }
+.cfg-sum-discount {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0 0 0.55rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ice);
+  font-weight: 600;
+}
+.cfg-sum-discount .deal-now { font-size: 0.85rem; white-space: nowrap; }
+.cfg-sum-total {
+  border-top: 1px solid var(--frost-edge);
+  border-bottom: 1px solid var(--frost-edge);
+  padding: 0.7rem 0;
+  margin-bottom: 0.55rem;
+  align-items: baseline;
+}
+.cfg-sum-total .cfg-sum-label { font-size: 0.96rem; font-weight: 800; }
+.cfg-sum-total .intake-price { font-size: 1.15rem; }
+.cfg-sum-total .intake-price-now { font-size: 1.18rem; font-weight: 800; }
+.cfg-sum-total .intake-price-was { font-size: 0.88rem; }
+.cfg-sum-monthly { border-top: none; padding-top: 0.15rem; }
+.cfg-sum-years { display: grid; gap: 0.35rem; margin: 0 0 0.7rem; }
+.cfg-sum-year1 { margin: 0; color: var(--chrome); font-size: 0.833rem; line-height: 1.45; }
+.cfg-sum-year1 strong { color: var(--ice); }
+.cfg-sum-years .cfg-sum-permonth { margin: 0; }
+.cfg-sum-years .cfg-sum-lock { margin: 0; }
+
+/* Non-clickable custom agent note under the AI add-on / AI tile (WEB-063) */
+.cfg-ai-note {
+  margin: 0.35rem 0 0.25rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  border: 1px dashed var(--frost-edge);
+  background: var(--surface-subtle);
+  color: var(--chrome);
+  font-size: 0.833rem;
+  line-height: 1.5;
+}
+
+/* Step-panel-only loading skeleton (WEB-063) */
+.step-skel { display: grid; gap: 0.9rem; }
+.step-skel-block {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.08);
+}
+[data-theme="light"] .step-skel-block {
+  background: rgba(20, 17, 14, 0.09);
+}
+.step-skel-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%);
+  animation: step-skel-shimmer 1.35s ease-in-out infinite;
+}
+[data-theme="light"] .step-skel-block::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+}
+@keyframes step-skel-shimmer {
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-skel-block::after { animation: none; display: none; }
+}
+.step-skel-h2 { height: 1.75rem; width: min(14rem, 65%); }
+.step-skel-lead { height: 1rem; width: min(28rem, 92%); margin-bottom: 0.4rem; }
+.step-skel-tiles { gap: 0.85rem; }
+.step-skel-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.15rem;
+  min-height: 19rem;
+}
+.step-skel-tag { height: 0.85rem; width: 52%; }
+.step-skel-title { height: 1.35rem; width: 78%; }
+.step-skel-line { height: 0.85rem; width: 100%; }
+.step-skel-line.is-short { width: 68%; }
+.step-skel-price { height: 2.3rem; width: 100%; margin-top: auto; }
+.step-skel-stack { display: grid; gap: 0.75rem; margin-top: 0.35rem; }
+.step-skel-bar { height: 3.4rem; width: 100%; border-radius: 0.9rem; }
+.step-skel-bar.is-short { height: 2.8rem; }
+.step-skel-field { display: grid; gap: 0.4rem; }
+.step-skel-label { height: 0.85rem; width: 9rem; }
+.step-skel-input { height: 2.85rem; width: 100%; border-radius: 0.75rem; }
+.step-skel-optin { height: 5.5rem; width: 100%; border-radius: 0.9rem; }
+.step-skel-card { display: grid; gap: 0.65rem; padding: 1.1rem; }
+.step-skel-pay { height: 3.3rem; width: 100%; border-radius: 999px; }
+.step-skel-btn { display: inline-block; height: 2.75rem; width: 8.5rem; border-radius: 999px; }
+.step-skel-btn.is-back { width: 6rem; }
 
 /* Home player: which video is on (Harry, 2026-11-19). */
 .home-videos-pick {

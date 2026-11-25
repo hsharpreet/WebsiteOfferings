@@ -47,7 +47,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "What it covers",
-      p: "Covered: website setup, the website monthly fee, extra team members, Custom AI Receptionist setup and monthly fee, Phone bookings with text confirmations, Priority delivery and the managed .ca domain. Not covered: minute and text packs, the Premium AI model, custom agents and the animated design (each quoted separately), extra change requests, custom logo design, ad management, anything we quote separately, and GST.",
+      p: "Covered: website setup, the website monthly fee, extra team members, Custom AI Receptionist setup and monthly fee, and Phone bookings with text confirmations. Not covered: Priority delivery, the managed .ca domain, minute and text packs, the Premium AI model, custom agents and the animated design (each quoted separately), extra change requests, custom logo design, ad management, anything we quote separately, and GST.",
     },
     {
       h: "Other conditions",
@@ -212,7 +212,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Ce qu'elle couvre",
-      p: "Couvert : la mise en place du site web, les frais mensuels du site, les membres d'équipe en plus, la mise en place et les frais mensuels de la Réceptionniste IA personnalisée, les réservations par téléphone avec textos de confirmation, la livraison prioritaire, le domaine .ca géré. Non couvert : les blocs de minutes et de textos, le modèle d'IA Premium, les agents sur mesure et le design animé (chacun sur devis), les demandes de changement supplémentaires, la conception d'un logo sur mesure, la gestion de publicités, tout ce qui est sur devis, et la TPS.",
+      p: "Couvert : la mise en place du site web, les frais mensuels du site, les membres d'équipe en plus, la mise en place et les frais mensuels de la Réceptionniste IA personnalisée, et les réservations par téléphone avec textos de confirmation. Non couvert : la livraison prioritaire, le domaine .ca géré, les blocs de minutes et de textos, le modèle d'IA Premium, les agents sur mesure et le design animé (chacun sur devis), les demandes de changement supplémentaires, la conception d'un logo sur mesure, la gestion de publicités, tout ce qui est sur devis, et la TPS.",
     },
     {
       h: "Autres conditions",
@@ -377,7 +377,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Qué cubre",
-      p: "Cubre: la configuración del sitio web, la mensualidad del sitio, los miembros extra del equipo, la configuración y la mensualidad de la Recepcionista IA personalizada, las reservas por teléfono con confirmación por mensaje, la entrega prioritaria, el dominio .ca administrado. No cubre: los paquetes de minutos y de mensajes, el modelo de IA Premium, los agentes a medida y el diseño animado (cada uno se cotiza aparte), las solicitudes de cambio extra, el diseño de logotipo a medida, la gestión de anuncios, nada que cotizamos aparte, ni el GST.",
+      p: "Cubre: la configuración del sitio web, la mensualidad del sitio, los miembros extra del equipo, la configuración y la mensualidad de la Recepcionista IA personalizada, y las reservas por teléfono con confirmación por mensaje. No cubre: la entrega prioritaria, el dominio .ca administrado, los paquetes de minutos y de mensajes, el modelo de IA Premium, los agentes a medida y el diseño animado (cada uno se cotiza aparte), las solicitudes de cambio extra, el diseño de logotipo a medida, la gestión de anuncios, nada que cotizamos aparte, ni el GST.",
     },
     {
       h: "Otras condiciones",

@@ -55,7 +55,6 @@ export function PricingView() {
   const s = p.services;
   const $ = p.price;
   const mo = p.perMonth;
-  const coded = (regular: number, launch: number, unit = "") => `${$(regular)}${unit} (${r.extras.withCode(`${$(launch)}${unit}`)})`;
 
   const siteExtras: ExtraRow[] = [
     { label: r.extras.priority, sub: r.extras.prioritySub(PRICING.priorityDays), value: $(PRICING.priorityFee) },
@@ -63,7 +62,7 @@ export function PricingView() {
     { label: r.extras.team, sub: r.extras.teamSub(TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra), value: r.extras.addOnValue($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly)) },
     { label: r.extras.texts, sub: r.extras.textsSub(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, SMS_ALLOWANCE.oneTextChars), value: r.extras.textsValue($(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize) },
     { label: r.extras.ownDomain, sub: r.extras.ownDomainSub, value: r.extras.free },
-    { label: r.extras.domain, sub: r.extras.domainSub, value: coded(EXTRAS.managedDomainMonthly, EXTRAS.managedDomainLaunch, mo) },
+    { label: r.extras.domain, sub: r.extras.domainSub, value: r.extras.fromPrice(`${$(EXTRAS.managedDomainMonthly)}${mo}`) },
     { label: r.extras.domainEmail, sub: r.extras.domainEmailSub, value: r.extras.free },
     { label: r.extras.mailbox, sub: r.extras.mailboxSub, value: r.extras.quoted },
     { label: r.extras.domainRelease, sub: r.extras.domainReleaseSub, value: $(EXTRAS.domainReleaseFee) },

@@ -201,13 +201,17 @@ describe("computeQuote with CHRISTMAS: a prepaid year", () => {
     expect(r.todayPayable).toBe(2960);
     expect(r.monthlyLines.find((l) => l.key === "premium")).toBeUndefined();
   });
-  it("keeps priority flat ($249, never discounted) while discounting the managed domain; animated is ignored", () => {
+  it("keeps priority ($249) and managed .ca domain ($5/mo) flat (never discounted by CHRISTMAS); animated is ignored", () => {
     expect(PRICING).not.toHaveProperty("priorityLaunch");
+    expect(EXTRAS).not.toHaveProperty("managedDomainLaunch");
     const r = xmas({ plan: "website_basic", addons: ["animated"], delivery: "priority", domain: "managed" });
     expect(r.dueNowPayable).toBe(200 + 249);
     const prio = r.allDueNowLines.find((l) => l.key === "priority");
     expect(prio).toMatchObject({ regular: 249, payable: 249, discounted: false });
-    expect(r.monthlyPayable).toBe(20 + 2);
+    const dom = r.allMonthlyLines.find((l) => l.key === "domain");
+    expect(dom).toMatchObject({ regular: 5, payable: 5, later: 5, discounted: false });
+    expect(r.monthlyPayable).toBe(20 + 5);
+    expect(r.todayPayable).toBe(200 + 249 + 12 * (20 + 5));
   });
   it("never discounts packs: flat $5 / $29, no launch price", () => {
     expect(PACKS.texts.price).toBe(5);
@@ -300,10 +304,12 @@ describe("money", () => {
 });
 
 describe("renew the year at 30% off (ADR 0022)", () => {
-  it("keeps whole dollars; Premium AI has no price so it adds nothing", async () => {
+  it("keeps whole dollars; Premium AI has no price so it adds nothing; .ca domain stays full price", async () => {
     const { renewalPrice, renewalMonthly, computeQuote: cq } = await import("@/lib/pricing");
     expect([renewalPrice(50), renewalPrice(130), renewalPrice(400), renewalPrice(360), renewalPrice(20), renewalPrice(10)]).toEqual([35, 91, 280, 252, 14, 7]);
     const r = cq({ plan: "ai_only", addons: ["ai_premium"], delivery: "standard", code: "CHRISTMAS", now: Date.UTC(2026, 10, 20) });
     expect(renewalMonthly(r)).toBe(280 + 35);
+    const withDomain = cq({ plan: "website_basic", addons: [], delivery: "standard", domain: "managed", code: "CHRISTMAS", now: Date.UTC(2026, 10, 20) });
+    expect(renewalMonthly(withDomain)).toBe(35 + 5);
   });
 });

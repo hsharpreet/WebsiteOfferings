@@ -31,7 +31,7 @@ const TEXT_STEPS = [
 ];
 
 const CALL_STEPS = [
-  "It answers right away, day or night, and says it is an automated assistant.",
+  "It answers right away on the hours you choose, and says it is an automated assistant.",
   "Ask it anything: prices, what is included, how long a website takes.",
   "Ask it to book you a free 15-minute call. It finds an open time and books it while you are on the line.",
   "You get the calendar invite by email, the same as booking here.",

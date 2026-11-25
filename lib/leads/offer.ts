@@ -156,7 +156,7 @@ export function callScript(name: string, report: Pick<SiteReport, "verdict">, ad
   };
   const pitch: Record<Offer, string> = {
     website: "Say: \"We build websites for local businesses with online booking and reminder texts built in. We do all the work and look after it, so there is no software for you to learn.\"",
-    ai_receptionist: "Say: \"Your website is good, so I am not calling about that. We set up a phone line answered by AI, day and night. It books, moves and cancels appointments and answers questions about prices and hours, and it tells callers it is automated.\"",
+    ai_receptionist: "Say: \"Your website is good, so I am not calling about that. We set up a phone line answered by AI on the hours you choose. It books, moves and cancels appointments and answers questions about prices and hours, and it tells callers it is automated.\"",
     both: "Say: \"We build websites for local businesses with online booking and reminder texts built in, and we can add a phone line answered by AI that books appointments when you cannot pick up. We do all the work.\"",
   };
   const proof: Record<Offer, string> = {
