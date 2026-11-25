@@ -22,6 +22,9 @@ phone, what to offer each one, what to say, and where to write down what happene
    Press Save. Notes are never changed by the daily run.
 6. **Playbook: what to say** tab: the general script, prices, and answers to common questions.
 7. **Find businesses** adds more on demand (city, type, how many). **Download** gives a CSV.
+8. **Daily new businesses** at the top pauses the weekday job (30 new businesses at 7:30 AM
+   Alberta time in winter). Pausing stops the Google and Claude calls. Finding more by hand
+   still works. The switch says "unavailable" until migration 0009 has been run.
 
 ## What the caller is expected to do
 

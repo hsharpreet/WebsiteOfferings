@@ -5299,6 +5299,10 @@ ul.onb-problems {
 .leads-title { font-family: var(--font-display); color: var(--ice); font-size: 1.3rem; line-height: 1.3; }
 .leads-sub { color: var(--chrome); font-size: 0.88rem; }
 .leads-top { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+.leads-pause { display: grid; gap: 0.35rem; padding: 0.9rem 1rem; margin-bottom: 1rem; }
+.leads-pause-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }
+.leads-pause-label { margin: 0; color: var(--ice); font-size: 1.05rem; }
+.leads-pause-btn { min-height: 44px; }
 .leads-tabs, .leads-filters, .leads-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .leads-filters { margin-bottom: 1rem; }
 .leads-search { flex: 1 1 12rem; min-width: 0; }

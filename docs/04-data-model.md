@@ -59,6 +59,10 @@ Migration 0008 (2026-11-25; `ai_lines`, `ai_live_calls`; RLS on, no policies; fu
 and `app/api/retell/events` (ADR 0025). One line per business, five simultaneous AI calls.
 Unknown numbers are not capped. See `docs/25-ai-concurrency.md`.
 
+Migration 0009 (2026-11-25; `app_settings` key/value, RLS on, no policies): `app/api/cron/leads`
+(reads `leads_daily_paused` before any Google or Claude call) and `app/api/leads/daily` (the
+password-cookie switch on `/leads`). A missing table means the job is not paused.
+
 1. `POST /api/bookings` (create) and manage-token reschedule/cancel
 2. Stripe webhook handler
 3. Reminder cron route

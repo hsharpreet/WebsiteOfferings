@@ -18,7 +18,7 @@ export const BOOKFRONT_SENDER = "Bookfront";
 const OPT_OUT = "Msg & data rates may apply. Reply STOP to opt out, HELP for help.";
 
 /**
- * The exact opt-in box on the first screen of the sign-up form (bookfront.ca/request). Optional and
+ * The exact opt-in box on step 2 (Contact) of the sign-up form (bookfront.ca/request). Optional and
  * never pre-ticked. Twilio reads this word for word, so change it only with docs/19.
  */
 export const BOOKFRONT_SMS_OPT_IN =

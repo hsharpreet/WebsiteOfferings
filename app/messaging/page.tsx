@@ -18,8 +18,8 @@ import {
  * SMS program terms + opt-in proof for the Bookfront toll-free number (Twilio / carrier review).
  * The number is used only for Bookfront's own texts to people who sign up on bookfront.ca, sent by
  * Tru Agentic AI Inc. Never on behalf of other businesses (rejections 30474/30506/30508, docs/19).
- * Opt-in proof is a real screenshot of /request (first screen) plus a link to it: no mock checkbox, since a
- * disabled box reads as ticked to reviewers. Kept in English: it is the carrier-facing disclosure.
+ * Opt-in proof is a real screenshot of /request step 2 (Contact) plus a link to it: no mock checkbox,
+ * since a disabled box reads as ticked to reviewers. Kept in English: it is the carrier-facing disclosure.
  */
 /** A sample booking, so the page shows the texts word for word. */
 const DEMO_SAMPLE = { firstName: "Jordan", when: "Mon, Nov 30 at 5:00 PM", url: "bookfront.ca/b/x7k2p", confirmed: false };
@@ -46,7 +46,7 @@ export default function MessagingPage() {
       </header>
 
       <main className="legal-wrap">
-        <p className="portal-eyebrow">Updated 10 November 2026</p>
+        <p className="portal-eyebrow">Updated 25 November 2026</p>
         <h1 className="display text-3xl text-ice mb-6">Messaging terms</h1>
 
         <section className="legal-section">
@@ -87,23 +87,23 @@ export default function MessagingPage() {
         <section className="legal-section">
           <h2>How you opt in</h2>
           <p>
-            You opt in on the first screen of our sign-up form,{" "}
-            <Link href="/request" className="text-ice underline">bookfront.ca/request</Link>, where you enter your
-            name, email and mobile number. Right below the mobile number is{" "}
+            You opt in on step 2 (Contact) of our sign-up form,{" "}
+            <Link href="/request" className="text-ice underline">bookfront.ca/request</Link>. After you choose a
+            plan, you enter your name, business name, email and mobile number. Right below the mobile number is{" "}
             <strong>one optional checkbox that is empty by default</strong>. You get texts only if you tick it,
-            and you can sign up without ticking it. The checkbox reads:
+            and you can finish signing up without ticking it. The checkbox reads:
           </p>
           <blockquote className="mt-3 border-l-2 border-[var(--frost-edge)] pl-4 text-sm">
             &ldquo;{BOOKFRONT_SMS_OPT_IN}&rdquo; Terms · Privacy · Messaging
           </blockquote>
           <p className="mt-3">
-            Screenshot of bookfront.ca/request as a new visitor sees it, with the box empty:
+            Screenshot of step 2 (Contact) on bookfront.ca/request, light theme, with the box empty:
           </p>
           <a href="/twilio/sms-opt-in-unticked.png" className="mt-2 block">
             {/* eslint-disable-next-line @next/next/no-img-element -- full-size, uncropped proof image */}
             <img
               src="/twilio/sms-opt-in-unticked.png"
-              alt="The first screen of the bookfront.ca/request sign-up form: name, email and mobile phone fields, an empty optional SMS checkbox below the phone number, and a Continue button."
+              alt="Step 2 (Contact) of the bookfront.ca/request sign-up form, light theme: name, business name, email and mobile phone fields, an empty optional SMS checkbox below the phone number, and a Review and pay button."
               className="block h-auto w-full rounded-lg border border-[var(--frost-edge)] bg-white"
             />
           </a>
@@ -122,11 +122,12 @@ export default function MessagingPage() {
         <section className="legal-section">
           <h2>Texts about a call you book with us</h2>
           <p>
-            If you book a free call with us at{" "}
+            If you book a free 15-minute call with us at{" "}
             <Link href="/demo-shop" className="text-ice underline">bookfront.ca/demo-shop</Link> and tick the
-            optional, empty-by-default checkbox there, we text you about that call only: a confirmation, reminders
-            7 days, 3 days and 1 day before, and a notice if you move or cancel it. Up to 6 texts for one booking.
-            Cancelling the call stops the reminders. The checkbox reads:
+            optional, empty-by-default checkbox on that call, we text you about that call only: a confirmation,
+            reminders 7 days, 3 days and 1 day before, and a notice if you move or cancel it. Up to 6 texts for
+            one booking. Cancelling the call stops the reminders. The 30-minute sample appointment on the same
+            page uses our 403 number, not this toll-free number. The checkbox on the free call reads:
           </p>
           <blockquote className="mt-3 border-l-2 border-[var(--frost-edge)] pl-4 text-sm">&ldquo;{DEMO_SMS_CONSENT}&rdquo;</blockquote>
           <ul className="mt-3 grid list-disc gap-2 pl-5">
