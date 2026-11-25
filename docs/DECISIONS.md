@@ -16,22 +16,23 @@ Format (agents copy this exactly):
 
 ## Open
 
+_(none)_
+
+## Decided
+
 ### D-010 Build the phone-booking demo (WEB-058) now, or after VoIP.ms is live? (card WEB-058)
 - Asked: 2026-11-24 by lead (unattended)
 - Context: The VoIP.ms wait is over. The demo shop's 30-minute texts use VoIP.ms and went live on 2026-11-25 (WEB-061, deploy 15:51 UTC). WEB-058 still needs a new demo Retell agent, which is a paid service (extra minutes). No owner answer was found in STATUS, the board, or the request files, so this stays open.
 - Options: A) Wait for WEB-043 go-live, then build (that wait is over) · B) Build the Retell and Cal.com part now with Twilio texts and switch to VoIP.ms later · C) Drop it until after the first paying shop
 - Recommendation: A’s wait has passed. Build only if you want to spend on the extra Retell agent. C if that spend waits until after the first paying shop.
-- Answer:
+- Answer: 2026-11-25, owner: "I don't foresee a lot of benefits... Let's see how the first few conversations go, so let's keep that on low priority." → C. WEB-058 stays parked. Pitch for now: test our AI receptionist on the line listed on the website.
 
 ### D-001 Is our AI receptionist price ($400/mo) and site setup ($500) defensible against cheap rivals? (cards WEB-035, WEB-037)
 - Asked: 2026-11-23 by market-researcher
 - Context: Rosie about US$49/mo, Goodcall from US$79/mo, SalonAI site $24.99/mo + $79 setup. Sources are third-party USD blogs, unverified in CAD. Our edge is done-for-you, local, and phone-plus-site bundle. The tile is now $2,000 + $450/mo (`lib/pricing.ts`), not $400/mo. The question (keep the price, or add a cheaper tier) is still open.
 - Options: A) Keep prices, sell on done-for-you and no marketplace fees · B) Add a cheaper AI tier or trial · C) Add a low-cost site-only entry
 - Recommendation: A for launch, with a 7-day AI demo trial (B) if shops hesitate. Revisit after the first 5 sales.
-- Answer:
-
-
-## Decided
+- Answer: 2026-11-25, owner: "D-001 - A". Keep $2,000 + $450/mo for launch; revisit after the first 5 sales.
 
 ### D-008 May paying shops send booking texts through VoIP.ms, one number per shop? (card WEB-059)
 - Asked: 2026-11-24 by lead (unattended)

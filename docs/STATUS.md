@@ -12,7 +12,7 @@ _Last updated: 2026-11-25 by Grok (run 32, brand kit)._
 
 **Run 29 (Grok):** WEB-068 in Review (not deployed). Each open lead on `/leads` has a collapsible call script: before-call checklist, owner and staff openings (shop name and pointer filled in), busy-with-a-client, apologies, objections, the demo or 15-minute next step, and the recording / DNCL rules. The Playbook tab uses the same words. Prices and "2 calls at once" come from `lib/pricing.ts`. Say the call may be recorded only when you are actually recording. Lint 0, typecheck clean, 377 tests, build green. Screenshot at 1024 px: `docs/test-reports/2026-11-25-leads-script/panel-1024.png`.
 
-**Next step:** HQ deploys WEB-072, WEB-073, WEB-012, WEB-074, WEB-068 (plus WEB-069/070/071 if not yet live) to test then live once the owner says go; then owner sets the Twilio inbound webhook (r27 Result) and HQ runs scripts/recheck-leads.mjs.
+**Next step:** owner applies migration 0011 (SQL in _HQ/PENDING-FOR-OWNER.md), then HQ runs scripts/recheck-leads.mjs; owner sets the Twilio inbound webhook. Deployed test + live 2026-11-25 22:30 UTC: WEB-072, 073, 012, 074, 068, 079 (backup /opt/bookfront.bak-20261125-2226, image bookfront:before-20261125-2226).
 
 **Run 28 (Antigravity):** WEB-074 in Review (not deployed). On `/request` step 1, `"What's included"` and `"See the demos"` (plus expanded details) now sit outside the tile box directly underneath the selected tile, one set visible at a time, with reserved height and a 180 ms ease-out fade/slide (`prefers-reduced-motion` instant). Lint 0/0, typecheck clean, 372/372 tests, build green, headless Chrome verified 0.00 px tile/footer shift across 1280 & 380 px (light & dark, EN/FR/ES), 9 screenshots in `docs/test-reports/2026-11-25-tile-links/`.
 
