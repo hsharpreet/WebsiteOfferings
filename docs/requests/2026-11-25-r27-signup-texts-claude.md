@@ -34,3 +34,28 @@ They can reply by text; every reply must reach the owner by email. STOP/HELP/STA
 
 ## Checks
 `npm run lint`, `npm run typecheck`, `npm test`, **`npm run build`**. Append `## Result`.
+
+## Result
+
+**Built (WEB-012, in Review, not deployed).**
+- `lib/signup-sms.ts`: request number `BF-` + last 6 characters of the Stripe session id (no new column, same every time), EN/FR/ES thank-you text, `sendSignupThankYou` (opt-in `yes` only, never throws), run after the webhook answers via Next `after()`.
+- `app/api/stripe/webhook/route.ts`: texts only when this delivery created the `signups` row (`saved === "new"`), so a redelivery never texts twice. If the database is down (`unsaved`) no text is sent, to avoid a second text.
+- `lib/twilio-inbound.ts` + `app/api/sms/twilio/route.ts`: checks `X-Twilio-Signature` (403 on a bad one). Any reply is emailed to the owner: "Text reply from <name> (#number): <message>", reply-to the customer's email, matched by phone against recent sign-ups (unknown numbers still emailed). HELP is also emailed. STOP/START: no email.
+- Request number now also in the owner email (`Request number: ...`) and the customer welcome email.
+- `.env.example`: `TWILIO_INBOUND_URL`, `TWILIO_REPLY_KEYWORDS` (both optional).
+- Tests: `tests/unit/signup-sms.test.ts` (new) and additions in `tests/unit/stripe-webhook.test.ts`: opt-in yes/no, duplicate webhook, Twilio failure, STOP/START/HELP/other, bad signature, EN/FR/ES.
+
+**Choices made (nobody to ask).**
+- STOP/START/HELP: Twilio's built-in opt-out handling already answers these on a toll-free number, so our webhook sends an empty reply (no double reply). If you ever turn Twilio's handling off, set `TWILIO_REPLY_KEYWORDS=1` and we answer instead. I could not check the console from here.
+- Language: the customer's UI language is not saved at checkout, so the text uses the first of English/French/Spanish among the website languages they picked, else English. Checkout was not changed.
+- Text wording follows the owner's, plus "Msg & data rates may apply".
+
+**What you set in the Twilio console.**
+1. Phone Numbers, Active numbers, (855) 772-2650, Messaging configuration.
+2. "A message comes in": Webhook, `https://bookfront.ca/api/sms/twilio`, HTTP POST. Save.
+3. Make sure the live server has `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER=+18557722650` (already used by the demo shop) and `RESEND_API_KEY`. The signature check uses the auth token. If Twilio's webhook ever shows 403, set `TWILIO_INBOUND_URL` to the exact URL you typed.
+4. Test after deploy: text anything to the 855 number and check the email.
+
+**Checks.** `npm run lint` clean, `npm run typecheck` clean, `npm test` 371/371, `npm run build` green. Not deployed. Demo-shop texting, VoIP.ms code and checkout wording untouched.
+
+**Left.** The other 3 sign-up texts (details needed, go-live, change done) stay in WEB-012's note for later. Notion synced (Live Status and Build Updates Log).

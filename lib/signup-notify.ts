@@ -1,3 +1,4 @@
+import { requestNumber } from "@/lib/signup-sms";
 import { AI_RECEPTIONIST as AI, TEAM_MEMBERS, clampTeamMembers } from "@/lib/pricing";
 
 /**
@@ -195,6 +196,7 @@ export function buildSignupEmail(record: SignupRecord): { subject: string; text:
       `${test}A new customer paid on ${record.date}: ${record.ordered}, ${record.paid_today}.`,
       "Their build details (business type, location, website options, team, hours and services) follow in a second email with this same subject. That one repeats everything below, so it is the one to keep.",
       "",
+      `Request number: ${requestNumber(record.stripe_session)}`,
       ...signupLines(record),
       ...aiMinutesLine,
     ].join("\n"),

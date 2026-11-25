@@ -2,6 +2,8 @@
 
 _Last updated: 2026-11-25 by Claude (run 25, booking speed)._
 
+**Run 27 (Claude):** WEB-012 in Review (not deployed). Sign-up thank-you text with request number (BF-XXXXXX) from the Twilio toll-free number, opt-in only, once per sign-up, after the webhook answers. New inbound webhook `/api/sms/twilio` (signature-checked) emails replies to the owner. Owner must set the Twilio incoming-message URL (see the request file Result). Notion synced (Live Status and Build Updates Log).
+
 **Run 26 (Claude):** WEB-073 in Review. /leads website check no longer says "no website" or "broken" for sites it simply could not read: new third state "Couldn't check the site automatically: open it before you call". Details in the request file's Result. Not deployed; the one-off re-label script has NOT been run on live data. Notion sync skipped: Notion tools not used in this unattended session.
 
 **Run 25 (Claude):** WEB-072 in Review. Demo-shop booking now answers once the row is saved; the text and owner email run after the response (`runAfterResponse` in `lib/demo-shop/service.ts`, uses Next `after()`). Same for confirm, cancel and reschedule. 8 s timeouts added to VoIP.ms, Twilio and Resend fetches. Not deployed. Notion sync skipped: not attempted, the unattended session could not run the sync steps.

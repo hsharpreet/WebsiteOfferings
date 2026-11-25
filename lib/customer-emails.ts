@@ -3,6 +3,7 @@
  * details. Stripe sends the receipt separately. Pure: no network, no env reads.
  */
 import type { SignupRecord } from "@/lib/signup-notify";
+import { requestNumber } from "@/lib/signup-sms";
 import { AI_RECEPTIONIST as AI, CANCEL, CHRISTMAS_PREPAID_MONTHS, PRICING } from "@/lib/pricing";
 
 const SIGN_OFF = [
@@ -32,6 +33,7 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
     "",
     `Thank you for signing up${record.business_name ? ` ${record.business_name}` : ""} with Bookfront. We have your order and your payment.`,
     "",
+    `Your request number: ${requestNumber(record.stripe_session)}`,
     `You ordered: ${record.ordered}`,
     aiMinutesLine,
     `Paid today: ${record.paid_today}`,

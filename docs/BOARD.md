@@ -23,7 +23,6 @@ kanban-plugin: basic
 - [ ] WEB-009 Admin portal MVP (view intake requests, create tenant, publish site) — spec: docs/specs/WEB-009-admin.md
 - [ ] WEB-010 Wire Supabase: apply migration 0001, generate types, server/browser clients, RLS tests — spec: docs/specs/WEB-010-supabase.md
 - [ ] WEB-011 Left: a welcome email to the customer from hello@bookfront.ca. Done 2026-11-14: the webhook saves the paid sign-up (table `signups`) and emails Harry from @bookfront.ca; onboarding details are emailed and saved. Customers have no login; Stripe sends receipts and invoices
-- [ ] WEB-012 Left: Bookfront's four sign-up texts (request received, details needed, go-live, change done) and an inbound STOP/HELP webhook. Sending itself is built (`lib/sms.ts`, ADR 0017)
 - [ ] WEB-014 AI receptionist integration (Retell) — spec: docs/specs/WEB-014-ai-receptionist.md
 - [ ] WEB-015 Two-way calendar sync (Cronofy/Nylas) — on-request paid add-on, deferred (ADR 0010)
 - [ ] WEB-029 Leftovers from the first week's tickets: Prettier config, Playwright with one phone-viewport smoke test, CI (lint, typecheck, tests), `/api/health`, Sentry + uptime check, RLS test suite, double-booking constraint test
@@ -44,6 +43,7 @@ kanban-plugin: basic
 
 ## Review
 
+- [ ] WEB-012 Sign-up thank-you text with request number (opt-in only, once, EN/FR/ES) and inbound Twilio webhook (replies emailed to owner; STOP/START/HELP left to Twilio). Built run 27, not deployed; owner must set the Twilio webhook URL. Left: the other 3 sign-up texts (details needed, go-live, change done) stay for later
 - [ ] WEB-073 /leads website check: no false "no website" or "broken" — built 2026-11-25 (run 26). New `lib/leads/fetch-site.ts` (browser UA, GET, https/www variants, one retry), third verdict "unchecked", script-built sites not marked thin/old, "Re-check site" button, one-off `scripts/recheck-leads.mjs`. Lint/typecheck clean, 356 tests, build green. Not deployed, script not run — spec: docs/requests/2026-11-25-r26-leads-website-detection-claude.md
 - [ ] WEB-072 Demo-shop booking confirms in ~2 s (text + email after response) — spec: docs/requests/2026-11-25-r25-booking-speed-claude.md
 

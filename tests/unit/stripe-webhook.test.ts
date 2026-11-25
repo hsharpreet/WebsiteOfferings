@@ -108,6 +108,51 @@ describe("Stripe webhook (WEB-032)", () => {
     expect(mocks.sendEmail).toHaveBeenCalledTimes(2);
   });
 
+  describe("thank-you text (WEB-012)", () => {
+    const optIn = (v: string) => ({
+      type: "checkout.session.completed",
+      data: { object: { ...session("paid"), metadata: { ...session("paid").metadata, sms_opt_in: v, phone: "(403) 555-0142" } } },
+    });
+    const twilioCalls = () => (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.filter((c) => String(c[0]).includes("api.twilio.com"));
+    beforeEach(() => {
+      process.env.TWILIO_ACCOUNT_SID = "ACtest";
+      process.env.TWILIO_AUTH_TOKEN = "tok";
+      process.env.TWILIO_FROM_NUMBER = "+18557722650";
+    });
+
+    it("opt-in yes sends one text", async () => {
+      mocks.constructEvent.mockReturnValue(optIn("yes"));
+      mocks.dbInsertIgnoreCreated.mockResolvedValue(true);
+      await call();
+      await vi.waitFor(() => expect(twilioCalls()).toHaveLength(1));
+    });
+
+    it("opt-in no sends none", async () => {
+      mocks.constructEvent.mockReturnValue(optIn("no"));
+      mocks.dbInsertIgnoreCreated.mockResolvedValue(true);
+      await call();
+      await new Promise((r) => setTimeout(r, 20));
+      expect(twilioCalls()).toHaveLength(0);
+    });
+
+    it("a duplicate webhook sends no second text", async () => {
+      mocks.constructEvent.mockReturnValue(optIn("yes"));
+      mocks.dbInsertIgnoreCreated.mockResolvedValue(false);
+      await call();
+      await new Promise((r) => setTimeout(r, 20));
+      expect(twilioCalls()).toHaveLength(0);
+    });
+
+    it("Twilio failing never fails the webhook", async () => {
+      const err = vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("twilio down"); }));
+      mocks.constructEvent.mockReturnValue(optIn("yes"));
+      mocks.dbInsertIgnoreCreated.mockResolvedValue(true);
+      expect((await call()).status).toBe(200);
+      err.mockRestore();
+    });
+  });
+
   it("answers 500 (so Stripe retries) only when nothing was saved or delivered", async () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.constructEvent.mockReturnValue(event("checkout.session.completed"));

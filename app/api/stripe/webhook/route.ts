@@ -4,6 +4,7 @@ import { buildSignupEmail, buildSignupRecord, type PaidSession } from "@/lib/sig
 import { dbInsertIgnoreCreated, isDbConfigured } from "@/lib/db";
 import { notifyRecipients, sendEmail } from "@/lib/email";
 import { buildWelcomeEmail } from "@/lib/customer-emails";
+import { sendSignupThankYouAfterResponse } from "@/lib/signup-sms";
 
 /**
  * Stripe calls this when a checkout is paid. We tell ourselves about the new customer two ways:
@@ -92,6 +93,8 @@ export async function POST(req: NextRequest) {
     console.error("[webhook] sign-up not delivered anywhere", record.stripe_session);
     return NextResponse.json({ error: "notify_failed" }, { status: 500 });
   }
+  // WEB-012: thank-you text, only for a sign-up this delivery just created (so once), opt-in only, after we answer Stripe.
+  if (saved === "new") sendSignupThankYouAfterResponse(record);
   // The customer's own confirmation, from us. Stripe sends the receipt. Best effort.
   if (record.email) {
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://bookfront.ca").replace(/\/$/, "");
