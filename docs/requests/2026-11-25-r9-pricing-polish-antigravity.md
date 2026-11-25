@@ -15,3 +15,28 @@ Don't deploy; no Stripe. Append a `## Result` to this file.
 
 ## Done means
 The columns are clearly wider and readable at every size; "CHRISTMAS" appears once on /pricing (the green highlight line), with the discounted amounts still green; the select bar works; checks and the build pass.
+
+## Result
+
+### What changed (files)
+- `components/portal/PricingTable.tsx` — Added one green top promo line (`CHRISTMAS` once), removed per-column `"with CHRISTMAS"` lines while keeping struck-through regular and green discounted prices, added click/tap + keyboard-accessible column selection (`aria-pressed`) with a top action bar (`What's included` inline details panel + `See the demos` link to `/demos#website`, `/demos#booking`, `/demos#ai`) using subtle `motion/react` transitions gated by `useReducedMotion()`, and added the `"For businesses that already have a website."` hint beneath `"Custom AI Receptionist only"`.
+- `components/portal/DemosView.tsx` — Added `#ai`, `#website`, and `#booking` section anchors so `"See the demos"` links jump directly to the matching demo group.
+- `app/globals.css` — Widened the `/pricing` Flow container (`1360 px`, `1580 px` at `>=1640 px`) and moved the order box below the table as a balanced horizontal strip below `1640 px`, expanding each plan column from ~192 px to **375 px** at 1280 px (~2× wider, matching `/leads`); clean stacked full-width cards at 768 px (horizontal label/value rows) and 380 px / 9:21; styled `.pt-promo` in the exact `--deal` green, `.pt-bar`, `.pt-details`, `.pt-order-hint`, `scroll-margin-top` on `.demo-cat`, and `prefers-reduced-motion: reduce` overrides.
+- `lib/i18n/pricing-table.ts` & `lib/i18n/pages.ts` — Updated all copy in **English, French, and Spanish** (promo highlight line, per-plan included details, select bar labels, AI-only hint, and removed repeated `CHRISTMAS` mentions from `/pricing` intro, columns, packs note, extras, guarantee, years, and small print).
+- `lib/i18n/pricing-table.test.ts` — Updated and added unit tests verifying the single `CHRISTMAS` occurrence across EN/FR/ES, plan details, bar labels, and AI-only hint.
+- `docs/test-reports/2026-11-25-pricing/` — Saved 7 light/dark screenshots (`1280 px`, `768 px`, `380 px`, plus `pricing-light-1280-ai-details.png` showing the expanded details drawer).
+- `docs/BOARD.md` & `docs/STATUS.md` — Updated `WEB-049` in Review and current status.
+
+### How it was checked
+- `npm run lint` — 0 errors (1 pre-existing `<img>` warning in `components/site/CarScrollScene.tsx`).
+- `npm run typecheck` (`next typegen && tsc --noEmit`) — clean.
+- `npm test` (`vitest run`) — 26 test files, **279/279 passed**.
+- `npm run build` (`next build`, Next.js 16.4.6 Turbopack) — **green**, 45/45 static pages generated.
+- Headless Chrome verification against production build at `1280×960`, `768×1024`, and `380×886` (9:21) in light and dark modes:
+  - **0 px horizontal overflow** at all three widths; column widths `375 px` (1280 px), `661 px` (768 px), `319 px` (380 px).
+  - Verified `CHRISTMAS` count = **1** inside `<main>` in EN, FR, and ES, and promo green matches discounted price green (`rgb(22, 101, 52)` light / `rgb(134, 239, 172)` dark).
+  - Verified clicking/keyboard-selecting columns moves the top bar, toggles `"What's included"` details, and links `"See the demos"` to `/demos#website`, `/demos#booking`, and `/demos#ai`.
+
+### What's left
+- Owner visual review of the screenshots in `docs/test-reports/2026-11-25-pricing/`.
+- No deploy and no Stripe changes were made (per brief).

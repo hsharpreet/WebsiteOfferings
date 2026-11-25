@@ -51,7 +51,44 @@ describe("PricingTable copy and numbers (WEB-049)", () => {
     const en = pricingTableCopy.en;
     expect(en.texts.booking(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember)).toBe("500 included, +300 per extra team member");
     expect(en.texts.ai(AI_TILE.texts)).toBe("500 included");
-    expect(en.minutes(AI_RECEPTIONIST.baseMinutes, AI_RECEPTIONIST.bonusMinutes)).toBe("200 included, +100 bonus with CHRISTMAS");
+    expect(en.minutes(AI_RECEPTIONIST.baseMinutes, AI_RECEPTIONIST.bonusMinutes)).toBe("200 included, +100 bonus with code");
+  });
+
+  it("mentions CHRISTMAS once in pricing table copy (the promo line) and never in /pricing intro/extras", () => {
+    for (const l of LOCALES) {
+      const c = pricingTableCopy[l];
+      const promo = `${c.promoPrefix}${c.promoCode}${c.promoSuffix(PRICING.launchOffPercent, 12)}`;
+      expect(promo.match(/CHRISTMAS/gi)).toHaveLength(1);
+      expect(c.minutes(AI_RECEPTIONIST.baseMinutes, AI_RECEPTIONIST.bonusMinutes)).not.toMatch(/CHRISTMAS/i);
+      expect(c.offerEnds("December 31, 2026")).not.toMatch(/CHRISTMAS/i);
+      expect(c.packsNote).not.toMatch(/CHRISTMAS/i);
+      const details = [
+        ...c.planDetails.basic("$25", 5, 10),
+        ...c.planDetails.booking(500, 300, 7),
+        ...c.planDetails.ai(500, 200, 100, 7),
+      ].join("\n");
+      expect(details).not.toMatch(/CHRISTMAS/i);
+      const p = pagesCopy[l].pricing;
+      expect(p.lead).not.toMatch(/CHRISTMAS/i);
+      expect(p.extras.withCode("$4")).not.toMatch(/CHRISTMAS/i);
+      expect(p.guaranteeBody(7, 100, 100)).not.toMatch(/CHRISTMAS/i);
+      expect(p.yearsBody).not.toMatch(/CHRISTMAS/i);
+      expect(p.smallPrint).not.toMatch(/CHRISTMAS/i);
+    }
+  });
+
+  it("provides column bar actions, details, and AI-only hint in EN, FR and ES", () => {
+    for (const l of LOCALES) {
+      const c = pricingTableCopy[l];
+      expect(c.whatsIncluded.length).toBeGreaterThan(0);
+      expect(c.hideDetails.length).toBeGreaterThan(0);
+      expect(c.seeDemos.length).toBeGreaterThan(0);
+      expect(c.orderCtaAiHint.length).toBeGreaterThan(0);
+      expect(c.planDetails.basic("$25", 5, 10).length).toBeGreaterThanOrEqual(4);
+      expect(c.planDetails.booking(500, 300, 7).length).toBeGreaterThanOrEqual(4);
+      expect(c.planDetails.ai(500, 200, 100, 7).length).toBeGreaterThanOrEqual(4);
+    }
+    expect(pricingTableCopy.en.orderCtaAiHint).toBe("For businesses that already have a website.");
   });
 
   it("shows regular price struck beside the CHRISTMAS price for each plan", () => {
