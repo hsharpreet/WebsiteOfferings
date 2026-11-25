@@ -46,6 +46,7 @@ export async function sendSms(to: string, body: string): Promise<SmsResult> {
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: new URLSearchParams({ To: to, From: from, Body: body }),
+      signal: AbortSignal.timeout(8000),
     });
     const json = (await res.json()) as { sid?: string; code?: number; message?: string };
     if (!res.ok) {
@@ -101,7 +102,7 @@ export async function sendSmsVoipms(to: string, body: string): Promise<SmsResult
       form.set("did", did);
       form.set("dst", e164.slice(2));
       form.set("message", message);
-      const res = await fetch(VOIPMS_URL, { method: "POST", body: form });
+      const res = await fetch(VOIPMS_URL, { method: "POST", body: form, signal: AbortSignal.timeout(8000) });
       const text = await res.text();
       let json: { status?: string; sms?: number | string };
       try {

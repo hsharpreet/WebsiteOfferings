@@ -30,3 +30,18 @@ HQ's lead (not verified): `createBooking` in `lib/demo-shop/service.ts` waits fo
 
 ## Checks
 `npm run lint`, `npm run typecheck`, `npm test`, **`npm run build`**. Append `## Result` with files changed and how it was checked.
+
+## Result
+
+**Cause (from code, not a live measurement):** `createBooking` waited for everything in a row before answering: 2 counts, `openSlots`, `calBook`, the insert, then the text (2 counts, short link, VoIP.ms `sendSMS`, log insert), then the Resend email. The VoIP.ms, Twilio and Resend `fetch` calls had **no timeout**, so a slow VoIP.ms reply (the 30-min path) held the visitor on "Booking…" for 30 s or more. The 15-min Twilio path had the same exposure. I could not time the live steps: this unattended run has no live server logs or VoIP.ms access, so no per-step numbers are claimed. Slow step named: the VoIP.ms send (then Resend), both run inline.
+
+**Fix (WEB-072):**
+- `lib/demo-shop/service.ts`: new `runAfterResponse()` (Next `after()`, falls back to fire-and-forget outside a request; errors logged, never thrown). `createBooking` returns after the insert; the text and owner email run after. Confirm, cancel and reschedule do the same. Preview stays inline (the visitor sees whether it sent). All guards kept (consent, STOP list, daily cap, 21610). `texted` in the book response now means "text on its way" (= consent given); the front end does not read it for booking.
+- Parallel: the two guard counts + `openSlots` run together; the opt-out and daily-cap counts in `text()` run together.
+- `lib/sms.ts`, `lib/email.ts`: 8 s `AbortSignal.timeout` on Twilio, VoIP.ms, Resend. Cal.com already had 8 s.
+- Front end checked: submit button shows "Booking…" and is disabled while sending. No copy changed, so no EN/FR/ES edits.
+- Tests: new `lib/demo-shop/service.test.ts` (booking returns while text/email still pending, both then sent; a failing text/email never undoes the booking; no text without consent).
+
+**Checked:** `npm run lint`, `npm run typecheck`, `npm test` (341 pass), `npm run build` all green. Not deployed.
+
+**Left:** after deploy, time a real booking. Expected about 1 to 2 s (database round trips plus Cal.com for the 15-min call). Note: if Cal.com itself is the slow part for the 15-min call it still runs before the response (needed to stop double-booking). Notion sync skipped: not run in this unattended session.

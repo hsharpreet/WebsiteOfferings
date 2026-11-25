@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-25 by Grok (run 24, two-calls videos)._
+_Last updated: 2026-11-25 by Claude (run 25, booking speed)._
+
+**Run 25 (Claude):** WEB-072 in Review. Demo-shop booking now answers once the row is saved; the text and owner email run after the response (`runAfterResponse` in `lib/demo-shop/service.ts`, uses Next `after()`). Same for confirm, cancel and reschedule. 8 s timeouts added to VoIP.ms, Twilio and Resend fetches. Not deployed. Notion sync skipped: not attempted, the unattended session could not run the sync steps.
 
 **Next step:** HQ reviews WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys to test and live. Retell drafts are not published. The home AI clip and the 9:16 ad now say 2 calls. The ad is not running.
 

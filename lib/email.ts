@@ -29,6 +29,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
         text: email.text,
         ...(email.replyTo ? { reply_to: email.replyTo } : {}),
       }),
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) console.error("[email] resend failed", res.status, await res.text());
     return res.ok;

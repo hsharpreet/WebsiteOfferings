@@ -223,13 +223,13 @@ export async function createBooking(input: {
   const type: AppointmentType = input.appointmentType === "appt_30" ? "appt_30" : "call_15";
   const locale: BookingLocale = type === "appt_30" && (input.locale === "fr" || input.locale === "es") ? input.locale : "en";
   const since = new Date(now.getTime() - 86_400_000).toISOString();
-  const [active, recent] = await Promise.all([
+  // The guard counts and the slot list do not depend on each other, so they run together.
+  const [active, recent, { slots, source }] = await Promise.all([
     dbCount("demo_bookings", `phone=eq.${enc(input.phone)}&status=neq.cancelled&starts_at=gte.${enc(now.toISOString())}`),
     dbCount("demo_bookings", `phone=eq.${enc(input.phone)}&created_at=gte.${enc(since)}`),
+    openSlots(now, type),
   ]);
   if (active >= LIMITS.activePerPhone || recent >= LIMITS.newPerPhonePerDay) return { error: "too_many" };
-
-  const { slots, source } = await openSlots(now, type);
   if (!slots.includes(new Date(input.startIso).toISOString())) return { error: "slot_taken" };
 
   // The calendar first: if Cal.com refuses the time, nothing else happens.
@@ -261,31 +261,35 @@ export async function createBooking(input: {
   }
   booking = { ...booking, appointment_type: booking.appointment_type ?? type, locale: booking.locale ?? locale };
 
-  const texted = await text(booking, "booked", bookedText);
   const when = whenText(new Date(booking.starts_at));
   const calendarLine = cal
     ? `On your Cal.com calendar: yes (${cal.meetingUrl || "no meeting link"})`
     : type === "appt_30"
       ? "On your Cal.com calendar: no. Set CAL_APPT_30_SLUG to put this 30-minute appointment on the calendar. Until then it uses our own times."
       : "On your Cal.com calendar: NO. Cal.com could not be reached, add this call by hand.";
-  await sendEmail({
-    to: notifyRecipients(),
-    replyTo: booking.email,
-    subject: type === "appt_30" ? `Demo shop 30-min appointment: ${booking.name}, ${when}` : `Demo shop booking: ${booking.name}, ${when}`,
-    text: [
-      type === "appt_30"
-        ? `${booking.name} booked a 30-minute appointment in the demo shop. Texts go through VoIP.ms (403 number).`
-        : `${booking.name} booked a free 15-minute call in the demo shop.`,
-      "",
-      `When: ${when} (Alberta time)`,
-      `Phone: ${displayPhone(booking.phone)}`,
-      `Email: ${booking.email}`,
-      `Agreed to texts: ${booking.sms_consent ? "yes" : "no"}`,
-      calendarLine,
-      `Their manage link: ${manageUrl(booking.token)}`,
-    ].join("\n"),
-  });
-  return { booking, texted };
+  // The visitor is answered now; the text and the owner email follow (each guarded and logged).
+  runAfterResponse("booking text", () => text(booking, "booked", bookedText));
+  runAfterResponse("booking email", () =>
+    sendEmail({
+      to: notifyRecipients(),
+      replyTo: booking.email,
+      subject: type === "appt_30" ? `Demo shop 30-min appointment: ${booking.name}, ${when}` : `Demo shop booking: ${booking.name}, ${when}`,
+      text: [
+        type === "appt_30"
+          ? `${booking.name} booked a 30-minute appointment in the demo shop. Texts go through VoIP.ms (403 number).`
+          : `${booking.name} booked a free 15-minute call in the demo shop.`,
+        "",
+        `When: ${when} (Alberta time)`,
+        `Phone: ${displayPhone(booking.phone)}`,
+        `Email: ${booking.email}`,
+        `Agreed to texts: ${booking.sms_consent ? "yes" : "no"}`,
+        calendarLine,
+        `Their manage link: ${manageUrl(booking.token)}`,
+      ].join("\n"),
+    }),
+  );
+  // "texted" now means "a text is on its way": true when they agreed to texts.
+  return { booking, texted: booking.sms_consent };
 }
 
 export async function findBooking(token: string): Promise<DemoBooking | null> {
@@ -309,7 +313,7 @@ export async function confirmBooking(token: string): Promise<{ booking: DemoBook
   if (b.status === "cancelled" || isOver(b, new Date())) return { error: "closed" };
   if (b.status === "confirmed") return { booking: b };
   const booking = await save(b, { status: "confirmed" });
-  await text(booking, "confirmed", confirmedText);
+  runAfterResponse("confirm text", () => text(booking, "confirmed", confirmedText));
   return { booking };
 }
 
@@ -320,13 +324,15 @@ export async function cancelBooking(token: string): Promise<{ booking: DemoBooki
   if (isOver(b, new Date())) return { error: "closed" };
   if (b.cal_uid) await calCancel(b.cal_uid);
   const booking = await save(b, { status: "cancelled" });
-  await text(booking, "cancelled", cancelledText);
   const what = typeOf(b) === "appt_30" ? "30-minute appointment" : "call";
-  await sendEmail({
-    to: notifyRecipients(),
-    subject: `Demo shop: ${b.name} cancelled ${whenText(new Date(b.starts_at))}`,
-    text: `${b.name} (${displayPhone(b.phone)}, ${b.email}) cancelled their ${what} on ${whenText(new Date(b.starts_at))}. No more reminders will be sent.`,
-  });
+  runAfterResponse("cancel text", () => text(booking, "cancelled", cancelledText));
+  runAfterResponse("cancel email", () =>
+    sendEmail({
+      to: notifyRecipients(),
+      subject: `Demo shop: ${b.name} cancelled ${whenText(new Date(b.starts_at))}`,
+      text: `${b.name} (${displayPhone(b.phone)}, ${b.email}) cancelled their ${what} on ${whenText(new Date(b.starts_at))}. No more reminders will be sent.`,
+    }),
+  );
   return { booking };
 }
 
@@ -352,12 +358,14 @@ export async function rescheduleBooking(token: string, startIso: string): Promis
   // A moved call starts fresh: reminders for the new time, and the new time counts as agreed.
   const booking = await save(b, { starts_at: iso, cal_uid: calUid, status: "confirmed", reminders_sent: [], created_at: now.toISOString() });
   if (booking.short_code) await extendShortLink(booking.short_code, linkExpiry(booking)).catch(() => undefined);
-  await text(booking, "rescheduled", rescheduledText);
-  await sendEmail({
-    to: notifyRecipients(),
-    subject: `Demo shop: ${b.name} moved to ${whenText(new Date(iso))}`,
-    text: `${b.name} (${displayPhone(b.phone)}, ${b.email}) moved their ${typeOf(b) === "appt_30" ? "30-minute appointment" : "call"} from ${from} to ${whenText(new Date(iso))}.`,
-  });
+  runAfterResponse("reschedule text", () => text(booking, "rescheduled", rescheduledText));
+  runAfterResponse("reschedule email", () =>
+    sendEmail({
+      to: notifyRecipients(),
+      subject: `Demo shop: ${b.name} moved to ${whenText(new Date(iso))}`,
+      text: `${b.name} (${displayPhone(b.phone)}, ${b.email}) moved their ${typeOf(b) === "appt_30" ? "30-minute appointment" : "call"} from ${from} to ${whenText(new Date(iso))}.`,
+    }),
+  );
   return { booking };
 }
 
