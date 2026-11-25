@@ -1,7 +1,7 @@
-# Bookfront (working title)
+# Bookfront
 
-Done-for-you websites with online booking, and AI phone receptionists, for small service
-businesses in Canada. Live at https://bookfront.ca.
+Done-for-you websites with online booking, and a Custom AI Receptionist, for small service
+businesses in Alberta. Live at https://bookfront.ca. Prices: `lib/pricing.ts` (website $500 then $50/mo; full table on `/pricing` only).
 
 > Current state: `docs/STATUS.md`.
 
@@ -19,34 +19,28 @@ pnpm build && pnpm preview:html   # one-file phone preview in preview/dist/
 
 | If you are... | Read |
 |---|---|
-| Claude Code (any agent) | `CLAUDE.md`, `docs/STATUS.md`, then the doc your ticket points to |
+| Any agent | `CLAUDE.md`, `docs/STATUS.md`, then the doc the ticket points to |
 | Harry | `../YOUR_STEPS.md` (one folder up): what is waiting on you |
-| A human joining later | `docs/01-product-brief.md` -> `docs/03-architecture.md` -> `docs/runbook.md` |
+| A human joining later | `docs/STATUS.md` -> `docs/01-product-brief.md` -> `docs/03-architecture.md` |
 
 ## Map
 
 ```
 CLAUDE.md                  Project constitution (read on every run; keep short)
 .claude/agents/            The 7 subagents
-docs/01..10-*.md           Plan: brief, scope, architecture, data, wizard, pricing, build plan, risks, GTM, design
-docs/decisions/            One short file per architectural decision (ADR)
-docs/tickets/              Weekly ticket files written by lead-architect
-docs/runbook.md            Ops: deploy, rollback, restore (filled as we build)
-docs/support.md            Support playbook (filled from pilot feedback)
-supabase/migrations/       SQL migrations (0001 is a DRAFT for review)
+docs/01..10-*.md           Early plan. Prices in those files can be stale. Use `lib/pricing.ts`.
+docs/decisions/            One short file per architectural decision (ADR). Do not rewrite them.
+docs/STATUS.md             What is live, what is not, and the next step
+docs/BOARD.md              Kanban
+supabase/migrations/       SQL migrations (HQ applies them; do not run them from a docs pass)
 .env.example               Every secret the app needs, no values
 ```
 
-## Stack (decided)
+## Stack
 
-Next.js + TypeScript + Tailwind | Supabase (Postgres, RLS, Auth, Storage) | Stripe Billing |
-Resend email | Twilio SMS | Claude API (site copy) | Docker + Coolify on a Hostinger VPS behind Cloudflare
-(Cloudflare for SaaS custom hostnames). Phase 2: Retell voice agent.
+Next.js + TypeScript + Tailwind | Supabase (Postgres, RLS) | Stripe Billing |
+Resend email | Twilio SMS | VoIP.ms for the demo's 30-minute texts | Retell (sales line and the Custom AI Receptionist) | Docker on a Hostinger VPS behind Cloudflare.
 
-## Open questions (owner: Harry)
+## Still open
 
-- [ ] Final product name + domain (.com, .ca, Instagram handle)
-- [ ] Confirm pricing: $79 list / $49 founding (first 50 shops) vs original $100 -> $49 idea
-- [ ] .ca registrar pricing
-- [ ] VPS specs + OS (needed for the week-1 deploy ticket)
-- [ ] New Notion page ID for this project's build log
+See `docs/DECISIONS.md` (D-001, D-010) and the Next step line in `docs/STATUS.md`. The product name is Bookfront. The site is bookfront.ca. The $79 / $49 founding price is not the price.

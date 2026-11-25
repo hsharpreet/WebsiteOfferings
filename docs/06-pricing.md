@@ -1,6 +1,6 @@
 # 6. Pricing and unit economics
 
-> **Current prices (2026-11-24). Source of truth: `lib/pricing.ts`. Do not quote the history below.**
+> **Current prices (2026-11-25). Source of truth: `lib/pricing.ts`. Do not quote the history below.** These numbers are what the 2026-11-25 15:51 UTC deploy put on bookfront.ca, except the "2 calls" line: WEB-069 is not deployed, so the live page may still say 5 until that card ships. Quote 2.
 > Customer-facing prices live on `/pricing` only. Home says "Websites from $20/mo" (the CHRISTMAS monthly price of the business website). Call sheet: `docs/22-call-cheat-sheet.md`.
 
 ## Quote these (CAD, before GST)
@@ -53,7 +53,9 @@ The code **CHRISTMAS** used to be described as 60% off everything, including a f
 if asked within 30 days of that payment. One-time fees (website setup, AI setup, Priority) are not refunded once work has
 started; refunded in full if the customer cancels before we start.
 
-## Margin check on the new prices (USD to CAD at 1.40)
+## Margin check on the 2026-11-13 prices (do not quote)
+
+_The two margin sections below use the old $249 / $99 catalogue. They are not the current plans. Current prices are the table at the top._
 
 | Plan | Revenue | Our cost at full use | Left |
 |---|---|---|---|

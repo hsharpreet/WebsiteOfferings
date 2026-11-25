@@ -1,5 +1,7 @@
 # 21. VoIP.ms texts for the Stillwater demo (plan, 2026-11-17)
 
+_Superseded for the demo by WEB-061 (ADR 0024), live 2026-11-25. The keys, including `VOIPMS_DID`, are on the live server. 15-minute demo texts use Twilio. 30-minute demo texts use VoIP.ms. Paying shops wait on VoIP.ms's reply to the 2026-11-25 email (D-008). The steps below are the original plan._
+
 _Low priority. Nothing is built yet. Waiting on Harry's VoIP.ms account approval (requested
 2026-11-17)._
 

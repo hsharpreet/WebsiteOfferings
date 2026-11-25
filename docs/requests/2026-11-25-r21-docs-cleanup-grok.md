@@ -20,6 +20,35 @@ The Bookfront docs grew fast over runs 1–20 and are hard to read. Tidy them so
 - Don't delete files; don't rewrite ADRs in `docs/decisions/` (they are history).
 
 ## Done means
-- [ ] STATUS short and current; BOARD Done column updated; DECISIONS Open is real; requests README exists.
-- [ ] Outdated facts fixed or listed. Only `docs/` (and README) changed (HQ checks git).
-- [ ] `## Result` appended with a list of what changed.
+- [x] STATUS short and current; BOARD Done column updated; DECISIONS Open is real; requests README exists.
+- [x] Outdated facts fixed or listed. Only `docs/` (and README) changed (HQ checks git).
+- [x] `## Result` appended with a list of what changed.
+
+## Result
+
+Docs only. No app, lib, components, public, or supabase files. ADRs in `docs/decisions/` were not rewritten. Old request files were not edited. No files were deleted.
+
+### What changed
+- `docs/STATUS.md` — Next step kept (WEB-069 / migration 0010). New "Where things stand" (14 bullets). Last 5 runs only (20, 19, 18, 17, 16), three lines each. Older runs removed from the file. Environments table kept and brought up to 2026-11-25.
+- `docs/BOARD.md` — Moved to Done, marked live 2026-11-25 15:51 UTC: WEB-049, WEB-050, WEB-051, WEB-053, WEB-061, WEB-062, WEB-063, WEB-065, WEB-066. Backlog order unchanged. Nothing moved to Ready. WEB-069 stays in Review (not deployed).
+- `docs/DECISIONS.md` — Open is now D-010 and D-001 only. D-007, D-008 and D-006 moved to Decided.
+- `docs/requests/README.md` — new index, one line per request file.
+- Living docs corrected to `lib/pricing.ts`: `README.md`, `docs/PROJECT.md`, `docs/01-product-brief.md`, `docs/06-pricing.md`, `docs/22-call-cheat-sheet.md` (the "24/7" line now says "on the hours you choose"), `docs/18-stripe-go-live.md`, `docs/25-ai-concurrency.md`, `docs/23-voipms-setup.md` (`VOIPMS_DID` is on), `docs/21-voipms-sms-plan.md`.
+- Banners added so old plans are not quoted: `docs/02-mvp-scope.md`, `docs/07-build-plan.md`, `docs/08-risks-compliance.md`, `docs/09-go-to-market.md`, `docs/14-next-steps.md`.
+- `docs/research/2026-11-24-voipms-sms-rules.md` — one-line update that D-008 is decided.
+
+### How it was checked
+- Read `lib/pricing.ts` and used it for every price written here. Compared the call sheet and `docs/06-pricing.md` to those numbers.
+- Grep for "24/7" in the living price and status docs after the edit: no matches.
+- Board headings checked: the nine live cards appear once, under Done. Review still has WEB-069, WEB-021, WEB-052, WEB-054, WEB-055, WEB-056, WEB-057, WEB-047, WEB-046, WEB-045, WEB-044, WEB-043, WEB-042, WEB-041, WEB-039.
+- `npm test`: 336/336 passed. `npm run lint`: 0 errors, 5 existing warnings. `npx tsc --noEmit`: clean. No code was changed.
+
+### Left / unsure
+- D-010 stays open. VoIP.ms demo texts are live. WEB-058 still needs a new paid Retell agent. No owner answer was found.
+- D-008 is recorded as decided because the run 21 brief says the owner emailed VoIP.ms on 2026-11-25. There is no sent-mail copy in the repo. Paying shops stay off VoIP.ms until they reply.
+- The 15:51 UTC deploy's git commit is not written down here.
+- Whether migrations `0006`, `0007`, `0008` and `0009` were applied during that deploy is not in the repo. The build runs did not apply them. `0010` is not applied. WEB-069 is not deployed, so bookfront.ca may still say 5 calls.
+- WEB-052, WEB-045, WEB-046, WEB-047, WEB-055, WEB-056 and WEB-057 were on main before 15:51 and are treated as live. HQ did not name them, so they stay in Review.
+- WEB-043 and WEB-044 stay in Review. The 30-minute demo path is live via WEB-061. Short-link migration `0006` is not confirmed.
+- Left as history, not rewritten: ADRs, old request files, `docs/reports/`, Done cards that describe the prices of the day they shipped (WEB-022, WEB-023, WEB-026, WEB-028, WEB-031), and `docs/media/AD-RULES.md` still says ads use night navy and pole red.
+- Notion was not updated. The Notion connector was not signed in.

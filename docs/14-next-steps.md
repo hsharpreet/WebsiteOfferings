@@ -1,8 +1,9 @@
 # 14. Next steps
 
-_Updated 2026-11-17. Launch target: first paying shop by **Nov 27, 2026**.
-Harry's own steps are in `../YOUR_STEPS.md`; current state is in `docs/STATUS.md`. Start the next
-session here._
+_Log through 2026-11-17. Do not start a session from the list below. Current state is `docs/STATUS.md`. Current prices are `lib/pricing.ts`. The "AI price lock" and "$9.99 animated" lines further down were later removed._
+
+_Launch target: first paying shop by **Nov 27, 2026**.
+Harry's own steps are in `../YOUR_STEPS.md`._
 
 ## Done on 2026-11-15
 

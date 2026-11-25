@@ -4,7 +4,7 @@ Plain steps in the VoIP.ms portal (voip.ms). Do them once. Menu names can shift 
 words in quotes are what to look for. Never paste passwords into chat or Git.
 
 Your three values already live in `/opt/bookfront/.env`: `VOIPMS_API_USER`, `VOIPMS_API_PASSWORD`,
-`VOIPMS_DID`. One new value is needed, see step d: `VOIPMS_CALLBACK_SECRET`.
+`VOIPMS_DID`. `VOIPMS_DID` was commented out earlier on 2026-11-25 and has been on again since that day's deploy. The 15-minute demo texts stay on Twilio. The 30-minute demo texts use VoIP.ms. One new value is needed, see step d: `VOIPMS_CALLBACK_SECRET`.
 
 ## a) Calls to your number: softphone first, voicemail if you don't pick up
 

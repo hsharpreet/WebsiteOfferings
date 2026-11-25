@@ -1,6 +1,6 @@
 # 22. Call cheat sheet (prices and answers for sales calls)
 
-_For whoever makes or takes sales calls. Updated 2026-11-24. The website and `lib/pricing.ts` are the source of truth; if this sheet and the site disagree, the site wins. All prices CAD, taxes extra. Say "Custom AI Receptionist", not "AI receptionist"._
+_For whoever makes or takes sales calls. Updated 2026-11-25. The website and `lib/pricing.ts` are the source of truth; if this sheet and the site disagree, the site wins. All prices CAD, taxes extra. Say "Custom AI Receptionist", not "AI receptionist"._
 
 ## The plans
 
@@ -42,7 +42,7 @@ Animated design, Premium AI and custom agents have no price. Say "I'll have Harp
 - We train it on their business, set up their own toll-free number (we pay for it) and look after it.
 - **200 minutes a month plus 100 bonus minutes** (300). After that, a pack of **100 minutes for $29**. No per-minute rate. Packs are never discounted.
 - Premium AI and custom agents: custom pricing.
-- **2 calls at once** per business, and only if they ask. The pricing page is the only place the site says it. If a third call comes in at the same moment, that caller is forwarded to the shop's own phone. No extra charge. Do not say 20 calls. Do not say 5.
+- **2 calls at once** per business, and only if they ask. The pricing page is the only place the site says it. If a third call comes in at the same moment, that caller is forwarded to the shop's own phone. No extra charge. Do not say 20 calls. Do not say 5. The repo says 2 (WEB-069). That change was not in the 2026-11-25 15:51 UTC deploy, so bookfront.ca may still say 5 until WEB-069 is deployed. Quote 2.
 - Callers who book get a text confirmation with a link to change or cancel. They can reply STOP anytime.
 
 ## Timing
@@ -53,7 +53,7 @@ Animated design, Premium AI and custom agents have no price. Say "I'll have Harp
 ## How to describe them
 
 - Website: "a modern, custom-designed website with high-quality graphics, built for you, not a WordPress or drag-and-drop template."
-- Custom AI Receptionist: "trained on your business: your services, prices, hours and policies. It answers questions, books, moves and cancels appointments, and takes messages, 24/7."
+- Custom AI Receptionist: "trained on your business: your services, prices, hours and policies. It answers questions, books, moves and cancels appointments, and takes messages on the hours you choose."
 
 ## Good to know
 

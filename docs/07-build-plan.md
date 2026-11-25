@@ -1,5 +1,7 @@
 # 7. Build plan
 
+_This week-by-week plan is from Oct 2026. It is not the current price list or the current build state. See `docs/STATUS.md` and `lib/pricing.ts`._
+
 Revised Oct 18, 2026. Six weeks to first paying customer by Nov 27.
 Foundations are partially done; weeks are now numbered from current state, not from Sep 21.
 

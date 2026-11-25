@@ -1,6 +1,8 @@
 # 25. Two calls at once
 
-Checked against Retell's docs on 25 Nov 2026. The live agent was not changed. Nothing here is deployed.
+Checked against Retell's docs on 25 Nov 2026. The live agent was not changed.
+
+WEB-062 (the cap, then set at 5) went live on bookfront.ca on 2026-11-25 at 15:51 UTC. WEB-069 changed the default to 2. That change is in this file and in `lib/pricing.ts`, and it is not deployed. Migrations `0008` and `0010` were not applied by the build runs. `AI_CONCURRENCY_APPLY_RETELL` stays off.
 
 ## What Retell allows
 
@@ -66,9 +68,11 @@ Buy more slots only when the **busiest hour, added across shops**, goes over 20.
 
 A softer hour: 20 shops with one call each still fit in the free 20. Check the Retell concurrency chart for a real week before paying for slots.
 
-## What HQ does before this is live
+## What HQ does before the cap of 2 is live
 
-1. Run migration `0008` on Supabase, then `0010` so new rows default to 2. `0010` does not change rows that already exist. Do not deploy the site until `0008` is done.
+The 15:51 UTC deploy already includes the WEB-062 code. Do not treat this section as "nothing is on the server".
+
+1. Run migration `0008` on Supabase if it is not applied yet, then `0010` so new rows default to 2. `0010` does not change rows that already exist. Deploy WEB-069 only after `0008` is applied.
 2. For each shop, insert one `ai_lines` row: `business_name`, `retell_phone_e164`, `retell_agent_id`, `shop_phone_e164` (the shop's own phone), `max_concurrent` 2. E.164, like `+14035550100`. After `0010`, leaving `max_concurrent` out also stores 2.
 3. On that Retell number, set Inbound Webhook URL to `https://bookfront.ca/api/retell/inbound`. This is a phone-number setting, not an agent edit.
 4. Point the account webhook, or that agent's call webhook, at `https://bookfront.ca/api/retell/events` so `call_ended` frees a slot. Events are `call_started` and `call_ended`.

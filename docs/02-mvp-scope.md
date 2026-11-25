@@ -1,5 +1,7 @@
 # 2. MVP scope
 
+_Prices and the 6-step intake in the table below are the original plan. Current prices are in `lib/pricing.ts`. Current state is `docs/STATUS.md`. Sign-up is 3 steps. Do not quote $199 from this file._
+
 The MVP is the marketing portal + request intake form + Harry's admin panel + the tenant site with booking.
 Voice AI and Google Calendar sync are add-ons targeted for launch; everything else is phase 2.
 

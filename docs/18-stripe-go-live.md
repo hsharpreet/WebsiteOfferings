@@ -1,6 +1,12 @@
 # 18. Stripe for Bookfront
 
-> **New prices (ADR 0021, 2026-11-19), needed before go-live.** Setups and the CHRISTMAS prepaid
+> **Current prices (2026-11-25):** `lib/pricing.ts`. Business website $500 then $50/mo. With online booking $1,000 then $130/mo. Custom AI Receptionist $2,000 then $450/mo (the tile uses the existing AI $1,500/$400 price plus phone bookings $500/$50). Packs: 100 texts $5, 100 minutes $29. A .ca domain is from $5/mo and is never discounted. Priority build is $249 and is never discounted. CHRISTMAS is 60% off setup and monthly fees only, paid 12 months up front. Year 2 paid up front is 30% off.
+>
+> **Live Stripe on 2026-11-25:** `STRIPE_PRICE_AI_EXTRA_MINUTES` points at the $29 price. The 500-minute $149 price and Animated $10/mo were archived. Premium AI $49 is still its product's default price. No code uses it. The owner can archive that product in the Stripe dashboard. The blocks below are older catalogues. Do not quote them and do not create those prices.
+
+## History (catalogues before 2026-11-25)
+
+> **Superseded draft (ADR 0021, 2026-11-19).** Setups and the CHRISTMAS prepaid
 > year are sent as inline amounts from `lib/pricing.ts`, so they need no Stripe price and no coupon.
 > Create these monthly CAD prices and put the IDs in `/opt/bookfront/.env` (old IDs can't be edited;
 > checkout refuses to start if a price doesn't match `lib/pricing.ts`):
@@ -13,11 +19,9 @@
 > 12-month trial). The old `CHRISTMAS-60` coupon and setup prices are no longer used.
 
 
-> **Current prices (since 2026-11-17, ADR 0020):** every plan has a first-month fee (setup + month 1), then monthly from one month later. Business website $199.99 then $49.99/mo; with online booking $299.99 then $99.99/mo; AI receptionist $499.99 then $249.99/mo ($224.99 with a website); animated +$9.99/mo. CHRISTMAS: 60% off the first-month fee and 12 months, ends 31 Dec 2026 or after 1,000 paid sign-ups. Cancel within 7 days for a full refund (less use over 100 AI minutes or 100 texts); after that, billing stops the day they cancel. The source of truth is `lib/pricing.ts`. Older numbers below are history.
+> **Superseded (ADR 0020, 2026-11-17).** Every plan had a first-month fee, then monthly. Business website $199.99 then $49.99/mo; with online booking $299.99 then $99.99/mo; AI receptionist $499.99 then $249.99/mo ($224.99 with a website); animated +$9.99/mo. Do not quote this block.
 
-_Rewritten 2026-11-13 to match what is in Stripe. **The evening changes (ADR 0016) are in the
-sandbox and on the test site only; the live account still has the afternoon catalogue.** See
-"Going live with ADR 0016" at the end._
+_Rewritten 2026-11-13 to match what was in Stripe that afternoon. This note is not the live catalogue. See the 2026-11-25 go-live bullet near the end of this file._
 
 _ Keys stay in `/opt/bookfront/.env` on the server.
 Never paste them into chat or Git. Price IDs and coupon IDs are safe to share._
@@ -132,7 +136,7 @@ Add the live IDs from the table above, plus `STRIPE_COUPON_CHRISTMAS=CHRISTMAS-S
 - **Tax:** Stripe Tax is off and no GST number is set. Ask the accountant when to register.
 
 ## 2026-11-24: new pricing (HQ, owner approved)
-- **Created (live):** `price_1UfV2KGWsxNM1ILCu8XxSdOz`, 100 extra AI minutes, $29 CAD one-time, on product `prod_VcfvuyFTu0WLDm`. Put it in `STRIPE_PRICE_AI_EXTRA_MINUTES` in `/opt/bookfront/.env` **when the new pricing goes live**.
-- **Archive on the day the new pricing goes live (not before; the live site still sells them):** `price_1UdfZgGWsxNM1ILCz2ivpoM4` (500 minutes $149), `STRIPE_PRICE_AI_PREMIUM` (`price_1UbQZAGWsxNM1ILCbXQ3WbUX`, $49/mo), `STRIPE_PRICE_ANIMATED` ($10/mo). Then remove those env vars.
+- **Created (live):** `price_1UfV2KGWsxNM1ILCu8XxSdOz`, 100 extra AI minutes, $29 CAD one-time, on product `prod_VcfvuyFTu0WLDm`. This was the plan on 2026-11-24. The next bullet is what HQ did on 2026-11-25.
+- **Archive plan from 2026-11-24 (done in part on 2026-11-25; see the next bullet):** `price_1UdfZgGWsxNM1ILCz2ivpoM4` (500 minutes $149), `STRIPE_PRICE_AI_PREMIUM` (`price_1UbQZAGWsxNM1ILCbXQ3WbUX`, $49/mo), `STRIPE_PRICE_ANIMATED` ($10/mo).
 - The AI tile ($2,000 + $450/mo) uses the existing AI ($1,500/$400) + phone bookings ($500/$50) prices, so no new monthly price is needed. Text packs are billed at month end (no price ID).
 - **Done 2026-11-25 at go-live (HQ):** `STRIPE_PRICE_AI_EXTRA_MINUTES` now points at the $29 price in `/opt/bookfront/.env`. Archived: 500 minutes $149 (`price_1UdfZgGWsxNM1ILCz2ivpoM4`) and Animated $10/mo (`price_1Udw3CGWsxNM1ILCq6XJRwWa`). **Not archived:** Premium AI $49 can't be archived because it's its product's default price, and archiving the product was blocked for HQ. Owner: archive the "Premium AI" product in the Stripe dashboard if you want it hidden. No code uses it.

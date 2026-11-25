@@ -1,5 +1,7 @@
 # 8. Risks and compliance
 
+_The $199 figures below are the original plan. Current prices are in `lib/pricing.ts`. The 7-day refund is the rule in force (ADR 0021). A lawyer has not read the Terms._
+
 The legal items are a checklist to review with a lawyer before launch, not legal advice.
 
 | Risk | Why it matters | Mitigation |

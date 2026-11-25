@@ -1,6 +1,6 @@
 # Can VoIP.ms send booking texts for many shops?
 
-_WEB-059, 2026-11-24. Research only. Prices are the providers' published US dollars. Unverified items are marked._
+_WEB-059, 2026-11-24. Research only. Prices are the providers' published US dollars. Unverified items are marked. Update 2026-11-25: D-008 is decided. The owner emailed VoIP.ms. Do not put a paying shop on VoIP.ms until they reply. The rest of this note is unchanged._
 
 ## 1. VoIP.ms rules
 

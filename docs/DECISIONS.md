@@ -18,41 +18,41 @@ Format (agents copy this exactly):
 
 ### D-010 Build the phone-booking demo (WEB-058) now, or after VoIP.ms is live? (card WEB-058)
 - Asked: 2026-11-24 by lead (unattended)
-- Context: WEB-058 needs a new demo Retell agent (a paid service, extra minutes) and the VoIP.ms texts (WEB-043). WEB-043 is built but not live: it waits on the owner's setup in docs/23-voipms-setup.md and migration 0006. The card itself says it starts after that go-live.
-- Options: A) Wait for WEB-043 go-live, then build · B) Build the Retell and Cal.com part now with Twilio texts and switch to VoIP.ms later · C) Drop it until after the first paying shop
-- Recommendation: A, because the text step cannot be tested before the VoIP.ms go-live, and a half-tested demo is no use on a sales call.
+- Context: The VoIP.ms wait is over. The demo shop's 30-minute texts use VoIP.ms and went live on 2026-11-25 (WEB-061, deploy 15:51 UTC). WEB-058 still needs a new demo Retell agent, which is a paid service (extra minutes). No owner answer was found in STATUS, the board, or the request files, so this stays open.
+- Options: A) Wait for WEB-043 go-live, then build (that wait is over) · B) Build the Retell and Cal.com part now with Twilio texts and switch to VoIP.ms later · C) Drop it until after the first paying shop
+- Recommendation: A’s wait has passed. Build only if you want to spend on the extra Retell agent. C if that spend waits until after the first paying shop.
 - Answer:
-
-### D-008 May paying shops send booking texts through VoIP.ms, one number per shop? (card WEB-059)
-- Asked: 2026-11-24 by lead (unattended)
-- Context: VoIP.ms can shut off automated or bulk SMS, and the API cap is 100 texts a day. A shared 403 number would put every shop on one failure. Full note: docs/research/2026-11-24-voipms-sms-rules.md. The demo (WEB-043) can stay on the current number under that cap.
-- Options: A) Ask VoIP.ms in writing, then one number per shop if they allow automation · B) Twilio toll-free verification per shop; VoIP.ms stays on the demo only · C) Hold shop-client texts until after the first paying site
-- Recommendation: A, and do not scale past the demo until they reply. B if they refuse automation.
-- Answer:
-
-### D-007 Which demo site sends the VoIP.ms booking texts? (cards WEB-043, WEB-044)
-- Asked: 2026-11-24 by lead (unattended)
-- Context: Northline and Stillwater are display demos with no real booking behind them. The only real booking is /demo-shop (Cal.com + `demo_bookings`), so the texts were wired there, with the business name "Bookfront Demo Shop". Without VOIPMS_* keys the demo shop keeps texting through Twilio, as before.
-- Options: A) Keep /demo-shop (built) · B) Make a real booking behind Northline Barbers (a bigger build) so the text says "Northline Barbers"
-- Recommendation: A for launch; B only if the call script needs the barbershop story.
-- Answer: 2026-11-24, owner: "demo-shop is already connected to twilio and it's up and running and why even change that … we can also make another section for different kinds of appointments. It could be 30 minutes each appointment, and then those can be connected with VoIP.ms." → Keep the existing 15-min call booking on Twilio. Add a second appointment type on the same /demo-shop page (30-minute appointments) whose texts go through VoIP.ms (run 11).
-
-### D-006 Stripe prices for the new AI tile ($2,000 + $450/mo)? (card WEB-039)
-- Asked: 2026-11-23 by lead
-- Context: The AI tile now always bills AI + booking add-on ($2,000 setup, $450/mo). Checkout builds prices from lib/pricing.ts; I did not touch live Stripe. If live checkout needs matching price IDs, they must be created before deploy.
-- Options: A) Check docs/18 and create any missing live prices before deploying · B) Hold the deploy
-- Recommendation: A.
-- Answer: 2026-11-24, owner via Telegram: "I am good with the custom AI receptionist pricing and the Stripe update. Let's go ahead and make the changes on Stripe as well." → $2,000 + $450/mo confirmed; HQ creates the live Stripe prices with the owner once WEB-049/050 are done. (Earlier: ON HOLD 2026-11-23, owner): "put that on hold don't make the changes for now and even hold the changes for agent AI receptionist. Let me confirm with my spouse… We will keep on making edits to the website." → No Stripe changes and no further AI receptionist price edits (AIReceptionistView, LeadsView) until the owner confirms pricing. Owner will have Claude make the Stripe changes once pricing is final.
 
 ### D-001 Is our AI receptionist price ($400/mo) and site setup ($500) defensible against cheap rivals? (cards WEB-035, WEB-037)
 - Asked: 2026-11-23 by market-researcher
-- Context: Rosie about US$49/mo, Goodcall from US$79/mo, SalonAI site $24.99/mo + $79 setup. Sources are third-party USD blogs, unverified in CAD. Our edge is done-for-you, local, and phone-plus-site bundle.
+- Context: Rosie about US$49/mo, Goodcall from US$79/mo, SalonAI site $24.99/mo + $79 setup. Sources are third-party USD blogs, unverified in CAD. Our edge is done-for-you, local, and phone-plus-site bundle. The tile is now $2,000 + $450/mo (`lib/pricing.ts`), not $400/mo. The question (keep the price, or add a cheaper tier) is still open.
 - Options: A) Keep prices, sell on done-for-you and no marketplace fees · B) Add a cheaper AI tier or trial · C) Add a low-cost site-only entry
 - Recommendation: A for launch, with a 7-day AI demo trial (B) if shops hesitate. Revisit after the first 5 sales.
 - Answer:
 
 
 ## Decided
+
+### D-008 May paying shops send booking texts through VoIP.ms, one number per shop? (card WEB-059)
+- Asked: 2026-11-24 by lead (unattended)
+- Context: VoIP.ms can shut off automated or bulk SMS, and the API cap is 100 texts a day. A shared 403 number would put every shop on one failure. Full note: docs/research/2026-11-24-voipms-sms-rules.md. The demo stays on the current 403 number.
+- Options: A) Ask VoIP.ms in writing, then one number per shop if they allow automation · B) Twilio toll-free verification per shop; VoIP.ms stays on the demo only · C) Hold shop-client texts until after the first paying site
+- Recommendation: A, and do not scale past the demo until they reply. B if they refuse automation.
+- Answer: A. The owner emailed VoIP.ms on 2026-11-25. Source: HQ note in `docs/requests/2026-11-25-r21-docs-cleanup-grok.md`. No sent-mail copy is stored in the repo. Do not put a paying shop on VoIP.ms until they reply. If they refuse automation, use B.
+
+### D-007 Which demo site sends the VoIP.ms booking texts? (cards WEB-043, WEB-044)
+- Asked: 2026-11-24 by lead (unattended)
+- Context: Northline and Stillwater are display demos with no real booking behind them. The only real booking is /demo-shop (Cal.com + `demo_bookings`), so the texts were wired there, with the business name "Bookfront Demo Shop".
+- Options: A) Keep /demo-shop (built) · B) Make a real booking behind Northline Barbers (a bigger build) so the text says "Northline Barbers"
+- Recommendation: A for launch; B only if the call script needs the barbershop story.
+- Answer: 2026-11-24, owner: "demo-shop is already connected to twilio and it's up and running and why even change that … we can also make another section for different kinds of appointments. It could be 30 minutes each appointment, and then those can be connected with VoIP.ms." → Keep the existing 15-min call booking on Twilio. Add a second appointment type on the same /demo-shop page (30-minute appointments) whose texts go through VoIP.ms (run 11). That 30-minute section is live on bookfront.ca (WEB-061, deploy 2026-11-25 15:51 UTC). `VOIPMS_DID` is on. Source: the owner quote, ADR 0024, and the run 21 HQ note.
+
+### D-006 Stripe prices for the new AI tile ($2,000 + $450/mo)? (card WEB-039)
+- Asked: 2026-11-23 by lead
+- Context: The AI tile always bills AI + booking ($2,000 setup, $450/mo). Checkout builds prices from lib/pricing.ts.
+- Options: A) Check docs/18 and create any missing live prices before deploying · B) Hold the deploy
+- Recommendation: A.
+- Answer: 2026-11-24, owner via Telegram: "I am good with the custom AI receptionist pricing and the Stripe update. Let's go ahead and make the changes on Stripe as well." → $2,000 + $450/mo confirmed. The tile uses the existing AI ($1,500/$400) and phone-bookings ($500/$50) prices, so no new monthly price was required (`docs/18-stripe-go-live.md`). On 2026-11-25 HQ pointed `STRIPE_PRICE_AI_EXTRA_MINUTES` at the $29 pack. (Earlier hold on 2026-11-23 was lifted by the 2026-11-24 answer.)
 
 ### D-011 On the next Retell publish, should the sales line say it is closed outside office hours and still book? (card WEB-064)
 - Asked: 2026-11-25 by lead (unattended)

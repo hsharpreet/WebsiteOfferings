@@ -1,8 +1,8 @@
 # 1. Product brief
 
 Bookfront is a done-for-you website factory and digital services marketplace for small service businesses.
-A shop owner fills a short intake form, pays a one-time setup fee, and gets a polished one-page website
-with built-in booking — built by Harry, live within 1-2 business days.
+A shop owner fills a short intake form, pays setup plus the first month, and gets a polished website
+built by Harry. Standard delivery is 5 to 10 business days. Priority build is about 2 business days.
 
 **Problem.** Independent shops juggle Instagram DMs, phone calls and a marketplace app that owns their customers.
 Building a Wix or Squarespace site takes a weekend they do not have, and the result still looks DIY.
@@ -12,8 +12,8 @@ Hiring an agency is $2,000–$5,000 they do not want to spend.
 dental practices, auto detailers, and other local service trades. Starting in Calgary, Chestermere and Airdrie.
 Buyer and user are the same person, usually on a phone.
 
-**Promise.** Fill a 5-minute form, pay once, get a site that looks custom — live in 2 business days.
-Then just $50/month. Two changes a month included, extra changes at $25 each.
+**Promise.** Fill a short form, pay setup plus the first month, and get a site that looks custom.
+A business website is $500 then $50/mo. Prices for booking and the Custom AI Receptionist are on `/pricing` only (`lib/pricing.ts`). Home says "Websites from $20/mo".
 
 **Long-term.** Same engine, new templates per vertical. Add-on marketplace: AI receptionist, Google Calendar sync,
 live chat, deposits, waitlists. Each add-on is a monthly upsell on top of the base subscription.
@@ -26,17 +26,17 @@ live chat, deposits, waitlists. Each add-on is a monthly upsell on top of the ba
 | Agency website | Custom build, $2-5K | 95% the quality at 5% the price; booking included |
 | Square Appointments | Booking page | A real brand site on the shop's own domain |
 | Booksy / Fresha | Marketplace listing | Shop owns its customers; not listed beside competitors |
-| AI receptionist tools | Phone answering only | Site + booking + phone in one account (add-on) |
+| AI receptionist tools | Phone answering only | Site + booking + phone in one account |
 
 ## Business model
 
 | Item | Price (CAD) |
 |---|---|
-| Onboarding (one-time) | $199 |
-| Monthly subscription | $50 / month |
-| Extra revision | $25 each (after 2/month) |
-| AI receptionist add-on | $99 / month |
-| Google Calendar sync | Included free |
+| Business website | $500 setup, then $50/mo |
+| Website with online booking | $1,000 setup, then $130/mo |
+| Custom AI Receptionist | $2,000 setup, then $450/mo |
+| Extra team member (booking) | $50 setup, then $20/mo |
+| Source of truth | `lib/pricing.ts` and `/pricing` |
 
 ## Success metrics
 

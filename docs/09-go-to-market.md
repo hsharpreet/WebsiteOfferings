@@ -1,7 +1,9 @@
 # 9. Go-to-market
 
+_The $199 pitch below is the original plan. Do not say it on a call. Current pitch: websites from $20/mo on the home page, full prices only from `/pricing` and `docs/22-call-cheat-sheet.md`._
+
 Win the first 10 shops in person in Calgary and Chestermere, then use their sites as the ads.
-The pitch is simple: "I'll build you a site that looks like this, for $199 once and $50/month."
+The pitch in the script further down is out of date. Use the call sheet.
 
 | Stage | When | Action | Goal |
 |---|---|---|---|
@@ -19,7 +21,7 @@ The pitch is simple: "I'll build you a site that looks like this, for $199 once 
 - Public gallery of live sites on the portal (with shop owner permission)
 
 ## Pitch for in-person visits
-Show the `/s/northline` demo on your phone. Say: "I can build your shop a site that looks exactly like this — with online booking built in — for $199 once, then $50 a month. You fill in a 5-minute form, and it's live in 2 business days. Want to try it?"
+Show a live demo on your phone. Say the prices from `docs/22-call-cheat-sheet.md`, not a one-time $199 fee. Standard delivery is 5 to 10 business days. Do not say the site is live in 2 business days unless they paid for priority build.
 
 ## Name and domain (open — Harry to decide)
 Shortlist: Bookfront, Chairside, Shopfront, Slotwise, SiteMade.

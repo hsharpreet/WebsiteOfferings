@@ -16,15 +16,14 @@ First target: Calgary / Chestermere barbershops and salons.
 
 ## Goals for this phase
 1. **First paying shop by Nov 27, 2026** — real card, real published site, real booking.
-2. Ship the money path end-to-end: 4-step intake → Stripe checkout → Harry builds in admin → site live.
-3. Stand up a **showable live demo** (real booking + AI receptionist call/text) for sales and ads.
+2. The money path is live on bookfront.ca: 3-step sign-up (`/request`) → Stripe checkout → Harry builds from the details form.
+3. Showable demos are live, including `/demo-shop` (15-minute call on Twilio, 30-minute texts on VoIP.ms).
 
 ## Tech stack
 Next.js 16 (App Router) + TypeScript strict + Tailwind v4 · Supabase (Postgres / RLS / Auth
 magic-link / Storage) · Stripe Billing · Resend (email) · Twilio (SMS + toll-free number) · Retell
 (AI receptionist) · Claude API (copy generation) · Vitest (unit) + Playwright (e2e, phone viewport) ·
-Docker → Coolify on a Hostinger VPS · Cloudflare (DNS, CDN, SaaS hostnames) · pnpm. Pricing: **$199
-CAD onboarding + $50 CAD/mo**, 2 revisions/mo (extra $25), AI-receptionist add-on $99/mo.
+Docker → Coolify on a Hostinger VPS · Cloudflare (DNS, CDN, SaaS hostnames) · pnpm. Pricing (CAD, `lib/pricing.ts`): business website **$500 then $50/mo**; with online booking **$1,000 then $130/mo**; Custom AI Receptionist **$2,000 then $450/mo**. Full table on `/pricing` only.
 
 ## Non-goals (parked — see docs/tickets/parking-lot.md)
 - Self-serve site builder / wizard (we are done-for-you; the old wizard spec is superseded).
@@ -35,9 +34,7 @@ CAD onboarding + $50 CAD/mo**, 2 revisions/mo (extra $25), AI-receptionist add-o
 ## Business & hosting context
 - **TRUAgenticAi.com is the parent business** (Harry's IT/AI company); **Bookfront is a child product**
   under the same legal/financial umbrella (GST/HST, invoicing, support all roll up to it).
-- Bookfront runs on the **same Hostinger VPS** as TRUAgenticAi, as a **separate Coolify app** (needs
-  ≥2 GB free RAM), with **Cloudflare DNS per domain**. The deploy must **not disturb** the existing
-  TRUAgenticAi site. Confirm VPS OS / RAM / SSH-or-Coolify access with Harry before the deploy ticket.
+- Bookfront runs on the **same Hostinger VPS** as TRUAgenticAi, as its own container (`bookfront` in `/opt/bookfront`). It has been live at bookfront.ca since 2026-11-14. Deploys must not disturb the TRUAgenticAi site.
 
 ## Links
 - Repo: https://github.com/hsharpreet/WebsiteOfferings
