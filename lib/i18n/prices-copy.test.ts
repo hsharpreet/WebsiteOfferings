@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { intakeCopy } from "@/lib/i18n/intake";
 import { legalCopy } from "@/lib/i18n/legal";
+import { onboardingCopy } from "@/lib/i18n/onboarding";
 import { pagesCopy } from "@/lib/i18n/pages";
 import { portalCopy } from "@/lib/i18n/portal";
 import { AI_BOOKING, computeQuote, PREPAID_YEAR, type Plan } from "@/lib/pricing";
@@ -29,7 +30,7 @@ function addedWithCode(plan: Plan, base: string[], extra: string[], teamMembers 
 
 describe("price copy (WEB-034, ADR 0021)", () => {
   it("has the same keys in English, French and Spanish", () => {
-    for (const copy of [pagesCopy, intakeCopy]) {
+    for (const copy of [pagesCopy, intakeCopy, onboardingCopy]) {
       expect(keyPaths(copy.fr)).toEqual(keyPaths(copy.en));
       expect(keyPaths(copy.es)).toEqual(keyPaths(copy.en));
     }

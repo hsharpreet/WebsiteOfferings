@@ -176,7 +176,7 @@ export function buildSignupEmail(record: SignupRecord): { subject: string; text:
     subject: customerSubject(record),
     text: [
       `${test}A new customer paid on ${record.date}: ${record.ordered}, ${record.paid_today}.`,
-      "Their build details (team, hours, services) follow in a second email with this same subject. That one repeats everything below, so it is the one to keep.",
+      "Their build details (business type, location, website options, team, hours and services) follow in a second email with this same subject. That one repeats everything below, so it is the one to keep.",
       "",
       ...signupLines(record),
       ...aiMinutesLine,

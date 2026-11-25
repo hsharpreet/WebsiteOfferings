@@ -35,10 +35,20 @@ export interface TeamMember {
   services: OnboardingService[];
 }
 
+export type DomainPreference = "" | "subdomain" | "own" | "managed";
+
 export interface OnboardingDetails {
   businessName: string;
   email: string;
   businessType: string;
+  city: string;
+  address: string;
+  instagram: string;
+  taxInfo: string;
+  languages: string[];
+  domainPreference: DomainPreference;
+  domainName: string;
+  referrer: string;
   team: TeamMember[];
   notes: string;
 }
@@ -95,6 +105,8 @@ function cleanServices(raw: unknown): OnboardingService[] {
     .filter((s) => s.name !== "");
 }
 
+const DOMAIN_PREFS = new Set<DomainPreference>(["subdomain", "own", "managed"]);
+
 /** Normalises untrusted input. Team members with no name are dropped. */
 export function cleanOnboarding(raw: unknown): OnboardingDetails {
   const o = obj(raw);
@@ -105,10 +117,23 @@ export function cleanOnboarding(raw: unknown): OnboardingDetails {
       return { name: text(member.name, 80), hours: cleanHours(member.hours), services: cleanServices(member.services) };
     })
     .filter((m) => m.name !== "");
+  const languages = Array.isArray(o.languages)
+    ? [...new Set(o.languages.map((l) => text(l, 40)).filter(Boolean))].slice(0, 4)
+    : [];
+  const rawDomain = typeof o.domainPreference === "string" ? (o.domainPreference as DomainPreference) : "";
+  const domainPreference: DomainPreference = DOMAIN_PREFS.has(rawDomain) ? rawDomain : "";
   return {
     businessName: text(o.businessName, 120),
     email: text(o.email, 200),
     businessType: text(o.businessType, 40),
+    city: text(o.city, 120),
+    address: text(o.address, 200),
+    instagram: text(o.instagram, 100),
+    taxInfo: text(o.taxInfo, 100),
+    languages,
+    domainPreference,
+    domainName: domainPreference === "subdomain" ? "" : text(o.domainName, 200),
+    referrer: text(o.referrer, 120),
     team,
     notes: text(o.notes, 2000),
   };
@@ -176,18 +201,37 @@ export interface PaidContext {
 /** The one email we get with everything the customer entered. */
 export function buildOnboardingEmail(d: OnboardingDetails, paid: PaidContext = {}): { subject: string; text: string } {
   const test = paid.test ? "[TEST] " : "";
+  const domainLine =
+    d.domainPreference === "managed"
+      ? `Web address: Register .ca domain — ${d.domainName || "(name not given)"}`
+      : d.domainPreference === "own"
+        ? `Web address: Connect own domain — ${d.domainName || "(not given)"}`
+        : d.domainPreference === "subdomain"
+          ? "Web address: Free bookfront.ca address"
+          : d.domainName
+            ? `Web address: ${d.domainName}`
+            : "";
   const lines: string[] = [
     `${test}${d.businessName} sent the details for their build.`,
     "",
     `Business: ${d.businessName}`,
     `Email: ${d.email}`,
-    d.businessType ? `Type: ${d.businessType}` : "",
+  ];
+  if (d.businessType) lines.push(`Type: ${d.businessType}`);
+  if (d.city) lines.push(`City: ${d.city}`);
+  if (d.address) lines.push(`Address: ${d.address}`);
+  if (d.instagram) lines.push(`Instagram: ${d.instagram}`);
+  if (d.taxInfo) lines.push(`Tax / GST number: ${d.taxInfo}`);
+  if (d.languages.length > 0) lines.push(`Languages: ${d.languages.join(", ")}`);
+  if (domainLine) lines.push(domainLine);
+  if (d.referrer) lines.push(`Referred by: ${d.referrer}`);
+  lines.push(
     paid.stripeSession
       ? `Matched to the paid sign-up: ${paid.paidBusinessName ?? ""} <${paid.paidEmail ?? ""}> (Stripe session ${paid.stripeSession})`
       : "Not matched to a payment automatically: check the business name and email against the sign-up sheet.",
     "",
     `Team members: ${d.team.length}`,
-  ].filter((l, i) => l !== "" || i === 1 || i === 6);
+  );
 
   d.team.forEach((m, i) => {
     lines.push("", `--- Team member ${i + 1}: ${m.name} ---`, "Hours:", ...hoursLines(m.hours), "Services:");

@@ -114,6 +114,29 @@ describe("POST /api/checkout (WEB-032)", () => {
     expect((await call({ ...order, languages: ["English", "Punjabi"] })).status).toBe(200);
   });
 
+  it("WEB-053: accepts the 3-step sign-up payload without businessType, city or languages", async () => {
+    const slim = {
+      plan: "website",
+      businessName: "Northline Barber Co.",
+      ownerName: "Jordan",
+      email: "jordan@example.com",
+      phone: "4035550123",
+      smsOptIn: false,
+      addons: [],
+      delivery: "standard",
+      domain: "subdomain",
+      teamMembers: 0,
+      code: "",
+    };
+    const res = await call(slim);
+    expect(res.status).toBe(200);
+    expect(mocks.create.mock.calls[0][0].metadata?.business_name).toBe("Northline Barber Co.");
+    expect(mocks.create.mock.calls[0][0].metadata?.business_type).toBe("");
+    expect(mocks.create.mock.calls[0][0].metadata?.sms_opt_in).toBe("no");
+    expect((await call({ ...slim, businessType: 42 })).status).toBe(400);
+    expect((await call({ ...slim, businessType: "x".repeat(61) })).status).toBe(400);
+  });
+
   it("in production, refuses (501) without NEXT_PUBLIC_APP_URL instead of trusting the request host", async () => {
     vi.stubEnv("NODE_ENV", "production");
     delete process.env.NEXT_PUBLIC_APP_URL;

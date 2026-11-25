@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
+import { AddressField } from "@/components/intake/AddressField";
 import { ONBOARDING_SEED_KEY, parseBusinessTypeSeed } from "@/lib/onboarding";
-import { PRICING } from "@/lib/pricing";
+import { EXTRAS, PRICING } from "@/lib/pricing";
 import { useOnboardingCopy } from "@/lib/i18n/context";
 import {
   DAY_KEYS,
@@ -16,17 +17,30 @@ import {
   onboardingProblems,
   type DayHours,
   type DayKey,
+  type DomainPreference,
   type OnboardingDetails,
   type OnboardingService,
   type TeamMember,
 } from "@/lib/onboarding-details";
 
 /**
- * Post-payment onboarding (ADR 0011). One tile per team member: their name, their hours and
- * their own services and prices. A new tile starts as a copy of the first one, and any tile can
- * copy hours or services from another, so nobody types the same week twice.
- * The draft is kept in localStorage; on send it is emailed to us through /api/onboarding.
+ * Post-payment onboarding (ADR 0011, expanded WEB-053).
+ * Collects the business details that moved out of /request (business type, city, street address,
+ * Instagram, tax/GST number, website languages, web address / domain name, referral) plus one tile
+ * per team member with their hours and services.
+ * The draft is kept in localStorage; on send it is emailed to us and saved through /api/onboarding.
  */
+
+const BUSINESS_TYPES = [
+  { id: "barbershop", icon: "✂️" },
+  { id: "hair_salon", icon: "💇" },
+  { id: "nail_studio", icon: "💅" },
+  { id: "dental", icon: "🦷" },
+  { id: "auto_detailing", icon: "🚗" },
+  { id: "other", icon: "🏪" },
+] as const;
+
+const LANGUAGES = ["English", "French", "Spanish", "Other"] as const;
 
 const STARTER_SERVICES: Record<string, OnboardingService[]> = {
   barbershop: [
@@ -56,6 +70,13 @@ const STARTER_SERVICES: Record<string, OnboardingService[]> = {
   other: [],
 };
 
+/** True when a list of services is empty or matches an unmodified starter preset. */
+function isUntouchedPreset(services: OnboardingService[]): boolean {
+  if (services.length === 0) return true;
+  const sig = JSON.stringify(services);
+  return Object.values(STARTER_SERVICES).some((preset) => JSON.stringify(preset) === sig);
+}
+
 const STORAGE_KEY = "bookfront_onboarding_v2";
 
 interface Props {
@@ -63,45 +84,86 @@ interface Props {
   sessionId?: string;
   paidBusinessName?: string;
   paidEmail?: string;
+  paidPlan?: string;
+  paidDomain?: string;
+}
+
+interface OnboardingDraft extends OnboardingDetails {
+  /** Free-text language typed when "Other" is picked; resolved into `languages` on submit. */
+  otherLanguage: string;
 }
 
 function readIntakeBusinessType(): string {
-  if (typeof window === "undefined") return "other";
+  if (typeof window === "undefined") return "";
   try {
-    return parseBusinessTypeSeed(localStorage.getItem(ONBOARDING_SEED_KEY));
+    const raw = localStorage.getItem(ONBOARDING_SEED_KEY);
+    if (!raw) return "";
+    return parseBusinessTypeSeed(raw);
   } catch {
-    return "other";
+    return "";
   }
 }
 
-function defaultData(props: Props): OnboardingDetails {
+function initialDomainPref(paidDomain?: string): DomainPreference {
+  if (paidDomain === "managed" || paidDomain === "own" || paidDomain === "subdomain") return paidDomain;
+  return "";
+}
+
+function defaultData(props: Props): OnboardingDraft {
   const businessType = readIntakeBusinessType();
   return {
     businessName: props.paidBusinessName ?? "",
     email: props.paidEmail ?? "",
     businessType,
+    city: "",
+    address: "",
+    instagram: "",
+    taxInfo: "",
+    languages: [],
+    otherLanguage: "",
+    domainPreference: initialDomainPref(props.paidDomain),
+    domainName: "",
+    referrer: "",
     team: [{ name: "", hours: copyHours(DEFAULT_HOURS), services: copyServices(STARTER_SERVICES[businessType] ?? []) }],
     notes: "",
   };
 }
 
-function loadFromStorage(props: Props): OnboardingDetails {
+function loadFromStorage(props: Props): OnboardingDraft {
   const fresh = defaultData(props);
   if (typeof window === "undefined") return fresh;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fresh;
-    const saved = JSON.parse(raw) as Partial<OnboardingDetails>;
+    const saved = JSON.parse(raw) as Partial<OnboardingDraft>;
     if (!Array.isArray(saved.team) || saved.team.length === 0) return fresh;
-    return { ...fresh, ...saved, businessName: saved.businessName || fresh.businessName, email: saved.email || fresh.email };
+    return {
+      ...fresh,
+      ...saved,
+      businessName: saved.businessName || fresh.businessName,
+      email: saved.email || fresh.email,
+      languages: Array.isArray(saved.languages) ? saved.languages : [],
+      otherLanguage: typeof saved.otherLanguage === "string" ? saved.otherLanguage : "",
+      domainPreference: saved.domainPreference || fresh.domainPreference,
+    };
   } catch {
     return fresh;
   }
 }
 
+const subscribeNoop = () => () => {};
+
 export function OnboardingForm(props: Props) {
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  if (!mounted) {
+    return <div className="pane intake-pane text-chrome">Loading…</div>;
+  }
+  return <OnboardingFormBody {...props} />;
+}
+
+function OnboardingFormBody(props: Props) {
   const o = useOnboardingCopy();
-  const [data, setData] = useState<OnboardingDetails>(() => loadFromStorage(props));
+  const [data, setData] = useState<OnboardingDraft>(() => loadFromStorage(props));
   const [openTile, setOpenTile] = useState(0);
   const [state, setState] = useState<"editing" | "sending" | "sent" | "failed">("editing");
   const [showProblems, setShowProblems] = useState(false);
@@ -114,9 +176,27 @@ export function OnboardingForm(props: Props) {
     }
   }, [data]);
 
-  const patch = (partial: Partial<OnboardingDetails>) => setData((d) => ({ ...d, ...partial }));
+  const patch = (partial: Partial<OnboardingDraft>) => setData((d) => ({ ...d, ...partial }));
   const patchMember = (i: number, partial: Partial<TeamMember>) =>
     setData((d) => ({ ...d, team: d.team.map((m, idx) => (idx === i ? { ...m, ...partial } : m)) }));
+
+  const pickBusinessType = (typeId: string) => {
+    setData((d) => {
+      const canPrefill = d.team.length === 1 && isUntouchedPreset(d.team[0].services);
+      const nextTeam = canPrefill
+        ? [{ ...d.team[0], services: copyServices(STARTER_SERVICES[typeId] ?? []) }]
+        : d.team;
+      return { ...d, businessType: typeId, team: nextTeam };
+    });
+  };
+
+  const toggleLanguage = (lang: string) => {
+    if (data.languages.includes(lang)) {
+      patch({ languages: data.languages.filter((l) => l !== lang) });
+    } else if (data.languages.length < EXTRAS.includedLanguages) {
+      patch({ languages: [...data.languages, lang] });
+    }
+  };
 
   const addMember = () => {
     setData((d) => {
@@ -130,11 +210,16 @@ export function OnboardingForm(props: Props) {
     setOpenTile(Math.max(0, i - 1));
   };
 
+  const resolvedLanguages = data.languages.map((l) => (l === "Other" ? data.otherLanguage.trim() || "Other" : l));
+  const payloadForValidation: OnboardingDetails = { ...data, languages: resolvedLanguages };
+
   // Unnamed tiles are dropped by cleanOnboarding, so check names here, tile by tile.
   const unnamed = data.team.map((m, i) => (m.name.trim() === "" ? i + 1 : 0)).filter(Boolean);
   const problems = [
     ...unnamed.map((n) => o.unnamed(n)),
-    ...onboardingProblems(cleanOnboarding(data), o.problems, o.days).filter((p) => !(unnamed.length > 0 && p === o.problems.noTeam)),
+    ...onboardingProblems(cleanOnboarding(payloadForValidation), o.problems, o.days).filter(
+      (p) => !(unnamed.length > 0 && p === o.problems.noTeam),
+    ),
   ];
 
   const handleSubmit = async () => {
@@ -147,10 +232,11 @@ export function OnboardingForm(props: Props) {
       const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, sessionId: props.sessionId ?? "" }),
+        body: JSON.stringify({ ...payloadForValidation, sessionId: props.sessionId ?? "" }),
       });
       if (!res.ok) throw new Error(String(res.status));
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(ONBOARDING_SEED_KEY);
       setState("sent");
     } catch {
       setState("failed");
@@ -168,12 +254,15 @@ export function OnboardingForm(props: Props) {
     );
   }
 
+  const showWebsitePrefs = props.paidPlan !== "ai_only";
+
   return (
     <div className="pane intake-pane">
       <h2 className="display text-2xl mb-1 text-ice">{o.title}</h2>
       <p className="text-chrome mb-6 text-sm">{o.lead}</p>
       <TalkToPerson />
 
+      {/* Business identity */}
       <div className="onb-two">
         <div className="intake-field">
           <label className="intake-label" htmlFor="onb-business">{o.businessName}</label>
@@ -187,7 +276,126 @@ export function OnboardingForm(props: Props) {
         </div>
       </div>
 
-      <h3 className="text-ice font-semibold mb-1 mt-2">{o.teamTitle}</h3>
+      {/* About your business (moved from /request, WEB-053) */}
+      <h3 className="text-ice font-semibold mb-1 mt-4">{o.businessTitle}</h3>
+      <p className="text-chrome mb-3 text-sm">{o.businessTypeLead}</p>
+      <div className="intake-type-grid mb-5" role="group" aria-label={o.businessTypeLabel}>
+        {BUSINESS_TYPES.map((bt) => (
+          <button
+            key={bt.id}
+            type="button"
+            aria-pressed={data.businessType === bt.id}
+            className={`intake-type-btn${data.businessType === bt.id ? " selected" : ""}`}
+            onClick={() => pickBusinessType(bt.id)}
+          >
+            <span className="intake-type-icon">{bt.icon}</span>
+            {o.types[bt.id]}
+          </button>
+        ))}
+      </div>
+
+      <div className="onb-two">
+        <div className="intake-field">
+          <label className="intake-label" htmlFor="onb-city">{o.city}</label>
+          <input id="onb-city" className="intake-input" type="text" placeholder={o.cityPh} maxLength={120}
+            value={data.city} onChange={(e) => patch({ city: e.target.value })} />
+        </div>
+        <div className="intake-field">
+          <label className="intake-label" htmlFor="onb-instagram">{o.instagram}</label>
+          <input id="onb-instagram" className="intake-input" type="text" placeholder={o.instagramPh} maxLength={100}
+            value={data.instagram} onChange={(e) => patch({ instagram: e.target.value })} />
+        </div>
+      </div>
+
+      <div className="intake-field">
+        <label className="intake-label" htmlFor="onb-address">{o.address}</label>
+        <AddressField id="onb-address" value={data.address} placeholder={o.addressPh} onChange={(address) => patch({ address })} />
+        <span className="text-chrome text-xs">{o.addressNote}</span>
+      </div>
+
+      <div className="intake-field">
+        <label className="intake-label" htmlFor="onb-tax">{o.taxInfo}</label>
+        <input id="onb-tax" className="intake-input" type="text" placeholder={o.taxInfoPh} maxLength={100}
+          value={data.taxInfo} onChange={(e) => patch({ taxInfo: e.target.value })} />
+      </div>
+
+      {/* Website preferences (moved from /request, WEB-053) */}
+      {showWebsitePrefs && (
+        <>
+          <h3 className="text-ice font-semibold mb-1 mt-6">{o.websiteTitle}</h3>
+          <p className="text-ice font-semibold text-sm mb-1 mt-3">{o.langTitle}</p>
+          <p className="text-chrome text-xs mb-2">{o.langBody}</p>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {LANGUAGES.map((lang) => {
+              const on = data.languages.includes(lang);
+              const full = !on && data.languages.length >= EXTRAS.includedLanguages;
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={full}
+                  className={`btn text-sm ${on ? "btn-primary" : "btn-glass"}`}
+                  onClick={() => toggleLanguage(lang)}
+                >
+                  {on ? "✓ " : ""}{o.langNames[lang] ?? lang}
+                </button>
+              );
+            })}
+          </div>
+          {data.languages.includes("Other") && (
+            <input
+              className="intake-input mb-3"
+              placeholder={o.otherLangPh}
+              maxLength={40}
+              value={data.otherLanguage}
+              onChange={(e) => patch({ otherLanguage: e.target.value })}
+            />
+          )}
+
+          <p className="text-ice font-semibold text-sm mb-2 mt-4">{o.domainTitle}</p>
+          <div className="grid gap-3 mb-3">
+            <Choice selected={data.domainPreference === "subdomain"} onClick={() => patch({ domainPreference: "subdomain", domainName: "" })}>
+              <span className="text-ice font-semibold text-sm block">{o.domainSubdomain}</span>
+              <span className="text-chrome text-sm">{o.domainSubdomainBody}</span>
+            </Choice>
+            <Choice selected={data.domainPreference === "own"} onClick={() => patch({ domainPreference: "own" })}>
+              <span className="text-ice font-semibold text-sm block">{o.domainOwn}</span>
+              <span className="text-chrome text-sm">{o.domainOwnBody}</span>
+            </Choice>
+            <Choice selected={data.domainPreference === "managed"} onClick={() => patch({ domainPreference: "managed" })}>
+              <span className="text-ice font-semibold text-sm block">{o.domainManaged}</span>
+              <span className="text-chrome text-sm">{o.domainManagedBody}</span>
+            </Choice>
+          </div>
+          {data.domainPreference === "own" && (
+            <input
+              id="onb-domain-own"
+              className="intake-input mb-3"
+              placeholder={o.domainOwnPh}
+              maxLength={200}
+              value={data.domainName}
+              onChange={(e) => patch({ domainName: e.target.value })}
+            />
+          )}
+          {data.domainPreference === "managed" && (
+            <div className="mb-3">
+              <input
+                id="onb-domain-wanted"
+                className="intake-input mb-1"
+                placeholder={o.domainWantedPh}
+                maxLength={200}
+                value={data.domainName}
+                onChange={(e) => patch({ domainName: e.target.value })}
+              />
+              <p className="text-chrome text-xs m-0">{o.domainWantedNote}</p>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Team, hours, services and prices */}
+      <h3 className="text-ice font-semibold mb-1 mt-6">{o.teamTitle}</h3>
       <p className="text-chrome mb-4 text-sm">{o.teamLead}</p>
 
       <div className="onb-tiles">
@@ -212,7 +420,15 @@ export function OnboardingForm(props: Props) {
         )}
       </div>
 
+      {/* Referral (moved from /request, WEB-053) */}
       <div className="intake-field mt-6">
+        <label className="intake-label" htmlFor="onb-referrer">{o.referrer}</label>
+        <input id="onb-referrer" className="intake-input" type="text" placeholder={o.referrerPh} maxLength={120}
+          value={data.referrer} onChange={(e) => patch({ referrer: e.target.value })} />
+        <span className="text-chrome text-xs">{o.referrerNote}</span>
+      </div>
+
+      <div className="intake-field mt-4">
         <label className="intake-label" htmlFor="onb-notes">{o.notes}</label>
         <textarea id="onb-notes" className="intake-input" rows={3} maxLength={2000}
           placeholder={o.notesPh}
@@ -237,6 +453,20 @@ export function OnboardingForm(props: Props) {
         </button>
       </div>
     </div>
+  );
+}
+
+function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      className="pane p-4 text-left w-full"
+      style={selected ? { borderColor: "var(--accent)", boxShadow: "0 0 0 2px var(--accent)" } : undefined}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -321,7 +551,7 @@ function CopyFrom({ id, what, others, onCopy }: { id: string; what: string; othe
   const [from, setFrom] = useState(others[0]?.i ?? 0);
   const [done, setDone] = useState(false);
   if (others.length === 0) return null;
-  const source = others.find((o) => o.i === from) ?? others[0];
+  const source = others.find((item) => item.i === from) ?? others[0];
   return (
     <label className="onb-copy" htmlFor={id}>
       <input
@@ -342,7 +572,7 @@ function CopyFrom({ id, what, others, onCopy }: { id: string; what: string; othe
         onChange={(e) => {
           const next = Number(e.target.value);
           setFrom(next);
-          const picked = others.find((o) => o.i === next);
+          const picked = others.find((item) => item.i === next);
           if (done && picked) onCopy(picked.m);
         }}
       >

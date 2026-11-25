@@ -84,6 +84,9 @@ describe("order copy (WEB-039)", () => {
       expect(c.s2.hideDetails.length).toBeGreaterThan(0);
       expect(c.s2.seeDemos.length).toBeGreaterThan(0);
       expect(c.s2.tileBarLabel("Website").length).toBeGreaterThan(0);
+      expect(c.s1.businessName.length).toBeGreaterThan(0);
+      expect(c.s2.addPriority.length).toBeGreaterThan(0);
+      expect(c.s2.addDomain.length).toBeGreaterThan(0);
       expect(c.s4.priorityBody).not.toMatch(/CHRISTMAS/i);
       expect(c.s4.logoAds).toMatch(/from \$49|à partir de 49 \$|desde \$49/);
     });

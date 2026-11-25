@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { track } from "@/lib/analytics";
-import { useState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { NOTES_MAX } from "@/lib/checkout";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
@@ -33,12 +33,14 @@ import {
 } from "@/lib/pricing";
 
 // ── Types ──────────────────────────────────────────────────────────
-// The paid intake collects only what we need to sign the business up and charge them.
-// Services, team and hours are gathered after payment, in the onboarding form (ADR 0011).
-// Two plans: the website package (AI receptionist optional) or the AI receptionist alone (ADR 0012).
+// WEB-053 (3 steps: Plan -> Contact -> Pay).
+// The paid intake collects only what we need to choose a plan, reach the owner, and charge them.
+// Business type, city, address, Instagram, tax number, languages, domain name, team, hours and
+// services are collected after payment on /onboarding (ADR 0011, WEB-053).
 interface IntakeData {
   /** Empty until the person picks one: nothing is pre-selected (Twilio 30508). */
   plan: Plan | "";
+  /** Preserved from older drafts if present; collected on /onboarding for new orders. */
   businessType: string;
   businessName: string;
   ownerName: string;
@@ -51,34 +53,21 @@ interface IntakeData {
   address: string;
   taxInfo: string;
   notes: string;
-  /** The "Need something else?" box on step 2; sent with the order as part of the notes. Old drafts lack it. */
+  /** The "Need something else?" box on step 1; sent with the order as part of the notes. */
   customRequest: string;
-  /** "ai_receptionist" (website plans) and "ai_premium". The retired "animated" and "ai_booking" are stripped. */
+  /** "ai_receptionist" (website plans) and "ai_premium". Retired "animated" and "ai_booking" are stripped. */
   addons: string[];
   /** Extra team members beyond the one included (booking plan only, 0..TEAM_MEMBERS.maxExtra). */
   teamMembers: number;
   delivery: Delivery;
   domain: DomainChoice;
   ownDomain: string;
-  /** The .ca name they would like, when we register it for them. */
   wantedDomain: string;
-  /** Up to two included; "Other" asks which. */
   languages: string[];
   otherLanguage: string;
   referrer: string;
   promoCode: string;
 }
-
-const BUSINESS_TYPES = [
-  { id: "barbershop", label: "Barbershop", icon: "✂️" },
-  { id: "hair_salon", label: "Hair Salon", icon: "💇" },
-  { id: "nail_studio", label: "Nail Studio", icon: "💅" },
-  { id: "dental", label: "Dental", icon: "🦷" },
-  { id: "auto_detailing", label: "Auto Detailing", icon: "🚗" },
-  { id: "other", label: "Other", icon: "🏪" },
-];
-
-const LANGUAGES = ["English", "French", "Spanish", "Other"];
 
 /** Longest "Need something else?" text; with the "Custom request: " label it leaves room in NOTES_MAX. */
 const CUSTOM_REQUEST_MAX = 600;
@@ -92,8 +81,8 @@ function notesForCheckout(data: IntakeData): string {
   return head ? `${head}\n\n${tail}` : tail;
 }
 
-const TOTAL_STEPS = 5;
-// v3: steps were renumbered (contact details first, 2026-11-10); older drafts are dropped.
+const TOTAL_STEPS = 3;
+// Kept as v4 so in-progress drafts keep their typed contact/plan fields across the 5->3 step change.
 const STORAGE_KEY = "bookfront_intake_v4";
 
 const defaultData = (): IntakeData => ({
@@ -122,7 +111,26 @@ const defaultData = (): IntakeData => ({
   promoCode: "",
 });
 
-// ── Component ──────────────────────────────────────────────────────
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// ── Step validation ────────────────────────────────────────────────
+function stepIsValid(step: number, data: IntakeData): boolean {
+  switch (step) {
+    case 1:
+      return !!data.plan;
+    case 2:
+      return !!(
+        data.ownerName.trim() &&
+        data.businessName.trim() &&
+        EMAIL_RE.test(data.email.trim()) &&
+        data.phone.replace(/\D/g, "").length >= 10
+      );
+    default:
+      return true;
+  }
+}
+
+// ── Draft & ?plan= loading ─────────────────────────────────────────
 function loadFromStorage(): { data: IntakeData; step: number } {
   if (typeof window === "undefined") return { data: defaultData(), step: 1 };
   try {
@@ -135,31 +143,44 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     data.customRequest = typeof data.customRequest === "string" ? data.customRequest.slice(0, CUSTOM_REQUEST_MAX) : "";
     // "animated" is no longer offered and "ai_booking" is part of the AI plan: drop them from old drafts.
     data.addons = (Array.isArray(data.addons) ? data.addons : []).filter((a) => a !== "animated" && a !== AI_BOOKING.key);
-    // /request?plan=ai (from the AI receptionist and Pricing pages) pre-selects the AI-only plan.
+
+    // ?plan=basic|booking|ai (from /pricing and /ai-receptionist) pre-selects that plan and lands on Step 1.
     const wanted = new URLSearchParams(window.location.search).get("plan");
-    if (wanted === "ai") data.plan = "ai_only";
-    // /request?plan=basic (from the Pricing page) pre-selects the Website plan without booking.
-    if (wanted === "basic") data.plan = "website_basic";
-    if (wanted === "booking") data.plan = "website";
-    const step = rawStep ? Number(rawStep) : 1;
+    let fromQuery = false;
+    if (wanted === "ai") {
+      data.plan = "ai_only";
+      fromQuery = true;
+    } else if (wanted === "basic") {
+      data.plan = "website_basic";
+      fromQuery = true;
+    } else if (wanted === "booking") {
+      data.plan = "website";
+      fromQuery = true;
+    }
+
+    if (fromQuery) return { data, step: 1 };
+
+    // Clamp saved step to 1..3 and make sure earlier steps are actually valid (handles older 5-step drafts).
+    const parsed = rawStep ? Number(rawStep) : 1;
+    let step = Number.isFinite(parsed) ? Math.max(1, Math.min(TOTAL_STEPS, Math.floor(parsed))) : 1;
+    if (step >= 2 && !stepIsValid(1, data)) step = 1;
+    if (step >= 3 && !stepIsValid(2, data)) step = 2;
     return { data, step };
   } catch {
     return { data: defaultData(), step: 1 };
   }
 }
 
-/** The languages that will be built, with "Other" replaced by what they typed. */
+/** The languages carried over from any older draft, with "Other" replaced by what they typed. */
 function chosenLanguages(data: IntakeData): string[] {
   return data.languages.map((l) => (l === "Other" ? data.otherLanguage.trim() || "Other" : l));
 }
 
 const subscribeNoop = () => () => {};
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * The form reads its saved draft and the ?plan= link from the browser, so it mounts only after
- * hydration. The server (and the first client paint) render an empty pane, which avoids a
- * server/client mismatch that would otherwise ignore ?plan=ai and saved drafts.
+ * The form reads its saved draft and the ?plan= link from the browser, so it mounts the live state
+ * after hydration. The server (and first paint) render Step 1 cleanly with no layout shift.
  */
 export function IntakeForm() {
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
@@ -167,18 +188,13 @@ export function IntakeForm() {
   return <IntakeFormBody />;
 }
 
-/**
- * What the server sends: step 1 exactly as a new visitor sees it, so the contact fields and the
- * empty SMS box are in the page's HTML (carrier reviewers, slow phones). Swapped for the live form
- * on hydration; anything typed in the meantime is carried over (readFirstPaintValues).
- */
 function IntakeFirstPaint() {
   const c = useIntakeCopy();
   const noop = () => {};
   return (
     <div className="pane intake-pane">
       <ProgressBar step={1} />
-      <StepContact data={defaultData()} patch={noop} />
+      <StepPlan data={defaultData()} patch={noop} now={0} />
       <div className="intake-nav">
         <span />
         <button className="btn btn-primary" disabled>{c.continue}</button>
@@ -201,20 +217,11 @@ function ProgressBar({ step }: { step: number }) {
   );
 }
 
-/** Text typed into the server-rendered step 1 before the page finished loading. Never the SMS box. */
-function readFirstPaintValues(): Partial<IntakeData> {
-  const v = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value?.trim() ?? "";
-  const out: Partial<IntakeData> = {};
-  if (v("owner-name")) out.ownerName = v("owner-name");
-  if (v("email")) out.email = v("email");
-  if (v("phone")) out.phone = v("phone");
-  return out;
-}
-
 function IntakeFormBody() {
   const c = useIntakeCopy();
-  const [step, setStep] = useState(() => loadFromStorage().step);
-  const [data, setData] = useState<IntakeData>(() => ({ ...loadFromStorage().data, ...readFirstPaintValues() }));
+  const [initial] = useState(() => loadFromStorage());
+  const [step, setStep] = useState(initial.step);
+  const [data, setData] = useState<IntakeData>(initial.data);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -230,8 +237,12 @@ function IntakeFormBody() {
 
   const patch = (partial: Partial<IntakeData>) => setData((d) => ({ ...d, ...partial }));
 
-  const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS));
-  const back = () => setStep((s) => Math.max(s - 1, 1));
+  const goTo = (nextStep: number) => {
+    setStep(nextStep);
+    if (typeof window !== "undefined") window.scrollTo(0, 0);
+  };
+  const next = () => goTo(Math.min(step + 1, TOTAL_STEPS));
+  const back = () => goTo(Math.max(step - 1, 1));
 
   const clearStorage = () => {
     localStorage.removeItem(STORAGE_KEY);
@@ -241,12 +252,13 @@ function IntakeFormBody() {
   const handleSubmit = async () => {
     if (submitting) return;
     setSubmitting(true);
-    // Carry only the (non-sensitive) business type to the onboarding form, which pre-fills
-    // starter services from it. The intake draft (with personal details) is cleared below.
-    try {
-      localStorage.setItem(ONBOARDING_SEED_KEY, JSON.stringify({ businessType: data.businessType }));
-    } catch {
-      // storage blocked — onboarding just falls back to its generic default
+    // If an older draft carried a businessType, keep seeding /onboarding; otherwise leave onboarding to ask.
+    if (data.businessType) {
+      try {
+        localStorage.setItem(ONBOARDING_SEED_KEY, JSON.stringify({ businessType: data.businessType }));
+      } catch {
+        // storage blocked — onboarding falls back cleanly
+      }
     }
     try {
       track("begin_checkout", { plan: String(data.plan) });
@@ -255,11 +267,11 @@ function IntakeFormBody() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           plan: data.plan as Plan, // step 1 cannot be passed without a plan
-          businessName: data.businessName,
+          businessName: data.businessName.trim(),
           businessType: data.businessType,
-          ownerName: data.ownerName,
-          email: data.email,
-          phone: data.phone,
+          ownerName: data.ownerName.trim(),
+          email: data.email.trim(),
+          phone: data.phone.trim(),
           smsOptIn: data.smsOptIn,
           city: data.city,
           instagram: data.instagram,
@@ -268,8 +280,8 @@ function IntakeFormBody() {
           notes: notesForCheckout(data),
           addons: data.addons.filter((a) => a !== "animated" && a !== AI_BOOKING.key),
           teamMembers: data.plan === "website" ? data.teamMembers : 0,
-          delivery: data.delivery,
-          domain: data.domain,
+          delivery: data.plan === "ai_only" ? "standard" : data.delivery,
+          domain: data.plan === "ai_only" ? "subdomain" : data.domain,
           ownDomain: data.ownDomain,
           wantedDomain: data.wantedDomain,
           languages: chosenLanguages(data),
@@ -292,9 +304,9 @@ function IntakeFormBody() {
           return;
         }
       }
-      // 501 (Stripe not configured yet) or any error → show the local confirmation.
+      // 501 (Stripe not configured yet) or any error -> show the local confirmation.
     } catch {
-      // network error → fall back too
+      // network error -> fall back too
     }
     clearStorage();
     setSubmitted(true);
@@ -307,22 +319,20 @@ function IntakeFormBody() {
     <div className="pane intake-pane">
       <ProgressBar step={step} />
 
-      {step === 1 && <StepContact data={data} patch={patch} />}
-      {step === 2 && <StepPlanAndType data={data} patch={patch} />}
-      {step === 3 && <StepBusinessInfo data={data} patch={patch} />}
-      {step === 4 && (data.plan !== "ai_only" ? <StepWebsiteOptions data={data} patch={patch} /> : <StepAIOptions data={data} patch={patch} />)}
-      {step === 5 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />}
+      {step === 1 && <StepPlan data={data} patch={patch} />}
+      {step === 2 && <StepContact data={data} patch={patch} />}
+      {step === 3 && <StepReviewPay data={data} patch={patch} onSubmit={handleSubmit} onBack={back} submitting={submitting} />}
 
-      {step > 1 && step < TOTAL_STEPS && <RunningTotal data={data} />}
+      {step === 2 && <RunningTotal data={data} />}
 
       {step < TOTAL_STEPS && (
         <div className="intake-nav">
           {step > 1 ? (
-            <button className="btn btn-glass" onClick={back}>{c.back}</button>
+            <button type="button" className="btn btn-glass" onClick={back}>{c.back}</button>
           ) : (
             <span />
           )}
-          <button className="btn btn-primary" onClick={next} disabled={!stepIsValid(step, data)}>
+          <button type="button" className="btn btn-primary" onClick={next} disabled={!stepIsValid(step, data)}>
             {step === TOTAL_STEPS - 1 ? c.reviewPay : c.continue}
           </button>
         </div>
@@ -331,32 +341,7 @@ function IntakeFormBody() {
   );
 }
 
-// ── Step validation ────────────────────────────────────────────────
-function stepIsValid(step: number, data: IntakeData): boolean {
-  switch (step) {
-    case 1: return !!(data.ownerName.trim() && EMAIL_RE.test(data.email.trim()) && data.phone.replace(/\D/g, "").length >= 10);
-    case 2: return !!data.plan && !!data.businessType;
-    case 3: return !!(data.businessName && data.city);
-    case 4: return data.plan === "ai_only" || data.languages.length > 0;
-    default: return true;
-  }
-}
-
-// ── Shared bits ────────────────────────────────────────────────────
-function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      className="pane p-4 text-left w-full"
-      style={selected ? { borderColor: "var(--accent)", boxShadow: "0 0 0 2px var(--accent)" } : undefined}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  );
-}
-
+// ── Shared pricing helpers ─────────────────────────────────────────
 /** A price, with the regular price crossed out beside it when the code lowers it. */
 function Price({ regular, payable, suffix = "", plus = false }: { regular: number; payable: number; suffix?: string; plus?: boolean }) {
   const c = useIntakeCopy();
@@ -379,8 +364,8 @@ function quoteOf(data: IntakeData, code: string = data.promoCode) {
   return computeQuote({
     plan: (data.plan || "website") as Plan,
     addons: data.addons,
-    delivery: data.delivery,
-    domain: data.domain,
+    delivery: data.plan === "ai_only" ? "standard" : data.delivery,
+    domain: data.plan === "ai_only" ? "subdomain" : data.domain,
     teamMembers: data.teamMembers,
     code,
   });
@@ -390,7 +375,7 @@ const cents = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * A quote line's label in this language, with "× 3" for several extra team members. Once the
- * business name is known, the AI lines read "Custom AI receptionist for {name}" (Harry, 2026-11-19).
+ * business name is known, the AI lines read "Custom AI Receptionist for {name}" (Harry, 2026-11-19).
  */
 function lineLabel(c: ReturnType<typeof useIntakeCopy>, l: AnyQuoteLine, business: string, codeApplied = false): string {
   const biz = business.trim();
@@ -402,7 +387,7 @@ function lineLabel(c: ReturnType<typeof useIntakeCopy>, l: AnyQuoteLine, busines
   return `${text}${(l.quantity ?? 1) > 1 ? ` × ${l.quantity}` : ""}`;
 }
 
-/** Steps 2 to 4: what the choices so far add up to. */
+/** Step 2: what the choices on Step 1 add up to. */
 function RunningTotal({ data }: { data: IntakeData }) {
   const c = useIntakeCopy();
   if (!data.plan) return null;
@@ -429,150 +414,7 @@ function RunningTotal({ data }: { data: IntakeData }) {
   );
 }
 
-/** Street address with suggestions from Google (Canada). Typing freely always works. */
-function AddressField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const c = useIntakeCopy();
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [open, setOpen] = useState(false);
-  const session = useRef("");
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastPicked = useRef("");
-
-  const lookUp = (text: string) => {
-    if (timer.current) clearTimeout(timer.current);
-    if (text.trim().length < 4 || text === lastPicked.current) {
-      setSuggestions([]);
-      return;
-    }
-    timer.current = setTimeout(async () => {
-      try {
-        if (!session.current) session.current = crypto.randomUUID();
-        const res = await fetch(`/api/places/autocomplete?q=${encodeURIComponent(text)}&session=${session.current}`);
-        if (!res.ok) return;
-        const body = (await res.json()) as { suggestions?: string[] };
-        setSuggestions(body.suggestions ?? []);
-        setOpen(true);
-      } catch {
-        // No suggestions: the person just types the address.
-      }
-    }, 350);
-  };
-
-  return (
-    <div className="intake-suggest">
-      <input id="address" className="intake-input" type="text" placeholder={c.s3.addressPh} maxLength={200}
-        autoComplete="off" role="combobox" aria-expanded={open && suggestions.length > 0} aria-controls="address-suggestions"
-        value={value}
-        onChange={(e) => { onChange(e.target.value); lookUp(e.target.value); }}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
-        onFocus={() => setOpen(true)} />
-      {open && suggestions.length > 0 && (
-        <ul id="address-suggestions" className="intake-suggest-list" role="listbox">
-          {suggestions.map((text) => (
-            <li key={text} role="option" aria-selected={false}>
-              <button type="button" onMouseDown={(e) => e.preventDefault()}
-                onClick={() => { lastPicked.current = text; session.current = ""; onChange(text); setSuggestions([]); setOpen(false); }}>
-                {text}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-/**
- * What the order includes, built from what is ticked (Harry, 2026-11-20): the Business website
- * leaves out online booking and reminders, the booking plan shows them without "(with the
- * booking plan)", changes match the plan, and the AI receptionist's first two rows join when it
- * is ticked.
- */
-function websiteIncluded(c: ReturnType<typeof useIntakeCopy>, booking: boolean, ai: boolean): [string, string, string][] {
-  const rows = c.includedWebsite
-    .filter(([icon]) => booking || (icon !== "📅" && icon !== "✉️"))
-    .map(([icon, title, body]): [string, string, string] =>
-      icon === "✏️" ? [icon, title, booking ? c.changesBooking : c.changesBasic] : [icon, title.replace(/\s*\([^)]*\)$/, ""), body]);
-  return ai ? [...rows, ...c.includedAi.slice(0, 2)] : rows;
-}
-
-function IncludedList({ items }: { items: [string, string, string][] }) {
-  return (
-    <div className="pane p-4 mb-2">
-      <ul className="flex flex-col gap-2 m-0 list-none p-0">
-        {items.map(([icon, title, body]) => (
-          <li key={title} className="flex items-start gap-3">
-            <span aria-hidden>{icon}</span>
-            <span className="text-sm">
-              <span className="text-ice font-semibold">{title}</span>
-              <span className="text-chrome"> — {body}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/**
- * An add-on with a real checkbox. Ticking it opens what's included right underneath; the arrow
- * opens or closes those details without changing the choice.
- */
-function AddonCard({
-  title, summary, price, checked, onToggle, details, children,
-}: {
-  title: string;
-  summary: string;
-  price: ReactNode;
-  checked: boolean;
-  onToggle: () => void;
-  details: string[];
-  children?: ReactNode;
-}) {
-  const c = useIntakeCopy();
-  const [openOverride, setOpenOverride] = useState<boolean | null>(null);
-  const open = openOverride ?? checked;
-  return (
-    <div className={`pane intake-addon${checked ? " is-on" : ""}`}>
-      <label className="intake-addon-main">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={() => {
-            setOpenOverride(null);
-            onToggle();
-          }}
-        />
-        <span className="intake-addon-text">
-          <span className="text-ice font-semibold text-sm block">{title}</span>
-          <span className="text-chrome text-sm">{summary}</span>
-        </span>
-        <span className="text-right shrink-0">{price}</span>
-      </label>
-      <button type="button" className="intake-addon-toggle" aria-expanded={open} onClick={() => setOpenOverride(!open)}>
-        {c.s4.detailsToggle} <span aria-hidden>{open ? "▲" : "▼"}</span>
-      </button>
-      {open && (
-        <div className="intake-addon-details">
-          <ul className="portal-list portal-list-yes">
-            {details.map((item) => <li key={item}>{item}</li>)}
-          </ul>
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Step 2: Plan + business type ───────────────────────────────────
-// A build-your-plan grid, like a computer maker's configurator (Harry, 2026-11-17): one row per
-// product, the plain version on the left and its upgrade on the right, with a summary beside it
-// that says what is paid today and from which date the monthly fee runs (ADR 0020).
-
-/**
- * One price line on a tile: a label ("Setup, one time", "Monthly"), the price, and with CHRISTMAS
- * the regular price crossed out before it. Always the tile's OWN price, never a running total.
- */
+// ── Step 1: Plan ───────────────────────────────────────────────────
 interface TilePriceRow {
   label: string;
   now: string;
@@ -724,20 +566,18 @@ function ConfigTile({
 }
 
 /**
- * The order summary beside the grid (ADR 0021): "Today" and "Monthly" without a code (setup +
- * first month, then monthly from next month); "Today" and "From month 13" with CHRISTMAS (setup +
- * 12 prepaid months), with the first-year saving. The CHRISTMAS box here sets the same code as the
- * field on the last step. Then the price lock and the bonuses. Dates are worked out from today.
+ * The order summary beside the grid (ADR 0021): "Today" and "Monthly" without a code; "Today" and
+ * "From month 13" with CHRISTMAS (setup + 12 prepaid months). The CHRISTMAS box here sets the same
+ * code as the field on Step 3 (Pay).
  */
-function PlanSummary({ data, patch }: StepProps) {
+function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
   const c = useIntakeCopy();
   const $ = c.$;
-  const offerOpen = isChristmasCode("CHRISTMAS");
+  const offerOpen = isChristmasCode("CHRISTMAS", now);
   const months = CHRISTMAS_PREPAID_MONTHS;
-  const coded = isChristmasCode(data.promoCode);
+  const coded = isChristmasCode(data.promoCode, now);
   const toggleCode = () => patch({ promoCode: coded ? "" : "CHRISTMAS" });
   if (!data.plan) {
-    // The code box stays here with nothing picked, so a ticked code can always be unticked.
     return (
       <aside className="pane cfg-summary">
         <p className="cfg-sum-title">{c.sum.yourPlan}</p>
@@ -766,7 +606,6 @@ function PlanSummary({ data, patch }: StepProps) {
         : c.sum.minutes(AI.baseMinutes)
       : "",
   ].filter(Boolean);
-  /** Every line of the order with its own price: setups, then monthly fees per month. */
   const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName, q.codeApplied);
   const lines = [
     ...q.allDueNowLines.map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "" })),
@@ -836,7 +675,7 @@ function PlanSummary({ data, patch }: StepProps) {
   );
 }
 
-/** The bonus box: styled like the upgrade tiles so it stands apart from the prices. */
+/** The bonus box inside PlanSummary. */
 function Bonuses({ website }: { website: boolean }) {
   const c = useIntakeCopy();
   return (
@@ -857,7 +696,7 @@ function Bonuses({ website }: { website: boolean }) {
 type TileId = "basic" | "booking" | "ai";
 const TILE_PLAN: Record<TileId, Plan> = { basic: "website_basic", booking: "website", ai: "ai_only" };
 
-function StepPlanAndType({ data, patch }: StepProps) {
+function StepPlan({ data, patch, now }: StepProps & { now?: number }) {
   const c = useIntakeCopy();
   const t = c.s2;
   const $ = c.$;
@@ -867,14 +706,12 @@ function StepPlanAndType({ data, patch }: StepProps) {
   const wantsWebsite = site !== "";
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
   const premium = wantsAI && data.addons.includes("ai_premium");
-  const code = isChristmasCode(data.promoCode);
-  const offerOpen = isChristmasCode("CHRISTMAS");
+  const priority = wantsWebsite && data.delivery === "priority";
+  const managedDomain = wantsWebsite && data.domain === "managed";
+  const code = isChristmasCode(data.promoCode, now);
+  const offerOpen = isChristmasCode("CHRISTMAS", now);
   const months = CHRISTMAS_PREPAID_MONTHS;
 
-  /**
-   * Every choice writes the whole selection, so the plan and add-ons can never disagree.
-   * The retired "animated" and "ai_booking" add-ons are always dropped (the AI plan includes booking).
-   */
   const set = (next: { site: "" | "website" | "website_basic"; ai: boolean; premium: boolean }) => {
     const keep = data.addons.filter((a) => !["animated", "ai_receptionist", "ai_premium", AI_BOOKING.key].includes(a));
     const addons = [
@@ -884,7 +721,7 @@ function StepPlanAndType({ data, patch }: StepProps) {
     ];
     const teamMembers = next.site === "website" ? data.teamMembers : 0;
     if (next.site) patch({ plan: next.site, addons, teamMembers });
-    else if (next.ai) patch({ plan: "ai_only", addons, teamMembers: 0 });
+    else if (next.ai) patch({ plan: "ai_only", addons, teamMembers: 0, delivery: "standard", domain: "subdomain" });
     else patch({ plan: "", addons: [], teamMembers: 0 });
   };
   const pickTile = (id: TileId) => {
@@ -895,11 +732,6 @@ function StepPlanAndType({ data, patch }: StepProps) {
   };
 
   const mo = c.perMonth;
-  /**
-   * A tile's own price (ADR 0021), the same whatever else is ticked. Without the code: setup, then
-   * monthly, and what the first year costs with CHRISTMAS. With the code: each line crossed out ->
-   * discounted, then what the tile adds to today's charge (setup + 12 months) and the fee from month 13.
-   */
   const tilePrice = (setup: number, monthly: number, plus = false): { rows: TilePriceRow[]; sub?: string } => {
     const sign = plus ? "+" : "";
     const setupLabel = plus ? t.noteSetupAdd : t.noteSetup;
@@ -1021,6 +853,40 @@ function StepPlanAndType({ data, patch }: StepProps) {
                   </div>
                 </div>
               )}
+              {wantsWebsite && (
+                <label className={`cfg-check${priority ? " is-on" : ""}`}>
+                  <input
+                    type="checkbox"
+                    checked={priority}
+                    onChange={() => patch({ delivery: priority ? "standard" : "priority" })}
+                  />
+                  <span className="cfg-check-text">
+                    <strong>{t.addPriority}</strong>
+                    <span>{t.addPriorityBody}</span>
+                    <span className="cfg-check-price">
+                      <span className="nowrap"><strong>+{$(PRICING.priorityFee)}</strong></span>
+                    </span>
+                  </span>
+                </label>
+              )}
+              {wantsWebsite && (
+                <label className={`cfg-check${managedDomain ? " is-on" : ""}`}>
+                  <input
+                    type="checkbox"
+                    checked={managedDomain}
+                    onChange={() => patch({ domain: managedDomain ? "subdomain" : "managed" })}
+                  />
+                  <span className="cfg-check-text">
+                    <strong>{t.addDomain}</strong>
+                    <span>{t.addDomainBody}</span>
+                    <span className="cfg-check-price">
+                      <span className="nowrap">
+                        <Price plus regular={EXTRAS.managedDomainMonthly} payable={withCode(data, EXTRAS.managedDomainMonthly)} suffix="/mo" />
+                      </span>
+                    </span>
+                  </span>
+                </label>
+              )}
             </section>
           )}
 
@@ -1046,32 +912,16 @@ function StepPlanAndType({ data, patch }: StepProps) {
         </div>
 
         <div className="cfg-side">
-          <PlanSummary data={data} patch={patch} />
+          <PlanSummary data={data} patch={patch} now={now} />
         </div>
-      </div>
-
-      <h3 className="text-ice font-semibold mb-1 mt-6">{t.typeTitle}</h3>
-      <p className="text-chrome mb-4 text-sm">{t.typeLead}</p>
-      <div className="intake-type-grid">
-        {BUSINESS_TYPES.map((bt) => (
-          <button
-            key={bt.id}
-            className={`intake-type-btn${data.businessType === bt.id ? " selected" : ""}`}
-            onClick={() => patch({ businessType: bt.id })}
-          >
-            <span className="intake-type-icon">{bt.icon}</span>
-            {c.types[bt.id]}
-          </button>
-        ))}
       </div>
     </>
   );
 }
 
-// ── Step 1: Contact details + optional SMS opt-in ─────────────────
-// Industry-standard placement: the optional, unticked SMS box sits right under the mobile
-// number, on the first screen, in the server HTML (Twilio 30506/30508, docs/19). One form, one
-// phone number: nobody is sent to a second page and nothing has to be typed twice.
+// ── Step 2: Contact details + optional SMS opt-in ──────────────────
+// Name, business name, email, mobile phone, and the existing unticked SMS opt-in box
+// right below the mobile field (Twilio-approved wording, docs/19).
 function StepContact({ data, patch }: StepProps) {
   const c = useIntakeCopy();
   return (
@@ -1080,19 +930,24 @@ function StepContact({ data, patch }: StepProps) {
       <p className="text-chrome mb-6 text-sm">{c.s1.lead}</p>
       <div className="intake-field">
         <label className="intake-label" htmlFor="owner-name">{c.s1.name}</label>
-        <input id="owner-name" className="intake-input" type="text" placeholder={c.s1.namePh}
+        <input id="owner-name" className="intake-input" type="text" autoComplete="name" placeholder={c.s1.namePh}
           value={data.ownerName} onChange={(e) => patch({ ownerName: e.target.value })} />
       </div>
       <div className="intake-field">
+        <label className="intake-label" htmlFor="biz-name">{c.s1.businessName}</label>
+        <input id="biz-name" className="intake-input" type="text" autoComplete="organization" placeholder={c.s1.businessNamePh}
+          value={data.businessName} onChange={(e) => patch({ businessName: e.target.value })} />
+      </div>
+      <div className="intake-field">
         <label className="intake-label" htmlFor="email">{c.s1.email}</label>
-        <input id="email" className="intake-input" type="email" placeholder="you@example.com"
+        <input id="email" className="intake-input" type="email" autoComplete="email" placeholder="you@example.com"
           value={data.email} onChange={(e) => patch({ email: e.target.value })} />
       </div>
       <div className="intake-field">
         <label className="intake-label" htmlFor="phone">{c.s1.phone}</label>
-        <input id="phone" className="intake-input" type="tel" placeholder={c.s1.phonePh}
+        <input id="phone" className="intake-input" type="tel" autoComplete="tel" placeholder={c.s1.phonePh}
           value={data.phone} onChange={(e) => patch({ phone: e.target.value })} />
-        {/* SMS opt-in: optional and unticked; signing up never requires it (carrier rule). */}
+        {/* SMS opt-in: optional and unticked; signing up never requires it (carrier rule, docs/19). */}
         <label className="sms-optin-panel mt-3">
           <input type="checkbox" className="sms-optin-box" checked={data.smsOptIn}
             onChange={(e) => patch({ smsOptIn: e.target.checked })} />
@@ -1110,233 +965,7 @@ function StepContact({ data, patch }: StepProps) {
   );
 }
 
-// ── Step 3: Business info ──────────────────────────────────────────
-function StepBusinessInfo({ data, patch }: StepProps) {
-  const c = useIntakeCopy();
-  return (
-    <>
-      <h2 className="display text-2xl mb-1 text-ice">{c.s3.title}</h2>
-      <p className="text-chrome mb-6 text-sm">{c.s3.lead}</p>
-
-      <div className="intake-field">
-        <label className="intake-label" htmlFor="biz-name">{c.s3.name}</label>
-        <input id="biz-name" className="intake-input" type="text" placeholder={c.s3.namePh}
-          value={data.businessName} onChange={(e) => patch({ businessName: e.target.value })} />
-      </div>
-      <div className="intake-field">
-        <label className="intake-label" htmlFor="city">{c.s3.city}</label>
-        <input id="city" className="intake-input" type="text" placeholder={c.s3.cityPh}
-          value={data.city} onChange={(e) => patch({ city: e.target.value })} />
-      </div>
-      <div className="intake-field">
-        <label className="intake-label" htmlFor="address">{c.s3.address}</label>
-        <AddressField value={data.address} onChange={(address) => patch({ address })} />
-        <span className="text-chrome text-xs">{c.s3.addressNote}</span>
-      </div>
-      <div className="intake-field">
-        <label className="intake-label" htmlFor="tax-info">{c.s3.tax}</label>
-        <input id="tax-info" className="intake-input" type="text" placeholder="123456789 RT0001" maxLength={100}
-          value={data.taxInfo} onChange={(e) => patch({ taxInfo: e.target.value })} />
-      </div>
-      <div className="intake-field">
-        <label className="intake-label" htmlFor="instagram">{c.s3.instagram}</label>
-        <input id="instagram" className="intake-input" type="text" placeholder="@yourbusiness"
-          value={data.instagram} onChange={(e) => patch({ instagram: e.target.value })} />
-      </div>
-    </>
-  );
-}
-
-// ── Step 4a: Website options ───────────────────────────────────────
-function StepWebsiteOptions({ data, patch }: StepProps) {
-  const c = useIntakeCopy();
-  const t = c.s4;
-  const hasAI = data.addons.includes("ai_receptionist");
-  const hasPremium = data.addons.includes("ai_premium");
-  const toggle = (id: string) => {
-    let addons = data.addons.includes(id) ? data.addons.filter((a) => a !== id) : [...data.addons, id];
-    if (id === "ai_receptionist" && !addons.includes("ai_receptionist")) addons = addons.filter((a) => a !== "ai_premium");
-    patch({ addons });
-  };
-  const toggleLanguage = (lang: string) => {
-    if (data.languages.includes(lang)) {
-      patch({ languages: data.languages.filter((l) => l !== lang) });
-    } else if (data.languages.length < EXTRAS.includedLanguages) {
-      patch({ languages: [...data.languages, lang] });
-    }
-  };
-
-  return (
-    <>
-      <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
-      <p className="text-chrome mb-4 text-sm">
-        {t.lead}{" "}
-        <Link href="/services" target="_blank" className="text-ice underline">{t.seeAll}</Link>
-      </p>
-      <IncludedList items={websiteIncluded(c, data.plan === "website", data.addons.includes("ai_receptionist"))} />
-
-      {/* Languages */}
-      <h3 className="text-ice font-semibold text-sm mb-1 mt-6">{t.langTitle}</h3>
-      <p className="text-chrome text-xs mb-2">{t.langBody}</p>
-      <div className="flex flex-wrap gap-2 mb-2">
-        {LANGUAGES.map((lang) => {
-          const on = data.languages.includes(lang);
-          const full = !on && data.languages.length >= EXTRAS.includedLanguages;
-          return (
-            <button key={lang} type="button" aria-pressed={on} disabled={full}
-              className={`btn text-sm ${on ? "btn-primary" : "btn-glass"}`} onClick={() => toggleLanguage(lang)}>
-              {on ? "✓ " : ""}{c.langNames[lang] ?? lang}
-            </button>
-          );
-        })}
-      </div>
-      {data.languages.includes("Other") && (
-        <input className="intake-input mb-2" placeholder={t.otherLangPh} value={data.otherLanguage}
-          onChange={(e) => patch({ otherLanguage: e.target.value })} />
-      )}
-
-      {/* Web address */}
-      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">{t.addrTitle}</h3>
-      <div className="grid gap-3 mb-2">
-        <Choice selected={data.domain === "subdomain"} onClick={() => patch({ domain: "subdomain" })}>
-          <span className="text-ice font-semibold text-sm block">{t.free}</span>
-          <span className="text-chrome text-sm">{t.freeBody}</span>
-        </Choice>
-        <Choice selected={data.domain === "own"} onClick={() => patch({ domain: "own" })}>
-          <span className="text-ice font-semibold text-sm block">{t.own}</span>
-          <span className="text-chrome text-sm">{t.ownBody}</span>
-        </Choice>
-        <Choice selected={data.domain === "managed"} onClick={() => patch({ domain: "managed" })}>
-          <span className="flex items-center justify-between gap-3">
-            <span>
-              <span className="text-ice font-semibold text-sm block">{t.ca}</span>
-              <span className="text-chrome text-sm">{t.caBody}</span>
-            </span>
-            <span className="shrink-0"><Price plus regular={EXTRAS.managedDomainMonthly} payable={withCode(data, EXTRAS.managedDomainMonthly)} suffix="/mo" /></span>
-          </span>
-        </Choice>
-      </div>
-      {data.domain === "own" && (
-        <input className="intake-input mb-2" placeholder={t.ownPh} value={data.ownDomain}
-          onChange={(e) => patch({ ownDomain: e.target.value })} />
-      )}
-      {data.domain === "managed" && (
-        <>
-          <input className="intake-input mb-1" placeholder={t.wantedPh} maxLength={200}
-            value={data.wantedDomain} onChange={(e) => patch({ wantedDomain: e.target.value })} />
-          <p className="text-chrome text-xs mb-2">{t.wantedNote}</p>
-        </>
-      )}
-
-      {/* AI receptionist */}
-      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">{t.addonsTitle}</h3>
-      <AddonCard
-        title={t.aiTitle}
-        summary={t.aiSummary}
-        price={
-          <span className="flex flex-col items-end gap-1">
-            <Price plus regular={data.plan === "website_basic" ? AI.setupWithBasic : AI.setupWithBooking}
-              payable={withCode(data, data.plan === "website_basic" ? AI.setupWithBasic : AI.setupWithBooking)} suffix={` ${c.s2.setupWord}`} />
-            <Price plus regular={AI.bundleMonthly} payable={withCode(data, AI.bundleMonthly)} suffix="/mo" />
-          </span>
-        }
-        checked={hasAI}
-        onToggle={() => toggle("ai_receptionist")}
-        details={c.aiDetails}
-      >
-        <label className="intake-addon-upgrade">
-          <input type="checkbox" checked={hasPremium} onChange={() => toggle("ai_premium")} disabled={!hasAI} />
-          <span>
-            <span className="text-ice font-semibold">{t.premiumUp}</span>
-            <span className="block text-chrome">{t.premiumUpBody}</span>
-          </span>
-        </label>
-        <Link href="/ai-receptionist" target="_blank" className="text-ice underline text-xs">{t.howAi}</Link>
-      </AddonCard>
-      <p className="text-chrome text-xs mt-3 mb-0">
-        {t.aiLower} {t.soonPrefix} {c.soon.join(" · ")}.
-      </p>
-      <p className="text-chrome text-xs mt-2 mb-0">
-        {t.logoAds}
-      </p>
-
-      {/* Delivery */}
-      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">{t.speedTitle}</h3>
-      <div className="grid gap-3 mb-6">
-        <Choice selected={data.delivery === "standard"} onClick={() => patch({ delivery: "standard" })}>
-          <span className="text-ice font-semibold text-sm block">{t.standard}</span>
-          <span className="text-chrome text-sm">{t.standardBody}</span>
-        </Choice>
-        <Choice selected={data.delivery === "priority"} onClick={() => patch({ delivery: "priority" })}>
-          <span className="flex items-center justify-between gap-3">
-            <span>
-              <span className="text-ice font-semibold text-sm block">{t.priority}</span>
-              <span className="text-chrome text-sm">{t.priorityBody}</span>
-            </span>
-            <span className="shrink-0"><Price plus regular={PRICING.priorityFee} payable={PRICING.priorityFee} /></span>
-          </span>
-        </Choice>
-      </div>
-
-      <Referral data={data} patch={patch} />
-    </>
-  );
-}
-
-// ── Step 4b: AI receptionist only ──────────────────────────────────
-function StepAIOptions({ data, patch }: StepProps) {
-  const c = useIntakeCopy();
-  const t = c.s4ai;
-  const hasPremium = data.addons.includes("ai_premium");
-  return (
-    <>
-      <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
-      <p className="text-chrome mb-4 text-sm">
-        {t.lead}{" "}
-        <Link href="/ai-receptionist" target="_blank" className="text-ice underline">{t.how}</Link>
-      </p>
-      <IncludedList items={c.includedAi} />
-
-      <h3 className="text-ice font-semibold text-sm mb-2 mt-6">{t.which}</h3>
-      <div className="grid gap-3 mb-6">
-        <Choice selected={!hasPremium} onClick={() => patch({ addons: data.addons.filter((a) => a !== "ai_premium") })}>
-          <span className="text-ice font-semibold text-sm block">{t.standard}</span>
-          <span className="text-chrome text-sm">{t.standardBody}</span>
-        </Choice>
-        <Choice selected={hasPremium} onClick={() => patch({ addons: [...data.addons.filter((a) => a !== "ai_premium"), "ai_premium"] })}>
-          <span className="flex items-center justify-between gap-3">
-            <span>
-              <span className="text-ice font-semibold text-sm block">{t.premium}</span>
-              <span className="text-chrome text-sm">{t.premiumBody}</span>
-            </span>
-            <span className="intake-price-now shrink-0">{c.s2.premiumPrice}</span>
-          </span>
-        </Choice>
-      </div>
-      <Referral data={data} patch={patch} />
-    </>
-  );
-}
-
-function Referral({ data, patch }: StepProps) {
-  const c = useIntakeCopy();
-  return (
-    <label className="block">
-      <span className="text-ice font-semibold text-sm">{c.referral.title}</span>
-      <input
-        className="intake-input mt-2"
-        value={data.referrer}
-        placeholder={c.referral.ph}
-        onChange={(e) => patch({ referrer: e.target.value })}
-      />
-      <span className="text-chrome text-xs">
-        {c.referral.note}
-      </span>
-    </label>
-  );
-}
-
-// ── Step 5: Review & pay ───────────────────────────────────────────
+// ── Step 3: Review & pay ───────────────────────────────────────────
 function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps & { onSubmit: () => void; onBack: () => void; submitting: boolean }) {
   const c = useIntakeCopy();
   const t = c.s5;
@@ -1349,9 +978,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const quote = quoteOf(data);
   const months = quote.prepaidMonths;
   const nextCharge = longDate(firstMonthlyCharge(quote), c.dateLocale);
-  /** A line's label in this language, with "× 3" for several extra team members. */
   const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName, quote.codeApplied);
-  // Today: one-time lines, then each monthly line for the first month, or for the 12 prepaid months.
   const todayLines = [
     ...quote.allDueNowLines.map((l) => ({ label: label(l), regular: l.regular, payable: l.payable })),
     ...quote.allMonthlyLines.map((l) =>
@@ -1462,10 +1089,10 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
       </label>
 
       <div className="intake-nav flex-col gap-3">
-        <button className="btn btn-primary w-full text-base py-4" onClick={onSubmit} disabled={!agreed || submitting}>
+        <button type="button" className="btn btn-primary w-full text-base py-4" onClick={onSubmit} disabled={!agreed || submitting}>
           {submitting ? t.paying : t.pay($(quote.todayPayable))}
         </button>
-        <button className="btn btn-glass w-full" onClick={onBack}>{c.back}</button>
+        <button type="button" className="btn btn-glass w-full" onClick={onBack}>{c.back}</button>
         <p className="text-chrome text-xs text-center">
           {t.secure}{" "}
           <a className="text-ice underline" href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer">{t.bookCall}</a>.
@@ -1483,7 +1110,6 @@ function QuoteBlock({
   regular: number;
   payable: number;
   suffix: string;
-  /** What CHRISTMAS takes off this block, shown as its own line before the total. */
   discount?: number;
 }) {
   const c = useIntakeCopy();

@@ -38,7 +38,7 @@ const isOptionalText = (v: unknown, max: number) => v === undefined || v === nul
 function invalidField(input: Record<string, unknown>): string | null {
   if (!isText(input.email, TEXT_MAX) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email as string)) return "email";
   if (!isText(input.businessName, TEXT_MAX)) return "businessName";
-  if (!isText(input.businessType, 60)) return "businessType";
+  if (!isOptionalText(input.businessType, 60)) return "businessType";
   if (!PLANS.has(input.plan as string)) return "plan";
   if (!DELIVERIES.has(input.delivery as string)) return "delivery";
   if (input.domain !== undefined && input.domain !== null && !DOMAINS.has(input.domain as string)) return "domain";
@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
 
-  if (!raw.email || !raw.businessName || !raw.businessType) {
+  if (!raw.email || !raw.businessName) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
   }
   if (raw.code !== undefined && raw.code !== null && typeof raw.code !== "string") {

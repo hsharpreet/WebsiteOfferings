@@ -27,6 +27,8 @@ async function PaidForm({ searchParams }: { searchParams: Search }) {
       sessionId={session.id}
       paidBusinessName={session.metadata?.business_name ?? ""}
       paidEmail={session.customer_details?.email ?? session.customer_email ?? ""}
+      paidPlan={session.metadata?.plan ?? ""}
+      paidDomain={session.metadata?.domain ?? ""}
     />
   );
 }

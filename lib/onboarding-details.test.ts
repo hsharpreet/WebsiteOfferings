@@ -49,6 +49,33 @@ describe("cleanOnboarding", () => {
     const d = cleanOnboarding({ team: Array.from({ length: 40 }, (_, i) => member(`P${i}`)) });
     expect(d.team).toHaveLength(12);
   });
+
+  it("normalises business details moved from /request (WEB-053)", () => {
+    const d = cleanOnboarding({
+      businessName: "Fade Co",
+      email: "a@b.ca",
+      businessType: "barbershop",
+      city: "  Calgary, AB  ",
+      address: "  123 Main St SW  ",
+      instagram: " @fadeco ",
+      taxInfo: " 123456789 RT0001 ",
+      languages: ["English", "French", "English", "", "Punjabi", "Spanish", "German"],
+      domainPreference: "managed",
+      domainName: " fadeco.ca ",
+      referrer: " Northline ",
+      team: [member("Sam")],
+    });
+    expect(d.city).toBe("Calgary, AB");
+    expect(d.address).toBe("123 Main St SW");
+    expect(d.instagram).toBe("@fadeco");
+    expect(d.taxInfo).toBe("123456789 RT0001");
+    expect(d.languages).toEqual(["English", "French", "Punjabi", "Spanish"]);
+    expect(d.domainPreference).toBe("managed");
+    expect(d.domainName).toBe("fadeco.ca");
+    expect(d.referrer).toBe("Northline");
+    expect(cleanOnboarding({ domainPreference: "invalid", domainName: "x.ca" }).domainPreference).toBe("");
+    expect(cleanOnboarding({ domainPreference: "subdomain", domainName: "ignored.ca" }).domainName).toBe("");
+  });
 });
 
 describe("onboardingProblems", () => {
@@ -91,5 +118,37 @@ describe("buildOnboardingEmail", () => {
     const d = cleanOnboarding({ businessName: "Fade Co", email: "a@b.ca", team: [member("Sam")] });
     const { text } = buildOnboardingEmail(d, { stripeSession: "cs_1", paidBusinessName: "Fade Co", paidEmail: "a@b.ca" });
     expect(text).toContain("Matched to the paid sign-up: Fade Co <a@b.ca> (Stripe session cs_1)");
+  });
+
+  it("includes moved business details in the build email and omits empty ones (WEB-053)", () => {
+    const d = cleanOnboarding({
+      businessName: "Fade Co",
+      email: "a@b.ca",
+      businessType: "barbershop",
+      city: "Calgary, AB",
+      address: "123 Main St SW",
+      instagram: "@fadeco",
+      taxInfo: "123456789 RT0001",
+      languages: ["English", "French"],
+      domainPreference: "managed",
+      domainName: "fadeco.ca",
+      referrer: "Northline",
+      team: [member("Sam")],
+    });
+    const { text } = buildOnboardingEmail(d);
+    expect(text).toContain("Type: barbershop");
+    expect(text).toContain("City: Calgary, AB");
+    expect(text).toContain("Address: 123 Main St SW");
+    expect(text).toContain("Instagram: @fadeco");
+    expect(text).toContain("Tax / GST number: 123456789 RT0001");
+    expect(text).toContain("Languages: English, French");
+    expect(text).toContain("Web address: Register .ca domain — fadeco.ca");
+    expect(text).toContain("Referred by: Northline");
+
+    const bare = buildOnboardingEmail(cleanOnboarding({ businessName: "Fade Co", email: "a@b.ca", team: [member("Sam")] }));
+    expect(bare.text).not.toContain("City:");
+    expect(bare.text).not.toContain("Address:");
+    expect(bare.text).not.toContain("Languages:");
+    expect(bare.text).not.toContain("Web address:");
   });
 });
