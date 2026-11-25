@@ -33,7 +33,7 @@ kanban-plugin: basic
 
 - [ ] WEB-058 Demo: AI receptionist + booking + text, end to end. A caller books, reschedules or cancels by phone with a demo AI agent (Retell, the same Cal.com tools as WEB-027), the booking lands in the demo shop, and the caller gets the VoIP.ms text "Bookfront: <shop>. ..." with the confirm/change link. Test it first, then adjust pricing if needed (owner, 2026-11-24). Starts after the VoIP.ms go-live (WEB-043); builds toward WEB-014
 - [ ] WEB-052 [design] (PROPOSAL ONLY until the owner picks an option) Colour + font refresh: 2–3 palette options from Velvet Nails / Townhomes demos (WCAG AA), larger base font; owner picks, then apply site-wide; Stripe branding after — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#5)
-- [ ] WEB-054 Update Bookfront's own AI receptionist (Retell agent prompt) with the new pricing, after WEB-049/050 — docs prepared in run 5, NOT published to Retell (HQ publishes with owner); see Result in docs/requests/2026-11-24-r5-agent-claude.md
+- [ ] WEB-054 Update Bookfront's own AI receptionist (Retell agent prompt) with the new pricing, after WEB-049/050 — drafts aligned with the call sheet in run 6 (combined totals, no unit refund rate, 5 calls only if asked). NOT published to Retell (HQ publishes with owner).
 
 ## In Progress
 
@@ -43,7 +43,7 @@ kanban-plugin: basic
 
 ## Review
 
-- [x] WEB-049 /pricing 3-column table + order aside, other pages stripped of prices — built Run 4; lint, tsc, 271 tests green; Playwright 1280/380 not run. Spec: docs/specs/WEB-049-pricing-page.md
+- [x] WEB-049 /pricing 3-column table + order aside, other pages stripped of prices — built Run 4; Run 6 removed the leftover AI-page prices, the live-reviews extra and the "calls at once" line outside /pricing. Playwright 1280/380 not run. Spec: docs/specs/WEB-049-pricing-page.md
 - [x] WEB-050 Pricing rules in code (packs $5/100 texts, $29/100 min, coupon excludes packs, premium/animated unpriced, refund wording EN/FR/ES) — built Run 4; no live Stripe, see Result in docs/requests/2026-11-24-r4-pricing-claude.md
 - [x] WEB-051 /request step 2 plain 3 tiles, WEB-041 animation removed — built Run 4
 - [x] WEB-055 /demos live-demo group moved to top — built Run 4
@@ -56,12 +56,13 @@ kanban-plugin: basic
 - [ ] WEB-043 Demo-shop booking texts via VoIP.ms (made / changed / cancelled / reminders, opt-in only, daily cap, STOP/START callback) — built 2026-11-24, unit-tested with mocked VoIP.ms. Left: owner setup docs/23-voipms-setup.md, then live test — spec: docs/specs/voipms-texts-links-calls.md
 - [ ] WEB-042 Click-to-call on /leads (tel: link + call attempt log) — built 2026-11-24; step 2 research written (docs/research/2026-11-24-browser-calling.md), not built — spec: docs/specs/voipms-texts-links-calls.md
 - [ ] WEB-041 [design] Start my order tile animation (stage layout + FLIP, reduced-motion fallback) — built 2026-11-23, tsc/lint/234 tests green. Left: owner looks at /request step 2 at 1280 and 380 px (no browser check possible in the unattended run) — spec: docs/specs/start-order-3-tiles.md "## WEB-041 animation"
-- [ ] WEB-039 Start my order: 3 tiles + expand panels + add-on checkboxes + Custom box — built 2026-11-23, lint/types/tests green. Left: owner looks at /request at 380 px (no browser check was possible in the unattended run); AIReceptionistView and LeadsView still show the old $1,500/$400 AI price — spec: docs/specs/start-order-3-tiles.md
+- [ ] WEB-039 Start my order: 3 tiles + expand panels + add-on checkboxes + Custom box — built 2026-11-23, lint/types/tests green. Left: owner looks at /request at 380 px. Run 6: the AI page and the /leads price box no longer quote the $1,500/$400 split — spec: docs/specs/start-order-3-tiles.md
 
 
 
 ## Done
 
+- [x] WEB-060 Consistency and docs pass — 2026-11-24 (run 6). Build fix for cacheComponents, customer copy aligned with lib/pricing.ts, docs/06 and docs/22 rewritten on top. Report: docs/reports/2026-11-24-consistency.md. Lint 0 errors, tsc clean, 271 tests, build green. Not deployed
 - [x] WEB-059 [research] VoIP.ms for many shops' booking texts — 2026-11-24, docs/research/2026-11-24-voipms-sms-rules.md. One number per shop only after VoIP.ms confirms automation in writing; do not share the 403 number. No app change. Owner picks the path: D-008
 - [x] WEB-048 [research] Comparison-table pricing, CAD display, refund wording, Retell concurrency — 2026-11-24, docs/research/2026-11-24-pricing-checkout-research.md. Recommend only; no app change
 - [x] WEB-053 [research] Shorter /request: recommend plan → contact → pay; do not build yet — same research file, 2026-11-24

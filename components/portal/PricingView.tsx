@@ -66,7 +66,6 @@ export function PricingView() {
     { label: r.extras.domainRelease, sub: r.extras.domainReleaseSub, value: $(EXTRAS.domainReleaseFee) },
     { label: r.extras.priority, value: coded(PRICING.priorityFee, PRICING.priorityLaunch) },
     { label: r.extras.revision, value: $(EXTRAS.extraRevision) },
-    { label: r.extras.reviews, value: coded(EXTRAS.liveReviewsRegular, EXTRAS.liveReviewsLaunch, mo) },
     { label: r.extras.languages, value: r.extras.quoted },
     { label: r.extras.logo, sub: r.extras.logoSub, value: $(EXTRAS.logoDesign) },
     { label: r.extras.ads, sub: r.extras.adsSub, value: r.extras.quoted },
@@ -110,7 +109,7 @@ export function PricingView() {
           <div className="pane portal-guarantee">
             <div className="portal-guarantee-badge"><AddonIcon kind="check" /></div>
             <h2 className="portal-flow-title">{r.guaranteeTitle}</h2>
-            <p className="text-chrome">{r.guaranteeBody(CANCEL.days, CANCEL.freeMinutes, $(CANCEL.perMinute), CANCEL.freeTexts, $(CANCEL.perText))}</p>
+            <p className="text-chrome">{r.guaranteeBody(CANCEL.days, CANCEL.freeMinutes, CANCEL.freeTexts)}</p>
             <Link href="/refund" className="text-ice underline text-sm">{p.footer.refund} →</Link>
           </div>
           <div className="pane portal-guarantee">

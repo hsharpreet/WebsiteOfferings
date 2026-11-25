@@ -1,16 +1,34 @@
 # 6. Pricing and unit economics
 
-> **Current prices (ADR 0021 + 0022, 2026-11-20):** setup / monthly: Business website $500 / $50; with online booking $1,000 / $130 (+$50 / $20 per extra team member, 300 texts each); AI receptionist $1,500 / $400 ($360 with a website; 200 + 100 bonus minutes, then $0.35/min or 500 for $149). Website + AI setup $1,800; booking + AI $2,250. Phone bookings with texts for AI-only +$500 / $50. No price lock on any plan (the 5-year website lock was removed, ADR 0023). Texts: 500/month per business, then $5 per 100. CHRISTMAS: 60% off only when paying setup + 12 months up front; from year 2, renewing the year up front is 30% off. 7-day full refund (setup included) less use over 100 minutes or 100 texts. Call sheet: `docs/22-call-cheat-sheet.md`. Source of truth: `lib/pricing.ts`. Older numbers below are history.
+> **Current prices (2026-11-24). Source of truth: `lib/pricing.ts`. Do not quote the history below.**
+> Customer-facing prices live on `/pricing` only. Home says "Websites from $20/mo" (the CHRISTMAS monthly price of the business website). Call sheet: `docs/22-call-cheat-sheet.md`.
 
-_Updated 2026-11-13, evening (ADR 0015, ADR 0016). Source of truth for numbers: `lib/pricing.ts`.
-Stripe products and IDs: `docs/18-stripe-go-live.md`. The ADR 0016 changes are on the test site only._
+## Quote these (CAD, before GST)
 
-**First month free:** monthly billing starts one month after go-live. In that month the AI
-receptionist includes 100 minutes.
+| Plan | Setup | Monthly | CHRISTMAS today (setup + 12 months, 60% off) | Year 2, year paid up front (30% off) |
+|---|---|---|---|---|
+| Business website | $500 | $50 | **$440** | $35/mo |
+| Business website with online booking | $1,000 | $130 | **$1,024** | $91/mo |
+| Extra team member (booking only) | +$50 | +$20 | **+$116** | $14/mo |
+| Custom AI Receptionist (phone bookings and 500 texts included) | $2,000 | $450 | **$2,960** | $315/mo |
+| Business website + Custom AI Receptionist | $1,800 | $410 | **$2,688** | $287/mo |
+| Booking website + Custom AI Receptionist | $2,250 | $490 | **$3,252** | $343/mo |
 
-The code **CHRISTMAS** (until 31 Dec 2026) takes **60% off everything in the order**: one-time fees
-at checkout, and every monthly fee for the first 12 months after go-live. From month 13 the regular
-monthly price applies (or renew the year up front at 30% off). No multi-year price lock.
+The Custom AI Receptionist tile is what we quote. Checkout still splits it into the AI line and "Phone bookings with text confirmations" so the existing Stripe prices stay put. With a website the AI monthly line is $360 (10% off). Do not quote that split on a call; the order form shows the lines.
+
+- **Packs, never discounted:** 100 texts $5, billed at month end. 100 AI minutes $29 (standard model), after the included minutes. No per-minute overage and no 500-minute pack.
+- **No listed price:** Premium AI, custom agents, animated design. Say "reach out for custom pricing."
+- **Included on booking plans:** 500 texts a month, plus 300 per extra team member.
+- **Included on the Custom AI Receptionist:** 200 minutes plus 100 bonus (300). 5 calls at once per business. That "5 calls" line is on `/pricing` only.
+- **CHRISTMAS** (to 31 Dec 2026, or the first 1,000 businesses): 60% off setup and monthly fees only, and only when the setup and 12 months are paid up front. No discount for paying monthly. Packs are full price. From year 2, renewing the year up front is 30% off. No price lock.
+- **Refund:** full refund within 7 days, setup included, less any use over 100 AI minutes or 100 texts. After that, cancel anytime: charged to the cancel day, unused prepaid time refunded, setup kept. The per-minute and per-text deduction rates stay in `CANCEL` in `lib/pricing.ts` and are not printed on the site.
+- **Contact phone** on Contact us: 403-713-1007. The answering line is (855) 772-2650.
+
+## History (do not quote)
+
+_Updated 2026-11-13, evening (ADR 0015, ADR 0016). Stripe product IDs of that era: `docs/18-stripe-go-live.md`._
+
+The code **CHRISTMAS** used to be described as 60% off everything, including a first month free. That is no longer true: it is a prepaid year only, and it does not touch packs. No multi-year price lock.
 
 | Item | Regular (CAD) | With CHRISTMAS | Notes |
 |---|---|---|---|

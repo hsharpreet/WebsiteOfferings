@@ -29,7 +29,7 @@ export interface LegalDocCopy {
 const en: LegalDocCopy = {
   privacyTitle: "Privacy",
   termsTitle: "Terms",
-  updated: "Updated 19 November 2026",
+  updated: "Updated 24 November 2026",
   back: "Back to Bookfront",
   offerTitle: "Christmas offer terms",
   offer: [
@@ -47,7 +47,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "What it covers",
-      p: "Covered: website setup, the website monthly fee, extra team members, Custom AI Receptionist setup and monthly fee, Phone bookings with text confirmations, Priority delivery, the managed .ca domain and Live Google reviews. Not covered: minute and text packs, the Premium AI model, custom agents and the animated design (each quoted separately), extra change requests, custom logo design, ad management, anything we quote separately, and GST.",
+      p: "Covered: website setup, the website monthly fee, extra team members, Custom AI Receptionist setup and monthly fee, Phone bookings with text confirmations, Priority delivery and the managed .ca domain. Not covered: minute and text packs, the Premium AI model, custom agents and the animated design (each quoted separately), extra change requests, custom logo design, ad management, anything we quote separately, and GST.",
     },
     {
       h: "Other conditions",
@@ -62,7 +62,7 @@ const en: LegalDocCopy = {
   refund: [
     {
       h: "7-day no-questions cancellation",
-      p: `Changed your mind? Email hello@bookfront.ca or call (855) 772-2650 within ${CANCEL.days} days of your order and we refund 100% of what you paid: the setup, your first month or your prepaid CHRISTMAS year, Priority delivery and any add-ons. You do not have to give a reason. The only thing we keep is use beyond the free allowance, if there was any: Custom AI Receptionist call minutes beyond ${CANCEL.freeMinutes}, at ${money(CANCEL.perMinute)} a minute, and text messages beyond ${CANCEL.freeTexts}, at ${money(CANCEL.perText)} each. Your plan is then cancelled and nothing more is charged.`,
+      p: `Changed your mind? Email hello@bookfront.ca or call (855) 772-2650 within ${CANCEL.days} days of your order and we refund 100% of what you paid: the setup, your first month or your prepaid CHRISTMAS year, Priority delivery and any add-ons. You do not have to give a reason. The only thing we keep is use beyond the free allowance, if there was any: Custom AI Receptionist call minutes beyond ${CANCEL.freeMinutes}, or text messages beyond ${CANCEL.freeTexts}. Your plan is then cancelled and nothing more is charged.`,
     },
     {
       h: "What is not refunded",
@@ -150,7 +150,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Payment and cancellation",
-      p: `You pay by card at checkout, through Stripe; we do not store card numbers. Ticking the box at checkout means you accept these Terms. Without a code, you pay the one-time setup and your first month on the day you order; your monthly plan is set up on the same card, and the next monthly fee is charged one month after your order, then on the same day each month. With CHRISTMAS, you pay the setup and ${CHRISTMAS_PREPAID_MONTHS} months on the day you order, and the regular monthly fee is first charged ${CHRISTMAS_PREPAID_MONTHS} months after your order. There is no minimum term. Cancel within ${CANCEL.days} days of your order and we refund 100% of what you paid, setup included, less any use beyond ${CANCEL.freeMinutes} AI call minutes (${money(CANCEL.perMinute)} a minute) or ${CANCEL.freeTexts} text messages (${money(CANCEL.perText)} each). After ${CANCEL.days} days you can cancel anytime by emailing hello@bookfront.ca: we charge you up to the day you cancel and refund the unused part of anything you prepaid, including a year paid with CHRISTMAS; the setup fee is kept. Stripe emails your receipts and invoices. The full policy is at bookfront.ca/refund.`,
+      p: `You pay by card at checkout, through Stripe; we do not store card numbers. Ticking the box at checkout means you accept these Terms. Without a code, you pay the one-time setup and your first month on the day you order; your monthly plan is set up on the same card, and the next monthly fee is charged one month after your order, then on the same day each month. With CHRISTMAS, you pay the setup and ${CHRISTMAS_PREPAID_MONTHS} months on the day you order, and the regular monthly fee is first charged ${CHRISTMAS_PREPAID_MONTHS} months after your order. There is no minimum term. Cancel within ${CANCEL.days} days of your order and we refund 100% of what you paid, setup included, less any use beyond ${CANCEL.freeMinutes} AI call minutes or ${CANCEL.freeTexts} text messages. After ${CANCEL.days} days you can cancel anytime by emailing hello@bookfront.ca: we charge you up to the day you cancel and refund the unused part of anything you prepaid, including a year paid with CHRISTMAS; the setup fee is kept. Stripe emails your receipts and invoices. The full policy is at bookfront.ca/refund.`,
     },
     {
       h: "Your responsibilities",
@@ -194,7 +194,7 @@ const en: LegalDocCopy = {
 const fr: LegalDocCopy = {
   privacyTitle: "Confidentialité",
   termsTitle: "Conditions",
-  updated: "Mis à jour le 19 novembre 2026",
+  updated: "Mis à jour le 24 novembre 2026",
   back: "Retour à Bookfront",
   offerTitle: "Conditions de l'offre des Fêtes",
   offer: [
@@ -212,7 +212,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Ce qu'elle couvre",
-      p: "Couvert : la mise en place du site web, les frais mensuels du site, les membres d'équipe en plus, la mise en place et les frais mensuels de la Réceptionniste IA personnalisée, les réservations par téléphone avec textos de confirmation, la livraison prioritaire, le domaine .ca géré, et les avis Google en direct. Non couvert : les blocs de minutes et de textos, le modèle d'IA Premium, les agents sur mesure et le design animé (chacun sur devis), les demandes de changement supplémentaires, la conception d'un logo sur mesure, la gestion de publicités, tout ce qui est sur devis, et la TPS.",
+      p: "Couvert : la mise en place du site web, les frais mensuels du site, les membres d'équipe en plus, la mise en place et les frais mensuels de la Réceptionniste IA personnalisée, les réservations par téléphone avec textos de confirmation, la livraison prioritaire, le domaine .ca géré. Non couvert : les blocs de minutes et de textos, le modèle d'IA Premium, les agents sur mesure et le design animé (chacun sur devis), les demandes de changement supplémentaires, la conception d'un logo sur mesure, la gestion de publicités, tout ce qui est sur devis, et la TPS.",
     },
     {
       h: "Autres conditions",
@@ -227,7 +227,7 @@ const fr: LegalDocCopy = {
   refund: [
     {
       h: "Annulation sans questions sur 7 jours",
-      p: `Vous changez d'idée? Écrivez à hello@bookfront.ca ou appelez le (855) 772-2650 dans les ${CANCEL.days} jours suivant votre commande et nous remboursons 100 % de ce que vous avez payé : la mise en place, votre premier mois ou votre année CHRISTMAS payée d'avance, la livraison prioritaire et les options. Vous n'avez pas à donner de raison. Nous gardons seulement l'usage au-delà de l'allocation gratuite, s'il y en a : les minutes d'appels de la Réceptionniste IA personnalisée au-delà de ${CANCEL.freeMinutes}, à ${fr$(CANCEL.perMinute)} la minute, et les textos au-delà de ${CANCEL.freeTexts}, à ${fr$(CANCEL.perText)} chacun. Votre forfait est alors annulé et rien d'autre n'est facturé.`,
+      p: `Vous changez d'idée? Écrivez à hello@bookfront.ca ou appelez le (855) 772-2650 dans les ${CANCEL.days} jours suivant votre commande et nous remboursons 100 % de ce que vous avez payé : la mise en place, votre premier mois ou votre année CHRISTMAS payée d'avance, la livraison prioritaire et les options. Vous n'avez pas à donner de raison. Nous gardons seulement l'usage au-delà de l'allocation gratuite, s'il y en a : les minutes d'appels de la Réceptionniste IA personnalisée au-delà de ${CANCEL.freeMinutes}, ou les textos au-delà de ${CANCEL.freeTexts}. Votre forfait est alors annulé et rien d'autre n'est facturé.`,
     },
     {
       h: "Ce qui n'est pas remboursé",
@@ -315,7 +315,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Paiement et annulation",
-      p: `Vous payez par carte au moment de la commande, par Stripe; nous ne conservons pas les numéros de carte. Cocher la case au paiement signifie que vous acceptez ces conditions. Sans code, vous payez la mise en place unique et votre premier mois le jour de la commande; votre forfait mensuel est mis en place sur la même carte, et les frais mensuels suivants sont facturés un mois après votre commande, puis le même jour chaque mois. Avec CHRISTMAS, vous payez la mise en place et ${CHRISTMAS_PREPAID_MONTHS} mois le jour de la commande, et les frais mensuels réguliers sont facturés pour la première fois ${CHRISTMAS_PREPAID_MONTHS} mois après votre commande. Il n'y a pas de durée minimale. Annulez dans les ${CANCEL.days} jours suivant votre commande et nous remboursons 100 % de ce que vous avez payé, mise en place comprise, moins l'usage au-delà de ${CANCEL.freeMinutes} minutes d'appels IA (${fr$(CANCEL.perMinute)} la minute) ou de ${CANCEL.freeTexts} textos (${fr$(CANCEL.perText)} chacun). Après ${CANCEL.days} jours, vous pouvez annuler en tout temps en écrivant à hello@bookfront.ca : nous vous facturons jusqu'au jour de l'annulation et nous remboursons la partie inutilisée de tout ce que vous avez payé d'avance, y compris une année payée avec CHRISTMAS; les frais de mise en place sont conservés. Stripe vous envoie vos reçus et factures par courriel. La politique complète est à bookfront.ca/refund.`,
+      p: `Vous payez par carte au moment de la commande, par Stripe; nous ne conservons pas les numéros de carte. Cocher la case au paiement signifie que vous acceptez ces conditions. Sans code, vous payez la mise en place unique et votre premier mois le jour de la commande; votre forfait mensuel est mis en place sur la même carte, et les frais mensuels suivants sont facturés un mois après votre commande, puis le même jour chaque mois. Avec CHRISTMAS, vous payez la mise en place et ${CHRISTMAS_PREPAID_MONTHS} mois le jour de la commande, et les frais mensuels réguliers sont facturés pour la première fois ${CHRISTMAS_PREPAID_MONTHS} mois après votre commande. Il n'y a pas de durée minimale. Annulez dans les ${CANCEL.days} jours suivant votre commande et nous remboursons 100 % de ce que vous avez payé, mise en place comprise, moins l'usage au-delà de ${CANCEL.freeMinutes} minutes d'appels IA ou de ${CANCEL.freeTexts} textos. Après ${CANCEL.days} jours, vous pouvez annuler en tout temps en écrivant à hello@bookfront.ca : nous vous facturons jusqu'au jour de l'annulation et nous remboursons la partie inutilisée de tout ce que vous avez payé d'avance, y compris une année payée avec CHRISTMAS; les frais de mise en place sont conservés. Stripe vous envoie vos reçus et factures par courriel. La politique complète est à bookfront.ca/refund.`,
     },
     {
       h: "Vos responsabilités",
@@ -359,7 +359,7 @@ const fr: LegalDocCopy = {
 const es: LegalDocCopy = {
   privacyTitle: "Privacidad",
   termsTitle: "Condiciones",
-  updated: "Actualizado el 19 de noviembre de 2026",
+  updated: "Actualizado el 24 de noviembre de 2026",
   back: "Volver a Bookfront",
   offerTitle: "Condiciones de la oferta de Navidad",
   offer: [
@@ -377,7 +377,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Qué cubre",
-      p: "Cubre: la configuración del sitio web, la mensualidad del sitio, los miembros extra del equipo, la configuración y la mensualidad de la Recepcionista IA personalizada, las reservas por teléfono con confirmación por mensaje, la entrega prioritaria, el dominio .ca administrado, y las reseñas de Google en vivo. No cubre: los paquetes de minutos y de mensajes, el modelo de IA Premium, los agentes a medida y el diseño animado (cada uno se cotiza aparte), las solicitudes de cambio extra, el diseño de logotipo a medida, la gestión de anuncios, nada que cotizamos aparte, ni el GST.",
+      p: "Cubre: la configuración del sitio web, la mensualidad del sitio, los miembros extra del equipo, la configuración y la mensualidad de la Recepcionista IA personalizada, las reservas por teléfono con confirmación por mensaje, la entrega prioritaria, el dominio .ca administrado. No cubre: los paquetes de minutos y de mensajes, el modelo de IA Premium, los agentes a medida y el diseño animado (cada uno se cotiza aparte), las solicitudes de cambio extra, el diseño de logotipo a medida, la gestión de anuncios, nada que cotizamos aparte, ni el GST.",
     },
     {
       h: "Otras condiciones",
@@ -392,7 +392,7 @@ const es: LegalDocCopy = {
   refund: [
     {
       h: "Cancelación sin preguntas en 7 días",
-      p: `¿Cambió de idea? Escriba a hello@bookfront.ca o llame al (855) 772-2650 dentro de los ${CANCEL.days} días de su pedido y le devolvemos el 100% de lo que pagó: la configuración, su primer mes o su año CHRISTMAS pagado por adelantado, la entrega prioritaria y los extras. No tiene que dar una razón. Solo nos quedamos con el uso por encima de lo gratuito, si lo hubo: minutos de llamadas de la Recepcionista IA personalizada por encima de ${CANCEL.freeMinutes}, a ${money(CANCEL.perMinute)} el minuto, y mensajes de texto por encima de ${CANCEL.freeTexts}, a ${money(CANCEL.perText)} cada uno. Su plan se cancela y no se cobra nada más.`,
+      p: `¿Cambió de idea? Escriba a hello@bookfront.ca o llame al (855) 772-2650 dentro de los ${CANCEL.days} días de su pedido y le devolvemos el 100% de lo que pagó: la configuración, su primer mes o su año CHRISTMAS pagado por adelantado, la entrega prioritaria y los extras. No tiene que dar una razón. Solo nos quedamos con el uso por encima de lo gratuito, si lo hubo: minutos de llamadas de la Recepcionista IA personalizada por encima de ${CANCEL.freeMinutes}, o mensajes de texto por encima de ${CANCEL.freeTexts}. Su plan se cancela y no se cobra nada más.`,
     },
     {
       h: "Lo que no se devuelve",
@@ -480,7 +480,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Pago y cancelación",
-      p: `Paga con tarjeta al hacer el pedido, a través de Stripe; no guardamos números de tarjeta. Marcar la casilla al pagar significa que acepta estas Condiciones. Sin código, paga la configuración única y su primer mes el día del pedido; su plan mensual queda en la misma tarjeta, y la siguiente mensualidad se cobra un mes después de su pedido, y luego el mismo día cada mes. Con CHRISTMAS, paga la configuración y ${CHRISTMAS_PREPAID_MONTHS} meses el día del pedido, y la mensualidad regular se cobra por primera vez ${CHRISTMAS_PREPAID_MONTHS} meses después de su pedido. No hay plazo mínimo. Cancele dentro de los ${CANCEL.days} días de su pedido y le devolvemos el 100% de lo que pagó, configuración incluida, menos el uso por encima de ${CANCEL.freeMinutes} minutos de llamadas de IA (${money(CANCEL.perMinute)} el minuto) o ${CANCEL.freeTexts} mensajes de texto (${money(CANCEL.perText)} cada uno). Después de ${CANCEL.days} días puede cancelar cuando quiera escribiendo a hello@bookfront.ca: le cobramos hasta el día en que cancela y le devolvemos la parte sin usar de lo que pagó por adelantado, incluido un año pagado con CHRISTMAS; la configuración se conserva. Stripe le envía sus recibos y facturas por correo. La política completa está en bookfront.ca/refund.`,
+      p: `Paga con tarjeta al hacer el pedido, a través de Stripe; no guardamos números de tarjeta. Marcar la casilla al pagar significa que acepta estas Condiciones. Sin código, paga la configuración única y su primer mes el día del pedido; su plan mensual queda en la misma tarjeta, y la siguiente mensualidad se cobra un mes después de su pedido, y luego el mismo día cada mes. Con CHRISTMAS, paga la configuración y ${CHRISTMAS_PREPAID_MONTHS} meses el día del pedido, y la mensualidad regular se cobra por primera vez ${CHRISTMAS_PREPAID_MONTHS} meses después de su pedido. No hay plazo mínimo. Cancele dentro de los ${CANCEL.days} días de su pedido y le devolvemos el 100% de lo que pagó, configuración incluida, menos el uso por encima de ${CANCEL.freeMinutes} minutos de llamadas de IA o ${CANCEL.freeTexts} mensajes de texto. Después de ${CANCEL.days} días puede cancelar cuando quiera escribiendo a hello@bookfront.ca: le cobramos hasta el día en que cancela y le devolvemos la parte sin usar de lo que pagó por adelantado, incluido un año pagado con CHRISTMAS; la configuración se conserva. Stripe le envía sus recibos y facturas por correo. La política completa está en bookfront.ca/refund.`,
     },
     {
       h: "Sus responsabilidades",

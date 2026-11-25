@@ -9,8 +9,8 @@ export type Offer = "website" | "ai_receptionist" | "both";
 
 export const OFFER_LABEL: Record<Offer, string> = {
   website: "Offer: website",
-  ai_receptionist: "Offer: AI receptionist",
-  both: "Offer: website + AI receptionist",
+  ai_receptionist: "Offer: Custom AI Receptionist",
+  both: "Offer: website + Custom AI Receptionist",
 };
 
 export interface OfferAdvice {
@@ -27,7 +27,7 @@ type OfferReport = Pick<SiteReport, "verdict" | "onlineBooking" | "unchecked">;
 export function recommendOffer(report: OfferReport, reviews: number | null): OfferAdvice {
   const busy = (reviews ?? 0) >= BUSY_REVIEWS;
   if (report.unchecked) {
-    return { offer: "both", why: "We could not read their website, so look at it first. If it is good and takes bookings, lead with the AI receptionist. If it is old or has no booking, lead with the website." };
+    return { offer: "both", why: "We could not read their website, so look at it first. If it is good and takes bookings, lead with the Custom AI Receptionist. If it is old or has no booking, lead with the website." };
   }
   const noSite: Partial<Record<SiteVerdict, string>> = {
     none: "They have no website",
@@ -38,15 +38,15 @@ export function recommendOffer(report: OfferReport, reviews: number | null): Off
   const reason = noSite[report.verdict];
   if (reason) {
     return busy
-      ? { offer: "both", why: `${reason}, and with ${reviews} Google reviews they are busy enough to miss calls. Lead with the website and mention the AI receptionist.` }
-      : { offer: "website", why: `${reason}. Lead with the website. Leave the AI receptionist for a later call.` };
+      ? { offer: "both", why: `${reason}, and with ${reviews} Google reviews they are busy enough to miss calls. Lead with the website and mention the Custom AI Receptionist.` }
+      : { offer: "website", why: `${reason}. Lead with the website. Leave the Custom AI Receptionist for a later call.` };
   }
   if (report.verdict === "basic") {
     return report.onlineBooking
-      ? { offer: "ai_receptionist", why: "Their website is simple but it already takes bookings. Ask about missed calls and lead with the AI receptionist." }
+      ? { offer: "ai_receptionist", why: "Their website is simple but it already takes bookings. Ask about missed calls and lead with the Custom AI Receptionist." }
       : { offer: busy ? "both" : "website", why: `Their website works but clients cannot book on it.${busy ? ` With ${reviews} Google reviews they are also busy enough to miss calls.` : ""} Lead with online booking and reminder texts.` };
   }
-  return { offer: "ai_receptionist", why: "Their website is in good shape, so do not offer a new one. Lead with the AI receptionist: who answers the phone when they are with a client or closed?" };
+  return { offer: "ai_receptionist", why: "Their website is in good shape, so do not offer a new one. Lead with the Custom AI Receptionist: who answers the phone when they are with a client or closed?" };
 }
 
 // ── Three scores, each out of 100, each with its reason ───────────────

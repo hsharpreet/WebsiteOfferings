@@ -71,7 +71,7 @@ export function buildSignupRecord(session: PaidSession): SignupRecord {
   const ordered = [
     !website ? "" : m.plan === "website_basic" ? "Business website" : "Business website with online booking",
     website && m.plan !== "website_basic" && team > 0 ? `${team} extra team member${team > 1 ? "s" : ""}` : "",
-    ai ? "AI receptionist" : "",
+    ai ? "Custom AI Receptionist" : "",
     !website && addons.includes("ai_booking") ? "Phone bookings with text confirmations" : "",
     ai && addons.includes("ai_premium") ? "Premium AI model" : "",
     m.delivery === "priority" ? "Priority delivery" : "",

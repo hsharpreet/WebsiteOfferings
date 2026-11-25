@@ -21,7 +21,7 @@ export const PLAYBOOK: PlaybookSection[] = [
         lines: [
           "Open their card: it says what to offer.",
           "Look at their website and Google listing first.",
-          "Card says \"AI receptionist\"? Their site is fine. Talk about missed calls.",
+          "Card says \"Custom AI Receptionist\"? Their site is fine. Talk about missed calls.",
           "The talking points can be wrong. Check before you say them.",
           "Call Monday to Friday, 9:30 to 11:30 or 1:30 to 4.",
           "Be brief and kind. Stop when they say no.",
@@ -64,7 +64,7 @@ export const PLAYBOOK: PlaybookSection[] = [
       ] },
       { q: "Quick facts", lines: [
         `Website with booking: ${m(PRICING.setupRegular)} setup, then ${m(PRICING.monthlyRegular)} a month. ${m(PREPAID_YEAR.booking)} with CHRISTMAS.`,
-        `AI receptionist: ${m(AI_TILE.setup)} setup, then ${m(AI_TILE.monthly)} a month. ${m(PREPAID_YEAR.aiAlone)} with CHRISTMAS.`,
+        `Custom AI Receptionist: ${m(AI_TILE.setup)} setup, then ${m(AI_TILE.monthly)} a month. ${m(PREPAID_YEAR.aiAlone)} with CHRISTMAS.`,
         `AI includes booking, ${SMS_ALLOWANCE.included} texts, and ${AI.baseMinutes} minutes + ${AI.bonusMinutes} bonus a month.`,
         `More minutes: ${PACKS.minutes.size} for ${m(PACKS.minutes.price)}. More texts: ${PACKS.texts.size} for ${m(PACKS.texts.price)}.`,
         `Premium AI, custom agents, animations, video: ${CUSTOM_PRICING_TEXT.toLowerCase()}. Hand to Harpreet.`,
@@ -85,7 +85,7 @@ export const PLAYBOOK: PlaybookSection[] = [
       { q: "\"I already have a website.\"", lines: [
         "\"Great. Can clients book on it, with text reminders?\"",
         "\"Most sites can't. We can move you over and keep your address.\"",
-        "Modern site with booking? Talk about the AI receptionist instead.",
+        "Modern site with booking? Talk about the Custom AI Receptionist instead.",
       ] },
       { q: "\"I use Booksy / Fresha / Square.\"", lines: [
         "\"Those work well. They also list you beside your competitors.\"",

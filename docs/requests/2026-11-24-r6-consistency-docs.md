@@ -14,3 +14,13 @@ Lint, typecheck, tests. Don't deploy; no Stripe. Append a `## Result` to this fi
 
 ## Done means
 A search for each old price and phrase above finds nothing customer-facing; tests pass; the report lists what was fixed.
+
+## Result
+
+Consistency pass is done. `lib/pricing.ts` numbers were not changed. Nothing was deployed. No Stripe change.
+
+Files: `app/api/sms/voipms/route.ts`, `app/b/[code]/route.ts` (removed `dynamic = "force-dynamic"`), `components/portal/AIReceptionistView.tsx`, `components/portal/PricingView.tsx`, `components/leads/LeadsView.tsx`, `lib/i18n/pages.ts`, `lib/i18n/pricing-table.ts`, `lib/i18n/legal.ts`, `lib/i18n/intake.ts`, `lib/i18n/portal.ts`, `lib/i18n/prices-copy.test.ts`, `lib/signup-notify.ts`, `lib/signup-notify.test.ts`, `lib/leads/offer.ts`, `lib/leads/playbook.ts`, `lib/leads/judge.ts`, `docs/06-pricing.md`, `docs/22-call-cheat-sheet.md`, `docs/retell-knowledge-base.md`, `docs/retell-bookfront-agent.md`, `docs/STATUS.md`, `docs/BOARD.md`, `CLAUDE.md`, `docs/reports/2026-11-24-consistency.md`.
+
+Checked: `pnpm lint` (0 errors, one existing `<img>` warning), `pnpm typecheck` clean, `pnpm test` 271 passed, `pnpm build` succeeded. Browser on a local production server at 380 px and 1280 px: home, pricing, AI page, refund, terms, contact, and the AI order step. The automated Playwright suite was not run.
+
+Left: owner to say if the $0.35 / $0.05 refund rates should be printed again, and if the 100-minute bonus is only with CHRISTMAS. Order form still itemises the AI split so current Stripe prices match. WEB-054 drafts updated, not published. D-008, review cards, Stripe with HQ, and WEB-018 remain. Demo video still says 20 calls.

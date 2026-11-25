@@ -4,28 +4,22 @@ import Link from "next/link";
 import { CompareTable } from "@/components/portal/CompareTable";
 import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy } from "@/lib/i18n/context";
-import { AI_RECEPTIONIST as AI, AI_TILE, CANCEL, launchPrice, PRICING } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, CANCEL, PRICING } from "@/lib/pricing";
 
 /**
- * The AI receptionist, for a reader who isn't technical. The price is near the top: comparison
- * (cost first), then price beside what's included, then which AI answers. One continuous panel.
+ * The Custom AI Receptionist, for a reader who isn't technical. Prices live on /pricing
+ * (this page only points there). One continuous panel.
  */
 export function AIReceptionistView() {
   const p = usePagesCopy();
   const a = p.ai;
-  const $ = p.price;
   const r = p.pricing;
-  const mo = p.perMonth;
-  const from = `${$(launchPrice(AI_TILE.monthly))}${mo}`;
-  const faq = [a.faqOver($(AI.extraPackPrice), AI.extraPackMinutes), ...a.faq(CANCEL.days, CANCEL.freeMinutes, CANCEL.freeTexts)];
+  const faq = [a.faqOver(AI.extraPackMinutes), ...a.faq(CANCEL.days, CANCEL.freeMinutes, CANCEL.freeTexts)];
 
   return (
     <PortalShell>
       <Flow>
         <FlowIntro title={a.name} lead={`${a.title}. ${a.lead}`}>
-          <p className="portal-flow-price">
-            {a.fromPrice(from)}
-          </p>
           <p className="portal-flow-price-note">{a.fromNote}</p>
           <div className="portal-hero-actions">
             <Link href="/request?plan=ai" className="btn btn-primary">{a.ctaAlone}</Link>
@@ -42,16 +36,8 @@ export function AIReceptionistView() {
           <CompareTable
             themTitle={a.compareThem}
             usTitle={a.compareUs}
-            rows={[
-              {
-                label: a.compareCostLabel,
-                them: a.compareCostThem($(AI.typicalWageMonthly)),
-                us: a.compareCostUs(from),
-              },
-              ...a.compare,
-            ]}
+            rows={a.compare}
           />
-          <p className="portal-compare-note">{a.compareNote}</p>
         </FlowBlock>
 
         <FlowBlock>

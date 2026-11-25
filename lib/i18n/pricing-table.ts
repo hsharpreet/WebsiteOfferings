@@ -46,7 +46,7 @@ const en: PricingTableCopy = {
   plans: [
     { name: "Business Website", sub: "Your business online. No booking.", cta: "Start with a website" },
     { name: "Business Website + Text Reminders", sub: "Clients book online and get text reminders.", cta: "Start with booking" },
-    { name: "Custom AI Receptionist", sub: "Answers your calls 24/7 and books for you.", cta: "Get the AI receptionist" },
+    { name: "Custom AI Receptionist", sub: "Answers your calls 24/7 and books for you.", cta: "Get the Custom AI Receptionist" },
   ],
   rows: { setup: "One-time setup", monthly: "Monthly fee", texts: "Text messages", minutes: "AI minutes", calls: "Calls at once" },
   regularSr: "Regular price",
@@ -74,7 +74,7 @@ const en: PricingTableCopy = {
   orderTitle: "Ready to order?",
   orderBody: "Pick a plan. Takes a few minutes. Pay by card; Stripe emails your receipt.",
   orderCta: "Start my order",
-  orderCtaAi: "AI receptionist only",
+  orderCtaAi: "Custom AI Receptionist only",
   terms: "Terms",
 };
 
@@ -86,7 +86,7 @@ const fr: PricingTableCopy = {
   plans: [
     { name: "Site d'entreprise", sub: "Votre entreprise en ligne. Sans réservation.", cta: "Commencer avec un site" },
     { name: "Site d'entreprise + rappels par texto", sub: "Vos clients réservent en ligne et reçoivent des rappels par texto.", cta: "Commencer avec la réservation" },
-    { name: "Réceptionniste IA personnalisée", sub: "Répond à vos appels 24 h sur 24 et prend vos rendez-vous.", cta: "Obtenir la réceptionniste IA" },
+    { name: "Réceptionniste IA personnalisée", sub: "Répond à vos appels 24 h sur 24 et prend vos rendez-vous.", cta: "Obtenir la Réceptionniste IA personnalisée" },
   ],
   rows: { setup: "Mise en place unique", monthly: "Frais mensuels", texts: "Textos", minutes: "Minutes d'IA", calls: "Appels simultanés" },
   regularSr: "Prix régulier",
@@ -114,7 +114,7 @@ const fr: PricingTableCopy = {
   orderTitle: "Prêt à commander?",
   orderBody: "Choisissez un forfait. Quelques minutes suffisent. Payez par carte; Stripe vous envoie le reçu par courriel.",
   orderCta: "Commencer ma commande",
-  orderCtaAi: "Réceptionniste IA seulement",
+  orderCtaAi: "Réceptionniste IA personnalisée seulement",
   terms: "Conditions",
 };
 
@@ -126,7 +126,7 @@ const es: PricingTableCopy = {
   plans: [
     { name: "Sitio para su negocio", sub: "Su negocio en línea. Sin reservas.", cta: "Empezar con un sitio" },
     { name: "Sitio para su negocio + recordatorios por mensaje", sub: "Sus clientes reservan en línea y reciben recordatorios por mensaje.", cta: "Empezar con reservas" },
-    { name: "Recepcionista IA personalizada", sub: "Contesta sus llamadas 24/7 y agenda por usted.", cta: "Quiero la recepcionista IA" },
+    { name: "Recepcionista IA personalizada", sub: "Contesta sus llamadas 24/7 y agenda por usted.", cta: "Quiero la Recepcionista IA personalizada" },
   ],
   rows: { setup: "Configuración única", monthly: "Mensualidad", texts: "Mensajes de texto", minutes: "Minutos de IA", calls: "Llamadas a la vez" },
   regularSr: "Precio regular",
@@ -154,7 +154,7 @@ const es: PricingTableCopy = {
   orderTitle: "¿Listo para pedir?",
   orderBody: "Elija un plan. Toma unos minutos. Pague con tarjeta; Stripe le envía el recibo por correo.",
   orderCta: "Empezar mi pedido",
-  orderCtaAi: "Solo la recepcionista IA",
+  orderCtaAi: "Solo la Recepcionista IA personalizada",
   terms: "Condiciones",
 };
 

@@ -6,8 +6,9 @@ import { handleInbound } from "@/lib/demo-shop/inbound";
  * VoIP.ms "SMS URL callback": called for every text sent to our number. Set it in the portal to
  *   https://bookfront.ca/api/sms/voipms?secret=<VOIPMS_CALLBACK_SECRET>&from={FROM}&to={TO}&message={MESSAGE}&id={ID}
  * Without VOIPMS_CALLBACK_SECRET set, the route is off.
+ * No `dynamic = "force-dynamic"`: cacheComponents rejects that export. The handler reads the
+ * request, so the response is not cached.
  */
-export const dynamic = "force-dynamic";
 
 function sameSecret(given: string, wanted: string): boolean {
   const a = Buffer.from(given);

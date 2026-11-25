@@ -34,7 +34,7 @@ describe("buildSignupRecord", () => {
   const record = buildSignupRecord(session);
 
   it("lists everything that was ordered in plain words", () => {
-    expect(record.ordered).toBe("Business website with online booking + AI receptionist + Premium AI model + Priority delivery + Managed .ca domain");
+    expect(record.ordered).toBe("Business website with online booking + Custom AI Receptionist + Premium AI model + Priority delivery + Managed .ca domain");
     expect(record.domain).toBe("Register for them: northlinebarber.ca");
   });
 
@@ -59,7 +59,7 @@ describe("buildSignupRecord", () => {
 
   it("describes an AI-only order without website details", () => {
     const ai = buildSignupRecord({ ...session, metadata: { plan: "ai_only", addons: "", business_name: "Lumen Dental" } });
-    expect(ai.ordered).toBe("AI receptionist");
+    expect(ai.ordered).toBe("Custom AI Receptionist");
     expect(ai.domain).toBe("");
   });
 });
@@ -84,7 +84,7 @@ describe("buildSignupRecord: CHRISTMAS prepaid year (ADR 0021)", () => {
   });
   it("lists the Phone bookings add-on on the AI alone", () => {
     const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, plan: "ai_only", addons: "ai_booking", delivery: "", domain: "" } });
-    expect(r.ordered).toBe("AI receptionist + Phone bookings with text confirmations");
+    expect(r.ordered).toBe("Custom AI Receptionist + Phone bookings with text confirmations");
   });
 });
 
@@ -95,6 +95,6 @@ describe("buildSignupRecord: Premium AI only with the AI receptionist (WEB-032)"
   });
   it("lists Premium on the AI alone", () => {
     const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, plan: "ai_only", addons: "ai_premium", delivery: "", domain: "" } });
-    expect(r.ordered).toBe("AI receptionist + Premium AI model");
+    expect(r.ordered).toBe("Custom AI Receptionist + Premium AI model");
   });
 });

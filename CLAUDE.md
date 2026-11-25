@@ -9,11 +9,11 @@ and pays a one-time setup fee; Harry builds and publishes their site from an adm
 One Next.js app serves every tenant; a site is JSON in Postgres rendered by shared templates.
 **Adding a customer never needs a deploy.**
 
-**Business model (ADR 0021 + 0022, 2026-11-20; ADR 0020 history):** setup + first month, then monthly. Business website
+**Business model (ADR 0021 + 0022; customer-facing update 2026-11-24):** setup + first month, then monthly. Business website
 $500 then $50/mo; with online booking $1,000 then $130/mo (+$50 and $20/mo per extra team member);
-AI receptionist $1,500 then $400/mo ($360 with a website). Texts $5 per 100 over 500. Code CHRISTMAS:
-60% off, only when paying setup + 12 months up front; from year 2, renewing the year up front is 30% off. Cancel within 7 days for a full refund (less use over
-100 AI minutes or 100 texts). Customers have no login: Stripe emails receipts, and they email us.
+Custom AI Receptionist $2,000 then $450/mo (phone bookings and 500 texts included). Packs: 100 texts $5, 100 minutes $29, never discounted. Code CHRISTMAS:
+60% off setup and monthly only, when paying 12 months up front; from year 2, renewing the year up front is 30% off. Full refund within 7 days (less use over
+100 AI minutes or 100 texts), then cancel anytime with a prorated refund and the setup kept. Prices on `/pricing` only; Home says "Websites from $20/mo". Customers have no login: Stripe emails receipts, and they email us.
 See `lib/pricing.ts`, `docs/06-pricing.md`, `docs/22-call-cheat-sheet.md`, ADR 0015 to 0022.
 
 Launch target: first paying shop by **Nov 27, 2026**. Market: Alberta, Canada. Currency: CAD.

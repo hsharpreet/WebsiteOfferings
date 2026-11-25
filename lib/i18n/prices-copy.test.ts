@@ -117,7 +117,8 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   it("states the refund, overage, text and consent rules in the Terms and Refund policy", () => {
     const en = [...legalCopy.en.terms, ...legalCopy.en.refund].map((s) => s.p).join("\n");
     expect(en).toContain("setup included");
-    expect(en).toContain("$0.35 a minute");
+    expect(en).not.toContain("$0.35");
+    expect(en).toContain("beyond 100 AI call minutes");
     expect(en).toContain("$5 per 100");
     expect(en).toContain("pack of 100 minutes for $29");
     expect(en).toContain("refund the unused part of anything you prepaid, including a year paid with CHRISTMAS");
@@ -127,10 +128,10 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(en).toContain("calls your Custom AI Receptionist and books, agrees that your business may text them");
     expect(en).toContain("replying STOP");
     const fr = legalCopy.fr.terms.map((s) => s.p).join("\n");
-    expect(fr).toContain("0,35 $ la minute");
+    expect(fr).not.toContain("0,35 $");
     expect(fr).toContain("5 $ par 100");
     const es = legalCopy.es.terms.map((s) => s.p).join("\n");
-    expect(es).toContain("$0.35 el minuto");
+    expect(es).not.toContain("$0.35");
     expect(es).toContain("respondiendo STOP");
   });
 
