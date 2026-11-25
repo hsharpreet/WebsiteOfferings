@@ -10,7 +10,7 @@ kanban-plugin: basic
 > guard + Definition of Done. The Notion board mirrors this; if they disagree, this file wins.
 > Most `docs/specs/*.md` files referenced below are not written yet — until they are, the ADRs
 > and CLAUDE.md hold the acceptance expectations. Flow: Backlog → Ready (Harry) → In Progress →
-> Review → Done.
+> Waiting on You → Review → Done.
 
 ## Backlog
 
@@ -32,7 +32,6 @@ kanban-plugin: basic
 ## Ready
 
 - [ ] WEB-058 Demo: AI receptionist + booking + text, end to end. A caller books, reschedules or cancels by phone with a demo AI agent (Retell, the same Cal.com tools as WEB-027), the booking lands in the demo shop, and the caller gets the VoIP.ms text "Bookfront: <shop>. ..." with the confirm/change link. Test it first, then adjust pricing if needed (owner, 2026-11-24). Starts after the VoIP.ms go-live (WEB-043); builds toward WEB-014
-- [ ] WEB-052 [design] (PROPOSAL ONLY until the owner picks an option) Colour + font refresh: 2–3 palette options from Velvet Nails / Townhomes demos (WCAG AA), larger base font; owner picks, then apply site-wide; Stripe branding after — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#5)
 - [ ] WEB-054 Update Bookfront's own AI receptionist (Retell agent prompt) with the new pricing, after WEB-049/050 — drafts aligned with the call sheet in run 6 (combined totals, no unit refund rate, 5 calls only if asked). NOT published to Retell (HQ publishes with owner).
 
 ## In Progress
@@ -40,6 +39,10 @@ kanban-plugin: basic
 - [ ] WEB-027 Bookfront agent books Harry's calls through Cal.com (ADR 0013). Live on (855) 772-2650 and booking works. Draft v6 has the 2026-11-14 prices and the clock fix (time zone `America/Regina`, the same UTC-6 clock; Retell's Edmonton data is an hour behind). Left: Harry tests the time and publishes v6. `PRICING.aiLineLive` is on in code. Record: docs/17-agent-go-live.md
 - [ ] WEB-016 Checkout at intake (Stripe + CHRISTMAS code) — ADR 0011, ADR 0015. One checkout with the monthly plan (ADR 0016), verified in Stripe test mode. Left for go-live on bookfront.ca: the live bundle price, the live `CHRISTMAS-60` coupon, a live webhook endpoint and secret, the live price IDs in `/opt/bookfront/.env`, then Harry's go-ahead (docs/18).
 - [ ] WEB-018 Calendar feed (one-way iCal) — ADR 0010. iCal generator + tests in progress; feed route (token-signed, personal data, no cache) is the next slice. spec: docs/specs/WEB-018-calendar-feed.md
+
+## Waiting on You
+
+- [ ] WEB-052 [design] Owner picks a palette (D-009). Proposal: docs/research/2026-11-24-palette-options.md and docs/research/palette-preview/index.html. Recommend C, warm paper and brass, body 18px. Do not apply until they choose. Then the site-wide pass and Stripe branding — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#5)
 
 ## Review
 

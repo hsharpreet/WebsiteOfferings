@@ -1,8 +1,10 @@
 # Status
 
-_Last updated: 2026-11-24 by lead (run 6, consistency). Older entries are in Git history._
+_Last updated: 2026-11-24 by lead (run 3, palette proposal). Older entries are in Git history._
 
-**Next step:** Owner reads `docs/reports/2026-11-24-consistency.md` (refund rates no longer printed; pricing table still says the 100-minute bonus is "with CHRISTMAS" while the code always includes 300). Still open: D-008 · review WEB-049/050/051/055/056/057 · Stripe with HQ · publish WEB-054 · WEB-018. Automated Playwright suite not run; a manual check at 380 and 1280 px of the changed pages was fine.
+**Next step:** Owner picks a Bookfront palette, D-009, from `docs/research/palette-preview/index.html` (recommend C). Still open: D-008 · review WEB-049/050/051/055/056/057 · Stripe with HQ · publish WEB-054 · WEB-018. The consistency note is in `docs/reports/2026-11-24-consistency.md`.
+
+- 2026-11-24 (run 3, proposal only): WEB-052 is waiting on the owner. Wrote docs/research/2026-11-24-palette-options.md and docs/research/palette-preview/index.html. Three palettes from Velvet Nails and Townhomes, each with WCAG AA ratios, plus an 18px body scale. Recommend C (warm paper and brass). No app code, CSS, or components changed. Checked: npm test 271/271, tsc clean, eslint 0 errors (one existing img warning in CarScrollScene.tsx). Preview opened at 1280px and 380px: three options, no sideways scroll, body 18px, button 48px tall. Not deployed.
 
 - 2026-11-24 (run 6): Consistency pass. Removed `dynamic = "force-dynamic"` from `app/api/sms/voipms/route.ts` and `app/b/[code]/route.ts`. Customer pages now use one story: Custom AI Receptionist, prices on `/pricing` plus Home "Websites from $20/mo", no live-Google-reviews extra, no "5 calls" claim outside `/pricing`, no prepaid-year-runs-to-its-end, no printed $0.35 rate. Retell drafts match the call sheet and are not published. Docs: `docs/06-pricing.md`, `docs/22-call-cheat-sheet.md`, this file, the board, `CLAUDE.md`. Report: `docs/reports/2026-11-24-consistency.md`. Checked: lint 0 errors, tsc clean, 271 tests, `pnpm build` green. Manual browser check at 380 and 1280 px of the changed pages was fine; the automated Playwright suite was not run. Not deployed. No Stripe change. `lib/pricing.ts` numbers unchanged.
 

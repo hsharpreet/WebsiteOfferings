@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bookfront colour options — pick A, B, or C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --desk: #e6e1da;
+      --ink: #1a140f;
+      --quiet: #4a4038;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--desk);
+      color: var(--ink);
+      font-family: "Onest", system-ui, "Segoe UI", sans-serif;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 64px;
+    }
+
+    .kicker {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-family: "Unbounded", "Arial Black", system-ui, sans-serif;
+      font-size: clamp(34px, 24px + 2.4vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .lede {
+      max-width: 62ch;
+      margin: 0 0 8px;
+    }
+
+    .note {
+      max-width: 68ch;
+      margin: 0 0 28px;
+      color: var(--quiet);
+      font-size: 16px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    @media (min-width: 980px) {
+      .board { grid-template-columns: 1fr 1fr 1fr; align-items: start; }
+    }
+
+    .option { min-width: 0; }
+
+    .option-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #f6f0e6;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .frame {
+      overflow: hidden;
+      border-radius: 22px;
+      box-shadow: 0 18px 40px -28px rgba(20, 16, 12, 0.7);
+    }
+
+    .bar, .hero, .ratios {
+      padding-left: 18px;
+      padding-right: 18px;
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding-top: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .word {
+      font-family: "Unbounded", "Arial Black", system-ui, sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .nav {
+      display: flex;
+      gap: 14px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .nav span { color: var(--muted); }
+
+    .hero { padding-top: 28px; padding-bottom: 8px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero h3 {
+      margin: 0 0 12px;
+      color: var(--text);
+      font-family: "Unbounded", "Arial Black", system-ui, sans-serif;
+      font-size: clamp(34px, 24px + 2.4vw, 46px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 34ch;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .card-wrap { padding: 18px; }
+
+    .card {
+      padding: 18px 18px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .card h4 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-family: "Unbounded", "Arial Black", system-ui, sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .card .blurb {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .price {
+      margin: 0;
+      color: var(--text);
+      font-family: "Unbounded", "Arial Black", system-ui, sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .per {
+      margin: 2px 0 16px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 2px solid var(--btn-edge);
+      background: var(--btn);
+      color: var(--on-btn);
+      font: 700 17px/1.2 "Onest", system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 0 18px 18px;
+    }
+
+    .swatch {
+      min-width: 0;
+    }
+
+    .chip {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .swatch span {
+      display: block;
+      margin-top: 4px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+    }
+
+    .ratios {
+      margin: 0;
+      padding-top: 4px;
+      padding-bottom: 16px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .type {
+      margin-top: 36px;
+      padding: 22px 20px;
+      background: #fff;
+      border-radius: 22px;
+    }
+
+    .type h2 {
+      margin: 0 0 8px;
+      font-family: "Unbounded", "Arial Black", system-ui, sans-serif;
+      font-size: 28px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .pair {
+      display: grid;
+      gap: 14px;
+    }
+
+    @media (min-width: 800px) {
+      .pair { grid-template-columns: 1fr 1fr; }
+    }
+
+    .sample {
+      margin: 0;
+      padding: 14px 14px 12px;
+      background: #f6f0e6;
+      border-radius: 14px;
+      color: #14110e;
+    }
+
+    .sample b {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .at-16 { font-size: 16px; line-height: 1.55; }
+    .at-18 { font-size: 18px; line-height: 1.55; }
+
+    .reply {
+      margin: 22px 0 0;
+      font-size: 18px;
+      font-weight: 650;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="kicker">WEB-052 · proposal only · bookfront.ca is unchanged</p>
+    <h1>Three colour options</h1>
+    <p class="lede">Same words in each column, body type at 18px. The live site is 16px. Recommended is C, warm paper and brass. Full ratios are in the notes beside this file.</p>
+    <p class="note">A is the Velvet Nails demo. B is the Townhomes demo, still dark. C uses Townhome cream and brass with Velvet wine for the secondary text. Reply D-009: A, B, or C.</p>
+
+    <div class="board">
+      <section class="option" aria-labelledby="opt-a">
+        <h2 class="option-name" id="opt-a">A · Velvet paper</h2>
+        <div class="frame" style="--text:#3B0618; --muted:#6B1834; --accent:#B45309; --surface:#FFFFFF; --line:#9F1239; --btn:#9D3459; --on-btn:#FFFFFF; --btn-edge:#9D3459; background:#FFF8F9; color:#3B0618;">
+          <header class="bar">
+            <div class="word">Bookfront</div>
+            <nav class="nav" aria-label="Sample A"><span>Pricing</span><span>Contact</span></nav>
+          </header>
+          <div class="hero">
+            <p class="eyebrow">For your shop</p>
+            <h3>Websites from $20/mo</h3>
+            <p>We build the site and look after it. You send us the details.</p>
+          </div>
+          <div class="card-wrap">
+            <article class="card">
+              <h4>Online booking</h4>
+              <p class="blurb">Clients book a time and get a text.</p>
+              <p class="price">$1,000</p>
+              <p class="per">then $130/mo</p>
+              <button type="button">Start my order</button>
+            </article>
+          </div>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch"><div class="chip" style="background:#FFF8F9"></div><span>Page<br>FFF8F9</span></div>
+            <div class="swatch"><div class="chip" style="background:#3B0618"></div><span>Text<br>3B0618</span></div>
+            <div class="swatch"><div class="chip" style="background:#9D3459"></div><span>Button<br>9D3459</span></div>
+            <div class="swatch"><div class="chip" style="background:#B45309"></div><span>Accent<br>B45309</span></div>
+          </div>
+          <p class="ratios">Body 16.36:1 · muted 11.10:1 · button label 6.84:1 · accent 4.79:1 · border 7.65:1</p>
+        </div>
+      </section>
+
+      <section class="option" aria-labelledby="opt-b">
+        <h2 class="option-name" id="opt-b">B · Townhome stone</h2>
+        <div class="frame" style="--text:#F6F0E6; --muted:#CBBBA6; --accent:#E8D5B0; --surface:#2A2118; --line:#C4A265; --btn:#C4A265; --on-btn:#14110E; --btn-edge:#C4A265; background:#14110E; color:#F6F0E6;">
+          <header class="bar">
+            <div class="word">Bookfront</div>
+            <nav class="nav" aria-label="Sample B"><span>Pricing</span><span>Contact</span></nav>
+          </header>
+          <div class="hero">
+            <p class="eyebrow">For your shop</p>
+            <h3>Websites from $20/mo</h3>
+            <p>We build the site and look after it. You send us the details.</p>
+          </div>
+          <div class="card-wrap">
+            <article class="card">
+              <h4>Online booking</h4>
+              <p class="blurb">Clients book a time and get a text.</p>
+              <p class="price">$1,000</p>
+              <p class="per">then $130/mo</p>
+              <button type="button">Start my order</button>
+            </article>
+          </div>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch"><div class="chip" style="background:#14110E"></div><span>Page<br>14110E</span></div>
+            <div class="swatch"><div class="chip" style="background:#F6F0E6"></div><span>Text<br>F6F0E6</span></div>
+            <div class="swatch"><div class="chip" style="background:#C4A265"></div><span>Button<br>C4A265</span></div>
+            <div class="swatch"><div class="chip" style="background:#E8D5B0"></div><span>Accent<br>E8D5B0</span></div>
+          </div>
+          <p class="ratios">Body 16.60:1 · muted 10.03:1 · button label 7.80:1 · accent 13.06:1 · border 7.80:1</p>
+        </div>
+      </section>
+
+      <section class="option" aria-labelledby="opt-c">
+        <h2 class="option-name" id="opt-c">C · Warm paper and brass <span class="badge">Recommended</span></h2>
+        <div class="frame" style="--text:#14110E; --muted:#6B1834; --accent:#9D3459; --surface:#FFFFFF; --line:#9F1239; --btn:#D8B678; --on-btn:#14110E; --btn-edge:#14110E; background:#F6F0E6; color:#14110E;">
+          <header class="bar">
+            <div class="word">Bookfront</div>
+            <nav class="nav" aria-label="Sample C"><span>Pricing</span><span>Contact</span></nav>
+          </header>
+          <div class="hero">
+            <p class="eyebrow">For your shop</p>
+            <h3>Websites from $20/mo</h3>
+            <p>We build the site and look after it. You send us the details.</p>
+          </div>
+          <div class="card-wrap">
+            <article class="card">
+              <h4>Online booking</h4>
+              <p class="blurb">Clients book a time and get a text.</p>
+              <p class="price">$1,000</p>
+              <p class="per">then $130/mo</p>
+              <button type="button">Start my order</button>
+            </article>
+          </div>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch"><div class="chip" style="background:#F6F0E6"></div><span>Page<br>F6F0E6</span></div>
+            <div class="swatch"><div class="chip" style="background:#14110E"></div><span>Text<br>14110E</span></div>
+            <div class="swatch"><div class="chip" style="background:#D8B678; box-shadow:inset 0 0 0 2px #14110E"></div><span>Button<br>D8B678</span></div>
+            <div class="swatch"><div class="chip" style="background:#9D3459"></div><span>Accent<br>9D3459</span></div>
+          </div>
+          <p class="ratios">Body 16.60:1 · muted 10.26:1 · button label 9.75:1 · accent 6.04:1 · border 7.07:1</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="type" aria-labelledby="type-title">
+      <h2 id="type-title">Body size</h2>
+      <p class="lede">Same sentence. Left is the live site (16px). Right is the proposal (18px).</p>
+      <div class="pair">
+        <p class="sample at-16"><b>Today · 16px</b>We build the site and look after it. You send us the details. Clients book a time and get a text.</p>
+        <p class="sample at-18"><b>Proposed · 18px</b>We build the site and look after it. You send us the details. Clients book a time and get a text.</p>
+      </div>
+      <p class="reply">Reply D-009: C if this is the one. A or B if you prefer those.</p>
+    </section>
+  </div>
+</body>
+</html>

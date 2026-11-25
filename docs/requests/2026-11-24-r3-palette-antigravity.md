@@ -14,3 +14,11 @@ They also want a slightly **larger base font size** (standard and readable on ph
 
 ## Done means
 Both files exist; every option lists hex values and passing contrast numbers; the preview opens in a browser with no build step.
+
+## Result
+
+- `docs/research/2026-11-24-palette-options.md` — options A Velvet paper, B Townhome stone, C warm paper and brass. Hex values, WCAG 2.1 ratios, 18px type scale. Recommendation is C.
+- `docs/research/palette-preview/index.html` — static page, no build. Header, hero, pricing card and button for each option, plus a 16px vs 18px sample.
+- No app code, CSS, or components changed.
+- Checked: contrast script (every listed pair passes AA). Preview opened at 1280px and 380px (no sideways scroll, body 18px, buttons 48px). npm test 271/271, tsc clean, eslint 0 errors (one existing img warning in CarScrollScene.tsx).
+- Left: owner answers D-009. Then apply the chosen palette and the 18px root. Stripe branding stays on WEB-052 and is not started. WEB-052 is in Waiting on You.
