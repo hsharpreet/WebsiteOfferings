@@ -1,8 +1,10 @@
 # Status
 
-_Last updated: 2026-11-25 by Antigravity (run 23, WEB-071 site consistency). Older entries are in Git._
+_Last updated: 2026-11-25 by Grok (run 24, two-calls videos)._
 
-**Next step:** HQ reviews WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys to test and live. Retell drafts are not published.
+**Next step:** HQ reviews WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys to test and live. Retell drafts are not published. The home AI clip and the 9:16 ad now say 2 calls. The ad is not running.
+
+**Run 24 (Grok, 2026-11-25):** Re-rendered the home AI clip and the 9:16 ad so they say 2 calls at once. `public/videos/ai-call.mp4` is 720×1280, 30 fps, 31.900 s, with audio. `media/ad-vertical/renders/ad-9x16.mp4` is 1080×1920, 30 fps, 22.000 s, with audio. Stills: `media/home-videos/renders/frames/ai-30-2calls.jpg`, `ai-30b-2calls.jpg`, and `media/ad-vertical/renders/frames/f-2calls.jpg`. Not deployed. The ad is not running.
 
 **Run 23 (Antigravity, 2026-11-25):** WEB-071 full site consistency pass complete and in Review (not deployed). Lint 0 errors / 0 warnings, typecheck clean, 338/338 tests, build green (49 routes), 204 headless Chrome checks (17 public pages × EN/FR/ES × light/dark × 380/1280 px: 0 overflow, 0 broken links across 29 links, identical header/footer everywhere), 22 screenshots in `docs/test-reports/2026-11-25-consistency/`.
 **Run 22 (Claude, 2026-11-25):** WEB-070 VoIP.ms reply fix built (`lib/sms.ts` multipart), docs 23/24 updated, in Review, not deployed. Notion sync skipped: not run in this unattended session.
@@ -14,13 +16,13 @@ _Last updated: 2026-11-25 by Antigravity (run 23, WEB-071 site consistency). Old
 - Checkout is on. A real card was proven on 2026-11-15 and refunded. Stripe Managed Payments is off. No GST is charged until the owner registers. On 2026-11-25 HQ pointed the extra-minutes Stripe price at $29.
 - Sign-up is 3 steps: Plan, Contact, Pay. Build details are on `/onboarding`. `/what-you-get` is up. The welcome email links Terms, the refund policy and `/what-you-get`.
 - `/demo-shop`: 15-minute call texts use Twilio. The 30-minute section texts use VoIP.ms. `VOIPMS_DID` is set on the live server (on since 2026-11-25).
-- The dark home videos from WEB-063 are in `public/videos/` and went out with that deploy. The 9:16 ad in `media/ad-vertical/` is not running.
+- The dark home videos from WEB-063 went out with that deploy. Run 24 replaced `public/videos/ai-call.mp4` in the repo so the calendar says 2 calls. That file is not on bookfront.ca until the next deploy. The 9:16 ad is not running.
 - The leads pause switch shipped with WEB-066. Migration `0009` had not been applied when the card was built. Until HQ runs it, the switch cannot pause the weekday job.
 - WEB-062 (the call cap, then set at 5) is in the 15:51 deploy. The live Retell agent was not changed. `AI_CONCURRENCY_APPLY_RETELL` stays off until HQ sets the two webhook URLs.
 - Not on bookfront.ca: WEB-069 sets the cap to 2 and is still in Review. The repo's `/pricing` says 2. The live page may still say 5. Migration `0010` is not applied. Retell drafts that say 2 calls, and the closed-but-still-books line (D-011 B), are not published (WEB-054).
 - The light/dark theme (WEB-052), the contact form (WEB-045, WEB-046, WEB-047) and the demos and leads price tabs (WEB-055, WEB-056, WEB-057) were already on main before 15:51, so this pass treats them as live with that pull. HQ did not name those cards in the deploy note.
 - Waiting on the owner: publish the Retell drafts with HQ (WEB-054). D-001 (prices against cheap rivals) is open. D-010 is open: the VoIP.ms demo texts are live, and WEB-058 still needs a new paid Retell agent. D-008 is decided: the owner emailed VoIP.ms on 2026-11-25; paying shops stay off VoIP.ms until they reply.
-- Waiting on HQ: run migrations `0008` (if it is missing), `0009` and `0010`, then deploy WEB-069. Re-render the home clip and the vertical ad that still say 5 calls before using them. Archive the Premium AI product in Stripe if it should be hidden (`docs/18-stripe-go-live.md`).
+- Waiting on HQ: run migrations `0008` (if it is missing), `0009` and `0010`, then deploy WEB-069. The home clip and the 9:16 ad now say 2 calls (run 24). The ad is not running. Archive the Premium AI product in Stripe if it should be hidden (`docs/18-stripe-go-live.md`).
 - Customers have no login. A lawyer has not read the Terms. The CHRISTMAS end date is still wording only inside `isChristmasCode` (WEB-030, Backlog).
 - Test site: https://bookfront-test.truagenticai.com (container `bookfront_test`, Stripe test mode). It is a separate deploy from bookfront.ca. This pass did not check whether that container already has WEB-069.
 
@@ -32,7 +34,7 @@ _Last updated: 2026-11-25 by Antigravity (run 23, WEB-071 site consistency). Old
 
 - 2026-11-25 (run 20, grok): WEB-069 set the per-business cap to 2 in `lib/pricing.ts`. `/pricing` says 2 in English, French and Spanish. Migration `0010` only changes the column default and was not applied.
 - Checked: lint 0 errors, typecheck clean, 336/336 tests, build green (49 routes). Browser: `/pricing` at 380 px and 1280 px, overflow 0.
-- Left: not deployed. HQ runs `0008` if needed, then `0010`. Retell drafts were not published. Videos that still say 5 calls were not re-rendered.
+- Left: not deployed. HQ runs `0008` if needed, then `0010`. Retell drafts were not published. Run 24 later re-rendered the videos that said 5 calls.
 
 - 2026-11-25 (run 19, claude): Docs only. Retell prompt and knowledge base were re-derived from `lib/pricing.ts`, including the D-011 B office-hours line. New file: `docs/retell-publish-2026-11-25.md`.
 - Checked: nothing was sent to Retell. The request Result lists site lines that still disagreed.
@@ -66,6 +68,6 @@ Older entries: see `git log -p docs/STATUS.md`.
 | Call list | `/leads` (password env `LEADS_PASSWORD`). Pause switch is in the 15:51 deploy and needs migration `0009` before it can pause the weekday job. Guide: `docs/20-leads.md` |
 | Analytics | Google Analytics 4 is on (`G-EPWLW6BHQG`), only after consent, only on bookfront.ca |
 | Phone line | (855) 772-2650 answers. Drafts for the next publish are in `docs/retell-publish-2026-11-25.md`. They are not published. |
-| Home videos | `public/videos/` has the WEB-063 dark cuts and those went live with that card. Spare renders stay in `media/home-videos/renders/`. |
-| Ads | Not running. Latest vertical cut: `media/ad-vertical/renders/ad-9x16.mp4`. It can still say 5 calls. Do not publish it until it is re-rendered. |
+| Home videos | Repo `public/videos/ai-call.mp4` is the run 24 cut (720×1280, 31.900 s, "Takes 2 calls at once"). The live site still has the WEB-063 file until the next deploy. `demo-sites` was not changed. |
+| Ads | Not running. Latest vertical cut: `media/ad-vertical/renders/ad-9x16.mp4` (run 24, 1080×1920, 22 s, says 2 calls at once). |
 | Twilio texts | The approved toll-free use stays as in `docs/19-twilio-toll-free-resubmission.md`. The 30-minute demo sample uses the 403 number, not this toll-free number. |

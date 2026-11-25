@@ -1,12 +1,12 @@
 {
   "version": 1,
   "historyId": "b7d3a258-eb13-4309-b03f-c4ef60aa2e5d",
-  "currentRevision": null,
+  "currentRevision": "25250b16-bda1-4653-b7de-d5ad997f3907",
   "pendingChanges": false,
   "files": {
     "BRIEF.md": {
-      "hash": "bf0b66d2e5cbe785cce007d8726c9fe32cc3170abbc2631415f240f709304b41",
-      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\bf\\bf0b66d2e5cbe785cce007d8726c9fe32cc3170abbc2631415f240f709304b41"
+      "hash": "2edfdd410a70b601d05bf5c1ba33d2a140968ed54d179f3110d941742446aaa4",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\2e\\2edfdd410a70b601d05bf5c1ba33d2a140968ed54d179f3110d941742446aaa4"
     },
     "assets/fonts/onest.woff2": {
       "hash": "052df74533250c2e0ca0c4bdd32de594e107d99c1648e63820ef9c6142067828",
@@ -49,8 +49,8 @@
       "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\53\\53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
     },
     "index.html": {
-      "hash": "fb46f8d5edf198b1fe2839da89f823d33e42da03c2758c9a4f093b253bec36c8",
-      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\fb\\fb46f8d5edf198b1fe2839da89f823d33e42da03c2758c9a4f093b253bec36c8"
+      "hash": "85264d6ff77c015f7a1abb130328fcbeecb3c7ecd04dd1c3185a4f015513cafb",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\85\\85264d6ff77c015f7a1abb130328fcbeecb3c7ecd04dd1c3185a4f015513cafb"
     },
     "meta.json": {
       "hash": "7971f3dd59da0c8cb7f1dd9942d6edf764a839c8045d35b6f1fc26f47e97ac78",
@@ -65,10 +65,66 @@
       "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\aa\\aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f"
     }
   },
-  "revisions": {},
+  "revisions": {
+    "25250b16-bda1-4653-b7de-d5ad997f3907": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1795625968458,
+      "endedAt": 1795625968467,
+      "files": {
+        "BRIEF.md": {
+          "before": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\bf\\bf0b66d2e5cbe785cce007d8726c9fe32cc3170abbc2631415f240f709304b41",
+          "after": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\2e\\2edfdd410a70b601d05bf5c1ba33d2a140968ed54d179f3110d941742446aaa4"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\fb\\fb46f8d5edf198b1fe2839da89f823d33e42da03c2758c9a4f093b253bec36c8",
+          "after": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\b7d3a258-eb13-4309-b03f-c4ef60aa2e5d\\blobs\\85\\85264d6ff77c015f7a1abb130328fcbeecb3c7ecd04dd1c3185a4f015513cafb"
+        }
+      }
+    }
+  },
   "checks": {
-    "latest": null,
-    "revisions": {},
+    "latest": {
+      "revision": "25250b16-bda1-4653-b7de-d5ad997f3907",
+      "id": "7824f5ce-bf66-4979-a417-d200a190ca68"
+    },
+    "revisions": {
+      "25250b16-bda1-4653-b7de-d5ad997f3907": [
+        {
+          "id": "7824f5ce-bf66-4979-a417-d200a190ca68",
+          "scope": "project",
+          "report": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\media\\home-videos\\ai-call\\.hyperframes\\artifacts\\checks\\7824f5ce-bf66-4979-a417-d200a190ca68.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1795625975842,
+          "contentHash": "0b4f945caee764a1942e225f99e4b92b9b98f5e6b07385f9375333c8a023a1c5",
+          "revision": "25250b16-bda1-4653-b7de-d5ad997f3907",
+          "inputFingerprint": "a4e8f5d848b3534f314c4fb8d05eea359d22e637e6e02485849077eab1090530",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
     "unversioned": []
   },
   "snapshots": {
@@ -78,13 +134,14 @@
   },
   "renders": {
     "latest": {
-      "id": "2b0e8361-3c65-4108-9b0e-43f79bf7fc69",
-      "completedAt": 1795579725208,
-      "output": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\media\\home-videos\\renders\\ai-call-1080.mp4",
+      "id": "664e80cc-575a-4482-a1ec-ddeac650f39b",
+      "completedAt": 1795626097156,
+      "output": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\media\\home-videos\\renders\\ai-call-1080-next.mp4",
       "status": "completed",
-      "revision": null
+      "revision": "25250b16-bda1-4653-b7de-d5ad997f3907"
     },
     "retainedRevisions": [
+      "25250b16-bda1-4653-b7de-d5ad997f3907",
       "9cf69ea5-539e-4078-97fa-ff4558389e89"
     ]
   },
