@@ -14,3 +14,6 @@ The VoIP.ms code (sender, short links, STOP/START callback) already exists from 
 
 ## Checks
 `npm run lint`, `npm run typecheck`, `npm test` (mock VoIP.ms and Twilio; add a test proving `call_15` still uses Twilio), **`npm run build`**. Don't deploy. Append a `## Result`.
+
+## Note from HQ (go-live 2026-11-25)
+On the **live** server, `VOIPMS_DID` is commented out in `/opt/bookfront/.env`. Today's code switches the whole demo shop to VoIP.ms whenever all three VoIP.ms keys exist, and the owner wants the 15-min call to stay on Twilio. **Make the provider an explicit choice per appointment type** (`call_15` → Twilio always, `appt_30` → VoIP.ms), not "keys present". Then HQ can switch the DID back on. The test site has all keys.
