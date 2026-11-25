@@ -32,7 +32,6 @@ kanban-plugin: basic
 ## Ready
 
 - [ ] WEB-058 Demo: AI receptionist + booking + text, end to end. A caller books, reschedules or cancels by phone with a demo AI agent (Retell, the same Cal.com tools as WEB-027), the booking lands in the demo shop, and the caller gets the VoIP.ms text "Bookfront: <shop>. ..." with the confirm/change link. Test it first, then adjust pricing if needed (owner, 2026-11-24). Starts after the VoIP.ms go-live (WEB-043); builds toward WEB-014
-- [ ] WEB-059 [research] Can we text clients for many businesses from VoIP.ms numbers ("Bookfront: <shop> ...") instead of Twilio per-business verification? VoIP.ms SMS policy, Canadian carrier A2P rules, CASL, volume limits, one number vs one per shop
 - [ ] WEB-052 [design] (PROPOSAL ONLY until the owner picks an option) Colour + font refresh: 2–3 palette options from Velvet Nails / Townhomes demos (WCAG AA), larger base font; owner picks, then apply site-wide; Stripe branding after — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#5)
 - [ ] WEB-054 Update Bookfront's own AI receptionist (Retell agent prompt) with the new pricing, after WEB-049/050 — docs prepared in run 5, NOT published to Retell (HQ publishes with owner); see Result in docs/requests/2026-11-24-r5-agent-claude.md
 
@@ -63,6 +62,7 @@ kanban-plugin: basic
 
 ## Done
 
+- [x] WEB-059 [research] VoIP.ms for many shops' booking texts — 2026-11-24, docs/research/2026-11-24-voipms-sms-rules.md. One number per shop only after VoIP.ms confirms automation in writing; do not share the 403 number. No app change. Owner picks the path: D-008
 - [x] WEB-048 [research] Comparison-table pricing, CAD display, refund wording, Retell concurrency — 2026-11-24, docs/research/2026-11-24-pricing-checkout-research.md. Recommend only; no app change
 - [x] WEB-053 [research] Shorter /request: recommend plan → contact → pay; do not build yet — same research file, 2026-11-24
 

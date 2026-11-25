@@ -17,3 +17,10 @@ Research only, **no code or app changes**. Mark anything you couldn't verify on 
 
 ## Done means
 The file answers all 4 questions with official links and ends with a clear recommendation.
+
+## Result
+
+- Output: `docs/research/2026-11-24-voipms-sms-rules.md` (WEB-059). Also `docs/DECISIONS.md` D-008, `docs/BOARD.md` (WEB-059 moved to Done), `docs/STATUS.md`.
+- Finding: one number per shop, and only after VoIP.ms confirms in writing that automated booking texts for other businesses are allowed. The shared 403 number stays on the demo. If they refuse, Twilio toll-free, one verified number per shop.
+- Checked: official VoIP.ms wiki/FAQ, Twilio Canada SMS guidelines and price pages, the CASL Act and CRTC regulation SOR/2012-36. No app code. Lint and tests not run (docs only; the shell could not be approved in this unattended session).
+- Left: owner answers D-008. Someone emails sms@voip.ms before any paying shop is put on VoIP.ms. Terms section 5 and the Acceptable Use Policy did not return clause text (marked unverified in the note).

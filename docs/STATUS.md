@@ -1,8 +1,10 @@
 # Status
 
-_Last updated: 2026-11-24 by lead (run 4). Older entries are in Git history._
+_Last updated: 2026-11-24 by lead (run 7, research). Older entries are in Git history._
 
-**Next step:** Owner reviews WEB-049/050/051/055/056/057 (in Review) · run Playwright at 1280/380 px (not run) · then Stripe with HQ (archive AI_PREMIUM + ANIMATED prices, decide the $29 minute pack price) and WEB-054 (Retell agent). WEB-018 calendar feed after that.
+**Next step:** Owner answers D-008 (VoIP.ms one number per shop, only after VoIP.ms confirms automation in writing; research: docs/research/2026-11-24-voipms-sms-rules.md). Still open: review WEB-049/050/051/055/056/057 · Playwright at 1280/380 px · Stripe with HQ · WEB-054 Retell · WEB-018 calendar feed.
+
+- 2026-11-24 (run 7, research only): WEB-059 done. Wrote docs/research/2026-11-24-voipms-sms-rules.md. VoIP.ms API cap is 100 texts/day and they can shut off automation; do not send every shop from the one 403 number. One number per shop after a written yes, else Twilio toll-free per shop. D-008 is open. No app files. Lint and tests not run (docs only; shell approval was unavailable in this unattended session).
 
 - 2026-11-24 (run 5): WEB-054 prepared. `docs/retell-knowledge-base.md` and `docs/retell-bookfront-agent.md` now match `lib/pricing.ts`. NOT published to Retell; HQ publishes with the owner (steps in the request Result). Docs only, no tests run.
 - 2026-11-24 (run 4): WEB-050 pricing rules, WEB-049 /pricing table, WEB-051 plain tiles, WEB-055/056/057 built by backend-dev + frontend-dev. lint + tsc clean, vitest 271/271. Playwright NOT run (QA subagent had no Bash). Not deployed. Open: "calls at once" wording on AI page (pages.ts), unused old copy/CSS/PlanPrices.tsx to clean, remove STRIPE_PRICE_ANIMATED/AI_PREMIUM from .env.example. Notion Live Status and Build Updates Log updated.

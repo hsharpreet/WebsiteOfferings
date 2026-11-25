@@ -16,6 +16,13 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-008 May paying shops send booking texts through VoIP.ms, one number per shop? (card WEB-059)
+- Asked: 2026-11-24 by lead (unattended)
+- Context: VoIP.ms can shut off automated or bulk SMS, and the API cap is 100 texts a day. A shared 403 number would put every shop on one failure. Full note: docs/research/2026-11-24-voipms-sms-rules.md. The demo (WEB-043) can stay on the current number under that cap.
+- Options: A) Ask VoIP.ms in writing, then one number per shop if they allow automation · B) Twilio toll-free verification per shop; VoIP.ms stays on the demo only · C) Hold shop-client texts until after the first paying site
+- Recommendation: A, and do not scale past the demo until they reply. B if they refuse automation.
+- Answer:
+
 ### D-007 Which demo site sends the VoIP.ms booking texts? (cards WEB-043, WEB-044)
 - Asked: 2026-11-24 by lead (unattended)
 - Context: Northline and Stillwater are display demos with no real booking behind them. The only real booking is /demo-shop (Cal.com + `demo_bookings`), so the texts were wired there, with the business name "Bookfront Demo Shop". Without VOIPMS_* keys the demo shop keeps texting through Twilio, as before.
