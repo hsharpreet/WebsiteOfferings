@@ -54,6 +54,11 @@ Migration 0006 (2026-11-24; `short_links`, `sms_optouts`, `call_attempts`, same 
 (short-link redirect), `app/api/sms/voipms` (VoIP.ms STOP/START callback, shared secret) and
 `app/api/leads` (the "call" action, behind the /leads password).
 
+Migration 0008 (2026-11-25; `ai_lines`, `ai_live_calls`; RLS on, no policies; functions
+`claim_ai_inbound` and `release_ai_call` granted to `service_role` only): `app/api/retell/inbound`
+and `app/api/retell/events` (ADR 0025). One line per business, five simultaneous AI calls.
+Unknown numbers are not capped. See `docs/25-ai-concurrency.md`.
+
 1. `POST /api/bookings` (create) and manage-token reschedule/cancel
 2. Stripe webhook handler
 3. Reminder cron route

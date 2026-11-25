@@ -1,7 +1,8 @@
 /**
  * Minimal Supabase (PostgREST) access for server routes, over fetch, with the service-role key.
  * Server only: the service-role key bypasses RLS. Call sites: the Stripe webhook, /api/onboarding,
- * /api/demo-shop/* and /api/cron/reminders (see supabase/migrations/0003).
+ * /api/demo-shop/*, /api/cron/reminders (see supabase/migrations/0003), short links and VoIP.ms
+ * (0006), and /api/retell/inbound plus /api/retell/events (0008, ADR 0025).
  * Throws DbError on a failed request so callers can decide what a database outage means.
  */
 export class DbError extends Error {
@@ -76,6 +77,11 @@ export function dbUpdate<T = Row>(table: string, query: string, patch: Row): Pro
 export async function dbDelete(table: string, query: string): Promise<void> {
   if (!query.trim()) throw new DbError(0, "dbDelete needs a filter");
   await request("DELETE", `${table}?${query}`, undefined, "return=minimal");
+}
+
+/** Calls a Postgres function. The body is the named arguments. Service role only. */
+export function dbRpc<T>(fn: string, args: Row): Promise<T> {
+  return request<T>("POST", `rpc/${fn}`, args);
 }
 
 /** Number of rows matching a filter. */
