@@ -99,6 +99,7 @@ describe("helpers", () => {
   });
 });
 
+import { AI_RECEPTIONIST, AI_TILE, money } from "@/lib/pricing";
 import { callScript, leadScores, recommendOffer } from "@/lib/leads/offer";
 
 describe("what to offer", () => {
@@ -109,12 +110,15 @@ describe("what to offer", () => {
   it("never offers a new website to a business with a good one", () => {
     expect(recommendOffer({ verdict: "modern", onlineBooking: true }, 900).offer).toBe("ai_receptionist");
   });
-  it("writes a script that names the business and leaves prices to the price box", () => {
+  it("writes a script that names the business and prices it from the price list", () => {
     const report = { verdict: "modern" as const, onlineBooking: true };
     const script = callScript("Paws & Co", report, recommendOffer(report, 80), "I had a look at your website.");
-    expect(script[0]).toContain("Paws & Co");
-    expect(script.join(" ")).not.toMatch(/\$\d/);
-    expect(script.join(" ")).toContain("Prices box");
+    const text = script.join(" ");
+    expect(text).toContain("Paws & Co");
+    expect(text).toContain("I had a look at your website.");
+    expect(text).toContain(money(AI_TILE.setup));
+    expect(text).toContain(`${AI_RECEPTIONIST.simultaneousCalls} calls at once`);
+    expect(text).not.toMatch(/Always say/);
   });
   it("scores a good website high, a new website low and a busy clinic's need for the AI high", () => {
     const s = leadScores({ verdict: "modern", onlineBooking: true, mobileFriendly: true, onePage: false }, "dental clinic", 300, "good");

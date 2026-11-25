@@ -1,6 +1,10 @@
 # Status
 
-_Last updated: 2026-11-25 by Antigravity (run 28, order step 1 tile links)._
+_Last updated: 2026-11-25 by Grok (run 29, leads call script)._
+
+**Run 29 (Grok):** WEB-068 in Review (not deployed). Each open lead on `/leads` has a collapsible call script: before-call checklist, owner and staff openings (shop name and pointer filled in), busy-with-a-client, apologies, objections, the demo or 15-minute next step, and the recording / DNCL rules. The Playbook tab uses the same words. Prices and "2 calls at once" come from `lib/pricing.ts`. Say the call may be recorded only when you are actually recording. Lint 0, typecheck clean, 377 tests, build green. Screenshot at 1024 px: `docs/test-reports/2026-11-25-leads-script/panel-1024.png`.
+
+**Next step:** HQ reviews WEB-068 with WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys to test and live. Retell drafts are not published. The home AI clip and the 9:16 ad now say 2 calls. The ad is not running.
 
 **Run 28 (Antigravity):** WEB-074 in Review (not deployed). On `/request` step 1, `"What's included"` and `"See the demos"` (plus expanded details) now sit outside the tile box directly underneath the selected tile, one set visible at a time, with reserved height and a 180 ms ease-out fade/slide (`prefers-reduced-motion` instant). Lint 0/0, typecheck clean, 372/372 tests, build green, headless Chrome verified 0.00 px tile/footer shift across 1280 & 380 px (light & dark, EN/FR/ES), 9 screenshots in `docs/test-reports/2026-11-25-tile-links/`.
 
@@ -9,8 +13,6 @@ _Last updated: 2026-11-25 by Antigravity (run 28, order step 1 tile links)._
 **Run 26 (Claude):** WEB-073 in Review. /leads website check no longer says "no website" or "broken" for sites it simply could not read: new third state "Couldn't check the site automatically: open it before you call". Details in the request file's Result. Not deployed; the one-off re-label script has NOT been run on live data. Notion sync skipped: Notion tools not used in this unattended session.
 
 **Run 25 (Claude):** WEB-072 in Review. Demo-shop booking now answers once the row is saved; the text and owner email run after the response (`runAfterResponse` in `lib/demo-shop/service.ts`, uses Next `after()`). Same for confirm, cancel and reschedule. 8 s timeouts added to VoIP.ms, Twilio and Resend fetches. Not deployed. Notion sync skipped: not attempted, the unattended session could not run the sync steps.
-
-**Next step:** HQ reviews WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys to test and live. Retell drafts are not published. The home AI clip and the 9:16 ad now say 2 calls. The ad is not running.
 
 **Run 24 (Grok, 2026-11-25):** Re-rendered the home AI clip and the 9:16 ad so they say 2 calls at once. `public/videos/ai-call.mp4` is 720×1280, 30 fps, 31.900 s, with audio. `media/ad-vertical/renders/ad-9x16.mp4` is 1080×1920, 30 fps, 22.000 s, with audio. Stills: `media/home-videos/renders/frames/ai-30-2calls.jpg`, `ai-30b-2calls.jpg`, and `media/ad-vertical/renders/frames/f-2calls.jpg`. Not deployed. The ad is not running.
 
@@ -36,6 +38,10 @@ _Last updated: 2026-11-25 by Antigravity (run 28, order step 1 tile links)._
 
 ## Recent runs
 
+- 2026-11-25 (run 29, grok): WEB-068 put the cold-call script on each `/leads` card and in the Playbook tab. Not deployed.
+- Checked: lint 0, typecheck clean, 377 tests, build green. Panel screenshot at 1024 px in `docs/test-reports/2026-11-25-leads-script/`.
+- Left: HQ deploys with the other Review cards. Notion sync skipped: Notion tools were not signed in.
+
 - 2026-11-25 (run 23, Antigravity): WEB-071 full site consistency pass. Traced all remaining hard-coded numbers to `lib/pricing.ts`; updated Home teaser & mobile bar to "Websites from $20/mo with CHRISTMAS" + "Paid for the year; $50/mo after" with localized end dates (EN/FR/ES); added Alberta office hours (Mon–Fri 9 AM–5 PM) to `/about` and `/support` (EN/FR/ES); fixed stale `/support` cancellation copy; aligned FR/ES privacy demo-shop text and EN/FR/ES naming; removed unused Premium AI strings from `lib/i18n/intake.ts`; unified `OfferBar` + `PortalNav` + `PortalFooter` across all 17 public pages; fixed Spanish 380 px offer-bar truncation and `#contact` scroll-margin; resolved all 5 lint warnings.
 - Checked: lint 0 errors / 0 warnings, typecheck clean, 338/338 tests, build green (49 routes), 204 headless Chrome checks (0 overflow, 29/29 internal links OK, 0 header/footer mismatches), 22 screenshots in `docs/test-reports/2026-11-25-consistency/`.
 - Left: not deployed; goes to test then live with WEB-069 and WEB-070.
@@ -48,9 +54,7 @@ _Last updated: 2026-11-25 by Antigravity (run 28, order step 1 tile links)._
 - Checked: nothing was sent to Retell. The request Result lists site lines that still disagreed.
 - Left: HQ publishes with the owner. The draft says 2 calls; the 15:51 live site may still say 5.
 
-- 2026-11-25 (run 18, Antigravity): Research only. WEB-067 is Done. The note is `docs/research/2026-11-25-cold-call-opening.md`. Follow-up idea WEB-068 is in the Backlog.
-- Checked: docs only. No app code.
-- Left: WEB-068 is not built.
+- 2026-11-25 (run 18, Antigravity): Research only. WEB-067 is Done. The note is `docs/research/2026-11-25-cold-call-opening.md`. Follow-up idea WEB-068 was in the Backlog. Run 29 built it.
 
 - 2026-11-25 (run 17, grok): WEB-066 added the leads pause switch and a new `/messaging` opt-in screenshot. Migration `0009` was written and not applied. `/messaging` now describes `/request` step 2.
 - Checked: lint 0 errors, typecheck clean, 335/335 tests, build green (49 routes). Screenshots in `docs/test-reports/2026-11-25-leads-pause/`.

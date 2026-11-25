@@ -5465,6 +5465,14 @@ ul.onb-problems {
 .leads-offer.is-both { border-color: #f5b942; }
 .leads-offer-pick { flex: 0 1 13rem; min-width: 0; }
 .leads-script { display: grid; gap: 0.5rem; padding-left: 1.3rem; list-style: decimal; color: var(--ice); font-size: 0.95rem; line-height: 1.5; }
+.leads-script-panel, .leads-script-part { border: 1px solid var(--frost-edge); border-radius: 0.85rem; background: var(--surface-subtle); }
+.leads-script-panel { padding: 0.2rem 0.9rem 0.85rem; }
+.leads-script-panel > summary, .leads-script-part > summary { cursor: pointer; color: var(--ice); font-weight: 700; font-size: 1.15rem; line-height: 1.35; padding: 0.75rem 0.15rem; min-height: 44px; }
+.leads-script-part { margin-top: 0.45rem; padding: 0 0.75rem 0.15rem; background: transparent; }
+.leads-script-part[open] { padding-bottom: 0.7rem; }
+.leads-script-lines { display: grid; gap: 0.4rem; margin: 0.15rem 0 0.45rem; padding-left: 1.25rem; color: var(--ice); font-size: 1.125rem; line-height: 1.45; }
+.leads-script-label { margin: 0.45rem 0 0.1rem; color: var(--ice); font-size: 1rem; font-weight: 700; }
+.leads-script-block + .leads-script-block { margin-top: 0.35rem; }
 .leads-facts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .leads-facts span { padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--frost-edge); color: var(--ice); }
 .leads-facts .is-yes { border-color: var(--deal); }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { OFFER_LABEL } from "@/lib/leads/offer";
+import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
 import { PricingTable } from "@/components/portal/PricingTable";
@@ -135,6 +135,61 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
       </div>
       <p className="leads-sub">Prices are in Canadian dollars, before GST. They sign up at <strong>bookfront.ca</strong>. Never take a card number on the phone.</p>
     </aside>
+  );
+}
+
+/** Open once. A later render must not snap the panel shut while the caller is reading. */
+function openOnce(want: boolean) {
+  return (node: HTMLDetailsElement | null) => {
+    if (!node || !want || node.dataset.scriptOpen === "1") return;
+    node.open = true;
+    node.dataset.scriptOpen = "1";
+  };
+}
+
+/** The researched script for the open lead. Collapsed parts stay one tap away. */
+function CallScriptPanel({ lead }: { lead: Lead }) {
+  const report = lead.site_report ?? {};
+  const brief = callBrief({
+    name: lead.name,
+    city: lead.city,
+    verdict: lead.site_verdict,
+    offer: report.offer,
+    openingLine: lead.opening_line,
+    pointers: lead.pointers ?? [],
+    rating: lead.rating,
+    reviews: lead.review_count,
+    onlineBooking: report.onlineBooking,
+    unchecked: report.unchecked === true || lead.site_verdict === "unchecked",
+  });
+  return (
+    <details className="leads-script-panel" ref={openOnce(true)}>
+      <summary>Call script for {lead.name}</summary>
+      {brief.sections.map((section, index) => (
+        <ScriptPart key={section.id} section={section} startOpen={index < 2} />
+      ))}
+    </details>
+  );
+}
+
+function ScriptPart({ section, startOpen }: { section: CallBriefSection; startOpen: boolean }) {
+  return (
+    <details className="leads-script-part" ref={openOnce(startOpen)}>
+      <summary>{section.title}</summary>
+      {section.lines.length > 0 && (
+        <ul className="leads-script-lines">
+          {section.lines.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      )}
+      {section.blocks.map((block) => (
+        <div key={block.label} className="leads-script-block">
+          <p className="leads-script-label">{block.label}</p>
+          <ul className="leads-script-lines">
+            {block.lines.map((line) => <li key={line}>{line}</li>)}
+          </ul>
+        </div>
+      ))}
+    </details>
   );
 }
 
@@ -346,45 +401,33 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
             </>
           )}
 
+          <CallScriptPanel lead={lead} />
+
           <div className="leads-two">
             <div className="leads-two-main">
-              {report.script?.length ? (
-                <>
-                  <h3 className="leads-h">Call script for this business</h3>
-                  <ol className="leads-script">
-                    {report.script.map((line) => <li key={line}>{line}</li>)}
-                  </ol>
-                </>
-              ) : (
-                <>
-                  <h3 className="leads-h">Opening line</h3>
-                  <p className="leads-quote">{lead.opening_line}</p>
-                </>
+              <h3 className="leads-h">About their website{lead.site_year ? ` (last updated about ${lead.site_year})` : ""}</h3>
+              {report.ai?.impression && <p className="leads-site">{report.ai.impression}</p>}
+              {facts.length > 0 && (
+                <p className="leads-facts">
+                  {facts.map(([label, yes]) => <span key={label} className={yes ? "is-yes" : "is-no"}>{yes ? "✓" : "✕"} {label}</span>)}
+                </p>
               )}
+              {report.ai?.found?.length ? (
+                <ul className="leads-points">
+                  {report.ai.found.map((p) => <li key={p}>{p}</li>)}
+                </ul>
+              ) : null}
+
+              <h3 className="leads-h">Things you can mention</h3>
+              <ul className="leads-points">
+                {lead.pointers.map((p) => <li key={p}>{p}</li>)}
+              </ul>
+              <p className="leads-sub">
+                These come from an automatic read of their page{report.ai ? " by AI" : ""}. It reads the words, not the pictures, and it can be wrong. Open their website before you say any of it.
+              </p>
             </div>
             {report.offer && <PriceBox offer={report.offer} />}
           </div>
-
-          <h3 className="leads-h">About their website{lead.site_year ? ` (last updated about ${lead.site_year})` : ""}</h3>
-          {report.ai?.impression && <p className="leads-site">{report.ai.impression}</p>}
-          {facts.length > 0 && (
-            <p className="leads-facts">
-              {facts.map(([label, yes]) => <span key={label} className={yes ? "is-yes" : "is-no"}>{yes ? "✓" : "✕"} {label}</span>)}
-            </p>
-          )}
-          {report.ai?.found?.length ? (
-            <ul className="leads-points">
-              {report.ai.found.map((p) => <li key={p}>{p}</li>)}
-            </ul>
-          ) : null}
-
-          <h3 className="leads-h">Things you can mention</h3>
-          <ul className="leads-points">
-            {lead.pointers.map((p) => <li key={p}>{p}</li>)}
-          </ul>
-          <p className="leads-sub">
-            These come from an automatic read of their page{report.ai ? " by AI" : ""}. It reads the words, not the pictures, and it can be wrong. Open their website before you say any of it.
-          </p>
 
           <h3 className="leads-h">After the call</h3>
           <div className="leads-form">

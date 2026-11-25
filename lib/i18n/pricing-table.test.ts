@@ -164,7 +164,7 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     // lib/i18n/pricing-table.ts uses a template (${n}), so a numeric literal should appear nowhere.
     expect(hits).toEqual([]);
     expect(readFileSync(join(ROOT, "lib/i18n/pricing-table.ts"), "utf8")).toContain("${n} calls at once");
-    // The component is the only file that passes the number in.
+    // Public copy passes the number only through the pricing table. The private /leads script does too (WEB-068).
     const users = ["app", "components", "lib"]
       .flatMap((d) => walk(join(ROOT, d)))
       .filter((f) => readFileSync(f, "utf8").includes("simultaneousCalls"))
@@ -173,6 +173,7 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     expect(users).toEqual([
       "components/portal/PricingTable.tsx",
       "lib/ai-concurrency/constants.ts",
+      "lib/leads/offer.ts",
       "lib/pricing.ts",
     ]);
   });

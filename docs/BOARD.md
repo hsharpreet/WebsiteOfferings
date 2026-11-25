@@ -14,7 +14,6 @@ kanban-plugin: basic
 
 ## Backlog
 
-- [ ] WEB-068 [idea] Update `/leads` call script (`lib/leads/offer.ts`) and playbook (`lib/leads/playbook.ts`) with the researched 2-variant cold-call opening (owner / staff), busy-with-client branch, and accurate recording-notice rule — research: docs/research/2026-11-25-cold-call-opening.md
 - [ ] WEB-035 [idea] "No marketplace fees, keep your clients" comparison page and 3-staff cost one-pager vs Vagaro/Booksy — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-036 [idea] Google Business Profile setup included at go-live (onboarding checklist step) — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-037 [idea] Free trial or listen-first demo for the AI receptionist (rivals offer 7-day trials) — research: docs/research/2026-11-23-scan.md
@@ -43,6 +42,7 @@ kanban-plugin: basic
 
 ## Review
 
+- [ ] WEB-068 Call script on each `/leads` card — built 2026-11-25 (run 29, grok). Per-lead panel: before-call checklist, owner and staff openings, busy-with-a-client, apologies, objections, next step, and the recording / DNCL rules. Business name and that lead's pointer are filled in. Prices and "2 calls at once" come from `lib/pricing.ts`. Playbook tab uses the same words. Lint 0, typecheck clean, 377 tests, build green. Screenshot at 1024 px: `docs/test-reports/2026-11-25-leads-script/panel-1024.png`. Not deployed — request: docs/requests/2026-11-25-r29-leads-call-script-grok.md
 - [ ] WEB-074 Order step 1: tile links under the tile, one at a time — built 2026-11-25 (run 28, Antigravity). Moved `"What's included"` / `"See the demos"` and inline details outside `.cfg-tile` into reserved slots directly beneath each tile (`components/intake/IntakeForm.tsx`, `app/globals.css`), with 180 ms ease-out fade/slide and instant `prefers-reduced-motion` fallback. Lint 0/0, typecheck clean, 372/372 tests, build green; headless Chrome measured 0.00 px tile/footer shift across 1280 & 380 px, light & dark, EN/FR/ES; 9 screenshots in `docs/test-reports/2026-11-25-tile-links/`. Not deployed — request: docs/requests/2026-11-25-r28-order-tile-links-antigravity.md
 - [ ] WEB-012 Sign-up thank-you text with request number (opt-in only, once, EN/FR/ES) and inbound Twilio webhook (replies emailed to owner; STOP/START/HELP left to Twilio). Built run 27, not deployed; owner must set the Twilio webhook URL. Left: the other 3 sign-up texts (details needed, go-live, change done) stay for later
 - [ ] WEB-073 /leads website check: no false "no website" or "broken" — built 2026-11-25 (run 26). New `lib/leads/fetch-site.ts` (browser UA, GET, https/www variants, one retry), third verdict "unchecked", script-built sites not marked thin/old, "Re-check site" button, one-off `scripts/recheck-leads.mjs`. Lint/typecheck clean, 356 tests, build green. Not deployed, script not run — spec: docs/requests/2026-11-25-r26-leads-website-detection-claude.md

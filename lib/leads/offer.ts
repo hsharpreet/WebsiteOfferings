@@ -1,9 +1,26 @@
 /**
  * Decides what to offer a business on the first call (a website, the AI receptionist, or both),
  * scores it three ways, and writes the short script the caller reads from the card. Pure: no network.
- * Prices are never written here: the card shows them in its own price box, from lib/pricing.
+ * Spoken prices come from lib/pricing. Nothing in this file types a dollar amount.
  */
 import type { SiteReport, SiteVerdict } from "@/lib/leads/analyse";
+import {
+  AI_RECEPTIONIST as AI,
+  AI_TILE,
+  CANCEL,
+  CHRISTMAS_PREPAID_MONTHS,
+  CUSTOM_PRICING_TEXT,
+  EXTRAS,
+  PACKS,
+  PLAN_NAMES,
+  PREPAID_YEAR,
+  PRICING,
+  RENEWAL,
+  SMS_ALLOWANCE,
+  TEAM_MEMBERS,
+  computeQuote,
+  money,
+} from "@/lib/pricing";
 
 export type Offer = "website" | "ai_receptionist" | "both";
 
@@ -146,42 +163,361 @@ export function leadScores(
 }
 
 /**
- * The call, in order, for one business. `openingLine` is the line already on the card.
- * Every step is something to say or ask. Prices are in the price box beside the script.
+ * The call, in order, for one business. Stored on the lead when it is checked.
+ * The /leads panel reads `callBrief` live so the name and pointer stay current.
  */
 export function callScript(name: string, report: Pick<SiteReport, "verdict">, advice: OfferAdvice, openingLine: string): string[] {
-  const ask: Record<Offer, string> = {
-    website: "Ask: \"How do most of your clients book with you right now?\" Then listen.",
-    ai_receptionist: "Ask: \"What happens to calls when you are with a client, or after you close?\" Then listen.",
-    both: "Ask: \"How do most of your clients book with you right now, and what happens to calls when you are with a client?\" Then listen.",
-  };
-  const pitch: Record<Offer, string> = {
-    website: "Say: \"We build websites for local businesses with online booking and reminder texts built in. We do all the work and look after it, so there is no software for you to learn.\"",
-    ai_receptionist: "Say: \"Your website is good, so I am not calling about that. We set up a phone line answered by AI on the hours you choose. It books, moves and cancels appointments and answers questions about prices and hours, and it tells callers it is automated.\"",
-    both: "Say: \"We build websites for local businesses with online booking and reminder texts built in, and we can add a phone line answered by AI that books appointments when you cannot pick up. We do all the work.\"",
-  };
-  const proof: Record<Offer, string> = {
-    website: "Offer the demo: \"Can I text or email you a link? You can book a pretend appointment and see the reminder texts.\" The link is bookfront.ca/demo-shop.",
-    ai_receptionist: "Offer proof: \"You can hear it yourself. Call (855) 772-2650, that is our own line and the same AI answers it.\"",
-    both: "Offer the demo: \"Can I send you a link? You can book a pretend appointment, and you can call (855) 772-2650 to hear the AI answer.\" The link is bookfront.ca/demo-shop.",
-  };
-  const objection: Record<SiteVerdict, string> = {
-    none: "If they say \"my clients find me by word of mouth\": \"That is the best kind. A website is for the people who hear about you and look you up before they call.\"",
-    social_only: "If they say \"I use Instagram / a booking app\": \"Those work well. A website of your own shows only you, and it is what Google shows when people search your name.\"",
-    broken: "If they say \"my website works\": do not argue. \"It may be my phone. I will check again and email you what I saw.\" Ask for the email address.",
-    unchecked: "If they say \"I already have a website\": \"You do, and I will look at it properly. Can clients book on it, and does it remind them by text? That is the part we add.\"",
-    outdated: "If they say \"I already have a website\": \"You do. Can clients book on it from a phone, and does it remind them by text? That is the part we add. You keep your address.\"",
-    basic: "If they say \"I already have a website\": \"You do, and it looks fine. Can clients book on it, and does it remind them by text? That is the part we add.\"",
-    modern: "If they say \"I answer my own phone\": \"Most owners do. It is for the calls that come in while you are with a client, at lunch or after hours.\"",
-  };
+  return briefLines(callBrief({
+    name,
+    city: "",
+    verdict: report.verdict,
+    offer: advice.offer,
+    openingLine,
+    pointers: [],
+    rating: null,
+    reviews: null,
+    onlineBooking: undefined,
+    unchecked: report.verdict === "unchecked",
+  }));
+}
+
+// ── What to say on this lead (WEB-068). Words from the cold-call research. ──
+
+export const CALL_BRIEF_IDS = ["before", "opening", "busy", "apologies", "objections", "next", "rules"] as const;
+export type CallBriefId = (typeof CALL_BRIEF_IDS)[number];
+
+export interface CallBriefBlock {
+  label: string;
+  lines: string[];
+}
+
+export interface CallBriefSection {
+  id: CallBriefId;
+  title: string;
+  lines: string[];
+  blocks: CallBriefBlock[];
+}
+
+export interface CallBriefInput {
+  name: string;
+  city: string;
+  verdict: string;
+  offer?: Offer;
+  openingLine: string;
+  pointers: string[];
+  rating: number | null;
+  reviews: number | null;
+  onlineBooking?: boolean;
+  unchecked?: boolean;
+}
+
+const atOnce = `${AI.simultaneousCalls} calls at once`;
+
+function localPlace(city: string): string {
+  return /calgary/i.test(city) ? "Calgary" : "Alberta";
+}
+
+function shopName(name: string): string {
+  const trimmed = name.trim();
+  return trimmed || "this shop";
+}
+
+/** One true thing about this lead: their opening line, else the first pointer. */
+export function leadPointer(input: Pick<CallBriefInput, "name" | "openingLine" | "pointers" | "verdict" | "onlineBooking" | "unchecked">): string {
+  const spoken = input.openingLine.trim();
+  if (spoken) return spoken;
+  const extra = input.pointers.map((p) => p.trim()).find(Boolean);
+  if (extra) return extra;
+  return siteFact(input);
+}
+
+function siteFact(input: Pick<CallBriefInput, "verdict" | "onlineBooking" | "unchecked">): string {
+  if (input.unchecked || input.verdict === "unchecked") return "We could not read the site. Open it before you talk about it.";
+  if (input.verdict === "none") return "No website on the Google listing.";
+  if (input.verdict === "social_only") return "The listing link is a social page or a booking app, not their own site.";
+  if (input.verdict === "broken") return "The website link did not open on the check. Look yourself before you say that.";
+  if (input.verdict === "outdated") return "The site is hard to use on a phone, and online booking was not found.";
+  if (input.onlineBooking === true) return "The check found online booking.";
+  if (input.onlineBooking === false) return "The check found no online booking.";
+  return "Open their website before you describe it.";
+}
+
+function askLine(offer: Offer | undefined, verdict: string): string {
+  if (offer === "ai_receptionist" || verdict === "modern") {
+    return "Ask: what happens to calls when you're with a client, or after you close? Then wait.";
+  }
+  return "Ask: how do most of your clients book with you right now? Then wait.";
+}
+
+function pitchLine(offer: Offer | undefined): string {
+  if (offer === "ai_receptionist") {
+    return `If they say go ahead: a Custom AI Receptionist answers on the hours you choose, books, texts back, and takes ${atOnce}.`;
+  }
+  if (offer === "both") {
+    return `If they say go ahead: a website with online booking, and a Custom AI Receptionist for missed calls. It takes ${atOnce}.`;
+  }
+  return "If they say go ahead: we set up the website, online booking and reminder texts, and we look after it.";
+}
+
+function bundle(plan: "website_basic" | "website"): { setup: string; monthly: string } {
+  const quote = computeQuote({ plan, addons: ["ai_receptionist"], delivery: "standard", code: "", now: 0 });
+  return { setup: money(quote.dueNowRegular), monthly: money(quote.monthlyRegular) };
+}
+
+function websitePriceLines(): string[] {
   return [
-    `Open: "Hi, this is [your name] from Bookfront, a Canadian company here in Alberta. Am I speaking with the owner or manager of ${name}? Do you have one minute?"`,
-    `Why them: "${openingLine}"`,
-    ask[advice.offer],
-    pitch[advice.offer],
-    "Price: only if they ask. Read it from the Prices box on this card.",
-    proof[advice.offer],
-    objection[report.verdict],
-    "Close: \"Would a 15-minute call with our founder, Harpreet, be useful? I can book it now.\" Then set the status and write what they said in Notes.",
+    `${PLAN_NAMES.basic}: ${money(PRICING.basicSetupRegular)} to set up, then ${money(PRICING.basicMonthlyRegular)} a month.`,
+    `With online booking: ${money(PRICING.setupRegular)} setup, then ${money(PRICING.monthlyRegular)} a month. ${SMS_ALLOWANCE.included} texts included.`,
+    `Extra team member: ${money(TEAM_MEMBERS.setupFee)} setup and ${money(TEAM_MEMBERS.monthly)} a month each.`,
+    `CHRISTMAS is ${PRICING.launchOffPercent}% off setup and monthly when you pay ${CHRISTMAS_PREPAID_MONTHS} months up front.`,
+    `${money(PREPAID_YEAR.basic)} today for the website, or ${money(PREPAID_YEAR.booking)} today with booking.`,
+    `Year 2 paid up front is ${RENEWAL.offPercent}% off. Full refund within ${CANCEL.days} days. Then cancel anytime.`,
   ];
+}
+
+function aiPriceLines(): string[] {
+  const basic = bundle("website_basic");
+  const booking = bundle("website");
+  return [
+    `${PLAN_NAMES.ai}: ${money(AI_TILE.setup)} setup, then ${money(AI_TILE.monthly)} a month.`,
+    `Includes phone bookings, ${AI_TILE.texts} texts, and ${AI.baseMinutes} minutes. ${atOnce}.`,
+    `CHRISTMAS, paid for the year: ${money(PREPAID_YEAR.aiAlone)} today, plus ${AI.bonusMinutes} bonus minutes (${AI.christmasMinutes} in all).`,
+    `With a website the AI monthly is ${AI.bundleOffPercent}% off: ${basic.setup} setup and ${basic.monthly} a month.`,
+    `With online booking: ${booking.setup} setup and ${booking.monthly} a month.`,
+    `Same ${CANCEL.days}-day full refund, less use over ${CANCEL.freeMinutes} minutes or ${CANCEL.freeTexts} texts.`,
+  ];
+}
+
+function extraPriceLines(): string[] {
+  return [
+    `Extra texts: ${money(PACKS.texts.price)} per ${PACKS.texts.size}. Extra minutes: ${money(PACKS.minutes.price)} per ${PACKS.minutes.size}. Never discounted.`,
+    `Priority build: ${money(PRICING.priorityFee)} flat (${PRICING.priorityDays} business days). Usual build is ${PRICING.standardDaysMin} to ${PRICING.standardDaysMax} days.`,
+    `.ca domain from ${money(EXTRAS.managedDomainMonthly)} a month. Custom logo from ${money(EXTRAS.logoDesign)}.`,
+    `${CUSTOM_PRICING_TEXT} for Premium AI, custom agents, animations, or a hero video.`,
+    "Full table is on bookfront.ca/pricing. Canadian dollars, before GST.",
+  ];
+}
+
+function priceBlocks(offer: Offer | undefined): CallBriefBlock[] {
+  const website = { label: offer === "ai_receptionist" ? "If they ask about a website" : "Website or booking", lines: websitePriceLines() };
+  const ai = { label: offer === "website" ? "If they ask about the Custom AI Receptionist" : "Custom AI Receptionist", lines: aiPriceLines() };
+  const extras = { label: "Extras", lines: extraPriceLines() };
+  if (offer === "ai_receptionist") return [ai, website, extras];
+  if (offer === "website") return [website, ai, extras];
+  return [website, ai, extras];
+}
+
+const notInterested: CallBriefBlock = {
+  label: "Not interested",
+  lines: [
+    "Fair enough. I appreciate you telling me straight.",
+    "Just so I don't call again for no reason: is booking and the phone already sorted, or is this a bad time?",
+    "If they say no again: no problem at all. Thanks for your time. Have a great day.",
+    "Log it: set Not interested. Set Do not call again only if they asked not to be called.",
+  ],
+};
+
+/** Seven short parts the caller can read aloud for this lead. */
+export function callBrief(input: CallBriefInput): { sections: CallBriefSection[] } {
+  const name = shopName(input.name);
+  const where = localPlace(input.city);
+  const pointer = leadPointer(input);
+  const fact = siteFact(input);
+  const offer = input.offer;
+
+  const before: CallBriefSection = {
+    id: "before",
+    title: "Before the call",
+    lines: [
+      "Time: Monday to Friday, 9:30 to 11:30 or 1:30 to 4, Alberta time.",
+      "Business numbers are exempt from the National Do Not Call List. A personal cell? Apologise and stop.",
+      fact === pointer ? `${name}: ${fact}` : `${name}: ${fact} Pointer: ${pointer}`,
+    ],
+    blocks: [],
+  };
+
+  const opening: CallBriefSection = {
+    id: "opening",
+    title: "Opening",
+    lines: [],
+    blocks: [
+      {
+        label: "Owner picks up",
+        lines: [
+          `Hi, I'm Harpreet from Bookfront, here in ${where}.`,
+          "I'll be upfront. You weren't expecting my call.",
+          `Can I take 25 seconds on why I looked up ${name}? You can tell me if it's worth talking.`,
+          "Wait. If they say they're with a client, use the busy branch. Do not pitch.",
+          `Then say: ${pointer}`,
+          askLine(offer, input.verdict),
+          pitchLine(offer),
+        ],
+      },
+      {
+        label: "Staff picks up",
+        lines: [
+          `Hi there. It's Harpreet from Bookfront, here in ${where}.`,
+          `Is the owner of ${name} around, or are they with a client right now?`,
+        ],
+      },
+      {
+        label: "If staff ask what this is about",
+        lines: [
+          `Sure. I was looking at ${name}. ${pointer}`,
+          "I'm not trying to pull them away from a client. I only need about 30 seconds.",
+        ],
+      },
+      {
+        label: "If the owner is out",
+        lines: [
+          "No problem at all. Who should I ask for when I try back?",
+          "When are they usually in the shop without a client?",
+          "Write the name and the time in Notes. Set the status to Call back.",
+        ],
+      },
+    ],
+  };
+
+  const busy: CallBriefSection = {
+    id: "busy",
+    title: "If they're busy with a client",
+    lines: [
+      "Sorry. I'll call back. Go take care of them.",
+      "When is better: later today around 4, or tomorrow morning?",
+      "Or, only if they say yes, text a one-minute demo to this number if it is a mobile.",
+      "Write \"Verbal OK to text demo link\" and the time in Notes. Set Call back.",
+    ],
+    blocks: [],
+  };
+
+  const apologies: CallBriefSection = {
+    id: "apologies",
+    title: "Apologies and polite exits",
+    lines: [],
+    blocks: [
+      {
+        label: "Wrong person",
+        lines: [
+          `Sorry, I must have the wrong person. Is the owner of ${name} there?`,
+          "If not, when is a better time to catch them?",
+          "If this number is not the business, apologise and hang up. Do not pitch.",
+        ],
+      },
+      {
+        label: "Bad time",
+        lines: [
+          "Sorry to catch you in the middle of something.",
+          "When is better, later today or tomorrow morning?",
+          "Do not open with \"Did I catch you at a bad time?\"",
+        ],
+      },
+      notInterested,
+      {
+        label: "How did you get my number",
+        lines: [
+          `It's the number on ${name}'s Google listing. That's the one I called.`,
+          `I'm Harpreet from Bookfront. The company is ${PRICING.legalName}, here in ${where}.`,
+          "Happy to take you off the list if you'd rather I didn't call.",
+        ],
+      },
+      {
+        label: "Take me off the list",
+        lines: [
+          "Of course. Sorry to bother you. I'm taking you off our list right now. Have a great day.",
+          "Log it now: set Do not call again, before the next call.",
+          "Keep them off the list for at least 3 years. The limit to add them is 14 days. Do it on this call.",
+        ],
+      },
+    ],
+  };
+
+  const objections: CallBriefSection = {
+    id: "objections",
+    title: "Objections",
+    lines: ["Give a straight answer. Do not promise more bookings or a Google ranking."],
+    blocks: [
+      {
+        label: offer === "ai_receptionist" || input.verdict === "modern" ? "We already have a website (theirs looks fine)" : "We already have a website",
+        lines: offer === "ai_receptionist" || input.verdict === "modern"
+          ? [
+            "Yeah, it looks good. I'm not trying to sell you a new website.",
+            "I'm calling about the phone while you're with a client.",
+            `A Custom AI Receptionist answers on the hours you choose, books, and texts confirmations. ${atOnce}.`,
+            `You can hear it on our own line, ${PRICING.phoneDisplay}.`,
+          ]
+          : [
+            "You do. I looked before I called.",
+            "Can clients book from their phone and get a text reminder?",
+            "That's the part we build and look after. You keep your web address.",
+            "Want a one-minute demo so you can compare?",
+          ],
+      },
+      notInterested,
+      { label: "How much is it", lines: ["Straight answer, then stop talking."] },
+      ...priceBlocks(offer),
+    ],
+  };
+
+  const next: CallBriefSection = {
+    id: "next",
+    title: "Booking the next step",
+    lines: [
+      "I don't want to keep you.",
+      `Can I text you bookfront.ca/demo-shop to try on a break? Only if they say yes, and only to a mobile.`,
+      `To hear the AI, our line is ${PRICING.phoneDisplay}. ${atOnce}.`,
+      `Or a 15-minute call so I can show it for ${name}. Tomorrow morning, or Thursday afternoon?`,
+      "Write what they agreed in Notes. Set the status before you dial the next shop.",
+    ],
+    blocks: [],
+  };
+
+  const rules: CallBriefSection = {
+    id: "rules",
+    title: "Rules",
+    lines: [],
+    blocks: [
+      {
+        label: "Recording",
+        lines: [
+          "Say this call may be recorded only if you are actually recording it.",
+          "Calling from your cell, with nothing recording? Do not say it.",
+          "If they would rather not be recorded, stop the recording or don't record.",
+        ],
+      },
+      {
+        label: "Do Not Call List and hours",
+        lines: [
+          "Calls to business numbers are exempt from the National Do Not Call List. You do not pay to scrub it.",
+          `Still register ${PRICING.legalName} for free at lnnte-dncl.gc.ca before you call regularly.`,
+          "Allowed hours, their local time: weekdays 9:00 a.m. to 9:30 p.m., weekends 10:00 a.m. to 6:00 p.m.",
+          "Our window is shorter: Monday to Friday, 9:30 to 11:30 or 1:30 to 4, Alberta time.",
+          `At the start, say your name and Bookfront. If they ask: ${PRICING.contactPhoneDisplay}, ${PRICING.phoneDisplay}, or ${PRICING.email}.`,
+          `Call from ${PRICING.contactPhoneDisplay}. Never hide the number.`,
+        ],
+      },
+      {
+        label: "Texts, email, and don't call again",
+        lines: [
+          "Do not text or email unless they clearly say yes on the call.",
+          "Write \"Verbal OK to text demo link\" in Notes, with the date and time.",
+          "Not recording the call? The safest path is they open bookfront.ca/demo-shop themselves.",
+          "Don't call again: apologise, set Do not call again now, and keep that for at least 3 years.",
+        ],
+      },
+    ],
+  };
+
+  return { sections: [before, opening, busy, apologies, objections, next, rules] };
+}
+
+/** Every spoken line, with its heading, for the copy stored on a new lead. */
+export function briefLines(brief: { sections: CallBriefSection[] }): string[] {
+  const lines: string[] = [];
+  for (const section of brief.sections) {
+    for (const line of section.lines) lines.push(`${section.title}: ${line}`);
+    for (const block of section.blocks) {
+      for (const line of block.lines) lines.push(`${section.title} · ${block.label}: ${line}`);
+    }
+  }
+  return lines;
 }
