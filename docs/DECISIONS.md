@@ -16,13 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-011 On the next Retell publish, should the sales line say it is closed outside office hours and still book? (card WEB-064)
-- Asked: 2026-11-25 by lead (unattended)
-- Context: Retell has no hours switch. (855) 772-2650 can keep answering, or the next publish (with the WEB-054 prices) can add one line: outside a window, "We're closed, I can still book you a 15-minute call." A reject would hang up with no message. Full note: docs/research/2026-11-25-retell-business-hours.md. Shop "hours you choose" is a later build, not this decision.
-- Options: A) Leave the sales line always on · B) Add the closed-but-still-books line on the next publish (weekdays 9–17 Alberta time, America/Regina) · C) Add that line for a different window (reply with the hours)
-- Recommendation: A until you care. B if you want to hear it on your own agent this week. Do not hang up on after-hours callers.
-- Answer:
-
 ### D-010 Build the phone-booking demo (WEB-058) now, or after VoIP.ms is live? (card WEB-058)
 - Asked: 2026-11-24 by lead (unattended)
 - Context: WEB-058 needs a new demo Retell agent (a paid service, extra minutes) and the VoIP.ms texts (WEB-043). WEB-043 is built but not live: it waits on the owner's setup in docs/23-voipms-setup.md and migration 0006. The card itself says it starts after that go-live.
@@ -60,6 +53,13 @@ Format (agents copy this exactly):
 
 
 ## Decided
+
+### D-011 On the next Retell publish, should the sales line say it is closed outside office hours and still book? (card WEB-064)
+- Asked: 2026-11-25 by lead (unattended)
+- Context: Retell has no hours switch. (855) 772-2650 can keep answering, or the next publish (with the WEB-054 prices) can add one line: outside a window, "We're closed, I can still book you a 15-minute call." A reject would hang up with no message. Full note: docs/research/2026-11-25-retell-business-hours.md. Shop "hours you choose" is a later build, not this decision.
+- Options: A) Leave the sales line always on · B) Add the closed-but-still-books line on the next publish (weekdays 9–17 Alberta time, America/Regina) · C) Add that line for a different window (reply with the hours)
+- Recommendation: A until you care. B if you want to hear it on your own agent this week. Do not hang up on after-hours callers.
+- Answer: B — always on, but outside hours say we are closed and still book (owner via Telegram, 2026-11-25).
 
 ### D-009 Which Bookfront palette should we apply? (card WEB-052)
 - Asked: 2026-11-24 by lead (unattended)
