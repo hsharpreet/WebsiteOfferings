@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { dbInsert, dbSelect, dbUpdate, isDbConfigured } from "@/lib/db";
 import { cookieForPassword, isLeadsCookieValid, LEADS_COOKIE, leadsEnabled } from "@/lib/leads/auth";
-import { findLeads, LEAD_TYPES } from "@/lib/leads/run";
+import { findLeads, LEAD_TYPES, recheckLead } from "@/lib/leads/run";
 import { LEAD_COLUMNS, LEAD_STATUSES, type Lead, type LeadStatus } from "@/lib/leads/types";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 
@@ -10,6 +10,7 @@ import { allowRequest, clientIp } from "@/lib/rate-limit";
  * GET            the list (add ?format=csv to download it)
  * POST login     { action: "login", password }
  * POST call      { action: "call", id }  logs a press of the Call button (click-to-call, WEB-042)
+ * POST recheck  { action: "recheck", id }  checks that one business's website again (WEB-073)
  * POST find     { action: "find", city, type, count }  searches Google Places for new businesses
  * PATCH          { id, status?, notes?, followUp? }
  */
@@ -68,6 +69,20 @@ export async function POST(req: NextRequest) {
     await dbInsert("call_attempts", { lead_id: lead.id, phone: lead.phone });
     const updated = await dbUpdate<Lead>("call_list", `id=eq.${id}&select=${LEAD_COLUMNS}`, { last_called_at: new Date().toISOString(), updated_at: new Date().toISOString() });
     return NextResponse.json({ lead: updated[0] });
+  }
+
+  if (body.action === "recheck") {
+    // "Re-check site" on a lead card: runs the website check again (one Claude call at most) for this one business.
+    const id = typeof body.id === "string" && /^[0-9a-f-]{36}$/.test(body.id) ? body.id : "";
+    if (!id) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+    if (!allowRequest("leads-recheck", 60, 60 * 60 * 1000)) return NextResponse.json({ error: "too_many" }, { status: 429 });
+    try {
+      const lead = await recheckLead(id);
+      return lead ? NextResponse.json({ lead }) : NextResponse.json({ error: "not_found" }, { status: 404 });
+    } catch (err) {
+      console.error("[leads] recheck failed", err);
+      return NextResponse.json({ error: "recheck_failed" }, { status: 502 });
+    }
   }
 
   if (body.action === "find") {

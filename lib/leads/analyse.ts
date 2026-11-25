@@ -18,7 +18,8 @@ export interface SiteFetch {
   lastModified?: string;
 }
 
-export type SiteVerdict = "none" | "social_only" | "broken" | "outdated" | "basic" | "modern";
+/** "unchecked" is the third state: our tool could not read the site, so we say nothing about its quality. */
+export type SiteVerdict = "none" | "social_only" | "broken" | "unchecked" | "outdated" | "basic" | "modern";
 
 export interface SiteReport {
   verdict: SiteVerdict;
@@ -57,7 +58,29 @@ const PLATFORMS: [string, RegExp][] = [
   ["Drupal", /<meta[^>]+generator[^>]+drupal|sites\/default\/files/i],
 ];
 
-const hostOf = (url: string): string => {
+/** Builders and frameworks that draw the page with scripts. */
+const SCRIPT_PLATFORMS = ["Wix", "Squarespace", "Shopify", "Webflow", "Duda", "Google Sites"];
+
+/** The third state: the site is there as far as we know, but we could not read it. Never "no website", never "broken". */
+function couldNotCheck(base: SiteReport, site: SiteFetch, listedHost: string, guarded: boolean, scripted = false): SiteReport {
+  return {
+    ...base,
+    verdict: "unchecked",
+    unchecked: true,
+    summary: "Couldn't check the site automatically: open it before you call",
+    https: (site.finalUrl || site.url).startsWith("https://"),
+    pointers: [
+      scripted
+        ? `Their website (${listedHost}) is built with scripts (a site builder or app), so our tool sees an empty page. That is normal for modern sites and does not mean it is poor.`
+        : guarded
+          ? `Their website (${listedHost}) sits behind a security service that blocks automatic tools. That usually means someone looks after it, so it is probably in good shape.`
+          : `Our tool could not read their website (${listedHost}), so we know nothing about it yet. This does not mean it is broken.`,
+      "Open it on your phone before you call: can you find the services, the prices and a way to book?",
+    ],
+  };
+}
+
+const hostOf =(url: string): string => {
   try {
     return new URL(url).hostname.replace(/^www\./, "").toLowerCase();
   } catch {
@@ -123,8 +146,9 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
   if (!site.url) {
     return {
       ...base,
+      summary: "No website listed on Google",
       pointers: [
-        "Google shows no website for them. People who search for them see only the map listing.",
+        "Google lists no website for them. Search their name yourself before you call: some have a site that was never added to the listing, and that is also worth mentioning.",
         "With no website they cannot take bookings online or show their services and prices.",
       ],
     };
@@ -158,34 +182,22 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
     };
   }
 
-  // These mean "our tool could not read it", not "the website is down": a person's browser usually opens it fine.
-  // Only an address that no longer exists, or a real error page, is called not working (below).
-  const refused = [401, 403, 406, 429, 503].includes(site.status);
-  const noAnswer = site.status === 0 && site.error !== "dns";
-  if (refused || noAnswer) {
-    const guarded = /just a moment|cf-mitigated|cloudflare|captcha|access denied/i.test(site.html ?? "");
-    return {
-      ...base,
-      verdict: "basic",
-      unchecked: true,
-      summary: guarded
-        ? "Website is protected against robots, so we could not read it. Open it yourself before you call"
-        : "Website could not be checked automatically. Open it yourself before you call",
-      https: site.url.startsWith("https://"),
-      pointers: [
-        guarded
-          ? `Their website (${listedHost}) sits behind a security service that blocks automatic tools. That usually means someone looks after it, so it is probably in good shape.`
-          : `Our tool could not read their website (${listedHost}), so we know nothing about it yet. This does not mean it is broken.`,
-        "Open it on your phone before you call: can you find the services, the prices and a way to book?",
-      ],
-    };
+  // "Broken" is said only for clear failures: the address does not exist (DNS), the certificate has
+  // expired, or the server itself gives a real error page (404, 410, 500 to 504 except 503) after our fetch tried again,
+  // with and without www and https. Everything else (blocked, timeout, refused, odd 4xx, empty answer) means
+  // "our tool could not read it", not "the website is down": a person's browser usually opens it fine.
+  const clearFailure =
+    (site.status === 0 && (site.error === "dns" || site.error === "ssl")) ||
+    [404, 410, 500, 501, 502, 504].includes(site.status);
+  if (!clearFailure && (site.status === 0 || site.status >= 400 || !site.html)) {
+    return couldNotCheck(base, site, listedHost, /just a moment|cf-mitigated|cloudflare|captcha|access denied/i.test(site.html ?? ""));
   }
 
-  if (site.status === 0 || site.status >= 400 || !site.html) {
+  if (clearFailure) {
     const why =
       site.error === "dns" ? "the address no longer exists"
-      : site.status >= 400 ? `it returns an error page (${site.status})`
-      : "it could not be opened";
+      : site.error === "ssl" ? "its security certificate has expired"
+      : `it returns an error page (${site.status})`;
     return {
       ...base,
       verdict: "broken",
@@ -198,6 +210,7 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
   }
 
   const html = site.html;
+  if (!html) return couldNotCheck(base, site, listedHost, false);
   const text = visibleText(html);
   const finalHost = hostOf(site.finalUrl || site.url);
   const https = (site.finalUrl || site.url).startsWith("https://");
@@ -213,6 +226,15 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
   }
 
   const platform = PLATFORMS.find(([, re]) => re.test(html))?.[0] ?? "";
+  // Modern builders (Wix, Squarespace, Shopify, Webflow, React/Next) draw the page with scripts, so the raw HTML
+  // can hold almost no words and few links. That says nothing about the site, so we must not mark it thin, one page or old.
+  const scriptBuilt =
+    SCRIPT_PLATFORMS.includes(platform) ||
+    /<div[^>]+id=["'](root|__next|app|__nuxt|___gatsby)["']/i.test(html) ||
+    /<noscript[^>]*>[^<]*(enable|turn on) javascript/i.test(html);
+  if (scriptBuilt && text.length < 400 && /<script/i.test(html)) {
+    return couldNotCheck(base, site, listedHost, false, true);
+  }
   const mobileFriendly = /<meta[^>]+name=["']viewport["']/i.test(html);
   const links = [...html.matchAll(/<a\s[^>]*href=["']([^"'#][^"']*)["']/gi)].map((m) => m[1]);
   const internal = new Set(
@@ -228,7 +250,7 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
       })
       .filter((p) => p !== "" && p !== "/index.html" && p !== "/index.php"),
   );
-  const onePage = internal.size <= 1;
+  const onePage = !scriptBuilt && internal.size <= 1;
   const onlineBooking =
     links.some((h) => onHost(hostOf(h), BOOKING_HOSTS)) ||
     /book (online|now|an appointment|appointment|a visit)|online booking|schedule (online|an appointment)|réserver en ligne/i.test(text) ||
@@ -259,13 +281,13 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
   if (!phoneOnSite) pointers.push("We could not find their phone number on the home page.");
   if (!addressOnSite) pointers.push("We could not find their address or a map on the home page.");
   if (onePage) pointers.push("The website is a single page, with no separate pages for services, prices or the team.");
-  if (text.length < 700) pointers.push("The home page has very little text, so Google has little to show for searches like their service plus their city.");
+  if (!scriptBuilt && text.length < 700) pointers.push("The home page has very little text, so Google has little to show for searches like their service plus their city.");
   if (!hasDescription || title.length < 8) pointers.push("The page has no proper title or description for Google, which hurts how it shows in search results.");
   if (platform === "WordPress") pointers.push("It is built on WordPress, which needs regular updates and plugins to stay safe. Ours has nothing for them to maintain.");
   if (["Wix", "GoDaddy Website Builder", "Weebly", "Squarespace", "Jimdo", "Google Sites"].includes(platform)) pointers.push(`It was made with ${platform}, a build-it-yourself tool. Ask who updates it: usually the owner, on their own time.`);
 
   const outdated = !mobileFriendly || old.length > 0 || age >= 5 || (!https && age >= 3);
-  const weak = !onlineBooking || onePage || text.length < 700 || !https;
+  const weak = !onlineBooking || onePage || (!scriptBuilt && text.length < 700) || !https;
   const verdict: SiteVerdict = outdated ? "outdated" : weak ? "basic" : "modern";
   const when = estimatedYear && age >= 2 ? ` (last updated about ${estimatedYear})` : "";
   const made = platform ? `, ${platform}` : "";
@@ -283,7 +305,7 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
  * website still gets a call, about the AI receptionist, so it sits lower, not at zero. Big chains score low.
  */
 export function leadScore(report: Pick<SiteReport, "verdict" | "onlineBooking">, rating: number | null, reviews: number | null): number {
-  const site: Record<SiteVerdict, number> = { none: 70, social_only: 65, broken: 72, outdated: 58, basic: 35, modern: 22 };
+  const site: Record<SiteVerdict, number> = { none: 70, social_only: 65, broken: 72, unchecked: 35, outdated: 58, basic: 35, modern: 22 };
   let score = site[report.verdict];
   const n = reviews ?? 0;
   if (n >= 5 && n <= 250) score += 18; // established and still small
@@ -303,6 +325,7 @@ export function openingLine(name: string, report: Pick<SiteReport, "verdict" | "
     none: "I noticed there is no website on your Google listing, so people who look you up can't see your services or book online.",
     social_only: "I noticed the website link on your Google listing doesn't go to a website of your own.",
     broken: "I tried the website on your Google listing and it didn't open for me. Did you know?",
+    unchecked: "",
     outdated: "I had a look at your website and it looks like it hasn't been updated in a while, and it's hard to use on a phone.",
     basic: "I had a look at your website. It's there, but clients can't do much on it, like book a visit.",
     modern: "I had a look at your website and it's in good shape. I'm calling about your phone: what happens to calls when you're busy with a client?",

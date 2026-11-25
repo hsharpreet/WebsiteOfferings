@@ -6,7 +6,9 @@
  */
 import net from "node:net";
 import { dbInsertIgnore, dbSelect, dbUpdate } from "@/lib/db";
-import { analyseSite, leadScore, openingLine, type SiteFetch } from "@/lib/leads/analyse";
+import { analyseSite, leadScore, openingLine } from "@/lib/leads/analyse";
+import { fetchSite } from "@/lib/leads/fetch-site";
+import { LEAD_COLUMNS, type Lead } from "@/lib/leads/types";
 import { judgeSite } from "@/lib/leads/judge";
 import { callScript, leadScores, recommendOffer } from "@/lib/leads/offer";
 
@@ -116,46 +118,47 @@ async function searchPlaces(textQuery: string, pageToken?: string): Promise<{ pl
   return { places: json.places ?? [], next: json.nextPageToken };
 }
 
-/** Refuses addresses that point back into our own network. */
-function safeUrl(raw: string): string {
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== "http:" && u.protocol !== "https:") return "";
-    const h = u.hostname;
-    if (h === "localhost" || /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/.test(h) || h.endsWith(".internal") || h.includes(":")) return "";
-    return u.href;
-  } catch {
-    return "";
-  }
+export { fetchSite };
+
+/**
+ * Checks one saved business again, whatever its report version. Only the report columns change:
+ * status, notes and follow-up dates stay. Returns null when the id is unknown.
+ */
+export async function recheckLead(id: string, now: Date = new Date()): Promise<Lead | null> {
+  const rows = await dbSelect<LeadRow>("call_list", `select=${ROW_COLUMNS}&id=eq.${id}`);
+  const row = rows[0];
+  if (!row) return null;
+  const assessed = await assess(listingOf(row), now);
+  const updated = await dbUpdate<Lead>("call_list", `id=eq.${id}&select=${LEAD_COLUMNS}`, { ...assessed, updated_at: now.toISOString() });
+  return updated[0] ?? null;
 }
 
-export async function fetchSite(rawUrl: string): Promise<SiteFetch> {
-  if (!rawUrl) return { url: "", status: 0 };
-  const url = safeUrl(rawUrl);
-  if (!url) return { url: rawUrl, status: 0, error: "error" };
-  const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
-  const get = (userAgent: string) =>
-    fetch(url, {
-      headers: { "User-Agent": userAgent, Accept: "text/html,application/xhtml+xml,*/*;q=0.8", "Accept-Language": "en-CA,en;q=0.9" },
-      redirect: "follow",
-      signal: AbortSignal.timeout(10_000),
-      cache: "no-store",
-    });
-  try {
-    // One more try after a failed connection: a single slow answer should not decide what we tell a caller.
-    let res = await get("Mozilla/5.0 (compatible; BookfrontSiteCheck/1.0; +https://bookfront.ca/support)").catch(() => get(BROWSER));
-    // Many small-business hosts refuse any visitor that is not a browser. Ask once more the way a browser does.
-    if ([401, 403, 406, 429, 503].includes(res.status)) {
-      res = await get(BROWSER);
+/**
+ * Checks again the saved businesses whose label may be wrong: the site was called missing, broken or
+ * unreadable. Walks the list by id: pass the `last` of the previous batch as `after`.
+ * Leaves status, notes and follow-up dates alone. Used by the one-off script (docs/requests, WEB-073).
+ */
+export async function recheckWrongLabels(limit: number, after = "", now: Date = new Date()): Promise<{ checked: number; changed: number; last: string; done: boolean }> {
+  const n = Math.max(1, Math.min(60, Math.round(limit)));
+  const safeAfter = /^[0-9a-f-]{36}$/.test(after) ? `&id=gt.${after}` : "";
+  const filter = `or=(site_verdict.in.(none,broken,social_only,unchecked),site_report->>unchecked.eq.true)&status=neq.do_not_call${safeAfter}`;
+  const rows = await dbSelect<LeadRow & { site_verdict: string }>("call_list", `select=${ROW_COLUMNS},site_verdict&${filter}&order=id.asc&limit=${n}`);
+  let changed = 0;
+  await pool(rows, 6, async (row) => {
+    try {
+      const assessed = await assess(listingOf(row), now);
+      await dbUpdate("call_list", `id=eq.${row.id}`, { ...assessed, updated_at: now.toISOString() });
+      if (assessed.site_verdict !== row.site_verdict) changed++;
+    } catch (err) {
+      console.error("[leads] not rechecked", row.name, err);
     }
-    const html = (await res.text()).slice(0, 400_000);
-    return { url: rawUrl, finalUrl: res.url, status: res.status, html, lastModified: res.headers.get("last-modified") ?? undefined };
-  } catch (err) {
-    const cause = String((err as { cause?: { code?: string } }).cause?.code ?? (err as Error).name ?? "");
-    const error = /Timeout|Abort/i.test(cause) ? "timeout" : /ENOTFOUND|EAI_AGAIN/.test(cause) ? "dns" : /CERT|SSL|TLS/i.test(cause) ? "ssl" : /ECONNREFUSED/.test(cause) ? "refused" : "error";
-    return { url: rawUrl, status: 0, error };
-  }
+  });
+  return { checked: rows.length, changed, last: rows.length ? rows[rows.length - 1].id : after, done: rows.length < n };
 }
+
+interface LeadRow { id: string; name: string; category: string; phone: string; website: string; rating: number | null; review_count: number | null }
+const ROW_COLUMNS = "id,name,category,phone,website,rating,review_count";
+const listingOf = (r: LeadRow): Listing => ({ name: r.name, category: r.category, phone: r.phone, website: r.website, rating: r.rating, reviews: r.review_count });
 
 async function pool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length);

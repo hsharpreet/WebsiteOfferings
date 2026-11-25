@@ -254,6 +254,7 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
   const [notes, setNotes] = useState(lead.notes);
   const [followUp, setFollowUp] = useState(lead.follow_up ?? "");
   const [state, setState] = useState<"" | "saving" | "saved" | "failed">("");
+  const [rechecking, setRechecking] = useState<"" | "working" | "failed">("");
   const dirty = status !== lead.status || notes !== lead.notes || followUp !== (lead.follow_up ?? "");
   const noCall = lead.status === "do_not_call";
   const report = lead.site_report ?? {};
@@ -264,6 +265,18 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
     void fetch("/api/leads", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "call", id: lead.id }) })
       .then(async (res) => { if (res.ok) onSaved(((await res.json()) as { lead: Lead }).lead); })
       .catch(() => undefined);
+  };
+
+  const recheck = async () => {
+    setRechecking("working");
+    try {
+      const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "recheck", id: lead.id }) });
+      if (!res.ok) return setRechecking("failed");
+      onSaved(((await res.json()) as { lead: Lead }).lead);
+      setRechecking("");
+    } catch {
+      setRechecking("failed");
+    }
   };
 
   const save = async () => {
@@ -300,6 +313,11 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
               : <span className="leads-missing">No phone number available</span>}
             {lead.website ? <a className="btn btn-glass" href={lead.website} target="_blank" rel="noopener noreferrer nofollow">Their website</a> : <span className="leads-missing">No website</span>}
             {lead.maps_url && <a className="btn btn-glass" href={lead.maps_url} target="_blank" rel="noopener noreferrer">Google listing</a>}
+            {lead.website && (
+              <button type="button" className="btn btn-glass" onClick={recheck} disabled={rechecking === "working"}>
+                {rechecking === "working" ? "Checking the site…" : rechecking === "failed" ? "Re-check failed, try again" : "Re-check site"}
+              </button>
+            )}
           </div>
           <p className="leads-sub">{lead.address || "No address available"}</p>
 

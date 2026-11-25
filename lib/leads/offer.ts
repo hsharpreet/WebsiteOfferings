@@ -78,11 +78,12 @@ const PHONE_NEED: [RegExp, number, string][] = [
 ];
 
 const AI_QUALITY: Record<string, number> = { poor: 15, dated: 35, plain: 55, good: 75, excellent: 90 };
-const VERDICT_QUALITY: Record<SiteVerdict, number> = { none: 0, social_only: 10, broken: 5, outdated: 30, basic: 55, modern: 80 };
+const VERDICT_QUALITY: Record<SiteVerdict, number> = { none: 0, social_only: 10, broken: 5, unchecked: 50, outdated: 30, basic: 55, modern: 80 };
 const VERDICT_WORDS: Record<SiteVerdict, string> = {
   none: "They have no website.",
   social_only: "They have a social page or booking app, not a website of their own.",
   broken: "The address on their Google listing does not open.",
+  unchecked: "We could not read their website.",
   outdated: "It works but it is old.",
   basic: "It works but there is little on it.",
   modern: "It is current and clients can use it.",
@@ -168,6 +169,7 @@ export function callScript(name: string, report: Pick<SiteReport, "verdict">, ad
     none: "If they say \"my clients find me by word of mouth\": \"That is the best kind. A website is for the people who hear about you and look you up before they call.\"",
     social_only: "If they say \"I use Instagram / a booking app\": \"Those work well. A website of your own shows only you, and it is what Google shows when people search your name.\"",
     broken: "If they say \"my website works\": do not argue. \"It may be my phone. I will check again and email you what I saw.\" Ask for the email address.",
+    unchecked: "If they say \"I already have a website\": \"You do, and I will look at it properly. Can clients book on it, and does it remind them by text? That is the part we add.\"",
     outdated: "If they say \"I already have a website\": \"You do. Can clients book on it from a phone, and does it remind them by text? That is the part we add. You keep your address.\"",
     basic: "If they say \"I already have a website\": \"You do, and it looks fine. Can clients book on it, and does it remind them by text? That is the part we add.\"",
     modern: "If they say \"I answer my own phone\": \"Most owners do. It is for the calls that come in while you are with a client, at lunch or after hours.\"",

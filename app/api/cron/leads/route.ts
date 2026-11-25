@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { leadsDailyCount, readLeadsDailyPause } from "@/lib/leads/daily-pause";
-import { findLeads, refreshLeads } from "@/lib/leads/run";
+import { findLeads, recheckWrongLabels, refreshLeads } from "@/lib/leads/run";
 
 /**
  * Adds the day's new businesses to the call list. Called once a day by the server's crontab
@@ -24,6 +24,16 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[cron] leads pause check failed", err);
     return NextResponse.json({ error: "failed", detail: String((err as Error).message).slice(0, 200) }, { status: 500 });
+  }
+  // `?recheck=N&after=<id>` (WEB-073, one-off): checks again the leads labelled no website, broken or unreadable.
+  const recheck = Number(req.nextUrl.searchParams.get("recheck"));
+  if (recheck > 0) {
+    try {
+      return NextResponse.json(await recheckWrongLabels(recheck, req.nextUrl.searchParams.get("after") ?? ""));
+    } catch (err) {
+      console.error("[cron] leads recheck failed", err);
+      return NextResponse.json({ error: "failed", detail: String((err as Error).message).slice(0, 200) }, { status: 500 });
+    }
   }
   const refresh = Number(req.nextUrl.searchParams.get("refresh"));
   if (refresh > 0) {

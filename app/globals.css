@@ -5309,6 +5309,7 @@ ul.onb-problems {
 .leads-list { display: grid; gap: 0.75rem; list-style: none; padding: 0; }
 .leads-card { padding: 0; overflow: hidden; border-left: 4px solid var(--chrome); }
 .leads-card.is-none, .leads-card.is-broken, .leads-card.is-social_only { border-left-color: var(--pole-red); }
+.leads-card.is-unchecked { border-left-color: var(--ink-3, #8a8f98); }
 .leads-card.is-outdated { border-left-color: #f5b942; }
 .leads-card.is-modern { border-left-color: #4ac28a; }
 .leads-card.is-off { opacity: 0.55; }

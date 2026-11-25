@@ -30,3 +30,31 @@ In /leads, the analysis (`lib/leads/analyse.ts` and the code that fetches the si
 
 ## Checks
 `npm run lint`, `npm run typecheck`, `npm test`, **`npm run build`**. Append `## Result`.
+
+## Result
+Card WEB-073 in Review. Not deployed. The re-label script has not been run.
+
+**Causes found (from the code, not from live data):**
+1. `fetchSite` (lib/leads/run.ts) sent a robot User-Agent ("BookfrontSiteCheck") first. Many hosts and Cloudflare refuse that, so the first answer was a block.
+2. No https/www/http variants: a site that only answers on `www.` or on https failed, and a failed DNS lookup on the bare name read as "address no longer exists".
+3. Any other 4xx (400, 405, 451...) or an empty body was labelled "broken". 500/502/504 were "broken" with no retry.
+4. Any TLS or certificate error was labelled `ssl`; not only an expired certificate.
+5. Script-built sites (Wix, Squarespace, Shopify, React/Next) have almost no words or links in raw HTML, so they got "very little text", "single page" and a weaker verdict (basic, no booking).
+6. "No website" gave no hint to search first (Google's `websiteUri` is the only source we have).
+   (A "could not read" flag already existed from an earlier fix for 401/403/406/429/503 and timeouts, but it was stored as verdict "basic".)
+
+**Changed:**
+- `lib/leads/fetch-site.ts` (new): browser UA, GET, redirects, 10 s timeout, listed address then https/www/http variants, one retry on blocks and 5xx. `run.ts` re-exports it.
+- `lib/leads/analyse.ts`: new verdict `unchecked` ("Couldn't check the site automatically: open it before you call"). "Broken" only for DNS failure, expired certificate, 404/410, 500/501/502/504 after the retry and variants. Script-built pages with no readable text are `unchecked`; builders with some text are not penalised for thin text or one page. "No website" now reads "No website listed on Google" and tells the caller to search the name first.
+- `lib/leads/offer.ts`, `app/globals.css`: records and card colour for the new verdict.
+- Re-check: `POST /api/leads {action:"recheck", id}` plus a "Re-check site" button on each open lead card (needs the /leads login; 60 per hour; one Claude call at most). Status, notes and follow-up are kept.
+- One-off: `scripts/recheck-leads.mjs` calls `POST /api/cron/leads?recheck=20&after=<id>` in batches. It targets leads labelled none, broken, social_only, unchecked and honours the pause switch. Run it yourself: `APP_URL=https://bookfront.ca CRON_SECRET=... node scripts/recheck-leads.mjs` (`--dry` first). Cost: up to one small Claude call per readable site.
+- Tests: `lib/leads/fetch-site.test.ts` (15): real site, redirect, www/https fallback, retry, 403, Cloudflare page, timeout, bad vs expired certificate, DNS, 500, 503, private address, script-only page, Wix page, Facebook link, no listed site.
+
+**Checked:** lint clean, `tsc --noEmit` clean, 356/356 tests, `npm run build` green.
+
+**Left / options:**
+- Deploy, then run the script (Harry's call; it spends Claude calls).
+- Google lists no website but one exists: no free source in our stack. Options: Places Details has the same field; a paid search API (Brave/SerpAPI) could look the name up. Not added.
+- Sites that need a real browser (JS-only) stay "couldn't check". Rendering them needs headless Chrome (extra cost/infra). Not added.
+- Old saved rows show the old label until re-checked.
