@@ -42,7 +42,7 @@ Animated design, Premium AI and custom agents have no price. Say "I'll have Harp
 - We train it on their business, set up their own toll-free number (we pay for it) and look after it.
 - **200 minutes a month plus 100 bonus minutes** (300). After that, a pack of **100 minutes for $29**. No per-minute rate. Packs are never discounted.
 - Premium AI and custom agents: custom pricing.
-- **5 calls at once** per business, and only if they ask. The pricing page is the only place the site says it. If more calls come in at the same moment, the extra caller is forwarded to the shop's own phone. No extra charge. Do not say 20 calls.
+- **2 calls at once** per business, and only if they ask. The pricing page is the only place the site says it. If a third call comes in at the same moment, that caller is forwarded to the shop's own phone. No extra charge. Do not say 20 calls. Do not say 5.
 - Callers who book get a text confirmation with a link to change or cancel. They can reply STOP anytime.
 
 ## Timing

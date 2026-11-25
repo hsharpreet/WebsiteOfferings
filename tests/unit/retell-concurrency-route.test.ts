@@ -5,6 +5,9 @@ import { POST as events } from "@/app/api/retell/events/route";
 import { signRetellBody } from "@/lib/ai-concurrency/logic";
 import { MemoryLedger } from "@/lib/ai-concurrency/memory-ledger";
 import { setLedgerForTests } from "@/lib/ai-concurrency/server";
+import { DEFAULT_MAX_CONCURRENT } from "@/lib/ai-concurrency/constants";
+
+const CAP = DEFAULT_MAX_CONCURRENT;
 
 const KEY = "test-retell-key";
 const SHOP = "+14035550100";
@@ -27,7 +30,7 @@ beforeEach(() => {
   vi.stubEnv("RETELL_API_KEY", KEY);
   vi.stubEnv("AI_CONCURRENCY_APPLY_RETELL", "");
   const ledger = new MemoryLedger();
-  ledger.addLine({ businessName: "Northline", retellPhone: RETELL, retellAgentId: "agent_shop", shopPhone: SHOP, maxConcurrent: 5 });
+  ledger.addLine({ businessName: "Northline", retellPhone: RETELL, retellAgentId: "agent_shop", shopPhone: SHOP, maxConcurrent: CAP });
   setLedgerForTests(ledger);
 });
 
@@ -50,19 +53,19 @@ describe("POST /api/retell/inbound", () => {
     expect(bad.status).toBe(401);
   });
 
-  it("forwards the 6th call and leaves an unknown number alone", async () => {
+  it("forwards the 3rd call and leaves an unknown number alone", async () => {
     const actions: string[] = [];
-    for (let i = 1; i <= 6; i++) {
+    for (let i = 1; i <= CAP + 1; i++) {
       const res = await inbound(signed(inboundBody(`c${i}`)));
       expect(res.status).toBe(200);
       const json = await res.json();
       actions.push(json.call_inbound.metadata?.bookfront_action ?? json.call_inbound.metadata?.bookfront_forward_to ?? "passthrough-shape");
-      if (i === 6) {
+      if (i === CAP + 1) {
         expect(json.call_inbound.metadata.bookfront_action).toBe("forward");
         expect(json.call_inbound.metadata.bookfront_forward_to).toBe(SHOP);
       }
     }
-    expect(actions.slice(0, 5)).toEqual(["accept", "accept", "accept", "accept", "accept"]);
+    expect(actions.slice(0, CAP)).toEqual(["accept", "accept"]);
     const sales = await inbound(signed({
       event: "call_inbound",
       call_inbound: { call_id: "sales", to_number: "+18557722650", from_number: "+14035551001", agent_id: "agent_bookfront" },
@@ -73,15 +76,15 @@ describe("POST /api/retell/inbound", () => {
   it("does not call Retell when the fallback flag is off", async () => {
     const fetchImpl = vi.fn();
     vi.stubGlobal("fetch", fetchImpl);
-    for (let i = 1; i <= 6; i++) await inbound(signed(inboundBody(`n${i}`)));
+    for (let i = 1; i <= CAP + 1; i++) await inbound(signed(inboundBody(`n${i}`)));
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("turns on Retell backup mode for the 6th call when the flag is on", async () => {
+  it("turns on Retell backup mode for the 3rd call when the flag is on", async () => {
     vi.stubEnv("AI_CONCURRENCY_APPLY_RETELL", "1");
     const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchImpl);
-    for (let i = 1; i <= 6; i++) await inbound(signed(inboundBody(`f${i}`)));
+    for (let i = 1; i <= CAP + 1; i++) await inbound(signed(inboundBody(`f${i}`)));
     expect(fetchImpl).toHaveBeenCalled();
     const bodies = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1]?.body)));
     expect(bodies).toContainEqual({ fallback_number: SHOP, inbound_fallback_enabled: true });
@@ -113,7 +116,7 @@ describe("POST /api/retell/inbound", () => {
 
 describe("POST /api/retell/events", () => {
   it("frees a slot on call_ended so the next call is accepted", async () => {
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= CAP; i++) {
       const res = await inbound(signed(inboundBody(`e${i}`)));
       expect((await res.json()).call_inbound.metadata.bookfront_action).toBe("accept");
     }

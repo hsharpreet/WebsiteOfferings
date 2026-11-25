@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_MAX_CONCURRENT } from "@/lib/ai-concurrency/constants";
 import { applyRetellFallback, fallbackBody, fallbackUrl } from "@/lib/ai-concurrency/fallback";
 import { handleCallEnded, handleInboundCall } from "@/lib/ai-concurrency/handle";
 import {
@@ -15,10 +16,12 @@ import {
 } from "@/lib/ai-concurrency/logic";
 import { MemoryLedger } from "@/lib/ai-concurrency/memory-ledger";
 import { mapClaim, mapRelease } from "@/lib/ai-concurrency/supabase-ledger";
+import { AI_RECEPTIONIST } from "@/lib/pricing";
 
 const SHOP = "+14035550100";
 const RETELL = "+15875550199";
 const NOW = Date.parse("2026-11-25T18:00:00Z");
+const CAP = DEFAULT_MAX_CONCURRENT;
 
 function line(ledger: MemoryLedger, shopPhone: string | null = SHOP, phone = RETELL, agent: string | null = "agent_shop") {
   return ledger.addLine({
@@ -26,7 +29,7 @@ function line(ledger: MemoryLedger, shopPhone: string | null = SHOP, phone = RET
     retellPhone: phone,
     retellAgentId: agent,
     shopPhone,
-    maxConcurrent: 5,
+    maxConcurrent: CAP,
   });
 }
 
@@ -36,10 +39,12 @@ function call(id: string, to = RETELL, from = "+14035551001") {
 
 describe("decide", () => {
   it("accepts under the cap, forwards the next call, and holds when no shop phone is set", () => {
-    expect(decide(4, 5, SHOP)).toBe("accept");
-    expect(decide(5, 5, SHOP)).toBe("forward");
-    expect(decide(5, 5, null)).toBe("hold");
-    expect(decide(5, 5, "")).toBe("hold");
+    expect(CAP).toBe(2);
+    expect(CAP).toBe(AI_RECEPTIONIST.simultaneousCalls);
+    expect(decide(CAP - 1, CAP, SHOP)).toBe("accept");
+    expect(decide(CAP, CAP, SHOP)).toBe("forward");
+    expect(decide(CAP, CAP, null)).toBe("hold");
+    expect(decide(CAP, CAP, "")).toBe("hold");
   });
 
   it("normalises a formatted Canadian number", () => {
@@ -47,8 +52,8 @@ describe("decide", () => {
   });
 });
 
-describe("six calls", () => {
-  it("forwards the 6th simultaneous call to the shop phone and does not count it as an AI call", async () => {
+describe("three calls", () => {
+  it("forwards the 3rd simultaneous call to the shop phone and does not count it as an AI call", async () => {
     const ledger = new MemoryLedger();
     line(ledger);
     const patches: { enabled: boolean }[] = [];
@@ -58,38 +63,38 @@ describe("six calls", () => {
       patches.push({ enabled: change.enabled });
     };
     const results = [];
-    for (let i = 1; i <= 6; i++) {
+    for (let i = 1; i <= CAP + 1; i++) {
       results.push(await handleInboundCall({ call: call(`c${i}`), ledger, nowMs: NOW, applyFallback }));
     }
-    expect(results.slice(0, 5).map((item) => item.result.action)).toEqual(["accept", "accept", "accept", "accept", "accept"]);
-    expect(results[5].result.action).toBe("forward");
-    expect(results[5].result.forwardTo).toBe(SHOP);
-    expect(results[5].body.call_inbound.metadata).toEqual({ bookfront_action: "forward", bookfront_forward_to: SHOP });
-    expect(results[5].body.call_inbound.dynamic_variables?.shop_phone).toBe(SHOP);
-    expect(results[5].result.liveAccepts).toBe(5);
+    expect(results.slice(0, CAP).map((item) => item.result.action)).toEqual(["accept", "accept"]);
+    expect(results[CAP].result.action).toBe("forward");
+    expect(results[CAP].result.forwardTo).toBe(SHOP);
+    expect(results[CAP].body.call_inbound.metadata).toEqual({ bookfront_action: "forward", bookfront_forward_to: SHOP });
+    expect(results[CAP].body.call_inbound.dynamic_variables?.shop_phone).toBe(SHOP);
+    expect(results[CAP].result.liveAccepts).toBe(CAP);
     expect(patches.some((patch) => patch.enabled)).toBe(true);
 
-    const again = await handleInboundCall({ call: call("c6"), ledger, nowMs: NOW, applyFallback });
+    const again = await handleInboundCall({ call: call(`c${CAP + 1}`), ledger, nowMs: NOW, applyFallback });
     expect(again.result.idempotent).toBe(true);
     expect(again.result.action).toBe("forward");
-    expect(again.result.liveAccepts).toBe(5);
+    expect(again.result.liveAccepts).toBe(CAP);
   });
 
   it("plays the hold line when the shop has no phone", async () => {
     const ledger = new MemoryLedger();
     line(ledger, null);
-    const sixth = [];
-    for (let i = 1; i <= 6; i++) sixth.push(await handleInboundCall({ call: call(`h${i}`), ledger, nowMs: NOW }));
-    expect(sixth[5].result.action).toBe("hold");
-    expect(sixth[5].result.forwardTo).toBeNull();
-    expect(sixth[5].body.call_inbound.agent_override?.retell_llm?.begin_message).toBe(AI_HOLD_MESSAGE);
+    const calls = [];
+    for (let i = 1; i <= CAP + 1; i++) calls.push(await handleInboundCall({ call: call(`h${i}`), ledger, nowMs: NOW }));
+    expect(calls[CAP].result.action).toBe("hold");
+    expect(calls[CAP].result.forwardTo).toBeNull();
+    expect(calls[CAP].body.call_inbound.agent_override?.retell_llm?.begin_message).toBe(AI_HOLD_MESSAGE);
   });
 
   it("still accepts a second business while the first is full", async () => {
     const ledger = new MemoryLedger();
     line(ledger);
     line(ledger, "+14035550222", "+15875550222", "agent_other");
-    for (let i = 1; i <= 6; i++) await handleInboundCall({ call: call(`a${i}`), ledger, nowMs: NOW });
+    for (let i = 1; i <= CAP + 1; i++) await handleInboundCall({ call: call(`a${i}`), ledger, nowMs: NOW });
     const other = await handleInboundCall({
       call: { callId: "b1", toNumber: "+15875550222", fromNumber: "+14035550333", agentId: "agent_other", direction: "inbound" },
       ledger,
@@ -99,32 +104,32 @@ describe("six calls", () => {
     expect(other.body.call_inbound.metadata?.bookfront_action).toBe("accept");
   });
 
-  it("accepts again after one of the five ends, and turns fallback off", async () => {
+  it("accepts again after one of the two ends, and turns fallback off", async () => {
     const ledger = new MemoryLedger();
     line(ledger);
     const patches: boolean[] = [];
     const applyFallback = async (change: { enabled: boolean }) => {
       patches.push(change.enabled);
     };
-    for (let i = 1; i <= 6; i++) await handleInboundCall({ call: call(`r${i}`), ledger, nowMs: NOW, applyFallback });
+    for (let i = 1; i <= CAP + 1; i++) await handleInboundCall({ call: call(`r${i}`), ledger, nowMs: NOW, applyFallback });
     const released = await handleCallEnded({ callId: "r1", ledger, nowMs: NOW, applyFallback });
     expect(released?.belowCap).toBe(true);
     expect(patches.at(-1)).toBe(false);
-    const next = await handleInboundCall({ call: call("r7"), ledger, nowMs: NOW, applyFallback });
+    const next = await handleInboundCall({ call: call("r-next"), ledger, nowMs: NOW, applyFallback });
     expect(next.result.action).toBe("accept");
   });
 
-  it("keeps fallback on when an overflow call ends but five AI calls are still up", async () => {
+  it("keeps fallback on when an overflow call ends but two AI calls are still up", async () => {
     const ledger = new MemoryLedger();
     line(ledger);
     const patches: boolean[] = [];
     const applyFallback = async (change: { enabled: boolean }) => {
       patches.push(change.enabled);
     };
-    for (let i = 1; i <= 6; i++) await handleInboundCall({ call: call(`k${i}`), ledger, nowMs: NOW, applyFallback });
+    for (let i = 1; i <= CAP + 1; i++) await handleInboundCall({ call: call(`k${i}`), ledger, nowMs: NOW, applyFallback });
     patches.length = 0;
-    const released = await handleCallEnded({ callId: "k6", ledger, nowMs: NOW, applyFallback });
-    expect(released?.liveAccepts).toBe(5);
+    const released = await handleCallEnded({ callId: `k${CAP + 1}`, ledger, nowMs: NOW, applyFallback });
+    expect(released?.liveAccepts).toBe(CAP);
     expect(released?.belowCap).toBe(false);
     expect(patches).toEqual([]);
   });
@@ -132,7 +137,7 @@ describe("six calls", () => {
   it("ignores accepts older than 3 hours", async () => {
     const ledger = new MemoryLedger();
     line(ledger);
-    for (let i = 1; i <= 5; i++) await handleInboundCall({ call: call(`old${i}`), ledger, nowMs: NOW });
+    for (let i = 1; i <= CAP; i++) await handleInboundCall({ call: call(`old${i}`), ledger, nowMs: NOW });
     const later = await handleInboundCall({ call: call("fresh"), ledger, nowMs: NOW + STALE_MS });
     expect(later.result.action).toBe("accept");
   });
@@ -194,6 +199,15 @@ describe("fallback patch", () => {
     expect(String(url)).toContain(encodeURIComponent(RETELL));
     expect(init?.method).toBe("PATCH");
     expect(JSON.parse(String(init?.body))).toEqual({ fallback_number: SHOP, inbound_fallback_enabled: true });
+  });
+});
+
+describe("migration 0010", () => {
+  const sql = readFileSync(join(process.cwd(), "supabase/migrations/0010_ai_lines_default_2.sql"), "utf8");
+
+  it("sets the column default to 2 and does not update existing rows", () => {
+    expect(sql.toLowerCase()).toContain("alter table ai_lines alter column max_concurrent set default 2");
+    expect(sql).not.toMatch(/update\s+ai_lines/i);
   });
 });
 

@@ -151,7 +151,9 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
   });
 
   it("writes the 'calls at once' claim in the pricing table copy only", () => {
-    expect(pricingTableCopy.en.calls(AI_RECEPTIONIST.simultaneousCalls)).toBe("5 calls at once");
+    expect(pricingTableCopy.en.calls(AI_RECEPTIONIST.simultaneousCalls)).toBe("2 calls at once");
+    expect(pricingTableCopy.fr.calls(AI_RECEPTIONIST.simultaneousCalls)).toBe("2 appels à la fois");
+    expect(pricingTableCopy.es.calls(AI_RECEPTIONIST.simultaneousCalls)).toBe("2 llamadas a la vez");
     const pattern = /\b\d+\s+calls at once|\b\d+\s+appels à la fois|\b\d+\s+llamadas a la vez|\b(five|up to \d+)\s+calls at once/i;
     const hits: string[] = [];
     for (const dir of ["app", "components", "lib"]) {
@@ -168,7 +170,11 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
       .filter((f) => readFileSync(f, "utf8").includes("simultaneousCalls"))
       .map(rel)
       .sort();
-    expect(users).toEqual(["components/portal/PricingTable.tsx", "lib/pricing.ts"]);
+    expect(users).toEqual([
+      "components/portal/PricingTable.tsx",
+      "lib/ai-concurrency/constants.ts",
+      "lib/pricing.ts",
+    ]);
   });
 
   it("keeps the top-of-page copy free of the retired per-minute and old pack prices", () => {

@@ -74,7 +74,7 @@ describe("ADR 0021 numbers", () => {
     expect(PRICING.setupRegular + AI_RECEPTIONIST.setupWithBooking).toBe(BUNDLE_SETUP.bookingAi);
     expect([BUNDLE_SETUP.basicAi, BUNDLE_SETUP.bookingAi]).toEqual([1800, 2250]);
   });
-  it("includes 200 AI minutes regular and +100 bonus with CHRISTMAS (300), no per-minute overage, 100-minute pack for $29, 5 calls at once", () => {
+  it("includes 200 AI minutes regular and +100 bonus with CHRISTMAS (300), no per-minute overage, 100-minute pack for $29, 2 calls at once", () => {
     expect(AI_RECEPTIONIST.baseMinutes).toBe(200);
     expect(AI_RECEPTIONIST.bonusMinutes).toBe(100);
     expect(AI_RECEPTIONIST.includedMinutes).toBe(200);
@@ -83,7 +83,7 @@ describe("ADR 0021 numbers", () => {
     expect(AI_RECEPTIONIST).not.toHaveProperty("overagePerMinute");
     expect([AI_RECEPTIONIST.extraPackMinutes, AI_RECEPTIONIST.extraPackPrice]).toEqual([100, 29]);
     expect(PACKS).toEqual({ texts: { size: 100, price: 5 }, minutes: { size: 100, price: 29 } });
-    expect(AI_RECEPTIONIST.simultaneousCalls).toBe(5);
+    expect(AI_RECEPTIONIST.simultaneousCalls).toBe(2);
   });
   it("texts, team members, cancel terms", () => {
     expect(SMS_ALLOWANCE).toMatchObject({ included: 500, perMember: 300, blockSize: 100, blockPrice: 5, oneTextChars: 160 });

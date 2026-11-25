@@ -14,7 +14,7 @@ Paste these into every video brief, whichever AI makes it.
 
 ## Content
 - Real bookfront.ca screenshots, logo and colours (night navy, pole red). No other brands' look.
-- **Claims must be true.** A shop's AI line takes **5 calls at once** (not 20) unless the owner confirms
+- **Claims must be true.** A shop's AI line takes **2 calls at once** (not 5, and not 20) unless the owner confirms
   otherwise. Booking, rescheduling, cancelling, text confirmations and reminders: yes.
 - Plain words: "text reminders", not "SMS tracking".
 

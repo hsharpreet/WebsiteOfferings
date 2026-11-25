@@ -1,4 +1,4 @@
-# 25. Five calls at once
+# 25. Two calls at once
 
 Checked against Retell's docs on 25 Nov 2026. The live agent was not changed. Nothing here is deployed.
 
@@ -11,8 +11,8 @@ Concurrency is **per workspace**, not per agent and not per phone number.
 
 There is no per-agent cap and no per-number cap in the phone-number API. [Update Phone Number](https://docs.retellai.com/api-references/update-phone-number) (spec revision 2026-11-25) has no concurrency field. The closest knobs are:
 
-- `fallback_number` — "When inbound call concurrency is reached and a slot does not free up after extended ringing, the call will fall back to this number." That is the **workspace** cap (about 40 seconds), not 5 calls for one shop.
-- `inbound_fallback_enabled` — backup mode. "When enabled, inbound calls are transferred to the fallback number." That is **every** new call on that number, not a count of 5. [Receive calls](https://docs.retellai.com/deploy/inbound-call).
+- `fallback_number` — "When inbound call concurrency is reached and a slot does not free up after extended ringing, the call will fall back to this number." That is the **workspace** cap (about 40 seconds), not 2 calls for one shop.
+- `inbound_fallback_enabled` — backup mode. "When enabled, inbound calls are transferred to the fallback number." That is **every** new call on that number, not a count of 2. [Receive calls](https://docs.retellai.com/deploy/inbound-call).
 
 Dialer campaigns can cap themselves, and the docs say the limit "applies to the campaign, not to a phone number." Those calls are outbound. They are not a shop's inbound agent. [Caller ID and pacing](https://docs.retellai.com/dialer/phone-numbers).
 
@@ -24,15 +24,15 @@ The pricing FAQ says "account" where the concurrency page says "workspace". Foll
 
 ## What we do
 
-One row in `ai_lines` per business (migration `0008`). The Retell number and, when we have it, the shop's own phone. `max_concurrent` defaults to 5, the same number as `AI_RECEPTIONIST.simultaneousCalls` in `lib/pricing.ts`.
+One row in `ai_lines` per business (migration `0008`). The Retell number and, when we have it, the shop's own phone. `max_concurrent` defaults to 2 after migration `0010` (the column default only; existing rows are not changed). That is the same number as `AI_RECEPTIONIST.simultaneousCalls` in `lib/pricing.ts`.
 
 `POST /api/retell/inbound` runs before Retell connects the caller. It claims a slot in `ai_live_calls`:
 
 | Already on the AI | Shop phone set | Result |
 |---|---|---|
-| Fewer than 5 | either | The call is answered by the agent |
-| 5 or more | yes | **Forward.** The response names the shop number. It does not take an AI slot |
-| 5 or more | no | **Hold.** The first thing the agent says is "Please hold, or call back in a few minutes. All of our lines are busy." |
+| Fewer than 2 | either | The call is answered by the agent |
+| 2 or more | yes | **Forward.** The response names the shop number. It does not take an AI slot |
+| 2 or more | no | **Hold.** The first thing the agent says is "Please hold, or call back in a few minutes. All of our lines are busy." |
 
 A number that is not in `ai_lines` is left alone. That includes Bookfront's own (855) line. A second shop with a free line is not blocked by a full one. The same `call_id` (Retell retries up to 3 times) keeps the first decision and does not take another slot.
 
@@ -40,9 +40,9 @@ A number that is not in `ai_lines` is left alone. That includes Bookfront's own 
 
 ### The forward switch
 
-Retell's inbound response cannot transfer. When `AI_CONCURRENCY_APPLY_RETELL=1`, reaching the cap PATCHes that number: `fallback_number` = the shop phone, `inbound_fallback_enabled` = true. New calls then go to the shop before the agent starts. When an AI call ends and the line is under 5, we turn backup mode **off** and leave `fallback_number` in place, so a full workspace can still overflow to the shop. The saved agent is not edited.
+Retell's inbound response cannot transfer. When `AI_CONCURRENCY_APPLY_RETELL=1`, reaching the cap PATCHes that number: `fallback_number` = the shop phone, `inbound_fallback_enabled` = true. New calls then go to the shop before the agent starts. When an AI call ends and the line is under 2, we turn backup mode **off** and leave `fallback_number` in place, so a full workspace can still overflow to the shop. The saved agent is not edited.
 
-Until that flag is on, the 6th call is recorded as a forward and the webhook says so, but Retell will still connect it to the agent. The call already inside the webhook is not transferred by the PATCH. That gap is the unverified point above.
+Until that flag is on, the 3rd call is recorded as a forward and the webhook says so, but Retell will still connect it to the agent. The call already inside the webhook is not transferred by the PATCH. That gap is the unverified point above.
 
 Burst stays off (parking lot, 2026-11-19). This run did not open the live workspace, so the live burst switch was not checked.
 
@@ -55,20 +55,21 @@ Free **20** slots per workspace. Each extra slot is **$8 USD a month**.
 
 That $8 is our cost, in USD. It is not a customer charge. Customer prices stay on `/pricing` in CAD.
 
-Buy more slots only when the **busiest hour, added across shops**, goes over 20. Do not buy because "shops times 5" is over 20. Four shops each at 5 at the same moment fill the free 20. Eight shops only need more if they are actually busy together.
+Buy more slots only when the **busiest hour, added across shops**, goes over 20. Do not buy because "shops times 2" is over 20. Ten shops each at 2 at the same moment fill the free 20. Twenty shops only need more if they are actually busy together.
 
-| Shops on the AI plan | If each shop hits its 5 at the same time | Free 20 enough? | Extra slots | Extra cost |
+| Shops on the AI plan | If each shop hits its 2 at the same time | Free 20 enough? | Extra slots | Extra cost |
 |---|---|---|---|---|
-| 4 | 20 | Yes | 0 | $0 |
-| 8 | 40 | No | 20 | $160 USD / month |
-| 20 | 100 | No | 80 | $640 USD / month |
+| 4 | 8 | Yes | 0 | $0 |
+| 8 | 16 | Yes | 0 | $0 |
+| 10 | 20 | Yes | 0 | $0 |
+| 20 | 40 | No | 20 | $160 USD / month |
 
 A softer hour: 20 shops with one call each still fit in the free 20. Check the Retell concurrency chart for a real week before paying for slots.
 
 ## What HQ does before this is live
 
-1. Run migration `0008` on Supabase. Do not deploy the site until that is done.
-2. For each shop, insert one `ai_lines` row: `business_name`, `retell_phone_e164`, `retell_agent_id`, `shop_phone_e164` (the shop's own phone), `max_concurrent` 5. E.164, like `+14035550100`.
+1. Run migration `0008` on Supabase, then `0010` so new rows default to 2. `0010` does not change rows that already exist. Do not deploy the site until `0008` is done.
+2. For each shop, insert one `ai_lines` row: `business_name`, `retell_phone_e164`, `retell_agent_id`, `shop_phone_e164` (the shop's own phone), `max_concurrent` 2. E.164, like `+14035550100`. After `0010`, leaving `max_concurrent` out also stores 2.
 3. On that Retell number, set Inbound Webhook URL to `https://bookfront.ca/api/retell/inbound`. This is a phone-number setting, not an agent edit.
 4. Point the account webhook, or that agent's call webhook, at `https://bookfront.ca/api/retell/events` so `call_ended` frees a slot. Events are `call_started` and `call_ended`.
 5. Set `AI_CONCURRENCY_APPLY_RETELL=1` in the server env only after steps 1 to 4. Leave it unset until then.

@@ -174,8 +174,8 @@ export const AI_RECEPTIONIST = {
   extraPackPrice: PACKS.minutes.price,
   /** Plain-language size of the regular allowance: 200 minutes at a typical 2.5-minute call. */
   includedCalls: 80,
-  /** Calls one business can have at once. Retell allows 20 per account across all customers (+US$8/mo each). */
-  simultaneousCalls: 5,
+  /** Calls one business can have at once. The third call forwards to the shop phone. Retell's free pool is 20 per workspace (+US$8/mo each). */
+  simultaneousCalls: 2,
   /** Our estimate of one full-time front-desk hire in Canada, for the comparison table. */
   typicalWageMonthly: 3000,
 } as const;
