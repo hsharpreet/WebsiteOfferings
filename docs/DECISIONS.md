@@ -16,6 +16,13 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-010 Build the phone-booking demo (WEB-058) now, or after VoIP.ms is live? (card WEB-058)
+- Asked: 2026-11-24 by lead (unattended)
+- Context: WEB-058 needs a new demo Retell agent (a paid service, extra minutes) and the VoIP.ms texts (WEB-043). WEB-043 is built but not live: it waits on the owner's setup in docs/23-voipms-setup.md and migration 0006. The card itself says it starts after that go-live.
+- Options: A) Wait for WEB-043 go-live, then build · B) Build the Retell and Cal.com part now with Twilio texts and switch to VoIP.ms later · C) Drop it until after the first paying shop
+- Recommendation: A, because the text step cannot be tested before the VoIP.ms go-live, and a half-tested demo is no use on a sales call.
+- Answer:
+
 ### D-009 Which Bookfront palette should we apply? (card WEB-052)
 - Asked: 2026-11-24 by lead (unattended)
 - Context: The live site feels dark and heavy (night navy and pole red). The colours they like are Velvet Nails and Townhomes. Three options, all WCAG AA, are in docs/research/2026-11-24-palette-options.md. Open docs/research/palette-preview/index.html in a browser to compare. Body type in the samples is 18px (the site is 16px today). Nothing on the site changes until this is answered.
