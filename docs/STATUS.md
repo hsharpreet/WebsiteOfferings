@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-25 by Claude (run 25, booking speed)._
+_Last updated: 2026-11-25 by Antigravity (run 28, order step 1 tile links)._
+
+**Run 28 (Antigravity):** WEB-074 in Review (not deployed). On `/request` step 1, `"What's included"` and `"See the demos"` (plus expanded details) now sit outside the tile box directly underneath the selected tile, one set visible at a time, with reserved height and a 180 ms ease-out fade/slide (`prefers-reduced-motion` instant). Lint 0/0, typecheck clean, 372/372 tests, build green, headless Chrome verified 0.00 px tile/footer shift across 1280 & 380 px (light & dark, EN/FR/ES), 9 screenshots in `docs/test-reports/2026-11-25-tile-links/`.
 
 **Run 27 (Claude):** WEB-012 in Review (not deployed). Sign-up thank-you text with request number (BF-XXXXXX) from the Twilio toll-free number, opt-in only, once per sign-up, after the webhook answers. New inbound webhook `/api/sms/twilio` (signature-checked) emails replies to the owner. Owner must set the Twilio incoming-message URL (see the request file Result). Notion synced (Live Status and Build Updates Log).
 

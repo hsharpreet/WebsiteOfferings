@@ -21,9 +21,37 @@ Change to:
 - Card `WEB-074 Order step 1: tile links under the tile, one at a time` to Review.
 
 ## Done means
-- [ ] Selecting a tile does not change any tile's size or position (measure bounding boxes before/after in a headless check).
-- [ ] One set of links visible at a time, under the selected tile.
-- [ ] Screenshots at 380 and 1280 px, light and dark, EN + one other language, in `docs/test-reports/2026-11-25-tile-links/`.
+- [x] Selecting a tile does not change any tile's size or position (measure bounding boxes before/after in a headless check).
+- [x] One set of links visible at a time, under the selected tile.
+- [x] Screenshots at 380 and 1280 px, light and dark, EN + one other language, in `docs/test-reports/2026-11-25-tile-links/`.
 
 ## Checks
 `npm run lint`, `npm run typecheck`, `npm test`, **`npm run build`**. Append `## Result` with files changed, screenshot paths and how it was checked.
+
+## Result
+- **Files changed:**
+  - `components/intake/IntakeForm.tsx`: Moved the `"What's included"` / `"See the demos"` link bar (`.cfg-bar`) and the expandable `"What's included"` details panel (`.cfg-details`) outside `.cfg-tile` into dedicated `.cfg-bar-slot` and `.cfg-details-slot` containers directly beneath each tile inside `.cfg-cell`; added `.cfg-grid-plans` on the Step 1 plan grid. Kept the same link targets (`/demos#website`, `/demos#booking`, `/demos#ai` in a new tab) and existing EN/FR/ES copy. Inactive bars stay hidden, `aria-hidden`, and `inert` so only the selected tile's links are visible and interactive at a time.
+  - `app/globals.css`: Added `.cfg-grid-plans` 3-row CSS subgrid at `>= 1000px` (equal-height tiles in row 1, reserved `.cfg-bar-slot` in row 2, `.cfg-details-slot` in row 3) and vertical flex stacking with reserved `.cfg-bar-slot` on mobile (`< 1000px`). Added 180 ms ease-out fade/slide (`cubic-bezier(0.22, 1, 0.36, 1)`) on `.cfg-bar` / `.cfg-bar.is-on`, instant (`transition: none !important; transform: none !important`) under `prefers-reduced-motion: reduce`, and tuned desktop link padding/size so EN/FR/ES stay single-line in both closed and open states.
+  - `lib/intake-tiles.test.ts`: Added unit test verifying `.cfg-bar-slot` and `.cfg-details-slot` render outside `.cfg-tile` and preserve all three `/demos#*` targets.
+  - `docs/BOARD.md`, `docs/STATUS.md`, `docs/requests/2026-11-25-r28-order-tile-links-antigravity.md`.
+- **Checks run:**
+  - `npm run lint`: 0 errors, 0 warnings.
+  - `npm run typecheck`: clean (`next typegen && tsc --noEmit`).
+  - `npm test`: 34 test files, 372/372 tests passed.
+  - `npm run build`: green (50 static/dynamic routes).
+  - Headless Chrome (CDP) check against production `next start` on `/request` across 10 viewport/theme/locale combinations (`1280×1050` and `380×844` × light C & dark B × EN/FR/ES) plus `prefers-reduced-motion: reduce`:
+    - Bounding boxes of all 3 tiles and `.cfg-row-foot` before vs after clicking `basic`, `booking`, `ai`, and opening `"What's included"`: **0.00 px delta** across all 10 scenarios.
+    - Bar height remained constant (`41.8 px` desktop, `42.5 px` mobile) even when French toggles to `"Masquer les détails"`.
+    - Exactly 1 visible `.cfg-bar` at a time, outside `.cfg-tile`, directly below and flush with the selected tile; inactive bars hidden and `inert`; 0 px horizontal overflow.
+    - `prefers-reduced-motion: reduce`: `transitionDuration: 0s`, `transform: none`.
+- **Screenshots (`docs/test-reports/2026-11-25-tile-links/`):**
+  - `desktop-1280-light-en-booking.png`
+  - `desktop-1280-light-en-booking-details.png`
+  - `desktop-1280-dark-en-ai.png`
+  - `desktop-1280-light-fr-basic.png`
+  - `desktop-1280-dark-fr-booking-details.png`
+  - `mobile-380-light-en-booking.png`
+  - `mobile-380-dark-en-basic.png`
+  - `mobile-380-light-fr-booking.png`
+  - `mobile-380-dark-fr-ai.png`
+- **What's left:** Not deployed. Ready for owner visual review and deploy with the Review queue.

@@ -115,4 +115,18 @@ describe("order copy (WEB-039)", () => {
     expect(intakeSrc).not.toContain("t.addPremium");
     expect(intakeSrc).toContain('a !== "ai_premium"');
   });
+
+  it("WEB-074: tile links sit outside .cfg-tile in a reserved .cfg-bar-slot under each tile", () => {
+    const intakeSrc = readFileSync(join(process.cwd(), "components/intake/IntakeForm.tsx"), "utf8");
+    const tileIdx = intakeSrc.indexOf('className={`pane cfg-tile');
+    const bodyBtnEnd = intakeSrc.indexOf("</button>", tileIdx);
+    const barSlotIdx = intakeSrc.indexOf('className="cfg-bar-slot"');
+    const detailsSlotIdx = intakeSrc.indexOf('className="cfg-details-slot"');
+    expect(tileIdx).toBeGreaterThan(-1);
+    expect(barSlotIdx).toBeGreaterThan(bodyBtnEnd);
+    expect(detailsSlotIdx).toBeGreaterThan(barSlotIdx);
+    expect(intakeSrc).toContain('demoHref="/demos#website"');
+    expect(intakeSrc).toContain('demoHref="/demos#booking"');
+    expect(intakeSrc).toContain('demoHref="/demos#ai"');
+  });
 });

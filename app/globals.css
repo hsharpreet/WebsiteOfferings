@@ -6445,20 +6445,74 @@ body:has(.consent) .home-mobilebar { display: none; }
 .cfg-team-code { margin: 0.3rem 0 0; color: var(--ice); font-size: 0.833rem; line-height: 1.5; }
 .cfg-team-code .intake-price-was { margin-right: 0.15rem; }
 
-/* Run 9b: step-2 vertical tiles with top select bar ("What's included" + "See the demos") */
+/* WEB-074: step-1 vertical tiles with outside link bar ("What's included" + "See the demos") directly under each tile */
+.cfg-grid.cfg-grid-plans { row-gap: 0.45rem; }
+.cfg-grid-plans .cfg-cell { display: flex; flex-direction: column; min-width: 0; }
+.cfg-grid-plans .cfg-tile { flex: 0 0 auto; }
+@media (min-width: 1000px) {
+  .cfg-grid.cfg-grid-plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    column-gap: 0.75rem;
+    row-gap: 0;
+    align-items: stretch;
+  }
+  .cfg-grid-plans .cfg-cell {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / span 3;
+    row-gap: 0;
+  }
+  .cfg-grid-plans .cfg-tile { align-self: stretch; }
+  .cfg-grid-plans .cfg-bar-slot { align-self: start; }
+  .cfg-grid-plans .cfg-details-slot { align-self: start; }
+  .cfg-grid-plans .cfg-bar { padding: 0.16rem 0.22rem; gap: 0.1rem 0.1rem; }
+  .cfg-grid-plans .cfg-bar-link { font-size: 0.665rem; padding: 0.12rem 0.16rem; gap: 0.14rem; }
+}
 .cfg-tile-body { position: relative; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .cfg-tile-body:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; border-radius: 8px; }
 .cfg-tile-body .cfg-tick { top: 0; right: 0; }
-.cfg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.1rem 0.2rem; padding: 0.2rem 0.32rem; border-radius: 10px; border: 1px solid var(--accent); background: var(--surface-subtle); }
-.cfg-bar-link { display: inline-flex; align-items: center; gap: 0.18rem; min-height: 34px; padding: 0.12rem 0.26rem; border: 0; border-radius: 6px; background: transparent; color: var(--link); font: inherit; font-size: 0.72rem; font-weight: 700; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.cfg-bar-slot { margin-top: 0.4rem; }
+.cfg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.1rem 0.2rem;
+  padding: 0.18rem 0.32rem;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--surface-subtle);
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 180ms;
+}
+.cfg-bar.is-on {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+.cfg-bar-link { display: inline-flex; align-items: center; gap: 0.18rem; min-height: 34px; padding: 0.12rem 0.24rem; border: 0; border-radius: 6px; background: transparent; color: var(--link); font: inherit; font-size: 0.72rem; font-weight: 700; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .cfg-bar-link:hover { background: var(--deal-bg); color: var(--ice); text-decoration: underline; text-underline-offset: 3px; }
 .cfg-bar-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .cfg-bar-chev { display: inline-block; font-size: 0.78em; transition: transform 180ms ease; }
 .cfg-bar-link.is-open .cfg-bar-chev { transform: rotate(180deg); }
-.cfg-details { padding: 0.6rem 0.75rem; border: 1px solid var(--frost-edge); border-radius: 10px; background: var(--surface-subtle); }
+.cfg-details-slot { min-width: 0; }
+.cfg-details { margin-top: 0.4rem; padding: 0.6rem 0.75rem; border: 1px solid var(--frost-edge); border-radius: 10px; background: var(--surface-subtle); }
 .cfg-details-list { margin: 0; padding-left: 1.05rem; display: grid; gap: 0.28rem; color: var(--ice); font-size: 0.78rem; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) {
-  .cfg-bar-link, .cfg-bar-chev { transition: none; }
+  .cfg-bar, .cfg-bar.is-on { transform: none !important; transition: none !important; }
+  .cfg-bar-link, .cfg-bar-chev { transition: none !important; }
 }
 
 /* WEB-049 + Run 9b: the shared PricingTable (/pricing and the /leads "Pricing table" tab). Phone first. */

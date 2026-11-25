@@ -528,9 +528,11 @@ function Was({ children, className = "intake-price-was" }: { children: ReactNode
 const SELECT_BAR_EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * One of the three vertical plan tiles (radio behaviour, Run 9b): when selected, a small bar at the
- * top of the tile shows "What's included" (expands details inline) and "See the demos" (opens the
- * matching demo in a new tab), with subtle motion respecting prefers-reduced-motion.
+ * One of the three vertical plan tiles (radio behaviour, WEB-074): the tile box itself never
+ * changes size or shifts when selected. "What's included" (expands details below) and "See the
+ * demos" (opens the matching demo in a new tab) sit outside the tile in a reserved slot directly
+ * underneath it, revealed one tile at a time with a short ease-out fade/slide (instant under
+ * prefers-reduced-motion).
  */
 function ConfigTile({
   id, on, onClick, tag, name, body, pointsTitle, points, rows, sub,
@@ -560,7 +562,7 @@ function ConfigTile({
   const reduce = useReducedMotion();
   const isDetailsOpen = on && detailsOpen;
   return (
-    <div className="cfg-cell">
+    <div className="cfg-cell" data-tile-cell={id}>
       <div
         data-tile={id}
         className={`pane cfg-tile${on ? " is-on" : ""}`}
@@ -569,64 +571,6 @@ function ConfigTile({
           onClick();
         }}
       >
-        <AnimatePresence initial={false}>
-          {on && (
-            <motion.div
-              key="bar"
-              className="cfg-bar"
-              role="group"
-              aria-label={barLabel}
-              initial={reduce ? false : { opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: reduce ? 0 : 0.18, ease: SELECT_BAR_EASE }}
-            >
-              <button
-                type="button"
-                className={`cfg-bar-link${isDetailsOpen ? " is-open" : ""}`}
-                aria-expanded={isDetailsOpen}
-                aria-controls={`cfg-details-${id}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleDetails();
-                }}
-              >
-                <span>{isDetailsOpen ? hideDetailsLabel : whatsIncludedLabel}</span>
-                <span className="cfg-bar-chev" aria-hidden>▾</span>
-              </button>
-              <a
-                href={demoHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cfg-bar-link"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {seeDemosLabel} →
-              </a>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence initial={false}>
-          {isDetailsOpen && (
-            <motion.div
-              key="details"
-              id={`cfg-details-${id}`}
-              className="cfg-details"
-              role="region"
-              aria-label={detailsTitle}
-              initial={reduce ? false : { opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: reduce ? 0 : 0.18, ease: SELECT_BAR_EASE }}
-            >
-              <ul className="cfg-details-list">
-                {details.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         <button
           type="button"
           className="cfg-tile-body"
@@ -657,6 +601,60 @@ function ConfigTile({
             {sub && <span className="cfg-price-sub">{sub}</span>}
           </span>
         </button>
+      </div>
+
+      <div
+        className="cfg-bar-slot"
+        data-tile-bar={id}
+        aria-hidden={!on || undefined}
+        inert={!on}
+      >
+        <div
+          className={`cfg-bar${on ? " is-on" : ""}`}
+          role="group"
+          aria-label={barLabel}
+        >
+          <button
+            type="button"
+            className={`cfg-bar-link${isDetailsOpen ? " is-open" : ""}`}
+            aria-expanded={isDetailsOpen}
+            aria-controls={`cfg-details-${id}`}
+            onClick={onToggleDetails}
+          >
+            <span>{isDetailsOpen ? hideDetailsLabel : whatsIncludedLabel}</span>
+            <span className="cfg-bar-chev" aria-hidden>▾</span>
+          </button>
+          <a
+            href={demoHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cfg-bar-link"
+          >
+            {seeDemosLabel} →
+          </a>
+        </div>
+      </div>
+
+      <div className="cfg-details-slot">
+        <AnimatePresence initial={false}>
+          {isDetailsOpen && (
+            <motion.div
+              key="details"
+              id={`cfg-details-${id}`}
+              className="cfg-details"
+              role="region"
+              aria-label={detailsTitle}
+              initial={reduce ? false : { opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: reduce ? 0 : 0.18, ease: SELECT_BAR_EASE }}
+            >
+              <ul className="cfg-details-list">
+                {details.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
@@ -884,7 +882,7 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
             <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
             <p className="text-chrome mb-5 text-sm">{t.lead}</p>
 
-            <div className="cfg-grid cfg-grid-3" role="group" aria-label={t.title}>
+            <div className="cfg-grid cfg-grid-3 cfg-grid-plans" role="group" aria-label={t.title}>
               <ConfigTile id="basic" on={data.plan === "website_basic"} onClick={() => pickTile("basic")}
                 tag={t.tagBasic} name={t.websiteName} body={t.basicBody} points={t.basicPoints}
                 detailsTitle={c.info.basic.title} details={c.info.basic.items}
