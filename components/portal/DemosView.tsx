@@ -19,6 +19,7 @@ const PHOTOS: Record<string, string> = {
  */
 const PLAN_ROWS = [
   {
+    id: "website",
     href: "/s/paws-pantry",
     name: "Paws & Pantry Pet Supply",
     location: "Calgary, AB",
@@ -26,6 +27,7 @@ const PLAN_ROWS = [
     frHref: "/s/paws-pantry-fr" as string | undefined,
   },
   {
+    id: "booking",
     href: "/s/stillwater",
     name: "Stillwater Massage Studio",
     location: "Calgary, AB",
@@ -46,7 +48,7 @@ export function DemosView() {
 
       <section className="portal-section demo-page">
         {/* WEB-055: the live demo and the Custom AI Receptionist come first. */}
-        <div className="demo-cat demo-cat-wide">
+        <div id="ai" className="demo-cat demo-cat-wide">
           <div className="demo-cat-text">
             <h2 className="demo-group-title">{d.extrasTitle}</h2>
           </div>
@@ -67,7 +69,7 @@ export function DemosView() {
         </div>
 
         {PLAN_ROWS.map((row, i) => (
-          <div key={row.href} className="demo-cat">
+          <div key={row.href} id={row.id} className="demo-cat">
             <div className="demo-tile-stack">
             <Link href={row.href} className="pane demo-simple-tile">
               <div className="demo-simple-swatch" style={{ backgroundImage: `url(${row.art})` }} aria-hidden />
