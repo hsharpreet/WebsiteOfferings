@@ -327,11 +327,11 @@ export const demoPageIntro: Record<Locale, { title: string; lead: string }> = {
     lead: "Three demos on one page. Book a free 15-minute call and get texts from our toll-free number, book a 30-minute appointment and get texts from our 403 number, or phone our Custom AI Receptionist and hear it answer. All three are real.",
   },
   fr: {
-    title: "Essayez vous-même : les textos et la réceptionniste IA personnalisée",
-    lead: "Trois démos sur une page. Réservez un appel gratuit de 15 minutes (textos de notre numéro sans frais), réservez un rendez-vous de 30 minutes (textos de notre numéro 403), ou téléphonez à notre réceptionniste IA personnalisée. Les trois sont réelles.",
+    title: "Essayez vous-même : les textos et la Réceptionniste IA personnalisée",
+    lead: "Trois démos sur une page. Réservez un appel gratuit de 15 minutes (textos de notre numéro sans frais), réservez un rendez-vous de 30 minutes (textos de notre numéro 403), ou téléphonez à notre Réceptionniste IA personnalisée. Les trois sont réelles.",
   },
   es: {
-    title: "Pruébelo usted: los mensajes y la recepcionista IA personalizada",
-    lead: "Tres demos en una página. Reserve una llamada gratis de 15 minutos (mensajes de nuestro número gratuito), reserve una cita de 30 minutos (mensajes de nuestro número 403), o llame a nuestra recepcionista IA personalizada. Las tres son reales.",
+    title: "Pruébelo usted: los mensajes y la Recepcionista IA personalizada",
+    lead: "Tres demos en una página. Reserve una llamada gratis de 15 minutos (mensajes de nuestro número gratuito), reserve una cita de 30 minutos (mensajes de nuestro número 403), o llame a nuestra Recepcionista IA personalizada. Las tres son reales.",
   },
 };

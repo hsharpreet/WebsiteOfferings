@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { OfferBar } from "@/components/portal/OfferBar";
-import { PortalNav } from "@/components/portal/PortalNav";
+import { PortalShell } from "@/components/portal/PortalShell";
 import { TalkToPerson } from "@/components/onboarding/OnboardingForm";
 import { DemoButton, DetailsButton, SuccessMessage } from "@/components/intake/SuccessMessage";
 
@@ -21,17 +20,7 @@ async function DetailsLink({ searchParams }: { searchParams: Search }) {
 
 export default function CheckoutSuccessPage({ searchParams }: { searchParams: Search }) {
   return (
-    <>
-      <div className="backdrop" aria-hidden>
-        <div className="glow glow-red" style={{ top: "5%", left: "20%" }} />
-        <div className="glow glow-blue" style={{ top: "70%", right: "15%" }} />
-      </div>
-
-      <div className="portal-top">
-        <OfferBar />
-        <PortalNav showRequest={false} />
-      </div>
-
+    <PortalShell showRequest={false}>
       <div className="intake-wrap">
         <div className="pane intake-pane text-center">
           <div className="text-5xl mb-4">🎉</div>
@@ -47,6 +36,6 @@ export default function CheckoutSuccessPage({ searchParams }: { searchParams: Se
           </div>
         </div>
       </div>
-    </>
+    </PortalShell>
   );
 }

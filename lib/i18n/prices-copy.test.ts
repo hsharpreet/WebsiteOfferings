@@ -4,6 +4,7 @@ import { legalCopy } from "@/lib/i18n/legal";
 import { onboardingCopy } from "@/lib/i18n/onboarding";
 import { pagesCopy } from "@/lib/i18n/pages";
 import { portalCopy } from "@/lib/i18n/portal";
+import { supportCopy } from "@/lib/i18n/support";
 import { whatYouGetCopy } from "@/lib/i18n/what-you-get";
 import { AI_BOOKING, computeQuote, PREPAID_YEAR, type Plan } from "@/lib/pricing";
 
@@ -31,12 +32,18 @@ function addedWithCode(plan: Plan, base: string[], extra: string[], teamMembers 
 
 describe("price copy (WEB-034, ADR 0021)", () => {
   it("has the same keys in English, French and Spanish", () => {
-    for (const copy of [pagesCopy, intakeCopy, onboardingCopy, whatYouGetCopy]) {
+    for (const copy of [pagesCopy, intakeCopy, onboardingCopy, supportCopy, whatYouGetCopy]) {
       expect(keyPaths(copy.fr)).toEqual(keyPaths(copy.en));
       expect(keyPaths(copy.es)).toEqual(keyPaths(copy.en));
     }
+    expect(legalCopy.fr.privacy.length).toBe(legalCopy.en.privacy.length);
+    expect(legalCopy.es.privacy.length).toBe(legalCopy.en.privacy.length);
     expect(legalCopy.fr.terms.length).toBe(legalCopy.en.terms.length);
     expect(legalCopy.es.terms.length).toBe(legalCopy.en.terms.length);
+    expect(legalCopy.fr.refund.length).toBe(legalCopy.en.refund.length);
+    expect(legalCopy.es.refund.length).toBe(legalCopy.en.refund.length);
+    expect(legalCopy.fr.offer.length).toBe(legalCopy.en.offer.length);
+    expect(legalCopy.es.offer.length).toBe(legalCopy.en.offer.length);
     expect(whatYouGetCopy.fr.plans.length).toBe(whatYouGetCopy.en.plans.length);
     expect(whatYouGetCopy.es.plans.length).toBe(whatYouGetCopy.en.plans.length);
     expect(whatYouGetCopy.fr.steps.length).toBe(whatYouGetCopy.en.steps.length);
@@ -161,5 +168,23 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(onboardingCopy.fr.teamOverWarning(4, 3)).toContain("20 $/mois");
     expect(onboardingCopy.es.teamOverWarning(4, 3)).toContain("$50");
     expect(onboardingCopy.es.teamOverWarning(4, 3)).toContain("$20/mes");
+  });
+
+  it("WEB-071: includes office hours on Contact/Support, demo-shop privacy in EN/FR/ES, and removes unused Premium intake strings", () => {
+    for (const l of ["en", "fr", "es"] as const) {
+      expect(pagesCopy[l].about.hoursLabel.length).toBeGreaterThan(0);
+      expect(pagesCopy[l].about.hoursValue).toMatch(/Alberta/i);
+      expect(supportCopy[l].hours.length).toBeGreaterThan(0);
+      expect(supportCopy[l].hoursValue).toMatch(/Alberta/i);
+      // Privacy Texts section mentions bookfront.ca/demo-shop in all three languages.
+      const privacyAll = legalCopy[l].privacy.map((s) => s.p).join("\n");
+      expect(privacyAll).toContain("bookfront.ca/demo-shop");
+      // Support cancel wording matches prorated refund (never old "runs to the end of the month").
+      expect(supportCopy[l].cancel2).not.toMatch(/runs to the end|fin du mois|final del mes/i);
+      // Unused Premium intake strings removed.
+      expect("addPremium" in intakeCopy[l].s2).toBe(false);
+      expect("premiumUp" in intakeCopy[l].s4).toBe(false);
+      expect("s4ai" in intakeCopy[l]).toBe(false);
+    }
   });
 });

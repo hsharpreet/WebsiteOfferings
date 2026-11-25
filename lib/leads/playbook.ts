@@ -59,7 +59,7 @@ export const PLAYBOOK: PlaybookSection[] = [
     items: [
       { q: "Say this if they ask", lines: [
         `"Websites start at ${m(PRICING.basicSetupRegular)} to set up, then ${m(PRICING.basicMonthlyRegular)} a month."`,
-        `"Until Christmas it's 60% off when you pay the year: ${m(PREPAID_YEAR.basic)} today."`,
+        `"Until Christmas it's ${PRICING.launchOffPercent}% off when you pay the year: ${m(PREPAID_YEAR.basic)} today."`,
         `"Cancel in ${CANCEL.days} days and you get everything back."`,
       ] },
       { q: "Quick facts", lines: [
@@ -68,7 +68,7 @@ export const PLAYBOOK: PlaybookSection[] = [
         `AI includes booking, ${SMS_ALLOWANCE.included} texts, and ${AI.baseMinutes} minutes a month (+${AI.bonusMinutes} bonus with CHRISTMAS).`,
         `More minutes: ${PACKS.minutes.size} for ${m(PACKS.minutes.price)}. More texts: ${PACKS.texts.size} for ${m(PACKS.texts.price)}.`,
         `Premium AI, custom agents, animations, video: ${CUSTOM_PRICING_TEXT.toLowerCase()}. Hand to Harpreet.`,
-        "Ready in 5 to 10 business days. No contract.",
+        `Ready in ${PRICING.standardDaysMin} to ${PRICING.standardDaysMax} business days. No contract.`,
         "Full table is on the Pricing table tab. All prices in CAD.",
       ] },
       { q: "Cancelling", lines: [
@@ -106,7 +106,7 @@ export const PLAYBOOK: PlaybookSection[] = [
         "\"Prices and refund policy are on bookfront.ca. You pay by card through Stripe.\"",
       ] },
       { q: "\"Will the AI sound like a robot?\"", lines: [
-        "\"Hear it yourself: call (855) 772-2650. It's our own line.\"",
+        `"Hear it yourself: call ${PRICING.phoneDisplay}. It's our own line."`,
         "\"It tells callers it's automated, and takes a message when needed.\"",
       ] },
       { q: "\"Can you do Google ads or ranking?\"", lines: [

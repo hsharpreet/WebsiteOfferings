@@ -3,11 +3,11 @@
  * details. Stripe sends the receipt separately. Pure: no network, no env reads.
  */
 import type { SignupRecord } from "@/lib/signup-notify";
-import { AI_RECEPTIONIST as AI, PRICING } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, CANCEL, CHRISTMAS_PREPAID_MONTHS, PRICING } from "@/lib/pricing";
 
 const SIGN_OFF = [
   "",
-  "Questions? Reply to this email or call (855) 772-2650.",
+  `Questions? Reply to this email or call ${PRICING.phoneDisplay}.`,
   `Prefer to talk to a person? Book a free 15-minute call: ${PRICING.bookCallHref}`,
   "",
   "Harpreet",
@@ -37,8 +37,8 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
     `Paid today: ${record.paid_today}`,
     record.first_monthly_charge
       ? record.ordered.includes("months prepaid")
-        ? `Today you paid your setup and your first 12 months (the CHRISTMAS prepaid year). Your first monthly charge, at the regular price: ${record.first_monthly_charge}. Changed your mind? Cancel within 7 days and we refund you in full.`
-        : `Today you paid your first-month fee (setup and your first month). Your next monthly charge: ${record.first_monthly_charge}. Changed your mind? Cancel within 7 days and we refund you in full.`
+        ? `Today you paid your setup and your first ${CHRISTMAS_PREPAID_MONTHS} months (the CHRISTMAS prepaid year). Your first monthly charge, at the regular price: ${record.first_monthly_charge}. Changed your mind? Cancel within ${CANCEL.days} days and we refund you in full.`
+        : `Today you paid your first-month fee (setup and your first month). Your next monthly charge: ${record.first_monthly_charge}. Changed your mind? Cancel within ${CANCEL.days} days and we refund you in full.`
       : "",
     "Your receipt comes in a separate email from our payment provider, Stripe. It may show \"Link\" as the sender. On your card statement the charge has BOOKFRONT in its name.",
     "",
@@ -64,7 +64,7 @@ export function buildDetailsReceivedEmail(businessName: string, teamCount: numbe
     first ? `Hi ${first},` : "Hi,",
     "",
     `We have the details for ${businessName}: ${teamCount} team member${teamCount === 1 ? "" : "s"}, with hours, services and prices.`,
-    "We start your build now and email you a link to review it. Standard delivery is 5 to 10 business days from today.",
+    `We start your build now and email you a link to review it. Standard delivery is ${PRICING.standardDaysMin} to ${PRICING.standardDaysMax} business days from today.`,
     "",
     "Need to change something you sent? Reply to this email with the change.",
     ...SIGN_OFF,

@@ -1,9 +1,10 @@
 # Status
 
-_Last updated: 2026-11-25 by Grok (run 21, docs cleanup). Older entries are in Git._
+_Last updated: 2026-11-25 by Antigravity (run 23, WEB-071 site consistency). Older entries are in Git._
 
-**Next step:** WEB-069 · step 1: HQ applies migration `0010_ai_lines_default_2.sql` after `0008` if that is missing, then deploys (`supabase/migrations/0010_ai_lines_default_2.sql`). Retell drafts are not published.
+**Next step:** HQ reviews WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys to test and live. Retell drafts are not published.
 
+**Run 23 (Antigravity, 2026-11-25):** WEB-071 full site consistency pass complete and in Review (not deployed). Lint 0 errors / 0 warnings, typecheck clean, 338/338 tests, build green (49 routes), 204 headless Chrome checks (17 public pages × EN/FR/ES × light/dark × 380/1280 px: 0 overflow, 0 broken links across 29 links, identical header/footer everywhere), 22 screenshots in `docs/test-reports/2026-11-25-consistency/`.
 **Run 22 (Claude, 2026-11-25):** WEB-070 VoIP.ms reply fix built (`lib/sms.ts` multipart), docs 23/24 updated, in Review, not deployed. Notion sync skipped: not run in this unattended session.
 
 ## Where things stand
@@ -24,6 +25,10 @@ _Last updated: 2026-11-25 by Grok (run 21, docs cleanup). Older entries are in G
 - Test site: https://bookfront-test.truagenticai.com (container `bookfront_test`, Stripe test mode). It is a separate deploy from bookfront.ca. This pass did not check whether that container already has WEB-069.
 
 ## Recent runs
+
+- 2026-11-25 (run 23, Antigravity): WEB-071 full site consistency pass. Traced all remaining hard-coded numbers to `lib/pricing.ts`; updated Home teaser & mobile bar to "Websites from $20/mo with CHRISTMAS" + "Paid for the year; $50/mo after" with localized end dates (EN/FR/ES); added Alberta office hours (Mon–Fri 9 AM–5 PM) to `/about` and `/support` (EN/FR/ES); fixed stale `/support` cancellation copy; aligned FR/ES privacy demo-shop text and EN/FR/ES naming; removed unused Premium AI strings from `lib/i18n/intake.ts`; unified `OfferBar` + `PortalNav` + `PortalFooter` across all 17 public pages; fixed Spanish 380 px offer-bar truncation and `#contact` scroll-margin; resolved all 5 lint warnings.
+- Checked: lint 0 errors / 0 warnings, typecheck clean, 338/338 tests, build green (49 routes), 204 headless Chrome checks (0 overflow, 29/29 internal links OK, 0 header/footer mismatches), 22 screenshots in `docs/test-reports/2026-11-25-consistency/`.
+- Left: not deployed; goes to test then live with WEB-069 and WEB-070.
 
 - 2026-11-25 (run 20, grok): WEB-069 set the per-business cap to 2 in `lib/pricing.ts`. `/pricing` says 2 in English, French and Spanish. Migration `0010` only changes the column default and was not applied.
 - Checked: lint 0 errors, typecheck clean, 336/336 tests, build green (49 routes). Browser: `/pricing` at 380 px and 1280 px, overflow 0.

@@ -192,7 +192,9 @@ describe("fallback patch", () => {
   });
 
   it("PATCHes Retell only through the helper", async () => {
-    const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => new Response("{}", { status: 200 }));
+    const fetchImpl = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
+      async () => new Response("{}", { status: 200 }),
+    );
     await applyRetellFallback({ retellPhone: RETELL, shopPhone: SHOP, enabled: true }, "key", fetchImpl);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     const [url, init] = fetchImpl.mock.calls[0];

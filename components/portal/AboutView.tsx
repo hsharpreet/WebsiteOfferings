@@ -80,6 +80,10 @@ export function AboutView() {
               <span className="text-chrome">{a.phoneLabel}: </span>
               <a href={PRICING.contactPhoneHref} className="home-link">{PRICING.contactPhoneDisplay}</a>
             </p>
+            <p className="mt-2 text-chrome">
+              <strong>{a.hoursLabel}: </strong>
+              {a.hoursValue}
+            </p>
             {/* Phone, email and help with a site all live on /support (WEB-033: one home per block). */}
             <p className="mt-4">
               <Link href="/support" className="home-link">{a.allWays} →</Link>

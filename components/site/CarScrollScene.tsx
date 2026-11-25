@@ -66,6 +66,7 @@ export function CarScrollScene() {
     >
       <div className="absolute inset-0">
         {FRAMES.map((item, i) => (
+          // eslint-disable-next-line @next/next/no-img-element -- 5 preloaded demo frames cross-faded with CSS opacity; next/image lazy-loading would flicker on transition
           <img
             key={`${item.src}-${i}`}
             src={item.src}

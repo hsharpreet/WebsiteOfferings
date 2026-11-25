@@ -5886,10 +5886,14 @@ select.intake-input option:checked { background-color: var(--accent-fill); color
 @media (max-width: 640px) {
   .portal-offer {
     flex-wrap: nowrap;
-    gap: 0.5rem;
-    padding: 0.4rem 0.6rem;
-    font-size: 0.8rem;
+    gap: 0.4rem;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.74rem;
     white-space: nowrap;
+  }
+  .portal-offer-off {
+    padding: 0.12rem 0.45rem;
+    letter-spacing: 0.03em;
   }
   .portal-offer-brand-text,
   .portal-offer-line,
@@ -6304,6 +6308,13 @@ select.intake-input option:checked { background-color: var(--accent-fill); color
 }
 .home-mobilebar.is-on { transform: none; }
 .home-mobilebar .btn { width: 100%; }
+.home-mobilebar-sub {
+  margin: 0.3rem 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--chrome);
+}
 @media (min-width: 640px) {
   .home-mobilebar { display: none; }
 }
@@ -6455,7 +6466,8 @@ body:has(.consent) .home-mobilebar { display: none; }
 @media (min-width: 760px) {
   .portal-flow-block:has(> .pt) { padding: 2rem 1.5rem; }
 }
-.demo-cat { scroll-margin-top: 7.5rem; }
+.demo-cat,
+.portal-section[id] { scroll-margin-top: 7.5rem; }
 
 .pt { display: grid; gap: 1.15rem; min-width: 0; }
 .pt-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.45rem 1rem; }

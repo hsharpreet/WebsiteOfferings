@@ -13,7 +13,15 @@ import { Stars } from "@/components/portal/Stars";
  * When `demoShop` is true (/demo-shop and /d/*), the demo-shop keeps its own theme while only
  * the Bookfront header and footer chrome follow the light/dark switch (WEB-052).
  */
-export function PortalShell({ children, demoShop = false }: { children: ReactNode; demoShop?: boolean }) {
+export function PortalShell({
+  children,
+  demoShop = false,
+  showRequest = true,
+}: {
+  children: ReactNode;
+  demoShop?: boolean;
+  showRequest?: boolean;
+}) {
   return (
     <div className={demoShop ? "bookfront-portal theme-barber demo-shop-scope min-h-screen" : "bookfront-portal contents"}>
       <ShopField />
@@ -29,7 +37,7 @@ export function PortalShell({ children, demoShop = false }: { children: ReactNod
 
       <div className={demoShop ? "portal-top bookfront-chrome" : "portal-top"}>
         <OfferBar />
-        <PortalNav />
+        <PortalNav showRequest={showRequest} />
       </div>
 
       <main className="relative z-10">{children}</main>

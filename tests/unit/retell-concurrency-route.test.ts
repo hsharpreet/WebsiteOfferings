@@ -82,7 +82,9 @@ describe("POST /api/retell/inbound", () => {
 
   it("turns on Retell backup mode for the 3rd call when the flag is on", async () => {
     vi.stubEnv("AI_CONCURRENCY_APPLY_RETELL", "1");
-    const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => new Response("{}", { status: 200 }));
+    const fetchImpl = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
+      async () => new Response("{}", { status: 200 }),
+    );
     vi.stubGlobal("fetch", fetchImpl);
     for (let i = 1; i <= CAP + 1; i++) await inbound(signed(inboundBody(`f${i}`)));
     expect(fetchImpl).toHaveBeenCalled();

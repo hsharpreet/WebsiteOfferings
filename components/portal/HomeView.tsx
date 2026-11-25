@@ -7,8 +7,11 @@ import { HomeVideos } from "@/components/portal/HomeVideos";
 import { JourneyTimeline } from "@/components/portal/JourneyTimeline";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { PriceCount, Reveal, TradeMarquee } from "@/components/portal/StageMotion";
-import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
-import { EXTRAS, PRICING } from "@/lib/pricing";
+import { useLocale, usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
+import type { Locale } from "@/lib/i18n/types";
+import { CHRISTMAS_ENDS_MS, longDate, PRICING } from "@/lib/pricing";
+
+const DATE_LOCALE: Record<Locale, string> = { en: "en-CA", fr: "fr-CA", es: "es-CA" };
 
 /** Three trades for the proof row: the demo page has all of them. */
 const PROOF = [
@@ -23,10 +26,13 @@ const PROOF = [
  * Every number comes from lib/pricing; the full prices and fine print live on /pricing.
  */
 export function HomeView() {
+  const { locale } = useLocale();
   const t = usePortalCopy();
   const p = usePagesCopy();
   const h = p.home;
   const from = `${p.price(PRICING.basicMonthlyLaunch)}`;
+  const regular = `${p.price(PRICING.basicMonthlyRegular)}`;
+  const ends = longDate(new Date(CHRISTMAS_ENDS_MS - 1), DATE_LOCALE[locale]);
 
   // The phone bar appears once the hero's button has scrolled away, so the two never stack.
   const heroCta = useRef<HTMLAnchorElement>(null);
@@ -130,7 +136,7 @@ export function HomeView() {
                 </span>
               ))}
             </p>
-            <p className="home-price-note">{h.offer.teaserNote(EXTRAS.promoEnds)}</p>
+            <p className="home-price-note">{h.offer.teaserNote(regular, ends)}</p>
             <ul className="home-chips">
               {h.offer.bonuses.map((b) => (
                 <li key={b.title} className="home-chip">
@@ -187,6 +193,7 @@ export function HomeView() {
         <Link href="/request" className="btn btn-primary" tabIndex={showBar ? undefined : -1}>
           {h.mobileBar(from)}
         </Link>
+        <p className="home-mobilebar-sub">{h.mobileBarSub(regular)}</p>
       </div>
     </PortalShell>
   );

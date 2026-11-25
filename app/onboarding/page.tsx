@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OnboardingForm } from "@/components/onboarding/OnboardingForm";
-import { OfferBar } from "@/components/portal/OfferBar";
-import { PortalNav } from "@/components/portal/PortalNav";
+import { PortalShell } from "@/components/portal/PortalShell";
 import { paidTeamExtrasFromMetadata } from "@/lib/signup-notify";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 
@@ -39,22 +38,12 @@ async function PaidForm({ searchParams }: { searchParams: Search }) {
 
 export default function OnboardingPage({ searchParams }: { searchParams: Search }) {
   return (
-    <>
-      <div className="backdrop" aria-hidden>
-        <div className="glow glow-red" style={{ top: "5%", left: "20%" }} />
-        <div className="glow glow-blue" style={{ top: "70%", right: "15%" }} />
-      </div>
-
-      <div className="portal-top">
-        <OfferBar />
-        <PortalNav showRequest={false} />
-      </div>
-
+    <PortalShell showRequest={false}>
       <div className="intake-wrap">
         <Suspense fallback={<div className="pane intake-pane text-chrome">Loading your details…</div>}>
           <PaidForm searchParams={searchParams} />
         </Suspense>
       </div>
-    </>
+    </PortalShell>
   );
 }

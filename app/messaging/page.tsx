@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PRICING } from "@/lib/pricing";
 import { LegalLine } from "@/components/legal/LegalLine";
-import { ThemeSwitch } from "@/components/portal/ThemeSwitch";
+import { PortalShell } from "@/components/portal/PortalShell";
 import {
   BOOKFRONT_HELP_REPLY,
   BOOKFRONT_OPT_IN_CONFIRMATION,
@@ -32,20 +32,8 @@ export const metadata: Metadata = {
 
 export default function MessagingPage() {
   return (
-    <>
-      <div className="backdrop" aria-hidden>
-        <div className="glow glow-red" style={{ top: "-8%", left: "10%" }} />
-        <div className="glow glow-blue" style={{ top: "40%", right: "0" }} />
-      </div>
-      <header className="portal-nav">
-        <Link href="/" className="display text-xl text-ice">Bookfront</Link>
-        <div className="flex items-center gap-3">
-          <a href={PRICING.phoneHref} className="text-sm text-ice">{PRICING.phoneDisplay}</a>
-          <ThemeSwitch />
-        </div>
-      </header>
-
-      <main className="legal-wrap">
+    <PortalShell>
+      <div className="legal-wrap">
         <p className="portal-eyebrow">Updated 25 November 2026</p>
         <h1 className="display text-3xl text-ice mb-6">Messaging terms</h1>
 
@@ -172,7 +160,7 @@ export default function MessagingPage() {
         <p className="mt-6 text-sm text-chrome">
           <LegalLine />
         </p>
-      </main>
-    </>
+      </div>
+    </PortalShell>
   );
 }
