@@ -14,6 +14,7 @@ kanban-plugin: basic
 
 ## Backlog
 
+- [ ] WEB-068 [idea] Update `/leads` call script (`lib/leads/offer.ts`) and playbook (`lib/leads/playbook.ts`) with the researched 2-variant cold-call opening (owner / staff), busy-with-client branch, and accurate recording-notice rule — research: docs/research/2026-11-25-cold-call-opening.md
 - [ ] WEB-035 [idea] "No marketplace fees, keep your clients" comparison page and 3-staff cost one-pager vs Vagaro/Booksy — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-036 [idea] Google Business Profile setup included at go-live (onboarding checklist step) — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-037 [idea] Free trial or listen-first demo for the AI receptionist (rivals offer 7-day trials) — research: docs/research/2026-11-23-scan.md
@@ -71,6 +72,7 @@ kanban-plugin: basic
 
 ## Done
 
+- [x] WEB-067 [research] Human, honest cold-call opening for local Calgary/Alberta shops — 2026-11-25 (run 18, Antigravity). Permission-based 25–30s opener + lead-report hook + 2-variant script (owner/staff) + busy-with-client branch, 3 objections with `lib/pricing.ts` prices, Canada B2B CRTC/DNCL/CASL/OPC rules with official links. Note: `docs/research/2026-11-25-cold-call-opening.md`. Follow-up idea logged as `WEB-068`. No app code changed.
 - [x] WEB-064 [research] Can Retell limit an agent to business hours? — 2026-11-25 (run 15). No schedule on the agent or the number. Webhook reject, a logic split on `current_hour`, or Backup mode. Note: `docs/research/2026-11-25-retell-business-hours.md`. No app change. Sales-line trial waits on D-011
 - [x] WEB-060 Consistency and docs pass — 2026-11-24 (run 6). Build fix for cacheComponents, customer copy aligned with lib/pricing.ts, docs/06 and docs/22 rewritten on top. Report: docs/reports/2026-11-24-consistency.md. Lint 0 errors, tsc clean, 271 tests, build green. Not deployed
 - [x] WEB-059 [research] VoIP.ms for many shops' booking texts — 2026-11-24, docs/research/2026-11-24-voipms-sms-rules.md. One number per shop only after VoIP.ms confirms automation in writing; do not share the 403 number. No app change. Owner picks the path: D-008

@@ -30,6 +30,17 @@ Read first: the current call script and lead report (grep `lib/leads/` and `docs
 - Use our real prices from `lib/pricing.ts`; no invented discounts or promises.
 
 ## Done means
-- [ ] The research file exists with TL;DR, script (2 variants), objections, Canada rules with official links, sources.
-- [ ] No files outside `docs/` changed (HQ checks git).
-- [ ] `## Result` appended here: path, and the 3-line summary.
+- [x] The research file exists with TL;DR, script (2 variants), objections, Canada rules with official links, sources.
+- [x] No files outside `docs/` changed (HQ checks git).
+- [x] `## Result` appended here: path, and the 3-line summary.
+
+## Result
+
+- **Deliverable:** `docs/research/2026-11-25-cold-call-opening.md`
+- **Summary (3 lines):**
+  1. Short permission-based openers (25–30 seconds, not two minutes) beat a straight pitch and avoid *"Did I catch you at a bad time?"*; keep the honesty and local Calgary/Alberta framing from your draft, drop *"Hey customer"* and the service list, and lead with one true observation from `/leads`.
+  2. Ready-to-read ~45-second scripts included for both Owner and Staff pick-ups (plus an *"I'm with a client"* branch), a `/leads` verdict-to-hook table, and honest answers to the top 3 objections using exact `lib/pricing.ts` CAD prices.
+  3. Canada B2B checklist with official links: business numbers are exempt from the National DNCL, **but** CRTC Part III still requires free telemarketer registration on `lnnte-dncl.gc.ca`, upfront ID/callback info, calling hours, and a 3-year internal Do Not Call list; texting a demo link needs verbal CASL consent.
+- **Files changed (docs only):** `docs/research/2026-11-25-cold-call-opening.md`, `docs/BOARD.md` (`WEB-067` Done, `WEB-068` `[idea]` top of Backlog), `docs/STATUS.md`, `docs/requests/2026-11-25-r18-cold-call-opening-research-antigravity.md`.
+- **Checked:** `git status` confirms zero files outside `docs/` changed; `npm run lint`, `npm run typecheck`, and `npm test` run and green; prices cross-checked against `lib/pricing.ts` and all cited source URLs verified.
+- **Left:** Owner registers `Tru Agentic AI Inc.` (free) on `lnnte-dncl.gc.ca` before high-volume calling, tests the script on the first 20–30 calls, and decides whether to move `WEB-068` to Ready to update `/leads`.
