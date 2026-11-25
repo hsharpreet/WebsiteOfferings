@@ -5,6 +5,7 @@
  * - Cal.com down: slots come from the fixed hours, and the booking is flagged for a manual add.
  * - Twilio down or the person opted out: the booking stands; the log records why no text went.
  */
+import { after } from "next/server";
 import { calBook, calCancel, calReschedule, calSlots } from "@/lib/demo-shop/calcom";
 import {
   APPT_30_MIN,
@@ -154,15 +155,38 @@ export async function openSlots(now: Date = new Date(), type: AppointmentType = 
   return { slots: bookable(fallbackSlots(from, to, taken.map((t) => t.starts_at)), now), source: "fixed-hours" };
 }
 
+// ── After the response ───────────────────────────────────────────────
+/**
+ * Runs slow side effects (texts, owner emails) once the visitor has their answer. Uses Next's
+ * after() so the self-hosted Node server keeps the work alive; outside a request (tests, scripts)
+ * it just starts the work. A failure here is logged and never undoes a booking.
+ */
+export function runAfterResponse(label: string, work: () => Promise<unknown>): void {
+  const safe = async () => {
+    try {
+      await work();
+    } catch (err) {
+      console.error(`[demo-shop] ${label} failed`, err);
+    }
+  };
+  try {
+    after(safe);
+  } catch {
+    void safe();
+  }
+}
+
 // ── Texts ────────────────────────────────────────────────────────────
 /** `body` is built lazily so no short link is made for a text that will not go out. */
 async function text(b: DemoBooking, kind: string, build: (c: TextContext) => string): Promise<boolean> {
   if (!b.sms_consent) return false;
   // Someone who replied STOP to our VoIP.ms number is never texted, whatever the booking says.
-  const stopped = await dbCount("sms_optouts", `phone=eq.${enc(b.phone)}`).catch(() => 0);
-  if (stopped > 0) return false;
   const since = new Date(Date.now() - 86_400_000).toISOString();
-  const sentToday = await dbCount("sms_log", `ok=is.true&created_at=gte.${enc(since)}`).catch(() => 0);
+  const [stopped, sentToday] = await Promise.all([
+    dbCount("sms_optouts", `phone=eq.${enc(b.phone)}`).catch(() => 0),
+    dbCount("sms_log", `ok=is.true&created_at=gte.${enc(since)}`).catch(() => 0),
+  ]);
+  if (stopped > 0) return false;
   const type = typeOf(b);
   const body = build(await textContext(b));
   const result = sentToday >= LIMITS.textsPerDay ? { ok: false, error: "daily_cap" } : await sendDemoSms(b.phone, body, type);

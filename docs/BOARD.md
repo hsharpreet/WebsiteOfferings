@@ -27,7 +27,7 @@ kanban-plugin: basic
 - [ ] WEB-014 AI receptionist integration (Retell) — spec: docs/specs/WEB-014-ai-receptionist.md
 - [ ] WEB-015 Two-way calendar sync (Cronofy/Nylas) — on-request paid add-on, deferred (ADR 0010)
 - [ ] WEB-029 Leftovers from the first week's tickets: Prettier config, Playwright with one phone-viewport smoke test, CI (lint, typecheck, tests), `/api/health`, Sentry + uptime check, RLS test suite, double-booking constraint test
-- [ ] WEB-030 Stop accepting the code CHRISTMAS after 31 Dec 2026 in `isChristmasCode` (today the end date is wording only)
+- [ ] WEB-030 Stop accepting the code CHRISTMAS after 31 Dec 2026 in `isChristmasCode` (today the end date is wording only). **Owner, 2026-11-25: promo runs to Dec 31; HQ reminds the owner in the week of Dec 22 to pick the New Year offer and swap the coupon.**
 
 ## Ready
 
