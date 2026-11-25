@@ -1,0 +1,800 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 14,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching img entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "Track 0 has 6 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "Track 4 has 5 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<div id=\"w2\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#w2",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<div id=\"w3\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#w3",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<div id=\"w4\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#w4",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<div id=\"w5\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#w5",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<div id=\"w6\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#w6",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"s1\"> is a timeline element that contains nested <div id=\"h1\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s1",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"s1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"s2\"> is a timeline element that contains nested <div id=\"p2\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s2",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"s2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"s3\"> is a timeline element that contains nested <div id=\"p3\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s3",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"s3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"s4\"> is a timeline element that contains nested <div id=\"p4\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s4",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"s4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"s5\"> is a timeline element that contains nested <div id=\"p5\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s5",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"s5\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"s6\"> is a timeline element that contains nested <div id=\"o1\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s6",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\brag-output-demos\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"s6\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 7,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.25,
+        "selector": "#m1 > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 38.04,
+          "top": 534.65,
+          "right": 537.96,
+          "bottom": 1105.35,
+          "width": 499.91,
+          "height": 570.7
+        },
+        "containerSelector": "#m1",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 60,
+          "top": 560,
+          "right": 516,
+          "bottom": 1080,
+          "width": 456,
+          "height": 520
+        },
+        "overflow": {
+          "left": 21.96,
+          "right": 21.96,
+          "top": 25.35,
+          "bottom": 25.35
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-0",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 38.04,
+          "y": 534.65,
+          "width": 499.91,
+          "height": 570.7
+        },
+        "firstSeen": 1.25,
+        "lastSeen": 1.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.25
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.25,
+        "selector": "#m2 > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 542.04,
+          "top": 534.65,
+          "right": 1041.96,
+          "bottom": 1105.35,
+          "width": 499.91,
+          "height": 570.7
+        },
+        "containerSelector": "#m2",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 564,
+          "top": 560,
+          "right": 1020,
+          "bottom": 1080,
+          "width": 456,
+          "height": 520
+        },
+        "overflow": {
+          "left": 21.96,
+          "right": 21.96,
+          "top": 25.35,
+          "bottom": 25.35
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-1",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 542.04,
+          "y": 534.65,
+          "width": 499.91,
+          "height": 570.7
+        },
+        "firstSeen": 1.25,
+        "lastSeen": 1.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.25
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.25,
+        "selector": "#m3 > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 31.32,
+          "top": 1094.98,
+          "right": 544.68,
+          "bottom": 1681.02,
+          "width": 513.36,
+          "height": 586.05
+        },
+        "containerSelector": "#m3",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 53.87,
+          "top": 1121.01,
+          "right": 522.13,
+          "bottom": 1654.99,
+          "width": 468.27,
+          "height": 533.99
+        },
+        "overflow": {
+          "left": 22.55,
+          "right": 22.55,
+          "top": 26.03,
+          "bottom": 26.03
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-2",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 31.32,
+          "y": 1094.98,
+          "width": 513.36,
+          "height": 586.05
+        },
+        "firstSeen": 1.25,
+        "lastSeen": 1.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.25
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 3.75,
+        "selector": "#i2",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -25.14,
+          "top": 59.44,
+          "right": 1105.14,
+          "bottom": 1000.56,
+          "width": 1130.28,
+          "height": 941.11
+        },
+        "containerSelector": "#p2",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 60,
+          "top": 130,
+          "right": 1020,
+          "bottom": 930,
+          "width": 960,
+          "height": 800
+        },
+        "overflow": {
+          "left": 85.14,
+          "right": 85.14,
+          "top": 70.56,
+          "bottom": 70.56
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "i2",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -25.14,
+          "y": 59.44,
+          "width": 1130.28,
+          "height": 941.11
+        },
+        "firstSeen": 3.75,
+        "lastSeen": 6.25,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          3.75,
+          6.25
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 8.75,
+        "selector": "#i3",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 11.76,
+          "top": 90.17,
+          "right": 1068.24,
+          "bottom": 969.83,
+          "width": 1056.48,
+          "height": 879.66
+        },
+        "containerSelector": "#p3",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 60,
+          "top": 130,
+          "right": 1020,
+          "bottom": 930,
+          "width": 960,
+          "height": 800
+        },
+        "overflow": {
+          "left": 48.24,
+          "right": 48.24,
+          "top": 39.83,
+          "bottom": 39.83
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "i3",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 11.76,
+          "y": 90.17,
+          "width": 1056.48,
+          "height": 879.66
+        },
+        "firstSeen": 8.75,
+        "lastSeen": 8.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.75
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 11.25,
+        "selector": "#i4",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -12.85,
+          "top": 69.67,
+          "right": 1092.85,
+          "bottom": 990.33,
+          "width": 1105.71,
+          "height": 920.65
+        },
+        "containerSelector": "#p4",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 60,
+          "top": 130,
+          "right": 1020,
+          "bottom": 930,
+          "width": 960,
+          "height": 800
+        },
+        "overflow": {
+          "left": 72.85,
+          "right": 72.85,
+          "top": 60.33,
+          "bottom": 60.33
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "i4",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -12.85,
+          "y": 69.67,
+          "width": 1105.71,
+          "height": 920.65
+        },
+        "firstSeen": 11.25,
+        "lastSeen": 11.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.25
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.75,
+        "selector": "#i5",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -37.42,
+          "top": 49.22,
+          "right": 1117.42,
+          "bottom": 1010.78,
+          "width": 1154.85,
+          "height": 961.57
+        },
+        "containerSelector": "#p5",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 60,
+          "top": 130,
+          "right": 1020,
+          "bottom": 930,
+          "width": 960,
+          "height": 800
+        },
+        "overflow": {
+          "left": 97.42,
+          "right": 97.42,
+          "top": 80.78,
+          "bottom": 80.78
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "i5",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -37.42,
+          "y": 49.22,
+          "width": 1154.85,
+          "height": 961.57
+        },
+        "firstSeen": 13.75,
+        "lastSeen": 16.25,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          13.75,
+          16.25
+        ]
+      }
+    ],
+    "duration": 22.5,
+    "samples": [
+      1.25,
+      3.75,
+      6.25,
+      8.75,
+      11.25,
+      13.75,
+      16.25,
+      18.75,
+      21.25
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 7,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.25,
+      6.25,
+      11.25,
+      16.25,
+      21.25
+    ],
+    "checked": 53,
+    "passed": 53
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 4 text elements stay under it for 0.5 s or more, the smallest \"Demo shop\" at 26 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Demo shop",
+        "selector": "#c2 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 810.14,
+          "y": 1096.86,
+          "width": 139.86,
+          "height": 33
+        },
+        "time": 3.375,
+        "times": [
+          3.375,
+          6.875,
+          10.375,
+          13.875
+        ],
+        "fontPx": 26,
+        "floorPx": 28,
+        "seconds": 3.125,
+        "elements": [
+          {
+            "selector": "#c2 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Demo shop",
+            "fontPx": 26,
+            "time": 3.375,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#c3 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Demo shop",
+            "fontPx": 26,
+            "time": 6.875,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#c4 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Demo shop",
+            "fontPx": 26,
+            "time": 10.375,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#c5 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Demo shop",
+            "fontPx": 26,
+            "time": 13.875,
+            "seconds": 3.125
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Setup fees, and monthly fees for your first 12 months. Un...\" (14 words) is on screen 3.04 s (±0.01 s), under the 3.53 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Setup fees, and monthly fees for your first 12 months. Until 31 December 2026.",
+        "selector": "#o7",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 140.13,
+          "y": 1218.59,
+          "width": 799.75,
+          "height": 85.79999999999995
+        },
+        "time": 19.469,
+        "words": 14,
+        "seconds": 3.035,
+        "floorSeconds": 3.525,
+        "measured": [
+          {
+            "time": 19.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.5,
+            "opacity": 0.68,
+            "heightPx": 86
+          },
+          {
+            "time": 19.625,
+            "opacity": 0.94,
+            "heightPx": 86
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 86
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 86
+          },
+          {
+            "time": 22,
+            "opacity": 1,
+            "heightPx": 86
+          },
+          {
+            "time": 22.125,
+            "opacity": 1,
+            "heightPx": 86
+          },
+          {
+            "time": 22.25,
+            "opacity": 1,
+            "heightPx": 86
+          },
+          {
+            "time": 22.375,
+            "opacity": 1,
+            "heightPx": 86
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 180
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

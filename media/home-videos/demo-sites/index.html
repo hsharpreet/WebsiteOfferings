@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Unbounded";
+        src: url("assets/fonts/unbounded.woff2") format("woff2");
+        font-weight: 200 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Onest";
+        src: url("assets/fonts/onest.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      :root {
+        --night: #14110e;
+        --night-deep: #0e0c0a;
+        --pane: #2a2118;
+        --line: #4a3d30;
+        --ice: #f6f0e6;
+        --chrome: #cbbba6;
+        --red: #c4a265;
+        --blue: #e8d5b0;
+        --lamp: #e8d5b0;
+        --green: #e8d5b0;
+        --font-display: "Unbounded", sans-serif;
+        --font-body: "Onest", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--night-deep);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: var(--font-body);
+        color: var(--ice);
+        background: linear-gradient(180deg, #14110e 0%, #0e0c0a 100%);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.45;
+      }
+      #glow-a {
+        top: -160px;
+        left: -200px;
+        width: 760px;
+        height: 760px;
+        background: radial-gradient(circle, rgba(196, 162, 101, 0.5) 0%, rgba(196, 162, 101, 0) 70%);
+      }
+      #glow-b {
+        bottom: -220px;
+        right: -240px;
+        width: 900px;
+        height: 900px;
+        background: radial-gradient(circle, rgba(232, 213, 176, 0.35) 0%, rgba(232, 213, 176, 0) 70%);
+      }
+      .display {
+        font-family: var(--font-display);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+      }
+      .center {
+        position: absolute;
+        left: 60px;
+        right: 60px;
+        text-align: center;
+      }
+
+      /* Scene 1: mosaic */
+      .tile {
+        position: absolute;
+        width: 456px;
+        height: 520px;
+        border-radius: 44px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        background: #14110e;
+      }
+      .tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .tile-shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(20, 17, 14, 0) 40%, rgba(20, 17, 14, 0.95) 100%);
+      }
+      .tile-label {
+        position: absolute;
+        left: 28px;
+        bottom: 26px;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 36px;
+        color: #f6f0e6;
+      }
+      .tile-dot {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        margin-right: 14px;
+      }
+
+      /* Trade scenes */
+      .trade {
+        --accent: #c4a265;
+        --accent-ink: #14110e;
+      }
+      .photo {
+        position: absolute;
+        top: 130px;
+        left: 60px;
+        width: 960px;
+        height: 800px;
+        border-radius: 56px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        background: #14110e;
+      }
+      .photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transform-origin: 50% 50%;
+      }
+      .photo-shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(20, 17, 14, 0.75) 0%, rgba(20, 17, 14, 0) 30%, rgba(20, 17, 14, 0) 45%, rgba(20, 17, 14, 0.96) 100%);
+      }
+      .count {
+        position: absolute;
+        top: 34px;
+        right: 36px;
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: #14110e;
+        color: #f6f0e6;
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .kicker {
+        position: absolute;
+        top: 34px;
+        left: 36px;
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .trade-title {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        bottom: 40px;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 82px;
+        line-height: 1.02;
+        color: #f6f0e6;
+      }
+      .card {
+        position: absolute;
+        top: 980px;
+        left: 60px;
+        width: 960px;
+        padding: 44px 48px 48px;
+        border-radius: 56px;
+        background: #2a2118;
+        border: 2px solid var(--line);
+      }
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 26px;
+      }
+      .shop {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 44px;
+        color: #f6f0e6;
+      }
+      .demo-chip {
+        padding: 8px 20px;
+        border-radius: 999px;
+        background: #3a2e22;
+        color: #f6f0e6;
+        font-size: 28px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 22px 0;
+        border-bottom: 2px solid #4a3d30;
+        font-size: 40px;
+      }
+      .row-name {
+        font-weight: 700;
+        color: #f6f0e6;
+      }
+      .row-meta {
+        margin-left: 16px;
+        font-size: 28px;
+        color: var(--chrome);
+      }
+      .row-price {
+        font-weight: 800;
+        color: var(--accent);
+      }
+      .book {
+        margin-top: 34px;
+        padding: 30px;
+        border-radius: 28px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        text-align: center;
+        font-size: 42px;
+        font-weight: 800;
+      }
+      .wipe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+        transform-origin: 0 50%;
+      }
+
+      /* Offer */
+      .wordmark {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 50px;
+        letter-spacing: 0.22em;
+        color: var(--ice);
+      }
+      .pole {
+        position: absolute;
+        left: 440px;
+        width: 200px;
+        height: 8px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #c4a265 0%, #f6f0e6 50%, #e8d5b0 100%);
+        transform-origin: 50% 50%;
+      }
+      .badge {
+        display: inline-block;
+        padding: 16px 34px;
+        border-radius: 999px;
+        background: var(--lamp);
+        color: #1a1206;
+        font-size: 38px;
+        font-weight: 800;
+      }
+      .code {
+        display: inline-block;
+        padding: 12px 30px;
+        border-radius: 18px;
+        background: var(--red);
+        color: #1a0a0d;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 44px;
+        letter-spacing: 0.06em;
+      }
+      .fine {
+        font-size: 32px;
+        line-height: 1.4;
+        color: var(--chrome);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16.9" data-width="1080" data-height="1920">
+      <div id="glow-a" class="glow"></div>
+      <div id="glow-b" class="glow"></div>
+
+      <!-- Scene 1: hook -->
+      <div id="s1" class="clip" data-start="0" data-duration="3" data-track-index="0">
+        <div id="h1" class="center display" style="top: 150px; font-size: 76px">Whatever you do,<br />we build your<br /><span style="color: #c4a265">website.</span></div>
+        <div id="m1" class="tile" style="top: 560px; left: 60px">
+          <img src="assets/img/barber.jpg" alt="" />
+          <div class="tile-shade"></div>
+          <div class="tile-label"><span class="tile-dot" style="background: #c4a265"></span>Barbers</div>
+        </div>
+        <div id="m2" class="tile" style="top: 560px; left: 564px">
+          <img src="assets/img/nails.jpg" alt="" />
+          <div class="tile-shade"></div>
+          <div class="tile-label"><span class="tile-dot" style="background: #f9a8d4"></span>Nail studios</div>
+        </div>
+        <div id="m3" class="tile" style="top: 1128px; left: 60px">
+          <img src="assets/img/detail.jpg" alt="" />
+          <div class="tile-shade"></div>
+          <div class="tile-label"><span class="tile-dot" style="background: #fb923c"></span>Auto detailing</div>
+        </div>
+        <div id="m4" class="tile" style="top: 1128px; left: 564px">
+          <img src="assets/img/smile.jpg" alt="" />
+          <div class="tile-shade"></div>
+          <div class="tile-label"><span class="tile-dot" style="background: #2dd4bf"></span>Dental</div>
+        </div>
+      </div>
+
+      <!-- Scene 2: barber -->
+      <div id="s2" class="clip trade" data-start="3" data-duration="3.5" data-track-index="0" style="--accent: #c4a265; --accent-ink: #14110e">
+        <div id="p2" class="photo">
+          <img id="i2" src="assets/img/barber.jpg" alt="" />
+          <div class="photo-shade"></div>
+          <div class="kicker">Barbershops</div>
+          <div class="count">1 / 4</div>
+          <div id="t2" class="trade-title">Fresh cuts,<br />booked online.</div>
+        </div>
+        <div id="c2" class="card">
+          <div class="card-top"><div class="shop">Northline Barber Co.</div><div class="demo-chip">Demo shop</div></div>
+          <div id="r2a" class="row"><div><span class="row-name">Haircut</span><span class="row-meta">30 min</span></div><div class="row-price">$35</div></div>
+          <div id="r2b" class="row"><div><span class="row-name">Skin fade</span><span class="row-meta">45 min</span></div><div class="row-price">$42</div></div>
+          <div id="r2c" class="row"><div><span class="row-name">Cut and beard</span><span class="row-meta">45 min</span></div><div class="row-price">$52</div></div>
+          <div id="b2" class="book">Book online</div>
+        </div>
+      </div>
+
+      <!-- Scene 3: nails -->
+      <div id="s3" class="clip trade" data-start="6.5" data-duration="3.5" data-track-index="0" style="--accent: #f9a8d4; --accent-ink: #3b0a25">
+        <div id="p3" class="photo">
+          <img id="i3" src="assets/img/nails.jpg" alt="" />
+          <div class="photo-shade"></div>
+          <div class="kicker">Nail studios</div>
+          <div class="count">2 / 4</div>
+          <div id="t3" class="trade-title">Every chair<br />filled.</div>
+        </div>
+        <div id="c3" class="card">
+          <div class="card-top"><div class="shop">Velvet Nail Studio</div><div class="demo-chip">Demo shop</div></div>
+          <div id="r3a" class="row"><div><span class="row-name">Classic manicure</span></div><div class="row-price">$30</div></div>
+          <div id="r3b" class="row"><div><span class="row-name">Gel manicure</span></div><div class="row-price">$50</div></div>
+          <div id="r3c" class="row"><div><span class="row-name">Gel pedicure</span></div><div class="row-price">$65</div></div>
+          <div id="b3" class="book">Book online</div>
+        </div>
+      </div>
+
+      <!-- Scene 4: auto detailing -->
+      <div id="s4" class="clip trade" data-start="10" data-duration="3.5" data-track-index="0" style="--accent: #fb923c; --accent-ink: #2a1203">
+        <div id="p4" class="photo">
+          <img id="i4" src="assets/img/detail.jpg" alt="" />
+          <div class="photo-shade"></div>
+          <div class="kicker">Auto detailing</div>
+          <div class="count">3 / 4</div>
+          <div id="t4" class="trade-title">Bays booked<br />all week.</div>
+        </div>
+        <div id="c4" class="card">
+          <div class="card-top"><div class="shop">Apex Auto Detailing</div><div class="demo-chip">Demo shop</div></div>
+          <div id="r4a" class="row"><div><span class="row-name">Express wash</span></div><div class="row-price">$50</div></div>
+          <div id="r4b" class="row"><div><span class="row-name">Interior deep clean</span></div><div class="row-price">$180</div></div>
+          <div id="r4c" class="row"><div><span class="row-name">Full detail</span></div><div class="row-price">$280</div></div>
+          <div id="b4" class="book">Book online</div>
+        </div>
+      </div>
+
+      <!-- Scene 5: dental -->
+      <div id="s5" class="clip trade" data-start="13.5" data-duration="3.5" data-track-index="0" style="--accent: #2dd4bf; --accent-ink: #042521">
+        <div id="p5" class="photo">
+          <img id="i5" src="assets/img/smile.jpg" alt="" />
+          <div class="photo-shade"></div>
+          <div class="kicker">Dental clinics</div>
+          <div class="count">4 / 4</div>
+          <div id="t5" class="trade-title">New patients,<br />day or night.</div>
+        </div>
+        <div id="c5" class="card">
+          <div class="card-top"><div class="shop">Brentwood Dental</div><div class="demo-chip">Demo shop</div></div>
+          <div id="r5a" class="row"><div><span class="row-name">Checkup + clean</span></div><div class="row-price">$180</div></div>
+          <div id="r5b" class="row"><div><span class="row-name">Teeth whitening</span></div><div class="row-price">$350</div></div>
+          <div id="r5c" class="row"><div><span class="row-name">New patient consult</span></div><div class="row-price">Free</div></div>
+          <div id="b5" class="book">Book online</div>
+        </div>
+      </div>
+
+      <!-- Colour wipes between scenes. The price card is not in this cut. -->
+      <div id="w2" class="wipe" data-start="2.7" data-duration="0.7" data-track-index="4" style="background: #c4a265"></div>
+      <div id="w3" class="wipe" data-start="6.2" data-duration="0.7" data-track-index="4" style="background: #f9a8d4"></div>
+      <div id="w4" class="wipe" data-start="9.7" data-duration="0.7" data-track-index="4" style="background: #fb923c"></div>
+      <div id="w5" class="wipe" data-start="13.2" data-duration="0.7" data-track-index="4" style="background: #2dd4bf"></div>
+      <audio id="music" data-start="0" data-duration="16.9" data-media-start="13" data-volume="0.75" data-fade-in="0.2" data-fade-out="1.2" data-track-index="1" src="assets/music/track.mp3"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const up = (sel, t, d = 0.45, y = 50) =>
+        tl.fromTo(sel, { opacity: 0, y }, { opacity: 1, y: 0, duration: d, ease: "power3.out" }, t);
+      const pop = (sel, t, d = 0.4, from = 0.8) =>
+        tl.fromTo(sel, { opacity: 0, scale: from }, { opacity: 1, scale: 1, duration: d, ease: "back.out(1.6)" }, t);
+
+      tl.fromTo("#glow-a", { x: 0, y: 0 }, { x: 120, y: 160, duration: 16.9, ease: "none" }, 0);
+      tl.fromTo("#glow-b", { x: 0, y: 0 }, { x: -140, y: -120, duration: 16.9, ease: "none" }, 0);
+
+      // A colour panel sweeps across, covering the cut at its midpoint, then leaves.
+      const wipe = (sel, t) => {
+        tl.fromTo(sel, { xPercent: -100 }, { xPercent: 0, duration: 0.3, ease: "power2.in" }, t);
+        tl.to(sel, { xPercent: 100, duration: 0.4, ease: "power2.out" }, t + 0.3);
+      };
+      wipe("#w2", 2.7);
+      wipe("#w3", 6.2);
+      wipe("#w4", 9.7);
+      wipe("#w5", 13.2);
+
+      // Scene 1: the headline and first tile are on screen at 0 s (the social thumbnail).
+      tl.fromTo("#h1", { opacity: 1, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+      tl.fromTo("#m1", { opacity: 1, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 0);
+      pop("#m2", 0.5, 0.4, 0.7);
+      pop("#m3", 1.0, 0.4, 0.7);
+      pop("#m4", 1.5, 0.4, 0.7);
+      ["#m1", "#m2", "#m3", "#m4"].forEach((sel) => {
+        tl.fromTo(sel + " img", { scale: 1.18 }, { scale: 1, duration: 3, ease: "none" }, 0);
+      });
+
+      // Scenes 2 to 5: one trade each, 3.5 s. Cuts land on the half-second beat grid.
+      const trade = (n, t) => {
+        tl.fromTo(`#i${n}`, { scale: 1.22 }, { scale: 1.04, duration: 3.5, ease: "none" }, t);
+        up(`#t${n}`, t + 0.25, 0.45, 60);
+        tl.fromTo(`#c${n}`, { opacity: 0, y: 220 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, t + 0.2);
+        up(`#r${n}a`, t + 0.6, 0.3, 26);
+        up(`#r${n}b`, t + 0.85, 0.3, 26);
+        up(`#r${n}c`, t + 1.1, 0.3, 26);
+        pop(`#b${n}`, t + 1.5, 0.4, 0.85);
+        tl.to(`#b${n}`, { scale: 0.94, duration: 0.12, ease: "power1.in" }, t + 2.5);
+        tl.to(`#b${n}`, { scale: 1, duration: 0.2, ease: "power2.out" }, t + 2.62);
+      };
+      trade(2, 3.0);
+      trade(3, 6.5);
+      trade(4, 10.0);
+      trade(5, 13.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

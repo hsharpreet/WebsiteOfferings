@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Unbounded";
+        src: url("assets/fonts/unbounded.woff2") format("woff2");
+        font-weight: 200 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Onest";
+        src: url("assets/fonts/onest.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      :root {
+        --night: #14110e;
+        --night-deep: #0e0c0a;
+        --pane: #2a2118;
+        --line: #4a3d30;
+        --ice: #f6f0e6;
+        --chrome: #cbbba6;
+        --red: #c4a265;
+        --blue: #e8d5b0;
+        --green: #e8d5b0;
+        --font-display: "Unbounded", sans-serif;
+        --font-body: "Onest", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--night-deep);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: var(--font-body);
+        color: var(--ice);
+        background: linear-gradient(180deg, #14110e 0%, #0e0c0a 100%);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .scene {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 260px 70px 200px;
+        text-align: center;
+      }
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.45;
+      }
+      #glow-a {
+        top: -160px;
+        left: -200px;
+        width: 760px;
+        height: 760px;
+        background: radial-gradient(circle, rgba(196, 162, 101, 0.55) 0%, rgba(196, 162, 101, 0) 70%);
+      }
+      #glow-b {
+        bottom: -220px;
+        right: -240px;
+        width: 900px;
+        height: 900px;
+        background: radial-gradient(circle, rgba(232, 213, 176, 0.4) 0%, rgba(232, 213, 176, 0) 70%);
+      }
+      .display {
+        font-family: var(--font-display);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+      .eyebrow {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 34px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--red);
+      }
+      .h-xl {
+        font-size: 96px;
+        width: 100%;
+      }
+      .h-lg {
+        font-size: 78px;
+        width: 100%;
+      }
+      .sub {
+        font-size: 46px;
+        line-height: 1.35;
+        color: var(--chrome);
+        width: 100%;
+      }
+      .red {
+        color: var(--red);
+      }
+
+      /* Scene 1: the phone rings */
+      .ring-wrap {
+        position: relative;
+        width: 520px;
+        height: 520px;
+        margin: 90px 0 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .ring {
+        position: absolute;
+        left: 110px;
+        top: 110px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        border: 6px solid var(--red);
+      }
+      .phone-dot {
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: var(--red);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 120px rgba(196, 162, 101, 0.55);
+      }
+      .phone-dot svg {
+        width: 150px;
+        height: 150px;
+        display: block;
+      }
+      .call-card {
+        width: 100%;
+        padding: 40px 48px;
+        border-radius: 44px;
+        background: var(--pane);
+        border: 2px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+      }
+      .call-card .who {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 46px;
+      }
+      .call-card .meta {
+        font-size: 36px;
+        color: var(--chrome);
+        margin-top: 8px;
+      }
+      .badge {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 30px;
+        padding: 16px 28px;
+        border-radius: 999px;
+        background: rgba(196, 162, 101, 0.2);
+        color: var(--red);
+        white-space: nowrap;
+      }
+      .badge.ok {
+        background: rgba(232, 213, 176, 0.18);
+        color: var(--green);
+      }
+
+      /* Scene 2: the AI answers */
+      .wave {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        height: 300px;
+        width: 100%;
+        margin: 80px 0 60px;
+      }
+      .bar {
+        display: block;
+        width: 26px;
+        height: 240px;
+        border-radius: 13px;
+        background: linear-gradient(180deg, var(--red), var(--blue));
+      }
+      .quote {
+        width: 100%;
+        padding: 56px 52px;
+        border-radius: 48px;
+        background: var(--ice);
+        color: #14110e;
+        font-size: 60px;
+        font-weight: 600;
+        line-height: 1.25;
+        text-align: left;
+      }
+      .quote small {
+        display: block;
+        margin-bottom: 18px;
+        font-family: var(--font-display);
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6b5428;
+      }
+
+      /* Scene 3: the conversation */
+      .chat {
+        width: 100%;
+        margin-top: 70px;
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+      }
+      .msg {
+        max-width: 800px;
+        padding: 36px 44px;
+        border-radius: 44px;
+        font-size: 50px;
+        font-weight: 500;
+        line-height: 1.28;
+        text-align: left;
+      }
+      .msg small {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .msg.caller {
+        align-self: flex-start;
+        background: var(--pane);
+        border: 2px solid var(--line);
+        border-bottom-left-radius: 10px;
+      }
+      .msg.caller small {
+        color: var(--chrome);
+      }
+      .msg.ai {
+        align-self: flex-end;
+        background: var(--red);
+        color: #14110e;
+        border-bottom-right-radius: 10px;
+      }
+      .msg.ai small {
+        color: #14110e;
+      }
+
+      /* Scene 4: it lands on the calendar */
+      .cal {
+        width: 100%;
+        margin: 80px 0 60px;
+        border-radius: 48px;
+        background: var(--pane);
+        border: 2px solid var(--line);
+        overflow: hidden;
+        text-align: left;
+      }
+      .cal-head {
+        padding: 34px 48px;
+        background: #3a2e22;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .cal-row {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        padding: 34px 48px;
+        border-top: 2px solid var(--line);
+        font-size: 42px;
+        color: var(--chrome);
+      }
+      .cal-row .time {
+        width: 190px;
+        flex: none;
+        font-weight: 700;
+        color: var(--ice);
+      }
+      .cal-row.new {
+        background: rgba(196, 162, 101, 0.22);
+        color: var(--ice);
+      }
+      .cal-row.new .what {
+        flex: 1;
+      }
+      .cal-row.new strong {
+        display: block;
+        font-size: 46px;
+      }
+      .facts {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .fact {
+        width: 100%;
+        padding: 28px 40px;
+        border-radius: 32px;
+        border: 2px solid var(--line);
+        font-size: 44px;
+        font-weight: 600;
+        text-align: left;
+      }
+      .fact span {
+        color: var(--green);
+        margin-right: 18px;
+      }
+
+      /* Scene 5: the offer */
+      .price {
+        font-size: 150px;
+        color: var(--ice);
+        width: 100%;
+        margin-top: 50px;
+      }
+      .price small {
+        font-size: 56px;
+        font-weight: 700;
+      }
+      .was {
+        font-size: 44px;
+        color: var(--chrome);
+        width: 100%;
+        margin-top: 14px;
+      }
+      .was s {
+        color: var(--chrome);
+      }
+      .code {
+        margin-top: 44px;
+        padding: 26px 44px;
+        border-radius: 28px;
+        border: 3px dashed var(--red);
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 42px;
+        white-space: nowrap;
+        color: var(--red);
+      }
+      .call-now {
+        width: 100%;
+        margin-top: 70px;
+        padding: 44px 40px;
+        border-radius: 48px;
+        background: var(--ice);
+        color: #14110e;
+      }
+      .call-now small {
+        display: block;
+        font-size: 40px;
+        font-weight: 600;
+        color: #6b5428;
+      }
+      .call-now strong {
+        display: block;
+        margin-top: 10px;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 76px;
+      }
+      .brand {
+        margin-top: 60px;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 64px;
+        letter-spacing: 0.06em;
+        width: 100%;
+      }
+      .fine {
+        margin-top: 26px;
+        font-size: 30px;
+        line-height: 1.4;
+        color: var(--chrome);
+        width: 100%;
+      }
+      .wipe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="31.9" data-width="1080" data-height="1920">
+      <div id="glow-a" class="glow"></div>
+      <div id="glow-b" class="glow"></div>
+
+      <!-- Scene 1: the phone rings while you work -->
+      <div id="s1" class="clip scene" data-start="0" data-duration="3.5" data-track-index="0">
+        <p id="a1" class="eyebrow">Mid-haircut</p>
+        <h1 id="a2" class="display h-xl" style="margin-top: 30px">Your phone rings.</h1>
+        <div class="ring-wrap">
+          <div id="ring1" class="ring"></div>
+          <div id="ring2" class="ring"></div>
+          <div id="ring3" class="ring"></div>
+          <div id="a3" class="phone-dot">
+            <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z" /></svg>
+          </div>
+        </div>
+        <div id="a4" class="call-card">
+          <div>
+            <div class="who">New client</div>
+            <div class="meta">Incoming call · Saturday rush</div>
+          </div>
+          <div class="badge">Ringing</div>
+        </div>
+        <p id="a5" class="sub" style="margin-top: 60px">Your hands are full. Who picks up?</p>
+      </div>
+
+      <!-- Scene 2: the AI answers -->
+      <div id="s2" class="clip scene" data-start="3.5" data-duration="6.1" data-track-index="0">
+        <p id="b1" class="eyebrow">Answered on the first ring</p>
+        <h1 id="b2" class="display h-lg" style="margin-top: 30px; font-size: 68px">Your Custom AI Receptionist picks up.</h1>
+        <div id="b3" class="wave">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </div>
+        <div id="b4" class="quote"><small>Custom AI Receptionist</small>“Thanks for calling Northline Barber. This is the AI receptionist. How can I help?”</div>
+      </div>
+
+      <!-- Scene 3: the conversation -->
+      <div id="s3" class="clip scene" data-start="9.6" data-duration="18.7" data-track-index="0">
+        <p id="c0" class="eyebrow">Sound on · a sample call</p>
+        <div id="chat" class="chat">
+          <div id="c1" class="msg caller"><small>Caller</small>Can I get a fade this Saturday?</div>
+          <div id="c2" class="msg ai"><small>Custom AI Receptionist</small>I have 10:30 or 1:15 with Marcus. Which works?</div>
+          <div id="c3" class="msg caller"><small>Caller</small>10:30, please.</div>
+          <div id="c4" class="msg ai"><small>Custom AI Receptionist</small>Great. Can I get your first and last name?</div>
+          <div id="c5" class="msg caller"><small>Caller</small>Jordan Lee.</div>
+          <div id="c6" class="msg ai"><small>Custom AI Receptionist</small>Thanks, Jordan. You're booked for Saturday at 10:30. A confirmation text is on its way.</div>
+        </div>
+      </div>
+
+      <!-- Scene 4: it lands on the calendar -->
+      <div id="s4" class="clip scene" data-start="28.3" data-duration="4" data-track-index="0">
+        <h1 id="d1" class="display h-lg">Booked. You never put the clippers down.</h1>
+        <div id="d2" class="cal">
+          <div class="cal-head"><span>Saturday</span><span class="badge ok">+1 booking</span></div>
+          <div class="cal-row"><span class="time">9:45</span><span>Beard trim · Dev</span></div>
+          <div id="d3" class="cal-row new"><span class="time">10:30</span><span class="what"><strong>Jordan Lee · Skin fade</strong>With Marcus · booked by your Custom AI Receptionist</span></div>
+          <div class="cal-row"><span class="time">11:15</span><span>Cut + beard · Sam</span></div>
+        </div>
+        <div class="facts">
+          <div id="d4" class="fact"><span>✓</span>Takes 5 calls at once</div>
+          <div id="d5" class="fact"><span>✓</span>Speaks more than one language</div>
+        </div>
+      </div>
+
+      <!-- Colour wipes between scenes. The price card is not in this cut. -->
+      <div id="w2" class="wipe" data-start="3.2" data-duration="0.7" data-track-index="4" style="background: #c4a265"></div>
+      <div id="w3" class="wipe" data-start="9.3" data-duration="0.7" data-track-index="4" style="background: #e8d5b0"></div>
+      <div id="w4" class="wipe" data-start="28" data-duration="0.7" data-track-index="4" style="background: #2a2118"></div>
+
+      <!-- Music: full at the start and the end, low under the call. The three clips overlap by 0.4 s so the level changes smoothly. -->
+      <audio id="music-a" data-start="0" data-duration="4.3" data-media-start="13" data-volume="0.7" data-fade-in="0.2" data-fade-out="0.4" data-track-index="1" src="assets/music/track.mp3"></audio>
+      <audio id="music-b" data-start="3.9" data-duration="24.5" data-media-start="16.9" data-volume="0.13" data-fade-in="0.4" data-fade-out="0.4" data-track-index="2" src="assets/music/track.mp3"></audio>
+      <audio id="music-c" data-start="28" data-duration="3.9" data-media-start="41" data-volume="0.7" data-fade-in="0.4" data-fade-out="0.9" data-track-index="3" src="assets/music/track.mp3"></audio>
+      <!-- The call: Kokoro voices (af_heart = AI receptionist, am_michael = caller). -->
+      <audio id="v-ai1" data-start="4.2" data-duration="5.14" data-volume="1" data-track-index="5" src="assets/voice/ai1.wav"></audio>
+      <audio id="v-c1" data-start="10.2" data-duration="2.24" data-volume="1" data-track-index="5" src="assets/voice/c1.wav"></audio>
+      <audio id="v-ai2" data-start="12.9" data-duration="3.56" data-volume="1" data-track-index="5" src="assets/voice/ai2.wav"></audio>
+      <audio id="v-c2" data-start="16.9" data-duration="1.38" data-volume="1" data-track-index="5" src="assets/voice/c2.wav"></audio>
+      <audio id="v-ai3" data-start="18.7" data-duration="2.26" data-volume="1" data-track-index="5" src="assets/voice/ai3.wav"></audio>
+      <audio id="v-c3" data-start="21.3" data-duration="1.02" data-volume="1" data-track-index="5" src="assets/voice/c3.wav"></audio>
+      <audio id="v-ai4" data-start="22.7" data-duration="5.33" data-volume="1" data-track-index="5" src="assets/voice/ai4.wav"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const up = (sel, t, d = 0.45, y = 50) =>
+        tl.fromTo(sel, { opacity: 0, y }, { opacity: 1, y: 0, duration: d, ease: "power3.out" }, t);
+      const pop = (sel, t, d = 0.4, from = 0.8) =>
+        tl.fromTo(sel, { opacity: 0, scale: from }, { opacity: 1, scale: 1, duration: d, ease: "back.out(1.6)" }, t);
+
+      tl.fromTo("#glow-a", { x: 0, y: 0 }, { x: 120, y: 160, duration: 31.9, ease: "none" }, 0);
+      tl.fromTo("#glow-b", { x: 0, y: 0 }, { x: -140, y: -120, duration: 31.9, ease: "none" }, 0);
+
+      // A colour panel sweeps across, covering the cut at its midpoint, then leaves.
+      const wipe = (sel, t) => {
+        tl.fromTo(sel, { xPercent: -100 }, { xPercent: 0, duration: 0.3, ease: "power2.in" }, t);
+        tl.to(sel, { xPercent: 100, duration: 0.4, ease: "power2.out" }, t + 0.3);
+      };
+      wipe("#w2", 3.2);
+      wipe("#w3", 9.3);
+      wipe("#w4", 28);
+
+      // Scene 1: headline and phone are on screen at 0 s (the social thumbnail).
+      tl.fromTo("#a2", { opacity: 1, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+      tl.fromTo("#a1", { opacity: 1 }, { opacity: 1, duration: 0.1 }, 0);
+      // Three rings expand one after another, three times: a ringing phone.
+      ["#ring1", "#ring2", "#ring3"].forEach((sel, i) => {
+        tl.fromTo(sel, { scale: 1, opacity: 0.9 }, { scale: 1.7, opacity: 0, duration: 1, ease: "power1.out", repeat: 2 }, i * 0.33);
+      });
+      // The handset shakes with each ring.
+      tl.fromTo("#a3", { rotation: -9 }, { rotation: 9, duration: 0.09, ease: "sine.inOut", repeat: 7, yoyo: true }, 0.1);
+      tl.to("#a3", { rotation: 0, duration: 0.1 }, 0.85);
+      tl.fromTo("#a3", { rotation: -9 }, { rotation: 9, duration: 0.09, ease: "sine.inOut", repeat: 7, yoyo: true }, 1.4);
+      tl.to("#a3", { rotation: 0, duration: 0.1 }, 2.15);
+      up("#a4", 0.5, 0.45, 60);
+      up("#a5", 1.3, 0.45, 40);
+
+      // Scene 2: the AI answers; the voice bars move while it speaks.
+      up("#b1", 3.7, 0.35, 30);
+      up("#b2", 3.85, 0.45, 50);
+      pop("#b3", 4.0, 0.35, 0.9);
+      const heights = [0.35, 0.7, 0.5, 0.95, 0.6, 1, 0.55, 0.9, 0.45, 0.75, 0.3];
+      document.querySelectorAll("#b3 .bar").forEach((bar, i) => {
+        tl.fromTo(bar, { scaleY: 0.15 }, { scaleY: heights[i], duration: 0.22 + (i % 3) * 0.05, ease: "sine.inOut", repeat: 19, yoyo: true }, 4.2 + i * 0.03);
+      });
+      up("#b4", 4.15, 0.45, 70);
+
+      // Scene 3: four messages, one at a time.
+      up("#c0", 9.8, 0.35, 30);
+      tl.fromTo("#c1", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 10.2);
+      tl.fromTo("#c2", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 12.9);
+      tl.fromTo("#c3", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 16.9);
+      // The first two messages leave and the rest move up, so six messages fit on one screen.
+      tl.to("#c1, #c2", { opacity: 0, duration: 0.3, ease: "power2.in" }, 18.2);
+      tl.to("#chat", { y: -567, duration: 0.5, ease: "power2.inOut" }, 18.3);
+      tl.fromTo("#c4", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 18.8);
+      tl.fromTo("#c5", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 21.3);
+      tl.fromTo("#c6", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 22.7);
+
+      // Scene 4: the booking drops into the calendar.
+      up("#d1", 28.5, 0.45, 50);
+      up("#d2", 28.8, 0.5, 80);
+      tl.fromTo("#d3", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 29.4);
+      up("#d4", 30, 0.35, 30);
+      up("#d5", 30.3, 0.35, 30);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
