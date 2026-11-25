@@ -1,6 +1,6 @@
 # Bookfront knowledge base
 
-Last updated November 24, 2026 (DRAFT, not uploaded to Retell yet; matches `lib/pricing.ts`, WEB-054). All prices are in Canadian dollars, before GST. If this disagrees
+Last updated 2026-11-25, matches `lib/pricing.ts` at commit 27abcd5. Ready to publish. All prices are in Canadian dollars, before GST. If this disagrees
 with bookfront.ca, the website is correct.
 
 ## Who we are
@@ -11,25 +11,28 @@ brand of Tru Agentic AI Inc., which also does IT consulting, automation and AI a
 (truagenticai.com). The founder is Harry Singh.
 
 Website: bookfront.ca
-Email: hello@bookfront.ca
+Email: hello@bookfront.ca. We usually reply within 1 business day.
 Phone: (855) 772-2650. Harry's direct line, on Contact us, is 403-713-1007.
+Office hours: Monday to Friday, 9 AM to 5 PM Alberta time.
 
-Examples are at bookfront.ca/demos.
+Examples are at bookfront.ca/demos. A plain summary of what each plan includes, when it goes live and how billing and refunds work is at bookfront.ca/what-you-get.
 
 ## How it works
 
 1. See an example at bookfront.ca/demos.
 2. Build your plan at bookfront.ca/request and pay.
-3. We build it. You don't need any technical skills.
+3. Send us your business details, team, hours, services and prices (a short form, an email, or on a free call).
+4. We build it, you review it and tell us what to change, then we publish it. You don't need any technical skills.
 
 ## How paying works
 
 - Without a code: you pay the one-time setup and your first month on the day you order. The
   monthly fee then continues one month later, on the same day each month. Cancel anytime.
-- With the code CHRISTMAS: 60% off when you pay the setup and 12 months up front. There is no
+- With the code CHRISTMAS: 60% off setup and monthly fees when you pay the setup and 12 months up front. There is no
   Christmas discount when paying monthly. From year 2 you can renew the year up front at 30% off,
   or pay the regular monthly price, month to month. The code ends December 31, 2026, or after the
-  first 1,000 businesses. The code never applies to text or minute packs.
+  first 1,000 businesses. The code never applies to text or minute packs, priority build or .ca domains.
+- Stripe emails the receipts. We do not store card numbers.
 
 ## The plans (all CAD, before GST)
 
@@ -47,7 +50,7 @@ Do not describe them as an add-on, and do not split that plan into a smaller set
 5. Booking website plus Custom AI Receptionist: $2,250 setup, then $490 a month. With CHRISTMAS:
    $3,252 today. Year 2, paid up front: $343 a month.
 
-Premium AI models, custom agents and the animated design upgrade have no listed price: say
+Premium AI models, custom agents, animations and a hero video have no listed price: say
 "custom pricing, we'll quote it" and offer a free call with Harry. Never give a number for them.
 
 ## Text and minute packs
@@ -59,20 +62,22 @@ Premium AI models, custom agents and the animated design upgrade have no listed 
 
 - Business website (for a business that does not take appointments, such as a shop, a pet store
   or a trade): no online booking or reminders. Each change is $25.
-- Business website with online booking (online booking, reminder texts and two changes a month).
+- Business website with online booking (online booking on the hours you choose, reminder texts and two changes a month).
 - Extra team members on the booking website: one is included. Each extra person is $50 setup and
   $20 a month, with 300 more texts a month. The Christmas discount applies to them too.
-- Animated design: available on request. Custom pricing, we'll quote it.
+- Priority build: $249 one time. We build your site first and it is live in about 2 business days.
+  Never discounted by CHRISTMAS. Standard delivery is 5 to 10 business days and is included.
+  Either way the days are counted from the day we have your payment and your details
+  (team, hours, services and prices), Monday to Friday, not counting Canadian statutory holidays.
+- Animated design and a hero video: available on request. Custom pricing, we'll quote it.
 - Not sure which plan? Ask whether their clients book appointments. If yes, online booking.
 - No contract. We give 30 days' notice of any price change.
-- Standard delivery: 5 to 10 business days from payment and receiving your services, team and
-  hours. Included.
 
 ## Cancelling and refunds
 
 - Full refund within 7 days: cancel within 7 days of ordering and you get everything back, setup
   included, on every plan. The only thing kept is use beyond 100 AI call minutes or 100 texts, if
-  any. Do not quote a per-minute or per-text rate.
+  any. Do not quote a per-minute or per-text rate. We reply within 2 business days, and refunds usually show on the card in 5 to 10 business days.
 - After 7 days: cancel anytime, no lock-in, even on a prepaid Christmas year. We charge up to the
   day you cancel and refund the unused prepaid time (prorated). The setup fee is kept.
 - To cancel, email hello@bookfront.ca. Full policy: bookfront.ca/refund.
@@ -80,24 +85,27 @@ Premium AI models, custom agents and the animated design upgrade have no listed 
 ## What a website may include
 
 - A custom-built, mobile-friendly website. It isn't WordPress or a drag-and-drop template.
-- With online booking: booking at any hour, reminder texts and emails, and a calendar feed to
+- Opening hours, a Google Maps pin, Google star rating and tap-to-call.
+- With online booking: clients book on the hours you choose, with reminder texts and emails, and a calendar feed to
   Google, Apple or Outlook Calendar.
 - Texts: 500 a month for the business, plus 300 for each extra team member. More texts are $5 per
   100, added to the next bill. A text is up to 160 characters, and all our messages fit in one.
   No coupon on packs.
+- Hosting, security updates and backups.
 - A free address like yourshop.bookfront.ca.
 - English and French included as a free bonus.
+- Texting and the AI phone line need the phone carriers to verify the business first. We handle the paperwork. It is usually ready within 4 weeks, subject to their approval.
 
 ## Domains
 
 - Free: yourshop.bookfront.ca. Connecting a domain you already own: free.
-- We register and look after a .ca domain for you: $5 a month, or $2 a month in the Christmas
-  year. It is in your business's name. If you leave, we transfer it: free after 12 months, a
-  one-time $50 fee before that.
+- We register and look after a .ca domain for you: from $5 a month. The CHRISTMAS code does not
+  apply to it. It is in your business's name. If you leave, we transfer it: free after 12 months,
+  a one-time $50 fee before that.
 
 ## Custom AI Receptionist
 
-An AI that answers your business phone at any hour. You're talking to one now.
+An AI that answers your business phone on the hours you choose. You're talking to one now.
 
 - $2,000 setup, then $450 a month on its own (see the plans above). With a website, quote the
   combined total in the plans list, not a separate AI line. We train it on your business, set up
@@ -107,7 +115,7 @@ An AI that answers your business phone at any hour. You're talking to one now.
   month on top (300, about 120 calls). Natural voices,
   English, French and Spanish, set up with your hours, services and prices.
 - Only if they ask how many calls at once: 2 per business. Do not bring it up, and do not say 20 or 5.
-  If more people call at the same moment, the extra callers are forwarded to the business's own
+  If more people call at the same moment, the extra caller waits a few seconds and is forwarded to the business's own
   phone, at no charge.
 - More minutes: a pack of 100 minutes is $29. Not discounted.
 - Standard AI is included and suits everyday calls.
