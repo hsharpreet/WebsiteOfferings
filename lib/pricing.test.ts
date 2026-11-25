@@ -201,9 +201,12 @@ describe("computeQuote with CHRISTMAS: a prepaid year", () => {
     expect(r.todayPayable).toBe(2960);
     expect(r.monthlyLines.find((l) => l.key === "premium")).toBeUndefined();
   });
-  it("discounts priority and the managed domain; animated is ignored", () => {
+  it("keeps priority flat ($249, never discounted) while discounting the managed domain; animated is ignored", () => {
+    expect(PRICING).not.toHaveProperty("priorityLaunch");
     const r = xmas({ plan: "website_basic", addons: ["animated"], delivery: "priority", domain: "managed" });
-    expect(r.dueNowPayable).toBe(Math.round((200 + 99.6) * 100) / 100);
+    expect(r.dueNowPayable).toBe(200 + 249);
+    const prio = r.allDueNowLines.find((l) => l.key === "priority");
+    expect(prio).toMatchObject({ regular: 249, payable: 249, discounted: false });
     expect(r.monthlyPayable).toBe(20 + 2);
   });
   it("never discounts packs: flat $5 / $29, no launch price", () => {

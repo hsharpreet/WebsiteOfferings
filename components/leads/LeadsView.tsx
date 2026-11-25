@@ -391,7 +391,7 @@ export function LeadsView() {
         </div>
       </header>
 
-      {tab === "pricing" ? <PricingTable locale="en" /> : tab === "playbook" ? <Playbook /> : (
+      {tab === "pricing" ? <PricingTable locale="en" withCustom /> : tab === "playbook" ? <Playbook /> : (
         <>
           <div className="leads-filters">
             {FILTERS.map(([f, label]) => (

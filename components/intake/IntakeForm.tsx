@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { track } from "@/lib/analytics";
 import { useState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
@@ -585,12 +586,17 @@ function Was({ children, className = "intake-price-was" }: { children: ReactNode
   return <s className={className}><span className="sr-only">{c.regularSr} </span>{children}</s>;
 }
 
+const SELECT_BAR_EASE = [0.22, 1, 0.36, 1] as const;
+
 /**
- * One of the three plan tiles (radio behaviour, WEB-051): plain tiles with a simple selected
- * state. "What's included" for the selected tile shows once, below the grid.
+ * One of the three vertical plan tiles (radio behaviour, Run 9b): when selected, a small bar at the
+ * top of the tile shows "What's included" (expands details inline) and "See the demos" (opens the
+ * matching demo in a new tab), with subtle motion respecting prefers-reduced-motion.
  */
 function ConfigTile({
   id, on, onClick, tag, name, body, pointsTitle, points, rows, sub,
+  detailsTitle, details, detailsOpen, onToggleDetails, demoHref,
+  whatsIncludedLabel, hideDetailsLabel, seeDemosLabel, barLabel,
 }: {
   id: string;
   on: boolean;
@@ -602,34 +608,117 @@ function ConfigTile({
   points?: string[];
   rows: TilePriceRow[];
   sub?: string;
+  detailsTitle: string;
+  details: string[];
+  detailsOpen: boolean;
+  onToggleDetails: () => void;
+  demoHref: string;
+  whatsIncludedLabel: string;
+  hideDetailsLabel: string;
+  seeDemosLabel: string;
+  barLabel: string;
 }) {
+  const reduce = useReducedMotion();
+  const isDetailsOpen = on && detailsOpen;
   return (
     <div className="cfg-cell">
-      <button type="button" data-tile={id} className={`pane cfg-tile${on ? " is-on" : ""}`} aria-pressed={on} onClick={onClick}>
-        <span className="cfg-tick" aria-hidden>✓</span>
-        <span className="cfg-tag">{tag}</span>
-        <span className="cfg-name">{name}</span>
-        <span className="cfg-body">{body}</span>
-        {points && (
-          <span className="cfg-points">
-            {pointsTitle && <span className="cfg-points-title">{pointsTitle}</span>}
-            {points.map((p) => <span key={p}>✓ {p}</span>)}
-          </span>
-        )}
-        <span className="cfg-price">
-          {rows.map((row) => (
-            <span key={row.label} className="cfg-price-row">
-              <span className="cfg-price-note">{row.label}</span>
-              <span className="cfg-price-val">
-                {row.was && <Was className="cfg-price-was">{row.was}</Was>}
-                <span className={`cfg-price-main${row.was ? " is-deal" : ""}`}>{row.now}</span>
-                {row.note && <span className="cfg-price-rownote">{row.note}</span>}
-              </span>
+      <div
+        data-tile={id}
+        className={`pane cfg-tile${on ? " is-on" : ""}`}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a, button")) return;
+          onClick();
+        }}
+      >
+        <AnimatePresence initial={false}>
+          {on && (
+            <motion.div
+              key="bar"
+              className="cfg-bar"
+              role="group"
+              aria-label={barLabel}
+              initial={reduce ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: reduce ? 0 : 0.18, ease: SELECT_BAR_EASE }}
+            >
+              <button
+                type="button"
+                className={`cfg-bar-link${isDetailsOpen ? " is-open" : ""}`}
+                aria-expanded={isDetailsOpen}
+                aria-controls={`cfg-details-${id}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleDetails();
+                }}
+              >
+                <span>{isDetailsOpen ? hideDetailsLabel : whatsIncludedLabel}</span>
+                <span className="cfg-bar-chev" aria-hidden>▾</span>
+              </button>
+              <a
+                href={demoHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cfg-bar-link"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {seeDemosLabel} →
+              </a>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence initial={false}>
+          {isDetailsOpen && (
+            <motion.div
+              key="details"
+              id={`cfg-details-${id}`}
+              className="cfg-details"
+              role="region"
+              aria-label={detailsTitle}
+              initial={reduce ? false : { opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: reduce ? 0 : 0.18, ease: SELECT_BAR_EASE }}
+            >
+              <ul className="cfg-details-list">
+                {details.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <button
+          type="button"
+          className="cfg-tile-body"
+          aria-pressed={on}
+          onClick={onClick}
+        >
+          <span className="cfg-tick" aria-hidden>✓</span>
+          <span className="cfg-tag">{tag}</span>
+          <span className="cfg-name">{name}</span>
+          <span className="cfg-body">{body}</span>
+          {points && (
+            <span className="cfg-points">
+              {pointsTitle && <span className="cfg-points-title">{pointsTitle}</span>}
+              {points.map((p) => <span key={p}>✓ {p}</span>)}
             </span>
-          ))}
-          {sub && <span className="cfg-price-sub">{sub}</span>}
-        </span>
-      </button>
+          )}
+          <span className="cfg-price">
+            {rows.map((row) => (
+              <span key={row.label} className="cfg-price-row">
+                <span className="cfg-price-note">{row.label}</span>
+                <span className="cfg-price-val">
+                  {row.was && <Was className="cfg-price-was">{row.was}</Was>}
+                  <span className={`cfg-price-main${row.was ? " is-deal" : ""}`}>{row.now}</span>
+                  {row.note && <span className="cfg-price-rownote">{row.note}</span>}
+                </span>
+              </span>
+            ))}
+            {sub && <span className="cfg-price-sub">{sub}</span>}
+          </span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -773,6 +862,7 @@ function StepPlanAndType({ data, patch }: StepProps) {
   const t = c.s2;
   const $ = c.$;
   const [customOpen, setCustomOpen] = useState(() => data.customRequest !== "");
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const site: "" | "website" | "website_basic" = data.plan === "website" || data.plan === "website_basic" ? data.plan : "";
   const wantsWebsite = site !== "";
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
@@ -799,6 +889,7 @@ function StepPlanAndType({ data, patch }: StepProps) {
   };
   const pickTile = (id: TileId) => {
     if (data.plan === TILE_PLAN[id]) return;
+    setDetailsOpen(false);
     if (id === "ai") set({ site: "", ai: true, premium });
     else set({ site: TILE_PLAN[id] as "website" | "website_basic", ai: wantsWebsite && wantsAI, premium: wantsWebsite && premium });
   };
@@ -829,11 +920,6 @@ function StepPlanAndType({ data, patch }: StepProps) {
         };
   };
 
-  const selectedPanel =
-    data.plan === "website_basic" ? { panel: c.info.basic, demoHref: "/s/paws-pantry", demoLabel: undefined as string | undefined }
-    : data.plan === "website" ? { panel: c.info.booking, demoHref: "/s/stillwater", demoLabel: undefined as string | undefined }
-    : data.plan === "ai_only" ? { panel: c.info.aiTile, demoHref: "/ai-receptionist", demoLabel: t.hearDemo }
-    : null;
   const aiSetup = site === "website_basic" ? AI.setupWithBasic : AI.setupWithBooking;
   const team = data.teamMembers;
   const setTeam = (n: number) => patch({ teamMembers: clampTeamMembers(n) });
@@ -842,6 +928,7 @@ function StepPlanAndType({ data, patch }: StepProps) {
     if (customOpen) patch({ customRequest: "" });
     setCustomOpen(!customOpen);
   };
+  const toggleDetails = () => setDetailsOpen((open) => !open);
 
   return (
     <>
@@ -853,22 +940,27 @@ function StepPlanAndType({ data, patch }: StepProps) {
           <div className="cfg-grid cfg-grid-3" role="group" aria-label={t.title}>
             <ConfigTile id="basic" on={data.plan === "website_basic"} onClick={() => pickTile("basic")}
               tag={t.tagBasic} name={t.websiteName} body={t.basicBody} points={t.basicPoints}
+              detailsTitle={c.info.basic.title} details={c.info.basic.items}
+              detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#website"
+              whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
+              barLabel={t.tileBarLabel(t.websiteName)}
               {...tilePrice(PRICING.basicSetupRegular, PRICING.basicMonthlyRegular)} />
             <ConfigTile id="booking" on={data.plan === "website"} onClick={() => pickTile("booking")}
               tag={t.tagBooking} name={t.onlineBookingName} body={t.onlineBookingSub} points={t.bookingPoints}
+              detailsTitle={c.info.booking.title} details={c.info.booking.items}
+              detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#booking"
+              whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
+              barLabel={t.tileBarLabel(t.onlineBookingName)}
               {...tilePrice(PRICING.setupRegular, PRICING.monthlyRegular)} />
             <ConfigTile id="ai" on={data.plan === "ai_only"} onClick={() => pickTile("ai")}
               tag={t.tagAlone} name={t.aiTileName} body={t.aiTileBody}
               pointsTitle={t.aiSetupTitle} points={[...t.aiSetupItems, t.aiTileTexts(AI_TILE.texts)]}
+              detailsTitle={c.info.aiTile.title} details={c.info.aiTile.items}
+              detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#ai"
+              whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
+              barLabel={t.tileBarLabel(t.aiTileName)}
               {...tilePrice(AI_TILE.setup, AI_TILE.monthly)} />
           </div>
-          {selectedPanel && (
-            <div className="cfg-info" role="region" aria-label={selectedPanel.panel.title}>
-              <p className="cfg-info-title">{selectedPanel.panel.title}</p>
-              <ul>{selectedPanel.panel.items.map((i) => <li key={i}>{i}</li>)}</ul>
-              <a className="cfg-demo" href={selectedPanel.demoHref} target="_blank" rel="noopener">{selectedPanel.demoLabel ?? t.demo} ↗</a>
-            </div>
-          )}
           <p className="cfg-row-foot">
             {t.textsNote(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, $(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize, SMS_ALLOWANCE.oneTextChars)}{" "}
             {wantsAI && <>{t.overage(AI.extraPackMinutes, $(AI.extraPackPrice))}{" "}</>}
@@ -1181,7 +1273,7 @@ function StepWebsiteOptions({ data, patch }: StepProps) {
               <span className="text-ice font-semibold text-sm block">{t.priority}</span>
               <span className="text-chrome text-sm">{t.priorityBody}</span>
             </span>
-            <span className="shrink-0"><Price plus regular={PRICING.priorityFee} payable={withCode(data, PRICING.priorityFee)} /></span>
+            <span className="shrink-0"><Price plus regular={PRICING.priorityFee} payable={PRICING.priorityFee} /></span>
           </span>
         </Choice>
       </div>

@@ -190,6 +190,12 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
     expect(inlineTotalCents(booking)).toBe(60000 + 20000 + 12 * (16000 + 2000));
   });
 
+  it("keeps priority build at flat $249 even with CHRISTMAS", () => {
+    const p = build({ ...xmas, plan: "website_basic", delivery: "priority" });
+    expect(inline(p)).toContainEqual(["Priority build (2 business days)", 24900, 1]);
+    expect(inlineTotalCents(p)).toBe(20000 + 24900 + 12 * 2000);
+  });
+
   it("is a normal monthly order once the offer has ended", () => {
     const p = buildCheckoutSessionParams(xmas, config, new Date(Date.UTC(2027, 0, 1, 6, 0)));
     expect(p.subscription_data?.trial_end).toBeUndefined();

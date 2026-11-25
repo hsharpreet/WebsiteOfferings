@@ -18,9 +18,9 @@
  * month later. Cancel anytime.
  *
  * WITH the code CHRISTMAS (to 31 Dec 2026, first 1,000 businesses): only as a PREPAID YEAR. Today =
- * 40% of every one-time fee + 12 x 40% of every monthly item. From month 13 the regular monthly
- * prices are billed monthly. There is no discount for monthly payers. CHRISTMAS applies to setup +
- * monthly only, never to packs.
+ * 40% of setup fees + 12 x 40% of every monthly item (plus any flat one-time extras like priority
+ * build at $249). From month 13 the regular monthly prices are billed monthly. There is no discount
+ * for monthly payers. CHRISTMAS applies to setup + monthly only, never to packs or priority build.
  *
  * Cancelling (ADR 0021, updated 2026-11-24): within 7 days of the order, a full refund of everything
  * paid (setup included, on every plan), less use over 100 AI minutes ($0.35/min) or 100 texts
@@ -61,8 +61,8 @@ export const PRICING = {
   /** Business website: the site, hosting and security. No booking; each change request is paid. */
   basicMonthlyRegular: 50,
   basicMonthlyLaunch: launchPrice(50),
+  /** Priority build: flat one-time fee, never discounted by CHRISTMAS. */
   priorityFee: 249,
-  priorityLaunch: launchPrice(249),
   /** Standard delivery is a range, counted from the day we have the customer's details. */
   standardDaysMin: 5,
   standardDaysMax: 10,
@@ -394,7 +394,7 @@ interface QuoteLineFields {
   later: number;
   /** How many units the line is for (extra team members); 1 otherwise. */
   quantity?: number;
-  /** False for items CHRISTMAS never discounts (none now; packs are not quote lines). */
+  /** False for items CHRISTMAS never discounts (priority build; packs are not quote lines). */
   discounted?: boolean;
 }
 
@@ -520,7 +520,7 @@ export function computeQuote(input: QuoteInput): Quote {
         : line("bookingSetup", `${PLAN_NAMES.booking}: setup`, PRICING.setupRegular),
     );
     if (input.delivery === "priority") {
-      dueNowLines.push(line("priority", "Priority build (2 business days)", PRICING.priorityFee));
+      dueNowLines.push(line("priority", "Priority build (2 business days)", PRICING.priorityFee, false));
     }
     if (teamMembers > 0) {
       dueNowLines.push(line("teamSetup", `Extra team member${teamMembers > 1 ? "s" : ""}: setup`, TEAM_MEMBERS.setupFee, true, TEAM_MEMBERS.setupFee, teamMembers));

@@ -80,6 +80,12 @@ describe("order copy (WEB-039)", () => {
       expect(text).not.toMatch(/heavy graphics/i);
       expect(c.s2.customLabel.length).toBeGreaterThan(0);
       expect(c.s2.customPh.length).toBeGreaterThan(0);
+      expect(c.s2.included.length).toBeGreaterThan(0);
+      expect(c.s2.hideDetails.length).toBeGreaterThan(0);
+      expect(c.s2.seeDemos.length).toBeGreaterThan(0);
+      expect(c.s2.tileBarLabel("Website").length).toBeGreaterThan(0);
+      expect(c.s4.priorityBody).not.toMatch(/CHRISTMAS/i);
+      expect(c.s4.logoAds).toMatch(/from \$49|à partir de 49 \$|desde \$49/);
     });
   }
 });

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AddonIcon } from "@/components/portal/AddonIcon";
 import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
-import { PricingTable } from "@/components/portal/PricingTable";
+import { CustomRequestsBand, PricingTable } from "@/components/portal/PricingTable";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 import {
   CANCEL,
@@ -15,7 +15,7 @@ import {
 
 interface ExtraRow {
   label: string;
-  /** One plain sentence, for extras a non-technical reader would otherwise have to guess at. */
+  /** One short grey example line so non-technical readers understand it at a glance. */
   sub?: string;
   value: string;
 }
@@ -42,10 +42,11 @@ function ExtrasGroup({ title, rows }: { title: string; rows: ExtraRow[] }) {
 }
 
 /**
- * The one place prices are listed (WEB-049). The plan table, packs and custom requests are the
- * shared PricingTable; below it the website extras. Every number comes from lib/pricing (the same
- * constants checkout charges from). CHRISTMAS is 60% off when the setup and 12 months are paid up
- * front, with the end date in the fine print (Competition Act, ADR 0012).
+ * The one place prices are listed (WEB-049, Run 9b): full-width plan comparison table with packs
+ * inside the columns, then a scannable optional extras list (flat $249 priority build, custom logo
+ * "from $49", no CHRISTMAS mentions), then the standalone Custom requests band, followed by
+ * included/not included, guarantees, and legal links (Terms · Refund policy) at the bottom.
+ * Every number comes from lib/pricing (the same constants checkout charges from).
  */
 export function PricingView() {
   const t = usePortalCopy();
@@ -57,17 +58,17 @@ export function PricingView() {
   const coded = (regular: number, launch: number, unit = "") => `${$(regular)}${unit} (${r.extras.withCode(`${$(launch)}${unit}`)})`;
 
   const siteExtras: ExtraRow[] = [
+    { label: r.extras.priority, sub: r.extras.prioritySub(PRICING.priorityDays), value: $(PRICING.priorityFee) },
+    { label: r.extras.logo, sub: r.extras.logoSub, value: r.extras.fromPrice($(EXTRAS.logoDesign)) },
     { label: r.extras.team, sub: r.extras.teamSub(TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra), value: r.extras.addOnValue($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly)) },
     { label: r.extras.texts, sub: r.extras.textsSub(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, SMS_ALLOWANCE.oneTextChars), value: r.extras.textsValue($(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize) },
-    { label: r.extras.ownDomain, value: r.extras.free },
+    { label: r.extras.ownDomain, sub: r.extras.ownDomainSub, value: r.extras.free },
     { label: r.extras.domain, sub: r.extras.domainSub, value: coded(EXTRAS.managedDomainMonthly, EXTRAS.managedDomainLaunch, mo) },
     { label: r.extras.domainEmail, sub: r.extras.domainEmailSub, value: r.extras.free },
     { label: r.extras.mailbox, sub: r.extras.mailboxSub, value: r.extras.quoted },
     { label: r.extras.domainRelease, sub: r.extras.domainReleaseSub, value: $(EXTRAS.domainReleaseFee) },
-    { label: r.extras.priority, value: coded(PRICING.priorityFee, PRICING.priorityLaunch) },
-    { label: r.extras.revision, value: $(EXTRAS.extraRevision) },
-    { label: r.extras.languages, value: r.extras.quoted },
-    { label: r.extras.logo, sub: r.extras.logoSub, value: $(EXTRAS.logoDesign) },
+    { label: r.extras.revision, sub: r.extras.revisionSub, value: $(EXTRAS.extraRevision) },
+    { label: r.extras.languages, sub: r.extras.languagesSub, value: r.extras.quoted },
     { label: r.extras.ads, sub: r.extras.adsSub, value: r.extras.quoted },
   ];
 
@@ -77,7 +78,7 @@ export function PricingView() {
       <FlowIntro title={r.title} lead={r.lead} />
 
       <FlowBlock>
-        <PricingTable withOrder />
+        <PricingTable />
       </FlowBlock>
 
       <FlowBlock>
@@ -86,6 +87,10 @@ export function PricingView() {
           <p className="portal-flow-lead">{r.extrasLead}</p>
           <ExtrasGroup title={r.extrasSiteGroup} rows={siteExtras} />
         </div>
+      </FlowBlock>
+
+      <FlowBlock>
+        <CustomRequestsBand />
       </FlowBlock>
 
       <FlowBlock>
@@ -124,7 +129,10 @@ export function PricingView() {
         <div className="text-center">
           <p className="portal-fineprint">{r.carrierNote}</p>
           <p className="portal-fineprint">
-            {r.smallPrint} <Link href="/terms" className="underline">{t.terms}</Link> · <Link href="/offer" className="underline">{t.offerTerms}</Link>
+            {r.smallPrint}{" "}
+            <Link href="/terms" className="underline">{t.terms}</Link> ·{" "}
+            <Link href="/refund" className="underline">{p.footer.refund}</Link> ·{" "}
+            <Link href="/offer" className="underline">{t.offerTerms}</Link>
           </p>
         </div>
       </FlowBlock>
