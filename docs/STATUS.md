@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-25 by Grok (run 29, leads call script)._
+_Last updated: 2026-11-25 by Antigravity (run 30, VoIP.ms calling setup research)._
+
+**Run 30 (Antigravity, docs only):** WEB-075 Done (`docs/research/2026-11-25-calling-setup.md`). Answered the owner's VoIP.ms calling setup question: why only the Mac rang (one registration per sub-account), 7-step Recommended setup (2 free sub-accounts on `vancouver1.voip.ms` + Ring Group + Voicemail-to-email on Busy/Unreachable/No Answer), iPad/Mac app comparison (Telephone/Linphone on Mac for 1-click `/leads` `tel:` links; VoIP.ms Softphone Free or Acrobits Groundwire C$12.99 one-time on iPad for push + CallKit; personal Android left off), Canadian CNAM expectations, call recording options + Canada rule link, and headset tip. No app code changed.
 
 **Run 29 (Grok):** WEB-068 in Review (not deployed). Each open lead on `/leads` has a collapsible call script: before-call checklist, owner and staff openings (shop name and pointer filled in), busy-with-a-client, apologies, objections, the demo or 15-minute next step, and the recording / DNCL rules. The Playbook tab uses the same words. Prices and "2 calls at once" come from `lib/pricing.ts`. Say the call may be recorded only when you are actually recording. Lint 0, typecheck clean, 377 tests, build green. Screenshot at 1024 px: `docs/test-reports/2026-11-25-leads-script/panel-1024.png`.
 
@@ -37,6 +39,9 @@ _Last updated: 2026-11-25 by Grok (run 29, leads call script)._
 - Test site: https://bookfront-test.truagenticai.com (container `bookfront_test`, Stripe test mode). It is a separate deploy from bookfront.ca. This pass did not check whether that container already has WEB-069.
 
 ## Recent runs
+
+- 2026-11-25 (run 30, Antigravity): Research only. WEB-075 is Done (`docs/research/2026-11-25-calling-setup.md`). Explained why only the Mac rang on VoIP.ms, wrote the 7-step setup for MacBook Pro + iPad Pro (2 sub-accounts, Vancouver POP, Ring Group, Voicemail-to-email failovers, no personal Android), compared iPad/Mac apps (push, CallKit, prices, `tel:` link limits), Canadian CNAM, call recording + Canada rule link, and headset tip. No app code changed.
+- Left: owner runs the 7-step VoIP.ms portal setup (~10 min) and picks free VoIP.ms Softphone vs paid Groundwire (C$12.99 one-time) on iPad.
 
 - 2026-11-25 (run 29, grok): WEB-068 put the cold-call script on each `/leads` card and in the Playbook tab. Not deployed.
 - Checked: lint 0, typecheck clean, 377 tests, build green. Panel screenshot at 1024 px in `docs/test-reports/2026-11-25-leads-script/`.

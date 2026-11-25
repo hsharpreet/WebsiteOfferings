@@ -24,8 +24,19 @@ Answer, with official VoIP.ms wiki links where possible:
 - Paid apps: list price and why; the owner decides.
 
 ## Done means
-- [ ] Recommended setup at the top, with exact VoIP.ms portal steps for sub-accounts, ring group and voicemail.
-- [ ] The "only Mac rings" cause explained with a source.
-- [ ] Sources linked.
+- [x] Recommended setup at the top, with exact VoIP.ms portal steps for sub-accounts, ring group and voicemail.
+- [x] The "only Mac rings" cause explained with a source.
+- [x] Sources linked.
 
-Append `## Result`.
+## Result
+
+- **What changed (docs only, no app code touched):**
+  - Created `docs/research/2026-11-25-calling-setup.md` with a 7-step Recommended setup box at the top and concise sections covering: (1) why only the Mac rang (VoIP.ms allows one active registration per account/sub-account; fix = one free sub-account per device + Ring Group + matching `vancouver1.voip.ms` POP server, since VoIP.ms has no Calgary POP); (2) exact VoIP.ms portal steps for sub-accounts, Ring Group, Voicemail-to-email attachment, and Busy/Unreachable/No Answer failovers (plus optional cell forwarding kept off per owner preference); (3) iPad Pro M1 and MacBook Pro M1 Pro app comparison (push notifications, CallKit, local recording, prices in CAD/USD, and iPadOS vs macOS `tel:` link behaviour from `/leads`); (4) outgoing 403 Caller ID setup and Canadian CNAM carrier limitations; (5) local vs VoIP.ms server-side call recording (`US$0.0025/min`) and one-line Canada rule linked to `docs/research/2026-11-25-cold-call-opening.md`; (6) short USB-C / multipoint Bluetooth headset recommendation; and verified official VoIP.ms Wiki + Apple Support links.
+  - Updated `docs/BOARD.md` (added `WEB-075 [research]` under Done) and `docs/STATUS.md` (added Run 30 summary and Recent runs entry).
+- **How it was checked:**
+  - Verified VoIP.ms documentation via web search (Sub Accounts, Ring Groups, Voicemail, Call Forwarding, Servers/POPs, Caller ID/CNAM, Call Recordings, Softphones, VoIP.ms Softphone, Acrobits Groundwire, Linphone, Zoiper, Telephone) and Apple Support iPadOS 18.2+ Default Apps documentation.
+  - Ran `npm run lint` (0 errors), `npm run typecheck` (clean), and `npm test` (35 files, 377/377 passed); confirmed `git status` shows only docs files.
+- **What's left:**
+  - Owner reads `docs/research/2026-11-25-calling-setup.md` and walks through the 7-step setup in the VoIP.ms portal (~10 minutes).
+  - Owner decides whether to stay on the free iPad app (**VoIP.ms Softphone**) or pay **C$12.99 one-time** for **Acrobits Groundwire** (optional).
+  - Notion sync skipped (not requested / unattended session).
