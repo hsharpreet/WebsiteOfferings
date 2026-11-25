@@ -2,6 +2,8 @@
 
 _Last updated: 2026-11-25 by Grok (run 32, brand kit)._
 
+**Run 33 (Claude):** Migration `0011_leads_verdict_unchecked.sql` must be applied BEFORE deploying WEB-073 (the old check rejected "unchecked"); a test now guards verdicts vs migrations. WEB-079 in Review: customers get booking/reschedule/cancel emails (EN/FR/ES, manage link, .ics). Not deployed. Notion sync skipped: Bash/approval limits in this unattended run; not attempted.
+
 **Run 32 (Grok):** WEB-076 is in Review. The brand kit in the new colours is `media/brand-kit/`. The mark is the current B and BOOKFRONT. wordmark, recoloured. Light lockups use ink `#14110E` and wine `#9D3459`. Dark lockups use cream `#F6F0E6` and brass `#C4A265`. Stripe: icon `stripe-icon.png`, logo `stripe-logo.png`, brand colour `#9D3459`, accent colour `#F6F0E6`, in both live and test. Steps are in `media/brand-kit/BRAND.md`. `public/brand/` was not changed. Nothing was uploaded to Stripe. Preview: `media/brand-kit/preview.png` (1200×1308).
 
 **Run 31 (Grok, docs only):** First campaign plan for the 9:16 ad is `docs/media/ad-launch-plan.md`. Start on Meta (Instagram Reels + Facebook Reels), Calgary and Chestermere, age 25–64 as a limit, English, $20 CAD/day, $280 spending cap, 14 days, caption A (no price). TikTok is second. YouTube Shorts is third. WEB-077 is in the Backlog for the owner to run. WEB-075 was already the VoIP research card, so this card is WEB-077. No ad account and no spend. Pixel follow-up is WEB-078 (not built).

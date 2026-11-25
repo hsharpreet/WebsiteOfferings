@@ -8,6 +8,8 @@ export interface OutgoingEmail {
   subject: string;
   text: string;
   replyTo?: string;
+  /** Files to attach (Resend takes base64 content). */
+  attachments?: { filename: string; content: string }[];
 }
 
 /** Who gets internal notifications (new sign-ups, onboarding details, demo bookings). */
@@ -28,6 +30,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
         subject: email.subject,
         text: email.text,
         ...(email.replyTo ? { reply_to: email.replyTo } : {}),
+        ...(email.attachments?.length ? { attachments: email.attachments } : {}),
       }),
       signal: AbortSignal.timeout(8000),
     });

@@ -77,7 +77,35 @@ describe("createBooking speed", () => {
     await flush();
     await flush();
     expect(sends.sms).toHaveBeenCalledTimes(1);
-    expect(sends.email).toHaveBeenCalledTimes(1);
+    expect(sends.email).toHaveBeenCalledTimes(2); // owner + customer
+  });
+
+  it("emails the customer the time, manage link and an .ics, replies to hello@", async () => {
+    sends.email.mockResolvedValue(true);
+    sends.sms.mockResolvedValue({ ok: true });
+    await createBooking({ ...input(await firstSlot()), locale: "fr" });
+    await flush();
+    const mail = sends.email.mock.calls.map((c) => c[0]).find((m) => m.to[0] === "sam@example.com");
+    expect(mail).toBeTruthy();
+    expect(mail.replyTo).toBe("hello@bookfront.ca");
+    expect(mail.text).toContain("Bonjour Sam");
+    expect(mail.text).toMatch(/\/d\/[a-f0-9]{20}|\/d\/a{20}/);
+    expect(mail.text).toContain("heure de l'Alberta");
+    expect(mail.attachments?.[0].filename).toBe("appointment.ics");
+    expect(Buffer.from(mail.attachments[0].content, "base64").toString()).toContain("BEGIN:VEVENT");
+  });
+
+  it("a failing customer email never undoes the booking", async () => {
+    sends.sms.mockResolvedValue({ ok: true });
+    sends.email.mockImplementation(async (m: { to: string[] }) => {
+      if (m.to[0] === "sam@example.com") throw new Error("resend down");
+      return true;
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const result = await createBooking(input(await firstSlot()));
+    await flush();
+    expect("booking" in result).toBe(true);
+    spy.mockRestore();
   });
 
   it("a text or email failure never undoes the booking", async () => {

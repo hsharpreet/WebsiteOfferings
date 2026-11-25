@@ -27,6 +27,7 @@ import {
   type TextContext,
 } from "@/lib/demo-shop/reminders";
 import { bookable, dateInZone, fallbackSlots, withoutOverlaps } from "@/lib/demo-shop/slots";
+import { CUSTOMER_REPLY_TO, buildCustomerEmail, buildIcs, type CustomerEmailKind } from "@/lib/demo-shop/customer-email";
 import { dbCount, dbInsert, dbSelect, dbUpdate } from "@/lib/db";
 import { notifyRecipients, sendEmail } from "@/lib/email";
 import { displayPhone, providerForType, sendDemoSms } from "@/lib/sms";
@@ -176,6 +177,20 @@ export function runAfterResponse(label: string, work: () => Promise<unknown>): v
   }
 }
 
+/** Confirmation email to the person who booked (WEB-079). Not gated by text consent: it is a receipt for their own booking. */
+async function emailCustomer(b: DemoBooking, kind: CustomerEmailKind): Promise<boolean> {
+  if (!b.email) return false;
+  const locale = localeOf(b);
+  const type = typeOf(b);
+  const link = kind === "cancelled" ? `${appUrl()}/demo-shop` : manageUrl(b.token);
+  const { subject, text: body } = buildCustomerEmail({ kind, name: b.name, startsAt: b.starts_at, type, locale, manageUrl: link });
+  const attachments =
+    kind === "cancelled"
+      ? undefined
+      : [{ filename: "appointment.ics", content: Buffer.from(buildIcs({ uid: b.token, startsAt: b.starts_at, type, locale, manageUrl: link, sequence: kind === "rescheduled" ? Math.floor(Date.now() / 1000) : 0 })).toString("base64") }];
+  return sendEmail({ to: [b.email], replyTo: CUSTOMER_REPLY_TO, subject, text: body, attachments });
+}
+
 // ── Texts ────────────────────────────────────────────────────────────
 /** `body` is built lazily so no short link is made for a text that will not go out. */
 async function text(b: DemoBooking, kind: string, build: (c: TextContext) => string): Promise<boolean> {
@@ -269,6 +284,7 @@ export async function createBooking(input: {
       : "On your Cal.com calendar: NO. Cal.com could not be reached, add this call by hand.";
   // The visitor is answered now; the text and the owner email follow (each guarded and logged).
   runAfterResponse("booking text", () => text(booking, "booked", bookedText));
+  runAfterResponse("booking customer email", () => emailCustomer(booking, "booked"));
   runAfterResponse("booking email", () =>
     sendEmail({
       to: notifyRecipients(),
@@ -326,6 +342,7 @@ export async function cancelBooking(token: string): Promise<{ booking: DemoBooki
   const booking = await save(b, { status: "cancelled" });
   const what = typeOf(b) === "appt_30" ? "30-minute appointment" : "call";
   runAfterResponse("cancel text", () => text(booking, "cancelled", cancelledText));
+  runAfterResponse("cancel customer email", () => emailCustomer(booking, "cancelled"));
   runAfterResponse("cancel email", () =>
     sendEmail({
       to: notifyRecipients(),
@@ -359,6 +376,7 @@ export async function rescheduleBooking(token: string, startIso: string): Promis
   const booking = await save(b, { starts_at: iso, cal_uid: calUid, status: "confirmed", reminders_sent: [], created_at: now.toISOString() });
   if (booking.short_code) await extendShortLink(booking.short_code, linkExpiry(booking)).catch(() => undefined);
   runAfterResponse("reschedule text", () => text(booking, "rescheduled", rescheduledText));
+  runAfterResponse("reschedule customer email", () => emailCustomer(booking, "rescheduled"));
   runAfterResponse("reschedule email", () =>
     sendEmail({
       to: notifyRecipients(),
