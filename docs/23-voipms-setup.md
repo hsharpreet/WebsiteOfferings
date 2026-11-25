@@ -4,7 +4,7 @@ Plain steps in the VoIP.ms portal (voip.ms). Do them once. Menu names can shift 
 words in quotes are what to look for. Never paste passwords into chat or Git.
 
 Your three values already live in `/opt/bookfront/.env`: `VOIPMS_API_USER`, `VOIPMS_API_PASSWORD`,
-`VOIPMS_DID`. `VOIPMS_DID` was commented out earlier on 2026-11-25 and has been on again since that day's deploy. The 15-minute demo texts stay on Twilio. The 30-minute demo texts use VoIP.ms. One new value is needed, see step d: `VOIPMS_CALLBACK_SECRET`.
+`VOIPMS_DID`. `VOIPMS_DID` was commented out earlier on 2026-11-25 and has been on again since that day's deploy. The 15-minute demo texts stay on Twilio. The 30-minute demo texts use VoIP.ms. The callback secret `VOIPMS_CALLBACK_SECRET` is also set (see d).
 
 ## a) Calls to your number: softphone first, voicemail if you don't pick up
 
@@ -30,25 +30,30 @@ Your three values already live in `/opt/bookfront/.env`: `VOIPMS_API_USER`, `VOI
 
 ## d) The text callback (so STOP and START work)
 
-1. Make a long random secret (30+ letters and numbers). Put it in `/opt/bookfront/.env` as `VOIPMS_CALLBACK_SECRET=<secret>`. Restart is needed: `docker compose up -d` in `/opt/bookfront` (HQ can do this).
-2. "DID Numbers" → edit the number → "Message Service (SMS/MMS)" → "URL Callback". Paste, with your real secret in place:
+Paste this URL into "URL Callback" as is. Replace only `YOUR_SECRET` (the value of `VOIPMS_CALLBACK_SECRET` in `/opt/bookfront/.env`). Leave `{FROM}`, `{TO}`, `{MESSAGE}`, `{ID}` exactly as written; VoIP.ms fills them in. Leave any separate from/to/message/ID boxes empty.
 
-   `https://bookfront.ca/api/sms/voipms?secret=YOUR_SECRET&from={FROM}&to={TO}&message={MESSAGE}&id={ID}`
+`https://bookfront.ca/api/sms/voipms?secret=YOUR_SECRET&from={FROM}&to={TO}&message={MESSAGE}&id={ID}`
 
-3. Tick "Enable URL callback" (a GET request). Save.
-4. Test: text STOP from your cell to the number. You should get "You're unsubscribed…" back. Then text START.
-   (Check the placeholder names `{FROM}`, `{TO}`, `{MESSAGE}`, `{ID}` match the list shown next to the box. If VoIP.ms shows different names, use those.)
+Enable URL callback (a GET request) and save.
 
-## e) Allow the server to use the API
+How to test: text STOP from your cell to the number. You should get "Bookfront: You're unsubscribed…". Text START and you should get "You're opted back in…". (STOP records you as opted out, so text START afterwards.)
 
-1. Main Menu → "SOAP and REST/JSON API". Tick "Enable API". Set the API password (this is `VOIPMS_API_PASSWORD`, not your login).
-2. "Enable IP Address": add **72.61.11.37** (the VPS) and click "Save IP Addresses". Optionally add your home IP for tests.
-3. Under "Account Settings" → "Low Balance" turn on the email alert, and put a few dollars on the account; texts and calls are pre-paid.
+Fixed 2026-11-25: replies were failing because the server sent the API call in a format VoIP.ms answered with an XML error. The code now sends it the way VoIP.ms accepts.
+
+## e) API and balance
+
+Still to do: put a few dollars on the account (texts and calls are pre-paid) and turn on "Account Settings" → "Low Balance" email.
+
+## Done
+
+- API enabled, API password set (`VOIPMS_API_PASSWORD`), server IP 72.61.11.37 allowed.
+- Callback URL set with the secret from `/opt/bookfront/.env`; VoIP.ms reaches us and gets `ok` (checked 2026-11-25).
+- `VOIPMS_DID` is on live since 2026-11-25.
 
 ## Check list when finished
 
 - [ ] Calling your 403 number rings the Mac softphone; no answer goes to voicemail and an email arrives.
 - [ ] A text to the number arrives by email.
 - [ ] An outgoing call shows the 403 number.
-- [ ] STOP test worked.
+- [ ] STOP and START each got a reply (see d).
 - [ ] Tell HQ, and they run the live test (see the Result in `docs/requests/2026-11-24-0031-voipms-texts-calls.md`).

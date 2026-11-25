@@ -1,3 +1,5 @@
+> **Published 2026-11-25 ~16:20 UTC by HQ via API:** agent version 13 ("Hours + 2 calls 2026-11-25"), flow version 13 = block 1 + block 2 of `docs/retell-publish-2026-11-25.md`. Knowledge base: new text source `kb_source_b1cf6611f1b37c38` added, the 2026-11-17 source removed. (855) 772-2650 uses `latest_published`. Roll back: publish a new draft from version 12.
+
 # Bookfront AI Receptionist: agent setup
 
 > **Last updated 2026-11-25, matches `lib/pricing.ts` at commit 27abcd5. Ready to publish.** HQ publishes to Retell by API from `docs/retell-publish-2026-11-25.md` (the exact prompt and knowledge-base text). Source of truth: `lib/pricing.ts`. Run 19 added the OFFICE HOURS block (D-011 = B: always on, says it is closed outside Monday to Friday, 9 to 5 Alberta time, and still books).

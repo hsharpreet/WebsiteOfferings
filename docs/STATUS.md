@@ -4,6 +4,8 @@ _Last updated: 2026-11-25 by Grok (run 21, docs cleanup). Older entries are in G
 
 **Next step:** WEB-069 · step 1: HQ applies migration `0010_ai_lines_default_2.sql` after `0008` if that is missing, then deploys (`supabase/migrations/0010_ai_lines_default_2.sql`). Retell drafts are not published.
 
+**Run 22 (Claude, 2026-11-25):** WEB-070 VoIP.ms reply fix built (`lib/sms.ts` multipart), docs 23/24 updated, in Review, not deployed. Notion sync skipped: not run in this unattended session.
+
 ## Where things stand
 
 - bookfront.ca has been live since 2026-11-14. HQ deployed on 2026-11-25 at 15:51 UTC. That deploy included WEB-049, WEB-050, WEB-051, WEB-053, WEB-061, WEB-062, WEB-063, WEB-065 and WEB-066.

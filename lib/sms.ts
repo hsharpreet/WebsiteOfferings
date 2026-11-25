@@ -93,12 +93,23 @@ export async function sendSmsVoipms(to: string, body: string): Promise<SmsResult
   const ids: string[] = [];
   for (const message of splitForSms(body)) {
     try {
-      const res = await fetch(VOIPMS_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ api_username: user, api_password: password, method: "sendSMS", did, dst: e164.slice(2), message }),
-      });
-      const json = (await res.json()) as { status?: string; sms?: number | string };
+      // Multipart on purpose: VoIP.ms answers urlencoded POSTs with a SOAP XML fault.
+      const form = new FormData();
+      form.set("api_username", user);
+      form.set("api_password", password);
+      form.set("method", "sendSMS");
+      form.set("did", did);
+      form.set("dst", e164.slice(2));
+      form.set("message", message);
+      const res = await fetch(VOIPMS_URL, { method: "POST", body: form });
+      const text = await res.text();
+      let json: { status?: string; sms?: number | string };
+      try {
+        json = JSON.parse(text) as { status?: string; sms?: number | string };
+      } catch {
+        console.error("[sms] voipms non-JSON reply", res.status, text.slice(0, 80).replace(password, "***"));
+        return { ok: false, error: "bad_reply" };
+      }
       if (!res.ok || json.status !== "success") {
         console.error("[sms] voipms refused", res.status, json.status);
         return { ok: false, error: json.status ?? String(res.status) };

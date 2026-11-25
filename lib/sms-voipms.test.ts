@@ -21,11 +21,18 @@ describe("sendSmsVoipms", () => {
     expect(r).toEqual({ ok: true, sid: "987" });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://voip.ms/api/v1/rest.php");
-    const p = new URLSearchParams(init.body as URLSearchParams);
+    expect(init.body).toBeInstanceOf(FormData);
+    expect(init.headers).toBeUndefined();
+    const p = init.body as FormData;
     expect(p.get("method")).toBe("sendSMS");
     expect(p.get("did")).toBe("4035550123");
     expect(p.get("dst")).toBe("4035550199");
     expect(p.get("message")).toBe("Bookfront: hello");
+  });
+
+  it("returns bad_reply for a non-JSON (XML) reply without throwing", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('<?xml version="1.0"?><soap:Fault/>', { status: 200 })));
+    expect(await sendSmsVoipms("403-555-0199", "hi")).toEqual({ ok: false, error: "bad_reply" });
   });
 
   it("reports VoIP.ms errors without throwing", async () => {
@@ -52,7 +59,7 @@ describe("sendSmsVoipms", () => {
     vi.stubGlobal("fetch", fetchMock);
     await sendSmsVoipms("403-555-0199", "word ".repeat(50));
     expect(fetchMock.mock.calls.length).toBeGreaterThan(1);
-    for (const [, init] of fetchMock.mock.calls) expect(new URLSearchParams(init.body as URLSearchParams).get("message")!.length).toBeLessThanOrEqual(160);
+    for (const [, init] of fetchMock.mock.calls) expect((init.body as FormData).get("message")!.toString().length).toBeLessThanOrEqual(160);
   });
 
   it("picks the sender from the appointment type, not from which keys are set", () => {
@@ -80,7 +87,7 @@ describe("sendSmsVoipms", () => {
     const appt = await sendDemoSms("+14035550199", "thirty", "appt_30");
     expect(appt).toEqual({ ok: true, sid: "55" });
     expect(String(fetchMock.mock.calls[1][0])).toContain("voip.ms");
-    const posted = new URLSearchParams(fetchMock.mock.calls[1][1].body as URLSearchParams);
+    const posted = fetchMock.mock.calls[1][1].body as FormData;
     expect(posted.get("method")).toBe("sendSMS");
     expect(posted.get("did")).toBe("4035550123");
   });

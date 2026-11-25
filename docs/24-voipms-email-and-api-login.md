@@ -1,6 +1,8 @@
 # 24. VoIP.ms: question email (D-008) and fixing the API login (2026-11-24)
 
-## 1. Email to send (Grok checked the VoIP.ms docs; they don't answer this, so we ask)
+History only, both done: section 1 (email) **sent 2026-11-25**; section 2 (API login) **fixed 2026-11-24**.
+
+## 1. Email (sent 2026-11-25) (Grok checked the VoIP.ms docs; they don't answer this, so we ask)
 **To:** sms@voip.ms (cc support@voip.ms) · **From:** the email on the VoIP.ms account
 **Subject:** Automated appointment texts for our small-business customers: is this allowed?
 
@@ -28,7 +30,7 @@
 > Thank you,
 > Harpreet Singh, Director, Tru Agentic AI Inc. (Bookfront)
 
-## 2. Fixing the API login (VoIP.ms says "Username or Password is incorrect")
+## 2. API login (fixed 2026-11-24; VoIP.ms had said "Username or Password is incorrect")
 VoIP.ms has **three different secrets**. Only two go into our server:
 | Secret | Where it's used | Goes in `.env` as |
 |---|---|---|
