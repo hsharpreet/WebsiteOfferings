@@ -35,7 +35,7 @@ Format (agents copy this exactly):
 - Context: Northline and Stillwater are display demos with no real booking behind them. The only real booking is /demo-shop (Cal.com + `demo_bookings`), so the texts were wired there, with the business name "Bookfront Demo Shop". Without VOIPMS_* keys the demo shop keeps texting through Twilio, as before.
 - Options: A) Keep /demo-shop (built) · B) Make a real booking behind Northline Barbers (a bigger build) so the text says "Northline Barbers"
 - Recommendation: A for launch; B only if the call script needs the barbershop story.
-- Answer:
+- Answer: 2026-11-24, owner: "demo-shop is already connected to twilio and it's up and running and why even change that … we can also make another section for different kinds of appointments. It could be 30 minutes each appointment, and then those can be connected with VoIP.ms." → Keep the existing 15-min call booking on Twilio. Add a second appointment type on the same /demo-shop page (30-minute appointments) whose texts go through VoIP.ms (run 11).
 
 ### D-006 Stripe prices for the new AI tile ($2,000 + $450/mo)? (card WEB-039)
 - Asked: 2026-11-23 by lead
