@@ -130,3 +130,8 @@ Add the live IDs from the table above, plus `STRIPE_COUPON_CHRISTMAS=CHRISTMAS-S
 - **Custom domain** for Checkout (for example `pay.bookfront.ca`): a paid Stripe add-on, about
   US$10 a month, plus two DNS records at whc.ca. Not needed to launch.
 - **Tax:** Stripe Tax is off and no GST number is set. Ask the accountant when to register.
+
+## 2026-11-24: new pricing (HQ, owner approved)
+- **Created (live):** `price_1UfV2KGWsxNM1ILCu8XxSdOz`, 100 extra AI minutes, $29 CAD one-time, on product `prod_VcfvuyFTu0WLDm`. Put it in `STRIPE_PRICE_AI_EXTRA_MINUTES` in `/opt/bookfront/.env` **when the new pricing goes live**.
+- **Archive on the day the new pricing goes live (not before; the live site still sells them):** `price_1UdfZgGWsxNM1ILCz2ivpoM4` (500 minutes $149), `STRIPE_PRICE_AI_PREMIUM` (`price_1UbQZAGWsxNM1ILCbXQ3WbUX`, $49/mo), `STRIPE_PRICE_ANIMATED` ($10/mo). Then remove those env vars.
+- The AI tile ($2,000 + $450/mo) uses the existing AI ($1,500/$400) + phone bookings ($500/$50) prices, so no new monthly price is needed. Text packs are billed at month end (no price ID).
