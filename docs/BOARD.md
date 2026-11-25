@@ -41,10 +41,10 @@ kanban-plugin: basic
 ## Waiting on You
 
 - [ ] WEB-058 Demo: AI receptionist + booking + text, end to end. A caller books, reschedules or cancels by phone with a demo AI agent (Retell, the same Cal.com tools as WEB-027), the booking lands in the demo shop, and the caller gets the VoIP.ms text "Bookfront: <shop>. ..." with the confirm/change link. Test it first, then adjust pricing if needed (owner, 2026-11-24). Starts after the VoIP.ms go-live (WEB-043); builds toward WEB-014 — waiting D-010
-- [ ] WEB-052 [design] Owner picks a palette (D-009). Proposal: docs/research/2026-11-24-palette-options.md and docs/research/palette-preview/index.html. Recommend C, warm paper and brass, body 18px. Do not apply until they choose. Then the site-wide pass and Stripe branding — request: docs/requests/2026-11-24-pricing-and-site-overhaul.md (#5)
 
 ## Review
 
+- [x] WEB-052 [design] Light/dark Bookfront theme (Option C warm paper + brass light, Option B Townhome stone dark, 18 px body scale, header toggle beside Language with device default + localStorage + no-flash, EN/FR/ES, demo sites `/s/*` and `/demo-shop` isolated) + 200 min/mo (+100 bonus with CHRISTMAS) fix across quote, summary, `/pricing`, emails, legal/i18n and tests — built 2026-11-24 (run 8, Antigravity). Lint 0 errors, tsc clean, 277 tests, build green, 12 screenshots in `docs/test-reports/2026-11-24-theme/`. Left: owner visual check, Stripe branding, and deploy — request: docs/requests/2026-11-24-r8-theme-toggle-antigravity.md
 - [ ] WEB-054 Update Bookfront's own AI receptionist (Retell agent prompt) with the new pricing — drafts match the call sheet (run 5/6), docs only. Left: HQ publishes to Retell with the owner. Not published.
 - [x] WEB-049 /pricing 3-column table + order aside, other pages stripped of prices — built Run 4; Run 6 removed the leftover AI-page prices, the live-reviews extra and the "calls at once" line outside /pricing. Playwright 1280/380 not run. Spec: docs/specs/WEB-049-pricing-page.md
 - [x] WEB-050 Pricing rules in code (packs $5/100 texts, $29/100 min, coupon excludes packs, premium/animated unpriced, refund wording EN/FR/ES) — built Run 4; no live Stripe, see Result in docs/requests/2026-11-24-r4-pricing-claude.md

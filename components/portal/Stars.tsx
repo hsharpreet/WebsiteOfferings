@@ -75,6 +75,7 @@ export function Stars() {
   return (
     <canvas
       ref={ref}
+      className="portal-stars"
       aria-hidden
       style={{
         position: "fixed",

@@ -99,7 +99,7 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
       {ai && !web && (
         <div className="leads-price-block">
           <strong>{PLAN_NAMES.ai}</strong>
-          <p>Regular: setup {money(AI_TILE.setup)}, then {money(AI_TILE.monthly)} a month. Phone bookings and {AI_TILE.texts} texts are included. {AI.baseMinutes} minutes + {AI.bonusMinutes} bonus, own toll-free number.</p>
+          <p>Regular: setup {money(AI_TILE.setup)}, then {money(AI_TILE.monthly)} a month. Phone bookings and {AI_TILE.texts} texts are included. {AI.baseMinutes} minutes a month (+{AI.bonusMinutes} bonus with CHRISTMAS), own toll-free number.</p>
           <p className="leads-price-now">CHRISTMAS, paid for the year: {money(PREPAID_YEAR.aiAlone)} today, then {money(AI_TILE.monthly)} a month from month {m + 1}.</p>
           <p>Premium AI and custom agents: {CUSTOM_PRICING_TEXT.toLowerCase()}. Past the minutes: {AI.extraPackMinutes} for {money(AI.extraPackPrice)} (packs are never discounted).</p>
         </div>
@@ -108,7 +108,7 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
         <div className="leads-price-block">
           <strong>{PLAN_NAMES.ai}, with a website</strong>
           <p>Quote the website first. Together, setup is {money(BUNDLE_SETUP.basicAi)} with the business website, or {money(BUNDLE_SETUP.bookingAi)} with online booking. The AI part is {money(AI.bundleMonthly)} a month with a website.</p>
-          <p>{AI.baseMinutes} minutes + {AI.bonusMinutes} bonus. Premium AI and custom agents: {CUSTOM_PRICING_TEXT.toLowerCase()}. Past the minutes: {AI.extraPackMinutes} for {money(AI.extraPackPrice)}.</p>
+          <p>{AI.baseMinutes} minutes a month (+{AI.bonusMinutes} bonus with CHRISTMAS). Premium AI and custom agents: {CUSTOM_PRICING_TEXT.toLowerCase()}. Past the minutes: {AI.extraPackMinutes} for {money(AI.extraPackPrice)}.</p>
         </div>
       )}
       <div className="leads-price-block">

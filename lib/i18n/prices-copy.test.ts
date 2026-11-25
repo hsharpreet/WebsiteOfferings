@@ -59,6 +59,11 @@ describe("price copy (WEB-034, ADR 0021)", () => {
       expect(intakeCopy[l].lines.aiSetup.startsWith(intakeCopy[l].planNames.ai)).toBe(true);
       expect(intakeCopy[l].lines.aiBundle.startsWith(intakeCopy[l].planNames.ai)).toBe(true);
       expect(intakeCopy[l].lines.aiAlone.startsWith(intakeCopy[l].planNames.ai)).toBe(true);
+      expect(intakeCopy[l].linesCode.aiBundle.startsWith(intakeCopy[l].planNames.ai)).toBe(true);
+      expect(intakeCopy[l].linesCode.aiAlone.startsWith(intakeCopy[l].planNames.ai)).toBe(true);
+      expect(intakeCopy[l].lines.aiAlone).toContain("200");
+      expect(intakeCopy[l].lines.aiAlone).not.toContain("100");
+      expect(intakeCopy[l].linesCode.aiAlone).toContain("200 + 100");
     }
   });
 

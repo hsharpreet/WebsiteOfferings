@@ -72,7 +72,7 @@ export function DemoShopView() {
   };
 
   return (
-    <PortalShell>
+    <PortalShell demoShop>
       <PageIntro
         title="Try it yourself: the texts and the Custom AI Receptionist"
         lead="Two demos on one page. Book a call and get the texts your clients would get, or phone our Custom AI Receptionist and hear it answer. Both are real."

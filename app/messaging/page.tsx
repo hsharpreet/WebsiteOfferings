@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PRICING } from "@/lib/pricing";
 import { LegalLine } from "@/components/legal/LegalLine";
+import { ThemeSwitch } from "@/components/portal/ThemeSwitch";
 import {
   BOOKFRONT_HELP_REPLY,
   BOOKFRONT_OPT_IN_CONFIRMATION,
@@ -38,7 +39,10 @@ export default function MessagingPage() {
       </div>
       <header className="portal-nav">
         <Link href="/" className="display text-xl text-ice">Bookfront</Link>
-        <a href={PRICING.phoneHref} className="text-sm text-ice">{PRICING.phoneDisplay}</a>
+        <div className="flex items-center gap-3">
+          <a href={PRICING.phoneHref} className="text-sm text-ice">{PRICING.phoneDisplay}</a>
+          <ThemeSwitch />
+        </div>
       </header>
 
       <main className="legal-wrap">
@@ -89,7 +93,7 @@ export default function MessagingPage() {
             <strong>one optional checkbox that is empty by default</strong>. You get texts only if you tick it,
             and you can sign up without ticking it. The checkbox reads:
           </p>
-          <blockquote className="mt-3 border-l-2 border-white/40 pl-4 text-sm">
+          <blockquote className="mt-3 border-l-2 border-[var(--frost-edge)] pl-4 text-sm">
             &ldquo;{BOOKFRONT_SMS_OPT_IN}&rdquo; Terms · Privacy · Messaging
           </blockquote>
           <p className="mt-3">
@@ -100,7 +104,7 @@ export default function MessagingPage() {
             <img
               src="/twilio/sms-opt-in-unticked.png"
               alt="The first screen of the bookfront.ca/request sign-up form: name, email and mobile phone fields, an empty optional SMS checkbox below the phone number, and a Continue button."
-              className="block h-auto w-full rounded-lg border border-white/20 bg-white"
+              className="block h-auto w-full rounded-lg border border-[var(--frost-edge)] bg-white"
             />
           </a>
           <p className="mt-2 text-sm">
@@ -124,7 +128,7 @@ export default function MessagingPage() {
             7 days, 3 days and 1 day before, and a notice if you move or cancel it. Up to 6 texts for one booking.
             Cancelling the call stops the reminders. The checkbox reads:
           </p>
-          <blockquote className="mt-3 border-l-2 border-white/40 pl-4 text-sm">&ldquo;{DEMO_SMS_CONSENT}&rdquo;</blockquote>
+          <blockquote className="mt-3 border-l-2 border-[var(--frost-edge)] pl-4 text-sm">&ldquo;{DEMO_SMS_CONSENT}&rdquo;</blockquote>
           <ul className="mt-3 grid list-disc gap-2 pl-5">
             <li>{bookedText(DEMO_SAMPLE)}</li>
             <li>{reminderText("3d", DEMO_SAMPLE)}</li>

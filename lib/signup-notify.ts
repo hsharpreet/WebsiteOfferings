@@ -1,3 +1,5 @@
+import { AI_RECEPTIONIST as AI } from "@/lib/pricing";
+
 /**
  * Turns a paid Stripe Checkout Session into the sign-up record we email to ourselves and send to
  * the tracker (a spreadsheet, through SIGNUP_WEBHOOK_URL). Pure: no network, no env reads.
@@ -164,6 +166,12 @@ export function signupLines(record: SignupRecord): string[] {
 
 export function buildSignupEmail(record: SignupRecord): { subject: string; text: string } {
   const test = record.mode === "test" ? "[TEST] " : "";
+  const hasAI = record.ordered.includes("Custom AI Receptionist");
+  const aiMinutesLine = !hasAI
+    ? []
+    : record.code === "CHRISTMAS"
+      ? [`AI minutes: ${AI.baseMinutes} + ${AI.bonusMinutes} bonus with CHRISTMAS (${AI.baseMinutes + AI.bonusMinutes} min/mo)`]
+      : [`AI minutes: ${AI.baseMinutes} min/mo`];
   return {
     subject: customerSubject(record),
     text: [
@@ -171,6 +179,7 @@ export function buildSignupEmail(record: SignupRecord): { subject: string; text:
       "Their build details (team, hours, services) follow in a second email with this same subject. That one repeats everything below, so it is the one to keep.",
       "",
       ...signupLines(record),
+      ...aiMinutesLine,
     ].join("\n"),
   };
 }

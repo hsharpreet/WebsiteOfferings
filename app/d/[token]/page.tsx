@@ -19,7 +19,7 @@ const KIND_LABEL: Record<ReminderKind, string> = { "7d": "7 days before", "3d": 
 
 function Missing() {
   return (
-    <PortalShell>
+    <PortalShell demoShop>
       <section className="portal-section portal-spread">
         <div className="pane ds-card">
           <h1 className="ds-service">We can&apos;t find that booking</h1>

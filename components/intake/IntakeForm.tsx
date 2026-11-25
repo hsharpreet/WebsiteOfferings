@@ -348,7 +348,7 @@ function Choice({ selected, onClick, children }: { selected: boolean; onClick: (
       type="button"
       aria-pressed={selected}
       className="pane p-4 text-left w-full"
-      style={selected ? { borderColor: "rgba(255,77,94,0.55)", boxShadow: "0 0 0 1px rgba(255,77,94,0.35)" } : undefined}
+      style={selected ? { borderColor: "var(--accent)", boxShadow: "0 0 0 2px var(--accent)" } : undefined}
       onClick={onClick}
     >
       {children}
@@ -391,9 +391,12 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  * A quote line's label in this language, with "× 3" for several extra team members. Once the
  * business name is known, the AI lines read "Custom AI receptionist for {name}" (Harry, 2026-11-19).
  */
-function lineLabel(c: ReturnType<typeof useIntakeCopy>, l: AnyQuoteLine, business: string): string {
+function lineLabel(c: ReturnType<typeof useIntakeCopy>, l: AnyQuoteLine, business: string, codeApplied = false): string {
   const biz = business.trim();
-  const base = c.lines[l.key];
+  const base =
+    codeApplied && l.key === "aiBundle" ? c.linesCode.aiBundle
+    : codeApplied && l.key === "aiAlone" ? c.linesCode.aiAlone
+    : c.lines[l.key];
   const text = biz && base.startsWith(c.planNames.ai) ? c.aiFor(biz) + base.slice(c.planNames.ai.length) : base;
   return `${text}${(l.quantity ?? 1) > 1 ? ` × ${l.quantity}` : ""}`;
 }
@@ -668,10 +671,14 @@ function PlanSummary({ data, patch }: StepProps) {
   const next = firstMonthlyCharge(q, today);
   const includes = [
     q.textsMonthly > 0 ? c.sum.texts(q.textsMonthly) : "",
-    q.aiMinutesMonthly > 0 ? c.sum.minutes(AI.baseMinutes, AI.bonusMinutes) : "",
+    q.aiMinutesMonthly > 0
+      ? q.codeApplied
+        ? c.sum.minutesCode(AI.baseMinutes, AI.bonusMinutes)
+        : c.sum.minutes(AI.baseMinutes)
+      : "",
   ].filter(Boolean);
   /** Every line of the order with its own price: setups, then monthly fees per month. */
-  const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName);
+  const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName, q.codeApplied);
   const lines = [
     ...q.allDueNowLines.map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "" })),
     ...q.allMonthlyLines.map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "/mo" })),
@@ -1251,7 +1258,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const months = quote.prepaidMonths;
   const nextCharge = longDate(firstMonthlyCharge(quote), c.dateLocale);
   /** A line's label in this language, with "× 3" for several extra team members. */
-  const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName);
+  const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName, quote.codeApplied);
   // Today: one-time lines, then each monthly line for the first month, or for the 12 prepaid months.
   const todayLines = [
     ...quote.allDueNowLines.map((l) => ({ label: label(l), regular: l.regular, payable: l.payable })),
@@ -1305,11 +1312,11 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
       <div className="pane p-4 mb-4">
         <QuoteBlock title={t.today(longDate(new Date(), c.dateLocale))} lines={todayLines} regular={quote.todayRegular} payable={quote.todayPayable} suffix=""
           discount={quote.codeApplied ? cents(quote.todayRegular - quote.todayPayable) : 0} />
-        <div className="h-px bg-white/10 my-3" />
+        <div className="h-px bg-[var(--frost-edge)] my-3" />
         <QuoteBlock title={t.monthlyFrom(nextCharge)} lines={monthlyLines} regular={quote.monthlyLater} payable={quote.monthlyLater} suffix="/mo" />
         <p className="text-chrome text-xs mt-3 m-0">
           {t.next} <strong className="text-ice">{nextCharge}</strong>{t.nextAfter}
-          {hasAI && t.aiMinutes}
+          {hasAI && (quote.codeApplied ? t.aiMinutesCode : t.aiMinutes)}
           {quote.textsMonthly > 0 && t.texts(quote.textsMonthly)}
         </p>
         <p className="text-chrome text-xs mt-2 m-0">
@@ -1409,7 +1416,7 @@ function QuoteBlock({
           <span className="shrink-0 intake-saved">−{c.$(discount)}</span>
         </div>
       )}
-      <div className="flex justify-between mt-2 pt-2 border-t border-white/10">
+      <div className="flex justify-between mt-2 pt-2 border-t border-[var(--frost-edge)]">
         <span className="text-ice font-semibold text-sm">{c.s5.total}</span>
         <span className={`font-semibold ${payable !== regular ? "intake-saved" : "text-ice"}`}>
           {payable !== regular && (

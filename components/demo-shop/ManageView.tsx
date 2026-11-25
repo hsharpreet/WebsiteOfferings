@@ -74,7 +74,7 @@ export function ManageView({ data }: { data: ManageData }) {
   const open = !cancelled && !data.over;
 
   return (
-    <PortalShell>
+    <PortalShell demoShop>
       <section className="portal-section portal-spread">
         <div className="pane ds-card">
           <p className="ds-shop">{DEMO_SHOP.name}</p>

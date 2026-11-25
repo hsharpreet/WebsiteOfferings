@@ -32,10 +32,10 @@ export function TenantSitePage({ site }: { site: TenantSite }) {
   const { locale } = useLocale();
   const shown = useMemo(() => localizeDemo(site, locale), [site, locale]);
   const partial = !demoHasLocale(site.slug, locale);
-  const themeClass = KIND_THEME[shown.kind] ?? "";
+  const themeClass = KIND_THEME[shown.kind] ?? "theme-barber";
   if (shown.simple) return <SimpleSitePage site={{ ...shown, simple: shown.simple }} />;
   return (
-    <div className={themeClass}>
+    <div className={`tenant-site-root ${themeClass}`}>
     <BookingProvider site={shown}>
       <div className="backdrop" aria-hidden>
         <div className="glow glow-red" />

@@ -65,7 +65,7 @@ export const PLAYBOOK: PlaybookSection[] = [
       { q: "Quick facts", lines: [
         `Website with booking: ${m(PRICING.setupRegular)} setup, then ${m(PRICING.monthlyRegular)} a month. ${m(PREPAID_YEAR.booking)} with CHRISTMAS.`,
         `Custom AI Receptionist: ${m(AI_TILE.setup)} setup, then ${m(AI_TILE.monthly)} a month. ${m(PREPAID_YEAR.aiAlone)} with CHRISTMAS.`,
-        `AI includes booking, ${SMS_ALLOWANCE.included} texts, and ${AI.baseMinutes} minutes + ${AI.bonusMinutes} bonus a month.`,
+        `AI includes booking, ${SMS_ALLOWANCE.included} texts, and ${AI.baseMinutes} minutes a month (+${AI.bonusMinutes} bonus with CHRISTMAS).`,
         `More minutes: ${PACKS.minutes.size} for ${m(PACKS.minutes.price)}. More texts: ${PACKS.texts.size} for ${m(PACKS.texts.price)}.`,
         `Premium AI, custom agents, animations, video: ${CUSTOM_PRICING_TEXT.toLowerCase()}. Hand to Harpreet.`,
         "Ready in 5 to 10 business days. No contract.",

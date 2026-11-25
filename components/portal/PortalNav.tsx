@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { ThemeSwitch } from "@/components/portal/ThemeSwitch";
 import { usePagesCopy } from "@/lib/i18n/context";
 
 /**
@@ -66,6 +67,7 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
       </nav>
       <div className="portal-nav-tools">
         <LanguageSwitch />
+        <ThemeSwitch />
       </div>
       {showRequest && (
         <div className="portal-nav-actions">

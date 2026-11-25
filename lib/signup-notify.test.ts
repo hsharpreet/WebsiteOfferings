@@ -65,11 +65,19 @@ describe("buildSignupRecord", () => {
 });
 
 describe("buildSignupEmail", () => {
-  it("marks test payments and leaves out empty fields", () => {
+  it("marks test payments, includes AI minutes with CHRISTMAS, and leaves out empty fields", () => {
     const { subject, text } = buildSignupEmail(buildSignupRecord(session));
     expect(subject).toContain("[TEST] New customer: Northline Barber Co.");
     expect(text).toContain("Phone: (403) 555-0123");
+    expect(text).toContain("AI minutes: 200 + 100 bonus with CHRISTMAS (300 min/mo)");
     expect(text).not.toContain("Instagram:");
+  });
+
+  it("lists 200 min/mo for AI orders without CHRISTMAS", () => {
+    const noCode = buildSignupRecord({ ...session, metadata: { ...session.metadata, christmas: "no" } });
+    const { text } = buildSignupEmail(noCode);
+    expect(text).toContain("AI minutes: 200 min/mo");
+    expect(text).not.toContain("bonus with CHRISTMAS");
   });
 });
 

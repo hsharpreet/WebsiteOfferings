@@ -10,10 +10,12 @@ import { Stars } from "@/components/portal/Stars";
 /**
  * The frame every marketing page shares, so the look stays consistent across pages:
  * the shop-photo field, stars, colour glows and grain behind; offer bar + nav on top; footer below.
+ * When `demoShop` is true (/demo-shop and /d/*), the demo-shop keeps its own theme while only
+ * the Bookfront header and footer chrome follow the light/dark switch (WEB-052).
  */
-export function PortalShell({ children }: { children: ReactNode }) {
+export function PortalShell({ children, demoShop = false }: { children: ReactNode; demoShop?: boolean }) {
   return (
-    <div className="bookfront-portal contents">
+    <div className={demoShop ? "bookfront-portal theme-barber demo-shop-scope min-h-screen" : "bookfront-portal contents"}>
       <ShopField />
       <Stars />
       <div className="backdrop backdrop-clear" aria-hidden>
@@ -25,14 +27,16 @@ export function PortalShell({ children }: { children: ReactNode }) {
       </div>
       <div className="grain" aria-hidden />
 
-      <div className="portal-top">
+      <div className={demoShop ? "portal-top bookfront-chrome" : "portal-top"}>
         <OfferBar />
         <PortalNav />
       </div>
 
       <main className="relative z-10">{children}</main>
 
-      <PortalFooter />
+      <div className={demoShop ? "bookfront-chrome relative z-10" : "contents"}>
+        <PortalFooter />
+      </div>
     </div>
   );
 }

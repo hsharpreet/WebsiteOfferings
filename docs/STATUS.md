@@ -1,8 +1,10 @@
 # Status
 
-_Last updated: 2026-11-24 by lead (run 3, palette proposal). Older entries are in Git history._
+_Last updated: 2026-11-24 by Antigravity (run 8, WEB-052 theme toggle + CHRISTMAS bonus-minutes fix). Older entries are in Git history._
 
-**Next step:** Owner picks a Bookfront palette, D-009, from `docs/research/palette-preview/index.html` (recommend C). Still open: D-008 · review WEB-049/050/051/055/056/057 · Stripe with HQ · publish WEB-054 · WEB-018. The consistency note is in `docs/reports/2026-11-24-consistency.md`.
+**Next step:** Owner reviews WEB-052 screenshots in `docs/test-reports/2026-11-24-theme/` and the 200 + 100-with-CHRISTMAS bonus-minutes fix (D-009 decided). Still open: D-008, D-010 · review WEB-049/050/051/052/055/056/057 · Stripe branding & prices with HQ · publish WEB-054 · WEB-018.
+
+- 2026-11-24 (run 8, Antigravity): WEB-052 built (Review) + CHRISTMAS bonus-minutes fix. Light mode = Option C (warm paper `#F6F0E6` + brass `#D8B678` with `#14110E` edge), Dark mode = Option B (Townhome stone `#14110E` + `#2A2118` + brass `#C4A265`), 18 px root scale (`html { font-size: 112.5% }`), header switch beside Language (`components/portal/ThemeSwitch.tsx`, `lib/theme.ts`, EN/FR/ES labels, `prefers-color-scheme` default, `localStorage` override, pre-paint no-flash script in `app/layout.tsx`). Demo sites under `/s/*` and `/demo-shop` keep their own themes and 16 px root scale while Bookfront chrome follows the toggle. Fixed Custom AI Receptionist included minutes across `lib/pricing.ts`, `IntakeForm.tsx`, emails, EN/FR/ES i18n, `/ai-receptionist`, `/leads`, and tests: 200 min/mo standard, +100 bonus min/mo with `CHRISTMAS` (300 total). Checked: `npm run lint` (0 errors, 1 pre-existing img warning in `CarScrollScene.tsx`), `npm run typecheck` (clean), `npm test` (277/277), `npm run build` (green, 45 pages), and 12 headless Chrome screenshots (`/`, `/pricing`, `/request` step 2 × light/dark × 1280/380 px, 0 horizontal overflow, toggle persistence and demo isolation verified) in `docs/test-reports/2026-11-24-theme/`. D-009 moved to Decided. Not deployed; no Stripe changes.
 
 - 2026-11-24 (run 8, dev): Ready had two cards and neither could be built. WEB-058 → Waiting on You (D-010: needs the VoIP.ms go-live and a new paid Retell agent). WEB-054 had its drafts done in run 5, so it moved to Review, waiting for HQ to publish. No code changed; no tests run. Review has no "needs QA" cards. D-009 is still unanswered. Not deployed.
 

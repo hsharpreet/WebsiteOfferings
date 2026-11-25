@@ -24,12 +24,27 @@ describe("customer emails", () => {
     expect(text).not.toMatch(/\n\n\n/);
   });
 
-  it("does not send an AI-only customer to the website details form", () => {
+  it("does not send an AI-only customer to the website details form, and lists 200 minutes without CHRISTMAS", () => {
     const ai = buildSignupRecord({ id: "cs_1", created: 1, livemode: false, amount_total: 1, currency: "cad", metadata: { plan: "ai_only" } });
     const { subject, text } = buildWelcomeEmail(ai, "https://bookfront.ca");
     expect(subject.startsWith("[TEST] ")).toBe(true);
     expect(text).not.toContain("/onboarding");
     expect(text).toContain("Hi there,");
+    expect(text).toContain("Included AI minutes: 200 minutes a month.");
+    expect(text).not.toContain("bonus minutes");
+  });
+
+  it("lists 200 + 100 bonus AI minutes (300) when ordered with CHRISTMAS", () => {
+    const aiXmas = buildSignupRecord({
+      id: "cs_2",
+      created: 1,
+      livemode: true,
+      amount_total: 296000,
+      currency: "cad",
+      metadata: { plan: "ai_only", christmas: "yes", prepaid_months: "12" },
+    });
+    const { text } = buildWelcomeEmail(aiXmas, "https://bookfront.ca");
+    expect(text).toContain("Included AI minutes: 200 minutes a month + 100 bonus minutes with CHRISTMAS (300 minutes a month).");
   });
 
   it("confirms the details arrived", () => {

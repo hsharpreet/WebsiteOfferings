@@ -24,7 +24,7 @@ export function SimpleSitePage({ site }: { site: TenantSite & { simple: SimpleLo
       : ({} as Record<string, string>);
   const style = { "--ss-accent": look.accent, "--ss-tint": look.tint, "--ss-ink": look.ink, ...readable } as Record<string, string> as CSSProperties;
   const page = (
-    <div className="ss" style={style}>
+    <div className="ss tenant-site-root" style={style}>
       {site.isDemo && <DemoPortalTop partial={false} />}
       <Header site={site} />
       <main id="top">

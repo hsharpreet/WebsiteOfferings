@@ -23,13 +23,6 @@ Format (agents copy this exactly):
 - Recommendation: A, because the text step cannot be tested before the VoIP.ms go-live, and a half-tested demo is no use on a sales call.
 - Answer:
 
-### D-009 Which Bookfront palette should we apply? (card WEB-052)
-- Asked: 2026-11-24 by lead (unattended)
-- Context: The live site feels dark and heavy (night navy and pole red). The colours they like are Velvet Nails and Townhomes. Three options, all WCAG AA, are in docs/research/2026-11-24-palette-options.md. Open docs/research/palette-preview/index.html in a browser to compare. Body type in the samples is 18px (the site is 16px today). Nothing on the site changes until this is answered.
-- Options: A) Velvet paper (blush page, wine text, rose button) · B) Townhome stone (warm dark page, cream text, brass button) · C) Warm paper and brass (Townhome cream page, brass button with a dark edge, Velvet wine for secondary text)
-- Recommendation: C, because it drops the heavy navy without making Bookfront look like only a nail salon. B if the site should stay dark.
-- Answer: 2026-11-24, owner: "I like color B and color C. I'm wondering if we could create a setting at the top to change the colors to dark mode and light mode." → Light mode = C, dark mode = B, with a switch in the header (follows the device setting by default). Being built in run 8 (docs/requests/2026-11-24-r8-theme-toggle-antigravity.md).
-
 ### D-008 May paying shops send booking texts through VoIP.ms, one number per shop? (card WEB-059)
 - Asked: 2026-11-24 by lead (unattended)
 - Context: VoIP.ms can shut off automated or bulk SMS, and the API cap is 100 texts a day. A shared 403 number would put every shop on one failure. Full note: docs/research/2026-11-24-voipms-sms-rules.md. The demo (WEB-043) can stay on the current number under that cap.
@@ -60,6 +53,13 @@ Format (agents copy this exactly):
 
 
 ## Decided
+
+### D-009 Which Bookfront palette should we apply? (card WEB-052)
+- Asked: 2026-11-24 by lead (unattended)
+- Context: The live site feels dark and heavy (night navy and pole red). The colours they like are Velvet Nails and Townhomes. Three options, all WCAG AA, are in docs/research/2026-11-24-palette-options.md. Body type in the samples is 18px (the site is 16px today).
+- Options: A) Velvet paper (blush page, wine text, rose button) · B) Townhome stone (warm dark page, cream text, brass button) · C) Warm paper and brass (Townhome cream page, brass button with a dark edge, Velvet wine for secondary text)
+- Recommendation: C, because it drops the heavy navy without making Bookfront look like only a nail salon. B if the site should stay dark.
+- Answer: 2026-11-24, owner: "I like color B and color C. I'm wondering if we could create a setting at the top to change the colors to dark mode and light mode." → Light mode = C (warm paper + brass), dark mode = B (Townhome stone), 18 px body scale, header switch beside Language (follows `prefers-color-scheme` by default, persisted in `localStorage`). Built in run 8 (`docs/requests/2026-11-24-r8-theme-toggle-antigravity.md`).
 
 ### D-002 Price of the AI receptionist tile now that texts are always included? (card WEB-039)
 - Asked: 2026-11-23 by lead

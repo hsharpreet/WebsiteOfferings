@@ -134,8 +134,9 @@ export const FIRST_MONTH = {
 
 /**
  * AI receptionist (Retell). Our cost is per minute (about C$0.16 Standard, C$0.22 Premium), so
- * the plan defines what is included: "200 minutes + 100 bonus" (300) a month on the Standard model.
- * Over 300: a 100-minute pack for $29 (PACKS), never discounted. Premium model and custom agents have
+ * the plan defines what is included: 200 minutes a month on the Standard model, plus 100 bonus
+ * minutes every month (300 in all) when ordered with the CHRISTMAS code (owner, 2026-11-24).
+ * Past the included minutes: a 100-minute pack for $29 (PACKS), never discounted. Premium model and custom agents have
  * no price (CUSTOM_PRICING_TEXT). Setup $1,500 alone (the tile adds Phone bookings: $2,000 / $450); with a website the AI setup line is the difference to the combined total
  * ($1,300 with the Business website -> $1,800; $1,250 with booking -> $2,250).
  */
@@ -159,17 +160,19 @@ export const AI_RECEPTIONIST = {
   firstMonth: round2(1500 + 500 + 400 + 50), // 2450
   /** @deprecated No discounted first month any more (prepaid year only). Use PREPAID_YEAR.aiAlone. */
   firstMonthLaunch: round2(launchPrice(2000) + launchPrice(450)),
-  /** Minutes included a month (baseMinutes + bonusMinutes). */
-  includedMinutes: 300,
-  /** The "200 minutes" part of the allowance, as marketed. */
+  /** Regular minutes included a month (without CHRISTMAS). */
+  includedMinutes: 200,
+  /** The base monthly allowance (200 minutes). */
   baseMinutes: 200,
-  /** The "+100 bonus" part of the allowance, as marketed. */
+  /** Extra bonus minutes included every month with the CHRISTMAS code (+100). */
   bonusMinutes: 100,
+  /** Total monthly minutes when ordered with CHRISTMAS (baseMinutes + bonusMinutes = 300). */
+  christmasMinutes: 300,
   /** Extra minutes are sold only as a pack (PACKS.minutes: 100 for $29), used after the included minutes. Never discounted. No per-minute overage. */
   extraPackMinutes: PACKS.minutes.size,
   extraPackPrice: PACKS.minutes.price,
-  /** Plain-language size of the allowance: minutes at a typical 2.5-minute call. */
-  includedCalls: 120,
+  /** Plain-language size of the regular allowance: 200 minutes at a typical 2.5-minute call. */
+  includedCalls: 80,
   /** Calls one business can have at once. Retell allows 20 per account across all customers (+US$8/mo each). */
   simultaneousCalls: 5,
   /** Our estimate of one full-time front-desk hire in Canada, for the comparison table. */
@@ -535,15 +538,20 @@ export function computeQuote(input: QuoteInput): Quote {
     }
   }
 
+  const aiMinutes = codeApplied ? ai.baseMinutes + ai.bonusMinutes : ai.baseMinutes;
+
   if (wantsAI) {
     // With a website the AI setup line is the difference to the combined setup total (BUNDLE_SETUP).
     const aiSetup = !withWebsite ? ai.setupFee : plan === "website_basic" ? ai.setupWithBasic : ai.setupWithBooking;
+    const aiMinLabel = codeApplied
+      ? `${ai.baseMinutes} + ${ai.bonusMinutes} bonus min a month`
+      : `${ai.baseMinutes} min a month`;
     dueNowLines.push(line("aiSetup", "Custom AI Receptionist: setup", aiSetup));
     if (aiBooking) dueNowLines.push(line("aiBookingSetup", `${AI_BOOKING.name}: setup`, AI_BOOKING.setupFee));
     monthlyLines.push(
       withWebsite
-        ? line("aiBundle", `Custom AI Receptionist (${ai.includedMinutes} min a month,${ai.bundleOffPercent}% off with a website)`, ai.bundleMonthly)
-        : line("aiAlone", `Custom AI Receptionist (${ai.includedMinutes} min a month)`, ai.regularMonthly),
+        ? line("aiBundle", `Custom AI Receptionist (${aiMinLabel}, ${ai.bundleOffPercent}% off with a website)`, ai.bundleMonthly)
+        : line("aiAlone", `Custom AI Receptionist (${aiMinLabel})`, ai.regularMonthly),
     );
     if (aiBooking) monthlyLines.push(line("aiBookingMonthly", `${AI_BOOKING.name} (${AI_BOOKING.texts} texts a month)`, AI_BOOKING.monthly));
   }
@@ -577,7 +585,7 @@ export function computeQuote(input: QuoteInput): Quote {
     yearSavings: round2(yearRegular - yearPayable),
     teamMembers,
     textsMonthly,
-    aiMinutesMonthly: wantsAI ? ai.includedMinutes : 0,
+    aiMinutesMonthly: wantsAI ? aiMinutes : 0,
     dueNowLines: dueNowLines.filter(isBaseQuoteLine),
     monthlyLines: monthlyLines.filter(isBaseQuoteLine),
     allDueNowLines: dueNowLines,

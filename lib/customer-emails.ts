@@ -3,7 +3,7 @@
  * details. Stripe sends the receipt separately. Pure: no network, no env reads.
  */
 import type { SignupRecord } from "@/lib/signup-notify";
-import { PRICING } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, PRICING } from "@/lib/pricing";
 
 const SIGN_OFF = [
   "",
@@ -19,6 +19,13 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
   const test = record.mode === "test" ? "[TEST] " : "";
   const name = record.owner_name.trim().split(/\s+/)[0] || "there";
   const website = record.ordered.includes("website");
+  const hasAI = record.ordered.includes("Custom AI Receptionist");
+  const christmas = record.code === "CHRISTMAS";
+  const aiMinutesLine = !hasAI
+    ? ""
+    : christmas
+      ? `Included AI minutes: ${AI.baseMinutes} minutes a month + ${AI.bonusMinutes} bonus minutes with CHRISTMAS (${AI.baseMinutes + AI.bonusMinutes} minutes a month).`
+      : `Included AI minutes: ${AI.baseMinutes} minutes a month.`;
   const detailsUrl = `${appUrl}/onboarding?session_id=${encodeURIComponent(record.stripe_session)}`;
   const lines = [
     `Hi ${name},`,
@@ -26,6 +33,7 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
     `Thank you for signing up${record.business_name ? ` ${record.business_name}` : ""} with Bookfront. We have your order and your payment.`,
     "",
     `You ordered: ${record.ordered}`,
+    aiMinutesLine,
     `Paid today: ${record.paid_today}`,
     record.first_monthly_charge
       ? record.ordered.includes("months prepaid")

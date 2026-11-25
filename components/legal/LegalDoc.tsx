@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { ThemeSwitch } from "@/components/portal/ThemeSwitch";
 import { useLegalCopy } from "@/lib/i18n/context";
 import { PRICING } from "@/lib/pricing";
 
@@ -21,6 +22,7 @@ export function LegalDoc({ kind }: { kind: "privacy" | "terms" | "refund" | "off
         <div className="flex items-center gap-3">
           <a href={PRICING.phoneHref} className="text-sm text-ice">{PRICING.phoneDisplay}</a>
           <LanguageSwitch />
+          <ThemeSwitch />
         </div>
       </header>
       <main className="legal-wrap">

@@ -5,6 +5,7 @@ import "@fontsource-variable/onest";
 import { Analytics } from "@/components/legal/Analytics";
 import { ConsentBanner } from "@/components/legal/ConsentBanner";
 import { LocaleProvider } from "@/lib/i18n/context";
+import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c1422",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -21,7 +25,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-CA">
+    <html lang="en-CA" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body><LocaleProvider>{children}<ConsentBanner /><Suspense fallback={null}><Analytics /></Suspense></LocaleProvider></body>
     </html>
   );
