@@ -19,5 +19,6 @@ Request: docs/requests/2026-11-24-0031-voipms-texts-calls.md · Plan: docs/21-vo
 ## Acceptance
 
 - A text is only sent when the visitor ticked the (unticked-by-default) opt-in box, the number is not in `sms_optouts`, and the 300-per-day cap is not reached.
+- WEB-061 (ADR 0024) replaces the line below for the demo shop: `call_15` always uses Twilio, `appt_30` always uses VoIP.ms. Keys do not choose the sender.
 - Texts go through VoIP.ms when `VOIPMS_*` is set, otherwise through Twilio as before. Bookfront's own account texts (`lib/sms-templates.ts` flows) are untouched and stay on Twilio.
 - `bookfront.ca/b/<code>` redirects to the booking page while live, and to /demo-shop after expiry (two days after the booking time).

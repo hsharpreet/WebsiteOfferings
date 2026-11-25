@@ -7,7 +7,9 @@
  */
 import { calBook, calCancel, calReschedule, calSlots } from "@/lib/demo-shop/calcom";
 import {
+  APPT_30_MIN,
   DEMO_SHOP,
+  appointmentTypeOf,
   bookedText,
   cancelledText,
   confirmedText,
@@ -17,14 +19,16 @@ import {
   reminderText,
   rescheduledText,
   whenText,
+  type AppointmentType,
+  type BookingLocale,
   type BookingStatus,
   type ReminderKind,
   type TextContext,
 } from "@/lib/demo-shop/reminders";
-import { bookable, dateInZone, fallbackSlots } from "@/lib/demo-shop/slots";
+import { bookable, dateInZone, fallbackSlots, withoutOverlaps } from "@/lib/demo-shop/slots";
 import { dbCount, dbInsert, dbSelect, dbUpdate } from "@/lib/db";
 import { notifyRecipients, sendEmail } from "@/lib/email";
-import { demoProvider, displayPhone, sendDemoSms } from "@/lib/sms";
+import { displayPhone, providerForType, sendDemoSms } from "@/lib/sms";
 import { createShortLink, extendShortLink, shortDisplay } from "@/lib/short-links";
 import { addDays } from "@/lib/time/local";
 
@@ -41,6 +45,9 @@ export interface DemoBooking {
   reminders_sent: string[];
   previews_sent: number;
   short_code?: string | null;
+  /** Absent on rows written before migration 0007. Those are 15-minute calls. */
+  appointment_type?: AppointmentType | null;
+  locale?: BookingLocale | null;
   created_at: string;
 }
 
@@ -80,12 +87,62 @@ async function textLink(b: DemoBooking): Promise<string> {
   }
 }
 
+function typeOf(b: Pick<DemoBooking, "appointment_type">): AppointmentType {
+  return appointmentTypeOf(b.appointment_type);
+}
+
+/** French and Spanish apply to the 30-minute appointment. The 15-minute call stays in English. */
+function localeOf(b: Pick<DemoBooking, "appointment_type" | "locale">): BookingLocale {
+  if (typeOf(b) !== "appt_30") return "en";
+  return b.locale === "fr" || b.locale === "es" ? b.locale : "en";
+}
+
+function eventSlug(type: AppointmentType): string {
+  if (type === "appt_30") return process.env.CAL_APPT_30_SLUG?.trim() || "";
+  return DEMO_SHOP.calEventSlug;
+}
+
 async function textContext(b: DemoBooking): Promise<TextContext> {
-  return { firstName: firstNameOf(b.name), when: whenText(new Date(b.starts_at)), url: await textLink(b), confirmed: b.status === "confirmed" };
+  const locale = localeOf(b);
+  return {
+    firstName: firstNameOf(b.name),
+    when: whenText(new Date(b.starts_at), DEMO_SHOP.timeZone, locale),
+    url: await textLink(b),
+    confirmed: b.status === "confirmed",
+    type: typeOf(b),
+    locale,
+  };
 }
 
 // ── Slots ────────────────────────────────────────────────────────────
-export async function openSlots(now: Date = new Date()): Promise<{ slots: string[]; source: "calendar" | "fixed-hours" }> {
+/** 30-minute times: the Cal.com event when CAL_APPT_30_SLUG is set, otherwise our own hours. */
+async function openAppt30Slots(now: Date): Promise<{ slots: string[]; source: "calendar" | "fixed-hours" }> {
+  const from = dateInZone(now, DEMO_SHOP.timeZone);
+  const to = addDays(from, DEMO_SHOP.horizonDays);
+  const slug = eventSlug("appt_30");
+  if (slug) {
+    const live = await calSlots(from, to, slug);
+    if (live) return { slots: bookable(live, now), source: "calendar" };
+  }
+  const since = enc(now.toISOString());
+  const withType = await dbSelect<{ starts_at: string; appointment_type?: string | null }>(
+    "demo_bookings",
+    `status=neq.cancelled&starts_at=gte.${since}&select=starts_at,appointment_type`,
+  ).catch(() => null);
+  const rows = withType ?? (await dbSelect<{ starts_at: string }>(
+    "demo_bookings",
+    `status=neq.cancelled&starts_at=gte.${since}&select=starts_at`,
+  ).catch(() => [])).map((row) => ({ starts_at: row.starts_at, appointment_type: "call_15" as const }));
+  const grid = fallbackSlots(from, to, [], APPT_30_MIN);
+  const taken = rows.map((row) => ({
+    startIso: row.starts_at,
+    durationMin: row.appointment_type === "appt_30" ? APPT_30_MIN : DEMO_SHOP.durationMin,
+  }));
+  return { slots: bookable(withoutOverlaps(grid, APPT_30_MIN, taken), now), source: "fixed-hours" };
+}
+
+export async function openSlots(now: Date = new Date(), type: AppointmentType = "call_15"): Promise<{ slots: string[]; source: "calendar" | "fixed-hours" }> {
+  if (type === "appt_30") return openAppt30Slots(now);
   const from = dateInZone(now, DEMO_SHOP.timeZone);
   const to = addDays(from, DEMO_SHOP.horizonDays);
   const live = await calSlots(from, to);
@@ -106,14 +163,15 @@ async function text(b: DemoBooking, kind: string, build: (c: TextContext) => str
   if (stopped > 0) return false;
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const sentToday = await dbCount("sms_log", `ok=is.true&created_at=gte.${enc(since)}`).catch(() => 0);
+  const type = typeOf(b);
   const body = build(await textContext(b));
-  const result = sentToday >= LIMITS.textsPerDay ? { ok: false, error: "daily_cap" } : await sendDemoSms(b.phone, body);
+  const result = sentToday >= LIMITS.textsPerDay ? { ok: false, error: "daily_cap" } : await sendDemoSms(b.phone, body, type);
   await dbInsert("sms_log", {
     booking_id: b.id,
     kind,
     to_phone: b.phone,
     body,
-    provider: demoProvider(),
+    provider: providerForType(type),
     twilio_sid: "sid" in result ? (result.sid ?? null) : null,
     ok: result.ok,
     error: result.error ?? null,
@@ -134,8 +192,12 @@ export async function createBooking(input: {
   email: string;
   smsConsent: boolean;
   startIso: string;
+  appointmentType?: AppointmentType;
+  locale?: BookingLocale;
 }): Promise<{ booking: DemoBooking; texted: boolean } | { error: BookError }> {
   const now = new Date();
+  const type: AppointmentType = input.appointmentType === "appt_30" ? "appt_30" : "call_15";
+  const locale: BookingLocale = type === "appt_30" && (input.locale === "fr" || input.locale === "es") ? input.locale : "en";
   const since = new Date(now.getTime() - 86_400_000).toISOString();
   const [active, recent] = await Promise.all([
     dbCount("demo_bookings", `phone=eq.${enc(input.phone)}&status=neq.cancelled&starts_at=gte.${enc(now.toISOString())}`),
@@ -143,16 +205,18 @@ export async function createBooking(input: {
   ]);
   if (active >= LIMITS.activePerPhone || recent >= LIMITS.newPerPhonePerDay) return { error: "too_many" };
 
-  const { slots, source } = await openSlots(now);
+  const { slots, source } = await openSlots(now, type);
   if (!slots.includes(new Date(input.startIso).toISOString())) return { error: "slot_taken" };
 
   // The calendar first: if Cal.com refuses the time, nothing else happens.
-  const cal = source === "calendar" ? await calBook({ startIso: input.startIso, name: input.name, email: input.email, phone: input.phone }) : null;
+  const slug = eventSlug(type);
+  const cal = source === "calendar" ? await calBook({ startIso: input.startIso, name: input.name, email: input.email, phone: input.phone, eventTypeSlug: slug || undefined }) : null;
   if (source === "calendar" && !cal) return { error: "slot_taken" };
 
   let booking: DemoBooking;
   try {
-    booking = await dbInsert<DemoBooking>("demo_bookings", {
+    // The 15-minute call omits the new columns so a database that has not run migration 0007 still books.
+    const row: Record<string, unknown> = {
       name: input.name,
       phone: input.phone,
       email: input.email,
@@ -160,26 +224,40 @@ export async function createBooking(input: {
       sms_consent_at: input.smsConsent ? now.toISOString() : null,
       starts_at: input.startIso,
       cal_uid: cal?.uid ?? null,
-    });
+    };
+    if (type === "appt_30") {
+      row.appointment_type = "appt_30";
+      row.locale = locale;
+    }
+    booking = await dbInsert<DemoBooking>("demo_bookings", row);
   } catch (err) {
     console.error("[demo-shop] booking not saved", err);
     if (cal) await calCancel(cal.uid);
     return { error: "unavailable" };
   }
+  booking = { ...booking, appointment_type: booking.appointment_type ?? type, locale: booking.locale ?? locale };
 
   const texted = await text(booking, "booked", bookedText);
+  const when = whenText(new Date(booking.starts_at));
+  const calendarLine = cal
+    ? `On your Cal.com calendar: yes (${cal.meetingUrl || "no meeting link"})`
+    : type === "appt_30"
+      ? "On your Cal.com calendar: no. Set CAL_APPT_30_SLUG to put this 30-minute appointment on the calendar. Until then it uses our own times."
+      : "On your Cal.com calendar: NO. Cal.com could not be reached, add this call by hand.";
   await sendEmail({
     to: notifyRecipients(),
     replyTo: booking.email,
-    subject: `Demo shop booking: ${booking.name}, ${whenText(new Date(booking.starts_at))}`,
+    subject: type === "appt_30" ? `Demo shop 30-min appointment: ${booking.name}, ${when}` : `Demo shop booking: ${booking.name}, ${when}`,
     text: [
-      `${booking.name} booked a free 15-minute call in the demo shop.`,
+      type === "appt_30"
+        ? `${booking.name} booked a 30-minute appointment in the demo shop. Texts go through VoIP.ms (403 number).`
+        : `${booking.name} booked a free 15-minute call in the demo shop.`,
       "",
-      `When: ${whenText(new Date(booking.starts_at))} (Alberta time)`,
+      `When: ${when} (Alberta time)`,
       `Phone: ${displayPhone(booking.phone)}`,
       `Email: ${booking.email}`,
       `Agreed to texts: ${booking.sms_consent ? "yes" : "no"}`,
-      cal ? `On your Cal.com calendar: yes (${cal.meetingUrl || "no meeting link"})` : "On your Cal.com calendar: NO. Cal.com could not be reached, add this call by hand.",
+      calendarLine,
       `Their manage link: ${manageUrl(booking.token)}`,
     ].join("\n"),
   });
@@ -219,10 +297,11 @@ export async function cancelBooking(token: string): Promise<{ booking: DemoBooki
   if (b.cal_uid) await calCancel(b.cal_uid);
   const booking = await save(b, { status: "cancelled" });
   await text(booking, "cancelled", cancelledText);
+  const what = typeOf(b) === "appt_30" ? "30-minute appointment" : "call";
   await sendEmail({
     to: notifyRecipients(),
     subject: `Demo shop: ${b.name} cancelled ${whenText(new Date(b.starts_at))}`,
-    text: `${b.name} (${displayPhone(b.phone)}, ${b.email}) cancelled their call on ${whenText(new Date(b.starts_at))}. No more reminders will be sent.`,
+    text: `${b.name} (${displayPhone(b.phone)}, ${b.email}) cancelled their ${what} on ${whenText(new Date(b.starts_at))}. No more reminders will be sent.`,
   });
   return { booking };
 }
@@ -232,15 +311,16 @@ export async function rescheduleBooking(token: string, startIso: string): Promis
   if (!b) return { error: "not_found" };
   const now = new Date();
   if (b.status === "cancelled" || isOver(b, now)) return { error: "closed" };
-  const { slots, source } = await openSlots(now);
+  const { slots, source } = await openSlots(now, typeOf(b));
   const iso = new Date(startIso).toISOString();
   if (!slots.includes(iso)) return { error: "slot_taken" };
 
   let calUid = b.cal_uid;
   if (source === "calendar") {
+    const slug = eventSlug(typeOf(b));
     const moved = b.cal_uid
       ? await calReschedule(b.cal_uid, iso)
-      : await calBook({ startIso: iso, name: b.name, email: b.email, phone: b.phone });
+      : await calBook({ startIso: iso, name: b.name, email: b.email, phone: b.phone, eventTypeSlug: slug || undefined });
     if (!moved) return { error: "slot_taken" };
     calUid = moved.uid;
   }
@@ -252,7 +332,7 @@ export async function rescheduleBooking(token: string, startIso: string): Promis
   await sendEmail({
     to: notifyRecipients(),
     subject: `Demo shop: ${b.name} moved to ${whenText(new Date(iso))}`,
-    text: `${b.name} (${displayPhone(b.phone)}, ${b.email}) moved their call from ${from} to ${whenText(new Date(iso))}.`,
+    text: `${b.name} (${displayPhone(b.phone)}, ${b.email}) moved their ${typeOf(b) === "appt_30" ? "30-minute appointment" : "call"} from ${from} to ${whenText(new Date(iso))}.`,
   });
   return { booking };
 }

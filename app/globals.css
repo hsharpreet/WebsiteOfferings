@@ -5238,6 +5238,20 @@ ul.onb-problems {
   line-height: 1.25;
   margin: 0.3rem 0 0.6rem;
 }
+/* The 30-minute sample sits on its own, under the two demos already on the page. */
+.ds-appt-wrap { padding-top: 0.25rem; }
+.ds-appt {
+  max-width: 44rem;
+  border-top: 3px solid var(--pole-blue);
+}
+.ds-from403 {
+  margin: 0.8rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ice);
+  font-size: 0.92rem;
+}
 .ds-expect,
 .ds-try {
   display: grid;

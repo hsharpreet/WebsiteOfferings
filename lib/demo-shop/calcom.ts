@@ -30,9 +30,9 @@ async function cal<T>(path: string, version: string, init?: RequestInit): Promis
 }
 
 /** Open start times (UTC ISO strings) between two calendar dates, inclusive. Null when Cal.com is unreachable. */
-export async function calSlots(fromDate: string, toDate: string): Promise<string[] | null> {
+export async function calSlots(fromDate: string, toDate: string, eventTypeSlug: string = DEMO_SHOP.calEventSlug): Promise<string[] | null> {
   const q = new URLSearchParams({
-    eventTypeSlug: DEMO_SHOP.calEventSlug,
+    eventTypeSlug,
     username: DEMO_SHOP.calUsername,
     start: fromDate,
     end: toDate,
@@ -50,12 +50,12 @@ export interface CalBooking {
   meetingUrl: string;
 }
 
-export async function calBook(input: { startIso: string; name: string; email: string; phone: string }): Promise<CalBooking | null> {
+export async function calBook(input: { startIso: string; name: string; email: string; phone: string; eventTypeSlug?: string }): Promise<CalBooking | null> {
   const data = await cal<{ uid: string; meetingUrl?: string; location?: string }>("/bookings", "2024-08-13", {
     method: "POST",
     body: JSON.stringify({
       start: input.startIso,
-      eventTypeSlug: DEMO_SHOP.calEventSlug,
+      eventTypeSlug: input.eventTypeSlug || DEMO_SHOP.calEventSlug,
       username: DEMO_SHOP.calUsername,
       attendee: { name: input.name, email: input.email, timeZone: DEMO_SHOP.timeZone, phoneNumber: input.phone, language: "en" },
       metadata: { source: "bookfront-demo-shop" },

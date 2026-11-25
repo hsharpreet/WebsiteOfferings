@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookable, dateInZone, fallbackSlots, groupByDay, zonedToUtc } from "@/lib/demo-shop/slots";
+import { bookable, dateInZone, fallbackSlots, groupByDay, withoutOverlaps, zonedToUtc } from "@/lib/demo-shop/slots";
 
 describe("zonedToUtc", () => {
   it("Alberta is UTC-6 all year since 1 Nov 2026", () => {
@@ -32,6 +32,23 @@ describe("fallbackSlots", () => {
     expect(days[0].slots[7]).toBe("2026-11-17T00:45:00.000Z");
     expect(days[5].slots).toHaveLength(16); // Saturday 10:00 to 1:45
     expect(days[5].slots[0]).toBe("2026-11-21T16:00:00.000Z");
+  });
+
+  it("steps a 30-minute appointment through the same hours", () => {
+    const monday = fallbackSlots("2026-11-16", "2026-11-16", [], 30);
+    expect(monday).toEqual([
+      "2026-11-16T23:00:00.000Z",
+      "2026-11-16T23:30:00.000Z",
+      "2026-11-17T00:00:00.000Z",
+      "2026-11-17T00:30:00.000Z",
+    ]);
+    expect(fallbackSlots("2026-11-21", "2026-11-21", [], 30)).toHaveLength(8);
+  });
+
+  it("drops a 30-minute slot that would overlap a 15-minute call", () => {
+    const grid = ["2026-11-16T23:00:00.000Z", "2026-11-16T23:30:00.000Z"];
+    const free = withoutOverlaps(grid, 30, [{ startIso: "2026-11-16T23:15:00.000Z", durationMin: 15 }]);
+    expect(free).toEqual(["2026-11-16T23:30:00.000Z"]);
   });
 
   it("leaves out times already taken", () => {

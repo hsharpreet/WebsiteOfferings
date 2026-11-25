@@ -37,7 +37,17 @@ export async function POST(req: NextRequest) {
   if (fields.length > 0 || !phone || !start) return NextResponse.json({ error: "invalid", fields }, { status: 400 });
 
   try {
-    const result = await createBooking({ name, email, phone, smsConsent: body.smsConsent === true, startIso: start.toISOString() });
+    const appointmentType = body.appointmentType === "appt_30" ? "appt_30" : "call_15";
+    const locale = body.locale === "fr" || body.locale === "es" ? body.locale : "en";
+    const result = await createBooking({
+      name,
+      email,
+      phone,
+      smsConsent: body.smsConsent === true,
+      startIso: start.toISOString(),
+      appointmentType,
+      locale,
+    });
     if ("error" in result) {
       const status = result.error === "slot_taken" ? 409 : result.error === "too_many" ? 429 : 503;
       return NextResponse.json({ error: result.error }, { status });

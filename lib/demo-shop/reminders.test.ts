@@ -116,6 +116,33 @@ describe("texts", () => {
   it("uses the first name only", () => {
     expect(firstNameOf("  Sam   Lee ")).toBe("Sam");
   });
+
+  it("the 30-minute confirmation matches the owner's sentence", () => {
+    expect(bookedText({ ...c, firstName: "Marcus", when: "Tue, Nov 24 at 9:00 AM", type: "appt_30" })).toBe(
+      "Bookfront: Bookfront Demo Shop. Hi Marcus, your 30-min appointment is confirmed for Tue, Nov 24 at 9:00 AM. Confirm or change: bookfront.ca/b/x7k2p Reply STOP to opt out.",
+    );
+  });
+
+  it("keeps the 15-minute wording in English even if a locale is passed", () => {
+    expect(bookedText({ ...c, type: "call_15", locale: "fr" })).toBe(bookedText(c));
+    expect(bookedText({ ...c, locale: "es" })).toContain("your booking is confirmed");
+  });
+
+  it("writes the 30-minute texts in French and Spanish, still with STOP and the short link", () => {
+    for (const locale of ["fr", "es"] as const) {
+      const sample = { ...c, type: "appt_30" as const, locale };
+      const all = [bookedText(sample), confirmedText(sample), rescheduledText(sample), reminderText("1d", sample), cancelledText(sample)];
+      for (const t of all) {
+        expect(t.startsWith("Bookfront: Bookfront Demo Shop.")).toBe(true);
+        expect(t.endsWith("Reply STOP to opt out.")).toBe(true);
+        expect(t.length).toBeLessThanOrEqual(306);
+      }
+      for (const t of [bookedText(sample), rescheduledText(sample), reminderText("1d", sample)]) {
+        expect(t).toContain("bookfront.ca/b/x7k2p");
+      }
+      expect(bookedText(sample)).toContain(locale === "fr" ? "rendez-vous de 30 min" : "cita de 30 min");
+    }
+  });
 });
 
 describe("normalisePhone", () => {

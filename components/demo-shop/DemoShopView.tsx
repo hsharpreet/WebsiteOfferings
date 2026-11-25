@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Appt30Form } from "@/components/demo-shop/Appt30Form";
 import { SlotPicker } from "@/components/demo-shop/SlotPicker";
 import { PageIntro, PortalShell } from "@/components/portal/PortalShell";
 import { DEMO_SHOP, DEMO_SMS_CONSENT } from "@/lib/demo-shop/reminders";
+import { demoPageIntro } from "@/lib/i18n/demo-shop";
+import { useLocale } from "@/lib/i18n/context";
 import { PRICING } from "@/lib/pricing";
 import { track } from "@/lib/analytics";
 
@@ -38,6 +41,7 @@ const CALL_TRY = ["“What does a website cost?”", "“What time is it there?�
 
 export function DemoShopView() {
   const router = useRouter();
+  const intro = demoPageIntro[useLocale().locale];
   const [slot, setSlot] = useState({ iso: "", label: "" });
   const [form, setForm] = useState({ name: "", phone: "", email: "", smsConsent: false, website: "" });
   const [state, setState] = useState<"idle" | "sending">("idle");
@@ -73,10 +77,7 @@ export function DemoShopView() {
 
   return (
     <PortalShell demoShop>
-      <PageIntro
-        title="Try it yourself: the texts and the Custom AI Receptionist"
-        lead="Two demos on one page. Book a call and get the texts your clients would get, or phone our Custom AI Receptionist and hear it answer. Both are real."
-      />
+      <PageIntro title={intro.title} lead={intro.lead} />
 
       <section className="portal-section portal-spread ds-duo">
         <form className="pane ds-card" onSubmit={submit} noValidate>
@@ -161,6 +162,8 @@ export function DemoShopView() {
           <p className="ds-note">Calls are recorded and transcribed so we can improve the assistant. A call it books is a real call with {DEMO_SHOP.host}.</p>
         </div>
       </section>
+
+      <Appt30Form />
 
       <section className="portal-section">
         <p className="ds-personal">

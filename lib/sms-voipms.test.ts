@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { demoProvider, sendSmsVoipms, splitForSms } from "@/lib/sms";
+import { providerForType, sendDemoSms, sendSmsVoipms, splitForSms } from "@/lib/sms";
 
 const ok = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -55,10 +55,34 @@ describe("sendSmsVoipms", () => {
     for (const [, init] of fetchMock.mock.calls) expect(new URLSearchParams(init.body as URLSearchParams).get("message")!.length).toBeLessThanOrEqual(160);
   });
 
-  it("picks VoIP.ms only when its keys are set", () => {
-    expect(demoProvider()).toBe("voipms");
+  it("picks the sender from the appointment type, not from which keys are set", () => {
+    expect(providerForType("call_15")).toBe("twilio");
+    expect(providerForType("appt_30")).toBe("voipms");
     vi.stubEnv("VOIPMS_DID", "");
-    expect(demoProvider()).toBe("twilio");
+    expect(providerForType("appt_30")).toBe("voipms");
+    expect(providerForType("call_15")).toBe("twilio");
+  });
+
+  it("sends the 15-minute call through Twilio even when every VoIP.ms key is set", async () => {
+    vi.stubEnv("TWILIO_ACCOUNT_SID", "AC123");
+    vi.stubEnv("TWILIO_AUTH_TOKEN", "tok");
+    vi.stubEnv("TWILIO_FROM_NUMBER", "+18555550100");
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => {
+      if (String(url).includes("twilio.com")) return ok({ sid: "SM123" });
+      return ok({ status: "success", sms: 55 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const call = await sendDemoSms("+14035550199", "fifteen", "call_15");
+    expect(call).toEqual({ ok: true, sid: "SM123" });
+    expect(String(fetchMock.mock.calls[0][0])).toContain("api.twilio.com");
+
+    const appt = await sendDemoSms("+14035550199", "thirty", "appt_30");
+    expect(appt).toEqual({ ok: true, sid: "55" });
+    expect(String(fetchMock.mock.calls[1][0])).toContain("voip.ms");
+    const posted = new URLSearchParams(fetchMock.mock.calls[1][1].body as URLSearchParams);
+    expect(posted.get("method")).toBe("sendSMS");
+    expect(posted.get("did")).toBe("4035550123");
   });
 });
 

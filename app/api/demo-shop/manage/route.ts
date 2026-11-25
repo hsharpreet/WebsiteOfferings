@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cancelBooking, confirmBooking, previewReminder, rescheduleBooking } from "@/lib/demo-shop/service";
-import { whenText } from "@/lib/demo-shop/reminders";
+import { appointmentTypeOf, whenText, type BookingLocale } from "@/lib/demo-shop/reminders";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 
 /**
@@ -34,10 +34,14 @@ export async function POST(req: NextRequest) {
       const status = result.error === "not_found" ? 404 : result.error === "limit" ? 429 : 409;
       return NextResponse.json({ error: result.error }, { status });
     }
+    const locale: BookingLocale =
+      appointmentTypeOf(result.booking.appointment_type) === "appt_30" && (result.booking.locale === "fr" || result.booking.locale === "es")
+        ? result.booking.locale
+        : "en";
     return NextResponse.json({
       status: result.booking.status,
       startsAt: result.booking.starts_at,
-      when: whenText(new Date(result.booking.starts_at)),
+      when: whenText(new Date(result.booking.starts_at), undefined, locale),
       previewsSent: result.booking.previews_sent,
       texted: "texted" in result ? result.texted : undefined,
     });

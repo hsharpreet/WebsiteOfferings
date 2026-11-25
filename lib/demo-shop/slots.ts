@@ -2,7 +2,7 @@
  * Slot helpers for the demo shop. Pure. Times are stored and compared in UTC; the shop's
  * wall-clock hours are in its IANA zone (CLAUDE.md rule 4).
  */
-import { DEMO_SHOP } from "@/lib/demo-shop/reminders";
+import { clockText, DEMO_SHOP, type BookingLocale } from "@/lib/demo-shop/reminders";
 import { addDays, weekdayOf } from "@/lib/time/local";
 
 /** The UTC instant of a wall-clock time (minutes from midnight) on a calendar date in a zone. */
@@ -33,18 +33,35 @@ export function dateInZone(at: Date, timeZone: string): string {
  * The shop's fixed hours as open start times, used only when Cal.com cannot be reached:
  * weekdays 5 to 7 PM and Saturdays 10 AM to 2 PM, minus the times already taken.
  */
-export function fallbackSlots(fromDate: string, toDate: string, takenIso: string[]): string[] {
+export function fallbackSlots(fromDate: string, toDate: string, takenIso: string[], durationMin: number = DEMO_SHOP.durationMin): string[] {
   const taken = new Set(takenIso.map((t) => new Date(t).toISOString()));
   const out: string[] = [];
   for (let date = fromDate; date <= toDate; date = addDays(date, 1)) {
     const hours = DEMO_SHOP.fallbackHours[weekdayOf(date)];
     if (!hours) continue;
-    for (let minute = hours[0]; minute + DEMO_SHOP.durationMin <= hours[1]; minute += DEMO_SHOP.durationMin) {
+    for (let minute = hours[0]; minute + durationMin <= hours[1]; minute += durationMin) {
       const iso = zonedToUtc(date, minute, DEMO_SHOP.timeZone).toISOString();
       if (!taken.has(iso)) out.push(iso);
     }
   }
   return out;
+}
+
+/** True when two bookings share any minute. Times are UTC instants; durations are minutes. */
+export function overlaps(startIso: string, durationMin: number, otherStartIso: string, otherDurationMin: number): boolean {
+  const a = new Date(startIso).getTime();
+  const b = new Date(otherStartIso).getTime();
+  if (Number.isNaN(a) || Number.isNaN(b)) return false;
+  return a < b + otherDurationMin * 60_000 && b < a + durationMin * 60_000;
+}
+
+/** Drops slots that would run into a booking already on the book. */
+export function withoutOverlaps(
+  slotsIso: string[],
+  durationMin: number,
+  taken: { startIso: string; durationMin: number }[],
+): string[] {
+  return slotsIso.filter((iso) => !taken.some((t) => overlaps(iso, durationMin, t.startIso, t.durationMin)));
 }
 
 /** Drops times that are too soon or too far out. */
@@ -78,12 +95,25 @@ export interface SlotDay {
  * Open times grouped by day with their labels written on the server, in the shop's zone.
  * The browser never converts time zones, so a device with old time-zone data still shows the right hour.
  */
-export function slotDays(slotsIso: string[], timeZone: string = DEMO_SHOP.timeZone): SlotDay[] {
-  const day = new Intl.DateTimeFormat("en-CA", { timeZone, weekday: "short", month: "short", day: "numeric" });
-  const time = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", hour12: true });
+export function slotDays(slotsIso: string[], timeZone: string = DEMO_SHOP.timeZone, locale: BookingLocale = "en"): SlotDay[] {
+  if (locale === "en") {
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone, weekday: "short", month: "short", day: "numeric" });
+    const time = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", hour12: true });
+    return groupByDay(slotsIso, timeZone).map(({ date, slots }) => ({
+      date,
+      label: day.format(new Date(slots[0])).replace(/\.(?=,|\s|$)/g, ""),
+      slots: slots.map((iso) => ({ iso, time: time.format(new Date(iso)) })),
+    }));
+  }
+  const day = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "es-CA", {
+    timeZone,
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
   return groupByDay(slotsIso, timeZone).map(({ date, slots }) => ({
     date,
     label: day.format(new Date(slots[0])).replace(/\.(?=,|\s|$)/g, ""),
-    slots: slots.map((iso) => ({ iso, time: time.format(new Date(iso)) })),
+    slots: slots.map((iso) => ({ iso, time: clockText(new Date(iso), timeZone, locale) })),
   }));
 }

@@ -48,6 +48,8 @@ ADR 0017 (2026-11-14), all through `lib/db.ts`, on the tables of migration 0003 
 `app/api/onboarding`, `app/api/demo-shop/*`, `app/d/[token]` (reads one booking by its token) and
 `app/api/cron/reminders`.
 
+Migration 0007 (2026-11-25; `demo_bookings.appointment_type` `call_15`|`appt_30`, `demo_bookings.locale` `en`|`fr`|`es`; defaults keep old rows as a 15-minute call). The sender follows the type (ADR 0024): `call_15` Twilio, `appt_30` VoIP.ms.
+
 Migration 0006 (2026-11-24; `short_links`, `sms_optouts`, `call_attempts`, same rules): `app/b/[code]`
 (short-link redirect), `app/api/sms/voipms` (VoIP.ms STOP/START callback, shared secret) and
 `app/api/leads` (the "call" action, behind the /leads password).

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ManageView, type ManageData } from "@/components/demo-shop/ManageView";
 import { PortalShell } from "@/components/portal/PortalShell";
-import { firstNameOf, reminderPlan, whenText, type ReminderKind } from "@/lib/demo-shop/reminders";
+import { appointmentTypeOf, firstNameOf, reminderPlan, whenText, type BookingLocale, type ReminderKind } from "@/lib/demo-shop/reminders";
 import { findBooking } from "@/lib/demo-shop/service";
 
 /**
@@ -37,21 +37,29 @@ async function Manage({ params, searchParams }: { params: Promise<{ token: strin
   if (!booking) return <Missing />;
 
   const startsAt = new Date(booking.starts_at);
+  const appointmentType = appointmentTypeOf(booking.appointment_type);
+  const locale: BookingLocale = appointmentType === "appt_30" && (booking.locale === "fr" || booking.locale === "es") ? booking.locale : "en";
   const data: ManageData = {
     token: booking.token,
     firstName: firstNameOf(booking.name),
     status: booking.status,
-    when: whenText(startsAt),
+    when: whenText(startsAt, undefined, locale),
     over: startsAt <= new Date(),
     smsConsent: booking.sms_consent,
     previewsLeft: Math.max(0, 3 - booking.previews_sent),
     plan: reminderPlan(startsAt, new Date(booking.created_at)).map((r) => ({
       kind: r.kind,
-      label: KIND_LABEL[r.kind],
-      sendsOn: `goes out ${whenText(r.at)}`,
+      label: locale === "fr" ? ({ "7d": "7 jours avant", "3d": "3 jours avant", "1d": "1 jour avant" } as const)[r.kind]
+        : locale === "es" ? ({ "7d": "7 días antes", "3d": "3 días antes", "1d": "1 día antes" } as const)[r.kind]
+        : KIND_LABEL[r.kind],
+      sendsOn: locale === "fr" ? `part ${whenText(r.at, undefined, locale)}`
+        : locale === "es" ? `sale ${whenText(r.at, undefined, locale)}`
+        : `goes out ${whenText(r.at)}`,
       sent: booking.reminders_sent.includes(r.kind),
     })),
     isNew: query.new === "1",
+    appointmentType,
+    locale,
   };
   return <ManageView data={data} />;
 }

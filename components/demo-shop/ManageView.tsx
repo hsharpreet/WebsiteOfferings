@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { SlotPicker } from "@/components/demo-shop/SlotPicker";
 import { PortalShell } from "@/components/portal/PortalShell";
-import { DEMO_SHOP, type BookingStatus, type ReminderKind } from "@/lib/demo-shop/reminders";
+import { demoApptCopy } from "@/lib/i18n/demo-shop";
+import { DEMO_SHOP, type AppointmentType, type BookingLocale, type BookingStatus, type ReminderKind } from "@/lib/demo-shop/reminders";
 
 /** What the server sends for one booking. Times are already written out in Alberta time. */
 export interface ManageData {
@@ -18,9 +19,14 @@ export interface ManageData {
   /** Reminders this booking will get, with the day each goes out. */
   plan: { kind: ReminderKind; label: string; sendsOn: string; sent: boolean }[];
   isNew: boolean;
+  /** Absent means the 15-minute call, whose page stays as it is. */
+  appointmentType?: AppointmentType;
+  locale?: BookingLocale;
 }
 
 const KIND_LABEL: Record<ReminderKind, string> = { "7d": "7 days before", "3d": "3 days before", "1d": "1 day before" };
+const KIND_FR: Record<ReminderKind, string> = { "7d": "7 jours avant", "3d": "3 jours avant", "1d": "1 jour avant" };
+const KIND_ES: Record<ReminderKind, string> = { "7d": "7 días antes", "3d": "3 días antes", "1d": "1 día antes" };
 
 const ERRORS: Record<string, string> = {
   slot_taken: "That time was just taken. Please pick another.",
@@ -32,7 +38,10 @@ const ERRORS: Record<string, string> = {
 export function ManageView({ data }: { data: ManageData }) {
   const [status, setStatus] = useState(data.status);
   const [when, setWhen] = useState(data.when);
-  const [mode, setMode] = useState<"view" | "cant" | "move">("view");
+  const [mode, setMode] = useState<"view" | "cant" | "move" | "drop">("view");
+  const isAppt = data.appointmentType === "appt_30";
+  const lang: BookingLocale = data.locale === "fr" || data.locale === "es" ? data.locale : "en";
+  const copy = isAppt ? demoApptCopy[lang] : null;
   const [slot, setSlot] = useState({ iso: "", label: "" });
   const [busy, setBusy] = useState("");
   const [note, setNote] = useState("");
@@ -52,7 +61,14 @@ export function ManageView({ data }: { data: ManageData }) {
       });
       const json = (await res.json()) as { status?: BookingStatus; when?: string; previewsSent?: number; texted?: boolean; error?: string };
       if (!res.ok || !json.status) {
-        setError(ERRORS[json.error ?? ""] ?? "Something went wrong. Please try again, or email hello@bookfront.ca.");
+        const code = json.error ?? "";
+        const apptError = !copy ? ""
+          : code === "slot_taken" ? copy.manage.slotTaken
+          : code === "closed" ? copy.manage.closed
+          : code === "limit" ? copy.manage.limit
+          : code === "too_many" ? copy.manage.tooMany
+          : copy.manage.generic;
+        setError(apptError || ERRORS[code] || "Something went wrong. Please try again, or email hello@bookfront.ca.");
         return;
       }
       setStatus(json.status);
@@ -64,7 +80,11 @@ export function ManageView({ data }: { data: ManageData }) {
         setSlot({ iso: "", label: "" });
       }
       if (action === "cancel") setMode("view");
-      if (action === "preview") setNote(json.texted ? "Sent. Check your phone." : "We could not send that text. If you replied STOP earlier, texts are off for your number.");
+      if (action === "preview") {
+        const sent = "Sent. Check your phone.";
+        const failed = "We could not send that text. If you replied STOP earlier, texts are off for your number.";
+        setNote(json.texted ? (copy?.manage.previewSent ?? sent) : (copy?.manage.previewFailed ?? failed));
+      }
     } finally {
       setBusy("");
     }
@@ -78,27 +98,62 @@ export function ManageView({ data }: { data: ManageData }) {
       <section className="portal-section portal-spread">
         <div className="pane ds-card">
           <p className="ds-shop">{DEMO_SHOP.name}</p>
-          <p className="ds-note">A demo booking site run by Bookfront at bookfront.ca/demo-shop. Questions? Email <a href="mailto:hello@bookfront.ca">hello@bookfront.ca</a>.</p>
+          <p className="ds-note">{copy ? copy.manage.noteBefore : "A demo booking site run by Bookfront at bookfront.ca/demo-shop. Questions? Email"} <a href="mailto:hello@bookfront.ca">hello@bookfront.ca</a>.</p>
           <h1 className="ds-service">
-            {cancelled ? "Your call is cancelled" : data.over ? "This call has passed" : status === "confirmed" ? `You're confirmed, ${data.firstName}` : data.isNew ? `You're booked, ${data.firstName}` : `Hi ${data.firstName}, are you still coming?`}
+            {copy
+              ? (cancelled ? copy.manage.cancelledTitle : data.over ? copy.manage.passedTitle : status === "confirmed" ? copy.manage.confirmed(data.firstName) : data.isNew ? copy.manage.booked(data.firstName) : copy.manage.coming(data.firstName))
+              : (cancelled ? "Your call is cancelled" : data.over ? "This call has passed" : status === "confirmed" ? `You're confirmed, ${data.firstName}` : data.isNew ? `You're booked, ${data.firstName}` : `Hi ${data.firstName}, are you still coming?`)}
           </h1>
-          <p className={`ds-when${cancelled ? " is-off" : ""}`}>{DEMO_SHOP.service} with {DEMO_SHOP.host}<br /><strong>{when}</strong> · Alberta time</p>
+          <p className={`ds-when${cancelled ? " is-off" : ""}`}>
+            {copy ? copy.manage.serviceLine : <>{DEMO_SHOP.service} with {DEMO_SHOP.host}</>}
+            <br /><strong>{when}</strong> · Alberta time
+          </p>
 
           {cancelled && (
             <>
-              <p className="ds-note">No more reminders will be sent. Thanks for letting us know.</p>
-              <Link href="/demo-shop" className="btn btn-primary ds-submit">Book another time</Link>
+              <p className="ds-note">{copy ? copy.manage.cancelledNote : "No more reminders will be sent. Thanks for letting us know."}</p>
+              <Link href="/demo-shop" className="btn btn-primary ds-submit">{copy ? copy.manage.bookAnother : "Book another time"}</Link>
             </>
           )}
 
-          {open && moved && <p className="intake-promo is-on" role="status">✓ Moved. {data.smsConsent ? "We texted you the new time, and your reminders now follow it." : "Your calendar invite has been updated."}</p>}
+          {open && moved && <p className="intake-promo is-on" role="status">✓ {copy ? (data.smsConsent ? copy.manage.movedText : copy.manage.movedQuiet) : <>Moved. {data.smsConsent ? "We texted you the new time, and your reminders now follow it." : "Your calendar invite has been updated."}</>}</p>}
           {open && data.isNew && !moved && (
             <p className="intake-promo is-on" role="status">
-              ✓ {data.smsConsent ? "A confirmation text is on its way, and a calendar invite is in your email." : "A calendar invite is in your email. You did not ask for texts, so none will be sent."}
+              ✓ {copy
+                ? (data.smsConsent ? copy.manage.newText : copy.manage.newQuiet)
+                : (data.smsConsent ? "A confirmation text is on its way, and a calendar invite is in your email." : "A calendar invite is in your email. You did not ask for texts, so none will be sent.")}
             </p>
           )}
 
-          {open && mode === "view" && (
+          {open && isAppt && mode === "view" && copy && (
+            <div className="ds-actions">
+              {status !== "confirmed" && (
+                <button type="button" className="btn btn-primary" disabled={busy !== ""} onClick={() => act("confirm")}>
+                  {busy === "confirm" ? copy.manage.confirming : copy.manage.confirm}
+                </button>
+              )}
+              <button type="button" className="btn btn-glass" disabled={busy !== ""} onClick={() => setMode("move")}>
+                {copy.manage.change}
+              </button>
+              <button type="button" className="btn btn-glass" disabled={busy !== ""} onClick={() => setMode("drop")}>
+                {copy.manage.cancel}
+              </button>
+            </div>
+          )}
+
+          {open && isAppt && mode === "drop" && copy && (
+            <div className="ds-panel">
+              <h2 className="ds-step-title">{copy.manage.cancelAsk}</h2>
+              <div className="ds-actions">
+                <button type="button" className="btn btn-primary" disabled={busy !== ""} onClick={() => act("cancel")}>
+                  {busy === "cancel" ? copy.manage.cancelling : copy.manage.cancel}
+                </button>
+                <button type="button" className="btn btn-glass" onClick={() => setMode("view")}>{copy.manage.keep}</button>
+              </div>
+            </div>
+          )}
+
+          {open && mode === "view" && !isAppt && (
             <div className="ds-actions">
               {status !== "confirmed" && (
                 <button type="button" className="btn btn-primary" disabled={busy !== ""} onClick={() => act("confirm")}>
@@ -111,7 +166,7 @@ export function ManageView({ data }: { data: ManageData }) {
             </div>
           )}
 
-          {open && mode === "cant" && (
+          {open && mode === "cant" && !isAppt && (
             <div className="ds-panel">
               <h2 className="ds-step-title">Would you like another time?</h2>
               <div className="ds-actions">
@@ -126,14 +181,20 @@ export function ManageView({ data }: { data: ManageData }) {
 
           {open && mode === "move" && (
             <div className="ds-panel">
-              <h2 className="ds-step-title">Pick a new time</h2>
-              <SlotPicker value={slot.iso} onChange={(iso, label) => setSlot({ iso, label })} />
+              <h2 className="ds-step-title">{copy ? copy.manage.pickNew : "Pick a new time"}</h2>
+              <SlotPicker
+                value={slot.iso}
+                onChange={(iso, label) => setSlot({ iso, label })}
+                type={isAppt ? "appt_30" : "call_15"}
+                locale={lang}
+                labels={copy?.picker}
+              />
               <div className="ds-actions">
                 <button type="button" className="btn btn-primary" disabled={slot.iso === "" || busy !== ""} onClick={() => act("reschedule", { start: slot.iso })}>
-                  {busy === "reschedule" ? "Moving…" : slot.label ? `Move to ${slot.label}` : "Pick a time"}
+                  {busy === "reschedule" ? (copy ? copy.manage.moving : "Moving…") : slot.label ? (copy ? copy.manage.moveTo(slot.label) : `Move to ${slot.label}`) : (copy ? copy.manage.pickTime : "Pick a time")}
                 </button>
               </div>
-              <button type="button" className="ds-back" onClick={() => setMode("cant")}>← Back</button>
+              <button type="button" className="ds-back" onClick={() => setMode(isAppt ? "view" : "cant")}>{copy ? copy.manage.back : "← Back"}</button>
             </div>
           )}
 
@@ -142,24 +203,24 @@ export function ManageView({ data }: { data: ManageData }) {
 
         {open && data.smsConsent && (
           <div className="pane ds-card">
-            <h2 className="ds-step-title">The texts for this call</h2>
+            <h2 className="ds-step-title">{copy ? copy.manage.textsTitle : "The texts for this call"}</h2>
             <ul className="ds-plan">
-              <li className="is-sent"><span>✓</span> Confirmation, sent when you booked</li>
+              <li className="is-sent"><span>✓</span> {copy ? copy.manage.sentConfirm : "Confirmation, sent when you booked"}</li>
               {data.plan.map((r) => (
                 <li key={r.kind} className={r.sent ? "is-sent" : ""}>
-                  <span>{r.sent ? "✓" : "⏱"}</span> Reminder {r.label}: {r.sent ? "sent" : r.sendsOn}
-                  {r.kind === "3d" ? " (asks you to confirm)" : ""}
+                  <span>{r.sent ? "✓" : "⏱"}</span> {copy ? copy.manage.reminder(r.label, r.sendsOn, r.sent) : <>Reminder {r.label}: {r.sent ? "sent" : r.sendsOn}</>}
+                  {r.kind === "3d" ? (copy ? copy.manage.asks : " (asks you to confirm)") : ""}
                 </li>
               ))}
-              {data.plan.length === 0 && <li><span>ℹ</span> Your call is under a day away, so no reminder is scheduled. Try the previews below.</li>}
+              {data.plan.length === 0 && <li><span>ℹ</span> {copy ? copy.manage.noneScheduled : "Your call is under a day away, so no reminder is scheduled. Try the previews below."}</li>}
             </ul>
 
-            <h3 className="ds-sub">Don&apos;t want to wait? See a reminder now.</h3>
-            <p className="ds-note">We send the real reminder to your phone, marked as a preview. {previewsLeft} of 3 left.</p>
+            <h3 className="ds-sub">{copy ? copy.manage.previewTitle : "Don't want to wait? See a reminder now."}</h3>
+            <p className="ds-note">{copy ? copy.manage.previewNote(previewsLeft) : <>We send the real reminder to your phone, marked as a preview. {previewsLeft} of 3 left.</>}</p>
             <div className="ds-actions">
               {(["7d", "3d", "1d"] as ReminderKind[]).map((kind) => (
                 <button key={kind} type="button" className="btn btn-glass text-sm" disabled={busy !== "" || previewsLeft === 0} onClick={() => act("preview", { kind })}>
-                  {busy === `preview${kind}` ? "Sending…" : KIND_LABEL[kind]}
+                  {busy === `preview${kind}` ? (copy ? copy.manage.sending : "Sending…") : (lang === "fr" && isAppt ? KIND_FR[kind] : lang === "es" && isAppt ? KIND_ES[kind] : KIND_LABEL[kind])}
                 </button>
               ))}
             </div>

@@ -112,11 +112,17 @@ export async function sendSmsVoipms(to: string, body: string): Promise<SmsResult
   return { ok: true, sid: ids.join(",") };
 }
 
-/** The demo shop's sender: VoIP.ms when its keys are set, otherwise Twilio. */
-export function demoProvider(): "voipms" | "twilio" {
-  return isVoipmsConfigured() ? "voipms" : "twilio";
+/** Which demo booking a text belongs to. The 15-minute call stays on Twilio. */
+export type DemoAppointmentType = "call_15" | "appt_30";
+
+/**
+ * Sender for a demo booking. Chosen by appointment type, never by whether the VoIP.ms keys exist.
+ * `call_15` is always Twilio. `appt_30` is always VoIP.ms (the call returns not_configured if the keys are empty).
+ */
+export function providerForType(type: DemoAppointmentType): "twilio" | "voipms" {
+  return type === "appt_30" ? "voipms" : "twilio";
 }
 
-export function sendDemoSms(to: string, body: string): Promise<SmsResult> {
-  return demoProvider() === "voipms" ? sendSmsVoipms(to, body) : sendSms(to, body);
+export function sendDemoSms(to: string, body: string, type: DemoAppointmentType = "call_15"): Promise<SmsResult> {
+  return providerForType(type) === "voipms" ? sendSmsVoipms(to, body) : sendSms(to, body);
 }
