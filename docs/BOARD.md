@@ -69,6 +69,7 @@ kanban-plugin: basic
 
 ## Done
 
+- [x] WEB-064 [research] Can Retell limit an agent to business hours? — 2026-11-25 (run 15). No schedule on the agent or the number. Webhook reject, a logic split on `current_hour`, or Backup mode. Note: `docs/research/2026-11-25-retell-business-hours.md`. No app change. Sales-line trial waits on D-011
 - [x] WEB-060 Consistency and docs pass — 2026-11-24 (run 6). Build fix for cacheComponents, customer copy aligned with lib/pricing.ts, docs/06 and docs/22 rewritten on top. Report: docs/reports/2026-11-24-consistency.md. Lint 0 errors, tsc clean, 271 tests, build green. Not deployed
 - [x] WEB-059 [research] VoIP.ms for many shops' booking texts — 2026-11-24, docs/research/2026-11-24-voipms-sms-rules.md. One number per shop only after VoIP.ms confirms automation in writing; do not share the 403 number. No app change. Owner picks the path: D-008
 - [x] WEB-048 [research] Comparison-table pricing, CAD display, refund wording, Retell concurrency — 2026-11-24, docs/research/2026-11-24-pricing-checkout-research.md. Recommend only; no app change

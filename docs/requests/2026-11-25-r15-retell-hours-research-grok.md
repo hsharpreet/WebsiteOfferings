@@ -10,3 +10,11 @@
 
 ## Rules
 Research only: no code, no Retell changes. Write `docs/research/2026-11-25-retell-business-hours.md`. Append a `## Result` here with the short answer.
+
+## Result
+
+Retell cannot limit an agent to business hours by itself. Wrote `docs/research/2026-11-25-retell-business-hours.md`. Logged D-011. Marked WEB-064 done on the board. Updated `docs/STATUS.md` (next step is still the test-site deploy).
+
+No app code and no Retell change. Checked: `npm run lint` (0 errors, 5 pre-existing warnings), `npm run typecheck` (clean), `npm test` (313/313). Notion was not updated (connector needs a sign-in).
+
+Left: you answer D-011 if you want the sales line to say it is closed and still book, on the same publish as the new prices. Shop "hours you choose" waits until you ask for it.
