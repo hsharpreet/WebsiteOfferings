@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/research/palette-preview/index.html"
+        ],
+        "createdAt": "2026-11-25T01:32:11.507Z",
+        "reason": "user confirmed: owner picked palette C (warm paper + brass) as light mode on 2026-11-24 (D-009); file is the palette proposal preview"
+      }
+    ]
+  }
+}
