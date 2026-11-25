@@ -25,8 +25,16 @@ For each: price, mobile app quality (iPhone/iPad/Android/Mac), whether it can se
 - Add `WEB-080 [idea] Business mailbox for hello@bookfront.ca (research: docs/research/2026-11-25-business-email.md)` to Backlog.
 
 ## Done means
-- [ ] One recommendation, current prices with sources.
-- [ ] DNS records pattern that keeps Resend working.
-- [ ] Detailed setup steps linked to the official help pages.
+- [x] One recommendation, current prices with sources.
+- [x] DNS records pattern that keeps Resend working.
+- [x] Detailed setup steps linked to the official help pages.
 
-Append `## Result`.
+## Result
+
+What changed: `docs/research/2026-11-25-business-email.md` (new), `docs/BOARD.md` (WEB-080 in Backlog), `docs/STATUS.md` (run 34 note). No application code, no signup, no DNS change.
+
+Recommendation: Google Workspace Business Starter, 1 user, CA$9.20/user/month on a 1-year term (about CA$110/year before tax). hello@, support@ and billing@ are free aliases. If the mail must sit in Canada, Zoho Mail Lite on the Canada data centre is C$1.25/user/month. Live DNS today forwards mail through WHC (`emailfwd.bookfront.ca`). Resend stays on `send.bookfront.ca` and `resend._domainkey`. The root SPF becomes one line, `v=spf1 include:_spf.google.com ~all`, and the MX becomes `smtp.google.com`.
+
+How it was checked: vendor pricing and help pages fetched 2026-11-25; public DNS for bookfront.ca read the same day. Lint clean, typecheck clean, 385/385 tests. No app files changed, so the site was not opened in a browser.
+
+What's left: the owner follows the setup steps in the research note when he wants the mailbox. Do not change nameservers. After the MX switch, confirm `send` and `resend._domainkey` are still in place and that a website email still arrives.

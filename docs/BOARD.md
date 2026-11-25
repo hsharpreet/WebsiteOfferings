@@ -14,6 +14,7 @@ kanban-plugin: basic
 
 ## Backlog
 
+- [ ] WEB-080 [idea] Business mailbox for hello@bookfront.ca (research: docs/research/2026-11-25-business-email.md)
 - [ ] WEB-058 [low priority, D-010 C] Demo: AI receptionist + booking + text, end to end. A caller books, reschedules or cancels by phone with a demo AI agent (Retell, the same Cal.com tools as WEB-027), the booking lands in the demo shop, and the caller gets the VoIP.ms text "Bookfront: <shop>. ..." with the confirm/change link. Test it first, then adjust pricing if needed (owner, 2026-11-24). VoIP.ms demo texts are live (WEB-061, 2026-11-25). Still waiting D-010 before a new paid Retell agent. Builds toward WEB-014
 - [ ] WEB-081 [idea] Admin portal + insights (medium priority; build after high-priority cards, when real customers exist): leads pause/start switch moved here; all customers with plan, payments (Stripe), texts sent and replies, timeline; refund calculator that follows the Terms (after 7 days: refund unused prepaid days, keep setup, subtract usage beyond the included minutes/texts; within 7 days: full refund less extra use) with a date picker and a Stripe refund button. Owner, 2026-11-25.
 - [ ] WEB-077 [media] Launch the 9:16 ad (plan: docs/media/ad-launch-plan.md)
