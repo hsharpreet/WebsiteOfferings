@@ -18,6 +18,7 @@ export function PortalFooter() {
         <Link href="/support">{p.footer.support}</Link>
         <Link href="/privacy">{t.privacy}</Link>
         <Link href="/terms">{t.terms}</Link>
+        <Link href="/what-you-get">{p.footer.whatYouGet}</Link>
         <Link href="/refund">{p.footer.refund}</Link>
         <Link href="/offer">{p.footer.offer}</Link>
         <Link href="/messaging">{p.footer.messaging}</Link>

@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import Link from "next/link";
 import { AddressField } from "@/components/intake/AddressField";
 import { ONBOARDING_SEED_KEY, parseBusinessTypeSeed } from "@/lib/onboarding";
-import { EXTRAS, PRICING } from "@/lib/pricing";
+import { EXTRAS, PRICING, TEAM_MEMBERS } from "@/lib/pricing";
 import { useOnboardingCopy } from "@/lib/i18n/context";
 import {
   DAY_KEYS,
@@ -86,6 +86,8 @@ interface Props {
   paidEmail?: string;
   paidPlan?: string;
   paidDomain?: string;
+  /** Paid extra team members from the Stripe session (booking plan only). Undefined when no paid session. */
+  paidExtraTeam?: number;
 }
 
 interface OnboardingDraft extends OnboardingDetails {
@@ -255,6 +257,10 @@ function OnboardingFormBody(props: Props) {
   }
 
   const showWebsitePrefs = props.paidPlan !== "ai_only";
+  const hasPaidTeam = typeof props.paidExtraTeam === "number";
+  const paidExtra = hasPaidTeam ? (props.paidExtraTeam as number) : 0;
+  const paidTeamTotal = hasPaidTeam ? TEAM_MEMBERS.included + paidExtra : null;
+  const overPaidTeam = paidTeamTotal !== null && data.team.length > paidTeamTotal;
 
   return (
     <div className="pane intake-pane">
@@ -397,6 +403,11 @@ function OnboardingFormBody(props: Props) {
       {/* Team, hours, services and prices */}
       <h3 className="text-ice font-semibold mb-1 mt-6">{o.teamTitle}</h3>
       <p className="text-chrome mb-4 text-sm">{o.teamLead}</p>
+      {paidTeamTotal !== null && (
+        <p className="onb-team-note" role="note">
+          {o.teamPlanNote(paidTeamTotal, TEAM_MEMBERS.included, paidExtra)}
+        </p>
+      )}
 
       <div className="onb-tiles">
         {data.team.map((member, i) => (
@@ -419,6 +430,11 @@ function OnboardingFormBody(props: Props) {
           </button>
         )}
       </div>
+      {overPaidTeam && paidTeamTotal !== null && (
+        <p className="onb-team-warn" role="status" aria-live="polite">
+          {o.teamOverWarning(data.team.length, paidTeamTotal)}
+        </p>
+      )}
 
       {/* Referral (moved from /request, WEB-053) */}
       <div className="intake-field mt-6">

@@ -9,6 +9,7 @@ import { onboardingCopy, type OnboardingCopy } from "@/lib/i18n/onboarding";
 import { legalCopy, type LegalDocCopy } from "@/lib/i18n/legal";
 import { pagesCopy, type PagesCopy } from "@/lib/i18n/pages";
 import { portalCopy, type PortalCopy } from "@/lib/i18n/portal";
+import { whatYouGetCopy, type WhatYouGetCopy } from "@/lib/i18n/what-you-get";
 import { type Locale } from "@/lib/i18n/types";
 
 const KEY = "bookfront_locale";
@@ -91,4 +92,8 @@ export function useIntakeCopy(): IntakeCopy {
 
 export function usePagesCopy(): PagesCopy {
   return pagesCopy[useLocale().locale];
+}
+
+export function useWhatYouGetCopy(): WhatYouGetCopy {
+  return whatYouGetCopy[useLocale().locale];
 }

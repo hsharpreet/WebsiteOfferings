@@ -48,6 +48,10 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
       : "1. We email you within 1 business day to collect your hours, services, prices and the questions callers ask most.",
     website ? "2. We build your website and send you a link to review it." : "2. We set up your Custom AI Receptionist and send you a number to test.",
     "3. You tell us what to change, then we go live.",
+    "",
+    `You accepted our Terms of Service on ${record.date}: ${appUrl}/terms`,
+    `Refund and cancellation policy: ${appUrl}/refund`,
+    `What you get and when: ${appUrl}/what-you-get`,
     ...SIGN_OFF,
   ];
   return { subject: `${test}Welcome to Bookfront: we have your order`, text: lines.filter((l, i) => l !== "" || lines[i - 1] !== "").join("\n") };

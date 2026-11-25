@@ -196,6 +196,8 @@ export interface PaidContext {
   signupLines?: string[];
   /** The subject of the sign-up email, reused so the two emails thread together. */
   subject?: string;
+  /** Total team members covered by the paid order (1 included + paid extras). Undefined when unmatched or non-booking plan. */
+  paidTeamCount?: number;
 }
 
 /** The one email we get with everything the customer entered. */
@@ -225,12 +227,16 @@ export function buildOnboardingEmail(d: OnboardingDetails, paid: PaidContext = {
   if (d.languages.length > 0) lines.push(`Languages: ${d.languages.join(", ")}`);
   if (domainLine) lines.push(domainLine);
   if (d.referrer) lines.push(`Referred by: ${d.referrer}`);
+  const teamLine =
+    typeof paid.paidTeamCount === "number"
+      ? `Team members: paid for ${paid.paidTeamCount}, sent ${d.team.length}${d.team.length > paid.paidTeamCount ? " ⚠️ follow up" : ""}`
+      : `Team members: ${d.team.length}`;
   lines.push(
     paid.stripeSession
       ? `Matched to the paid sign-up: ${paid.paidBusinessName ?? ""} <${paid.paidEmail ?? ""}> (Stripe session ${paid.stripeSession})`
       : "Not matched to a payment automatically: check the business name and email against the sign-up sheet.",
     "",
-    `Team members: ${d.team.length}`,
+    teamLine,
   );
 
   d.team.forEach((m, i) => {

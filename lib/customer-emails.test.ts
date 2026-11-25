@@ -21,7 +21,22 @@ describe("customer emails", () => {
     expect(text).toContain("You ordered: Business website");
     expect(text).toContain("Paid today: 119.60 CAD");
     expect(text).toContain("https://bookfront.ca/onboarding?session_id=cs_test_abc1234567");
+    expect(text).toContain("You accepted our Terms of Service on 2026-11-14: https://bookfront.ca/terms");
+    expect(text).toContain("Refund and cancellation policy: https://bookfront.ca/refund");
+    expect(text).toContain("What you get and when: https://bookfront.ca/what-you-get");
     expect(text).not.toMatch(/\n\n\n/);
+  });
+
+  it("places the Terms acceptance date, Refund policy and What you get and when links before the sign-off (WEB-065)", () => {
+    const { text } = buildWelcomeEmail(record, "https://bookfront.ca");
+    const termsIdx = text.indexOf("You accepted our Terms of Service on 2026-11-14: https://bookfront.ca/terms");
+    const refundIdx = text.indexOf("Refund and cancellation policy: https://bookfront.ca/refund");
+    const wygIdx = text.indexOf("What you get and when: https://bookfront.ca/what-you-get");
+    const signOffIdx = text.indexOf("Questions? Reply to this email");
+    expect(termsIdx).toBeGreaterThan(-1);
+    expect(refundIdx).toBeGreaterThan(termsIdx);
+    expect(wygIdx).toBeGreaterThan(refundIdx);
+    expect(signOffIdx).toBeGreaterThan(wygIdx);
   });
 
   it("does not send an AI-only customer to the website details form, and lists 200 minutes without CHRISTMAS", () => {

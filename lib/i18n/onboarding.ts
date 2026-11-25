@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/i18n/types";
 import type { DayKey, ProblemWords } from "@/lib/onboarding-details";
-import { EXTRAS, PRICING, money } from "@/lib/pricing";
+import { EXTRAS, PRICING, TEAM_MEMBERS, money } from "@/lib/pricing";
 
 const frMoney = (n: number) => `${n} $`;
 
@@ -63,6 +63,10 @@ const en = {
   referrerNote: `If we confirm the referral, we apply ${PRICING.referralOffPercent}% off to your billing.`,
   teamTitle: "Your team",
   teamLead: "One tile per person. A new tile starts as a copy of the first one, so you only change what is different.",
+  teamPlanNote: (total: number, included: number, extra: number) =>
+    `Your plan includes ${total} team member${total === 1 ? "" : "s"} (${included} included + ${extra} extra you chose at checkout).`,
+  teamOverWarning: (added: number, covered: number) =>
+    `You added ${added} team member${added === 1 ? "" : "s"}; your plan covers ${covered}. Extra members are ${money(TEAM_MEMBERS.setupFee)} setup and ${money(TEAM_MEMBERS.monthly)}/month each. We'll confirm with you before we charge anything.`,
   addMember: (n: number) => `Add team member ${n}`,
   startsWith: (name: string) => `Starts with ${name}'s hours and services`,
   member: (n: number) => `Team member ${n}`,
@@ -159,6 +163,10 @@ const fr: OnboardingCopy = {
   referrerNote: `Si nous confirmons la recommandation, nous appliquons ${PRICING.referralOffPercent} % de rabais à votre facturation.`,
   teamTitle: "Votre équipe",
   teamLead: "Une tuile par personne. Une nouvelle tuile commence comme une copie de la première : vous changez seulement ce qui diffère.",
+  teamPlanNote: (total, included, extra) =>
+    `Votre forfait comprend ${total} membre${total > 1 ? "s" : ""} d'équipe (${included} inclus + ${extra} en plus choisi${extra > 1 ? "s" : ""} au paiement).`,
+  teamOverWarning: (added, covered) =>
+    `Vous avez ajouté ${added} membre${added > 1 ? "s" : ""} d'équipe; votre forfait en couvre ${covered}. Les membres en plus coûtent ${frMoney(TEAM_MEMBERS.setupFee)} de mise en place et ${frMoney(TEAM_MEMBERS.monthly)}/mois chacun. Nous confirmerons avec vous avant de facturer quoi que ce soit.`,
   addMember: (n) => `Ajouter le membre ${n}`,
   startsWith: (name) => `Commence avec les heures et les services de ${name}`,
   member: (n) => `Membre ${n}`,
@@ -253,6 +261,10 @@ const es: OnboardingCopy = {
   referrerNote: `Si confirmamos la recomendación, aplicamos ${PRICING.referralOffPercent}% de descuento a su facturación.`,
   teamTitle: "Su equipo",
   teamLead: "Una ficha por persona. Una ficha nueva empieza como copia de la primera, así solo cambia lo que es distinto.",
+  teamPlanNote: (total, included, extra) =>
+    `Su plan incluye ${total} miembro${total === 1 ? "" : "s"} del equipo (${included} incluido${included === 1 ? "" : "s"} + ${extra} extra que eligió al pagar).`,
+  teamOverWarning: (added, covered) =>
+    `Agregó ${added} miembro${added === 1 ? "" : "s"} del equipo; su plan cubre ${covered}. Los miembros extra cuestan ${money(TEAM_MEMBERS.setupFee)} de configuración y ${money(TEAM_MEMBERS.monthly)}/mes cada uno. Confirmaremos con usted antes de cobrar nada.`,
   addMember: (n) => `Agregar el miembro ${n}`,
   startsWith: (name) => `Empieza con los horarios y servicios de ${name}`,
   member: (n) => `Miembro ${n}`,

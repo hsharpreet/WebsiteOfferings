@@ -1177,6 +1177,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
         <input type="checkbox" className="mt-1" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
         <span>
           {t.agree1}{" "}
+          <Link href="/what-you-get" target="_blank" className="text-ice underline">{t.whatYouGet}</Link>,{" "}
           <Link href={website ? "/services" : "/ai-receptionist"} target="_blank" className="text-ice underline">{t.agree2}</Link>{" "}
           {t.agree3} <Link href="/pricing" target="_blank" className="text-ice underline">{t.agree4}</Link>{t.agree5}{" "}
           <Link href="/terms" target="_blank" className="text-ice underline">{t.terms}</Link> {t.agree6}{" "}

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildSignupEmail, buildSignupRecord, type PaidSession } from "@/lib/signup-notify";
+import {
+  buildSignupEmail,
+  buildSignupRecord,
+  paidTeamExtrasFromMetadata,
+  paidTeamTotalFromMetadata,
+  type PaidSession,
+} from "@/lib/signup-notify";
 
 const session: PaidSession = {
   id: "cs_test_123",
@@ -104,5 +110,23 @@ describe("buildSignupRecord: Premium AI only with the AI receptionist (WEB-032)"
   it("lists Premium on the AI alone", () => {
     const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, plan: "ai_only", addons: "ai_premium", delivery: "", domain: "" } });
     expect(r.ordered).toBe("Custom AI Receptionist + Premium AI model");
+  });
+});
+
+describe("paidTeamExtrasFromMetadata / paidTeamTotalFromMetadata (WEB-065)", () => {
+  it("reads paid extras and computes total (1 included + extras) for booking plans", () => {
+    expect(paidTeamExtrasFromMetadata({ plan: "website", team_members: "2" })).toBe(2);
+    expect(paidTeamTotalFromMetadata({ plan: "website", team_members: "2" })).toBe(3);
+    expect(paidTeamExtrasFromMetadata({ plan: "website", team_members: "0" })).toBe(0);
+    expect(paidTeamTotalFromMetadata({ plan: "website", team_members: "0" })).toBe(1);
+    expect(paidTeamExtrasFromMetadata({ plan: "website", team_members: "999" })).toBe(20);
+    expect(paidTeamExtrasFromMetadata({ plan: "website", team_members: "bad" })).toBe(0);
+  });
+
+  it("returns undefined for plans without per-member billing or missing metadata", () => {
+    expect(paidTeamExtrasFromMetadata(null)).toBeUndefined();
+    expect(paidTeamTotalFromMetadata(undefined)).toBeUndefined();
+    expect(paidTeamExtrasFromMetadata({ plan: "website_basic", team_members: "2" })).toBeUndefined();
+    expect(paidTeamExtrasFromMetadata({ plan: "ai_only", team_members: "2" })).toBeUndefined();
   });
 });

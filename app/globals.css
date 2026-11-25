@@ -5357,6 +5357,103 @@ ul.onb-problems {
   text-underline-offset: 2px;
 }
 
+/* Details form: paid team-member coverage note & non-blocking overage warning (WEB-065) */
+.onb-team-note {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--frost-edge);
+  border-radius: 0.85rem;
+  background: var(--surface-subtle);
+  color: var(--ice);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.onb-team-warn {
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--accent-fill);
+  border-radius: 0.85rem;
+  background: var(--accent-soft);
+  color: var(--ice);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* /what-you-get page layout (WEB-065) */
+.wyg-plans {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+@media (min-width: 860px) {
+  .wyg-plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.wyg-plan-card,
+.wyg-card {
+  padding: 1.25rem;
+  min-width: 0;
+}
+.wyg-card-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ice);
+  line-height: 1.25;
+}
+.wyg-steps {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.wyg-step {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--frost-edge);
+  border-radius: var(--radius-row);
+  background: var(--surface-subtle);
+}
+.wyg-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.wyg-step-body {
+  min-width: 0;
+}
+.wyg-step-title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ice);
+  line-height: 1.3;
+}
+.wyg-note {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--frost-edge);
+  border-radius: var(--radius-row);
+  background: var(--surface-subtle);
+}
+.wyg-reach {
+  display: grid;
+  gap: 0.4rem;
+}
+
 /* Call list: what to offer, the per-business script, website facts */
 .leads-offer { justify-self: start; margin-top: 0.2rem; padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--pole-red); color: var(--ice); }
 .leads-offer.is-ai_receptionist { border-color: #4ac28a; }

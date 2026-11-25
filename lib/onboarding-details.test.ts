@@ -120,6 +120,25 @@ describe("buildOnboardingEmail", () => {
     expect(text).toContain("Matched to the paid sign-up: Fade Co <a@b.ca> (Stripe session cs_1)");
   });
 
+  it("compares paid vs sent team members and flags follow up only when sent exceeds paid (WEB-065)", () => {
+    const two = cleanOnboarding({ businessName: "Fade Co", email: "a@b.ca", team: [member("Sam"), member("Priya")] });
+    const exact = buildOnboardingEmail(two, { stripeSession: "cs_1", paidTeamCount: 2 });
+    expect(exact.text).toContain("Team members: paid for 2, sent 2");
+    expect(exact.text).not.toContain("⚠️ follow up");
+
+    const under = buildOnboardingEmail(two, { stripeSession: "cs_1", paidTeamCount: 3 });
+    expect(under.text).toContain("Team members: paid for 3, sent 2");
+    expect(under.text).not.toContain("⚠️ follow up");
+
+    const four = cleanOnboarding({
+      businessName: "Fade Co",
+      email: "a@b.ca",
+      team: [member("Sam"), member("Priya"), member("Alex"), member("Kai")],
+    });
+    const over = buildOnboardingEmail(four, { stripeSession: "cs_1", paidTeamCount: 3 });
+    expect(over.text).toContain("Team members: paid for 3, sent 4 ⚠️ follow up");
+  });
+
   it("includes moved business details in the build email and omits empty ones (WEB-053)", () => {
     const d = cleanOnboarding({
       businessName: "Fade Co",

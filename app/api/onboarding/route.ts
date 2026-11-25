@@ -5,7 +5,7 @@ import { buildOnboardingEmail, cleanOnboarding, onboardingProblems, type PaidCon
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { buildDetailsReceivedEmail } from "@/lib/customer-emails";
-import { buildSignupRecord, customerSubject, signupLines, type PaidSession } from "@/lib/signup-notify";
+import { buildSignupRecord, customerSubject, paidTeamTotalFromMetadata, signupLines, type PaidSession } from "@/lib/signup-notify";
 
 /**
  * The customer's build details (team, hours, services) after payment. We email them to
@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
         paid.signupLines = signupLines(record);
         ownerName = record.owner_name;
         paid.subject = customerSubject(record);
+        paid.paidTeamCount = paidTeamTotalFromMetadata(session.metadata);
       }
     } catch {
       // An unknown session id just means the details arrive unmatched.

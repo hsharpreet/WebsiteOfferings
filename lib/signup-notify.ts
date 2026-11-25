@@ -1,4 +1,21 @@
-import { AI_RECEPTIONIST as AI } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, TEAM_MEMBERS, clampTeamMembers } from "@/lib/pricing";
+
+/**
+ * Extra team members paid for in a booking-plan checkout session (metadata `team_members`).
+ * Returns undefined for plans without per-member billing (`website_basic`, `ai_only`) or missing metadata.
+ */
+export function paidTeamExtrasFromMetadata(metadata?: Record<string, string> | null): number | undefined {
+  if (!metadata) return undefined;
+  const plan = metadata.plan ?? "";
+  if (plan === "website_basic" || plan === "ai_only") return undefined;
+  return clampTeamMembers(metadata.team_members ?? 0);
+}
+
+/** Total team members covered by a paid booking-plan session (1 included + paid extras), or undefined if N/A. */
+export function paidTeamTotalFromMetadata(metadata?: Record<string, string> | null): number | undefined {
+  const extra = paidTeamExtrasFromMetadata(metadata);
+  return extra === undefined ? undefined : TEAM_MEMBERS.included + extra;
+}
 
 /**
  * Turns a paid Stripe Checkout Session into the sign-up record we email to ourselves and send to

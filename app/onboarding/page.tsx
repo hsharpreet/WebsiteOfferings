@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { OnboardingForm } from "@/components/onboarding/OnboardingForm";
 import { OfferBar } from "@/components/portal/OfferBar";
 import { PortalNav } from "@/components/portal/PortalNav";
+import { paidTeamExtrasFromMetadata } from "@/lib/signup-notify";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 
 export const metadata: Metadata = {
@@ -22,6 +23,8 @@ async function PaidForm({ searchParams }: { searchParams: Search }) {
   if (!sessionId || !isStripeConfigured()) return <OnboardingForm />;
   const session = await getStripe().checkout.sessions.retrieve(sessionId).catch(() => null);
   if (!session) return <OnboardingForm />;
+  const isPaid = session.payment_status === "paid" || session.status === "complete";
+  const paidExtraTeam = isPaid ? paidTeamExtrasFromMetadata(session.metadata) : undefined;
   return (
     <OnboardingForm
       sessionId={session.id}
@@ -29,6 +32,7 @@ async function PaidForm({ searchParams }: { searchParams: Search }) {
       paidEmail={session.customer_details?.email ?? session.customer_email ?? ""}
       paidPlan={session.metadata?.plan ?? ""}
       paidDomain={session.metadata?.domain ?? ""}
+      paidExtraTeam={paidExtraTeam}
     />
   );
 }

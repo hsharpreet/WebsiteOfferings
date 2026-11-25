@@ -4,6 +4,7 @@ import { legalCopy } from "@/lib/i18n/legal";
 import { onboardingCopy } from "@/lib/i18n/onboarding";
 import { pagesCopy } from "@/lib/i18n/pages";
 import { portalCopy } from "@/lib/i18n/portal";
+import { whatYouGetCopy } from "@/lib/i18n/what-you-get";
 import { AI_BOOKING, computeQuote, PREPAID_YEAR, type Plan } from "@/lib/pricing";
 
 /** Every key path in an object (functions count as leaves), so the three languages can be compared. */
@@ -30,12 +31,16 @@ function addedWithCode(plan: Plan, base: string[], extra: string[], teamMembers 
 
 describe("price copy (WEB-034, ADR 0021)", () => {
   it("has the same keys in English, French and Spanish", () => {
-    for (const copy of [pagesCopy, intakeCopy, onboardingCopy]) {
+    for (const copy of [pagesCopy, intakeCopy, onboardingCopy, whatYouGetCopy]) {
       expect(keyPaths(copy.fr)).toEqual(keyPaths(copy.en));
       expect(keyPaths(copy.es)).toEqual(keyPaths(copy.en));
     }
     expect(legalCopy.fr.terms.length).toBe(legalCopy.en.terms.length);
     expect(legalCopy.es.terms.length).toBe(legalCopy.en.terms.length);
+    expect(whatYouGetCopy.fr.plans.length).toBe(whatYouGetCopy.en.plans.length);
+    expect(whatYouGetCopy.es.plans.length).toBe(whatYouGetCopy.en.plans.length);
+    expect(whatYouGetCopy.fr.steps.length).toBe(whatYouGetCopy.en.steps.length);
+    expect(whatYouGetCopy.es.steps.length).toBe(whatYouGetCopy.en.steps.length);
   });
 
   it("prints French amounts with a space between thousands", () => {
@@ -146,5 +151,15 @@ describe("price copy (WEB-034, ADR 0021)", () => {
       "500 texts a month for your business, plus 300 for each extra team member. More texts: $5 per 100, added to your next bill. A text is up to 160 characters; all our messages fit in one.",
     );
     expect(intakeCopy.en.s2.teamBody("$50", "$20", 300, 20)).toContain("+$50 setup and $20/mo");
+    expect(onboardingCopy.en.teamPlanNote(3, 1, 2)).toBe(
+      "Your plan includes 3 team members (1 included + 2 extra you chose at checkout).",
+    );
+    expect(onboardingCopy.en.teamOverWarning(4, 3)).toBe(
+      "You added 4 team members; your plan covers 3. Extra members are $50 setup and $20/month each. We'll confirm with you before we charge anything.",
+    );
+    expect(onboardingCopy.fr.teamOverWarning(4, 3)).toContain("50 $");
+    expect(onboardingCopy.fr.teamOverWarning(4, 3)).toContain("20 $/mois");
+    expect(onboardingCopy.es.teamOverWarning(4, 3)).toContain("$50");
+    expect(onboardingCopy.es.teamOverWarning(4, 3)).toContain("$20/mes");
   });
 });
