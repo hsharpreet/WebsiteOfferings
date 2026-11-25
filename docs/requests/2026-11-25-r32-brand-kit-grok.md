@@ -20,8 +20,44 @@ Make a brand kit in `media/brand-kit/`:
 - Card `WEB-076 [media] Brand kit in new colours + Stripe branding` to Review.
 
 ## Done means
-- [ ] All files above exist; sizes checked (write the pixel sizes in the Result).
-- [ ] BRAND.md has the Stripe box with hex values and file slots, matching Stripe's current docs (link them).
-- [ ] preview.png viewed and correct.
+- [x] All files above exist; sizes checked (write the pixel sizes in the Result).
+- [x] BRAND.md has the Stripe box with hex values and file slots, matching Stripe's current docs (link them).
+- [x] preview.png viewed and correct.
+
+## Result
+
+The mark is unchanged. Pixels were recoloured from `public/brand/bookfront-logo-light-bg.png` (the wordmark) and `public/brand/bookfront-icon-512.png` (the icon). `public/brand/` was not written. No app code, no deploy, no Stripe login.
+
+Light lockups: ink `#14110E` for BOOK and the B, wine `#9D3459` for FRONT and the dot. Dark lockups: cream `#F6F0E6` and brass `#C4A265`. Wine on paper is 6.04:1. Brass on paper is 2.13:1, so brass is only used on ink and stone (7.80:1 and 6.55:1).
+
+Sizes were read back from the PNG headers:
+
+| File | Pixels | Bytes |
+|---|---|---|
+| `media/brand-kit/icon-512.png` | 512×512 | 4,810 |
+| `media/brand-kit/icon-512-solid.png` | 512×512 | 6,235 |
+| `media/brand-kit/icon-512-on-light.png` | 512×512 | 4,486 |
+| `media/brand-kit/icon-512-on-light-solid.png` | 512×512 | 5,799 |
+| `media/brand-kit/icon-1024.png` | 1024×1024 | 25,372 |
+| `media/brand-kit/icon-1024-solid.png` | 1024×1024 | 37,420 |
+| `media/brand-kit/icon-1024-on-light.png` | 1024×1024 | 22,752 |
+| `media/brand-kit/icon-1024-on-light-solid.png` | 1024×1024 | 33,232 |
+| `media/brand-kit/logo-light-bg.png` | 1600×400 | 15,099 |
+| `media/brand-kit/logo-dark-bg.png` | 1600×400 | 15,099 |
+| `media/brand-kit/stripe-icon.png` | 512×512 | 6,235 |
+| `media/brand-kit/stripe-logo.png` | 1422×189 | 13,449 |
+| `media/brand-kit/preview.png` | 1200×1308 | 112,073 |
+| `media/brand-kit/icon-on-dark.svg` | 512×512 view | 1,273 |
+| `media/brand-kit/icon-on-light.svg` | 512×512 view | 1,258 |
+| `media/brand-kit/logo-light-bg.svg` | 1600×400 view | 4,590 |
+| `media/brand-kit/logo-dark-bg.svg` | 1600×400 view | 4,590 |
+
+How they were checked: each PNG was opened and looked at on paper (`#F6F0E6`), white, ink (`#14110E`), and stone (`#2A2118`). The word reads BOOKFRONT. The B keeps its slanted stem, both counters, and the dot. The SVG traces were opened the same way and match. `preview.png` was viewed at 1200×1308: lockups on those four grounds, eight swatches with the hex values above. Stripe limits were taken from <https://docs.stripe.com/get-started/account/branding> (JPG or PNG, at least 128×128, under 512 KB, square icon, wide logo). Both Stripe files pass. The paste-in values and the live and test links are in `media/brand-kit/BRAND.md`.
+
+WEB-076 is in Review on `docs/BOARD.md`.
+
+Left: the owner uploads the kit in Stripe live and test. The site still serves `public/brand/` until a later card. Notion sync skipped: Notion tools were not signed in.
+
+Checks: `npm run lint` clean, `npm run typecheck` clean, `npm test` 377/377. No application files changed.
 
 Append `## Result` with paths and how each was checked.

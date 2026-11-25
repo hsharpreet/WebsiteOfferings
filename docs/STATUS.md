@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-25 by Grok (run 31, first ad launch plan)._
+_Last updated: 2026-11-25 by Grok (run 32, brand kit)._
+
+**Run 32 (Grok):** WEB-076 is in Review. The brand kit in the new colours is `media/brand-kit/`. The mark is the current B and BOOKFRONT. wordmark, recoloured. Light lockups use ink `#14110E` and wine `#9D3459`. Dark lockups use cream `#F6F0E6` and brass `#C4A265`. Stripe: icon `stripe-icon.png`, logo `stripe-logo.png`, brand colour `#9D3459`, accent colour `#F6F0E6`, in both live and test. Steps are in `media/brand-kit/BRAND.md`. `public/brand/` was not changed. Nothing was uploaded to Stripe. Preview: `media/brand-kit/preview.png` (1200×1308).
 
 **Run 31 (Grok, docs only):** First campaign plan for the 9:16 ad is `docs/media/ad-launch-plan.md`. Start on Meta (Instagram Reels + Facebook Reels), Calgary and Chestermere, age 25–64 as a limit, English, $20 CAD/day, $280 spending cap, 14 days, caption A (no price). TikTok is second. YouTube Shorts is third. WEB-077 is in the Backlog for the owner to run. WEB-075 was already the VoIP research card, so this card is WEB-077. No ad account and no spend. Pixel follow-up is WEB-078 (not built).
 
@@ -8,7 +10,7 @@ _Last updated: 2026-11-25 by Grok (run 31, first ad launch plan)._
 
 **Run 29 (Grok):** WEB-068 in Review (not deployed). Each open lead on `/leads` has a collapsible call script: before-call checklist, owner and staff openings (shop name and pointer filled in), busy-with-a-client, apologies, objections, the demo or 15-minute next step, and the recording / DNCL rules. The Playbook tab uses the same words. Prices and "2 calls at once" come from `lib/pricing.ts`. Say the call may be recorded only when you are actually recording. Lint 0, typecheck clean, 377 tests, build green. Screenshot at 1024 px: `docs/test-reports/2026-11-25-leads-script/panel-1024.png`.
 
-**Next step:** WEB-077 · owner runs `docs/media/ad-launch-plan.md` when ready to spend (Meta, $20 CAD/day, cap $280, caption A). No night shift should create the ad account. HQ still reviews WEB-068 with WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys. The ad is not running.
+**Next step:** WEB-076 · owner uploads Stripe branding from `media/brand-kit/BRAND.md` (live and test): icon `stripe-icon.png`, logo `stripe-logo.png`, brand colour `#9D3459`, accent colour `#F6F0E6`. Do not swap `public/brand/` (later card). WEB-077 stays with the owner when he wants to spend. HQ still reviews WEB-068 with WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys. The ad is not running.
 
 **Run 28 (Antigravity):** WEB-074 in Review (not deployed). On `/request` step 1, `"What's included"` and `"See the demos"` (plus expanded details) now sit outside the tile box directly underneath the selected tile, one set visible at a time, with reserved height and a 180 ms ease-out fade/slide (`prefers-reduced-motion` instant). Lint 0/0, typecheck clean, 372/372 tests, build green, headless Chrome verified 0.00 px tile/footer shift across 1280 & 380 px (light & dark, EN/FR/ES), 9 screenshots in `docs/test-reports/2026-11-25-tile-links/`.
 
@@ -35,13 +37,15 @@ _Last updated: 2026-11-25 by Grok (run 31, first ad launch plan)._
 - WEB-062 (the call cap, then set at 5) is in the 15:51 deploy. The live Retell agent was not changed. `AI_CONCURRENCY_APPLY_RETELL` stays off until HQ sets the two webhook URLs.
 - Not on bookfront.ca: WEB-069 sets the cap to 2 and is still in Review. The repo's `/pricing` says 2. The live page may still say 5. Migration `0010` is not applied. Retell drafts that say 2 calls, and the closed-but-still-books line (D-011 B), are not published (WEB-054).
 - The light/dark theme (WEB-052), the contact form (WEB-045, WEB-046, WEB-047) and the demos and leads price tabs (WEB-055, WEB-056, WEB-057) were already on main before 15:51, so this pass treats them as live with that pull. HQ did not name those cards in the deploy note.
-- Waiting on the owner: publish the Retell drafts with HQ (WEB-054). D-001 (prices against cheap rivals) is open. D-010 is open: the VoIP.ms demo texts are live, and WEB-058 still needs a new paid Retell agent. D-008 is decided: the owner emailed VoIP.ms on 2026-11-25; paying shops stay off VoIP.ms until they reply.
+- Waiting on the owner: upload the new brand kit to Stripe, live and test (`media/brand-kit/BRAND.md`). Publish the Retell drafts with HQ (WEB-054). D-001 (prices against cheap rivals) is open. D-010 is open: the VoIP.ms demo texts are live, and WEB-058 still needs a new paid Retell agent. D-008 is decided: the owner emailed VoIP.ms on 2026-11-25; paying shops stay off VoIP.ms until they reply.
 - Waiting on HQ: run migrations `0008` (if it is missing), `0009` and `0010`, then deploy WEB-069. The home clip and the 9:16 ad now say 2 calls (run 24). The ad is not running. Archive the Premium AI product in Stripe if it should be hidden (`docs/18-stripe-go-live.md`).
 - Customers have no login. A lawyer has not read the Terms. The CHRISTMAS end date is still wording only inside `isChristmasCode` (WEB-030, Backlog).
 - Test site: https://bookfront-test.truagenticai.com (container `bookfront_test`, Stripe test mode). It is a separate deploy from bookfront.ca. This pass did not check whether that container already has WEB-069.
 
 ## Recent runs
 
+- 2026-11-25 (run 32, grok): WEB-076 in Review. Brand kit at `media/brand-kit/` in the new colours, with Stripe-ready files and `BRAND.md`. Preview checked at 1200×1308. `public/brand/` untouched. Not uploaded to Stripe. Notion sync skipped: Notion tools were not signed in.
+- Checked: lint clean, typecheck clean, 377/377 tests. No application files changed.
 - 2026-11-25 (run 31, grok): Docs only. First ad plan is `docs/media/ad-launch-plan.md`. Meta first, $20 CAD/day, $280 cap, 14 days, Calgary and Chestermere, caption A. WEB-077 Backlog. WEB-078 is the pixel follow-up, not built. No spend.
 - Checked: lint 0, typecheck clean, 377/377 tests. No application files changed.
 - Left: owner follows the "Do this first" box when he wants to spend. Do not run caption B unless code CHRISTMAS will stop on 31 December 2026.
