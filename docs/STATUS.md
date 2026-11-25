@@ -1,12 +1,14 @@
 # Status
 
-_Last updated: 2026-11-25 by Antigravity (run 30, VoIP.ms calling setup research)._
+_Last updated: 2026-11-25 by Grok (run 31, first ad launch plan)._
+
+**Run 31 (Grok, docs only):** First campaign plan for the 9:16 ad is `docs/media/ad-launch-plan.md`. Start on Meta (Instagram Reels + Facebook Reels), Calgary and Chestermere, age 25–64 as a limit, English, $20 CAD/day, $280 spending cap, 14 days, caption A (no price). TikTok is second. YouTube Shorts is third. WEB-077 is in the Backlog for the owner to run. WEB-075 was already the VoIP research card, so this card is WEB-077. No ad account and no spend. Pixel follow-up is WEB-078 (not built).
 
 **Run 30 (Antigravity, docs only):** WEB-075 Done (`docs/research/2026-11-25-calling-setup.md`). Answered the owner's VoIP.ms calling setup question: why only the Mac rang (one registration per sub-account), 7-step Recommended setup (2 free sub-accounts on `vancouver1.voip.ms` + Ring Group + Voicemail-to-email on Busy/Unreachable/No Answer), iPad/Mac app comparison (Telephone/Linphone on Mac for 1-click `/leads` `tel:` links; VoIP.ms Softphone Free or Acrobits Groundwire C$12.99 one-time on iPad for push + CallKit; personal Android left off), Canadian CNAM expectations, call recording options + Canada rule link, and headset tip. No app code changed.
 
 **Run 29 (Grok):** WEB-068 in Review (not deployed). Each open lead on `/leads` has a collapsible call script: before-call checklist, owner and staff openings (shop name and pointer filled in), busy-with-a-client, apologies, objections, the demo or 15-minute next step, and the recording / DNCL rules. The Playbook tab uses the same words. Prices and "2 calls at once" come from `lib/pricing.ts`. Say the call may be recorded only when you are actually recording. Lint 0, typecheck clean, 377 tests, build green. Screenshot at 1024 px: `docs/test-reports/2026-11-25-leads-script/panel-1024.png`.
 
-**Next step:** HQ reviews WEB-068 with WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys to test and live. Retell drafts are not published. The home AI clip and the 9:16 ad now say 2 calls. The ad is not running.
+**Next step:** WEB-077 · owner runs `docs/media/ad-launch-plan.md` when ready to spend (Meta, $20 CAD/day, cap $280, caption A). No night shift should create the ad account. HQ still reviews WEB-068 with WEB-069, WEB-070 and WEB-071, applies migration `0010_ai_lines_default_2.sql` after `0008` (if missing) and `0009`, then deploys. The ad is not running.
 
 **Run 28 (Antigravity):** WEB-074 in Review (not deployed). On `/request` step 1, `"What's included"` and `"See the demos"` (plus expanded details) now sit outside the tile box directly underneath the selected tile, one set visible at a time, with reserved height and a 180 ms ease-out fade/slide (`prefers-reduced-motion` instant). Lint 0/0, typecheck clean, 372/372 tests, build green, headless Chrome verified 0.00 px tile/footer shift across 1280 & 380 px (light & dark, EN/FR/ES), 9 screenshots in `docs/test-reports/2026-11-25-tile-links/`.
 
@@ -39,6 +41,10 @@ _Last updated: 2026-11-25 by Antigravity (run 30, VoIP.ms calling setup research
 - Test site: https://bookfront-test.truagenticai.com (container `bookfront_test`, Stripe test mode). It is a separate deploy from bookfront.ca. This pass did not check whether that container already has WEB-069.
 
 ## Recent runs
+
+- 2026-11-25 (run 31, grok): Docs only. First ad plan is `docs/media/ad-launch-plan.md`. Meta first, $20 CAD/day, $280 cap, 14 days, Calgary and Chestermere, caption A. WEB-077 Backlog. WEB-078 is the pixel follow-up, not built. No spend.
+- Checked: lint 0, typecheck clean, 377/377 tests. No application files changed.
+- Left: owner follows the "Do this first" box when he wants to spend. Do not run caption B unless code CHRISTMAS will stop on 31 December 2026.
 
 - 2026-11-25 (run 30, Antigravity): Research only. WEB-075 is Done (`docs/research/2026-11-25-calling-setup.md`). Explained why only the Mac rang on VoIP.ms, wrote the 7-step setup for MacBook Pro + iPad Pro (2 sub-accounts, Vancouver POP, Ring Group, Voicemail-to-email failovers, no personal Android), compared iPad/Mac apps (push, CallKit, prices, `tel:` link limits), Canadian CNAM, call recording + Canada rule link, and headset tip. No app code changed.
 - Left: owner runs the 7-step VoIP.ms portal setup (~10 min) and picks free VoIP.ms Softphone vs paid Groundwire (C$12.99 one-time) on iPad.

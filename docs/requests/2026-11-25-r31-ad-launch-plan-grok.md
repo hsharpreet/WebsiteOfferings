@@ -26,7 +26,24 @@ Rules from `docs/media/AD-RULES.md` (pasted from the owner's standing rules): ve
 - Docs only. No ad accounts created, no spend. Don't deploy. Never print secrets.
 
 ## Done means
-- [ ] One platform recommended with reasons; budget in CAD with stop/scale rules; audience settings that exist in the tool today.
-- [ ] Official sources linked.
+- [x] One platform recommended with reasons; budget in CAD with stop/scale rules; audience settings that exist in the tool today.
+- [x] Official sources linked.
+
+## Result
+
+- **What changed (docs only, no app code, no ad account, no spend):**
+  - Added `docs/media/ad-launch-plan.md`. Do-this-first box is 10 steps. Meta first (Instagram Reels + Facebook Reels). TikTok second, after this test. YouTube Shorts third. Audience controls that Meta's help pages still list: Calgary and Chestermere, minimum age 25, English, and age 25–64 only after "further limit the reach". Interests are a suggestion; interest exclusions are gone (31 March 2025). Budget $20 CAD/day, campaign cap $280, 14 days, stop/scale table in the file. Button goes to bookfront.ca with UTMs. Caption A has no price. Caption B (60% off, ends 31 December 2026) is optional and only if WEB-030 will actually stop the code.
+  - Backlog: `WEB-077 [media] Launch the 9:16 ad`. The request said WEB-075; that number is already the Done VoIP research card from run 30. WEB-076 is named on the parallel brand-kit request, so this card is WEB-077.
+  - Backlog follow-up: `WEB-078` Meta pixel behind the existing cookie banner. Not built. Landing page views stay greyed out until it exists, so the first campaign uses link clicks if that is the only choice.
+  - Updated `docs/STATUS.md` (run 31 and the Next step line).
+- **How it was checked:**
+  - Official pages linked in the plan: Meta learning phase, audience controls, detailed-targeting exclusions, business portfolio, ad account, currencies, verification, Advertising Standards; TikTok account setup and policies; Google Shorts specs and misrepresentation; Competition Bureau misleading representations and ordinary selling price; CRTC CASL; Alberta PIPA.
+  - Confirmed the site has GA4 (`G-EPWLW6BHQG` in `lib/analytics.ts`) gated by the consent banner, and no Meta pixel in the repo.
+  - Confirmed the ad brief still says 2 calls at once (`media/ad-vertical/BRIEF.md`).
+  - Lint 0 errors, typecheck clean, 377/377 tests. No application files were changed. Notion sync skipped: Notion is not signed in.
+- **What's left:**
+  - Owner follows the Do-this-first box in `docs/media/ad-launch-plan.md` when he wants to spend. Cap the card charge at about $300 CAD including GST.
+  - Use caption A. Use caption B only if the CHRISTMAS code will stop on 31 December 2026.
+  - WEB-078 (pixel) is a later build. HQ deploy of the Review cards is unchanged.
 
 Append `## Result`.

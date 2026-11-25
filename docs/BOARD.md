@@ -14,6 +14,8 @@ kanban-plugin: basic
 
 ## Backlog
 
+- [ ] WEB-077 [media] Launch the 9:16 ad (plan: docs/media/ad-launch-plan.md)
+- [ ] WEB-078 Meta pixel and /request click tracking, behind the cookie banner — plan: docs/media/ad-launch-plan.md (Follow-up). Not built. The first campaign uses link clicks until this exists.
 - [ ] WEB-035 [idea] "No marketplace fees, keep your clients" comparison page and 3-staff cost one-pager vs Vagaro/Booksy — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-036 [idea] Google Business Profile setup included at go-live (onboarding checklist step) — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-037 [idea] Free trial or listen-first demo for the AI receptionist (rivals offer 7-day trials) — research: docs/research/2026-11-23-scan.md
