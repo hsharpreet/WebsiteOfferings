@@ -3284,17 +3284,21 @@
 
 .consent-actions {
   display: flex;
-  gap: 0.6rem;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .consent-btn {
-  flex: 1;
-  padding: 0.6rem 1rem;
-  font-size: 0.9rem;
-  white-space: nowrap;
+  flex: 1 1 auto;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  white-space: normal;
+  min-height: 44px;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 960px) {
   .consent-inner {
     flex-direction: row;
     align-items: center;
@@ -3302,9 +3306,24 @@
     gap: 1.5rem;
   }
 
-  .consent-actions,
-  .consent-btn {
+  .consent-text {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+
+  .consent-actions {
     flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: auto;
+    max-width: none;
+  }
+
+  .consent-btn {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 }
 

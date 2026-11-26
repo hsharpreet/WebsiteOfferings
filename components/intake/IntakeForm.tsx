@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { track } from "@/lib/analytics";
+import { initiateCheckoutEvent, leadEvent, trackMeta } from "@/lib/meta-pixel";
 import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { NOTES_MAX } from "@/lib/checkout";
@@ -328,7 +329,10 @@ function IntakeFormBody() {
     setLoadToken((n) => n + 1);
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   };
-  const next = () => goTo(Math.min(step + 1, TOTAL_STEPS));
+  const next = () => {
+    if (step === 1 && stepIsValid(1, data)) trackMeta(leadEvent());
+    goTo(Math.min(step + 1, TOTAL_STEPS));
+  };
   const back = () => goTo(Math.max(step - 1, 1));
 
   const clearStorage = () => {
@@ -387,6 +391,7 @@ function IntakeFormBody() {
       if (res.ok) {
         const { url } = (await res.json()) as { url?: string };
         if (url) {
+          trackMeta(initiateCheckoutEvent(quoteOf(data).todayPayable));
           clearStorage();
           window.location.href = url; // off to Stripe-hosted checkout
           return;

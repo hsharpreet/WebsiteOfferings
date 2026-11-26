@@ -196,7 +196,9 @@ bookfront.ca
 
 ## Follow-up
 
-WEB-078, not built here. When someone has time to change the site:
+Built 2026-11-26 as WEB-078. The pixel stays off until `NEXT_PUBLIC_META_PIXEL_ID` is set and the site is rebuilt. Marketing consent is its own button (Analytics only does not load the pixel). Server-side Conversions API is WEB-082, not built.
+
+Original note, kept for the record. WEB-078, not built here. When someone has time to change the site:
 
 - Load a Meta pixel **only after** Accept analytics, same gate as `components/legal/Analytics.tsx`, and only on bookfront.ca.
 - Fire a page view, and a separate event when `/request` is started. No names, phones, or emails in the event.

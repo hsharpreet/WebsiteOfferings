@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OnboardingForm } from "@/components/onboarding/OnboardingForm";
 import { PortalShell } from "@/components/portal/PortalShell";
+import { PurchaseEvent } from "@/components/legal/PurchaseEvent";
+import { purchaseFromAmounts } from "@/lib/meta-purchase";
 import { paidTeamExtrasFromMetadata } from "@/lib/signup-notify";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 
@@ -24,15 +26,24 @@ async function PaidForm({ searchParams }: { searchParams: Search }) {
   if (!session) return <OnboardingForm />;
   const isPaid = session.payment_status === "paid" || session.status === "complete";
   const paidExtraTeam = isPaid ? paidTeamExtrasFromMetadata(session.metadata) : undefined;
+  const purchase = purchaseFromAmounts({
+    id: session.id,
+    amountTotal: session.amount_total,
+    currency: session.currency,
+    paymentStatus: session.payment_status,
+  });
   return (
-    <OnboardingForm
-      sessionId={session.id}
-      paidBusinessName={session.metadata?.business_name ?? ""}
-      paidEmail={session.customer_details?.email ?? session.customer_email ?? ""}
-      paidPlan={session.metadata?.plan ?? ""}
-      paidDomain={session.metadata?.domain ?? ""}
-      paidExtraTeam={paidExtraTeam}
-    />
+    <>
+      {purchase && <PurchaseEvent eventId={purchase.eventId} value={purchase.value} />}
+      <OnboardingForm
+        sessionId={session.id}
+        paidBusinessName={session.metadata?.business_name ?? ""}
+        paidEmail={session.customer_details?.email ?? session.customer_email ?? ""}
+        paidPlan={session.metadata?.plan ?? ""}
+        paidDomain={session.metadata?.domain ?? ""}
+        paidExtraTeam={paidExtraTeam}
+      />
+    </>
   );
 }
 

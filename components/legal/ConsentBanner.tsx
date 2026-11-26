@@ -30,17 +30,18 @@ function needsChoice(): boolean {
 /**
  * Cookie/CASL consent bar. Shows once until the visitor chooses; the choice lives
  * only in their browser (localStorage). Essential cookies always run — this gates
- * optional analytics only. Declining is as easy as accepting (one tap each).
- * Server render never shows it (no storage there), so there is no hydration flash.
+ * optional analytics and, separately, marketing (the Meta Pixel). Declining is as easy
+ * as accepting (one tap each, no extra step). Server render never shows it (no storage
+ * there), so there is no hydration flash.
  */
 export function ConsentBanner() {
   const t = useConsentCopy();
   const show = useSyncExternalStore(subscribe, needsChoice, () => false);
 
-  function decide(analytics: boolean) {
+  function decide(analytics: boolean, marketing: boolean) {
     decidedThisVisit = true;
     try {
-      localStorage.setItem(CONSENT_KEY, JSON.stringify(makeConsent(analytics)));
+      localStorage.setItem(CONSENT_KEY, JSON.stringify(makeConsent(analytics, marketing)));
     } catch {
       // Can't persist (private mode) — the flag above honours the choice for this visit.
     }
@@ -60,10 +61,13 @@ export function ConsentBanner() {
           </p>
         </div>
         <div className="consent-actions">
-          <button type="button" className="btn btn-glass consent-btn" onClick={() => decide(false)}>
+          <button type="button" className="btn btn-glass consent-btn" onClick={() => decide(false, false)}>
             {t.decline}
           </button>
-          <button type="button" className="btn btn-primary consent-btn" onClick={() => decide(true)}>
+          <button type="button" className="btn btn-glass consent-btn" onClick={() => decide(true, false)}>
+            {t.analyticsOnly}
+          </button>
+          <button type="button" className="btn btn-primary consent-btn" onClick={() => decide(true, true)}>
             {t.accept}
           </button>
         </div>

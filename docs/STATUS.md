@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-26 by Grok (run 39, CHRISTMAS end date)._
+_Last updated: 2026-11-26 by Grok (run 40, Meta pixel)._
+
+**Run 40 (Grok):** WEB-078 is in Review, not deployed. The Meta pixel stays off until the owner sets `NEXT_PUBLIC_META_PIXEL_ID` and the site is rebuilt. The banner now has three choices (EN/FR/ES): Essential only, Analytics only, Analytics and ads. The pixel loads only on the third, and only on bookfront.ca. Events: PageView, ViewContent on /pricing, Lead when /request step 1 continues, InitiateCheckout on the way to Stripe, Purchase on the thank-you page and /onboarding (amount in CAD, Checkout session id, no name, email, or phone). Privacy names the Meta Pixel. Old banner choices are asked again. Lint 0, typecheck clean, 413 tests, build green (50 routes). Browser: banner at 380 and 1280, EN/FR/ES, no Facebook request on localhost. Conversions API is WEB-082 in the Backlog. Notion sync skipped: Notion was not signed in.
 
 **Run 39 (Grok):** WEB-030 is in Review, not deployed. CHRISTMAS is accepted through 31 Dec 2026, 23:59:59 America/Edmonton (`COUPON_ENDS_MS` in `lib/pricing.ts`). After that, checkout returns `code_ended` and does not call Stripe. The offer bar and the /pricing promo line hide. Message: "This code has ended." (FR "Ce code est terminé.", ES "Este código ha terminado."). Lint 0, typecheck clean, 398 tests, build green (50 routes). No price changes. The home teaser and the green launch prices on /pricing still show. On 1 Jan 2027 the owner expires Stripe coupons `CHRISTMAS-SETUP-60`, `CHRISTMAS-12M-60`, `CHRISTMAS-2026`, and old `CHRISTMAS-60` if present (live and test). No promotion code. Leave `Early2027`. Notion sync skipped: Notion was not signed in.
 
@@ -24,7 +26,7 @@ _Last updated: 2026-11-26 by Grok (run 39, CHRISTMAS end date)._
 
 **Run 37 (Claude):** products renamed in EN/FR/ES: "Custom Website" and "Custom Website + Booking" (FR "Site Web sur mesure", ES "Sitio web a medida", with "+ réservation"/"+ reservas"); plan 1 "Best for" updated. NOT verified: Bash was denied, so lint, typecheck, tests and `npm run build` were never run. Run them first. Notion sync skipped: no Bash/approval in this session, run not verified.
 
-**Next step:** owner applies migration 0011 (SQL in _HQ/PENDING-FOR-OWNER.md), then HQ runs scripts/recheck-leads.mjs; owner sets the Twilio inbound webhook. WEB-030 is in Review (not deployed). On 1 Jan 2027 the owner expires the Stripe coupons listed on the WEB-030 card. Deployed test + live 2026-11-25 22:30 UTC: WEB-072, 073, 012, 074, 068, 079 (backup /opt/bookfront.bak-20261125-2226, image bookfront:before-20261125-2226).
+**Next step:** owner copies the Dataset ID from Meta Events Manager into `NEXT_PUBLIC_META_PIXEL_ID` on the server and rebuilds (WEB-078 stays off until then). Owner applies migration 0011 (SQL in _HQ/PENDING-FOR-OWNER.md), then HQ runs scripts/recheck-leads.mjs; owner sets the Twilio inbound webhook. WEB-030 is in Review (not deployed). On 1 Jan 2027 the owner expires the Stripe coupons listed on the WEB-030 card. Deployed test + live 2026-11-25 22:30 UTC: WEB-072, 073, 012, 074, 068, 079 (backup /opt/bookfront.bak-20261125-2226, image bookfront:before-20261125-2226).
 
 **Run 28 (Antigravity):** WEB-074 in Review (not deployed). On `/request` step 1, `"What's included"` and `"See the demos"` (plus expanded details) now sit outside the tile box directly underneath the selected tile, one set visible at a time, with reserved height and a 180 ms ease-out fade/slide (`prefers-reduced-motion` instant). Lint 0/0, typecheck clean, 372/372 tests, build green, headless Chrome verified 0.00 px tile/footer shift across 1280 & 380 px (light & dark, EN/FR/ES), 9 screenshots in `docs/test-reports/2026-11-25-tile-links/`.
 
@@ -57,6 +59,10 @@ _Last updated: 2026-11-26 by Grok (run 39, CHRISTMAS end date)._
 - Test site: https://bookfront-test.truagenticai.com (container `bookfront_test`, Stripe test mode). It is a separate deploy from bookfront.ca. This pass did not check whether that container already has WEB-069.
 
 ## Recent runs
+
+- 2026-11-26 (run 40, grok): WEB-078 in Review. Meta pixel is coded and off until the owner sets `NEXT_PUBLIC_META_PIXEL_ID` and rebuilds. Marketing is a separate banner choice. WEB-082 (Conversions API) is in the Backlog. Not deployed.
+- Checked: lint 0, typecheck clean, 413 tests, build green (50 routes). Browser: consent bar at 380 and 1280, EN/FR/ES, no Facebook call on localhost.
+- Left: owner copies the Dataset ID (steps in the request Result) into the server env and rebuilds.
 
 - 2026-11-26 (run 36, grok): Docs only. Zoho Mail Free and Meta setup steps are `docs/research/2026-11-26-zoho-and-meta-setup.md`. Owner's choice is Zoho Free, not the Google recommendation from run 34. WEB-080 stays in the Backlog until he finishes signup. No signup. DNS not changed.
 - Checked: lint 0, typecheck clean, 386 tests. No application files changed.
@@ -114,7 +120,7 @@ Older entries: see `git log -p docs/STATUS.md`.
 | Emails | From hello@bookfront.ca (Resend). To us: "New customer: …" on payment, then again with the build details. To the customer: welcome on payment, then "we have your details". A third n8n email can still duplicate ours from a Gmail address. |
 | Sign-up records | Email, Google Sheet "Bookfront sign-ups" (n8n), table `signups` |
 | Call list | `/leads` (password env `LEADS_PASSWORD`). Pause switch is in the 15:51 deploy and needs migration `0009` before it can pause the weekday job. Guide: `docs/20-leads.md` |
-| Analytics | Google Analytics 4 is on (`G-EPWLW6BHQG`), only after consent, only on bookfront.ca |
+| Analytics | Google Analytics 4 is on (`G-EPWLW6BHQG`), only after "Analytics only" or "Analytics and ads", only on bookfront.ca. Meta Pixel (WEB-078) is in the repo and stays off until `NEXT_PUBLIC_META_PIXEL_ID` is set at build time. It loads only after "Analytics and ads" |
 | Phone line | (855) 772-2650 answers. Drafts for the next publish are in `docs/retell-publish-2026-11-25.md`. They are not published. |
 | Home videos | Repo `public/videos/ai-call.mp4` is the run 24 cut (720×1280, 31.900 s, "Takes 2 calls at once"). The live site still has the WEB-063 file until the next deploy. `demo-sites` was not changed. |
 | Ads | Not running. Latest vertical cut: `media/ad-vertical/renders/ad-9x16.mp4` (run 24, 1080×1920, 22 s, says 2 calls at once). |

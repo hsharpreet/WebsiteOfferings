@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { TalkToPerson } from "@/components/onboarding/OnboardingForm";
 import { DemoButton, DetailsButton, SuccessMessage } from "@/components/intake/SuccessMessage";
+import { PurchaseEvent } from "@/components/legal/PurchaseEvent";
+import { purchaseForSession } from "@/lib/meta-purchase";
 
 export const metadata: Metadata = {
   title: "Payment received — Bookfront",
@@ -10,6 +12,15 @@ export const metadata: Metadata = {
 };
 
 type Search = Promise<{ session_id?: string | string[] }>;
+
+/** Purchase for a paid session. Renders nothing, and nothing about the person. */
+async function PaidPurchase({ searchParams }: { searchParams: Search }) {
+  const raw = (await searchParams).session_id;
+  const sessionId = typeof raw === "string" ? raw : "";
+  const purchase = sessionId ? await purchaseForSession(sessionId) : null;
+  if (!purchase) return null;
+  return <PurchaseEvent eventId={purchase.eventId} value={purchase.value} />;
+}
 
 /** The button to the details form, carrying the checkout session so the details match the payment. */
 async function DetailsLink({ searchParams }: { searchParams: Search }) {
@@ -25,6 +36,9 @@ export default function CheckoutSuccessPage({ searchParams }: { searchParams: Se
         <div className="pane intake-pane text-center">
           <div className="text-5xl mb-4">🎉</div>
           <SuccessMessage />
+          <Suspense fallback={null}>
+            <PaidPurchase searchParams={searchParams} />
+          </Suspense>
           <Suspense fallback={<DetailsButton href="/onboarding" />}>
             <DetailsLink searchParams={searchParams} />
           </Suspense>

@@ -4,6 +4,7 @@ import "@fontsource-variable/unbounded";
 import "@fontsource-variable/onest";
 import { Analytics } from "@/components/legal/Analytics";
 import { ConsentBanner } from "@/components/legal/ConsentBanner";
+import { MetaPixel } from "@/components/legal/MetaPixel";
 import { LocaleProvider } from "@/lib/i18n/context";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body><LocaleProvider>{children}<ConsentBanner /><Suspense fallback={null}><Analytics /></Suspense></LocaleProvider></body>
+      <body><LocaleProvider>{children}<ConsentBanner /><Suspense fallback={null}><Analytics /><MetaPixel /></Suspense></LocaleProvider></body>
     </html>
   );
 }
