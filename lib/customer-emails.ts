@@ -2,7 +2,7 @@
  * The emails Bookfront sends to a customer: one when they pay, one when we have their build
  * details. Stripe sends the receipt separately. Pure: no network, no env reads.
  */
-import type { SignupRecord } from "@/lib/signup-notify";
+import { orderedKinds, type SignupRecord } from "@/lib/signup-notify";
 import { requestNumber } from "@/lib/signup-sms";
 import { AI_RECEPTIONIST as AI, CANCEL, CHRISTMAS_PREPAID_MONTHS, PRICING } from "@/lib/pricing";
 
@@ -19,8 +19,10 @@ const SIGN_OFF = [
 export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subject: string; text: string } {
   const test = record.mode === "test" ? "[TEST] " : "";
   const name = record.owner_name.trim().split(/\s+/)[0] || "there";
-  const website = record.ordered.includes("website");
-  const hasAI = record.ordered.includes("Custom AI Receptionist");
+  const kinds = orderedKinds(record.ordered);
+  // Only an order that names the AI and no website is AI-only; anything unrecognised gets the website text.
+  const website = kinds.website || !kinds.ai;
+  const hasAI = kinds.ai;
   const christmas = record.code === "CHRISTMAS";
   const aiMinutesLine = !hasAI
     ? ""
@@ -38,7 +40,7 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
     aiMinutesLine,
     `Paid today: ${record.paid_today}`,
     record.first_monthly_charge
-      ? record.ordered.includes("months prepaid")
+      ? kinds.prepaid
         ? `Today you paid your setup and your first ${CHRISTMAS_PREPAID_MONTHS} months (the CHRISTMAS prepaid year). Your first monthly charge, at the regular price: ${record.first_monthly_charge}. Changed your mind? Cancel within ${CANCEL.days} days and we refund you in full.`
         : `Today you paid your first-month fee (setup and your first month). Your next monthly charge: ${record.first_monthly_charge}. Changed your mind? Cancel within ${CANCEL.days} days and we refund you in full.`
       : "",

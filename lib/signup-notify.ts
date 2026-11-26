@@ -80,6 +80,19 @@ function albertaNextMonth(epochSeconds: number): string {
   return `${ny}-${String(nm).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
 }
 
+/**
+ * What a saved `ordered` text contains, decided without relying on exact product names. The record keeps
+ * no plan key, only this display text, and rows saved before the r37 rename use the old names
+ * ("Business website", "Business Website + Text Reminders", ...). Case-insensitive, covers old, new, FR and ES.
+ */
+export function orderedKinds(ordered: string): { website: boolean; ai: boolean; prepaid: boolean } {
+  return {
+    website: /web\s?site|sitio web|site web/i.test(ordered),
+    ai: /receptionist|recepcionista|r[ée]ceptionniste/i.test(ordered),
+    prepaid: /months? prepaid/i.test(ordered),
+  };
+}
+
 export function buildSignupRecord(session: PaidSession): SignupRecord {
   const m = session.metadata ?? {};
   const addons = (m.addons ?? "").split(",").filter(Boolean);
@@ -184,7 +197,7 @@ export function signupLines(record: SignupRecord): string[] {
 
 export function buildSignupEmail(record: SignupRecord): { subject: string; text: string } {
   const test = record.mode === "test" ? "[TEST] " : "";
-  const hasAI = record.ordered.includes("Custom AI Receptionist");
+  const hasAI = orderedKinds(record.ordered).ai;
   const aiMinutesLine = !hasAI
     ? []
     : record.code === "CHRISTMAS"

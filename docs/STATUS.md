@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-26 by Grok (run 36, Zoho free and Meta setup steps)._
+_Last updated: 2026-11-26 by Claude (run 38, welcome email rename fix)._
+
+**Run 38 (Claude):** Fixed the welcome email after the r37 rename. `orderedKinds()` in `lib/signup-notify.ts` decides website vs AI from the order text, case-insensitively, for old and new names. Tests added; vitest (392), lint, tsc and build all pass. Notion sync skipped: not attempted in this unattended run (shell approvals were limited).
 
 **Run 36 (Grok, docs only):** The owner chose Zoho Mail Free. Steps are in `docs/research/2026-11-26-zoho-and-meta-setup.md`. Free is still offered (5 users, 5 GB, one domain, no IMAP) only on the US, EU or India data centre, so the signup country has to be United States. A `zoho-verification` TXT for the US data centre is already on bookfront.ca. HQ can read the inbox and Sent on the free plan after Zoho Mail MCP is connected. IMAP cannot. A Facebook Page named Bookfront is required for Ads Manager. Keep the existing Instagram account, switch it to a Business professional account, and link it to that Page. Nobody signed up. DNS was not changed. Notion sync skipped: Notion was not signed in.
 

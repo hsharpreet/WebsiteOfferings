@@ -22,3 +22,10 @@ Cause: `lib/customer-emails.ts:22` does `record.ordered.includes("website")` (lo
 - [ ] `npx vitest run` passes with 0 failures, including the new tests.
 - [ ] Every other name-based check found is listed and fixed.
 - [ ] `## Result` filled in below.
+
+## Result
+**Changed:** `lib/signup-notify.ts` (new `orderedKinds()`: case-insensitive, covers old "Business website"/"Business Website + Text Reminders", new names, FR/ES words; `buildSignupEmail` uses it), `lib/customer-emails.ts` (welcome email uses it; also the "months prepaid" check), `lib/customer-emails.test.ts` (new-name website, 4 old/ES-name website, AI-only tests).
+**Why not a plan key:** `SignupRecord` has no plan key, only the `ordered` text, so a tolerant match was used. Stored keys and wording untouched. An unrecognised name falls back to the website email.
+**Other name-based checks found:** only `signup-notify.ts` `buildSignupEmail` (`includes("Custom AI Receptionist")`, fixed). Searched app/lib/components (webhook, onboarding, leads, admin, sms): the rest decide from metadata keys (`plan`, `addons`), not display names.
+**Checked:** `npx vitest run` 37 files / 392 tests pass; lint clean; `tsc --noEmit` clean; `npm run build` OK.
+**Left:** nothing.

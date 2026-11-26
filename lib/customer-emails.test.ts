@@ -13,6 +13,34 @@ const record = buildSignupRecord({
   metadata: { business_name: "Fade Co", owner_name: "Jordan Smith", plan: "website", delivery: "standard", trial_days: "45" },
 });
 
+describe("welcome email picks its text from what was ordered", () => {
+  const url = "https://bookfront.ca";
+  const withOrdered = (ordered: string) => buildWelcomeEmail({ ...record, ordered }, url).text;
+
+  it("new-name website order gets the website email with the details link", () => {
+    const text = withOrdered("Custom Website + Booking");
+    expect(text).toContain("/onboarding?session_id=cs_test_abc1234567");
+    expect(text).toContain("We build your website");
+    expect(text).not.toContain("send you a number to test");
+  });
+
+  it.each(["Business website", "Business website with online booking", "Business Website + Text Reminders", "Sitio web de negocio"])(
+    "old-name website order (%s) still gets the website email",
+    (ordered) => {
+      const text = withOrdered(ordered);
+      expect(text).toContain("/onboarding?session_id=cs_test_abc1234567");
+      expect(text).toContain("We build your website");
+    },
+  );
+
+  it("AI-only order gets the AI text and no details link", () => {
+    const text = withOrdered("Custom AI Receptionist");
+    expect(text).toContain("We set up your Custom AI Receptionist");
+    expect(text).not.toContain("/onboarding?session_id=");
+    expect(text).toContain("Included AI minutes");
+  });
+});
+
 describe("customer emails", () => {
   it("welcomes the customer with what they ordered and the details link", () => {
     const { subject, text } = buildWelcomeEmail(record, "https://bookfront.ca");
