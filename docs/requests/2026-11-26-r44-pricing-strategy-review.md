@@ -32,6 +32,13 @@
 - Plain words. Every number has a source or is marked "Estimate:".
 
 ## Done means
-- [ ] Both skill runs are saved. The review doc has the top box and the table.
-- [ ] Open decisions are added for each recommended change.
-- [ ] `## Result` filled in below.
+- [x] Both skill runs are saved. The review doc has the top box and the table.
+- [x] Open decisions are added for each recommended change.
+- [x] `## Result` filled in below.
+
+## Result
+- **Changed (docs only):** `founder/pricing-strategy.md` (run A, regular), `founder/pricing-strategy-christmas.md` (run B, CHRISTMAS), `docs/research/2026-11-26-pricing-review.md` (top box, table, sources, costs), `docs/DECISIONS.md` (D-012 to D-016 under Open).
+- **Verdict:** regular prices are mostly right; Booking ($130/mo) is the weak spot against $24 to $35 apps. CHRISTMAS is good for launch, too deep on setup, fine on monthly.
+- **Choices made:** the skill ran twice by hand-applying its template (one Skill call, two outputs). Competitor prices from 2026-11-23/24 were reused (under 30 days); Alberta designers, Smith.ai, Retell and Wix were searched fresh. Wix and Smith.ai figures are third-party and marked as such. `founder/facts.md` not created (no founder-stated new facts).
+- **Checked:** no code touched, so no lint, typecheck or tests were run. Bash was partly denied in this unattended session; files were written with the file tools.
+- **Left:** owner answers D-012 to D-016. Harry's real build hours are the biggest unknown (all margins and setup verdicts depend on them). Vendor pages for Smith.ai, Rosie, Goodcall and CAD booking-app prices were not read directly.
