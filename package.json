@@ -8,8 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "smoke": "playwright test -c playwright.smoke.config.ts",
     "preview:export": "PREVIEW_EXPORT=1 next build",
     "preview:html": "node scripts/build-preview.mjs",
     "find-leads": "node scripts/find-leads.mjs"
@@ -25,6 +27,7 @@
     "stripe": "^23.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

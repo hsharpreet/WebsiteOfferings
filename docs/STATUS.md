@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-26 by Grok (run 40, Meta pixel)._
+_Last updated: 2026-11-26 by Antigravity (run 41, WEB-029 smoke tests, CI, /api/health, Prettier)._
+
+**Run 41 (Antigravity):** WEB-029 (part 1) is in Review, not deployed. Added Prettier config (`.prettierrc.json`, `.prettierignore`, `npm run format:check`; codebase not reformatted), Playwright smoke suite (`npm run smoke` with `BASE_URL`, default `http://localhost:3000`, phone `375×812` and desktop `1280×800` checking `/`, `/pricing`, `/request`, `/what-you-get`, `/terms`, `/demo-shop` + `/pricing` plan names), dynamic `GET /api/health` (`{ ok: true, version, db }`, `no-store`, no secrets/writes, 2 s read-only Supabase anon check + 4 unit tests), and GitHub Actions CI (`.github/workflows/ci.yml`: lint, typecheck, test, build on push/PR; `origin` remote is `https://github.com/hsharpreet/WebsiteOfferings`). Left for later: Sentry, uptime check, RLS test suite, double-booking constraint test. Lint 0, typecheck clean, 417 tests, build green (51 routes), `npm run smoke` 12/12 passed against `https://bookfront-test.truagenticai.com` (screenshots in `docs/test-reports/smoke/`).
 
 **Run 40 (Grok):** WEB-078 is in Review, not deployed. The Meta pixel stays off until the owner sets `NEXT_PUBLIC_META_PIXEL_ID` and the site is rebuilt. The banner now has three choices (EN/FR/ES): Essential only, Analytics only, Analytics and ads. The pixel loads only on the third, and only on bookfront.ca. Events: PageView, ViewContent on /pricing, Lead when /request step 1 continues, InitiateCheckout on the way to Stripe, Purchase on the thank-you page and /onboarding (amount in CAD, Checkout session id, no name, email, or phone). Privacy names the Meta Pixel. Old banner choices are asked again. Lint 0, typecheck clean, 413 tests, build green (50 routes). Browser: banner at 380 and 1280, EN/FR/ES, no Facebook request on localhost. Conversions API is WEB-082 in the Backlog. Notion sync skipped: Notion was not signed in.
 
@@ -59,6 +61,10 @@ _Last updated: 2026-11-26 by Grok (run 40, Meta pixel)._
 - Test site: https://bookfront-test.truagenticai.com (container `bookfront_test`, Stripe test mode). It is a separate deploy from bookfront.ca. This pass did not check whether that container already has WEB-069.
 
 ## Recent runs
+
+- 2026-11-26 (run 41, Antigravity): WEB-029 (part 1) in Review. Added Prettier config + `format:check` (no repo-wide reformat), Playwright smoke test (`npm run smoke`, phone 375×812 + desktop 1280×800, `BASE_URL`), `GET /api/health` (no secrets/writes, 2 s read-only Supabase ping), and GitHub Actions CI (`.github/workflows/ci.yml`). Not deployed.
+- Checked: lint 0, typecheck clean, 417 tests, build green (51 routes), `npm run smoke` 12/12 passed against `https://bookfront-test.truagenticai.com` (`docs/test-reports/smoke/phone-pricing.png`, `desktop-pricing.png`).
+- Left: Sentry, uptime check, RLS test suite, double-booking constraint test; push branch to trigger GitHub Actions CI and deploy `/api/health`.
 
 - 2026-11-26 (run 40, grok): WEB-078 in Review. Meta pixel is coded and off until the owner sets `NEXT_PUBLIC_META_PIXEL_ID` and rebuilds. Marketing is a separate banner choice. WEB-082 (Conversions API) is in the Backlog. Not deployed.
 - Checked: lint 0, typecheck clean, 413 tests, build green (50 routes). Browser: consent bar at 380 and 1280, EN/FR/ES, no Facebook call on localhost.
