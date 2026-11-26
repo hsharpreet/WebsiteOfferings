@@ -63,7 +63,7 @@ export function PricingTable({ locale, withCustom = false }: { locale?: Locale; 
 
   const plans = [
     { key: "basic" as const, setup: PRICING.basicSetupRegular, monthly: PRICING.basicMonthlyRegular, href: "/request?plan=basic" },
-    { key: "booking" as const, setup: PRICING.setupRegular, monthly: PRICING.monthlyRegular, href: "/request?plan=booking", featured: true },
+    { key: "booking" as const, setup: PRICING.setupRegular, monthly: PRICING.monthlyRegular, href: "/request?plan=booking" },
     { key: "ai" as const, setup: AI_TILE.setup, monthly: AI_TILE.monthly, href: "/request?plan=ai" },
   ];
 
@@ -117,7 +117,6 @@ export function PricingTable({ locale, withCustom = false }: { locale?: Locale; 
       <div className="pt-grid">
         {plans.map((plan, i) => {
           const v = values(plan.key);
-          const featured = "featured" in plan && plan.featured;
           const rows: [string, string | null][] = [
             [c.rows.texts, v.texts],
             [c.rows.minutes, v.minutes],
@@ -128,13 +127,13 @@ export function PricingTable({ locale, withCustom = false }: { locale?: Locale; 
           return (
             <article
               key={plan.key}
-              className={`pane pt-col${featured ? " is-featured" : ""}`}
+              className="pane pt-col"
               data-plan={plan.key}
             >
               <div className="pt-head">
-                {featured && <span className="pt-flag">{c.recommended}</span>}
                 <h3 className="pt-name">{c.plans[i].name}</h3>
                 <p className="pt-sub">{c.plans[i].sub}</p>
+                <p className="pt-best"><strong>{c.bestForLabel}</strong> {c.plans[i].bestFor}</p>
               </div>
 
               <div className="pt-row">
@@ -155,7 +154,7 @@ export function PricingTable({ locale, withCustom = false }: { locale?: Locale; 
                   )}
                 </div>
               ))}
-              <Link href={plan.href} className={`btn w-full ${featured ? "btn-primary" : "btn-glass"}`}>{c.plans[i].cta}</Link>
+              <Link href={plan.href} className="btn btn-primary w-full">{c.plans[i].cta}</Link>
             </article>
           );
         })}

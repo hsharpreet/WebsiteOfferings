@@ -12,8 +12,8 @@ export interface PricingTableCopy {
   promoPrefix: string;
   promoCode: string;
   promoSuffix: (pct: number, months: number) => string;
-  recommended: string;
-  plans: { name: string; sub: string; cta: string }[];
+  bestForLabel: string;
+  plans: { name: string; sub: string; bestFor: string; cta: string }[];
   rows: {
     setup: string;
     monthly: string;
@@ -49,11 +49,11 @@ const en: PricingTableCopy = {
   promoPrefix: "Use code ",
   promoCode: "CHRISTMAS",
   promoSuffix: (pct, months) => `: ${pct}% off setup and monthly fees when you pay ${months} months up front.`,
-  recommended: "Recommended",
+  bestForLabel: "Best for:",
   plans: [
-    { name: "Business Website", sub: "Your business online. No booking.", cta: "Start with this plan" },
-    { name: "Business Website + Text Reminders", sub: "Clients book online and get text reminders.", cta: "Start with this plan" },
-    { name: "Custom AI Receptionist", sub: "Answers your calls on the hours you choose, books appointments and texts confirmations.", cta: "Start with this plan" },
+    { name: "Business Website", sub: "Your business online. No booking.", bestFor: "trades, cleaners, photographers and shops that get calls, not bookings.", cta: "Start with this plan" },
+    { name: "Business Website + Text Reminders", sub: "Clients book online and get text reminders.", bestFor: "nail salons, barbers, hairstylists and spas with many short appointments.", cta: "Start with this plan" },
+    { name: "Custom AI Receptionist", sub: "Answers your calls on the hours you choose, books appointments and texts confirmations.", bestFor: "dentists, clinics, physio and specialty shops where clients call with questions.", cta: "Start with this plan" },
   ],
   rows: {
     setup: "One-time setup",
@@ -93,11 +93,11 @@ const fr: PricingTableCopy = {
   promoPrefix: "Utilisez le code ",
   promoCode: "CHRISTMAS",
   promoSuffix: (pct, months) => ` : ${pct} % de rabais sur la mise en place et les frais mensuels quand vous payez ${months} mois d'avance.`,
-  recommended: "Recommandé",
+  bestForLabel: "Idéal pour :",
   plans: [
-    { name: "Site d'entreprise", sub: "Votre entreprise en ligne. Sans réservation.", cta: "Commencer avec ce forfait" },
-    { name: "Site d'entreprise + rappels par texto", sub: "Vos clients réservent en ligne et reçoivent des rappels par texto.", cta: "Commencer avec ce forfait" },
-    { name: "Réceptionniste IA personnalisée", sub: "Répond à vos appels selon les heures que vous choisissez, prend les rendez-vous et envoie des textos de confirmation.", cta: "Commencer avec ce forfait" },
+    { name: "Site d'entreprise", sub: "Votre entreprise en ligne. Sans réservation.", bestFor: "les gens de métier, le ménage, les photographes et les commerces qui reçoivent des appels plutôt que des réservations.", cta: "Commencer avec ce forfait" },
+    { name: "Site d'entreprise + rappels par texto", sub: "Vos clients réservent en ligne et reçoivent des rappels par texto.", bestFor: "les salons d'ongles, barbiers, coiffeurs et spas qui ont beaucoup de rendez-vous courts.", cta: "Commencer avec ce forfait" },
+    { name: "Réceptionniste IA personnalisée", sub: "Répond à vos appels selon les heures que vous choisissez, prend les rendez-vous et envoie des textos de confirmation.", bestFor: "les dentistes, cliniques, physiothérapeutes et commerces spécialisés dont les clients appellent pour poser des questions.", cta: "Commencer avec ce forfait" },
   ],
   rows: {
     setup: "Mise en place unique",
@@ -137,11 +137,11 @@ const es: PricingTableCopy = {
   promoPrefix: "Use el código ",
   promoCode: "CHRISTMAS",
   promoSuffix: (pct, months) => `: ${pct}% de descuento en la configuración y mensualidades al pagar ${months} meses por adelantado.`,
-  recommended: "Recomendado",
+  bestForLabel: "Ideal para:",
   plans: [
-    { name: "Sitio para su negocio", sub: "Su negocio en línea. Sin reservas.", cta: "Empezar con este plan" },
-    { name: "Sitio para su negocio + recordatorios por mensaje", sub: "Sus clientes reservan en línea y reciben recordatorios por mensaje.", cta: "Empezar con este plan" },
-    { name: "Recepcionista IA personalizada", sub: "Atiende sus llamadas en el horario que usted elija, agenda citas y envía confirmaciones por mensaje.", cta: "Empezar con este plan" },
+    { name: "Sitio para su negocio", sub: "Su negocio en línea. Sin reservas.", bestFor: "oficios, limpieza, fotógrafos y tiendas que reciben más llamadas que reservas.", cta: "Empezar con este plan" },
+    { name: "Sitio para su negocio + recordatorios por mensaje", sub: "Sus clientes reservan en línea y reciben recordatorios por mensaje.", bestFor: "salones de uñas, barberías, peluquerías y spas con muchas citas cortas.", cta: "Empezar con este plan" },
+    { name: "Recepcionista IA personalizada", sub: "Atiende sus llamadas en el horario que usted elija, agenda citas y envía confirmaciones por mensaje.", bestFor: "dentistas, clínicas, fisioterapeutas y negocios especializados donde los clientes llaman con preguntas.", cta: "Empezar con este plan" },
   ],
   rows: {
     setup: "Configuración única",

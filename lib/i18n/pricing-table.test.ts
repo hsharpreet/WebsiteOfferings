@@ -38,6 +38,20 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     ]);
   });
 
+  it("shows a 'Best for' line on every plan in every language and no 'Recommended' badge (Run 35)", () => {
+    for (const l of LOCALES) {
+      const c = pricingTableCopy[l];
+      expect(c.bestForLabel.length).toBeGreaterThan(0);
+      for (const plan of c.plans) expect(plan.bestFor.length).toBeGreaterThan(10);
+      expect(JSON.stringify(c)).not.toMatch(/recommend|recomend/i);
+    }
+    expect(pricingTableCopy.en.plans[1].bestFor).toContain("nail salons");
+    expect(pricingTableCopy.en.plans[2].bestFor).toContain("dentists");
+    const src = read("components/portal/PricingTable.tsx");
+    expect(src).not.toContain("pt-flag");
+    expect(src).toContain("pt-best");
+  });
+
   it("has every row label (including add-on pack rows) and the CAD note in every language", () => {
     for (const l of LOCALES) {
       const c = pricingTableCopy[l];

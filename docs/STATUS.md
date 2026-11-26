@@ -2,6 +2,8 @@
 
 _Last updated: 2026-11-25 by Grok (run 34, business email research)._
 
+**Run 35 (Claude):** /pricing: "Recommended" badge removed, each plan card now has a "Best for" line (EN/FR/ES). No price changes. Lint, typecheck, tests, build pass. Screenshots not taken (no dev server in the unattended run); check 375 px by eye. Notion sync skipped: Bash/approval limits in this unattended run; not attempted.
+
 **Run 34 (Grok, docs only):** WEB-080 is in the Backlog. Start with Google Workspace Business Starter, 1 user, CA$9.20/user/month on a 1-year term (about CA$110/year before tax). hello@, support@ and billing@ are free aliases. If the mail must sit in Canada, Zoho Mail Lite on the Canada data centre is C$1.25/user/month instead. Setup, the DNS that leaves Resend working, and the comparison are in `docs/research/2026-11-25-business-email.md`. Nobody signed up. DNS was not changed.
 
 **Run 33 (Claude):** Migration `0011_leads_verdict_unchecked.sql` must be applied BEFORE deploying WEB-073 (the old check rejected "unchecked"); a test now guards verdicts vs migrations. WEB-079 in Review: customers get booking/reschedule/cancel emails (EN/FR/ES, manage link, .ics). Not deployed. Notion sync skipped: Bash/approval limits in this unattended run; not attempted.

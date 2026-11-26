@@ -25,3 +25,12 @@ The three cards are different products, not tiers. So no card is "recommended". 
 - [ ] Each card shows its "Best for" line in EN, FR and ES.
 - [ ] lint, typecheck, tests, `npm run build` all pass. Update or add a test for the i18n keys if one covers pricing-table.
 - [ ] `## Result` filled in below, including changed files and screenshots (desktop + 375 px) saved in `docs/test-reports/`.
+
+## Result
+- Removed the "Recommended" badge and the featured-card styling. All three cards are now equal (all use the primary button).
+- Each card shows "Best for: ..." under the sub line (EN/FR/ES), small, brand accent label.
+- Files: `components/portal/PricingTable.tsx`, `lib/i18n/pricing-table.ts` (`recommended` replaced by `bestForLabel` + `plans[].bestFor`), `app/globals.css` (`.pt-flag`/`.is-featured` removed, `.pt-best` added), `lib/i18n/pricing-table.test.ts` (new test).
+- "Recommended" was not used anywhere else in code (searched .ts/.tsx/.css).
+- Checked: typecheck, lint, 385+1 unit tests and `npm run build` all pass.
+- NOT done: screenshots (desktop + 375 px). The unattended session could not start a dev server, so the 375 px check is untested. `.pt-best` wraps with `overflow-wrap: anywhere`. Please look at /pricing on your phone.
+- Choice: FR/ES text is natural, not literal.
