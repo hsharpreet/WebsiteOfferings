@@ -5,9 +5,10 @@ import { NextRequest } from "next/server";
 const mocks = vi.hoisted(() => ({
   sendEmail: vi.fn(async () => true),
   dbSelect: vi.fn(async () => [] as unknown[]),
+  dbInsert: vi.fn(async () => ({})),
 }));
 vi.mock("@/lib/email", () => ({ sendEmail: mocks.sendEmail, notifyRecipients: () => ["harry@example.com"] }));
-vi.mock("@/lib/db", () => ({ dbSelect: mocks.dbSelect, isDbConfigured: () => true }));
+vi.mock("@/lib/db", () => ({ dbSelect: mocks.dbSelect, dbInsert: mocks.dbInsert, isDbConfigured: () => true }));
 
 import { requestNumber, sendSignupThankYou, signupThankYouSms, smsLanguage } from "@/lib/signup-sms";
 import { buildSignupRecord, type PaidSession } from "@/lib/signup-notify";
@@ -95,14 +96,18 @@ describe("inbound Twilio webhook", () => {
     expect(mocks.sendEmail).not.toHaveBeenCalled();
   });
 
-  it("another reply is emailed to the owner, reply-to the customer", async () => {
-    const res = await send({ From: "+14035550142", Body: "Please use blue" });
+  it("another reply is emailed to the owner, reply-to the customer, and logged to sms_log", async () => {
+    const res = await send({ From: "+14035550142", Body: "Please use blue", MessageSid: "SM_IN_1" });
     expect(res.status).toBe(200);
     expect(mocks.sendEmail).toHaveBeenCalledOnce();
     const mail = (mocks.sendEmail.mock.calls[0] as unknown as [{ subject: string; text: string; replyTo?: string }])[0];
     expect(mail.subject).toContain("Text reply from Sam Lee (#BF-XYZ789)");
     expect(mail.text).toContain("Please use blue");
     expect(mail.replyTo).toBe("o@example.com");
+    expect(mocks.dbInsert).toHaveBeenCalledWith(
+      "sms_log",
+      expect.objectContaining({ kind: "inbound_reply", to_phone: "+14035550142", body: "Please use blue", provider: "twilio", twilio_sid: "SM_IN_1", ok: true }),
+    );
   });
 
   it("an unknown number is still emailed", async () => {

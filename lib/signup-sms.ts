@@ -4,6 +4,7 @@
  * `sendSignupThankYou`. Copy is EN/FR/ES, Canadian spelling.
  */
 import { after } from "next/server";
+import { dbInsert, isDbConfigured } from "@/lib/db";
 import type { SignupRecord } from "@/lib/signup-notify";
 import { normalisePhone, sendSms, type SmsResult } from "@/lib/sms";
 import { BOOKFRONT_SENDER } from "@/lib/sms-templates";
@@ -49,7 +50,19 @@ export async function sendSignupThankYou(
     if (record.sms_opt_in !== "yes") return "skipped";
     const to = normalisePhone(record.phone);
     if (!to) return "skipped";
-    const res = await send(to, signupThankYouSms(requestNumber(record.stripe_session), smsLanguage(record.languages)));
+    const body = signupThankYouSms(requestNumber(record.stripe_session), smsLanguage(record.languages));
+    const res = await send(to, body);
+    if (isDbConfigured()) {
+      await dbInsert("sms_log", {
+        kind: "signup_thank_you",
+        to_phone: to,
+        body,
+        provider: "twilio",
+        twilio_sid: res.sid ?? null,
+        ok: res.ok,
+        error: res.error ?? null,
+      }).catch((err) => console.error("[signup-sms] sms_log failed", err));
+    }
     if (!res.ok) console.error("[signup-sms] thank-you text failed", res.error);
     return res.ok ? "sent" : "failed";
   } catch (err) {

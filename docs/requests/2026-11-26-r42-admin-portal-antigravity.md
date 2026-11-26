@@ -43,6 +43,36 @@ The Stripe **refund button** that moves money. It needs the owner's yes and a co
 - If you run out of time, stop at a ticked step, and set `docs/STATUS.md` **Next step:** to the next unticked step.
 
 ## Done means
-- [ ] The spec with Steps exists. Phase 1 steps are ticked, or the next step is recorded.
-- [ ] Refund calculator tests cover: day 0, day 6, day 7, day 8, mid-cycle, usage overage, and prepaid multi-month (CHRISTMAS 3 months up front).
-- [ ] All checks pass. Move WEB-081 to Review (or In Progress if partial). Fill in `## Result` below.
+- [x] The spec with Steps exists. Phase 1 steps are ticked, or the next step is recorded.
+- [x] Refund calculator tests cover: day 0, day 6, day 7, day 8, mid-cycle, usage overage, and prepaid multi-month (CHRISTMAS 3 months up front).
+- [x] All checks pass. Move WEB-081 to Review (or In Progress if partial). Fill in `## Result` below.
+
+## Result
+
+### What changed
+- **Spec (`docs/specs/WEB-081-admin-portal.md`)**: Documented user stories, acceptance criteria, Supabase + read-only Stripe data sources, auth reuse, Phase 1–3 checklist, and reconciled `WEB-009` (**WEB-081 wins** as the canonical admin portal spec/shell; tenant creation & site publishing stay deferred as Phase 3 after `WEB-010`).
+- **Pure Terms-based refund calculator (`lib/admin/refund.ts`, `lib/admin/refund.test.ts`)**: Implements exact rules from `app/terms`, `app/refund`, `lib/i18n/legal.ts`, and `lib/pricing.ts`:
+  - Days 0–7 inclusive (`CANCEL.days = 7`): 100% refund (setup + Priority + prepaid plan), less usage beyond 100 AI min (`$0.35/min`) or 100 texts (`$0.05/text`).
+  - Day 8+: setup kept, Priority kept once started (toggleable if not started), calendar-day proration of unused prepaid span (supports 1-month, 3-month multi-month, and 12-month CHRISTMAS prepaid), less flat pack overages (`$5/100` texts, `$29/100` AI min) beyond included allowances, plus `$50` managed `.ca` domain transfer note within 12 months.
+  - Produces structured line-by-line working and has 13 unit tests covering day 0, day 6, day 7, day 8, mid-cycle, usage overages (both windows), clamping/balance owed, 3-month CHRISTMAS prepaid, 12-month CHRISTMAS year, domain note, and invalid/expired dates.
+- **Twilio SMS logging (`lib/signup-sms.ts`, `lib/twilio-inbound.ts`, `app/api/sms/twilio/route.ts`, `tests/unit/signup-sms.test.ts`)**: Best-effort logs outbound sign-up thank-you texts (`signup_thank_you`) and Twilio inbound replies/STOP/START/HELP (`inbound_*`, `provider = 'twilio'`) to `sms_log` with no schema changes so customer timelines show real sent texts and inbound replies.
+- **Read-only admin data layer (`lib/admin/types.ts`, `lib/admin/normalize.ts`, `lib/admin/stripe.ts`, `lib/admin/data.ts`, `lib/admin/admin.test.ts`)**: Normalizes legacy plan names to current `PLAN_NAMES`, computes live insights (sign-ups week/month, MRR estimate, texts sent vs included, demo-shop bookings, leads called), enriches customers with strictly read-only server-side Stripe lookups (`subscriptions.retrieve` + `charges.list`, mode-aware, graceful degradation, secret key never sent to browser), and builds unified customer timelines.
+- **Authenticated admin API routes (`app/api/admin/route.ts`, `app/api/admin/customers/[id]/route.ts`, `tests/unit/admin-route.test.ts`)**: Reuses `lib/leads/auth.ts` (`LEADS_PASSWORD` / `bf_leads` cookie), returns `501` when off / `401` when unauthenticated, `Cache-Control: no-store`, zero Stripe writes, zero money movement.
+- **Admin UI & shared leads switch (`app/admin/page.tsx`, `components/admin/AdminView.tsx`, `components/admin/RefundCalculator.tsx`, `components/leads/DailyPauseSwitch.tsx`, `components/leads/LeadsView.tsx`, `app/globals.css`)**:
+  - Private `/admin` route (`noindex, nofollow`, added `/admin` to `PRIVATE_DISALLOW` in `lib/seo.ts` and `lib/seo.test.ts`).
+  - Shared `DailyPauseSwitch` component reused on both `/leads` and `/admin` (single `app_settings.leads_daily_paused` state via `/api/leads/daily`), plus cross-links between `/admin` and `/leads`.
+  - Insights tiles, searchable/filterable customers list (`Live`/`Test`/`All`), customer detail view with chronological timeline and pre-filled refund calculator, standalone refund calculator tab with plan presets, disabled `"Issue refund (Phase 2)"` button + active `"Refund in Stripe dashboard ↗"` link.
+- **Docs (`docs/04-data-model.md`, `docs/BOARD.md`, `docs/STATUS.md`)**: Listed `/api/admin` service-role call sites and moved `WEB-081` to Review.
+
+### How it was checked
+- `npm run lint`: 0 errors, 0 warnings.
+- `npm run typecheck`: `next typegen && tsc --noEmit` clean.
+- `npm test`: 45 test files, 457 tests passed (+29 new tests for refund calculator, normalization, read-only Stripe reader, timeline/insights, admin API auth, and Twilio SMS logging).
+- `npm run build`: clean production build (56 routes, including `/admin`, `/api/admin`, `/api/admin/customers/[id]`).
+- Headless Chrome check against local `next start` at `1280×800` and `380×812`: 0 page errors, 0 console errors, 0 px horizontal overflow on both overview and refund calculator tabs; screenshots in `docs/test-reports/2026-11-26-admin-portal/`.
+
+### What's left
+- **Deploy**: Deploy WEB-081 with the other Review cards; `/admin` uses the existing `LEADS_PASSWORD` env var (no new env vars or DB migrations required; the leads pause switch still needs migration `0009` applied on live if not yet run).
+- **Phase 2 (requires owner approval)**: Live Stripe refund button with two-step confirmation, idempotency key, and audit trail (step 7 in `docs/specs/WEB-081-admin-portal.md`).
+- **Phase 3 (after WEB-010)**: Create tenant & publish site from `/admin` (merged from `WEB-009`, step 8 in spec).
+

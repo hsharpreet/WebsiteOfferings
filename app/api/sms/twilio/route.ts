@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
   const body = params.Body ?? "";
   if (!from || !body.trim()) return xml("");
   try {
-    const { reply } = await handleInboundText(from, body);
+    const { reply } = await handleInboundText(from, body, params.MessageSid);
     return xml(reply ? `<Message>${esc(reply)}</Message>` : "");
   } catch (err) {
     console.error("[sms-inbound] failed", err);

@@ -53,7 +53,7 @@ describe("sitemap and robots (WEB-083)", () => {
       });
       expect(blocked, prefix).toBe(false);
     }
-    expect(urls.join(" ")).not.toMatch(/\/leads|\/onboarding|\/clients|\/api\/|\/b\/|\/d\/|\/s\//);
+    expect(urls.join(" ")).not.toMatch(/\/admin|\/leads|\/onboarding|\/clients|\/api\/|\/b\/|\/d\/|\/s\//);
     expect(urls).not.toContain(`${CANONICAL_ORIGIN}/request/success`);
   });
 

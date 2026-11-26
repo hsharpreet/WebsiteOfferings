@@ -62,7 +62,12 @@ default to 2 and does not update existing rows (ADR 0026). See `docs/25-ai-concu
 
 Migration 0009 (2026-11-25; `app_settings` key/value, RLS on, no policies): `app/api/cron/leads`
 (reads `leads_daily_paused` before any Google or Claude call) and `app/api/leads/daily` (the
-password-cookie switch on `/leads`). A missing table means the job is not paused.
+password-cookie switch on `/leads` and `/admin`). A missing table means the job is not paused.
+
+WEB-081 (2026-11-26; read-only admin portal behind the `LEADS_PASSWORD` cookie `bf_leads`): `app/api/admin`
+and `app/api/admin/customers/[id]` (reads `signups`, `onboarding_details`, `sms_log`, `sms_optouts`,
+`demo_bookings`, `call_list`, `call_attempts`, plus read-only Stripe API lookups). Also best-effort writes
+to `sms_log` from `lib/signup-sms.ts` and `lib/twilio-inbound.ts` (`provider = 'twilio'`).
 
 1. `POST /api/bookings` (create) and manage-token reschedule/cancel
 2. Stripe webhook handler

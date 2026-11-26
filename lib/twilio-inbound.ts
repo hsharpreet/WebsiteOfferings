@@ -3,7 +3,7 @@
  * handling, and the email that carries a reply to the owner. Server only.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { dbSelect, isDbConfigured } from "@/lib/db";
+import { dbInsert, dbSelect, isDbConfigured } from "@/lib/db";
 import { notifyRecipients, sendEmail } from "@/lib/email";
 import { normalisePhone } from "@/lib/sms";
 import { BOOKFRONT_HELP_REPLY, BOOKFRONT_STOP_REPLY } from "@/lib/sms-templates";
@@ -88,8 +88,20 @@ export function buildReplyEmail(from: string, body: string, who: KnownSender | n
 }
 
 /** Handles one verified inbound text. Returns the text to reply with, or null for no reply. */
-export async function handleInboundText(from: string, body: string): Promise<{ reply: string | null }> {
+export async function handleInboundText(from: string, body: string, messageSid?: string): Promise<{ reply: string | null }> {
   const k = keywordOf(body);
+  if (isDbConfigured()) {
+    const phone = normalisePhone(from) ?? from.trim();
+    await dbInsert("sms_log", {
+      kind: k ? `inbound_${k}` : "inbound_reply",
+      to_phone: phone,
+      body: body.slice(0, 500),
+      provider: "twilio",
+      twilio_sid: messageSid || null,
+      ok: true,
+      error: null,
+    }).catch((err) => console.error("[sms-inbound] sms_log failed", err));
+  }
   // Twilio's own opt-out handling already answers STOP/START/HELP on this number unless it is turned off
   // (then set TWILIO_REPLY_KEYWORDS=1 and we answer). Never both, so no double reply.
   const reply = k && process.env.TWILIO_REPLY_KEYWORDS === "1" ? keywordReply(k) : null;
