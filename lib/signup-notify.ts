@@ -89,7 +89,7 @@ export function buildSignupRecord(session: PaidSession): SignupRecord {
   const prepaid = Number(m.prepaid_months ?? "0");
 
   const ordered = [
-    !website ? "" : m.plan === "website_basic" ? "Business website" : "Business website with online booking",
+    !website ? "" : m.plan === "website_basic" ? "Custom Website" : "Custom Website + Booking",
     website && m.plan !== "website_basic" && team > 0 ? `${team} extra team member${team > 1 ? "s" : ""}` : "",
     ai ? "Custom AI Receptionist" : "",
     !website && addons.includes("ai_booking") ? "Phone bookings with text confirmations" : "",

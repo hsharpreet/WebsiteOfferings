@@ -1,6 +1,8 @@
 # 18. Stripe for Bookfront
 
-> **Current prices (2026-11-25):** `lib/pricing.ts`. Business website $500 then $50/mo. With online booking $1,000 then $130/mo. Custom AI Receptionist $2,000 then $450/mo (the tile uses the existing AI $1,500/$400 price plus phone bookings $500/$50). Packs: 100 texts $5, 100 minutes $29. A .ca domain is from $5/mo and is never discounted. Priority build is $249 and is never discounted. CHRISTMAS is 60% off setup and monthly fees only, paid 12 months up front. Year 2 paid up front is 30% off.
+> **Rename in the Stripe dashboard:** products "Business website" -> "Custom Website" and "Business website with online booking" -> "Custom Website + Booking". Lookup is by price ID and env names, which are unchanged.
+
+> **Current prices (2026-11-25):** `lib/pricing.ts`. Custom Website $500 then $50/mo. Custom Website + Booking $1,000 then $130/mo. Custom AI Receptionist $2,000 then $450/mo (the tile uses the existing AI $1,500/$400 price plus phone bookings $500/$50). Packs: 100 texts $5, 100 minutes $29. A .ca domain is from $5/mo and is never discounted. Priority build is $249 and is never discounted. CHRISTMAS is 60% off setup and monthly fees only, paid 12 months up front. Year 2 paid up front is 30% off.
 >
 > **Live Stripe on 2026-11-25:** `STRIPE_PRICE_AI_EXTRA_MINUTES` points at the $29 price. The 500-minute $149 price and Animated $10/mo were archived. Premium AI $49 is still its product's default price. No code uses it. The owner can archive that product in the Stripe dashboard. The blocks below are older catalogues. Do not quote them and do not create those prices.
 
@@ -10,7 +12,7 @@
 > year are sent as inline amounts from `lib/pricing.ts`, so they need no Stripe price and no coupon.
 > Create these monthly CAD prices and put the IDs in `/opt/bookfront/.env` (old IDs can't be edited;
 > checkout refuses to start if a price doesn't match `lib/pricing.ts`):
-> booking website $129.99 `STRIPE_PRICE_MONTHLY` (new) · business website $49.99 `STRIPE_PRICE_MONTHLY_BASIC`
+> booking website $129.99 `STRIPE_PRICE_MONTHLY` (new) · Custom Website $49.99 `STRIPE_PRICE_MONTHLY_BASIC`
 > · animated $9.99 `STRIPE_PRICE_ANIMATED` · AI receptionist $399.99 `STRIPE_PRICE_AI_RECEPTIONIST` (new)
 > · AI with a website $359.99 `STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE` (new) · Premium AI $49 `STRIPE_PRICE_AI_PREMIUM`
 > · managed .ca $4.99 `STRIPE_PRICE_MANAGED_DOMAIN` · extra team member $19 `STRIPE_PRICE_TEAM_MEMBER` (new)
@@ -19,7 +21,7 @@
 > 12-month trial). The old `CHRISTMAS-60` coupon and setup prices are no longer used.
 
 
-> **Superseded (ADR 0020, 2026-11-17).** Every plan had a first-month fee, then monthly. Business website $199.99 then $49.99/mo; with online booking $299.99 then $99.99/mo; AI receptionist $499.99 then $249.99/mo ($224.99 with a website); animated +$9.99/mo. Do not quote this block.
+> **Superseded (ADR 0020, 2026-11-17).** Every plan had a first-month fee, then monthly. Custom Website $199.99 then $49.99/mo; Custom Website + Booking $299.99 then $99.99/mo; AI receptionist $499.99 then $249.99/mo ($224.99 with a website); animated +$9.99/mo. Do not quote this block.
 
 _Rewritten 2026-11-13 to match what was in Stripe that afternoon. This note is not the live catalogue. See the 2026-11-25 go-live bullet near the end of this file._
 

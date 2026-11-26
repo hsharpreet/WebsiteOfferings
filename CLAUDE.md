@@ -9,8 +9,8 @@ and pays a one-time setup fee; Harry builds and publishes their site from an adm
 One Next.js app serves every tenant; a site is JSON in Postgres rendered by shared templates.
 **Adding a customer never needs a deploy.**
 
-**Business model (ADR 0021 + 0022; customer-facing update 2026-11-24):** setup + first month, then monthly. Business website
-$500 then $50/mo; with online booking $1,000 then $130/mo (+$50 and $20/mo per extra team member);
+**Business model (ADR 0021 + 0022; customer-facing update 2026-11-24):** setup + first month, then monthly. Custom Website
+$500 then $50/mo; Custom Website + Booking $1,000 then $130/mo (+$50 and $20/mo per extra team member);
 Custom AI Receptionist $2,000 then $450/mo (phone bookings and 500 texts included). Packs: 100 texts $5, 100 minutes $29, never discounted. Code CHRISTMAS:
 60% off setup and monthly only, when paying 12 months up front; from year 2, renewing the year up front is 30% off. Full refund within 7 days (less use over
 100 AI minutes or 100 texts), then cancel anytime with a prorated refund and the setup kept. Prices on `/pricing` only; Home says "Websites from $20/mo". Customers have no login: Stripe emails receipts, and they email us.

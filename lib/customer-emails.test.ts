@@ -18,7 +18,7 @@ describe("customer emails", () => {
     const { subject, text } = buildWelcomeEmail(record, "https://bookfront.ca");
     expect(subject).toBe("Welcome to Bookfront: we have your order");
     expect(text).toContain("Hi Jordan,");
-    expect(text).toContain("You ordered: Business website");
+    expect(text).toContain("You ordered: Custom Website");
     expect(text).toContain("Paid today: 119.60 CAD");
     expect(text).toContain("https://bookfront.ca/onboarding?session_id=cs_test_abc1234567");
     expect(text).toContain("You accepted our Terms of Service on 2026-11-14: https://bookfront.ca/terms");

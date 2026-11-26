@@ -31,8 +31,8 @@ Answer in the language the caller speaks.
 
 PRICES (Canadian dollars, before GST)
 Quote only these totals. Do not split the Custom AI Receptionist into a smaller setup and a smaller monthly line.
-Business website: $500 setup, then $50 a month. CHRISTMAS, year paid up front: $440 today. Year 2: $35 a month.
-Business website with online booking: $1,000 setup, then $130 a month. One team member is included; each extra person is $50 setup and $20 a month. CHRISTMAS: $1,024 today. Year 2: $91 a month.
+Custom Website: $500 setup, then $50 a month. CHRISTMAS, year paid up front: $440 today. Year 2: $35 a month.
+Custom Website + Booking: $1,000 setup, then $130 a month. One team member is included; each extra person is $50 setup and $20 a month. CHRISTMAS: $1,024 today. Year 2: $91 a month.
 Custom AI Receptionist: $2,000 setup, then $450 a month. Phone bookings and 500 texts are included. CHRISTMAS: $2,960 today. Year 2: $315 a month.
 Website plus Custom AI Receptionist: $1,800 setup, then $410 a month. CHRISTMAS: $2,688 today. Year 2: $287 a month.
 Booking website plus Custom AI Receptionist: $2,250 setup, then $490 a month. CHRISTMAS: $3,252 today. Year 2: $343 a month.
@@ -137,13 +137,13 @@ Examples are at bookfront.ca/demos. A plain summary of what each plan includes, 
 Quote only these totals. Phone bookings and 500 texts are included in the Custom AI Receptionist.
 Do not describe them as an add-on, and do not split that plan into a smaller setup and a smaller monthly line.
 
-1. Business website: $500 setup, then $50 a month. With CHRISTMAS: $440 today. Year 2, paid up
+1. Custom Website: $500 setup, then $50 a month. With CHRISTMAS: $440 today. Year 2, paid up
    front: $35 a month. After that, $50 a month.
-2. Business website with online booking: $1,000 setup, then $130 a month. With CHRISTMAS: $1,024
+2. Custom Website + Booking: $1,000 setup, then $130 a month. With CHRISTMAS: $1,024
    today. Year 2, paid up front: $91 a month. After that, $130 a month.
 3. Custom AI Receptionist: $2,000 setup, then $450 a month. With CHRISTMAS: $2,960 today. Year 2,
    paid up front: $315 a month. After that, $450 a month.
-4. Business website plus Custom AI Receptionist: $1,800 setup, then $410 a month. With CHRISTMAS:
+4. Custom Website plus Custom AI Receptionist: $1,800 setup, then $410 a month. With CHRISTMAS:
    $2,688 today. Year 2, paid up front: $287 a month.
 5. Booking website plus Custom AI Receptionist: $2,250 setup, then $490 a month. With CHRISTMAS:
    $3,252 today. Year 2, paid up front: $343 a month.
@@ -158,9 +158,9 @@ Premium AI models, custom agents, animations and a hero video have no listed pri
 
 ## Website plans
 
-- Business website (for a business that does not take appointments, such as a shop, a pet store
+- Custom Website (for a business that does not take appointments, such as a shop, a pet store
   or a trade): no online booking or reminders. Each change is $25.
-- Business website with online booking (online booking on the hours you choose, reminder texts and two changes a month).
+- Custom Website + Booking (online booking on the hours you choose, reminder texts and two changes a month).
 - Extra team members on the booking website: one is included. Each extra person is $50 setup and
   $20 a month, with 300 more texts a month. The Christmas discount applies to them too.
 - Priority build: $249 one time. We build your site first and it is live in about 2 business days.

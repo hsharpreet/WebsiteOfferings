@@ -1,17 +1,17 @@
 # 6. Pricing and unit economics
 
 > **Current prices (2026-11-25). Source of truth: `lib/pricing.ts`. Do not quote the history below.** These numbers are what the 2026-11-25 15:51 UTC deploy put on bookfront.ca, except the "2 calls" line: WEB-069 is not deployed, so the live page may still say 5 until that card ships. Quote 2.
-> Customer-facing prices live on `/pricing` only. Home says "Websites from $20/mo" (the CHRISTMAS monthly price of the business website). Call sheet: `docs/22-call-cheat-sheet.md`.
+> Customer-facing prices live on `/pricing` only. Home says "Websites from $20/mo" (the CHRISTMAS monthly price of the Custom Website). Call sheet: `docs/22-call-cheat-sheet.md`.
 
 ## Quote these (CAD, before GST)
 
 | Plan | Setup | Monthly | CHRISTMAS today (setup + 12 months, 60% off) | Year 2, year paid up front (30% off) |
 |---|---|---|---|---|
-| Business website | $500 | $50 | **$440** | $35/mo |
-| Business website with online booking | $1,000 | $130 | **$1,024** | $91/mo |
+| Custom Website | $500 | $50 | **$440** | $35/mo |
+| Custom Website + Booking | $1,000 | $130 | **$1,024** | $91/mo |
 | Extra team member (booking only) | +$50 | +$20 | **+$116** | $14/mo |
 | Custom AI Receptionist (phone bookings and 500 texts included) | $2,000 | $450 | **$2,960** | $315/mo |
-| Business website + Custom AI Receptionist | $1,800 | $410 | **$2,688** | $287/mo |
+| Custom Website + Custom AI Receptionist | $1,800 | $410 | **$2,688** | $287/mo |
 | Booking website + Custom AI Receptionist | $2,250 | $490 | **$3,252** | $343/mo |
 
 The Custom AI Receptionist tile is what we quote. Checkout still splits it into the AI line and "Phone bookings with text confirmations" so the existing Stripe prices stay put. With a website the AI monthly line is $360 (10% off). Do not quote that split on a call; the order form shows the lines.

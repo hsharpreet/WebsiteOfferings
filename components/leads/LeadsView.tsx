@@ -107,7 +107,7 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
       {ai && web && (
         <div className="leads-price-block">
           <strong>{PLAN_NAMES.ai}, with a website</strong>
-          <p>Quote the website first. Together, setup is {money(BUNDLE_SETUP.basicAi)} with the business website, or {money(BUNDLE_SETUP.bookingAi)} with online booking. The AI part is {money(AI.bundleMonthly)} a month with a website.</p>
+          <p>Quote the website first. Together, setup is {money(BUNDLE_SETUP.basicAi)} with the Custom Website, or {money(BUNDLE_SETUP.bookingAi)} with online booking. The AI part is {money(AI.bundleMonthly)} a month with a website.</p>
           <p>{AI.baseMinutes} minutes a month (+{AI.bonusMinutes} bonus with CHRISTMAS). Premium AI and custom agents: {CUSTOM_PRICING_TEXT.toLowerCase()}. Past the minutes: {AI.extraPackMinutes} for {money(AI.extraPackPrice)}.</p>
         </div>
       )}

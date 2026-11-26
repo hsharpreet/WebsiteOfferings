@@ -40,7 +40,7 @@ describe("buildSignupRecord", () => {
   const record = buildSignupRecord(session);
 
   it("lists everything that was ordered in plain words", () => {
-    expect(record.ordered).toBe("Business website with online booking + Custom AI Receptionist + Premium AI model + Priority delivery + Managed .ca domain");
+    expect(record.ordered).toBe("Custom Website + Booking + Custom AI Receptionist + Premium AI model + Priority delivery + Managed .ca domain");
     expect(record.domain).toBe("Register for them: northlinebarber.ca");
   });
 
@@ -94,7 +94,7 @@ describe("buildSignupRecord: CHRISTMAS prepaid year (ADR 0021)", () => {
       metadata: { ...session.metadata, trial_days: "", addons: "", delivery: "standard", domain: "subdomain", team_members: "2", prepaid_months: "12", first_monthly_charge: "2027-11-13" },
     });
     expect(r.first_monthly_charge).toBe("2027-11-13");
-    expect(r.ordered).toBe("Business website with online booking + 2 extra team members + 12 months prepaid");
+    expect(r.ordered).toBe("Custom Website + Booking + 2 extra team members + 12 months prepaid");
   });
   it("lists the Phone bookings add-on on the AI alone", () => {
     const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, plan: "ai_only", addons: "ai_booking", delivery: "", domain: "" } });
@@ -105,7 +105,7 @@ describe("buildSignupRecord: CHRISTMAS prepaid year (ADR 0021)", () => {
 describe("buildSignupRecord: Premium AI only with the AI receptionist (WEB-032)", () => {
   it("does not list Premium on a website order without the AI", () => {
     const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, addons: "ai_premium", delivery: "standard", domain: "subdomain" } });
-    expect(r.ordered).toBe("Business website with online booking");
+    expect(r.ordered).toBe("Custom Website + Booking");
   });
   it("lists Premium on the AI alone", () => {
     const r = buildSignupRecord({ ...session, metadata: { ...session.metadata, plan: "ai_only", addons: "ai_premium", delivery: "", domain: "" } });

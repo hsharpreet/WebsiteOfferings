@@ -57,9 +57,9 @@ export interface CheckoutInput {
 }
 
 export interface CheckoutConfig {
-  /** Recurring: Business website with online booking, monthly ($129.99). */
+  /** Recurring: Custom Website + Booking, monthly ($129.99). */
   priceMonthly: string;
-  /** Recurring: Business website (no booking), monthly ($49.99). */
+  /** Recurring: Custom Website (no booking), monthly ($49.99). */
   priceMonthlyBasic?: string;
   /** Recurring: AI receptionist alone, monthly ($399.99). */
   priceAiReceptionist: string;

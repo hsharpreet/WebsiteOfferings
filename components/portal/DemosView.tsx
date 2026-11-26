@@ -14,7 +14,7 @@ const PHOTOS: Record<string, string> = {
 };
 
 /**
- * The business website rows (2026-11-17): one demo on the left, what the plan means on the right.
+ * The Custom Website rows (2026-11-17): one demo on the left, what the plan means on the right.
  * The thumbnail is the same illustration as the demo's hero. English only for now, like the demo shop.
  */
 const PLAN_ROWS = [
@@ -36,7 +36,7 @@ const PLAN_ROWS = [
   },
 ];
 
-/** Demos: the live texts + AI demo first (WEB-055), then business website, with booking, and animated (on request, no price). */
+/** Demos: the live texts + AI demo first (WEB-055), then Custom Website, with booking, and animated (on request, no price). */
 export function DemosView() {
   const t = usePortalCopy();
   const p = usePagesCopy();

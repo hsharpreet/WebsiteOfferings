@@ -23,7 +23,7 @@ First target: Calgary / Chestermere barbershops and salons.
 Next.js 16 (App Router) + TypeScript strict + Tailwind v4 · Supabase (Postgres / RLS / Auth
 magic-link / Storage) · Stripe Billing · Resend (email) · Twilio (SMS + toll-free number) · Retell
 (AI receptionist) · Claude API (copy generation) · Vitest (unit) + Playwright (e2e, phone viewport) ·
-Docker → Coolify on a Hostinger VPS · Cloudflare (DNS, CDN, SaaS hostnames) · pnpm. Pricing (CAD, `lib/pricing.ts`): business website **$500 then $50/mo**; with online booking **$1,000 then $130/mo**; Custom AI Receptionist **$2,000 then $450/mo**. Full table on `/pricing` only.
+Docker → Coolify on a Hostinger VPS · Cloudflare (DNS, CDN, SaaS hostnames) · pnpm. Pricing (CAD, `lib/pricing.ts`): Custom Website **$500 then $50/mo**; Custom Website + Booking **$1,000 then $130/mo**; Custom AI Receptionist **$2,000 then $450/mo**. Full table on `/pricing` only.
 
 ## Non-goals (parked — see docs/tickets/parking-lot.md)
 - Self-serve site builder / wizard (we are done-for-you; the old wizard spec is superseded).

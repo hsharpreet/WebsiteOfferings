@@ -105,7 +105,7 @@ describe("ADR 0021 numbers", () => {
 });
 
 describe("computeQuote without a code: setup + first month today, then monthly", () => {
-  it("Business website: $550 today, then $50", () => {
+  it("Custom Website: $550 today, then $50", () => {
     const r = q({ plan: "website_basic" });
     expect(r.codeApplied).toBe(false);
     expect(r.prepaidMonths).toBe(0);
@@ -133,7 +133,7 @@ describe("computeQuote without a code: setup + first month today, then monthly",
     expect(r.allMonthlyLines.find((l) => l.key === "aiAlone")?.label).toContain("200 min a month");
     expect(r.textsMonthly).toBe(500);
   });
-  it("Business website + AI without code: setup $1800, AI monthly at the bundle rate, 200 minutes", () => {
+  it("Custom Website + AI without code: setup $1800, AI monthly at the bundle rate, 200 minutes", () => {
     const r = q({ plan: "website_basic", addons: ["ai_receptionist"] });
     expect(r.dueNowPayable).toBe(1800);
     expect(r.monthlyPayable).toBe(50 + 360);
@@ -163,7 +163,7 @@ describe("computeQuote without a code: setup + first month today, then monthly",
 });
 
 describe("computeQuote with CHRISTMAS: a prepaid year", () => {
-  it("Business website: 40% setup + 12 x 40% monthly today, regular monthly from month 13", () => {
+  it("Custom Website: 40% setup + 12 x 40% monthly today, regular monthly from month 13", () => {
     const r = xmas({ plan: "website_basic" });
     expect(r.codeApplied).toBe(true);
     expect(r.prepaidMonths).toBe(CHRISTMAS_PREPAID_MONTHS);
@@ -247,7 +247,7 @@ describe("extra team members (booking plan only)", () => {
     expect(r.todayPayable).toBe(Math.round((440 + 12 * 68) * 100) / 100);
     expect(r.monthlyLater).toBe(Math.round((130 + 40) * 100) / 100);
   });
-  it("is ignored on the Business website and the AI alone, and clamped to 0..20", () => {
+  it("is ignored on the Custom Website and the AI alone, and clamped to 0..20", () => {
     expect(q({ plan: "website_basic", teamMembers: 3 }).teamMembers).toBe(0);
     expect(q({ plan: "ai_only", teamMembers: 3 }).teamMembers).toBe(0);
     expect(q({ teamMembers: 99 }).teamMembers).toBe(20);

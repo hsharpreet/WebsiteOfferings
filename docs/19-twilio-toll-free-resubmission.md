@@ -25,7 +25,7 @@ In Twilio: **Phone Numbers**, then **Manage**, then **Regulatory Compliance** (o
 | Business type | Private for-profit corporation |
 | Business registration number | 759274830 (CRA business number) |
 | Registration authority / type | Canada: Canada Revenue Agency business number (CBCA corporation 1745833-9) |
-| Business website | https://bookfront.ca |
+| Custom Website | https://bookfront.ca |
 | Business address | The corporation's registered Alberta address, exactly as on the corporate registry |
 | Contact name | Harpreet Singh |
 | Business / contact email | hello@bookfront.ca. Never Gmail (30482). Set the mailbox up and test it first. Check the Trust Hub customer profile too, since its email can carry over |

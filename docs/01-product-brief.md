@@ -13,7 +13,7 @@ dental practices, auto detailers, and other local service trades. Starting in Ca
 Buyer and user are the same person, usually on a phone.
 
 **Promise.** Fill a short form, pay setup plus the first month, and get a site that looks custom.
-A business website is $500 then $50/mo. Prices for booking and the Custom AI Receptionist are on `/pricing` only (`lib/pricing.ts`). Home says "Websites from $20/mo".
+A Custom Website is $500 then $50/mo. Prices for booking and the Custom AI Receptionist are on `/pricing` only (`lib/pricing.ts`). Home says "Websites from $20/mo".
 
 **Long-term.** Same engine, new templates per vertical. Add-on marketplace: AI receptionist, Google Calendar sync,
 live chat, deposits, waitlists. Each add-on is a monthly upsell on top of the base subscription.
@@ -32,7 +32,7 @@ live chat, deposits, waitlists. Each add-on is a monthly upsell on top of the ba
 
 | Item | Price (CAD) |
 |---|---|
-| Business website | $500 setup, then $50/mo |
+| Custom Website | $500 setup, then $50/mo |
 | Website with online booking | $1,000 setup, then $130/mo |
 | Custom AI Receptionist | $2,000 setup, then $450/mo |
 | Extra team member (booking) | $50 setup, then $20/mo |

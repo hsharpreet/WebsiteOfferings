@@ -87,7 +87,7 @@ describe("no code: setup + first month today, then monthly", () => {
   it("booking website: $1,000 setup inline + the monthly price, no trial", () => {
     const p = build(base);
     expect(p.mode).toBe("subscription");
-    expect(inline(p)).toEqual([["Business website with online booking: setup", 100000, 1]]);
+    expect(inline(p)).toEqual([["Custom Website + Booking: setup", 100000, 1]]);
     expect(recurring(p)).toEqual(["price_monthly"]);
     expect(p.subscription_data?.trial_end).toBeUndefined();
     expect(p.metadata?.christmas).toBe("no");
@@ -95,9 +95,9 @@ describe("no code: setup + first month today, then monthly", () => {
     expect(p.metadata?.first_monthly_charge).toBe("2026-12-19");
   });
 
-  it("Business website: $500 setup + the basic monthly; refuses without the basic price; animated is ignored (no price)", () => {
+  it("Custom Website: $500 setup + the basic monthly; refuses without the basic price; animated is ignored (no price)", () => {
     const p = build({ ...base, plan: "website_basic", addons: ["animated"] });
-    expect(inline(p)).toEqual([["Business website: setup", 50000, 1]]);
+    expect(inline(p)).toEqual([["Custom Website: setup", 50000, 1]]);
     expect(recurring(p)).toEqual(["price_basic"]);
     expect(() => build({ ...base, plan: "website_basic" }, { ...config, priceMonthlyBasic: undefined })).toThrow(/STRIPE_PRICE_MONTHLY_BASIC/);
   });
@@ -107,7 +107,7 @@ describe("no code: setup + first month today, then monthly", () => {
     expect(inlineTotalCents(basic)).toBe(180000);
     const booking = build({ ...base, addons: ["ai_receptionist"] });
     expect(inline(booking)).toEqual([
-      ["Business website with online booking: setup", 100000, 1],
+      ["Custom Website + Booking: setup", 100000, 1],
       ["Custom AI Receptionist: setup", 125000, 1],
     ]);
     expect(recurring(booking)).toEqual(["price_monthly", "price_ai_bundle"]);
@@ -151,8 +151,8 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
   it("booking website: 40% setup + 12 x $52 inline, the regular monthly price on a 12-month trial", () => {
     const p = build(xmas);
     expect(inline(p)).toEqual([
-      ["Business website with online booking: setup", 40000, 1],
-      ["Business website with online booking, monthly: 12 months prepaid", 62400, 1],
+      ["Custom Website + Booking: setup", 40000, 1],
+      ["Custom Website + Booking, monthly: 12 months prepaid", 62400, 1],
     ]);
     expect(inlineTotalCents(p)).toBe(102400);
     expect(recurring(p)).toEqual(["price_monthly"]);

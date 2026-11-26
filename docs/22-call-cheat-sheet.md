@@ -6,7 +6,7 @@ _For whoever makes or takes sales calls. Updated 2026-11-25. The website and `li
 
 | Plan | Setup (one-time) | Monthly | With CHRISTMAS, paid for the year | Year 2, paid up front (30% off) |
 |---|---|---|---|---|
-| Business website | $500 | $50 | **$440 today** ($200 setup + 12 × $20) | $35/mo |
+| Custom Website | $500 | $50 | **$440 today** ($200 setup + 12 × $20) | $35/mo |
 | Website with online booking | $1,000 | $130 | **$1,024 today** ($400 + 12 × $52) | $91/mo |
 | Extra team member (booking) | $50 | $20 | **+$116** ($20 + 12 × $8) | $14/mo |
 | Custom AI Receptionist | $2,000 | $450 | **$2,960 today** | $315/mo |
