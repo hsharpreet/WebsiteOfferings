@@ -5,10 +5,12 @@ import { TalkToPerson } from "@/components/onboarding/OnboardingForm";
 import { DemoButton, DetailsButton, SuccessMessage } from "@/components/intake/SuccessMessage";
 import { PurchaseEvent } from "@/components/legal/PurchaseEvent";
 import { purchaseForSession } from "@/lib/meta-purchase";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Payment received — Bookfront",
   description: "Thanks — your payment went through. Next, tell us your details.",
+  robots: PRIVATE_ROBOTS,
 };
 
 type Search = Promise<{ session_id?: string | string[] }>;

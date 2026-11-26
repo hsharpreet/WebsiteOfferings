@@ -5,11 +5,13 @@ import { PortalShell } from "@/components/portal/PortalShell";
 import { PurchaseEvent } from "@/components/legal/PurchaseEvent";
 import { purchaseFromAmounts } from "@/lib/meta-purchase";
 import { paidTeamExtrasFromMetadata } from "@/lib/signup-notify";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 
 export const metadata: Metadata = {
   title: "Your details — Bookfront",
   description: "Tell us your team, hours, services and prices so we can build your site.",
+  robots: PRIVATE_ROBOTS,
 };
 
 type Search = Promise<{ session_id?: string | string[] }>;

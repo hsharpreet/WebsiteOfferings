@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/s/[slug]">): Prom
   return {
     title: `${site.name} | Book online`,
     description: site.content.hero.subheadline,
+    robots: { index: false, follow: false },
   };
 }
 

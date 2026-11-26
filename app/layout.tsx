@@ -6,13 +6,11 @@ import { Analytics } from "@/components/legal/Analytics";
 import { ConsentBanner } from "@/components/legal/ConsentBanner";
 import { MetaPixel } from "@/components/legal/MetaPixel";
 import { LocaleProvider } from "@/lib/i18n/context";
+import { rootMetadata } from "@/lib/seo";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Bookfront",
-  description: "Websites with built-in booking for Canadian barbers, salons and local service businesses.",
-};
+export const metadata: Metadata = rootMetadata();
 
 export const viewport: Viewport = {
   themeColor: [

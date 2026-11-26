@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { SupportView } from "@/components/portal/SupportView";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Support | Bookfront",
-  description: "Help with your Bookfront website, billing, Custom AI Receptionist or texts. Email hello@bookfront.ca; we reply within one business day.",
-};
+export const metadata: Metadata = pageMetadata("/support");
 
 export default function SupportPage() {
   return <SupportView />;

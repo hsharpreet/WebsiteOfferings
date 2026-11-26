@@ -2,6 +2,7 @@ import { DEMO_SMS_CONSENT, bookedText, reminderText } from "@/lib/demo-shop/remi
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PRICING } from "@/lib/pricing";
+import { pageMetadata } from "@/lib/seo";
 import { LegalLine } from "@/components/legal/LegalLine";
 import { PortalShell } from "@/components/portal/PortalShell";
 import {
@@ -24,11 +25,7 @@ import {
 /** A sample booking, so the page shows the texts word for word. */
 const DEMO_SAMPLE = { firstName: "Jordan", when: "Mon, Nov 30 at 5:00 PM", url: "bookfront.ca/b/x7k2p", confirmed: false };
 
-export const metadata: Metadata = {
-  title: "Messaging terms — Bookfront",
-  description:
-    "Bookfront sign-up text messages, sent by Tru Agentic AI Inc.: how to opt in, what we send, frequency, rates, and how to stop.",
-};
+export const metadata: Metadata = pageMetadata("/messaging");
 
 export default function MessagingPage() {
   return (

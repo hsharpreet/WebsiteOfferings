@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { DemoShopView } from "@/components/demo-shop/DemoShopView";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Live demo: book a call, get the texts | Bookfront",
-  description:
-    "Try Bookfront's booking for yourself. Book a free 15-minute call and get the confirmation and reminder texts your own clients would get.",
-};
+export const metadata: Metadata = pageMetadata("/demo-shop");
 
 export default function DemoShopPage() {
   return <DemoShopView />;
