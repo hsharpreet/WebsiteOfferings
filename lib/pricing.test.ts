@@ -7,8 +7,13 @@ import {
   CANCEL,
   CHRISTMAS_ENDS_MS,
   CHRISTMAS_PREPAID_MONTHS,
+  christmasCodeEnded,
+  christmasPromoVisible,
   clampTeamMembers,
+  COUPON_ENDS_MS,
+  COUPON_ZONE,
   computeQuote,
+  couponOpen,
   CUSTOM_PRICING_TEXT,
   PACKS,
   EXTRAS,
@@ -16,6 +21,7 @@ import {
   firstMonthlyCharge,
   isChristmasCode,
   launchPrice,
+  zonedLocalToUtcMs,
   money,
   monthsAfter,
   oneMonthAfter,
@@ -31,15 +37,32 @@ const DURING = Date.UTC(2026, 10, 20);
 const q = (input: Partial<QuoteInput>) => computeQuote({ addons: [], delivery: "standard", code: "", now: DURING, ...input });
 const xmas = (input: Partial<QuoteInput>) => q({ code: "CHRISTMAS", ...input });
 
+const edmonton = (local: string) => zonedLocalToUtcMs(local, COUPON_ZONE);
+
 describe("isChristmasCode", () => {
   it("matches regardless of case and surrounding space", () => {
     expect(isChristmasCode("CHRISTMAS", DURING)).toBe(true);
     expect(isChristmasCode("  christmas ", DURING)).toBe(true);
     expect(isChristmasCode("Christmas", DURING)).toBe(true);
   });
-  it("stops at 11:59 pm Alberta time on 31 December 2026", () => {
-    expect(isChristmasCode("CHRISTMAS", Date.UTC(2027, 0, 1, 5, 59))).toBe(true);
-    expect(isChristmasCode("CHRISTMAS", Date.UTC(2027, 0, 1, 6, 0))).toBe(false);
+  it("accepts 31 Dec 2026 23:59:59 Edmonton and rejects 1 Jan 2027 00:00:00 Edmonton", () => {
+    const lastSecond = edmonton("2026-12-31T23:59:59");
+    const jan1 = edmonton("2027-01-01T00:00:00");
+    expect(COUPON_ENDS_MS).toBe(jan1);
+    expect(CHRISTMAS_ENDS_MS).toBe(COUPON_ENDS_MS);
+    expect(jan1 - lastSecond).toBe(1000);
+    expect(isChristmasCode("CHRISTMAS", edmonton("2026-12-31T23:59:00"))).toBe(true);
+    expect(isChristmasCode("CHRISTMAS", lastSecond)).toBe(true);
+    expect(isChristmasCode("christmas", jan1)).toBe(false);
+    expect(christmasCodeEnded("CHRISTMAS", lastSecond)).toBe(false);
+    expect(christmasCodeEnded("  christmas ", jan1)).toBe(true);
+    expect(christmasCodeEnded("XMAS", jan1)).toBe(false);
+    expect(christmasPromoVisible(lastSecond)).toBe(true);
+    expect(christmasPromoVisible(jan1)).toBe(false);
+  });
+  it("lets a later coupon reuse the same end instant", () => {
+    expect(couponOpen(COUPON_ENDS_MS, edmonton("2026-12-31T23:59:59"))).toBe(true);
+    expect(couponOpen(COUPON_ENDS_MS, COUPON_ENDS_MS)).toBe(false);
   });
   it("rejects anything else", () => {
     expect(isChristmasCode("", DURING)).toBe(false);

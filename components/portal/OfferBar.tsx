@@ -3,9 +3,14 @@
 import Link from "next/link";
 import { CanadaFlag } from "@/components/i18n/CanadaFlag";
 import { usePortalCopy } from "@/lib/i18n/context";
+import { christmasPromoVisible } from "@/lib/pricing";
+import { useOfferNow } from "@/components/portal/use-offer-now";
 
-export function OfferBar() {
+/** `now` is injectable so tests can hide the promo after COUPON_ENDS_MS. */
+export function OfferBar({ now }: { now?: number }) {
   const t = usePortalCopy();
+  const at = useOfferNow(now);
+  if (!christmasPromoVisible(at)) return null;
 
   return (
     <div className="portal-offer">

@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-26 by Claude (run 38, welcome email rename fix)._
+_Last updated: 2026-11-26 by Grok (run 39, CHRISTMAS end date)._
+
+**Run 39 (Grok):** WEB-030 is in Review, not deployed. CHRISTMAS is accepted through 31 Dec 2026, 23:59:59 America/Edmonton (`COUPON_ENDS_MS` in `lib/pricing.ts`). After that, checkout returns `code_ended` and does not call Stripe. The offer bar and the /pricing promo line hide. Message: "This code has ended." (FR "Ce code est terminé.", ES "Este código ha terminado."). Lint 0, typecheck clean, 398 tests, build green (50 routes). No price changes. The home teaser and the green launch prices on /pricing still show. On 1 Jan 2027 the owner expires Stripe coupons `CHRISTMAS-SETUP-60`, `CHRISTMAS-12M-60`, `CHRISTMAS-2026`, and old `CHRISTMAS-60` if present (live and test). No promotion code. Leave `Early2027`. Notion sync skipped: Notion was not signed in.
 
 **Run 38 (Claude):** Fixed the welcome email after the r37 rename. `orderedKinds()` in `lib/signup-notify.ts` decides website vs AI from the order text, case-insensitively, for old and new names. Tests added; vitest (392), lint, tsc and build all pass. Notion sync skipped: not attempted in this unattended run (shell approvals were limited).
 
@@ -22,7 +24,7 @@ _Last updated: 2026-11-26 by Claude (run 38, welcome email rename fix)._
 
 **Run 37 (Claude):** products renamed in EN/FR/ES: "Custom Website" and "Custom Website + Booking" (FR "Site Web sur mesure", ES "Sitio web a medida", with "+ réservation"/"+ reservas"); plan 1 "Best for" updated. NOT verified: Bash was denied, so lint, typecheck, tests and `npm run build` were never run. Run them first. Notion sync skipped: no Bash/approval in this session, run not verified.
 
-**Next step:** run `npm run lint && npx tsc --noEmit && npm test && npm run build` to verify Run 37; then owner applies migration 0011 (SQL in _HQ/PENDING-FOR-OWNER.md), then HQ runs scripts/recheck-leads.mjs; owner sets the Twilio inbound webhook. Deployed test + live 2026-11-25 22:30 UTC: WEB-072, 073, 012, 074, 068, 079 (backup /opt/bookfront.bak-20261125-2226, image bookfront:before-20261125-2226).
+**Next step:** owner applies migration 0011 (SQL in _HQ/PENDING-FOR-OWNER.md), then HQ runs scripts/recheck-leads.mjs; owner sets the Twilio inbound webhook. WEB-030 is in Review (not deployed). On 1 Jan 2027 the owner expires the Stripe coupons listed on the WEB-030 card. Deployed test + live 2026-11-25 22:30 UTC: WEB-072, 073, 012, 074, 068, 079 (backup /opt/bookfront.bak-20261125-2226, image bookfront:before-20261125-2226).
 
 **Run 28 (Antigravity):** WEB-074 in Review (not deployed). On `/request` step 1, `"What's included"` and `"See the demos"` (plus expanded details) now sit outside the tile box directly underneath the selected tile, one set visible at a time, with reserved height and a 180 ms ease-out fade/slide (`prefers-reduced-motion` instant). Lint 0/0, typecheck clean, 372/372 tests, build green, headless Chrome verified 0.00 px tile/footer shift across 1280 & 380 px (light & dark, EN/FR/ES), 9 screenshots in `docs/test-reports/2026-11-25-tile-links/`.
 
@@ -51,7 +53,7 @@ _Last updated: 2026-11-26 by Claude (run 38, welcome email rename fix)._
 - The light/dark theme (WEB-052), the contact form (WEB-045, WEB-046, WEB-047) and the demos and leads price tabs (WEB-055, WEB-056, WEB-057) were already on main before 15:51, so this pass treats them as live with that pull. HQ did not name those cards in the deploy note.
 - Waiting on the owner: upload the new brand kit to Stripe, live and test (`media/brand-kit/BRAND.md`). Publish the Retell drafts with HQ (WEB-054). D-001 (prices against cheap rivals) is open. D-010 is open: the VoIP.ms demo texts are live, and WEB-058 still needs a new paid Retell agent. D-008 is decided: the owner emailed VoIP.ms on 2026-11-25; paying shops stay off VoIP.ms until they reply.
 - Waiting on HQ: run migrations `0008` (if it is missing), `0009` and `0010`, then deploy WEB-069. The home clip and the 9:16 ad now say 2 calls (run 24). The ad is not running. Archive the Premium AI product in Stripe if it should be hidden (`docs/18-stripe-go-live.md`).
-- Customers have no login. A lawyer has not read the Terms. The CHRISTMAS end date is still wording only inside `isChristmasCode` (WEB-030, Backlog).
+- Customers have no login. A lawyer has not read the Terms. WEB-030 (Review, not deployed) stops code CHRISTMAS at 31 Dec 2026, 23:59:59 America/Edmonton. The home teaser and the green launch prices on /pricing still mention the offer after that.
 - Test site: https://bookfront-test.truagenticai.com (container `bookfront_test`, Stripe test mode). It is a separate deploy from bookfront.ca. This pass did not check whether that container already has WEB-069.
 
 ## Recent runs

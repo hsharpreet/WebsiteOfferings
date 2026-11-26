@@ -5,12 +5,14 @@ import { useLocale } from "@/lib/i18n/context";
 import { pagesCopy } from "@/lib/i18n/pages";
 import { pricingTableCopy } from "@/lib/i18n/pricing-table";
 import type { Locale } from "@/lib/i18n/types";
+import { useOfferNow } from "@/components/portal/use-offer-now";
 import {
   AI_RECEPTIONIST as AI,
   AI_TILE,
   CANCEL,
   CHRISTMAS_ENDS_MS,
   CHRISTMAS_PREPAID_MONTHS,
+  christmasPromoVisible,
   launchPrice,
   longDate,
   PACKS,
@@ -54,11 +56,13 @@ export function CustomRequestsBand({ locale }: { locale?: Locale }) {
  * Used on /pricing and on the "Pricing table" tab of /leads. Every number comes from lib/pricing.
  * The simultaneous-calls claim is written here and nowhere else.
  */
-export function PricingTable({ locale, withCustom = false }: { locale?: Locale; withCustom?: boolean }) {
+export function PricingTable({ locale, withCustom = false, now }: { locale?: Locale; withCustom?: boolean; now?: number }) {
   const ctx = useLocale().locale;
   const lang = locale ?? ctx;
+  const at = useOfferNow(now);
   const c = pricingTableCopy[lang];
   const $ = pagesCopy[lang].price;
+  const promoOn = christmasPromoVisible(at);
   const ends = longDate(new Date(CHRISTMAS_ENDS_MS - 1), DATE_LOCALE[lang]);
 
   const plans = [
@@ -108,11 +112,13 @@ export function PricingTable({ locale, withCustom = false }: { locale?: Locale; 
         <p className="pt-cad">{c.cad}</p>
       </div>
 
-      <p className="pt-promo" role="note">
-        {c.promoPrefix}
-        <strong className="pt-promo-code">{c.promoCode}</strong>
-        {c.promoSuffix(PRICING.launchOffPercent, CHRISTMAS_PREPAID_MONTHS)}
-      </p>
+      {promoOn && (
+        <p className="pt-promo" role="note">
+          {c.promoPrefix}
+          <strong className="pt-promo-code">{c.promoCode}</strong>
+          {c.promoSuffix(PRICING.launchOffPercent, CHRISTMAS_PREPAID_MONTHS)}
+        </p>
+      )}
 
       <div className="pt-grid">
         {plans.map((plan, i) => {

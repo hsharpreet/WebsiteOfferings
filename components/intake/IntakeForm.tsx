@@ -14,6 +14,7 @@ import {
   AI_TILE,
   CHRISTMAS_PREPAID_MONTHS,
   clampTeamMembers,
+  christmasCodeEnded,
   computeQuote,
   firstMonthlyCharge,
   isChristmasCode,
@@ -376,10 +377,11 @@ function IntakeFormBody() {
         }),
       });
       if (res.status === 409) {
-        // The CHRISTMAS offer is full (first 1,000 businesses): drop the code and say so.
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
         patch({ promoCode: "" });
         setSubmitting(false);
-        window.alert(c.s5.offerFull);
+        // code_ended: the date has passed. offer_full: the first 1,000 businesses. Either way the code is off.
+        window.alert(body.error === "code_ended" ? c.s5.codeEnded : c.s5.offerFull);
         return;
       }
       if (res.ok) {
@@ -1067,6 +1069,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const [agreed, setAgreed] = useState(false);
   const [draftCode, setDraftCode] = useState(data.promoCode);
   const [codeRejected, setCodeRejected] = useState(false);
+  const [codeEnded, setCodeEnded] = useState(false);
   const website = data.plan !== "ai_only";
   const hasAI = !website || data.addons.includes("ai_receptionist");
   const quote = quoteOf(data);
@@ -1085,7 +1088,9 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 
   const applyCode = () => {
     const code = draftCode.trim();
-    setCodeRejected(code !== "" && !isChristmasCode(code));
+    const ended = christmasCodeEnded(code);
+    setCodeEnded(ended);
+    setCodeRejected(code !== "" && !isChristmasCode(code) && !ended);
     patch({ promoCode: isChristmasCode(code) ? "CHRISTMAS" : "" });
   };
 
@@ -1104,7 +1109,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
             type="text"
             value={draftCode}
             autoCapitalize="characters"
-            onChange={(e) => { setDraftCode(e.target.value); setCodeRejected(false); }}
+            onChange={(e) => { setDraftCode(e.target.value); setCodeRejected(false); setCodeEnded(false); }}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
           />
           <button type="button" className="btn btn-glass" onClick={applyCode}>{t.apply}</button>
@@ -1114,6 +1119,8 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
           <p className="intake-promo is-on mt-2" role="status">
             {t.applied($(quote.yearSavings), months)}
           </p>
+        ) : codeEnded ? (
+          <span className="text-chrome text-xs" role="status">{t.codeEnded}</span>
         ) : codeRejected ? (
           <span className="text-chrome text-xs">
             {t.unknown}

@@ -30,7 +30,7 @@ kanban-plugin: basic
 - [ ] WEB-014 AI receptionist integration (Retell) — spec: docs/specs/WEB-014-ai-receptionist.md
 - [ ] WEB-015 Two-way calendar sync (Cronofy/Nylas) — on-request paid add-on, deferred (ADR 0010)
 - [ ] WEB-029 Leftovers from the first week's tickets: Prettier config, Playwright with one phone-viewport smoke test, CI (lint, typecheck, tests), `/api/health`, Sentry + uptime check, RLS test suite, double-booking constraint test
-- [ ] WEB-030 Stop accepting the code CHRISTMAS after 31 Dec 2026 in `isChristmasCode` (today the end date is wording only). **Owner, 2026-11-25: promo runs to Dec 31; HQ reminds the owner in the week of Dec 22 to pick the New Year offer and swap the coupon.**
+
 
 ## Ready
 
@@ -46,6 +46,7 @@ kanban-plugin: basic
 
 ## Review
 
+- [ ] WEB-030 Stop accepting CHRISTMAS after 31 Dec 2026, 23:59:59 America/Edmonton — built 2026-11-26 (run 39, grok). One constant `COUPON_ENDS_MS` (later coupons reuse it or `couponOpen`). Checkout returns `code_ended` and does not call Stripe. Offer bar and the /pricing promo line hide after that instant. EN/FR/ES: "This code has ended." / "Ce code est terminé." / "Este código ha terminado." Lint 0, typecheck clean, 398 tests, build green (50 routes). Not deployed. **Owner, on 1 Jan 2027, in the Stripe Dashboard (live and test): expire coupons `CHRISTMAS-SETUP-60`, `CHRISTMAS-12M-60`, `CHRISTMAS-2026`, and the old `CHRISTMAS-60` if it is still there. There is no customer-facing promotion code. Leave `Early2027` (that one is a separate hand-sale coupon).** Owner, 2026-11-25: HQ reminds you in the week of Dec 22 to pick the New Year offer. — request: docs/requests/2026-11-26-r39-christmas-code-end-grok.md
 - [ ] WEB-079 Demo-shop booking email to the customer — built 2026-11-25 (run 33). Customer gets a plain email on book, reschedule and cancel: shop name, Alberta time, type, manage link, .ics (book/move). EN/FR/ES (FR/ES for the 30-min appointment, EN for the call). Sent via `runAfterResponse`, reply-to hello@bookfront.ca; failure never undoes a booking. `lib/demo-shop/customer-email.ts`, `lib/email.ts` (attachments). Lint, typecheck, 385 tests, build green. Not deployed — spec: docs/requests/2026-11-25-r33-verdict-migration-and-booking-email-claude.md
 - [ ] WEB-076 [media] Brand kit in new colours + Stripe branding — built 2026-11-25 (run 32, grok). Kit is in `media/brand-kit/` (same mark; paper, brass, and wine). Stripe file slots and the two hex values are in `media/brand-kit/BRAND.md`. `public/brand/` was not changed. Not uploaded to Stripe — request: docs/requests/2026-11-25-r32-brand-kit-grok.md
 - [ ] WEB-068 Call script on each `/leads` card — built 2026-11-25 (run 29, grok). Per-lead panel: before-call checklist, owner and staff openings, busy-with-a-client, apologies, objections, next step, and the recording / DNCL rules. Business name and that lead's pointer are filled in. Prices and "2 calls at once" come from `lib/pricing.ts`. Playbook tab uses the same words. Lint 0, typecheck clean, 377 tests, build green. Screenshot at 1024 px: `docs/test-reports/2026-11-25-leads-script/panel-1024.png`. Not deployed — request: docs/requests/2026-11-25-r29-leads-call-script-grok.md

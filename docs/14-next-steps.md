@@ -41,8 +41,11 @@ studio), demos page in three groups, Supabase RLS fixed on `leads` and `call_log
    page player and for ads (Harry asked to hold this until he says so).
 4. **Calling from the laptop**: once Harry picks a service (Quo, Zoom Phone or Dialpad), note the
    number in `docs/20-leads.md` and the playbook.
-5. **WEB-030**: done (date and 1,000 cap, 2026-11-18). On 1 Jan 2027 remove the offer bar, home offer
-   tile and launch prices from Pricing/AI pages (the code itself already stops).
+5. **WEB-030**: the code, the offer bar and the /pricing promo line stop themselves at
+   31 Dec 2026, 23:59:59 America/Edmonton (run 39, in Review, not deployed). Still showing after
+   that instant until a later pass: the home "from $20/mo with CHRISTMAS" teaser, and the green
+   launch prices beside the struck regular prices on /pricing. On 1 Jan 2027 the owner expires
+   the Stripe coupons named on the WEB-030 card. HQ still reminds him in the week of Dec 22.
 6. **French and Spanish**: done 2026-11-18 for sign-up, demos rows, Support, success page and details
    form; French Paws & Pantry demo at /s/paws-pantry-fr. Left: customer emails, demo shop, /leads.
 7. **Call list clean-up job** (first rows due 2026-12-14).

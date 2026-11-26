@@ -465,14 +465,88 @@ export interface Quote {
 const sumLines = (lines: AnyQuoteLine[], key: "regular" | "payable" | "later") =>
   round2(lines.reduce((total, line) => total + line[key], 0));
 
-/** The offer ends 31 December 2026 at 11:59 pm Alberta time (UTC-6 all year since 2026-11-01). */
-export const CHRISTMAS_ENDS_MS = Date.UTC(2027, 0, 1, 6, 0, 0);
+/** Coupons are judged in Alberta time. Later coupons reuse this zone. */
+export const COUPON_ZONE = "America/Edmonton";
+
+/**
+ * UTC milliseconds of a wall-clock time in an IANA zone.
+ * `local` is `YYYY-MM-DDTHH:mm:ss` with no offset. The zone's own offset is applied,
+ * including a year-round UTC-6 America/Edmonton after 2026-11-01.
+ */
+export function zonedLocalToUtcMs(local: string, timeZone: string): number {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/.exec(local);
+  if (!match) throw new Error(`Expected YYYY-MM-DDTHH:mm:ss, got ${local}`);
+  const want = match.slice(1).map(Number);
+  const target = Date.UTC(want[0], want[1] - 1, want[2], want[3], want[4], want[5]);
+  let utc = target;
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  for (let i = 0; i < 4; i++) {
+    const parts = fmt.formatToParts(new Date(utc));
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? "");
+    let year = get("year");
+    let month = get("month");
+    let day = get("day");
+    let hour = get("hour");
+    const minute = get("minute");
+    const second = get("second");
+    if (hour === 24) {
+      hour = 0;
+      const next = new Date(Date.UTC(year, month - 1, day + 1));
+      year = next.getUTCFullYear();
+      month = next.getUTCMonth() + 1;
+      day = next.getUTCDate();
+    }
+    const got = Date.UTC(year, month - 1, day, hour, minute, second);
+    const diff = target - got;
+    if (diff === 0) return utc;
+    utc += diff;
+  }
+  throw new Error(`Could not resolve ${local} in ${timeZone}`);
+}
+
+/**
+ * First instant that is rejected: 2027-01-01 00:00:00 America/Edmonton.
+ * 2026-12-31 23:59:59 is still accepted. Later coupons reuse this constant,
+ * or pass their own instant to `couponOpen`.
+ */
+export const COUPON_ENDS_MS = zonedLocalToUtcMs("2027-01-01T00:00:00", COUPON_ZONE);
+/** Same instant as COUPON_ENDS_MS. Kept so existing imports stay valid. */
+export const CHRISTMAS_ENDS_MS = COUPON_ENDS_MS;
 /** The offer is for the first this-many businesses (Harry, 2026-11-15); counted at checkout. */
 export const CHRISTMAS_CAP = 1000;
 
+/** True when `now` is strictly before the coupon's end. Later coupons pass their own end instant. */
+export function couponOpen(endsMs: number, now: number = Date.now()): boolean {
+  return now < endsMs;
+}
+
+/** The coupon word, ignoring case and surrounding spaces. */
+export function isCouponWord(code: string, word: string): boolean {
+  return code.trim().toUpperCase() === word.trim().toUpperCase();
+}
+
 /** True for the code CHRISTMAS (any case) while the offer runs (WEB-030). */
 export function isChristmasCode(code: string, now: number = Date.now()): boolean {
-  return now < CHRISTMAS_ENDS_MS && code.trim().toUpperCase() === "CHRISTMAS";
+  return isCouponWord(code, "CHRISTMAS") && couponOpen(COUPON_ENDS_MS, now);
+}
+
+/** The word CHRISTMAS after the end. Any other word is not "ended". */
+export function christmasCodeEnded(code: string, now: number = Date.now()): boolean {
+  return isCouponWord(code, "CHRISTMAS") && !couponOpen(COUPON_ENDS_MS, now);
+}
+
+/** The offer bar and the pricing promo line. Hidden from COUPON_ENDS_MS onward. */
+export function christmasPromoVisible(now: number = Date.now()): boolean {
+  return couponOpen(COUPON_ENDS_MS, now);
 }
 
 /** Extra team members as a whole number in 0..TEAM_MEMBERS.maxExtra (anything else counts as 0). */

@@ -15,6 +15,7 @@ vi.mock("@/lib/stripe", () => ({
 vi.mock("@/lib/db", () => ({ isDbConfigured: () => false, dbCount: vi.fn() }));
 
 import { POST } from "@/app/api/checkout/route";
+import { CHRISTMAS_ENDS_MS } from "@/lib/pricing";
 
 const PRICES: Record<string, number> = {
   STRIPE_PRICE_MONTHLY: 13000, STRIPE_PRICE_MONTHLY_BASIC: 5000, STRIPE_PRICE_AI_RECEPTIONIST: 40000,
@@ -156,10 +157,36 @@ describe("POST /api/checkout (WEB-032)", () => {
   });
 
   it("with CHRISTMAS in its last half hour: refuses the code (409)", async () => {
-    vi.useFakeTimers({ now: Date.UTC(2027, 0, 1, 5, 45), toFake: ["Date"] });
+    vi.useFakeTimers({ now: CHRISTMAS_ENDS_MS - 15 * 60 * 1000, toFake: ["Date"] });
     try {
-      expect((await call({ ...order, code: "CHRISTMAS" })).status).toBe(409);
+      const res = await call({ ...order, code: "CHRISTMAS" });
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: "offer_ended" });
       expect(mocks.create).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("after 31 Dec 2026 23:59:59 Edmonton, ignores CHRISTMAS and does not call Stripe", async () => {
+    vi.useFakeTimers({ now: CHRISTMAS_ENDS_MS, toFake: ["Date"] });
+    try {
+      const res = await call({ ...order, code: "christmas" });
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: "code_ended" });
+      expect(mocks.create).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("after the end, a code that is not CHRISTMAS still checks out with no discount", async () => {
+    vi.useFakeTimers({ now: CHRISTMAS_ENDS_MS, toFake: ["Date"] });
+    try {
+      mocks.create.mockResolvedValue({ id: "cs_6", url: "u", amount_total: 100000 + 13000 });
+      const res = await call({ ...order, code: "HELLO" });
+      expect(res.status).toBe(200);
+      expect(mocks.create.mock.calls[0][0].metadata?.christmas).toBe("no");
     } finally {
       vi.useRealTimers();
     }

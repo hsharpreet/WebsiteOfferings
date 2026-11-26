@@ -6,7 +6,7 @@ import {
 } from "@/lib/checkout";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { dbCount, isDbConfigured } from "@/lib/db";
-import { CHRISTMAS_CAP, EXTRAS, isChristmasCode } from "@/lib/pricing";
+import { CHRISTMAS_CAP, christmasCodeEnded, EXTRAS, isChristmasCode } from "@/lib/pricing";
 
 /**
  * WEB-030: the CHRISTMAS offer is for the first 1,000 businesses. Paid live sign-ups record the code
@@ -135,6 +135,10 @@ export async function POST(req: NextRequest) {
   }
 
   const now = new Date();
+  // After 2026-12-31 23:59:59 America/Edmonton the word is ignored: no Stripe session, no discount.
+  if (christmasCodeEnded(input.code, now.getTime())) {
+    return NextResponse.json({ error: "code_ended" }, { status: 409 });
+  }
   if (christmasEndsTooSoon(input.code, now)) {
     return NextResponse.json({ error: "offer_ended" }, { status: 409 });
   }

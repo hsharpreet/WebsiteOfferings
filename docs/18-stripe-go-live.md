@@ -62,8 +62,21 @@ and `-test.json`. `/root/stripe_setup.py live|test` re-creates anything missing 
 | `CHRISTMAS-2026`, `Early2027` | 60% / 50%, once, any product | Harry's own, for sales by hand. The site does not use them |
 
 Premium AI model and Extra AI minutes are not in the coupons' product lists, so they stay full price.
-There is no customer-facing promotion code in Stripe: the site checks the word CHRISTMAS itself and
-stops accepting it after 31 December 2026 (to build: today the end date is wording only).
+There is no customer-facing promotion code in Stripe: the site checks the word CHRISTMAS itself.
+From run 39 (WEB-030, not deployed yet) it stops accepting that word after 31 December 2026,
+23:59:59 America/Edmonton, and it never calls the Stripe coupon API.
+
+**On 1 January 2027, in the Dashboard (live and test), expire these coupons if they are still there.**
+The site will not do this for you.
+
+| Coupon | Why |
+|---|---|
+| `CHRISTMAS-SETUP-60` | Old checkout coupon (`STRIPE_COUPON_CHRISTMAS`). Current checkout does not send it. |
+| `CHRISTMAS-12M-60` | Old go-live coupon (`STRIPE_COUPON_CHRISTMAS_MONTHLY`). Current checkout does not send it. |
+| `CHRISTMAS-2026` | Harry's own 60% coupon for sales by hand. |
+| `CHRISTMAS-60` | Older coupon. The go-live note says it is no longer used. Expire it if it is still in the list. |
+
+Leave `Early2027` (50%, sales by hand). It is not the CHRISTMAS code.
 
 ## How a sign-up is charged (ADR 0016, test site)
 
