@@ -40,6 +40,14 @@ Find out:
 - Unverified steps are marked "(not confirmed on official page)".
 
 ## Done means
-- [ ] Both parts have numbered steps with sources dated 2026-11.
-- [ ] Clear yes/no on free-plan inbox access with an official source.
-- [ ] `## Result` filled in below.
+- [x] Both parts have numbered steps with sources dated 2026-11.
+- [x] Clear yes/no on free-plan inbox access with an official source.
+- [x] `## Result` filled in below.
+
+## Result
+
+- Files: `docs/research/2026-11-26-zoho-and-meta-setup.md` (new), `docs/STATUS.md`, `docs/BOARD.md` (WEB-080 and WEB-077 point at the new note). No app code. No signup. DNS was not changed. Public DNS was read: MX is still `emailfwd.bookfront.ca`, and a `zoho-verification` TXT ending in `zmverify.zoho.com` is already published.
+- Checked: Zoho pricing, compare, datacenter, domain, SPF, DKIM, MX, users, aliases, limits, and Mail MCP pages; WHC's DNS article; Meta Page, portfolio, Instagram, ad account, spending limit, and ads MCP docs. Each was opened on 2026-11-26. Steps that were not on an official page are marked in the note. The Business Suite "Ads MCP server" menu is from Meta's help extract; the page body did not load in full.
+- Answers: HQ can read the free inbox and Sent after Zoho Mail MCP is connected (Zoho FAQ: free and paid). IMAP cannot. A Facebook Page is required for Ads Manager. Create it from the personal profile. Keep the existing Instagram account, switch it to Business, and link it to the Page.
+- Left: the owner follows the note. Pick United States at Zoho signup. Set the Meta spending limit before any campaign is turned on. Notion sync skipped: Notion was not signed in.
+- Checked: lint 0, typecheck clean, 386 tests. No application files changed. No browser pass: this run did not change a screen.

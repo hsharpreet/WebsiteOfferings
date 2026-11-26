@@ -14,10 +14,10 @@ kanban-plugin: basic
 
 ## Backlog
 
-- [ ] WEB-080 [idea] Business mailbox for hello@bookfront.ca (research: docs/research/2026-11-25-business-email.md)
+- [ ] WEB-080 [idea] Business mailbox for hello@bookfront.ca. Owner chose Zoho Mail Free on 2026-11-26 (US, EU or India data centre; not Canada). Click-by-click: docs/research/2026-11-26-zoho-and-meta-setup.md. The 2026-11-25 comparison remains the paid alternative (docs/research/2026-11-25-business-email.md)
 - [ ] WEB-058 [low priority, D-010 C] Demo: AI receptionist + booking + text, end to end. A caller books, reschedules or cancels by phone with a demo AI agent (Retell, the same Cal.com tools as WEB-027), the booking lands in the demo shop, and the caller gets the VoIP.ms text "Bookfront: <shop>. ..." with the confirm/change link. Test it first, then adjust pricing if needed (owner, 2026-11-24). VoIP.ms demo texts are live (WEB-061, 2026-11-25). Still waiting D-010 before a new paid Retell agent. Builds toward WEB-014
 - [ ] WEB-081 [idea] Admin portal + insights (medium priority; build after high-priority cards, when real customers exist): leads pause/start switch moved here; all customers with plan, payments (Stripe), texts sent and replies, timeline; refund calculator that follows the Terms (after 7 days: refund unused prepaid days, keep setup, subtract usage beyond the included minutes/texts; within 7 days: full refund less extra use) with a date picker and a Stripe refund button. Owner, 2026-11-25.
-- [ ] WEB-077 [media] Launch the 9:16 ad (plan: docs/media/ad-launch-plan.md)
+- [ ] WEB-077 [media] Launch the 9:16 ad (plan: docs/media/ad-launch-plan.md). Page, Instagram, ad account, spending limit and the Meta ads connector: docs/research/2026-11-26-zoho-and-meta-setup.md Part B. Do not spend until that limit is set
 - [ ] WEB-078 Meta pixel and /request click tracking, behind the cookie banner — plan: docs/media/ad-launch-plan.md (Follow-up). Not built. The first campaign uses link clicks until this exists.
 - [ ] WEB-035 [idea] "No marketplace fees, keep your clients" comparison page and 3-staff cost one-pager vs Vagaro/Booksy — research: docs/research/2026-11-23-scan.md
 - [ ] WEB-036 [idea] Google Business Profile setup included at go-live (onboarding checklist step) — research: docs/research/2026-11-23-scan.md

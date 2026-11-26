@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-25 by Grok (run 34, business email research)._
+_Last updated: 2026-11-26 by Grok (run 36, Zoho free and Meta setup steps)._
+
+**Run 36 (Grok, docs only):** The owner chose Zoho Mail Free. Steps are in `docs/research/2026-11-26-zoho-and-meta-setup.md`. Free is still offered (5 users, 5 GB, one domain, no IMAP) only on the US, EU or India data centre, so the signup country has to be United States. A `zoho-verification` TXT for the US data centre is already on bookfront.ca. HQ can read the inbox and Sent on the free plan after Zoho Mail MCP is connected. IMAP cannot. A Facebook Page named Bookfront is required for Ads Manager. Keep the existing Instagram account, switch it to a Business professional account, and link it to that Page. Nobody signed up. DNS was not changed. Notion sync skipped: Notion was not signed in.
 
 **Run 35 (Claude):** /pricing: "Recommended" badge removed, each plan card now has a "Best for" line (EN/FR/ES). No price changes. Lint, typecheck, tests, build pass. Screenshots not taken (no dev server in the unattended run); check 375 px by eye. Notion sync skipped: Bash/approval limits in this unattended run; not attempted.
 
@@ -49,6 +51,10 @@ _Last updated: 2026-11-25 by Grok (run 34, business email research)._
 - Test site: https://bookfront-test.truagenticai.com (container `bookfront_test`, Stripe test mode). It is a separate deploy from bookfront.ca. This pass did not check whether that container already has WEB-069.
 
 ## Recent runs
+
+- 2026-11-26 (run 36, grok): Docs only. Zoho Mail Free and Meta setup steps are `docs/research/2026-11-26-zoho-and-meta-setup.md`. Owner's choice is Zoho Free, not the Google recommendation from run 34. WEB-080 stays in the Backlog until he finishes signup. No signup. DNS not changed.
+- Checked: lint 0, typecheck clean, 386 tests. No application files changed.
+- Left: owner follows Part A (country United States), then Part B (Page, portfolio, Instagram Business, ad account, spending limit, Claude Code connector). Do not turn an ad on until the limit is saved.
 
 - 2026-11-25 (run 34, grok): Docs only. Mailbox recommendation is `docs/research/2026-11-25-business-email.md`. Start with Google Workspace Business Starter, 1 user, CA$9.20/user/month. WEB-080 is in the Backlog. No signup. DNS not changed.
 - Left: owner follows the setup steps when he wants the mailbox. Zoho Mail Lite (Canada, C$1.25/user/month) is the in-Canada alternative.
