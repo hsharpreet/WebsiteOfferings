@@ -31,3 +31,16 @@ New product names (short, matching, all start with "Custom"):
 - [ ] Plan 1 "Best for" is updated in all 3 languages.
 - [ ] lint, typecheck, tests, `npm run build` all pass.
 - [ ] `## Result` filled in below, with the changed files, the kept keys, and the Stripe products to rename.
+
+## Result
+**Status: renamed, but NOT verified.** Bash was denied in this unattended session, so lint, typecheck, tests and `npm run build` have not run (edits were done by hand with Edit). Old-name grep over code and docs is clean (only history files under docs/requests, decisions, specs and a DECISIONS.md option list keep old wording). Not changed: `brag-output-launch/composition/index.html` line 157 ("Business website") and `RUN-THE-ADS.md` line 47.
+
+**Names:** EN "Custom Website" / "Custom Website + Booking"; FR "Site Web sur mesure" / "Site Web sur mesure + réservation"; ES "Sitio web a medida" / "Sitio web a medida + reservas". Animated variants follow the same pattern. AI Receptionist names unchanged. Plan 1 "Best for" updated in EN/FR/ES (ends with "Busy phone? See the AI Receptionist.").
+
+**Files:** lib/pricing.ts, lib/checkout.ts, lib/signup-notify.ts, lib/i18n/{intake,what-you-get,pages,legal (product names only),pricing-table}.ts, components/leads/LeadsView.tsx, components/portal/DemosView.tsx, .env.example comments, tests (pricing-table, checkout, customer-emails, signup-notify, pricing), CLAUDE.md, docs 01, 06, 18, 19, 22, PROJECT, retell-*, research cold-call, brag share-copy.
+
+**Kept keys (unchanged):** plan ids `website_basic`, `website`, `ai_only`; `PLAN_NAMES` keys; `/request?plan=basic|booking|ai`; the `m.plan === "website_basic"` check; STRIPE_PRICE_* env names. Note: Stripe inline line-item names (checkout receipt) come from intake.ts and now show the new names.
+
+**Stripe dashboard products to rename (by hand):** the product behind `STRIPE_PRICE_MONTHLY` -> "Custom Website + Booking"; the product behind `STRIPE_PRICE_MONTHLY_BASIC` -> "Custom Website". AI Receptionist product stays.
+
+**Left:** run lint/typecheck/tests/build; check FR/ES names at 375 px on /pricing (no CSS changed; grid uses minmax(0,1fr)).

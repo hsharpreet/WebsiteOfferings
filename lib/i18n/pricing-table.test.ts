@@ -27,8 +27,8 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
       for (const plan of pricingTableCopy[l].plans) expect(plan.cta.length).toBeGreaterThan(0);
     }
     expect(pricingTableCopy.en.plans.map((p) => p.name)).toEqual([
-      "Business Website",
-      "Business Website + Text Reminders",
+      "Custom Website",
+      "Custom Website + Booking",
       "Custom AI Receptionist",
     ]);
     expect(pricingTableCopy.en.plans.map((p) => p.cta)).toEqual([
@@ -45,6 +45,8 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
       for (const plan of c.plans) expect(plan.bestFor.length).toBeGreaterThan(10);
       expect(JSON.stringify(c)).not.toMatch(/recommend|recomend/i);
     }
+    expect(pricingTableCopy.en.plans[0].bestFor).toContain("Busy phone");
+    expect(pricingTableCopy.en.plans[0].bestFor).toContain("AI Receptionist");
     expect(pricingTableCopy.en.plans[1].bestFor).toContain("nail salons");
     expect(pricingTableCopy.en.plans[2].bestFor).toContain("dentists");
     const src = read("components/portal/PricingTable.tsx");

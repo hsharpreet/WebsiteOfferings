@@ -75,7 +75,7 @@ const en: WhatYouGetCopy = {
   plansLead: "All current prices (in CAD, before GST) are on our Pricing page.",
   plans: [
     {
-      title: "Business website",
+      title: "Custom Website",
       items: [
         "Custom-designed website with your services or products, prices, photos and reviews",
         "Opening hours, Google Maps pin with one-tap directions, Google star rating and tap-to-call",
@@ -85,9 +85,9 @@ const en: WhatYouGetCopy = {
       ],
     },
     {
-      title: "Business website with online booking",
+      title: "Custom Website + Booking",
       items: [
-        "Everything in the Business website",
+        "Everything in the Custom Website",
         "Online booking with no limit on bookings, set up with your services, hours and team, plus bookings in your Apple, Google or Outlook calendar",
         `Confirmation and reminder emails and texts (${SMS_ALLOWANCE.included} texts/month for your business, +${SMS_ALLOWANCE.perMember} per extra team member; extra texts billed in blocks of ${SMS_ALLOWANCE.blockSize})`,
         `${TEAM_MEMBERS.included} team member included; add extra team members at checkout or later`,
@@ -176,7 +176,7 @@ const fr: WhatYouGetCopy = {
   plansLead: "Tous les prix en vigueur (en $ CA, avant la TPS) sont sur notre page Tarifs.",
   plans: [
     {
-      title: "Site d'entreprise",
+      title: "Site Web sur mesure",
       items: [
         "Site conçu sur mesure avec vos services ou produits, vos prix, vos photos et vos avis",
         "Heures d'ouverture, épingle Google Maps avec itinéraire en un geste, note Google et appel en un geste",
@@ -186,9 +186,9 @@ const fr: WhatYouGetCopy = {
       ],
     },
     {
-      title: "Site d'entreprise avec réservation en ligne",
+      title: "Site Web sur mesure + réservation",
       items: [
-        "Tout ce qui est dans le Site d'entreprise",
+        "Tout ce qui est dans le Site Web sur mesure",
         "Réservation en ligne sans limite de rendez-vous, configurée avec vos services, vos heures et votre équipe, plus les rendez-vous dans votre calendrier Apple, Google ou Outlook",
         `Courriels et textos de confirmation et de rappel (${SMS_ALLOWANCE.included} textos/mois pour votre commerce, +${SMS_ALLOWANCE.perMember} par membre d'équipe en plus; textos supplémentaires facturés par blocs de ${SMS_ALLOWANCE.blockSize})`,
         `${TEAM_MEMBERS.included} membre d'équipe inclus; ajoutez d'autres membres au paiement ou plus tard`,
@@ -277,7 +277,7 @@ const es: WhatYouGetCopy = {
   plansLead: "Todos los precios vigentes (en CAD, antes del GST) están en nuestra página de Precios.",
   plans: [
     {
-      title: "Sitio para su negocio",
+      title: "Sitio web a medida",
       items: [
         "Sitio diseñado a medida con sus servicios o productos, precios, fotos y reseñas",
         "Horario, pin de Google Maps con indicaciones en un toque, calificación de Google y llamada con un toque",
@@ -287,9 +287,9 @@ const es: WhatYouGetCopy = {
       ],
     },
     {
-      title: "Sitio para su negocio con reservas en línea",
+      title: "Sitio web a medida + reservas",
       items: [
-        "Todo lo del Sitio para su negocio",
+        "Todo lo del Sitio web a medida",
         "Reservas en línea sin límite de citas, configuradas con sus servicios, horarios y equipo, más las citas en su calendario de Apple, Google u Outlook",
         `Correos y mensajes de confirmación y recordatorio (${SMS_ALLOWANCE.included} mensajes/mes para su negocio, +${SMS_ALLOWANCE.perMember} por cada miembro extra del equipo; mensajes adicionales cobrados en bloques de ${SMS_ALLOWANCE.blockSize})`,
         `${TEAM_MEMBERS.included} miembro del equipo incluido; agregue más miembros al pagar o más adelante`,
