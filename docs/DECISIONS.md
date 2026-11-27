@@ -94,6 +94,7 @@ Format (agents copy this exactly):
 - Options: A) Ask VoIP.ms in writing, then one number per shop if they allow automation · B) Twilio toll-free verification per shop; VoIP.ms stays on the demo only · C) Hold shop-client texts until after the first paying site
 - Recommendation: A, and do not scale past the demo until they reply. B if they refuse automation.
 - Answer: A. The owner emailed VoIP.ms on 2026-11-25. Source: HQ note in `docs/requests/2026-11-25-r21-docs-cleanup-grok.md`. No sent-mail copy is stored in the repo. Do not put a paying shop on VoIP.ms until they reply. If they refuse automation, use B.
+- Note (2026-11-26, run 52, does not change this answer): Vendor comparison is in `docs/research/2026-11-27-sms-senders.md`. VoIP.ms's SMS wiki still caps the API at 100 texts a day and still allows them to shut off automation. A cheaper vendor does not skip toll-free verification. Paying-shop texts should be one new Twilio toll-free in Bookfront's name, not VoIP.ms, until VoIP.ms replies. This note does not close D-008.
 
 ### D-007 Which demo site sends the VoIP.ms booking texts? (cards WEB-043, WEB-044)
 - Asked: 2026-11-24 by lead (unattended)

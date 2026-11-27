@@ -47,6 +47,11 @@ So: drop any option with a big cost, a heavy approval or a wait of weeks. Recomm
 - Research only. No sign-ups, no buying numbers, no contacting vendors. Never print secrets.
 
 ## Done means
-- [ ] Every rule/price claim has a source + date; the recommendation is clear. Fill in `## Result` below.
+- [x] Every rule/price claim has a source + date; the recommendation is clear. Fill in `## Result` below.
 
 ## Result
+
+- **Files:** `docs/research/2026-11-27-sms-senders.md` (new). Notes added in `docs/DECISIONS.md` (D-008, answer unchanged), `docs/STATUS.md`, `docs/BOARD.md` (WEB-092 Done), and the texting line in `docs/specs/WEB-089-inhouse-booking.md` so the next build does not use the 855.
+- **Recommendation:** one new Twilio toll-free, verified once as Bookfront, shared by all shops. Text starts "Bookfront for <Shop>:". About 3–5 business days. Not the live 855. Not a number per shop unless Twilio rejects that filing. Not VoIP.ms, not a short code, not a pool of random numbers.
+- **Checked:** official Twilio, txt.ca, Bank of Canada, VoIP.ms, Telnyx, Plivo, Vonage, Amazon, Swift and Voxtelesys pages opened 2026-11-26. Prices that were not on an official page are marked unverified in the note. No sign-up, no number bought, no vendor contacted. No application file changed. Lint 0, typecheck clean, 488 tests.
+- **Left:** the owner buys one new toll-free in the existing Twilio account when the first booking client pays, and submits the one verification in the note. Do not edit the 855. D-008 stays open until VoIP.ms replies. Customer prices stay as they are.
