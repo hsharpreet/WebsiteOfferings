@@ -38,6 +38,11 @@
 - sources with dates.
 If this changes D-008, add a note under D-008 in `docs/DECISIONS.md` (don't answer it). Update `docs/STATUS.md`.
 
+## Speed rule (owner, 2026-11-27 03:43 UTC)
+> As soon as we hear about huge cost, or headache, or approval delays, we're going to walk away right there, because we want to go to market as quickly as possible.
+
+So: drop any option with a big cost, a heavy approval or a wait of weeks. Recommend the fastest path that works now and is allowed, and only mention the rest in one line.
+
 ## Hard rules
 - Research only. No sign-ups, no buying numbers, no contacting vendors. Never print secrets.
 

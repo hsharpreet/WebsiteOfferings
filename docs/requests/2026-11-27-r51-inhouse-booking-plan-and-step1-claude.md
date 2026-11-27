@@ -28,6 +28,11 @@
    - add an `[idea]` card for anything big left out;
    - `docs/STATUS.md` **Next step** line = step 2.
 
+## Speed rule (owner, 2026-11-27 03:43 UTC)
+> As soon as we hear about huge cost, or headache, or approval delays, we're going to walk away right there, because we want to go to market as quickly as possible.
+
+So: drop any option with a big cost, a heavy approval or a wait of weeks. Recommend the fastest path that works now and is allowed, and only mention the rest in one line.
+
 ## Hard rules
 - No deploy, no live DB changes, no paid services, no sign-ups. Never print secrets. EN/FR/ES for any visible text.
 - Keep Cal.com working for the demo shop and the first clients until the switch-over step.
