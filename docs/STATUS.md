@@ -1,6 +1,8 @@
 # Status
 
-_Last updated: 2026-11-26 by Claude (run 44, pricing review, docs only)._
+_Last updated: 2026-11-27 by HQ (live deploy)._
+
+**HQ, 2026-11-27 02:30 UTC: LIVE DEPLOY** of HEAD (runs 35–45: new plan names + Best for, CHRISTMAS end, Meta pixel code (off, no ID yet), smoke/CI + /api/health, admin portal Phase 1, SEO, WEB-084 Cal.com text). Test first, then live; smoke 12/12 on both. Backup `/opt/bookfront.bak-20261127-0222`, image tag `bookfront:before-20261127-0222`. The owner applied migration 0012 and made Phone required on the 15-min Cal.com event. HQ set `CALCOM_WEBHOOK_SECRET` on the server (signed ping 200, unsigned 401); the owner still adds the webhook in Cal.com. D-012 to D-015 decided (D-016 open). Queued: r46 pricing answers, r47 side-by-side table, r48 client template plan, r49 Retell asks for phone.
 
 **Run 45 (Claude):** WEB-084 is in Review, not deployed. A Cal.com webhook now texts the booker from the Twilio number (booked, rescheduled, cancelled; EN/FR/ES). Before deploy: apply migration `0012_calcom_text_events.sql`, set `CALCOM_WEBHOOK_SECRET`, add the webhook in Cal.com (steps in the request Result). Gap: the Retell agent collects name and email only, so most phone-booked calls have no number and are skipped until a phone question is added in Cal.com. Lint, typecheck, 471 tests and build pass. Notion sync: Build Updates Log entry added (Live Status page not rewritten).
 
