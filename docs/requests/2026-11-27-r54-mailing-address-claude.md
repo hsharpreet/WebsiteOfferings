@@ -12,3 +12,4 @@
 - No deploy (HQ deploys to the test site). Never print secrets.
 
 ## Result
+- (HQ) The Claude run's wrapper was stopped mid-run; the engine finished and committed `aaaa7d5` (pricing.ts address, legal-gaps tests +1, OUTREACH-RULES). HQ verified: lint 0, tsc clean, 498 tests pass, build green. Deployed to TEST.
