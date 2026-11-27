@@ -23,13 +23,19 @@ In "BOOKING A CALL WITH HARRY" (global prompt, and the booking node if the flow 
 ```
 French/Spanish: the prompt is English with "answer in the caller's language", so no separate wording is needed.
 
+## Step 3 (owner step): Call-recording notice in the greeting
+PIPEDA (Canada) requires telling callers when calls are recorded, and roughly 12 US states (including California, Florida and Washington) require all-party consent. Unattended runs have no Retell API access, so this is an **owner step** to apply in Retell (for Bookfront's own agent and every client AI receptionist):
+- The greeting **must start with**: `Hi, you've reached <Shop>. This call may be recorded.`
+  - For Bookfront's own `(855) 772-2650` line: `Hi, you've reached Bookfront. This call may be recorded.`
+- Update the begin message / greeting node in Retell before publishing the next agent version, and copy the same opening into every client AI receptionist template.
+
 ## Tool question (the real risk)
 Retell's built-in Cal.com `book_appointment` tool takes name, email, time and timezone. I could not confirm it can send a phone. In the tool's settings look for a phone / extra-fields option; if there is none:
 - **Smallest alternative:** replace `book_appointment` with a custom function pointing at our own endpoint (for example `POST /api/retell/book`) that calls Cal.com `POST /v2/bookings` with `attendee.phoneNumber`. About 1 to 2 h with tests, plus a deploy (not done: no code deploy allowed in this run).
 - **Zero-code stopgap:** in Cal.com make the phone question optional again on the 15-min event so AI bookings do not fail, and keep the prompt asking for the number only for the text (WEB-084 skips bookings without one).
 
 ## Owner 2-minute test (after the change is published)
-1. Call (855) 772-2650 (or a Retell web call). Say: "I'd like to book a call with Harry."
+1. Call (855) 772-2650 (or a Retell web call). Confirm the opening greeting starts with "Hi, you've reached Bookfront. This call may be recorded." Then say: "I'd like to book a call with Harry."
 2. Name: "HQ Test". Email: your own. Phone: your own mobile (a real one, so the WEB-084 text can be checked; it texts you only).
 3. Confirm the agent asks for the number after the email, reads it back digit by digit, and says "booked".
 4. Open Cal.com, Bookings: the booking shows your phone number. A text from the 855 number arrives.

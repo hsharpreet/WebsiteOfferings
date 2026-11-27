@@ -1,0 +1,158 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MailingAddress } from "@/components/legal/MailingAddress";
+import { appendEmailFooter, sendEmail } from "@/lib/email";
+import { intakeCopy, payRenewalLine } from "@/lib/i18n/intake";
+import { legalCopy, privacyWhoWeAre } from "@/lib/i18n/legal";
+import { computeQuote, MAILING_ADDRESS } from "@/lib/pricing";
+
+const SAMPLE_ADDRESS = "100 Main St SW, Suite 200, Calgary, AB T2P 1A1";
+const NOW = Date.UTC(2026, 10, 27, 18); // 27 Nov 2026, while CHRISTMAS runs
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("Run 53 legal gaps: MAILING_ADDRESS constant and wiring", () => {
+  it("exports MAILING_ADDRESS as an empty string until the owner confirms it", () => {
+    expect(MAILING_ADDRESS).toBe("");
+  });
+
+  it("MailingAddress renders nothing when empty and renders the address when set", () => {
+    expect(renderToStaticMarkup(createElement(MailingAddress, { address: "" }))).toBe("");
+    expect(renderToStaticMarkup(createElement(MailingAddress, { address: "   " }))).toBe("");
+    expect(renderToStaticMarkup(createElement(MailingAddress, { address: "", prefix: "Mailing address: " }))).toBe("");
+
+    const footerHtml = renderToStaticMarkup(createElement(MailingAddress, { address: SAMPLE_ADDRESS, className: "text-sm" }));
+    expect(footerHtml).toBe(`<p class="text-sm">${SAMPLE_ADDRESS}</p>`);
+
+    const messagingHtml = renderToStaticMarkup(
+      createElement(MailingAddress, { address: SAMPLE_ADDRESS, prefix: "Mailing address: ", className: "mt-3" }),
+    );
+    expect(messagingHtml).toBe(`<p class="mt-3">Mailing address: ${SAMPLE_ADDRESS}</p>`);
+  });
+
+  it("wires MailingAddress into PortalFooter and /messaging", () => {
+    const footerSrc = readFileSync(join(process.cwd(), "components/portal/PortalFooter.tsx"), "utf8");
+    const messagingSrc = readFileSync(join(process.cwd(), "app/messaging/page.tsx"), "utf8");
+    expect(footerSrc).toContain("<MailingAddress");
+    expect(messagingSrc).toContain("<MailingAddress");
+  });
+
+  it("appendEmailFooter leaves text untouched when empty and appends the footer when set", () => {
+    const body = "Hi Jordan,\n\nThanks for your order.";
+    expect(appendEmailFooter(body, "")).toBe(body);
+    expect(appendEmailFooter(body, "   ")).toBe(body);
+
+    const withFooter = appendEmailFooter(body, SAMPLE_ADDRESS);
+    expect(withFooter).toBe(`${body}\n\n--\nBookfront (Tru Agentic AI Inc.)\n${SAMPLE_ADDRESS}`);
+    expect(appendEmailFooter(`${body}\n\n`, SAMPLE_ADDRESS)).toBe(withFooter);
+  });
+
+  it("sendEmail uses appendEmailFooter on every outgoing email", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_test_key");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "em_1" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const ok = await sendEmail({ to: ["a@example.com"], subject: "Hello", text: "Body text" });
+    expect(ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const payload = JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body)) as { text: string };
+    expect(payload.text).toBe(appendEmailFooter("Body text"));
+  });
+});
+
+describe("Run 53 legal gaps: Privacy officer, Privacy address, and Terms (EN/FR/ES)", () => {
+  it("Privacy 'who we are' names the privacy officer (no personal name) and toggles mailing address cleanly in EN/FR/ES", () => {
+    for (const locale of ["en", "fr", "es"] as const) {
+      const empty = privacyWhoWeAre(locale, "");
+      const filled = privacyWhoWeAre(locale, SAMPLE_ADDRESS);
+      const trailingDot = privacyWhoWeAre(locale, `${SAMPLE_ADDRESS}.`);
+
+      expect(empty).not.toContain("  ");
+      expect(empty).not.toMatch(/Mailing address|Adresse postale|Dirección postal/);
+      expect(filled).toContain(SAMPLE_ADDRESS);
+      expect(trailingDot).not.toContain("..");
+      expect(empty).not.toMatch(/Harpreet|Harry/i);
+      expect(empty).toContain("Tru Agentic AI Inc.");
+      expect(empty).toContain("hello@bookfront.ca");
+    }
+
+    expect(legalCopy.en.privacy[0].p).toContain("Privacy officer: the owner of Tru Agentic AI Inc., hello@bookfront.ca");
+    expect(legalCopy.fr.privacy[0].p).toContain(
+      "Responsable de la protection des renseignements personnels : le propriétaire de Tru Agentic AI Inc., hello@bookfront.ca",
+    );
+    expect(legalCopy.es.privacy[0].p).toContain(
+      "Responsable de privacidad: el propietario de Tru Agentic AI Inc., hello@bookfront.ca",
+    );
+  });
+
+  it("Terms include 18+/business, copyright notice-and-notice, data processing (60 days), and bumped date in EN/FR/ES", () => {
+    expect(legalCopy.en.updated).toBe("Updated 27 November 2026");
+    expect(legalCopy.fr.updated).toBe("Mis à jour le 27 novembre 2026");
+    expect(legalCopy.es.updated).toBe("Actualizado el 27 de noviembre de 2026");
+
+    const enTerms = legalCopy.en.terms.map((s) => s.p).join("\n");
+    expect(enTerms).toContain("You must be 18 or older and order for a business.");
+    expect(enTerms).toContain(
+      "If you believe content on a site we host infringes your copyright, email hello@bookfront.ca. We forward notices as Canada's Copyright Act requires.",
+    );
+    expect(enTerms).toContain(
+      "For a shop's booking site, we handle its customers' booking details on the shop's behalf, only to run the service, and delete them within 60 days after the shop cancels unless the law requires us to keep them.",
+    );
+
+    const frTerms = legalCopy.fr.terms.map((s) => s.p).join("\n");
+    expect(frTerms).toContain("18 ans ou plus");
+    expect(frTerms).toContain("Loi sur le droit d'auteur du Canada");
+    expect(frTerms).toContain("60 jours");
+
+    const esTerms = legalCopy.es.terms.map((s) => s.p).join("\n");
+    expect(esTerms).toContain("18 años o más");
+    expect(esTerms).toContain("Ley de Derechos de Autor de Canadá");
+    expect(esTerms).toContain("60 días");
+  });
+});
+
+describe("Run 53 legal gaps: renewal line above the Pay button (EN/FR/ES)", () => {
+  it("formats monthly renewal without a code and from month 13 with CHRISTMAS across EN/FR/ES", () => {
+    const basic = computeQuote({ plan: "website_basic", addons: [], delivery: "standard", code: "", now: NOW });
+    const booking = computeQuote({ plan: "website", addons: [], delivery: "standard", code: "", now: NOW });
+    const bookingXmas = computeQuote({ plan: "website", addons: [], delivery: "standard", code: "CHRISTMAS", now: NOW });
+    const withExtras = computeQuote({
+      plan: "website",
+      addons: [],
+      delivery: "standard",
+      domain: "managed",
+      teamMembers: 2,
+      code: "CHRISTMAS",
+      now: NOW,
+    });
+
+    expect(payRenewalLine(intakeCopy.en, basic)).toBe("Renews monthly at $50 + GST. Cancel anytime.");
+    expect(payRenewalLine(intakeCopy.en, booking)).toBe("Renews monthly at $130 + GST. Cancel anytime.");
+    expect(payRenewalLine(intakeCopy.en, bookingXmas)).toBe("Renews monthly at $130 + GST from month 13. Cancel anytime.");
+    expect(payRenewalLine(intakeCopy.en, withExtras)).toBe("Renews monthly at $175 + GST from month 13. Cancel anytime.");
+
+    expect(payRenewalLine(intakeCopy.fr, booking)).toBe("Renouvellement mensuel à 130 $ + TPS. Annulez en tout temps.");
+    expect(payRenewalLine(intakeCopy.fr, bookingXmas)).toBe(
+      "Renouvellement mensuel à 130 $ + TPS à partir du 13e mois. Annulez en tout temps.",
+    );
+
+    expect(payRenewalLine(intakeCopy.es, booking)).toBe("Se renueva mensualmente a $130 + GST. Cancele cuando quiera.");
+    expect(payRenewalLine(intakeCopy.es, bookingXmas)).toBe(
+      "Se renueva mensualmente a $130 + GST desde el mes 13. Cancele cuando quiera.",
+    );
+  });
+
+  it("renders payRenewalLine directly above the Pay button in IntakeForm", () => {
+    const src = readFileSync(join(process.cwd(), "components/intake/IntakeForm.tsx"), "utf8");
+    const renewalIdx = src.indexOf("payRenewalLine(c, quote)");
+    const payBtnIdx = src.indexOf("t.pay($(quote.todayPayable))");
+    expect(renewalIdx).toBeGreaterThan(-1);
+    expect(payBtnIdx).toBeGreaterThan(renewalIdx);
+  });
+});

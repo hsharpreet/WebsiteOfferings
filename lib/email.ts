@@ -3,6 +3,8 @@
  * `EMAIL_FROM` must be an address on a domain verified in Resend (bookfront.ca).
  * Returns false instead of throwing, so callers decide what a failed email means.
  */
+import { MAILING_ADDRESS, PRICING } from "@/lib/pricing";
+
 export interface OutgoingEmail {
   to: string[];
   subject: string;
@@ -10,6 +12,17 @@ export interface OutgoingEmail {
   replyTo?: string;
   /** Files to attach (Resend takes base64 content). */
   attachments?: { filename: string; content: string }[];
+}
+
+/**
+ * Appends the CASL mailing-address footer to outgoing emails when MAILING_ADDRESS is set.
+ * When empty, returns `text` untouched (no trailing blank line).
+ */
+export function appendEmailFooter(text: string, address: string = MAILING_ADDRESS): string {
+  const trimmed = address.trim();
+  if (!trimmed) return text;
+  const body = text.trimEnd();
+  return `${body}\n\n--\nBookfront (${PRICING.legalName})\n${trimmed}`;
 }
 
 /** Who gets internal notifications (new sign-ups, onboarding details, demo bookings). */
@@ -28,7 +41,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
         from: process.env.EMAIL_FROM || "Bookfront <onboarding@resend.dev>",
         to: email.to,
         subject: email.subject,
-        text: email.text,
+        text: appendEmailFooter(email.text),
         ...(email.replyTo ? { reply_to: email.replyTo } : {}),
         ...(email.attachments?.length ? { attachments: email.attachments } : {}),
       }),

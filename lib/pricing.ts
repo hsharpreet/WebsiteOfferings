@@ -49,6 +49,13 @@ export function launchPrice(regular: number): number {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/**
+ * Registered corporate mailing address for Tru Agentic AI Inc. (CASL).
+ * Empty until the owner confirms the registered address; HQ fills this in one place.
+ * When empty, footers, emails, Messaging and Privacy render nothing (no blank line).
+ */
+export const MAILING_ADDRESS: string = "";
+
 export const PRICING = {
   /** Custom Website + Booking: one-time setup ($1,000). */
   setupRegular: 1000,

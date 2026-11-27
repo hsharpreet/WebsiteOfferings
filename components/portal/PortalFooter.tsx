@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CanadaFlag } from "@/components/i18n/CanadaFlag";
+import { MailingAddress } from "@/components/legal/MailingAddress";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 
 /** Stripe's no-code Customer Portal login link (manage card, invoices, cancel). Hidden until set. */
@@ -32,6 +33,7 @@ export function PortalFooter() {
         <CanadaFlag className="portal-flag-inline" /> {t.footerCanada} · {t.rights}
       </p>
       <p className="text-chrome text-sm mt-1">{p.footer.operatedBy}</p>
+      <MailingAddress className="text-chrome text-sm mt-1" />
       <p className="text-chrome/80 text-xs mt-3 mx-auto max-w-xl">{p.footer.note}</p>
     </footer>
   );

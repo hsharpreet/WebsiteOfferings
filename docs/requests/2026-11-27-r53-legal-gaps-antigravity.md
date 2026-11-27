@@ -25,6 +25,28 @@
 - Keep `lib/i18n/prices-copy.test.ts` and other copy tests green; update fixtures only for the new lines.
 
 ## Done means
-- [ ] Lint 0, `tsc` clean, tests pass, build green. Fill in `## Result` (files changed, where the address constant lives).
+- [x] Lint 0, `tsc` clean, tests pass, build green. Fill in `## Result` (files changed, where the address constant lives).
 
 ## Result
+- **Where `MAILING_ADDRESS` lives:** `lib/pricing.ts` (`export const MAILING_ADDRESS: string = "";`, right above `PRICING` where `legalName: "Tru Agentic AI Inc."` lives). Empty until the owner confirms the registered address and HQ fills it in.
+- **Files changed / added:**
+  - `lib/pricing.ts` — exported `MAILING_ADDRESS` (`""`).
+  - `components/legal/MailingAddress.tsx` (new) — renders nothing (`null`, no blank line) when empty, renders `<p>` when set.
+  - `components/portal/PortalFooter.tsx` — renders `<MailingAddress />` across all languages (EN/FR/ES).
+  - `app/messaging/page.tsx` — renders `<MailingAddress prefix="Mailing address: " />` in "Who sends these texts" and bumped date to 27 November 2026.
+  - `lib/email.ts` — added `appendEmailFooter(text, address = MAILING_ADDRESS)` and applied it inside `sendEmail()` so every outgoing email (contact, onboarding, Stripe webhook, demo-shop, inbound forwards) gets the footer once set and stays unchanged when empty.
+  - `lib/i18n/legal.ts` — added `privacyWhoWeAre(locale, address = MAILING_ADDRESS)` with the Privacy officer line (`Privacy officer: the owner of Tru Agentic AI Inc., hello@bookfront.ca` / FR / ES, no personal name) and conditional mailing address; added 18+/business-only line, Copyright Act notice-and-notice section, and 60-day booking data processing/deletion section in EN/FR/ES; bumped updated date to 27 November 2026.
+  - `lib/i18n/intake.ts` & `components/intake/IntakeForm.tsx` — added `payRenewal`, `payRenewalCode`, and `payRenewalLine()` (EN/FR/ES) rendered directly above the Pay button on Step 3 (shows regular monthly + GST and "from month 13" with CHRISTMAS).
+  - `docs/playbook/OUTREACH-RULES.md` (new) — CASL cold-outreach rules (conspicuous publication only, relevant offer, sender + mailing address + unsubscribe in every email, same-day opt-out / 10-business-day statutory cap, `do-not-contact` list, no bought lists, no cold texts ever).
+  - `docs/reports/2026-11-27-retell-backup/README.md` — added Step 3 (owner step) requiring greetings to start with `"Hi, you've reached <Shop>. This call may be recorded."` and added a check to the 2-minute owner test.
+  - `lib/legal-gaps.test.ts` (new) — 9 unit tests covering `MAILING_ADDRESS` empty vs set across footer/messaging/email/Privacy, Privacy officer, Terms clauses (EN/FR/ES), and renewal line above Pay button (EN/FR/ES, with/without CHRISTMAS and add-ons).
+  - `docs/BOARD.md` & `docs/STATUS.md` — added card `WEB-093` in Review and logged Run 53.
+- **How it was checked:**
+  - `npm run lint` — 0 errors, 0 warnings.
+  - `npm run typecheck` (`next typegen && tsc --noEmit`) — clean.
+  - `npm test` (`vitest run`) — 48 test files passed, 497/497 tests passed (including `lib/i18n/prices-copy.test.ts`, `lib/intake-tiles.test.ts`, and 9 new tests in `lib/legal-gaps.test.ts`).
+  - `npm run build` (`next build`) — green (66 routes).
+- **What's left:**
+  - Owner confirms the corporation's registered mailing address → HQ fills `MAILING_ADDRESS` in `lib/pricing.ts` before deploying `WEB-093` (and before any cold outreach email).
+  - Owner updates the Retell greeting to start with `"Hi, you've reached <Shop>. This call may be recorded."` (owner step in `docs/reports/2026-11-27-retell-backup/README.md`).
+  - HQ deploys to the test site first; live deploy waits for owner's yes.

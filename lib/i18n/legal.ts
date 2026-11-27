@@ -5,11 +5,48 @@ import {
   CHRISTMAS_CAP,
   CHRISTMAS_PREPAID_MONTHS,
   EXTRAS,
+  MAILING_ADDRESS,
   PRICING,
   RENEWAL,
   SMS_ALLOWANCE,
   money,
 } from "@/lib/pricing";
+
+/**
+ * Privacy "Who we are" paragraph (EN/FR/ES), including the Privacy officer and, when set,
+ * the registered corporate mailing address (CASL). Renders no blank space when address is empty.
+ */
+export function privacyWhoWeAre(locale: Locale, address: string = MAILING_ADDRESS): string {
+  const cleanAddr = address.trim().replace(/\.+$/, "");
+  if (locale === "fr") {
+    return [
+      `Bookfront est un service de ${PRICING.legalName}, une société canadienne constituée sous le régime fédéral (NE ${PRICING.businessNumber}).`,
+      "Nous bâtissons et hébergeons des sites avec réservation en ligne pour des commerces de services locaux.",
+      `Écrivez à ${PRICING.email} ou appelez le ${PRICING.phoneDisplay}.`,
+      ...(cleanAddr ? [`Adresse postale : ${cleanAddr}.`] : []),
+      `Responsable de la protection des renseignements personnels : le propriétaire de ${PRICING.legalName}, ${PRICING.email}.`,
+      "Cette politique suit la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et les lois provinciales sur la protection des renseignements personnels qui s'appliquent.",
+    ].join(" ");
+  }
+  if (locale === "es") {
+    return [
+      `Bookfront es un servicio de ${PRICING.legalName}, una sociedad canadiense constituida a nivel federal (BN ${PRICING.businessNumber}).`,
+      "Armamos y alojamos sitios con reservas en línea para negocios de servicios locales.",
+      `Escriba a ${PRICING.email} o llame al ${PRICING.phoneDisplay}.`,
+      ...(cleanAddr ? [`Dirección postal: ${cleanAddr}.`] : []),
+      `Responsable de privacidad: el propietario de ${PRICING.legalName}, ${PRICING.email}.`,
+      "Esta política sigue la ley federal de protección de datos personales de Canadá y las leyes provinciales de privacidad que correspondan.",
+    ].join(" ");
+  }
+  return [
+    `Bookfront is a service of ${PRICING.legalName}, a federally incorporated Canadian corporation (BN ${PRICING.businessNumber}).`,
+    "We build and host websites with online booking for local service shops.",
+    `Email ${PRICING.email} or call ${PRICING.phoneDisplay}.`,
+    ...(cleanAddr ? [`Mailing address: ${cleanAddr}.`] : []),
+    `Privacy officer: the owner of ${PRICING.legalName}, ${PRICING.email}.`,
+    "This policy follows the Personal Information Protection and Electronic Documents Act (PIPEDA) and the provincial privacy laws that apply.",
+  ].join(" ");
+}
 
 /** "0,35 $" / "1 023,60 $": amounts in French. The English and Spanish copy uses money(). */
 const fr$ = (n: number) => {
@@ -39,7 +76,7 @@ export interface LegalDocCopy {
 const en: LegalDocCopy = {
   privacyTitle: "Privacy",
   termsTitle: "Terms",
-  updated: "Updated 26 November 2026",
+  updated: "Updated 27 November 2026",
   back: "Back to Bookfront",
   offerTitle: "Christmas offer terms",
   offer: [
@@ -102,7 +139,7 @@ const en: LegalDocCopy = {
   privacy: [
     {
       h: "Who we are",
-      p: "Bookfront is a service of Tru Agentic AI Inc., a federally incorporated Canadian corporation (BN 759274830). We build and host websites with online booking for local service shops. Email hello@bookfront.ca or call (855) 772-2650. This policy follows the Personal Information Protection and Electronic Documents Act (PIPEDA) and the provincial privacy laws that apply.",
+      p: privacyWhoWeAre("en"),
     },
     {
       h: "What we collect",
@@ -140,7 +177,7 @@ const en: LegalDocCopy = {
   terms: [
     {
       h: "The service",
-      p: "Bookfront is a service of Tru Agentic AI Inc., a federally incorporated Canadian corporation (BN 759274830). You send a short request. We build a one-page website with online booking for your shop and host it. You keep your business name, your photos and your client list. We keep the template and the software.",
+      p: "Bookfront is a service of Tru Agentic AI Inc., a federally incorporated Canadian corporation (BN 759274830). You must be 18 or older and order for a business. You send a short request. We build a one-page website with online booking for your shop and host it. You keep your business name, your photos and your client list. We keep the template and the software.",
     },
     {
       h: "How the site is drafted",
@@ -175,6 +212,14 @@ const en: LegalDocCopy = {
       p: "You confirm that you have the right to use the photos, logos, names and words you give us, and you allow us to use them to build, host and show your website. They stay yours.",
     },
     {
+      h: "Copyright",
+      p: "If you believe content on a site we host infringes your copyright, email hello@bookfront.ca. We forward notices as Canada's Copyright Act requires.",
+    },
+    {
+      h: "Data processing",
+      p: "For a shop's booking site, we handle its customers' booking details on the shop's behalf, only to run the service, and delete them within 60 days after the shop cancels unless the law requires us to keep them.",
+    },
+    {
       h: "If a payment fails",
       p: "If a monthly payment fails, the card is tried again and we email you. If it is still unpaid after 14 days, we may pause your website or AI line until it is paid. We keep your site and your information for at least 30 days after pausing, so nothing is lost if you pay within that time.",
     },
@@ -204,7 +249,7 @@ const en: LegalDocCopy = {
 const fr: LegalDocCopy = {
   privacyTitle: "Confidentialité",
   termsTitle: "Conditions",
-  updated: "Mis à jour le 26 novembre 2026",
+  updated: "Mis à jour le 27 novembre 2026",
   back: "Retour à Bookfront",
   offerTitle: "Conditions de l'offre des Fêtes",
   offer: [
@@ -267,7 +312,7 @@ const fr: LegalDocCopy = {
   privacy: [
     {
       h: "Qui nous sommes",
-      p: "Bookfront est un service de Tru Agentic AI Inc., une société canadienne constituée sous le régime fédéral (NE 759274830). Nous bâtissons et hébergeons des sites avec réservation en ligne pour des commerces de services locaux. Écrivez à hello@bookfront.ca ou appelez le (855) 772-2650. Cette politique suit la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et les lois provinciales sur la protection des renseignements personnels qui s'appliquent.",
+      p: privacyWhoWeAre("fr"),
     },
     {
       h: "Ce que nous recueillons",
@@ -305,7 +350,7 @@ const fr: LegalDocCopy = {
   terms: [
     {
       h: "Le service",
-      p: "Bookfront est un service de Tru Agentic AI Inc., une société canadienne constituée sous le régime fédéral (NE 759274830). Vous envoyez une courte demande. Nous bâtissons un site d'une page avec réservation en ligne pour votre commerce et nous l'hébergeons. Vous gardez votre nom, vos photos et votre liste de clients. Nous gardons le modèle et le logiciel.",
+      p: "Bookfront est un service de Tru Agentic AI Inc., une société canadienne constituée sous le régime fédéral (NE 759274830). Vous devez avoir 18 ans ou plus et commander pour une entreprise. Vous envoyez une courte demande. Nous bâtissons un site d'une page avec réservation en ligne pour votre commerce et nous l'hébergeons. Vous gardez votre nom, vos photos et votre liste de clients. Nous gardons le modèle et le logiciel.",
     },
     {
       h: "Comment le site est rédigé",
@@ -340,6 +385,14 @@ const fr: LegalDocCopy = {
       p: "Vous confirmez avoir le droit d'utiliser les photos, logos, noms et textes que vous nous donnez, et vous nous permettez de les utiliser pour bâtir, héberger et montrer votre site web. Ils restent à vous.",
     },
     {
+      h: "Droit d'auteur",
+      p: "Si vous croyez qu'un contenu sur un site que nous hébergeons porte atteinte à votre droit d'auteur, écrivez à hello@bookfront.ca. Nous transmettons les avis comme l'exige la Loi sur le droit d'auteur du Canada.",
+    },
+    {
+      h: "Traitement des données",
+      p: "Pour le site de réservation d'un commerce, nous traitons les renseignements de réservation de ses clients au nom du commerce, seulement pour faire fonctionner le service, et nous les supprimons dans les 60 jours suivant l'annulation du commerce, sauf si la loi nous oblige à les conserver.",
+    },
+    {
       h: "Si un paiement échoue",
       p: "Si un paiement mensuel échoue, la carte est essayée de nouveau et nous vous écrivons. S'il reste impayé après 14 jours, nous pouvons suspendre votre site web ou votre ligne IA jusqu'au paiement. Nous conservons votre site et vos renseignements au moins 30 jours après la suspension; rien n'est perdu si vous payez dans ce délai.",
     },
@@ -369,7 +422,7 @@ const fr: LegalDocCopy = {
 const es: LegalDocCopy = {
   privacyTitle: "Privacidad",
   termsTitle: "Condiciones",
-  updated: "Actualizado el 26 de noviembre de 2026",
+  updated: "Actualizado el 27 de noviembre de 2026",
   back: "Volver a Bookfront",
   offerTitle: "Condiciones de la oferta de Navidad",
   offer: [
@@ -432,7 +485,7 @@ const es: LegalDocCopy = {
   privacy: [
     {
       h: "Quiénes somos",
-      p: "Bookfront es un servicio de Tru Agentic AI Inc., una sociedad canadiense constituida a nivel federal (BN 759274830). Armamos y alojamos sitios con reservas en línea para negocios de servicios locales. Escriba a hello@bookfront.ca o llame al (855) 772-2650. Esta política sigue la ley federal de protección de datos personales de Canadá y las leyes provinciales de privacidad que correspondan.",
+      p: privacyWhoWeAre("es"),
     },
     {
       h: "Qué recogemos",
@@ -470,7 +523,7 @@ const es: LegalDocCopy = {
   terms: [
     {
       h: "El servicio",
-      p: "Bookfront es un servicio de Tru Agentic AI Inc., una sociedad canadiense constituida a nivel federal (BN 759274830). Usted manda un pedido corto. Nosotros armamos un sitio de una página con reservas en línea para su negocio y lo alojamos. Usted se queda con su nombre, sus fotos y su lista de clientes. Nosotros nos quedamos con la plantilla y el software.",
+      p: "Bookfront es un servicio de Tru Agentic AI Inc., una sociedad canadiense constituida a nivel federal (BN 759274830). Debe tener 18 años o más y hacer el pedido para un negocio. Usted manda un pedido corto. Nosotros armamos un sitio de una página con reservas en línea para su negocio y lo alojamos. Usted se queda con su nombre, sus fotos y su lista de clientes. Nosotros nos quedamos con la plantilla y el software.",
     },
     {
       h: "Cómo se redacta el sitio",
@@ -503,6 +556,14 @@ const es: LegalDocCopy = {
     {
       h: "El contenido que nos da",
       p: "Usted confirma que tiene derecho a usar las fotos, logotipos, nombres y textos que nos da, y nos permite usarlos para construir, alojar y mostrar su sitio web. Siguen siendo suyos.",
+    },
+    {
+      h: "Derechos de autor",
+      p: "Si cree que un contenido en un sitio que alojamos infringe sus derechos de autor, escriba a hello@bookfront.ca. Reenviamos los avisos como exige la Ley de Derechos de Autor de Canadá.",
+    },
+    {
+      h: "Tratamiento de datos",
+      p: "Para el sitio de reservas de un negocio, tratamos los datos de reserva de sus clientes en nombre del negocio, solo para operar el servicio, y los borramos dentro de los 60 días posteriores a la cancelación del negocio, salvo que la ley nos exija conservarlos.",
     },
     {
       h: "Si un pago falla",

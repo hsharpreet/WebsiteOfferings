@@ -9,6 +9,7 @@ import { NOTES_MAX } from "@/lib/checkout";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
 import { BOOKFRONT_SMS_OPT_IN } from "@/lib/sms-templates";
 import { useIntakeCopy } from "@/lib/i18n/context";
+import { payRenewalLine } from "@/lib/i18n/intake";
 import {
   AI_BOOKING,
   AI_RECEPTIONIST as AI,
@@ -1196,6 +1197,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
       </label>
 
       <div className="intake-nav flex-col gap-3">
+        <p className="text-chrome text-xs text-center m-0">{payRenewalLine(c, quote)}</p>
         <button type="button" className="btn btn-primary w-full text-base py-4" onClick={onSubmit} disabled={!agreed || submitting}>
           {submitting ? t.paying : t.pay($(quote.todayPayable))}
         </button>

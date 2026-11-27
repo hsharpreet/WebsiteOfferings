@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PRICING } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
 import { LegalLine } from "@/components/legal/LegalLine";
+import { MailingAddress } from "@/components/legal/MailingAddress";
 import { PortalShell } from "@/components/portal/PortalShell";
 import {
   BOOKFRONT_HELP_REPLY,
@@ -31,7 +32,7 @@ export default function MessagingPage() {
   return (
     <PortalShell>
       <div className="legal-wrap">
-        <p className="portal-eyebrow">Updated 25 November 2026</p>
+        <p className="portal-eyebrow">Updated 27 November 2026</p>
         <h1 className="display text-3xl text-ice mb-6">Messaging terms</h1>
 
         <section className="legal-section">
@@ -42,6 +43,7 @@ export default function MessagingPage() {
             our toll-free number <strong>{PRICING.phoneDisplay}</strong>, and every message starts with
             &ldquo;Bookfront:&rdquo;.
           </p>
+          <MailingAddress prefix="Mailing address: " className="mt-3" />
           <p className="mt-3">
             <strong>
               This number sends only Bookfront&rsquo;s own account notifications. Bookfront never texts on

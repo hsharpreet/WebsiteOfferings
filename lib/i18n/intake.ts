@@ -13,6 +13,7 @@ import {
   SMS_ALLOWANCE,
   money,
   type AnyQuoteKey,
+  type Quote,
 } from "@/lib/pricing";
 
 /**
@@ -334,6 +335,8 @@ const en = {
     refund: "Refund policy",
     whatYouGet: "What you get and when",
     agree1: "I've read", agree2: "what's included", agree3: "and", agree4: "what isn't", agree5: ", and I agree to the", terms: "Terms", agree6: "and the", privacy: "Privacy policy",
+    payRenewal: (amount: string) => `Renews monthly at ${amount} + GST. Cancel anytime.`,
+    payRenewalCode: (amount: string, fromMonth: number) => `Renews monthly at ${amount} + GST from month ${fromMonth}. Cancel anytime.`,
     pay: (amount: string) => `Pay ${amount} and get started`,
     paying: "Taking you to secure checkout…",
     secure: "Secure payment by Stripe. Cancel the monthly anytime. Questions:",
@@ -653,6 +656,8 @@ const fr: IntakeCopy = {
     refund: "Politique de remboursement",
     whatYouGet: "Ce que vous obtenez et quand",
     agree1: "J'ai lu", agree2: "ce qui est inclus", agree3: "et", agree4: "ce qui ne l'est pas", agree5: ", et j'accepte les", terms: "Conditions", agree6: "et la", privacy: "Politique de confidentialité",
+    payRenewal: (amount) => `Renouvellement mensuel à ${amount} + TPS. Annulez en tout temps.`,
+    payRenewalCode: (amount, fromMonth) => `Renouvellement mensuel à ${amount} + TPS à partir du ${fromMonth}e mois. Annulez en tout temps.`,
     pay: (amount) => `Payer ${amount} et commencer`,
     paying: "Vers le paiement sécurisé…",
     secure: "Paiement sécurisé par Stripe. Annulez le mensuel en tout temps. Des questions?",
@@ -969,6 +974,8 @@ const es: IntakeCopy = {
     refund: "Política de reembolso",
     whatYouGet: "Qué recibe y cuándo",
     agree1: "He leído", agree2: "qué incluye", agree3: "y", agree4: "qué no incluye", agree5: ", y acepto las", terms: "Condiciones", agree6: "y la", privacy: "Política de privacidad",
+    payRenewal: (amount) => `Se renueva mensualmente a ${amount} + GST. Cancele cuando quiera.`,
+    payRenewalCode: (amount, fromMonth) => `Se renueva mensualmente a ${amount} + GST desde el mes ${fromMonth}. Cancele cuando quiera.`,
     pay: (amount) => `Pagar ${amount} y empezar`,
     paying: "Le llevamos al pago seguro…",
     secure: "Pago seguro con Stripe. Cancele la mensualidad cuando quiera. ¿Preguntas?",
@@ -989,3 +996,14 @@ const es: IntakeCopy = {
 };
 
 export const intakeCopy: Record<Locale, IntakeCopy> = { en, fr, es };
+
+/** Short renewal line shown right above the Pay button on Step 3 (EN/FR/ES). */
+export function payRenewalLine(
+  c: Pick<IntakeCopy, "$" | "s5">,
+  quote: Pick<Quote, "codeApplied" | "monthlyLater" | "prepaidMonths">,
+): string {
+  const amount = c.$(quote.monthlyLater);
+  return quote.codeApplied
+    ? c.s5.payRenewalCode(amount, quote.prepaidMonths + 1)
+    : c.s5.payRenewal(amount);
+}
