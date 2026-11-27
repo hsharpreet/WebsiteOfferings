@@ -38,6 +38,16 @@ So: drop any option with a big cost, a heavy approval or a wait of weeks. Recomm
 - Keep Cal.com working for the demo shop and the first clients until the switch-over step.
 
 ## Done means
-- [ ] Spec with research + steps; step 1 built and tested (lint, `tsc`, tests, build). Fill in `## Result` below with the texting-number answer in 3 lines.
+- [x] Spec with research + steps; step 1 built and tested (lint, `tsc`, tests, build). Fill in `## Result` below with the texting-number answer in 3 lines.
 
 ## Result
+
+**Texting number, 3 lines:**
+1. Fast path: one Bookfront sending number (the Twilio one WEB-084 uses) with the shop name in each text; STOP opts the phone out of all shop texts, "C" confirms that phone's next appointment.
+2. Twilio verifies toll-free per number and per end business, and I found nothing official that allows or forbids one shared number for many shops: ask Twilio support once, in writing; no per-shop numbers unless they say no. VoIP.ms (D-008) dropped.
+3. The AI receptionist still needs its own phone line per shop.
+
+**Changed:** `lib/booking/availability.ts` + `.test.ts` (grid, 30/45 fit, `resolveSlot`; 14 tests), `components/booking/EmbedBooking.tsx`, `app/book/[slug]/page.tsx`, `lib/i18n/book.ts` (EN/FR/ES), `lib/site/types.ts` (`slotStepMin`), `next.config.ts` (no frame block on `/book/*` only), `docs/specs/WEB-089-inhouse-booking.md` (research + 9 steps), `docs/BOARD.md`, `docs/STATUS.md`.
+**Checked:** lint 0, `tsc` clean, 488 tests pass, build green (66 routes, `/book/<slug>` prerendered). Not checked: response headers on a running server and the page at 380 px in a browser (starting a server was not permitted in this session). Verify both on the first test-site deploy.
+**Choices:** busy time is empty for real shops until step 4 (DB); demo shops use the fake busy times. Saving is off: submit shows "online booking opens soon" plus the shop phone. Cal.com untouched.
+**Left:** steps 2 to 9 in the spec. Owner needed: step 4 (apply migration), 6 (look at admin), 7 (builder trial accounts), 8 (test booking). Deploys: 5 (live text test), 8, 9.

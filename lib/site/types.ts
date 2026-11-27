@@ -61,6 +61,8 @@ export interface TenantSite {
   closedDates: string[];
   services: Service[];
   staff: StaffMember[];
+  /** Slot grid in minutes (5, 10, 15, 20, 30 or 60). Defaults to 15. Used by the /book page. */
+  slotStepMin?: number;
   content: SiteContent;
   /**
    * Set for the plain, lightly-styled template (the $49 "Website" look, no scroll scenes).

@@ -7,13 +7,15 @@ import type { NextConfig } from "next";
 const previewExport = process.env.PREVIEW_EXPORT === "1";
 
 /** Sent with every page (security review, 15 Nov 2026). Our pages are never shown inside another site's frame. */
-const securityHeaders = [
+const baseHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
+const securityHeaders = [...baseHeaders, { key: "X-Frame-Options", value: "SAMEORIGIN" }];
+/** /book/<shop> is the one page a shop frames on its own website (WEB-089), so it carries no frame block. */
+const embedHeaders = baseHeaders;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -31,7 +33,10 @@ const nextConfig: NextConfig = {
     ? {}
     : {
         async headers() {
-          return [{ source: "/:path*", headers: securityHeaders }];
+          return [
+            { source: "/((?!book/).*)", headers: securityHeaders },
+            { source: "/book/:path*", headers: embedHeaders },
+          ];
         },
       }),
   async redirects() {
