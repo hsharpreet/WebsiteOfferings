@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { availabilityDays } from "@/lib/booking/availability";
+import { CHIP_BASE, CHIP_OFF, CHIP_ON, CHIP_PICKED, DAY_OFF } from "@/lib/booking/chip-classes";
 import { buildSmsConsent, bookingSmsConsentText, type BookingPayload } from "@/lib/booking/sms-consent";
 import { demoBusy } from "@/lib/demo/busy";
 import { BOOK_COPY } from "@/lib/i18n/book";
@@ -38,7 +39,36 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
   // Optional booking-text opt-in. Unticked by default; booking works without it.
   const [smsOptIn, setSmsOptIn] = useState(false);
   const [touched, setTouched] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  // What the last submit did: "soon" = saving is switched off (flag off), the others come from /api/book.
+  const [outcome, setOutcome] = useState<null | "soon" | "booked" | "taken" | "error">(null);
+  const [saving, setSaving] = useState(false);
+  // One key per attempt at the same slot, so a double tap books once.
+  const keyRef = useRef<string | null>(null);
+  const setSubmitted = (v: boolean) => {
+    if (!v) {
+      setOutcome(null);
+      keyRef.current = null;
+    }
+  };
+
+  async function submit(payload: BookingPayload) {
+    onSubmit?.(payload);
+    keyRef.current ??= crypto.randomUUID();
+    setSaving(true);
+    try {
+      const res = await fetch("/api/book", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...payload, idempotencyKey: keyRef.current }),
+      });
+      setOutcome(res.ok ? "booked" : res.status === 409 ? "taken" : res.status === 503 ? "soon" : "error");
+      if (res.status === 409) setStart(null);
+    } catch {
+      setOutcome("error");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const service = site.services.find((s) => s.id === serviceId);
   const qualified = service ? site.staff.filter((m) => m.serviceIds.includes(service.id)) : [];
@@ -88,7 +118,10 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
         .filter((g) => g.slots.length > 0)
     : [];
 
-  const chip = "min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium tabular-nums text-slate-900";
+  const chipBase = CHIP_BASE;
+  const chipOn = CHIP_ON;
+  const chipOff = CHIP_OFF;
+  const chipPicked = CHIP_PICKED;
 
   return (
     <div
@@ -148,7 +181,7 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
                   setDate(null);
                   setStart(null);
                 }}
-                className={`${chip} ${m.id === staffId ? "border-[var(--bf-accent)] ring-2 ring-[var(--bf-accent)]" : ""}`}
+                className={`${chipBase} ${m.id === staffId ? chipPicked : chipOff}`}
               >
                 {m.name}
               </button>
@@ -175,6 +208,7 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
                   return (
                     <button
                       key={d.date}
+                      data-selected={selected}
                       type="button"
                       disabled={d.slots.length === 0}
                       aria-pressed={selected}
@@ -183,7 +217,7 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
                         setStart(null);
                       }}
                       className={`flex h-[4.25rem] w-[4rem] shrink-0 flex-col items-center justify-center rounded-xl border text-sm disabled:opacity-35 ${
-                        selected ? "border-[var(--bf-accent)] bg-[var(--bf-accent)] text-white" : "border-slate-300 bg-white"
+                        selected ? chipOn : DAY_OFF
                       }`}
                     >
                       <span className="text-xs">{d.isToday ? t.today : wd}</span>
@@ -206,9 +240,8 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
                           setStart(s.start);
                           setSubmitted(false);
                         }}
-                        className={`${chip} ${
-                          s.start === start ? "border-[var(--bf-accent)] bg-[var(--bf-accent)] text-white" : ""
-                        }`}
+                        data-selected={s.start === start}
+                        className={`${chipBase} ${s.start === start ? chipOn : chipOff}`}
                       >
                         {formatMinutes(s.start)}
                       </button>
@@ -230,7 +263,8 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
             setTouched(true);
             if (!(nameOk && phoneOk && emailOk)) return;
             // The payload carries the consent (wording version + time) so step 4 can store it.
-            onSubmit?.({
+            if (saving) return;
+            void submit({
               slug: site.slug,
               serviceId: service.id,
               staffId: effectiveStaff ?? "any",
@@ -241,7 +275,6 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
               email: form.email,
               smsConsent: buildSmsConsent(smsOptIn, locale),
             });
-            setSubmitted(true);
           }}
         >
           <h2 className="m-0 text-sm font-semibold text-slate-600">{t.details}</h2>
@@ -258,13 +291,22 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
             <span>{bookingSmsConsentText(locale, site.name)}</span>
           </label>
           <Input label={t.email} type="email" inputMode="email" autoComplete="email" value={form.email} error={touched && !emailOk ? t.emailError : undefined} onChange={(v) => setForm((f) => ({ ...f, email: v }))} />
-          <button type="submit" className="min-h-12 rounded-xl bg-[var(--bf-accent)] px-4 font-semibold text-white">
-            {t.book} {active.isToday ? t.today : formatDateShort(active.date)} {formatMinutes(start)}
+          <button type="submit" disabled={saving} className="min-h-12 rounded-xl bg-[var(--bf-accent)] px-4 font-semibold text-white disabled:opacity-60">
+            {saving ? t.saving : `${t.book} ${active.isToday ? t.today : formatDateShort(active.date)} ${formatMinutes(start)}`}
           </button>
-          {submitted && (
-            <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-              <p className="m-0 font-semibold">{t.soonTitle}</p>
-              <p className="m-0 mt-1">{t.soonBody}</p>
+          {outcome && (
+            <div
+              role="status"
+              className={`rounded-xl border p-3 text-sm ${
+                outcome === "booked" ? "border-green-300 bg-green-50 text-green-950" : "border-amber-300 bg-amber-50 text-amber-950"
+              }`}
+            >
+              <p className="m-0 font-semibold">
+                {{ soon: t.soonTitle, booked: t.bookedTitle, taken: t.takenTitle, error: t.errorTitle }[outcome]}
+              </p>
+              <p className="m-0 mt-1">
+                {{ soon: t.soonBody, booked: t.bookedBody, taken: t.takenBody, error: t.errorBody }[outcome]}
+              </p>
             </div>
           )}
         </form>

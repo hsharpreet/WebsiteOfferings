@@ -25,6 +25,13 @@ export interface BookCopy {
   book: string;
   soonTitle: string;
   soonBody: string;
+  bookedTitle: string;
+  bookedBody: string;
+  takenTitle: string;
+  takenBody: string;
+  errorTitle: string;
+  errorBody: string;
+  saving: string;
   callUs: string;
   poweredBy: string;
   back: string;
@@ -56,6 +63,13 @@ export const BOOK_COPY: Record<Locale, BookCopy> = {
     book: "Book",
     soonTitle: "Online booking opens soon",
     soonBody: "Nothing was booked yet. Please call to book this time.",
+    bookedTitle: "You’re booked",
+    bookedBody: "Your appointment is saved. See you then.",
+    takenTitle: "That time was just taken",
+    takenBody: "Please pick another time from the list.",
+    errorTitle: "We couldn’t save that",
+    errorBody: "Nothing was booked. Please try again or call the shop.",
+    saving: "Booking…",
     callUs: "Prefer to call?",
     poweredBy: "Booking by Bookfront",
     back: "Back",
@@ -85,6 +99,13 @@ export const BOOK_COPY: Record<Locale, BookCopy> = {
     book: "Réserver",
     soonTitle: "La réservation en ligne ouvre bientôt",
     soonBody: "Rien n’a encore été réservé. Veuillez appeler pour réserver cette heure.",
+    bookedTitle: "Votre rendez-vous est réservé",
+    bookedBody: "Votre rendez-vous est enregistré. À bientôt.",
+    takenTitle: "Cette heure vient d’être prise",
+    takenBody: "Veuillez choisir une autre heure dans la liste.",
+    errorTitle: "Nous n’avons pas pu enregistrer",
+    errorBody: "Rien n’a été réservé. Réessayez ou appelez le commerce.",
+    saving: "Réservation…",
     callUs: "Vous préférez appeler?",
     poweredBy: "Réservation par Bookfront",
     back: "Retour",
@@ -114,6 +135,13 @@ export const BOOK_COPY: Record<Locale, BookCopy> = {
     book: "Reservar",
     soonTitle: "La reserva en línea abre pronto",
     soonBody: "Todavía no se reservó nada. Llame para reservar este horario.",
+    bookedTitle: "Su cita está reservada",
+    bookedBody: "Su cita quedó guardada. Nos vemos pronto.",
+    takenTitle: "Ese horario se acaba de ocupar",
+    takenBody: "Elija otro horario de la lista.",
+    errorTitle: "No pudimos guardar la cita",
+    errorBody: "No se reservó nada. Intente de nuevo o llame al negocio.",
+    saving: "Reservando…",
     callUs: "¿Prefiere llamar?",
     poweredBy: "Reservas por Bookfront",
     back: "Atrás",
