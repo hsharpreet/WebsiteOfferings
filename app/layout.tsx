@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body><LocaleProvider>{children}<ConsentBanner /><Suspense fallback={null}><Analytics /><MetaPixel /></Suspense></LocaleProvider></body>
+      <body><LocaleProvider>{children}<Suspense fallback={null}><ConsentBanner /></Suspense><Suspense fallback={null}><Analytics /><MetaPixel /></Suspense></LocaleProvider></body>
     </html>
   );
 }

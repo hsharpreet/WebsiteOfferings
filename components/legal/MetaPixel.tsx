@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { CONSENT_KEY, parseConsent } from "@/lib/consent";
+import { isEmbedPath } from "@/lib/embed-path";
 import { PIXEL_ID, eventsForPath, flushPixel, installPixel, trackMeta } from "@/lib/meta-pixel";
 
 const EVENT = "bookfront-consent";
@@ -34,7 +35,7 @@ export function MetaPixel() {
   const seen = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!marketing || !PIXEL_ID) return;
+    if (!marketing || !PIXEL_ID || isEmbedPath(pathname)) return;
     if (!installPixel(PIXEL_ID)) return;
     if (seen.current !== pathname) {
       seen.current = pathname;

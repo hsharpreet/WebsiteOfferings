@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { availabilityDays } from "@/lib/booking/availability";
+import { buildSmsConsent, bookingSmsConsentText, type BookingPayload } from "@/lib/booking/sms-consent";
 import { demoBusy } from "@/lib/demo/busy";
 import { BOOK_COPY } from "@/lib/i18n/book";
 import type { Locale } from "@/lib/i18n/types";
@@ -19,7 +20,7 @@ import { useLocalNow } from "@/lib/time/use-clock";
  */
 const HEX = /^[0-9a-f]{6}$/i;
 
-export function EmbedBooking({ site }: { site: TenantSite }) {
+export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: (payload: BookingPayload) => void }) {
   const params = useSearchParams();
   const langParam = params.get("lang");
   const locale: Locale = langParam === "fr" || langParam === "es" ? langParam : "en";
@@ -34,6 +35,8 @@ export function EmbedBooking({ site }: { site: TenantSite }) {
   const [date, setDate] = useState<string | null>(null);
   const [start, setStart] = useState<number | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", email: "" });
+  // Optional booking-text opt-in. Unticked by default; booking works without it.
+  const [smsOptIn, setSmsOptIn] = useState(false);
   const [touched, setTouched] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -225,12 +228,35 @@ export function EmbedBooking({ site }: { site: TenantSite }) {
           onSubmit={(e) => {
             e.preventDefault();
             setTouched(true);
-            if (nameOk && phoneOk && emailOk) setSubmitted(true);
+            if (!(nameOk && phoneOk && emailOk)) return;
+            // The payload carries the consent (wording version + time) so step 4 can store it.
+            onSubmit?.({
+              slug: site.slug,
+              serviceId: service.id,
+              staffId: effectiveStaff ?? "any",
+              date: active.date,
+              startMinutes: start,
+              name: form.name.trim(),
+              phone: form.phone,
+              email: form.email,
+              smsConsent: buildSmsConsent(smsOptIn, locale),
+            });
+            setSubmitted(true);
           }}
         >
           <h2 className="m-0 text-sm font-semibold text-slate-600">{t.details}</h2>
           <Input label={t.name} value={form.name} autoComplete="name" error={touched && !nameOk ? t.nameError : undefined} onChange={(v) => setForm((f) => ({ ...f, name: v }))} />
           <Input label={t.phone} type="tel" inputMode="tel" autoComplete="tel" value={form.phone} error={touched && !phoneOk ? t.phoneError : undefined} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} />
+          <label className="flex items-start gap-3 text-sm font-normal leading-snug text-slate-700">
+            <input
+              type="checkbox"
+              name="smsOptIn"
+              checked={smsOptIn}
+              onChange={(e) => setSmsOptIn(e.target.checked)}
+              className="mt-0.5 size-6 shrink-0 accent-[var(--bf-accent)]"
+            />
+            <span>{bookingSmsConsentText(locale, site.name)}</span>
+          </label>
           <Input label={t.email} type="email" inputMode="email" autoComplete="email" value={form.email} error={touched && !emailOk ? t.emailError : undefined} onChange={(v) => setForm((f) => ({ ...f, email: v }))} />
           <button type="submit" className="min-h-12 rounded-xl bg-[var(--bf-accent)] px-4 font-semibold text-white">
             {t.book} {active.isToday ? t.today : formatDateShort(active.date)} {formatMinutes(start)}

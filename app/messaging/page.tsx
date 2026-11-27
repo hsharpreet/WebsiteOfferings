@@ -1,6 +1,13 @@
 import { DEMO_SMS_CONSENT, bookedText, reminderText } from "@/lib/demo-shop/reminders";
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  BOOKING_SMS_HELP_REPLY,
+  BOOKING_SMS_NUMBER,
+  BOOKING_SMS_SAMPLES,
+  BOOKING_SMS_STOP_REPLY,
+  bookingSmsConsentText,
+} from "@/lib/booking/sms-consent";
 import { PRICING } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
 import { LegalLine } from "@/components/legal/LegalLine";
@@ -19,7 +26,8 @@ import {
 /**
  * SMS program terms + opt-in proof for the Bookfront toll-free number (Twilio / carrier review).
  * The number is used only for Bookfront's own texts to people who sign up on bookfront.ca, sent by
- * Tru Agentic AI Inc. Never on behalf of other businesses (rejections 30474/30506/30508, docs/19).
+ * Tru Agentic AI Inc. The 855 covers only Bookfront's own account texts (docs/19); the "Booking texts"
+ * section covers the second toll-free number for opted-in shop customers (docs/19b).
  * Opt-in proof is a real screenshot of /request step 2 (Contact) plus a link to it: no mock checkbox,
  * since a disabled box reads as ticked to reviewers. Kept in English: it is the carrier-facing disclosure.
  */
@@ -46,10 +54,13 @@ export default function MessagingPage() {
           <MailingAddress prefix="Mailing address: " className="mt-3" />
           <p className="mt-3">
             <strong>
-              This number sends only Bookfront&rsquo;s own account notifications. Bookfront never texts on
-              behalf of other businesses.
+              The {PRICING.phoneDisplay} number covers only Bookfront&rsquo;s own account texts, listed in the
+              sections below.
             </strong>{" "}
-            Questions: {PRICING.email} or {PRICING.phoneDisplay}.
+            Texts about a booking at a shop that uses Bookfront come from a separate Bookfront booking
+            number, described in{" "}
+            <a href="#booking-texts" className="text-ice underline">Booking texts</a>. Questions:{" "}
+            {PRICING.email} or {PRICING.phoneDisplay}.
           </p>
         </section>
 
@@ -122,6 +133,43 @@ export default function MessagingPage() {
             <li>{reminderText("3d", DEMO_SAMPLE)}</li>
             <li>{reminderText("1d", { ...DEMO_SAMPLE, confirmed: true })}</li>
           </ul>
+        </section>
+
+        <section className="legal-section" id="booking-texts">
+          <h2>Booking texts (Bookfront booking number)</h2>
+          <p>
+            <strong>Who sends them:</strong> Bookfront, a service of <strong>{PRICING.legalName}</strong>,
+            from a separate toll-free number{BOOKING_SMS_NUMBER ? <> (<strong>{BOOKING_SMS_NUMBER}</strong>)</> : null}. This
+            is not the {PRICING.phoneDisplay} number above. Every message starts with &ldquo;Bookfront for&rdquo;
+            and the shop&rsquo;s name.
+          </p>
+          <MailingAddress prefix="Mailing address: " className="mt-3" />
+          <p className="mt-3">
+            <strong>Who gets them:</strong> only customers of a shop that books through Bookfront, and only
+            if they tick the optional box on that shop&rsquo;s Bookfront booking page (<code>bookfront.ca/book/&lt;shop&gt;</code>).
+            The box is empty by default, sits next to the mobile number, and booking works without it.
+            It reads:
+          </p>
+          <blockquote className="mt-3 border-l-2 border-[var(--frost-edge)] pl-4 text-sm">
+            &ldquo;{bookingSmsConsentText("en", "<Shop>")}&rdquo;
+          </blockquote>
+          <p className="mt-3">
+            <strong>What they are:</strong> a confirmation when you book, a notice if the appointment is
+            moved or cancelled, reminders before it, and a link to change or cancel it. Booking texts are
+            never marketing. Samples:
+          </p>
+          <ul className="mt-2 grid list-disc gap-2 pl-5">
+            {BOOKING_SMS_SAMPLES.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+          <p className="mt-3">
+            <strong>Keywords:</strong> reply <strong>STOP</strong> to stop all Bookfront booking texts: &ldquo;
+            {BOOKING_SMS_STOP_REPLY}&rdquo; Reply <strong>HELP</strong>: &ldquo;{BOOKING_SMS_HELP_REPLY}&rdquo;
+            Reply <strong>START</strong> to opt back in. <strong>Frequency:</strong> usually 1 to 4 texts per
+            booking. <strong>Rates:</strong> message and data rates may apply. Opt-in data and consent are
+            never shared with third parties or affiliates for marketing.
+          </p>
         </section>
 
         <section className="legal-section">

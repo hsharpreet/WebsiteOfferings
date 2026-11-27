@@ -32,6 +32,26 @@ Twilio reviewers compare the verification form with the live site. Today the sit
 - No deploy (HQ deploys to TEST; live needs the owner's yes). Don't touch the 855's Twilio settings or anything in Twilio. EN/FR/ES together. Never print secrets.
 
 ## Done means
-- [ ] All the above, checks green. Fill in `## Result`.
+- [x] All the above, checks green. Fill in `## Result`.
 
 ## Result
+Done in the main session (no subagents: small, tightly coupled copy and one component). Not deployed.
+
+**Changed**
+- `components/booking/EmbedBooking.tsx`: optional checkbox under the mobile field, unticked, EN/FR/ES; `onSubmit` payload carries `smsConsent` (version + UTC time + language); booking works without it.
+- `lib/booking/sms-consent.ts` (new): `BOOKING_SMS_NUMBER` (empty), consent wording (number omitted while empty), version, samples, STOP/HELP/START replies.
+- `app/messaging/page.tsx`: new "Booking texts" section; the 855 intro now says it covers only Bookfront's own account texts.
+- `lib/i18n/legal.ts` (Privacy + Terms, EN/FR/ES): absolute "never texts on behalf of other businesses" replaced; the "Booking texts from your business" section rewritten for the opt-in box. Dates are already 27 Nov 2026 (today), so unchanged.
+- WEB-089 step 2 (HQ note): `lib/embed-path.ts`; `ConsentBanner`, `Analytics`, `MetaPixel` skip `/book/*`; `app/layout.tsx` wraps the banner in `Suspense` (needed for `usePathname`).
+- `docs/19b-twilio-booking-number.md` (new): every form box, character counts, proof screenshot instructions, rejection-reasons table. Board, STATUS, spec updated.
+- Tests: `lib/booking/sms-consent.test.ts` (+19 incl. wording, consent record, legal copy, banner/GA/pixel exclusion); one assertion in `lib/i18n/prices-copy.test.ts` updated for the new wording.
+
+**Checked:** lint 0, `tsc` clean, 509 tests pass, `next build` green. Not looked at in a browser (no server start in this run), so the box layout at 380 px is unverified.
+
+**Choices / notes**
+- The request's "WEB-089 step 2" is the HQ review note; the spec's step 2 (save route) is not built. I split the spec into 2a (done) and 2b (save route, next). STATUS Next step = 2b, not 3.
+- Use case category: I could not open Twilio's dropdown; doc says "Appointment reminders" if offered, else "Account Notifications".
+- Estimated volume in the doc: 1,000.
+- Biggest risk: this is the same shape as the filing the 855 was first rejected for (platform for shops). Fallback is a number per shop.
+
+**Left for the owner/HQ:** deploy (test, then live), buy the number, set `BOOKING_SMS_NUMBER`, redeploy, screenshot `/book/<shop>` with the box visible, then submit using `docs/19b`.

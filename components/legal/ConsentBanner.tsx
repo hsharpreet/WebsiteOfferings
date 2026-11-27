@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { CONSENT_KEY, makeConsent, parseConsent } from "@/lib/consent";
+import { isEmbedPath } from "@/lib/embed-path";
 import { useConsentCopy } from "@/lib/i18n/context";
 
 const EVENT = "bookfront-consent";
@@ -36,7 +38,9 @@ function needsChoice(): boolean {
  */
 export function ConsentBanner() {
   const t = useConsentCopy();
-  const show = useSyncExternalStore(subscribe, needsChoice, () => false);
+  const pathname = usePathname();
+  // Never inside a shop's embedded booking page (/book/*): not our banner to show there.
+  const show = useSyncExternalStore(subscribe, needsChoice, () => false) && !isEmbedPath(pathname);
 
   function decide(analytics: boolean, marketing: boolean) {
     decidedThisVisit = true;

@@ -143,7 +143,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(en).toContain("the setup fee is kept");
     expect(en).not.toContain("runs to its end");
     expect(en).not.toContain("runs to the end of the prepaid year");
-    expect(en).toContain("calls your Custom AI Receptionist and books, agrees that your business may text them");
+    expect(en).toContain("calls your Custom AI Receptionist and books agrees that your business may text them");
     expect(en).toContain("replying STOP");
     const fr = legalCopy.fr.terms.map((s) => s.p).join("\n");
     expect(fr).not.toContain("0,35 $");

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { ANALYTICS_HOSTS, GA_MEASUREMENT_ID, track } from "@/lib/analytics";
 import { CONSENT_KEY, parseConsent } from "@/lib/consent";
+import { isEmbedPath } from "@/lib/embed-path";
 
 const EVENT = "bookfront-consent";
 
@@ -54,8 +55,8 @@ export function Analytics() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (ok) loadGa();
-  }, [ok]);
+    if (ok && !isEmbedPath(pathname)) loadGa();
+  }, [ok, pathname]);
 
   useEffect(() => {
     if (ok && pathname === "/request/success") track("sign_up_paid");
