@@ -16,20 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-016 Is Website + Booking at $130/mo too high against booking apps?
-- Asked: 2026-11-26 by lead (run 44 pricing review)
-- Context: Booking apps cost US$24 to $35/mo (Vagaro, Booksy) and Square Plus is $35 CAD. Ours is $130 but includes the website and has no marketplace fees. Texts cost us at most $8.50/mo (Estimate).
-- Options: A) Keep $1,000 + $130 and sell the total-cost comparison (3 staff) · B) Monthly $99 · C) Setup $750
-- Recommendation: A through the first 5 sales (same rule as D-001), then revisit with real objections.
-- Answer:
-
-### D-017 Is CHRISTMAS booking monthly $52 or $50?
-- Asked: 2026-11-27 by lead (run 47, side-by-side table)
-- Context: 60% off $130 is $52 in `lib/pricing.ts` (`launchPrice(130)`). The owner said it comes out to $50. $50 is the Custom Website price before the discount. $20 is that plan after it. Changing one plan to $50 would break the single 60% rule. Table: docs/research/2026-11-27-pricing-side-by-side.md.
-- Options: A) Keep $52 · B) Change the CHRISTMAS booking monthly to $50
-- Recommendation: A, because it is $24 over the year and every other plan uses the same 60% rule.
-- Answer:
-
 ### D-018 How do shop clients take bookings at launch: Cal.com per client, or wait for our own booking engine? (card WEB-085)
 - Asked: 2026-11-27 by lead (run 48)
 - Context: The tenant booking sheet saves nothing yet and Supabase for tenants is not wired (WEB-010). Cal.com already works for the demo shop and sends booking texts (WEB-084). ADR 0013 left "how a shop's AI books into the shop's calendar" open. Cal.com team-seat cost is not verified.
@@ -38,6 +24,20 @@ Format (agents copy this exactly):
 - Answer:
 
 ## Decided
+
+### D-016 Is Website + Booking at $130/mo too high against booking apps?
+- Asked: 2026-11-26 by lead (run 44 pricing review)
+- Context: Booking apps cost US$24 to $35/mo (Vagaro, Booksy) and Square Plus is $35 CAD. Ours is $130 but includes the website and has no marketplace fees. Texts cost us at most $8.50/mo (Estimate).
+- Options: A) Keep $1,000 + $130 and sell the total-cost comparison (3 staff) · B) Monthly $99 · C) Setup $750
+- Recommendation: A through the first 5 sales (same rule as D-001), then revisit with real objections.
+- Answer: Owner on Telegram, 2026-11-27: "I am more towards option number A for D016 because we are giving a huge discount, and it's too much to make changes everywhere on the pricing ... let's keep it still to the same price." → A (keep $1,000 + $130). Revisit after real sales calls.
+
+### D-017 Is CHRISTMAS booking monthly $52 or $50?
+- Asked: 2026-11-27 by lead (run 47, side-by-side table)
+- Context: 60% off $130 is $52 in `lib/pricing.ts` (`launchPrice(130)`). The owner said it comes out to $50. $50 is the Custom Website price before the discount. $20 is that plan after it. Changing one plan to $50 would break the single 60% rule. Table: docs/research/2026-11-27-pricing-side-by-side.md.
+- Options: A) Keep $52 · B) Change the CHRISTMAS booking monthly to $50
+- Recommendation: A, because it is $24 over the year and every other plan uses the same 60% rule.
+- Answer: Owner on Telegram, 2026-11-27: "let's keep it to $52 ... Let us make maybe some calls, and if I have feedback that the price is too high ... we will definitely adjust. Right now, we haven't even gone to the market, so I would say let's hold." → A (keep $52).
 
 ### D-012 Is the CHRISTMAS setup discount (60%) too deep? (card WEB-030)
 - Asked: 2026-11-26 by lead (run 44 pricing review)
