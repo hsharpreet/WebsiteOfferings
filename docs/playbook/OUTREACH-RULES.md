@@ -17,7 +17,7 @@ Keep a record for every shop emailed: the **exact URL** where the email address 
 
 Every commercial email must contain all four items — **no exceptions**:
 1. **Sender identification:** your name and the legal business name (`Harpreet · Bookfront, a service of Tru Agentic AI Inc.`).
-2. **Physical mailing address:** the registered corporate mailing address (`MAILING_ADDRESS` in `lib/pricing.ts`). **Do not send any cold email until `MAILING_ADDRESS` is filled in.**
+2. **Physical mailing address:** `10 Rue D'Edimbourg, Laval, QC H7M 1M9` (`MAILING_ADDRESS` in `lib/pricing.ts`, confirmed by the owner on 2026-11-27).
 3. **Contact information:** `hello@bookfront.ca` and `(855) 772-2650`.
 4. **Working unsubscribe mechanism:** a clear unsubscribe link or plain instruction (e.g. "Reply UNSUBSCRIBE or STOP and we will not email you again") that works at no cost and stays valid for at least 60 days after sending.
 

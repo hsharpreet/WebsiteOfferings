@@ -10,7 +10,14 @@ import { legalCopy, privacyWhoWeAre } from "@/lib/i18n/legal";
 import { computeQuote, MAILING_ADDRESS } from "@/lib/pricing";
 
 const SAMPLE_ADDRESS = "100 Main St SW, Suite 200, Calgary, AB T2P 1A1";
+/** Owner-confirmed registered address (run 54). The apostrophe must survive HTML and plain text. */
+const CONFIRMED_ADDRESS = "10 Rue D'Edimbourg, Laval, QC H7M 1M9";
 const NOW = Date.UTC(2026, 10, 27, 18); // 27 Nov 2026, while CHRISTMAS runs
+
+/** React escapes `'` to `&#x27;` in HTML text. Browsers show that as an apostrophe. */
+function decodeHtmlApostrophe(html: string): string {
+  return html.replace(/&#x27;|&#39;|&apos;/g, "'");
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -18,8 +25,33 @@ afterEach(() => {
 });
 
 describe("Run 53 legal gaps: MAILING_ADDRESS constant and wiring", () => {
-  it("exports MAILING_ADDRESS as an empty string until the owner confirms it", () => {
-    expect(MAILING_ADDRESS).toBe("");
+  it("exports the owner-confirmed registered mailing address, apostrophe included", () => {
+    expect(MAILING_ADDRESS).toBe(CONFIRMED_ADDRESS);
+    expect(MAILING_ADDRESS).toContain("D'Edimbourg");
+  });
+
+  it("shows the confirmed address in the footer, messaging, privacy (EN/FR/ES) and plain-text email", () => {
+    const footerHtml = renderToStaticMarkup(createElement(MailingAddress));
+    expect(footerHtml).toContain("D&#x27;Edimbourg");
+    expect(footerHtml).not.toContain("&amp;#");
+    expect(decodeHtmlApostrophe(footerHtml)).toBe(`<p>${CONFIRMED_ADDRESS}</p>`);
+
+    const messagingHtml = renderToStaticMarkup(
+      createElement(MailingAddress, { prefix: "Mailing address: ", className: "mt-3" }),
+    );
+    expect(decodeHtmlApostrophe(messagingHtml)).toBe(`<p class="mt-3">Mailing address: ${CONFIRMED_ADDRESS}</p>`);
+
+    expect(privacyWhoWeAre("en")).toContain(`Mailing address: ${CONFIRMED_ADDRESS}.`);
+    expect(privacyWhoWeAre("fr")).toContain(`Adresse postale : ${CONFIRMED_ADDRESS}.`);
+    expect(privacyWhoWeAre("es")).toContain(`Dirección postal: ${CONFIRMED_ADDRESS}.`);
+    expect(legalCopy.en.privacy[0].p).toContain(CONFIRMED_ADDRESS);
+    expect(legalCopy.fr.privacy[0].p).toContain(CONFIRMED_ADDRESS);
+    expect(legalCopy.es.privacy[0].p).toContain(CONFIRMED_ADDRESS);
+
+    const email = appendEmailFooter("Hi Jordan.");
+    expect(email).toBe(`Hi Jordan.\n\n--\nBookfront (Tru Agentic AI Inc.)\n${CONFIRMED_ADDRESS}`);
+    expect(email).toContain("D'Edimbourg");
+    expect(email).not.toContain("&#");
   });
 
   it("MailingAddress renders nothing when empty and renders the address when set", () => {
@@ -63,6 +95,9 @@ describe("Run 53 legal gaps: MAILING_ADDRESS constant and wiring", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const payload = JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body)) as { text: string };
     expect(payload.text).toBe(appendEmailFooter("Body text"));
+    expect(payload.text).toContain(CONFIRMED_ADDRESS);
+    expect(payload.text).toContain("D'Edimbourg");
+    expect(payload.text).not.toContain("&#");
   });
 });
 

@@ -51,10 +51,10 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * Registered corporate mailing address for Tru Agentic AI Inc. (CASL).
- * Empty until the owner confirms the registered address; HQ fills this in one place.
- * When empty, footers, emails, Messaging and Privacy render nothing (no blank line).
+ * Confirmed by the owner on 2026-11-27 (run 54). Footer, /messaging, Privacy
+ * and every outgoing email read this one string. A blank value still renders nothing.
  */
-export const MAILING_ADDRESS: string = "";
+export const MAILING_ADDRESS: string = "10 Rue D'Edimbourg, Laval, QC H7M 1M9";
 
 export const PRICING = {
   /** Custom Website + Booking: one-time setup ($1,000). */
