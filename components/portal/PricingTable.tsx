@@ -76,11 +76,12 @@ export function PricingTable({ locale, withCustom = false, now }: { locale?: Loc
 
   const values = (
     key: PlanKey,
-  ): { texts: string | null; minutes: string | null; calls: string | null; extraTexts: string | null; extraMinutes: string | null } =>
+  ): { edits: string | null; texts: string | null; minutes: string | null; calls: string | null; extraTexts: string | null; extraMinutes: string | null } =>
     key === "basic"
-      ? { texts: null, minutes: null, calls: null, extraTexts: null, extraMinutes: null }
+      ? { edits: c.edits.basic, texts: null, minutes: null, calls: null, extraTexts: null, extraMinutes: null }
       : key === "booking"
         ? {
+            edits: c.edits.booking,
             texts: c.texts.booking(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember),
             minutes: null,
             calls: null,
@@ -88,6 +89,7 @@ export function PricingTable({ locale, withCustom = false, now }: { locale?: Loc
             extraMinutes: null,
           }
         : {
+            edits: null,
             texts: c.texts.ai(AI_TILE.texts),
             minutes: c.minutes(AI.baseMinutes, AI.bonusMinutes),
             calls: c.calls(AI.simultaneousCalls),
@@ -113,17 +115,21 @@ export function PricingTable({ locale, withCustom = false, now }: { locale?: Loc
       </div>
 
       {promoOn && (
-        <p className="pt-promo" role="note">
-          {c.promoPrefix}
-          <strong className="pt-promo-code">{c.promoCode}</strong>
-          {c.promoSuffix(PRICING.launchOffPercent, CHRISTMAS_PREPAID_MONTHS)}
-        </p>
+        <div className="pt-promo" role="note">
+          <p className="m-0">
+            {c.promoPrefix}
+            <strong className="pt-promo-code">{c.promoCode}</strong>
+            {c.promoSuffix(PRICING.launchOffPercent, CHRISTMAS_PREPAID_MONTHS)}
+          </p>
+          <p className="pt-promo-rise">{c.promoPricesRise}</p>
+        </div>
       )}
 
       <div className="pt-grid">
         {plans.map((plan, i) => {
           const v = values(plan.key);
           const rows: [string, string | null][] = [
+            [c.rows.edits, v.edits],
             [c.rows.texts, v.texts],
             [c.rows.minutes, v.minutes],
             [c.rows.calls, v.calls],

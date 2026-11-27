@@ -81,7 +81,8 @@ const en: WhatYouGetCopy = {
         "Opening hours, Google Maps pin with one-tap directions, Google star rating and tap-to-call",
         `Bilingual website (${EXTRAS.includedLanguages} languages, English and French by default, included free)`,
         "Hosting, security updates, backups and a free bookfront.ca address (connect your own domain free, or add a managed .ca domain registered in your business's name)",
-        "No online booking or text reminders; each change request has a fee",
+        "1 small edit a month included (larger or extra changes have a fee)",
+        "No online booking or text reminders",
       ],
     },
     {
@@ -139,7 +140,7 @@ const en: WhatYouGetCopy = {
   monthlyTitle: "What is monthly, and when it is charged",
   monthlyCoversTitle: "What your monthly fee covers",
   monthlyCovers: [
-    "Website plans: hosting, security updates, backups and your free bookfront.ca address (or your connected/managed domain).",
+    "Website plans: hosting, security updates, backups and your free bookfront.ca address (or your connected/managed domain). The Custom Website plan also includes 1 small edit a month.",
     `Online booking plan: unlimited bookings, email and text reminders (${SMS_ALLOWANCE.included} texts/month + ${SMS_ALLOWANCE.perMember} per extra team member), calendar feed, and two change requests a month.`,
     `Custom AI Receptionist: your toll-free number, monthly maintenance and ${AI.baseMinutes} call minutes a month (${AI.christmasMinutes} with CHRISTMAS).`,
   ],
@@ -182,7 +183,8 @@ const fr: WhatYouGetCopy = {
         "Heures d'ouverture, épingle Google Maps avec itinéraire en un geste, note Google et appel en un geste",
         `Site bilingue (${EXTRAS.includedLanguages} langues, français et anglais par défaut, inclus gratuitement)`,
         "Hébergement, mises à jour de sécurité, sauvegardes et adresse gratuite sur bookfront.ca (branchez votre domaine gratuitement, ou ajoutez un domaine .ca géré enregistré au nom de votre commerce)",
-        "Sans réservation en ligne ni textos de rappel; chaque demande de changement comporte des frais",
+        "1 petite modification par mois incluse (les changements plus importants ou en plus comportent des frais)",
+        "Sans réservation en ligne ni textos de rappel",
       ],
     },
     {
@@ -240,7 +242,7 @@ const fr: WhatYouGetCopy = {
   monthlyTitle: "Ce qui est mensuel et quand vous êtes facturé",
   monthlyCoversTitle: "Ce que vos frais mensuels couvrent",
   monthlyCovers: [
-    "Forfaits de site web : hébergement, mises à jour de sécurité, sauvegardes et adresse gratuite sur bookfront.ca (ou votre domaine branché/géré).",
+    "Forfaits de site web : hébergement, mises à jour de sécurité, sauvegardes et adresse gratuite sur bookfront.ca (ou votre domaine branché/géré). Le forfait Site Web sur mesure comprend aussi 1 petite modification par mois.",
     `Forfait avec réservation en ligne : rendez-vous illimités, rappels par courriel et par texto (${SMS_ALLOWANCE.included} textos/mois + ${SMS_ALLOWANCE.perMember} par membre d'équipe en plus), flux de calendrier et deux demandes de changement par mois.`,
     `Réceptionniste IA personnalisée : votre numéro sans frais, l'entretien mensuel et ${AI.baseMinutes} minutes d'appels par mois (${AI.christmasMinutes} avec CHRISTMAS).`,
   ],
@@ -283,7 +285,8 @@ const es: WhatYouGetCopy = {
         "Horario, pin de Google Maps con indicaciones en un toque, calificación de Google y llamada con un toque",
         `Sitio bilingüe (${EXTRAS.includedLanguages} idiomas, inglés y francés por defecto, incluido gratis)`,
         "Alojamiento, actualizaciones de seguridad, copias de respaldo y dirección gratis en bookfront.ca (conecte su propio dominio gratis, o agregue un dominio .ca administrado registrado a nombre de su negocio)",
-        "Sin reservas en línea ni mensajes de recordatorio; cada solicitud de cambio tiene un cargo",
+        "1 cambio pequeño al mes incluido (los cambios más grandes o adicionales tienen un cargo)",
+        "Sin reservas en línea ni mensajes de recordatorio",
       ],
     },
     {
@@ -341,7 +344,7 @@ const es: WhatYouGetCopy = {
   monthlyTitle: "Qué es mensual y cuándo se cobra",
   monthlyCoversTitle: "Qué cubre su mensualidad",
   monthlyCovers: [
-    "Planes de sitio web: alojamiento, actualizaciones de seguridad, copias de respaldo y su dirección gratis en bookfront.ca (o su dominio conectado/administrado).",
+    "Planes de sitio web: alojamiento, actualizaciones de seguridad, copias de respaldo y su dirección gratis en bookfront.ca (o su dominio conectado/administrado). El plan Sitio web a medida incluye además 1 cambio pequeño al mes.",
     `Plan con reservas en línea: citas sin límite, recordatorios por correo y mensaje (${SMS_ALLOWANCE.included} mensajes/mes + ${SMS_ALLOWANCE.perMember} por cada miembro extra del equipo), agenda en su calendario y dos solicitudes de cambio al mes.`,
     `Recepcionista IA personalizada: su número gratuito, mantenimiento mensual y ${AI.baseMinutes} minutos de llamadas al mes (${AI.christmasMinutes} con CHRISTMAS).`,
   ],

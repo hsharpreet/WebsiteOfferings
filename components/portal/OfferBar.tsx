@@ -20,6 +20,7 @@ export function OfferBar({ now }: { now?: number }) {
       </span>
       <span className="portal-offer-off">{t.offerKicker}</span>
       <span className="portal-offer-line">{t.offerLine}</span>
+      <span className="portal-offer-rise">{t.offerPricesRise}</span>
       <Link href="/offer" className="portal-offer-terms">{t.offerTerms}</Link>
       <Link href="/offer" className="portal-offer-short">{t.offerShort}</Link>
     </div>

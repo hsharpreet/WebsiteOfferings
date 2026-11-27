@@ -57,9 +57,13 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
   it("has every row label (including add-on pack rows) and the CAD note in every language", () => {
     for (const l of LOCALES) {
       const c = pricingTableCopy[l];
-      for (const k of ["setup", "monthly", "texts", "minutes", "calls", "extraTexts", "extraMinutes"] as const) {
+      for (const k of ["setup", "monthly", "edits", "texts", "minutes", "calls", "extraTexts", "extraMinutes"] as const) {
         expect(c.rows[k].length).toBeGreaterThan(0);
       }
+      expect(c.promoPricesRise.length).toBeGreaterThan(0);
+      expect(c.promoPricesRise).not.toMatch(/CHRISTMAS/i);
+      expect(c.edits.basic.length).toBeGreaterThan(0);
+      expect(c.edits.booking.length).toBeGreaterThan(0);
       expect(c.cad.length).toBeGreaterThan(0);
       expect(c.noLock.length).toBeGreaterThan(0);
     }

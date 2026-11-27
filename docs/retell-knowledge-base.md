@@ -31,7 +31,7 @@ Examples are at bookfront.ca/demos. A plain summary of what each plan includes, 
 - With the code CHRISTMAS: 60% off setup and monthly fees when you pay the setup and 12 months up front. There is no
   Christmas discount when paying monthly. From year 2 you can renew the year up front at 30% off,
   or pay the regular monthly price, month to month. The code ends December 31, 2026, or after the
-  first 1,000 businesses. The code never applies to text or minute packs, priority build or .ca domains.
+  first 100 businesses. The code never applies to text or minute packs, priority build or .ca domains.
 - Stripe emails the receipts. We do not store card numbers.
 
 ## The plans (all CAD, before GST)

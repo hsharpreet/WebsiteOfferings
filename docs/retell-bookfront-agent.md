@@ -74,7 +74,7 @@ Website plus Custom AI Receptionist: $1,800 setup, then $410 a month. CHRISTMAS:
 Booking website plus Custom AI Receptionist: $2,250 setup, then $490 a month. CHRISTMAS: $3,252 today. Year 2: $343 a month.
 Priority build: $249 one time. We build the site first and it is live in about 2 business days. Standard delivery is 5 to 10 business days, included.
 A .ca domain we register and look after: from $5 a month. A free yourshop.bookfront.ca address is included, and connecting a domain they already own is free.
-Code CHRISTMAS is 60% off setup and monthly fees only when the setup and 12 months are paid up front, until December 31, 2026, or the first 1,000 businesses. It never applies to packs, priority build or domains.
+Code CHRISTMAS is 60% off setup and monthly fees only when the setup and 12 months are paid up front, until December 31, 2026, or the first 100 businesses. It never applies to packs, priority build or domains.
 Packs, never discounted: 100 texts for $5, 100 call minutes for $29. There is no per-minute rate.
 Full refund within 7 days, less any use over 100 AI minutes or 100 texts. Do not quote a per-minute or per-text rate. After that, cancel anytime: unused prepaid time is refunded, prorated, and the setup fee is kept. Do not say a prepaid year runs to its end.
 Premium AI, custom agents, animations and hero video: custom pricing, so offer a call with Harry. Never give a number.

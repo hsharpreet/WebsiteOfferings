@@ -21,7 +21,8 @@ Animated design, Premium AI and custom agents have no price. Say "I'll have Harp
 
 - "It's 60% off when you pay the setup and the year up front."
 - It does not apply to month-to-month, and it does not apply to text or minute packs.
-- Year 2 on: renew the year up front at 30% off, or pay the regular monthly price. One year at a time. Code ends 31 Dec 2026, or after the first 1,000 businesses.
+- Year 2 on: renew the year up front at 30% off, or pay the regular monthly price. One year at a time. Code ends 31 Dec 2026, or after the first 100 businesses. Launch prices end December 31; prices go up on January 1, 2027.
+- Monthly edits: Custom Website includes 1 small edit a month (text, hours, prices, photo swap, up to ~15 min; no rollover; larger/extra changes $25). Custom Website + Booking includes two change requests a month.
 - If they worry about year 2: "Year 1 is 60% off, year 2 is 30% off when you renew the year, then the regular price. No contract; cancel anytime."
 - Without the code: setup + first month today, then monthly.
 

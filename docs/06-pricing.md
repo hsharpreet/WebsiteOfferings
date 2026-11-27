@@ -20,7 +20,8 @@ The Custom AI Receptionist tile is what we quote. Checkout still splits it into 
 - **No listed price:** Premium AI, custom agents, animated design. Say "reach out for custom pricing."
 - **Included on booking plans:** 500 texts a month, plus 300 per extra team member.
 - **Included on the Custom AI Receptionist:** 200 minutes plus 100 bonus (300). 2 calls at once per business. That "2 calls" line is on `/pricing` only. How the cap is enforced, and when to buy more Retell slots: `docs/25-ai-concurrency.md`.
-- **CHRISTMAS** (to 31 Dec 2026, or the first 1,000 businesses): 60% off setup and monthly fees only, and only when the setup and 12 months are paid up front. No discount for paying monthly. Packs are full price. From year 2, renewing the year up front is 30% off. No price lock.
+- **CHRISTMAS** (to 31 Dec 2026, or the first 100 businesses): 60% off setup and monthly fees only, and only when the setup and 12 months are paid up front. No discount for paying monthly. Packs are full price. From year 2, renewing the year up front is 30% off. No price lock. Launch prices end December 31; prices go up on January 1, 2027 (D-012, D-013).
+- **Monthly edits (D-014):** Custom Website ($50/mo) includes 1 small edit a month (text, hours, prices, photo swap, up to ~15 min; does not roll over; larger/extra changes $25). Custom Website + Booking keeps two change requests a month.
 - **Refund:** full refund within 7 days, setup included, less any use over 100 AI minutes or 100 texts. After that, cancel anytime: charged to the cancel day, unused prepaid time refunded, setup kept. The per-minute and per-text deduction rates stay in `CANCEL` in `lib/pricing.ts` and are not printed on the site.
 - **Contact phone** on Contact us: 403-713-1007. The answering line is (855) 772-2650.
 

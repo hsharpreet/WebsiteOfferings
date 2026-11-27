@@ -12,11 +12,13 @@ export interface PricingTableCopy {
   promoPrefix: string;
   promoCode: string;
   promoSuffix: (pct: number, months: number) => string;
+  promoPricesRise: string;
   bestForLabel: string;
   plans: { name: string; sub: string; bestFor: string; cta: string }[];
   rows: {
     setup: string;
     monthly: string;
+    edits: string;
     texts: string;
     minutes: string;
     calls: string;
@@ -26,6 +28,7 @@ export interface PricingTableCopy {
   regularSr: string;
   perMonth: string;
   notIncluded: string;
+  edits: { basic: string; booking: string };
   texts: { booking: (included: number, perMember: number) => string; ai: (included: number) => string };
   minutes: (base: number, bonus: number) => string;
   calls: (n: number) => string;
@@ -49,6 +52,7 @@ const en: PricingTableCopy = {
   promoPrefix: "Use code ",
   promoCode: "CHRISTMAS",
   promoSuffix: (pct, months) => `: ${pct}% off setup and monthly fees when you pay ${months} months up front.`,
+  promoPricesRise: "Launch prices end December 31. Prices go up on January 1, 2027.",
   bestForLabel: "Best for:",
   plans: [
     { name: "Custom Website", sub: "Your business online. No booking.", bestFor: "trades, cleaners, photographers and shops with a few calls a day and no bookings. Busy phone? See the AI Receptionist.", cta: "Start with this plan" },
@@ -58,6 +62,7 @@ const en: PricingTableCopy = {
   rows: {
     setup: "One-time setup",
     monthly: "Monthly fee",
+    edits: "Monthly edits",
     texts: "Text messages",
     minutes: "AI minutes",
     calls: "Calls at once",
@@ -67,6 +72,10 @@ const en: PricingTableCopy = {
   regularSr: "Regular price",
   perMonth: "/mo",
   notIncluded: "Not included",
+  edits: {
+    basic: "1 small edit a month included",
+    booking: "2 change requests a month",
+  },
   texts: {
     booking: (included, perMember) => `${included} included, +${perMember} per extra team member`,
     ai: (included) => `${included} included`,
@@ -93,6 +102,7 @@ const fr: PricingTableCopy = {
   promoPrefix: "Utilisez le code ",
   promoCode: "CHRISTMAS",
   promoSuffix: (pct, months) => ` : ${pct} % de rabais sur la mise en place et les frais mensuels quand vous payez ${months} mois d'avance.`,
+  promoPricesRise: "Les prix de lancement prennent fin le 31 décembre. Les prix augmentent le 1er janvier 2027.",
   bestForLabel: "Idéal pour :",
   plans: [
     { name: "Site Web sur mesure", sub: "Votre entreprise en ligne. Sans réservation.", bestFor: "les gens de métier, le ménage, les photographes et les commerces qui reçoivent quelques appels par jour, sans réservations. Le téléphone sonne sans arrêt? Voyez la Réceptionniste IA.", cta: "Commencer avec ce forfait" },
@@ -102,6 +112,7 @@ const fr: PricingTableCopy = {
   rows: {
     setup: "Mise en place unique",
     monthly: "Frais mensuels",
+    edits: "Modifications mensuelles",
     texts: "Textos",
     minutes: "Minutes d'IA",
     calls: "Appels simultanés",
@@ -111,6 +122,10 @@ const fr: PricingTableCopy = {
   regularSr: "Prix régulier",
   perMonth: "/mois",
   notIncluded: "Non inclus",
+  edits: {
+    basic: "1 petite modification par mois incluse",
+    booking: "2 demandes de changement par mois",
+  },
   texts: {
     booking: (included, perMember) => `${included} inclus, +${perMember} par membre d'équipe en plus`,
     ai: (included) => `${included} inclus`,
@@ -137,6 +152,7 @@ const es: PricingTableCopy = {
   promoPrefix: "Use el código ",
   promoCode: "CHRISTMAS",
   promoSuffix: (pct, months) => `: ${pct}% de descuento en la configuración y mensualidades al pagar ${months} meses por adelantado.`,
+  promoPricesRise: "Los precios de lanzamiento terminan el 31 de diciembre. Los precios suben el 1 de enero de 2027.",
   bestForLabel: "Ideal para:",
   plans: [
     { name: "Sitio web a medida", sub: "Su negocio en línea. Sin reservas.", bestFor: "oficios, limpieza, fotógrafos y tiendas con pocas llamadas al día y sin reservas. ¿Teléfono muy ocupado? Vea la Recepcionista IA.", cta: "Empezar con este plan" },
@@ -146,6 +162,7 @@ const es: PricingTableCopy = {
   rows: {
     setup: "Configuración única",
     monthly: "Mensualidad",
+    edits: "Cambios mensuales",
     texts: "Mensajes de texto",
     minutes: "Minutos de IA",
     calls: "Llamadas a la vez",
@@ -155,6 +172,10 @@ const es: PricingTableCopy = {
   regularSr: "Precio regular",
   perMonth: "/mes",
   notIncluded: "No incluido",
+  edits: {
+    basic: "1 cambio pequeño al mes incluido",
+    booking: "2 solicitudes de cambio al mes",
+  },
   texts: {
     booking: (included, perMember) => `${included} incluidos, +${perMember} por miembro extra del equipo`,
     ai: (included) => `${included} incluidos`,

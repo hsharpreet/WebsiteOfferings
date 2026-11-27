@@ -613,10 +613,15 @@
 
   .portal-offer-brand,
   .portal-offer-line,
+  .portal-offer-rise,
   .portal-offer-phone {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+  }
+
+  .portal-offer-rise {
+    font-weight: 600;
   }
 
   .portal-offer-phone {
@@ -5925,6 +5930,7 @@ select.intake-input option:checked { background-color: var(--accent-fill); color
   }
   .portal-offer-brand-text,
   .portal-offer-line,
+  .portal-offer-rise,
   .portal-offer-terms { display: none; }
   .portal-offer-short {
     display: inline;
@@ -6558,6 +6564,7 @@ body:has(.consent) .home-mobilebar { display: none; }
 .pt-cad { margin: 0; padding: 0.2rem 0.7rem; border: 1px solid var(--frost-edge); border-radius: 999px; color: var(--chrome); font-size: 0.833rem; font-weight: 700; white-space: nowrap; }
 .pt-promo { margin: 0; padding: 0.75rem 1rem; border: 1px solid var(--deal-edge); border-radius: 14px; background: var(--deal-bg); color: var(--deal); font-size: 0.95rem; font-weight: 600; line-height: 1.45; }
 .pt-promo-code { display: inline-block; padding: 0.05rem 0.42rem; border-radius: 6px; border: 1px solid var(--deal-edge); font-weight: 800; letter-spacing: 0.03em; }
+.pt-promo-rise { margin: 0.25rem 0 0; font-size: 0.88rem; font-weight: 500; opacity: 0.92; }
 .pt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
 .pt-col { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1.2rem; }
 .pt-best { margin: 0; color: var(--chrome); font-size: 0.85rem; line-height: 1.45; overflow-wrap: anywhere; }

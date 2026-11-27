@@ -22,6 +22,7 @@ describe("WEB-030 promo hides after the end", () => {
     const shut = renderToStaticMarkup(createElement(OfferBar, { now: jan1 }));
     expect(open).toContain("CHRISTMAS");
     expect(open).toContain("portal-offer");
+    expect(open).toContain("Launch prices end December 31. Prices go up on January 1, 2027.");
     expect(shut).toBe("");
   });
 
@@ -30,8 +31,21 @@ describe("WEB-030 promo hides after the end", () => {
     const shut = renderToStaticMarkup(createElement(PricingTable, { now: jan1 }));
     expect(open).toContain("pt-promo");
     expect(open).toContain("CHRISTMAS");
+    expect(open).toContain("Launch prices end December 31. Prices go up on January 1, 2027.");
     expect(shut).not.toContain("pt-promo");
     expect(shut).not.toContain("CHRISTMAS");
+    expect(shut).not.toContain("January 1, 2027");
+  });
+
+  it("shows the 1 small edit a month feature on Custom Website in EN, FR and ES (D-014)", () => {
+    const en = renderToStaticMarkup(createElement(PricingTable, { locale: "en", now: lastSecond }));
+    const fr = renderToStaticMarkup(createElement(PricingTable, { locale: "fr", now: lastSecond }));
+    const es = renderToStaticMarkup(createElement(PricingTable, { locale: "es", now: lastSecond }));
+    expect(en).toContain("1 small edit a month included");
+    expect(fr).toContain("1 petite modification par mois incluse");
+    expect(es).toContain("1 cambio pequeño al mes incluido");
+    expect(fr).toContain("Les prix augmentent le 1er janvier 2027.");
+    expect(es).toContain("Los precios suben el 1 de enero de 2027.");
   });
 });
 

@@ -187,4 +187,30 @@ describe("price copy (WEB-034, ADR 0021)", () => {
       expect("s4ai" in intakeCopy[l]).toBe(false);
     }
   });
+
+  it("Run 46 (D-012, D-013, D-014): cap 100 everywhere, Jan 1 price rise in OfferBar, 1 small edit on Custom Website in EN/FR/ES", () => {
+    for (const l of ["en", "fr", "es"] as const) {
+      // D-013: cap is 100, never 1,000 / 1 000 businesses.
+      const offerText = legalCopy[l].offer.map((s) => s.p).join("\n");
+      const termsText = legalCopy[l].terms.map((s) => s.p).join("\n");
+      const offerFull = intakeCopy[l].s5.offerFull;
+      const offerSmall = pagesCopy[l].pricing.offerSmall("$500", "$50", "$1,000", "$130", 12, "31 December 2026");
+      const faqText = pagesCopy[l].pricing.faq.map((f) => `${f.q} ${f.a}`).join("\n");
+      for (const txt of [offerText, termsText, offerFull, offerSmall, faqText]) {
+        expect(txt).toContain("100");
+        expect(txt).not.toMatch(/1[,\u00a0 ]000\s+(business|entreprise|commerc|negocio|premi[eè]r|primer)/i);
+        expect(txt).not.toMatch(/premi[eè]res?\s+1[,\u00a0 ]000|first\s+1[,\u00a0 ]000|primeros\s+1[,\u00a0 ]000|mille/i);
+      }
+      // D-012: offer bar has the prices rise Jan 1 line.
+      expect(portalCopy[l].offerPricesRise).toContain("2027");
+      // D-014: 1 small edit a month on Custom Website in /what-you-get, /request, Terms, FAQ, /support.
+      expect(whatYouGetCopy[l].plans[0].items.join("\n")).toMatch(/1 small edit|1 petite modification|1 cambio pequeño/i);
+      expect(intakeCopy[l].s2.basicPoints.join("\n")).toMatch(/1 small edit|1 petite modification|1 cambio pequeño/i);
+      expect(intakeCopy[l].info.basic.items.join("\n")).toMatch(/1 small edit|1 petite modification|1 cambio pequeño/i);
+      expect(termsText).toMatch(/15 minutes|15 minutos/);
+      expect(termsText).toMatch(/\$25|25\u00a0?\$|25 \$/);
+      expect(faqText).toMatch(/1 small edit|1 petite modification|1 cambio pequeño/i);
+      expect(supportCopy[l].changeBody).toMatch(/1 small edit|1 petite modification|1 cambio pequeño/i);
+    }
+  });
 });

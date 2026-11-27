@@ -5,6 +5,7 @@ import {
   AI_TILE,
   BUNDLE_SETUP,
   CANCEL,
+  CHRISTMAS_CAP,
   CHRISTMAS_ENDS_MS,
   CHRISTMAS_PREPAID_MONTHS,
   christmasCodeEnded,
@@ -63,6 +64,9 @@ describe("isChristmasCode", () => {
   it("lets a later coupon reuse the same end instant", () => {
     expect(couponOpen(COUPON_ENDS_MS, edmonton("2026-12-31T23:59:59"))).toBe(true);
     expect(couponOpen(COUPON_ENDS_MS, COUPON_ENDS_MS)).toBe(false);
+  });
+  it("caps CHRISTMAS at the first 100 businesses (D-013)", () => {
+    expect(CHRISTMAS_CAP).toBe(100);
   });
   it("rejects anything else", () => {
     expect(isChristmasCode("", DURING)).toBe(false);

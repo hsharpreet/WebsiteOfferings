@@ -124,6 +124,17 @@ export function PricingView() {
         </div>
       </FlowBlock>
 
+      <FlowBlock title={r.faqTitle}>
+        <div className="portal-faq">
+          {r.faq.map((item) => (
+            <details key={item.q} className="portal-faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </FlowBlock>
+
       <FlowBlock>
         <div className="text-center">
           <p className="portal-fineprint">{r.carrierNote}</p>
