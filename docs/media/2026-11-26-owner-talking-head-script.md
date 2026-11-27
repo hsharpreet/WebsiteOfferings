@@ -24,7 +24,7 @@
 > We build it, we host it, and you keep your clients. No marketplace fees.
 
 **Call to action** [a card with bookfront.ca + the code CHRISTMAS]
-> Go to bookfront.ca and use code CHRISTMAS before December 31st for our launch price. Link's in the bio.
+> Go to bookfront.ca and use code CHRISTMAS before December 31st. Prices go up in January. Link's in the bio.
 
 ## How to film (5 minutes)
 1. Phone **vertical**, at eye level (a stack of books works), 1–1.5 m away, framed from the chest up. Use the back camera if a friend can check the framing; otherwise the front camera.
@@ -43,4 +43,6 @@ Cut the pauses and mistakes, then add:
 - an end card.
 Output: a 9:16 MP4 of 30–45 s (see `docs/media/AD-RULES.md`).
 
-Note: the price line depends on the pricing decisions D-012 to D-016. If those change the CHRISTMAS offer, HQ updates this line and asks you to re-record only that sentence.
+Price line checked 2026-11-27: D-012 to D-017 are decided (CHRISTMAS stays until Dec 31; prices go up Jan 1, 2027).
+
+**Recording day: 2026-11-27.** After you record, drop the files in `WebsiteOfferings/docs/review/` and send "clip in". HQ edits with the talking-head template from VideosEditing run 12 (zoom, text behind you, pop-up cards, word captions).

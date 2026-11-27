@@ -45,6 +45,11 @@ Add card **WEB-090 Self-hosted Cal.com for client bookings** to the Backlog with
 - Research only. No sign-ups or trials. Never print secrets. Mark any price you couldn't verify "unverified".
 
 ## Done means
-- [ ] Every price/licence claim has a source + date. Fill in `## Result` below.
+- [x] Every price/licence claim has a source + date. Fill in `## Result` below.
 
 ## Result
+
+- Wrote `docs/research/2026-11-27-booking-engine-options.md`. Recommendation for client 4 onward is hosted Cal.com Teams (about C$51/month for 3 staff). Customer price stays $1,000 + $130. Self-host plan is in that file and says do not install: Cal.diy has no teams or workflows, and full on-prem Cal.com is an Enterprise quote (price unverified).
+- Added D-019 under Open in `docs/DECISIONS.md`. Added WEB-090 to the Backlog in `docs/BOARD.md`, blocked on D-019. Updated the Next step line in `docs/STATUS.md`.
+- Checked: official Cal.com and Calendly pages, Cal.diy README and compose, Bank of Canada USD/CAD 1.4243 on 2026-11-26, and the repo files named in the request (booking sheet, slot engine, migration 0001, WEB-085, deploy note). No sign-up, no trial, no SSH, no secrets written.
+- Left: owner answers D-019. Nothing to install. WEB-085 step 2 still waits until that card is moved to Ready. Notion sync skipped: Notion was not signed in.

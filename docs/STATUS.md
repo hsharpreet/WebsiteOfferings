@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** WEB-085 · owner: answer D-018, read `docs/playbook/OWNER-ACTIONS.md` section A, move WEB-085 to Ready · then step 2: intake file `lib/site/intake.ts`
+**Next step:** owner reads `docs/research/2026-11-27-booking-engine-options.md` and answers D-019 (hosted Cal.com Teams for client 4 onward). WEB-090 stays in the Backlog and is not installed. Then WEB-085 · move to Ready when you want the template · step 2: intake file `lib/site/intake.ts`
+
+**Run 50 (Grok, research only):** Booking after the first 3 clients. Recommendation: hosted Cal.com Teams, about C$51/month for 3 staff, customer price unchanged. Do not self-host for a paying shop: since April 2026 the full app is closed, and Cal.diy has no teams or workflows. Note: `docs/research/2026-11-27-booking-engine-options.md`. New question: D-019. Card WEB-090 is in the Backlog, not started. No sign-up, no install, no DNS. Lint/typecheck/tests not run yet at the time this paragraph was written; the request Result has the real check.
 
 **Run 49 (Claude, docs only): Retell phone fix NOT applied.** No `.env`/API access in the unattended session, so nothing live was read or changed. Prompt patch, backup/rollback steps, the Retell built-in-tool risk and a 2-minute owner test are in `docs/reports/2026-11-27-retell-backup/README.md`. AI phone bookings may fail now that Phone is required on the 15-min Cal.com event; stopgap: make it optional until the prompt is updated. Notion sync skipped: not attempted, no live changes to mirror (docs only).
 

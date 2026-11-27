@@ -16,6 +16,13 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-019 For client 4 onward, hosted Cal.com Teams, or a copy we run ourselves? (card WEB-090)
+- Asked: 2026-11-26 by market-researcher (run 50)
+- Context: D-018 is C (hosted Cal.com for the first 3). You asked for a local Cal.com because it is open source. As of April 2026 the full product is closed. The public code is Cal.diy (MIT): no teams, no round-robin, no workflows, and Cal.com calls it personal and non-production. A full copy on our server is Enterprise, price unverified. Hosted Teams is about C$51/month for 3 staff (US$12 × 3 × 1.4243). Note: docs/research/2026-11-27-booking-engine-options.md.
+- Options: A) Hosted Cal.com Teams per shop. Customer price stays $1,000 + $130. No server install · B) Ask Cal.com sales for an on-prem quote, and do not install until the quote is written here · C) Trial Cal.diy on a separate machine only, no paying shop · D) Build our own widget (WEB-089) before client 4
+- Recommendation: A. Seats are our delivery cost, like Twilio. A local copy does not do a 3-person shop unless we pay Enterprise or write the team features ourselves.
+- Answer:
+
 ## Decided
 
 ### D-018 How do shop clients take bookings at launch: Cal.com per client, or wait for our own booking engine? (card WEB-085)
