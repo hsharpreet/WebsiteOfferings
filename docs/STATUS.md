@@ -2,6 +2,8 @@
 
 **Next step:** WEB-085 · owner: answer D-018, read `docs/playbook/OWNER-ACTIONS.md` section A, move WEB-085 to Ready · then step 2: intake file `lib/site/intake.ts`
 
+**Run 49 (Claude, docs only): Retell phone fix NOT applied.** No `.env`/API access in the unattended session, so nothing live was read or changed. Prompt patch, backup/rollback steps, the Retell built-in-tool risk and a 2-minute owner test are in `docs/reports/2026-11-27-retell-backup/README.md`. AI phone bookings may fail now that Phone is required on the 15-min Cal.com event; stopgap: make it optional until the prompt is updated. Notion sync skipped: not attempted, no live changes to mirror (docs only).
+
 **Run 48 (Claude, plan + docs only, no app code):** Client template and delivery plan written: `docs/playbook/LEARNINGS.md` (every decision with its source), `INTAKE.md` (30 questions mapped to the template, gaps marked, colour combos per business type), `DELIVERY.md` (day-by-day for the 3 plans, checklists, hours log), `OWNER-ACTIONS.md` (do-now list and per-client list with Estimate costs), and spec `docs/specs/WEB-085-client-template.md` (25 small steps). Key finding: a client site is still a TypeScript file plus a deploy, and the tenant booking sheet saves nothing, so Cal.com per client is the fast booking path (new question D-018). New ideas on the board: WEB-087, 088, 089. Colour combos beyond the five built palettes are proposals (contrast computed, not yet looked at in a browser). Nothing bought or contacted. Lint/typecheck/tests not run (docs only).
 
 _Last updated: 2026-11-27 by Grok (run 47, pricing side-by-side, docs only)._

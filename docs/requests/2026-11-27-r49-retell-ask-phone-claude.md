@@ -33,3 +33,12 @@ The owner made "Phone number" a **required** booking question on the 15-minute C
 - [ ] The prompt + tool are updated with a backup saved; a test booking shows the phone in Cal.com (or the owner test script is written). Fill in `## Result` below.
 
 ## Result
+**Not applied live. Docs only.** This unattended session had no `.env` (only `.env.example` exists) and could not read environment variables, so the Cal.com and Retell APIs were not reachable. Nothing live was read, backed up or changed; no keys were printed.
+
+Written: `docs/reports/2026-11-27-retell-backup/README.md` with (1) how to back up the live agent and flow, (2) the exact replacement for booking steps 3 to 7 (asks for the mobile after the email, reads it back digit by digit, passes it to `book_appointment`), (3) the tool risk: Retell's built-in Cal.com book tool may not send a phone; if not, the smallest fix is a custom function to our own `/api` endpoint calling Cal.com `POST /v2/bookings` with `attendee.phoneNumber` (about 1 to 2 h plus a deploy), or make Phone optional in Cal.com as a stopgap, (4) the owner's 2-minute test script.
+
+**Urgent:** until this is done, AI phone bookings may fail because Phone is required on the 15-min event. Fastest safe step: make the phone question optional in Cal.com, or run the steps in the README.
+
+**Rollback:** restore the saved `agent.json` / `flow.json` (or Retell Versions, version 13, Restore, Publish).
+
+Lint, typecheck and tests not run (docs only).
