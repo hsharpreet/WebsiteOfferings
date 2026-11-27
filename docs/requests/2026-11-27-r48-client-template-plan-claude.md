@@ -35,7 +35,23 @@
 - Don't buy, sign up or contact anyone. Never print secrets. Respect EN/FR/ES.
 
 ## Done means
-- [ ] The 4 playbook files + the spec exist. The steps are small and resumable. The owner actions are clear and short.
-- [ ] Fill in `## Result` below with the top 5 steps and the "do now" owner actions.
+- [x] The 4 playbook files + the spec exist. The steps are small and resumable. The owner actions are clear and short.
+- [x] Fill in `## Result` below with the top 5 steps and the "do now" owner actions.
 
 ## Result
+
+**What changed (docs only, no app code):** `docs/playbook/LEARNINGS.md`, `INTAKE.md`, `DELIVERY.md`, `OWNER-ACTIONS.md`; `docs/specs/WEB-085-client-template.md` (25 steps); `docs/BOARD.md` (WEB-085 in Backlog, ideas WEB-087/088/089); `docs/DECISIONS.md` (new D-018); `docs/STATUS.md`.
+
+**How checked:** read the repo (`TenantSite` types, `lib/site/get-site.ts`, `/s/[slug]`, `/onboarding` form, themes in `app/globals.css`, ADRs, D-001 to D-017, pricing and VoIP.ms research). Colour-pair contrast ratios were computed in this run (WCAG 2.1). Lint, typecheck and tests were not run: no code changed. The team agents were not used: this was research and writing, done in the main session.
+
+**Findings the owner should know:**
+- A client site today is a TypeScript file plus a deploy (`lib/clients/<slug>.ts`), at `bookfront.ca/s/<slug>`, `noindex`. "No deploy per customer" needs WEB-010 (phase 5).
+- The tenant booking sheet saves nothing. Real booking for a client is fastest through Cal.com per client (your idea); logged as D-018, recommended C.
+- `/onboarding` collects about 13 of the 30 intake questions. Missing: logo, photos, colours, phone, closed dates, booking rules, texts consent.
+- Colour combos beyond the five built palettes are proposals, not seen in a browser.
+
+**Top 5 steps (WEB-085):** (1) answer D-018 and move the card to Ready; (2) `lib/site/intake.ts` intake file with tests; (4) palette presets with a contrast test; (5) `scripts/new-client.mjs` generator from `intake.json` to `lib/clients/<slug>.ts`; (8) Claude draft of the site copy for review. Then build the first Website client and deploy (9–10).
+
+**Do now (owner):** answer D-018; move WEB-085 to Ready; check VoIP.ms's reply on automated texts (D-008); start a Twilio toll-free verification and set auto-recharge; check Retell room and spend alert; read cal.com/pricing (team-seat cost not verified); approve wildcard `*.bookfront.ca` DNS before the second client; publish the Retell phone-capture fix (run 49).
+
+**What's left:** all build steps; costs in OWNER-ACTIONS are Estimates (Cal.com and domain prices not verified).

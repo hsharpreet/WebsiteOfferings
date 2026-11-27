@@ -30,6 +30,13 @@ Format (agents copy this exactly):
 - Recommendation: A, because it is $24 over the year and every other plan uses the same 60% rule.
 - Answer:
 
+### D-018 How do shop clients take bookings at launch: Cal.com per client, or wait for our own booking engine? (card WEB-085)
+- Asked: 2026-11-27 by lead (run 48)
+- Context: The tenant booking sheet saves nothing yet and Supabase for tenants is not wired (WEB-010). Cal.com already works for the demo shop and sends booking texts (WEB-084). ADR 0013 left "how a shop's AI books into the shop's calendar" open. Cal.com team-seat cost is not verified.
+- Options: A) Cal.com per client now, site links to the client's event; build our own engine later · B) Finish our own engine first (several more days) · C) Cal.com for the first 3 clients, then decide
+- Recommendation: C. It gets the first Booking and AI clients live in days and keeps the choice open; revisit after 3 clients with real Cal.com cost and limits.
+- Answer:
+
 ## Decided
 
 ### D-012 Is the CHRISTMAS setup discount (60%) too deep? (card WEB-030)

@@ -1,5 +1,9 @@
 # Status
 
+**Next step:** WEB-085 · owner: answer D-018, read `docs/playbook/OWNER-ACTIONS.md` section A, move WEB-085 to Ready · then step 2: intake file `lib/site/intake.ts`
+
+**Run 48 (Claude, plan + docs only, no app code):** Client template and delivery plan written: `docs/playbook/LEARNINGS.md` (every decision with its source), `INTAKE.md` (30 questions mapped to the template, gaps marked, colour combos per business type), `DELIVERY.md` (day-by-day for the 3 plans, checklists, hours log), `OWNER-ACTIONS.md` (do-now list and per-client list with Estimate costs), and spec `docs/specs/WEB-085-client-template.md` (25 small steps). Key finding: a client site is still a TypeScript file plus a deploy, and the tenant booking sheet saves nothing, so Cal.com per client is the fast booking path (new question D-018). New ideas on the board: WEB-087, 088, 089. Colour combos beyond the five built palettes are proposals (contrast computed, not yet looked at in a browser). Nothing bought or contacted. Lint/typecheck/tests not run (docs only).
+
 _Last updated: 2026-11-27 by Grok (run 47, pricing side-by-side, docs only)._
 
 **Run 47 (Grok, docs only):** Side-by-side prices are in `docs/research/2026-11-27-pricing-side-by-side.md` and `.csv`. CHRISTMAS booking monthly is **$52** (code), not $50. At the owner's slow hours the discounted setup pays $25/h (website 8 h or booking 16 h) and $33/h (AI at 24 h). Monthly fees still cover vendor bills (about 90% / 77% / 63%, Estimate). At 20 h/week one person can finish about 6–12 booking sites by 31 Dec, not 100. No price and no decision was changed. New question: D-017 ($52 or $50). D-016 stays open. WEB-086 is in Waiting on You.
