@@ -16,34 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-012 Is the CHRISTMAS setup discount (60%) too deep? (card WEB-030)
-- Asked: 2026-11-26 by lead (run 44 pricing review)
-- Context: Setup becomes $200 / $400 / $800 for a build Harry does by hand (Estimate 4 / 6 / 8 hours). Monthly margins stay 63 to 89% (Estimate). The prepaid year can be cancelled with unused months refunded, so the discount buys cash timing, not commitment. Review: docs/research/2026-11-26-pricing-review.md.
-- Options: A) Keep 60% on setup and monthly · B) 40% off setup, 60% off monthly · C) 50% off both
-- Recommendation: A for this launch. The copy and Stripe coupons are live and the window is 5 weeks. Log real build hours, and do not repeat 60% in 2027.
-- Answer:
-
-### D-013 Lower the "first 1,000 businesses" cap on CHRISTMAS? (card WEB-030)
-- Asked: 2026-11-26 by lead (run 44 pricing review)
-- Context: `CHRISTMAS_CAP` is 1,000. At 4 to 8 hours a build (Estimate) that is more work than one person can deliver, all at 60% off setup. No customers have used the code yet, so lowering it now breaks no promise.
-- Options: A) Keep 1,000 · B) 100 · C) 50
-- Recommendation: B, because it is still more than we can build before 31 Dec, and it adds real "limited" wording. It is a one-line code change plus copy, so it needs a ticket.
-- Answer:
-
-### D-014 Include one small edit a month in the $50 Custom Website plan?
-- Asked: 2026-11-26 by lead (run 44 pricing review)
-- Context: SalonAI sells a done-for-you site at US$24.99/mo with unlimited edits (Slashdot, 2026-11-23). Ours is $50/mo and each change costs $25 (`EXTRAS.extraRevision`).
-- Options: A) Keep, edits paid · B) One small edit a month included · C) Drop the monthly to $39
-- Recommendation: B, because it costs about 15 minutes of Harry's time (Estimate), keeps $50 and answers the "unlimited edits" rival.
-- Answer:
-
-### D-015 Soften the month-13 price jump for CHRISTMAS customers?
-- Asked: 2026-11-26 by lead (run 44 pricing review)
-- Context: After the prepaid year, $20/mo Website becomes $50 (2.5x), or $35 if they prepay year 2 (1.75x). Booking $52 to $130 or $91. AI $180 to $450 or $315. Churn risk in Dec 2027.
-- Options: A) Keep as written (30% off prepaid renewal) · B) Year-2 prepaid renewal at 50% off for CHRISTMAS customers only · C) Cap the year-2 monthly at 2x the Christmas price
-- Recommendation: A for now. It is already published (ADR 0022). Decide by Sept 2027, before the first customer reaches month 10, with real usage in hand.
-- Answer:
-
 ### D-016 Is Website + Booking at $130/mo too high against booking apps?
 - Asked: 2026-11-26 by lead (run 44 pricing review)
 - Context: Booking apps cost US$24 to $35/mo (Vagaro, Booksy) and Square Plus is $35 CAD. Ours is $130 but includes the website and has no marketplace fees. Texts cost us at most $8.50/mo (Estimate).
@@ -52,6 +24,34 @@ Format (agents copy this exactly):
 - Answer:
 
 ## Decided
+
+### D-012 Is the CHRISTMAS setup discount (60%) too deep? (card WEB-030)
+- Asked: 2026-11-26 by lead (run 44 pricing review)
+- Context: Setup becomes $200 / $400 / $800 for a build Harry does by hand (Estimate 4 / 6 / 8 hours). Monthly margins stay 63 to 89% (Estimate). The prepaid year can be cancelled with unused months refunded, so the discount buys cash timing, not commitment. Review: docs/research/2026-11-26-pricing-review.md.
+- Options: A) Keep 60% on setup and monthly · B) 40% off setup, 60% off monthly · C) 50% off both
+- Recommendation: A for this launch. The copy and Stripe coupons are live and the window is 5 weeks. Log real build hours, and do not repeat 60% in 2027.
+- Answer: Owner, 2026-11-26: "Now that I look at this research, I am leaning more toward point number B here. But I think until the end of this year, we will keep option A. We can certainly write on our website that prices will go higher after January 1." → A until 31 Dec 2026 (60% off setup and monthly); B (40% off setup, 60% off monthly) is the lean for any 2027 offer. Add "prices go up on January 1" wording.
+
+### D-013 Lower the "first 1,000 businesses" cap on CHRISTMAS? (card WEB-030)
+- Asked: 2026-11-26 by lead (run 44 pricing review)
+- Context: `CHRISTMAS_CAP` is 1,000. At 4 to 8 hours a build (Estimate) that is more work than one person can deliver, all at 60% off setup. No customers have used the code yet, so lowering it now breaks no promise.
+- Options: A) Keep 1,000 · B) 100 · C) 50
+- Recommendation: B, because it is still more than we can build before 31 Dec, and it adds real "limited" wording. It is a one-line code change plus copy, so it needs a ticket.
+- Answer: Owner, 2026-11-26: "Agree to lower the number of customers to 100." → B (cap 100).
+
+### D-014 Include one small edit a month in the $50 Custom Website plan?
+- Asked: 2026-11-26 by lead (run 44 pricing review)
+- Context: SalonAI sells a done-for-you site at US$24.99/mo with unlimited edits (Slashdot, 2026-11-23). Ours is $50/mo and each change costs $25 (`EXTRAS.extraRevision`).
+- Options: A) Keep, edits paid · B) One small edit a month included · C) Drop the monthly to $39
+- Recommendation: B, because it costs about 15 minutes of Harry's time (Estimate), keeps $50 and answers the "unlimited edits" rival.
+- Answer: Owner, 2026-11-26: "B option" → B (one small edit a month included in the $50 Custom Website plan).
+
+### D-015 Soften the month-13 price jump for CHRISTMAS customers?
+- Asked: 2026-11-26 by lead (run 44 pricing review)
+- Context: After the prepaid year, $20/mo Website becomes $50 (2.5x), or $35 if they prepay year 2 (1.75x). Booking $52 to $130 or $91. AI $180 to $450 or $315. Churn risk in Dec 2027.
+- Options: A) Keep as written (30% off prepaid renewal) · B) Year-2 prepaid renewal at 50% off for CHRISTMAS customers only · C) Cap the year-2 monthly at 2x the Christmas price
+- Recommendation: A for now. It is already published (ADR 0022). Decide by Sept 2027, before the first customer reaches month 10, with real usage in hand.
+- Answer: Owner, 2026-11-26: "agree with recommendation, A." → A (keep as written; revisit by Sept 2027).
 
 ### D-010 Build the phone-booking demo (WEB-058) now, or after VoIP.ms is live? (card WEB-058)
 - Asked: 2026-11-24 by lead (unattended)
