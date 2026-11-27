@@ -30,6 +30,17 @@
 - sources with dates.
 Add a `[idea]` card if the recommendation needs a build. Update `docs/STATUS.md`.
 
+## Update from the owner (2026-11-27 03:18 UTC, before this run started)
+> Since Cal.com is open source ... that's the best thing. ... proven, very solid framework, already works. We can give it new clothes, ... put it into our website with new colours ... I would actually lean towards Cal.com ... I would definitely prefer it to be deployed [as a] local copy on the server for easier and faster access.
+
+So, in addition to the comparison, write **a concrete self-hosting plan for Cal.com** in the same file (section "Self-host plan"):
+- **Licence first:** say plainly what AGPL-3.0 means if we only *configure* it (brand colours, logo, our domain, embed styling, all through settings and the embed API) vs if we *change its code*: then we must offer our modified source to users. Which features sit in the commercial `/ee` part (teams, round-robin, organizations, white-label/"remove branding", workflows/SMS?) and need a paid licence when self-hosted? Recommend the path that needs no code changes.
+- **How:** the official Docker image/compose, Postgres (separate DB vs our Supabase), env vars by **name** only, subdomain (e.g. `book.bookfront.ca`) behind our Traefik, email via Resend SMTP, backups, upgrades.
+- **Fit on our VPS:** RAM/CPU needed vs what's free (check `docs/03-architecture.md`; don't SSH).
+- **Per shop:** how one self-hosted install serves many shops (teams/orgs vs one user per shop), 3-staff shops, reminders (Twilio via webhooks/workflows, or our own WEB-084 webhook pattern).
+- **Steps:** small steps (15–30 min each), with which need the owner (DNS record) and which need a live server change (HQ asks the owner before deploying).
+Add card **WEB-090 Self-hosted Cal.com for client bookings** to the Backlog with the plan link.
+
 ## Hard rules
 - Research only. No sign-ups or trials. Never print secrets. Mark any price you couldn't verify "unverified".
 
