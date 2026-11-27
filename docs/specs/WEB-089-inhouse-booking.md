@@ -87,3 +87,8 @@ Not in this card (parked as ideas): Google Calendar sync (WEB-015), AI reception
 - Nobody can book the same person twice at overlapping times, even with two requests at once (constraint, not a check).
 - The same page works as a link, an iframe and a popup, at 380 px, in EN/FR/ES.
 - Turning the flag off or setting the shop back to Cal.com restores the old path with no deploy.
+
+## HQ review of step 1 (2026-11-27, test site)
+- `/book/royal-fades` returns 200 on the test site and has no `X-Frame-Options` (other pages keep `SAMEORIGIN`). 0 px overflow at 380 px. Smoke 12/12.
+- **Fix in step 2:** Bookfront's cookie/privacy banner (with the Meta Pixel choices) shows inside `/book/*`. Inside a client's site it covers the services and isn't the client's banner. On `/book/*`: no consent banner and no pixel/analytics; load only what booking needs (essential).
+- `/book/demo-shop` returns 404; only client configs (e.g. `royal-fades`) have a page. Fine for now; note it if the demo should have one.
