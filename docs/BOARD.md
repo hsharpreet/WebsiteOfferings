@@ -41,6 +41,7 @@ kanban-plugin: basic
 
 ## Waiting on You
 
+- [ ] WEB-086 Answer the side-by-side pricing questions — D-016 (keep Website + Booking at $1,000 + $130?) and D-017 (CHRISTMAS booking monthly stays $52, or becomes $50?). Tables: docs/research/2026-11-27-pricing-side-by-side.md. Nothing to build. WEB-085 is reserved for the client template.
 
 ## Review
 

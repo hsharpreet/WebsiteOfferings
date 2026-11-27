@@ -36,7 +36,11 @@ Also produce the same tables as `docs/research/2026-11-27-pricing-side-by-side.c
 - Docs only, no code changes. Never print secrets. Don't change any decision, only ask.
 
 ## Done means
-- [ ] Each price matches `lib/pricing.ts` (cite the line numbers).
-- [ ] Fill in `## Result` below.
+- [x] Each price matches `lib/pricing.ts` (cite the line numbers).
+- [x] Fill in `## Result` below.
 
 ## Result
+
+- **Changed (docs only):** `docs/research/2026-11-27-pricing-side-by-side.md`, `docs/research/2026-11-27-pricing-side-by-side.csv`, `docs/DECISIONS.md` (D-017 added under Open; D-012 to D-016 not edited), `docs/BOARD.md` (WEB-086 in Waiting on You), `docs/STATUS.md`.
+- **Checked:** `computeQuote` in `lib/pricing.ts` on 2026-11-26. CHRISTMAS booking monthly is $52, year-1 cash $1,024. Website $20 and $440. AI tile $180 and $2,960. `PREPAID_YEAR` prints 440 / 1024 / 2960. Line numbers are in the research note. No app code was edited. Lint clean, typecheck clean, 474 tests passed. CSV has 22 data rows and 25 columns.
+- **Left:** Owner answers D-016 (A/B/C on the $130 booking plan) and D-017 (A keep $52, or B make CHRISTMAS booking monthly $50). Other one-word questions sit in the tables (keep each plan, texts on the website + AI add-on, whether 24 h is on top of the website, whether 20 h a week is right). The comment above `PREPAID_YEAR.aiAlone` still describes $1,500 + $400; the value is the full $2,000 + $450 tile. Not fixed (docs only).

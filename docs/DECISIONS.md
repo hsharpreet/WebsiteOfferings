@@ -23,6 +23,13 @@ Format (agents copy this exactly):
 - Recommendation: A through the first 5 sales (same rule as D-001), then revisit with real objections.
 - Answer:
 
+### D-017 Is CHRISTMAS booking monthly $52 or $50?
+- Asked: 2026-11-27 by lead (run 47, side-by-side table)
+- Context: 60% off $130 is $52 in `lib/pricing.ts` (`launchPrice(130)`). The owner said it comes out to $50. $50 is the Custom Website price before the discount. $20 is that plan after it. Changing one plan to $50 would break the single 60% rule. Table: docs/research/2026-11-27-pricing-side-by-side.md.
+- Options: A) Keep $52 · B) Change the CHRISTMAS booking monthly to $50
+- Recommendation: A, because it is $24 over the year and every other plan uses the same 60% rule.
+- Answer:
+
 ## Decided
 
 ### D-012 Is the CHRISTMAS setup discount (60%) too deep? (card WEB-030)
