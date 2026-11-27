@@ -16,14 +16,14 @@ Format (agents copy this exactly):
 
 ## Open
 
+## Decided
+
 ### D-018 How do shop clients take bookings at launch: Cal.com per client, or wait for our own booking engine? (card WEB-085)
 - Asked: 2026-11-27 by lead (run 48)
 - Context: The tenant booking sheet saves nothing yet and Supabase for tenants is not wired (WEB-010). Cal.com already works for the demo shop and sends booking texts (WEB-084). ADR 0013 left "how a shop's AI books into the shop's calendar" open. Cal.com team-seat cost is not verified.
 - Options: A) Cal.com per client now, site links to the client's event; build our own engine later · B) Finish our own engine first (several more days) · C) Cal.com for the first 3 clients, then decide
 - Recommendation: C. It gets the first Booking and AI clients live in days and keeps the choice open; revisit after 3 clients with real Cal.com cost and limits.
-- Answer:
-
-## Decided
+- Answer: Owner on Telegram, 2026-11-27: "I would probably lean on your recommendation. I'm okay with Cal.com" (also asked about Calendly, 3-staff shops, and building our own plug-and-play engine) → C: Cal.com for the first 3 clients. HQ research run 50 compares self-hosted Cal.com vs hosted seats vs our own engine before client 4.
 
 ### D-016 Is Website + Booking at $130/mo too high against booking apps?
 - Asked: 2026-11-26 by lead (run 44 pricing review)
