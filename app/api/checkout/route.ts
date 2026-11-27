@@ -9,7 +9,7 @@ import { dbCount, isDbConfigured } from "@/lib/db";
 import { CHRISTMAS_CAP, christmasCodeEnded, EXTRAS, isChristmasCode } from "@/lib/pricing";
 
 /**
- * WEB-030: the CHRISTMAS offer is for the first 1,000 businesses. Paid live sign-ups record the code
+ * WEB-030 / D-013: the CHRISTMAS offer is for the first 100 businesses. Paid live sign-ups record the code
  * (signups.record.code). If the count cannot be read, the offer stays open rather than blocking a sale.
  * Open (unpaid) sessions are not counted, so a small overrun past the cap is accepted (WEB-032).
  */

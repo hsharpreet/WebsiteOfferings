@@ -384,7 +384,7 @@ function IntakeFormBody() {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
         patch({ promoCode: "" });
         setSubmitting(false);
-        // code_ended: the date has passed. offer_full: the first 1,000 businesses. Either way the code is off.
+        // code_ended: the date has passed. offer_full: the first 100 businesses. Either way the code is off.
         window.alert(body.error === "code_ended" ? c.s5.codeEnded : c.s5.offerFull);
         return;
       }

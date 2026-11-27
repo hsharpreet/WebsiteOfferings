@@ -17,7 +17,7 @@
  * WITHOUT a code: setup + the first month are paid on the day of the order, then monthly from one
  * month later. Cancel anytime.
  *
- * WITH the code CHRISTMAS (to 31 Dec 2026, first 1,000 businesses): only as a PREPAID YEAR. Today =
+ * WITH the code CHRISTMAS (to 31 Dec 2026, first 100 businesses): only as a PREPAID YEAR. Today =
  * 40% of setup fees + 12 x 40% of discounted monthly items (plus any non-discounted extras like
  * priority build at $249 and .ca domain from $5/mo). From month 13 the regular monthly prices are
  * billed monthly. There is no discount for monthly payers. CHRISTMAS applies to setup + plan
@@ -59,7 +59,7 @@ export const PRICING = {
   /** Custom Website (no booking): one-time setup ($500). */
   basicSetupRegular: 500,
   basicSetupLaunch: launchPrice(500),
-  /** Custom Website: the site, hosting and security. No booking; each change request is paid. */
+  /** Custom Website: the site, hosting, security and 1 small edit a month (D-014). No booking; larger or extra changes are paid. */
   basicMonthlyRegular: 50,
   basicMonthlyLaunch: launchPrice(50),
   /** Priority build: flat one-time fee, never discounted by CHRISTMAS. */
@@ -521,8 +521,8 @@ export function zonedLocalToUtcMs(local: string, timeZone: string): number {
 export const COUPON_ENDS_MS = zonedLocalToUtcMs("2027-01-01T00:00:00", COUPON_ZONE);
 /** Same instant as COUPON_ENDS_MS. Kept so existing imports stay valid. */
 export const CHRISTMAS_ENDS_MS = COUPON_ENDS_MS;
-/** The offer is for the first this-many businesses (Harry, 2026-11-15); counted at checkout. */
-export const CHRISTMAS_CAP = 1000;
+/** The offer is for the first this-many businesses (D-013, 2026-11-26: lowered from 1,000 to 100); counted at checkout. */
+export const CHRISTMAS_CAP = 100;
 
 /** True when `now` is strictly before the coupon's end. Later coupons pass their own end instant. */
 export function couponOpen(endsMs: number, now: number = Date.now()): boolean {

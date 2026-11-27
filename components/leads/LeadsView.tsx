@@ -7,7 +7,7 @@ import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
 import { PricingTable } from "@/components/portal/PricingTable";
-import { AI_RECEPTIONIST as AI, AI_TILE, BUNDLE_SETUP, CANCEL, CHRISTMAS_PREPAID_MONTHS, CUSTOM_PRICING_TEXT, EXTRAS, FIRST_MONTH, PLAN_NAMES, PREPAID_YEAR, PRICING, SMS_ALLOWANCE, TEAM_MEMBERS, longDate, money, oneMonthAfter } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, AI_TILE, BUNDLE_SETUP, CANCEL, CHRISTMAS_CAP, CHRISTMAS_PREPAID_MONTHS, CUSTOM_PRICING_TEXT, EXTRAS, FIRST_MONTH, PLAN_NAMES, PREPAID_YEAR, PRICING, SMS_ALLOWANCE, TEAM_MEMBERS, longDate, money, oneMonthAfter } from "@/lib/pricing";
 
 /**
  * Bookfront's private call list. A caller signs in once, works through the businesses (best
@@ -85,7 +85,7 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
           <p>Regular: setup {money(PRICING.basicSetupRegular)}, then {money(PRICING.basicMonthlyRegular)} a month. Today without a code: {money(FIRST_MONTH.basic)} (setup and first month).</p>
           <p className="leads-price-now">CHRISTMAS, paid for the year: {money(PREPAID_YEAR.basic)} today ({money(PRICING.basicSetupLaunch)} setup + {m} × {money(PRICING.basicMonthlyLaunch)}), then {money(PRICING.basicMonthlyRegular)} a month from month {m + 1}.</p>
           <p>Animated look: available on request; additional charges may apply.</p>
-          <p>Changes are {money(EXTRAS.extraRevision)} each.</p>
+          <p>1 small edit a month included; larger or extra changes are {money(EXTRAS.extraRevision)} each.</p>
         </div>
       )}
       {web && (
@@ -132,7 +132,7 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
         <strong>Price promise</strong>
         <ul>
           <li>Year 1 is 60% off with CHRISTMAS, year 2 is 30% off when you renew the year, then the regular price.</li>
-          <li>The Christmas offer is for the first 1,000 businesses, until {EXTRAS.promoEnds}. Code: CHRISTMAS.</li>
+          <li>The Christmas offer is for the first {CHRISTMAS_CAP.toLocaleString("en-CA")} businesses, until {EXTRAS.promoEnds}. Code: CHRISTMAS.</li>
         </ul>
       </div>
       <p className="leads-sub">Prices are in Canadian dollars, before GST. They sign up at <strong>bookfront.ca</strong>. Never take a card number on the phone.</p>
