@@ -17,3 +17,11 @@ Use the notion-sync skill to mirror the current state to the hub (https://www.no
 - [ ] Hub updated; `## Result` lists each page touched with its link.
 
 ## Result
+Files changed: `docs/STATUS.md`, this file. No code changed; no tests run (docs only).
+
+Notion pages touched:
+- Live Status (rewritten): https://app.notion.com/p/42125c2ad4f081d9ad4fd8934106cec0
+- Build Updates Log (r58, r54, r53 added; nothing replaced): https://app.notion.com/p/42125c2ad4f08168b722c62985c2eff8
+- Hub (new section "People-facing pages: are they current?" at the end): https://www.notion.so/3ff25c2ad4f081a5881bd1cda667d140
+
+Notes: board counts are from the board file (Ready 0, WEB-085 In Progress; the request said Ready, the file wins). r55 to r57 were already in the log. Live-deploy facts are from the request, not checked live. Pages rated: price sheet and pricing explainer out of date; leads dashboard partly; product document and video plan not checked. The Task Board and Action Board databases were not touched. Left: rewrite those pages (HQ queues). Log entries on the Notion page are not strictly in date order.
