@@ -54,9 +54,9 @@ Highest priority first. Each is 15–30 minutes unless marked. **(O)** = needs t
 
 ### Phase 1: a Custom Website client live fastest
 - [ ] 1. **(O, 10 min) Answer D-018** and approve the plan (move card to Ready). Without D-018 only Phase 1 and the Website plan are unblocked. (`docs/DECISIONS.md`)
-- [ ] 2. Intake file: `lib/site/intake.ts` defines `ClientIntake` (OnboardingDetails + gap fields) and `parseIntake()` that validates and fills defaults, with unit tests. (frontend-dev, qa-tester; `lib/site/intake.ts`, `lib/site/intake.test.ts`)
-- [ ] 3. Types: add the optional `TenantSite` fields (`palette`, `bookingUrl`, `phoneE164`, `indexable`, `smsSenderName`); no behaviour change. (frontend-dev; `lib/site/types.ts`)
-- [ ] 4. Palette presets: `lib/site/palettes.ts` with the combos from `INTAKE.md` §2 mapped to `SimpleLook` (`accent`, `tint`, `ink`); a test fails any preset under 4.5:1 using `lib/site/contrast.ts`. (frontend-dev; `lib/site/palettes.ts`, test)
+- [x] 2. Intake file: `lib/site/intake.ts` defines `ClientIntake` (OnboardingDetails + gap fields) and `parseIntake()` that validates and fills defaults, with unit tests. (frontend-dev, qa-tester; `lib/site/intake.ts`, `lib/site/intake.test.ts`)
+- [x] 3. Types: add the optional `TenantSite` fields (`palette`, `bookingUrl`, `phoneE164`, `indexable`, `smsSenderName`); no behaviour change. (frontend-dev; `lib/site/types.ts`)
+- [x] 4. Palette presets: `lib/site/palettes.ts` with the combos from `INTAKE.md` §2 mapped to `SimpleLook` (`accent`, `tint`, `ink`); a test fails any preset under 4.5:1 using `lib/site/contrast.ts`. (frontend-dev; `lib/site/palettes.ts`, test)
 - [ ] 5. Generator: `scripts/new-client.mjs <intake.json>` writes `lib/clients/<slug>.ts` (the `TenantSite`) and prints the two lines to add to `lib/site/get-site.ts`. Starts from the `simple` look for Website plan, the animated look for Booking if the type has a theme. (lead; `scripts/new-client.mjs`)
 - [ ] 6. Assets: copy `public/clients/<slug>/logo.*` and photos, generate sized images; document the folder rule in `docs/playbook/DELIVERY.md`. (frontend-dev; `public/clients/**` is new, lead approves)
 - [ ] 7. Indexing: honour `TenantSite.indexable` in `generateMetadata` and `app/sitemap.ts`/`robots.ts` so a paid client's site can be found on Google; keep `noindex` while in preview. (frontend-dev, backend-dev check robots; `app/(tenant)/s/[slug]/page.tsx`)

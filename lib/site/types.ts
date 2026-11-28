@@ -5,6 +5,8 @@
  * the demo tenant in lib/demo supplies these objects directly.
  */
 
+import type { PaletteId } from "./palettes";
+
 /** 0 = Sunday ... 6 = Saturday, matching availability_rules.weekday */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -69,6 +71,16 @@ export interface TenantSite {
    * Absent = the animated template the first five demos use.
    */
   simple?: SimpleLook;
+  /** Colour preset chosen at intake (docs/playbook/INTAKE.md section 2). Informational for now. */
+  palette?: PaletteId;
+  /** The client's Cal.com event link; the Book button opens it in a new tab. */
+  bookingUrl?: string;
+  /** Public phone in E.164, e.g. +14035550123. */
+  phoneE164?: string;
+  /** True once the client is paid and live, so the page can be found on Google. Absent = noindex. */
+  indexable?: boolean;
+  /** Name shown as the sender of booking texts. The number itself stays in server config. */
+  smsSenderName?: string;
 }
 
 /** Colours and a few words for the simple template. */
