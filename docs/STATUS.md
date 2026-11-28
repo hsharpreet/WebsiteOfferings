@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** HQ deploys TEST then live for r58 (Meta pixel default id); then check events in Meta Events Manager after accepting "Analytics and ads".
+**Next step:** WEB-085 · step 5: generator `scripts/new-client.mjs <intake.json>` (lead owns `scripts/**`). Steps 2–4 done.
+
+**Run 59 (unattended night shift, Claude): WEB-085 steps 2–4 built, not deployed.** `lib/site/intake.ts` (`ClientIntake`, `parseIntake()` with defaults and per-plan missing-question list), 5 optional `TenantSite` fields in `lib/site/types.ts`, `lib/site/palettes.ts` (12 presets, all ≥4.5:1). Verified by the lead: lint clean, tsc clean, 592 tests pass (56 files). The qa-tester subagent was denied Bash, so it only read the code; report in `docs/test-reports/2026-11-28-web085-steps-2-4.md`. WEB-085 stays In Progress (steps 5–25 remain; several need the owner). WEB-086 moved to Done (D-016 and D-017 both answered "keep"). Earlier: HQ still deploys TEST then live for r58 (Meta pixel default id). Notion sync: Build Updates Log entry added (Live Status page not rewritten).
 
 **Run 58 (Claude): Meta pixel id set, not deployed.** `lib/meta-pixel.ts` now defaults to dataset 1888380088828762 when `NEXT_PUBLIC_META_PIXEL_ID` is empty or invalid (a valid env value still overrides). All gates unchanged: marketing consent, ANALYTICS_HOSTS only (not TEST), never /book/*, no personal data, autoConfig off. `next.config.ts` sets no script/connect CSP, so no header change was needed. 3 new tests (566 total), eslint and tsc clean, build green. Not checked in a real browser. Notion sync skipped: Notion tools not run in this unattended session.
 
