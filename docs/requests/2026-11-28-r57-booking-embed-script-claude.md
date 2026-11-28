@@ -25,3 +25,9 @@
 - [ ] All the above, checks green. Fill in `## Result` (what changed, checks run, what wasn't checked).
 
 ## Result
+
+**Changed:** `public/embed.js` (new); `lib/booking/embed-frames.ts` (new: per-shop `frame-ancestors` map + rule builder); `next.config.ts` (`/book/*` uses CSP `frame-ancestors`, no `X-Frame-Options`; other pages keep `SAMEORIGIN`); `tests/unit/embed-script.test.ts` (17 jsdom tests) and `tests/unit/embed-headers.test.ts` (4); `docs/test-reports/embed-test.html`; `docs/playbook/BOOKING-EMBED.md`; spec step 3 ticked; BOARD, STATUS. `package.json` + lockfile: new devDependency `jsdom` (none existed; needed for the requested script tests).
+**Checks:** lint 0, typecheck clean, 563 tests pass, build green.
+**Choices made:** the script's origin comes from its own `src`; `data-lang` falls back to the page's `lang`; inline `all:initial` styles so a site's CSS resets can't break it; snippet URL is `bookfront.ca` (the spec's older `book.bookfront.ca` is not used).
+**Not checked:** `embed-test.html` in a browser; real response headers on a running server (the per-shop rule with a negative lookahead is only checked as a string, and the map is empty today); real WordPress/Wix/Squarespace (step 7); popup on a real phone. Not deployed.
+**Left:** step 4 (owner migration).

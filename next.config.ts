@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { embedHeaderRules } from "./lib/booking/embed-frames";
 
 /**
  * PREVIEW_EXPORT=1 (pnpm preview:export) builds a static copy of the demo pages into out/
@@ -14,8 +15,11 @@ const baseHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 const securityHeaders = [...baseHeaders, { key: "X-Frame-Options", value: "SAMEORIGIN" }];
-/** /book/<shop> is the one page a shop frames on its own website (WEB-089), so it carries no frame block. */
-const embedHeaders = baseHeaders;
+/**
+ * /book/<shop> is the one page a shop frames on its own website (WEB-089). It has no X-Frame-Options;
+ * `Content-Security-Policy: frame-ancestors` limits who may frame it (per-shop list in lib/booking/embed-frames.ts).
+ */
+const embedRules = embedHeaderRules(baseHeaders);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -35,7 +39,7 @@ const nextConfig: NextConfig = {
         async headers() {
           return [
             { source: "/((?!book/).*)", headers: securityHeaders },
-            { source: "/book/:path*", headers: embedHeaders },
+            ...embedRules,
           ];
         },
       }),

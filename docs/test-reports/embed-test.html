@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookfront embed test (WEB-089 step 3)</title>
+<!--
+  Manual test page. Open it from a local server on the same machine as a running Bookfront
+  (pnpm dev, then http://localhost:3000/test-reports is NOT served; use any static server, e.g.
+  `npx serve docs/test-reports`), or open the file directly.
+  The snippet below points at LOCAL by default. Change SRC to https://bookfront.ca/embed.js
+  (or the test site) to check a deployed build.
+  Check in each box: inline iframe fits the column and grows with the page; button opens a popup;
+  popup is full screen at 380 px; Esc, Close and a click on the dark backdrop close it; focus
+  returns to the button; for a shop that does not exist the fallback line shows after 8 s.
+  NOT RUN yet: no server was started in the unattended session. HQ or the owner runs it on TEST.
+-->
+<style>
+  /* Page-wide mess a real site has: aggressive resets and theme rules. The embed must survive all of it. */
+  * { box-sizing: content-box !important; }
+  button { all: unset; }
+  iframe { max-width: 50%; }
+  a { color: hotpink; }
+  body { font: 16px/1.5 Georgia, serif; margin: 0; background: #f3f0e8; color: #222; }
+  h2 { margin: 0 0 8px; font-size: 18px; }
+  .note { font: 13px/1.4 system-ui, sans-serif; color: #555; margin: 0 0 12px; }
+  .box { margin: 24px auto; padding: 16px; background: #fff; border: 2px solid #ccc; }
+
+  /* WordPress-style: narrow content column, article > entry-content > wp-block-html */
+  .wp { max-width: 640px; }
+  .wp .entry-content { padding: 0 8px; }
+  .wp .wp-block-html { overflow: hidden; }
+
+  /* Wix-style: nested absolutely sized containers, hidden overflow */
+  .wix { width: 360px; }
+  .wix .comp { position: relative; width: 100%; overflow: hidden; }
+  .wix .comp > div { position: relative; padding: 0 10px; }
+
+  /* Squarespace-style: sqs-block code block inside a grid, global font + line rules */
+  .sqs { max-width: 480px; }
+  .sqs .sqs-block-code { font-size: 14px; line-height: 2; letter-spacing: .04em; text-transform: uppercase; }
+  .sqs .sqs-block-content { padding: 4px; }
+</style>
+</head>
+<body>
+
+<div class="box"><p class="note">Change the shop slug here and below if needed. Current: <b>royal-fades</b> (a real client config). Language: add <code>data-lang="fr"</code> or <code>"es"</code>.</p></div>
+
+<!-- ============ WordPress style: inline ============ -->
+<div class="box wp"><h2>WordPress, inline</h2>
+  <article class="entry"><div class="entry-content"><div class="wp-block-html">
+    <script src="http://localhost:3000/embed.js" data-shop="royal-fades" data-mode="inline" data-lang="en" data-phone="780-555-0100" async></script>
+  </div></div></article>
+</div>
+
+<!-- ============ WordPress style: button ============ -->
+<div class="box wp"><h2>WordPress, button</h2>
+  <article class="entry"><div class="entry-content"><div class="wp-block-html">
+    <script src="http://localhost:3000/embed.js" data-shop="royal-fades" data-mode="button" data-lang="en" data-accent="#b3202a" async></script>
+  </div></div></article>
+</div>
+
+<!-- ============ Wix style: inline ============ -->
+<div class="box wix"><h2>Wix, inline (360 px column)</h2>
+  <div class="comp"><div><div>
+    <script src="http://localhost:3000/embed.js" data-shop="royal-fades" data-mode="inline" data-lang="fr" async></script>
+  </div></div></div>
+</div>
+
+<!-- ============ Wix style: button ============ -->
+<div class="box wix"><h2>Wix, button</h2>
+  <div class="comp"><div><div>
+    <script src="http://localhost:3000/embed.js" data-shop="royal-fades" data-mode="button" data-lang="fr" data-accent="#0f766e" async></script>
+  </div></div></div>
+</div>
+
+<!-- ============ Squarespace style: inline ============ -->
+<div class="box sqs"><h2>Squarespace, inline</h2>
+  <div class="sqs-block-code"><div class="sqs-block-content">
+    <script src="http://localhost:3000/embed.js" data-shop="royal-fades" data-mode="inline" data-lang="es" async></script>
+  </div></div>
+</div>
+
+<!-- ============ Squarespace style: button ============ -->
+<div class="box sqs"><h2>Squarespace, button</h2>
+  <div class="sqs-block-code"><div class="sqs-block-content">
+    <script src="http://localhost:3000/embed.js" data-shop="royal-fades" data-mode="button" data-lang="es" data-phone="780-555-0100" async></script>
+  </div></div>
+</div>
+
+<!-- ============ Failure test: unknown shop never sends a height ============ -->
+<div class="box"><h2>Fallback line (shop that does not exist, so no height message)</h2>
+  <script src="http://localhost:3000/embed.js" data-shop="no-such-shop" data-mode="inline" data-phone="780-555-0100" async></script>
+  <p class="note">Expected: after 8 s a yellow line with a link to the booking page and the phone number.</p>
+</div>
+
+</body>
+</html>
