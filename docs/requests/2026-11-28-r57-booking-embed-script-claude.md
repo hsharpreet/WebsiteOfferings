@@ -1,0 +1,27 @@
+# Run 57 (Claude): WEB-089 step 3, the paste-in booking script `public/embed.js`
+- From: HQ, 2026-11-28. Option 1 of Telegram 390 (owner said "no reply by tonight → I run 1"; no reply came, and the owner later asked HQ to keep agents busy).
+- Agent: Site & pricing dev
+
+## Read first
+- `docs/specs/WEB-089-inhouse-booking.md`: step 3, the framing note (line ~39), and the "auto-height message" part of step 1.
+- `components/booking/EmbedBooking.tsx` (the message it posts to the parent page), `next.config.ts` (frame headers).
+
+## Do: spec step 3
+1. `public/embed.js`, a small plain script with no dependencies and no build step. A shop pastes one line:
+   `<script src="https://bookfront.ca/embed.js" data-shop="<slug>" data-mode="inline|button" data-lang="en|fr|es" async></script>`
+   - **inline:** an iframe to `/book/<slug>` right where the script sits, at full width, with height set from the page's height message. Accept the message only from the bookfront origin and only for the matching iframe.
+   - **button:** a "Book now" button (localized, shop accent if given via `data-accent`) that opens a popup with the iframe. Under 640 px the popup is full screen. Esc, the close button and a backdrop click close it, and focus returns to the button.
+   - If no height message arrives within 8 s, show a fallback line with a direct link to `/book/<slug>` (and the phone if `data-phone` is set). EN/FR/ES.
+   - Several scripts on one page must not clash. No globals except one namespaced object. No cookies, no tracking.
+2. **Framing:** replace "no X-Frame-Options on `/book/*`" with `Content-Security-Policy: frame-ancestors` on `/book/*`. Read the allowed origins from a per-shop list (a constant/map in `lib/booking/`; empty means `*` for now, with a TODO for step 6 settings). Every other page keeps `SAMEORIGIN`.
+3. `docs/test-reports/embed-test.html`: the snippet inside WordPress-, Wix- and Squarespace-style wrappers (narrow column, nested divs, a page with its own CSS resets), both modes.
+4. Tests: jsdom tests for the script (iframe created, origin check, height update, fallback after 8 s using fake timers, popup open/close/Esc/focus, two embeds on one page). A header test for `frame-ancestors`.
+5. Lint, `tsc`, tests, build. Tick step 3 in the spec. STATUS Next step = step 4 ([OWNER] migration). Short "how a shop adds it" section in `docs/` for HQ to reuse in client onboarding.
+
+## Hard rules
+- No deploy (HQ deploys to TEST; live needs the owner's yes). EN/FR/ES together. Never print secrets. Don't touch Twilio, Stripe or Supabase.
+
+## Done means
+- [ ] All the above, checks green. Fill in `## Result` (what changed, checks run, what wasn't checked).
+
+## Result
