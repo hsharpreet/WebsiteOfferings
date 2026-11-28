@@ -31,3 +31,5 @@
 **Choices made:** the script's origin comes from its own `src`; `data-lang` falls back to the page's `lang`; inline `all:initial` styles so a site's CSS resets can't break it; snippet URL is `bookfront.ca` (the spec's older `book.bookfront.ca` is not used).
 **Not checked:** `embed-test.html` in a browser; real response headers on a running server (the per-shop rule with a negative lookahead is only checked as a string, and the map is empty today); real WordPress/Wix/Squarespace (step 7); popup on a real phone. Not deployed.
 **Left:** step 4 (owner migration).
+
+**HQ review (2026-11-28): PASS.** On TEST (bak-20261128-1407): `/book/*` sends `frame-ancestors *`, other pages keep `SAMEORIGIN`; `/embed.js` 200. Chrome at 380 and 1280 px over http: inline frames resize to 666 px from the height message, the unknown-shop embed shows the fallback line, the button popup is full screen on the phone, Esc closes it and focus returns to "Book now", no page errors. Smoke 14/14. Note: the test page itself overflows by 16 px at 380 px (its fixed 360 px "Wix" column + padding), not the embed. Screenshots: docs/test-reports/embed-*.png.

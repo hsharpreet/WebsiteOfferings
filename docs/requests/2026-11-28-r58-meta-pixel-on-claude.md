@@ -22,3 +22,5 @@
 Changed: `lib/meta-pixel.ts` (DEFAULT_PIXEL_ID, resolvePixelId, header comment), `lib/meta-pixel.test.ts` (3 tests), `.env.example` (comment), `docs/BOARD.md`, `docs/STATUS.md`.
 Checked: vitest 566 pass, eslint and tsc clean, next build green. No CSP sets script-src/connect-src, so facebook hosts need no change.
 Left: HQ deploys TEST then live; confirm events in Events Manager. No browser check (no server). pnpm not on the shell path, used npx. Notion sync skipped.
+
+**HQ review (2026-11-28): PASS.** Diff matches the brief (default id, env override, gates unchanged, 3 tests). On TEST the pixel stays off by design (TEST host is not in ANALYTICS_HOSTS). Live check after deploy: accept "Analytics and ads", then fbevents.js loads.

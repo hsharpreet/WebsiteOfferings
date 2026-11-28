@@ -35,11 +35,11 @@ kanban-plugin: basic
 
 
 ## Ready
-- [ ] WEB-085 Client template + delivery playbook: a ready-to-deploy client template (generator from intake JSON, palette presets, Cal.com booking link, Retell KB template) and a day-by-day delivery plan for each of the 3 plans. Plan and docs written in run 48 (2026-11-27): `docs/playbook/` (LEARNINGS, INTAKE, DELIVERY, OWNER-ACTIONS). Needs D-018 for the booking steps — spec: docs/specs/WEB-085-client-template.md _(Approved by owner 2026-11-28, Telegram 408.)_
 
 
 ## In Progress
 
+- [ ] WEB-085 Client template + delivery playbook (approved by owner 2026-11-28; D-018 = C). Run 59 (unattended) builds Phase 1 steps 2–4 (intake parser, types, palettes) → frontend-dev, qa-tester. Steps 5+ and owner steps remain — spec: docs/specs/WEB-085-client-template.md
 - [ ] WEB-089 In-house booking engine, embeddable on any shop's site (D-019 = D). Step 1 of 9 built 2026-11-27 (run 51): slot grid + 30/45 fit rules (`lib/booking/availability.ts`), `/book/<shop>` page, framing header; not deployed. Step 2a done 2026-11-27 (run 55): no banner/pixel on `/book/*`, booking-text opt-in box, `/messaging` Booking texts, Twilio form text `docs/19b-twilio-booking-number.md`; not deployed. Step 2b done (run 56). Step 3 done 2026-11-28 (run 57): `public/embed.js`, `frame-ancestors` on `/book/*`, tests, `docs/playbook/BOOKING-EMBED.md`; not deployed. Next: step 4 [OWNER] migration — spec: docs/specs/WEB-089-inhouse-booking.md · request: docs/requests/2026-11-27-r51-inhouse-booking-plan-and-step1-claude.md
 - [ ] WEB-027 Bookfront agent books Harry's calls through Cal.com (ADR 0013). Live on (855) 772-2650 and booking works. Draft v6 has the 2026-11-14 prices and the clock fix (time zone `America/Regina`, the same UTC-6 clock; Retell's Edmonton data is an hour behind). The line is live. Later drafts are in `docs/retell-publish-2026-11-25.md` and are not published (WEB-054). Record: docs/17-agent-go-live.md
 - [ ] WEB-016 Checkout at intake (Stripe + CHRISTMAS code) — ADR 0011, ADR 0015. One checkout with the monthly plan (ADR 0016), verified in Stripe test mode. Checkout has been live since 2026-11-14. This leftover list is the Nov 14 go-live note, not today's work. Current Stripe state: `docs/18-stripe-go-live.md` and `docs/STATUS.md`.
@@ -47,7 +47,6 @@ kanban-plugin: basic
 
 ## Waiting on You
 
-- [ ] WEB-086 Answer the side-by-side pricing questions — D-016 (keep Website + Booking at $1,000 + $130?) and D-017 (CHRISTMAS booking monthly stays $52, or becomes $50?). Tables: docs/research/2026-11-27-pricing-side-by-side.md. Nothing to build. WEB-085 is reserved for the client template.
 
 ## Review
 
@@ -88,6 +87,7 @@ kanban-plugin: basic
 
 ## Done
 
+- [x] WEB-086 Side-by-side pricing questions answered 2026-11-27: D-016 = A (keep $1,000 + $130), D-017 = A (keep $52). Nothing to build; no price change — 2026-11-28
 - [x] WEB-092 [research] How Bookfront sends booking texts for many shops — 2026-11-26 (run 52, Grok). One new Twilio toll-free, verified once as Bookfront, shared by every shop. Not the live 855, not a number per shop, not a short code, not a pool of random numbers, not VoIP.ms. No price change. Note: `docs/research/2026-11-27-sms-senders.md`. Docs only.
 - [x] WEB-075 [research] Best VoIP.ms calling setup for MacBook Pro + iPad Pro (no personal Android) — 2026-11-25 (run 30, Antigravity). Explained why only Mac rang (one registration per VoIP.ms account/sub-account), wrote 7-step Recommended setup with exact portal steps (2 free sub-accounts + Vancouver POP + Ring Group + Voicemail-to-email failovers), compared iPad/Mac apps (push, CallKit, price, `tel:` link limits), Canadian CNAM reality, call recording options + Canada rule link, and headset tip. Note: `docs/research/2026-11-25-calling-setup.md`. Docs only; no app code changed.
 - [x] WEB-066 Pause the daily leads job from `/leads`, and refresh the `/messaging` opt-in screenshot — built 2026-11-25 (run 17, grok). Migration `0009_app_settings.sql` is written and not applied: `app_settings`, RLS on, no policies, seed `leads_daily_paused` false. `POST /api/cron/leads` returns `{ paused: true, added: 0 }` before Google or Claude when paused, including `?refresh=N`. A missing table is not a pause. `/leads` switch “Daily new businesses: On / Paused” uses `GET`/`POST /api/leads/daily` (same password cookie; no cookie is rejected). New light screenshot of `/request` step 2 over `public/twilio/sms-opt-in-unticked.png` plus a dated copy; `/messaging` now says step 2. Opt-in wording unchanged. Lint 0 errors, typecheck clean, 335/335 tests, build green (49 routes). Screenshots in `docs/test-reports/2026-11-25-leads-pause/`. LIVE 2026-11-25 15:51 UTC. Left: HQ runs 0009, then turns the weekday cron back on — spec: docs/specs/WEB-066-leads-pause-and-refresh.md · request: docs/requests/2026-11-25-r17-leads-pause-and-screenshots-grok.md
