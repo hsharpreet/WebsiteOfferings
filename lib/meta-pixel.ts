@@ -1,9 +1,11 @@
 /**
  * Meta Pixel (WEB-078). Loaded only after the visitor accepts marketing cookies,
- * only on bookfront.ca, and only when NEXT_PUBLIC_META_PIXEL_ID is a digit id.
+ * only on the ANALYTICS_HOSTS (not the TEST host), and never on /book/*.
+ * The id defaults to DEFAULT_PIXEL_ID because the Docker build gets no .env;
+ * a valid digit NEXT_PUBLIC_META_PIXEL_ID overrides it.
  * No personal data: no email, phone, or name, and automatic config is off so
  * Meta does not scan form fields. The script is never in the page until then.
- * Empty id = nothing loads. The id is public (it sits in the page once loaded).
+ * The id is public (it sits in the page once loaded).
  * NEXT_PUBLIC_* is inlined at build time — read it as a direct property.
  */
 
@@ -14,8 +16,16 @@ const PIXEL_RE = /^\d{10,20}$/;
 const SESSION_RE = /^cs_[A-Za-z0-9_]{10,200}$/;
 const PII_KEY = /^(email|e-mail|phone|tel|name|firstname|lastname|first_name|last_name|fn|ln|em|ph|external_id|owner|business|business_name)$/i;
 
+/** Bookfront's Meta dataset id. Public, like GA's id in lib/analytics.ts. */
+export const DEFAULT_PIXEL_ID = "1888380088828762";
+
+/** A valid env value wins; blank or invalid falls back to the default. */
+export function resolvePixelId(envValue: string | undefined): string {
+  return readPixelId(envValue) || DEFAULT_PIXEL_ID;
+}
+
 /** Direct read so Next inlines the value. Do not look this up through a variable. */
-export const PIXEL_ID: string = readPixelId(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+export const PIXEL_ID: string = resolvePixelId(process.env.NEXT_PUBLIC_META_PIXEL_ID);
 
 /** Meta's library. The pixel id is passed to fbq('init'), not put on this URL. */
 export const PIXEL_SCRIPT = "https://connect.facebook.net/en_US/fbevents.js";

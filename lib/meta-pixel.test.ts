@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { isEmbedPath } from "@/lib/embed-path";
 import {
+  DEFAULT_PIXEL_ID,
+  resolvePixelId,
   PIXEL_SCRIPT,
   bootCalls,
   eventsForPath,
@@ -52,6 +55,29 @@ describe("pixel load gate (WEB-078)", () => {
     ]);
     expect(bootCalls("")).toEqual([]);
     expect(bootCalls(ID)[1]).toHaveLength(2);
+  });
+});
+
+describe("default pixel id (r58)", () => {
+  it("uses the default when env is empty or invalid, and lets a valid env override", () => {
+    expect(resolvePixelId(undefined)).toBe(DEFAULT_PIXEL_ID);
+    expect(resolvePixelId("")).toBe(DEFAULT_PIXEL_ID);
+    expect(resolvePixelId("G-EPWLW6BHQG")).toBe(DEFAULT_PIXEL_ID);
+    expect(resolvePixelId(ID)).toBe(ID);
+    expect(DEFAULT_PIXEL_ID).toBe("1888380088828762");
+  });
+
+  it("the default id loads only with consent on bookfront hosts", () => {
+    expect(pixelScriptUrl({ pixelId: DEFAULT_PIXEL_ID, marketing: true, hostname: HOST })).toBe(PIXEL_SCRIPT);
+    expect(pixelScriptUrl({ pixelId: DEFAULT_PIXEL_ID, marketing: false, hostname: HOST })).toBeNull();
+    expect(pixelScriptUrl({ pixelId: DEFAULT_PIXEL_ID, marketing: true, hostname: "bookfront-test.truagenticai.com" })).toBeNull();
+    expect(pixelScriptUrl({ pixelId: DEFAULT_PIXEL_ID, marketing: true, hostname: "example.com" })).toBeNull();
+  });
+
+  it("never runs on /book/* pages", () => {
+    expect(isEmbedPath("/book/some-shop")).toBe(true);
+    expect(isEmbedPath("/book")).toBe(true);
+    expect(isEmbedPath("/pricing")).toBe(false);
   });
 });
 
