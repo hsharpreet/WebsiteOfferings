@@ -16,6 +16,9 @@ export function bookingSaveEnabled(env: Record<string, string | undefined> = pro
   return env.BOOKING_SAVE_ENABLED === "true";
 }
 
+export type BookingStatus = "booked" | "confirmed" | "cancelled";
+export type BookingReminderKind = "24h" | "2h";
+
 export interface BookingRecord {
   id: string;
   /** Opaque token for the manage link (/m/<token>, step 5) */
@@ -36,16 +39,41 @@ export interface BookingRecord {
   idempotencyKey: string | null;
   /** UTC ISO time the row was made */
   createdAt: string;
+  /** Lifecycle status (step 5); omitted on legacy fixtures means "booked". */
+  status?: BookingStatus;
+  /** Which reminders have already been handled ("24h", "2h"). */
+  remindersSent?: BookingReminderKind[];
+  /** UTC ISO time the customer confirmed (e.g. replied "C"). */
+  confirmedAt?: string | null;
+  /** UTC ISO time the customer cancelled. */
+  cancelledAt?: string | null;
+  /** UTC ISO time of the last change. */
+  updatedAt?: string;
 }
 
 export type InsertResult = { ok: true; booking: BookingRecord } | { ok: false; reason: "conflict" };
 
 export interface BookingRepo {
-  /** Busy time per staff id for one shop and date (start/end only, buffer included). */
-  busyFor(slug: string, date: string): Promise<Record<string, Interval[]>>;
+  /** Busy time per staff id for one shop and date (start/end only, buffer included). Cancelled rows are ignored. */
+  busyFor(slug: string, date: string, excludeBookingId?: string): Promise<Record<string, Interval[]>>;
   findByKey(slug: string, key: string): Promise<BookingRecord | null>;
   /** Must fail with "conflict" when the same person already has overlapping time. */
   insert(record: BookingRecord): Promise<InsertResult>;
+  findByToken(token: string): Promise<BookingRecord | null>;
+  /** All non-cancelled bookings for this E.164 phone across all shops. */
+  findUpcomingByPhone(phone: string): Promise<BookingRecord[]>;
+  /** All non-cancelled bookings across all shops (for reminder scheduling). */
+  listActive(): Promise<BookingRecord[]>;
+  /** Moves an appointment while enforcing the same non-overlap rule (excluding itself). Resets remindersSent. */
+  reschedule(
+    id: string,
+    patch: { date: string; startMin: number; staffId: string; updatedAt: string },
+  ): Promise<InsertResult>;
+  updateStatus(
+    id: string,
+    patch: { status: BookingStatus; confirmedAt?: string | null; cancelledAt?: string | null; updatedAt: string },
+  ): Promise<BookingRecord | null>;
+  markRemindersSent(id: string, kinds: BookingReminderKind[]): Promise<BookingRecord | null>;
 }
 
 export interface SaveDeps {
@@ -169,6 +197,8 @@ export async function saveBooking(deps: SaveDeps, input: unknown): Promise<SaveR
     smsConsent: consent,
     idempotencyKey: key,
     createdAt: now.toISOString(),
+    status: "booked",
+    remindersSent: [],
   };
   const result = await deps.repo.insert(record);
   if (!result.ok) return { ok: false, error: "slot_taken" };
@@ -177,15 +207,25 @@ export async function saveBooking(deps: SaveDeps, input: unknown): Promise<SaveR
 
 /**
  * In-memory repository for tests and the flag-off dev path. It copies the database rule:
- * one person cannot hold two overlapping bookings (own length plus buffer).
+ * one person cannot hold two overlapping active bookings (own length plus buffer).
  */
 export function createMemoryRepo(): BookingRepo & { all: () => BookingRecord[] } {
   const rows: BookingRecord[] = [];
+  const isActive = (r: BookingRecord) => r.status !== "cancelled";
+  const hasConflict = (candidate: Pick<BookingRecord, "slug" | "staffId" | "date" | "startMin" | "durationMin" | "bufferMin">, excludeId?: string) => {
+    const mine = bookingToBusy(candidate);
+    return rows.some((r) => {
+      if (!isActive(r) || (excludeId && r.id === excludeId)) return false;
+      if (r.slug !== candidate.slug || r.staffId !== candidate.staffId || r.date !== candidate.date) return false;
+      const other = bookingToBusy(r);
+      return mine.start < other.end && other.start < mine.end;
+    });
+  };
   return {
-    all: () => [...rows],
-    async busyFor(slug, date) {
+    all: () => rows.map((r) => ({ ...r, remindersSent: r.remindersSent ? [...r.remindersSent] : [] })),
+    async busyFor(slug, date, excludeBookingId) {
       const out: Record<string, Interval[]> = {};
-      for (const r of rows.filter((x) => x.slug === slug && x.date === date)) {
+      for (const r of rows.filter((x) => isActive(x) && x.slug === slug && x.date === date && x.id !== excludeBookingId)) {
         (out[r.staffId] ??= []).push(bookingToBusy(r));
       }
       return out;
@@ -194,15 +234,79 @@ export function createMemoryRepo(): BookingRepo & { all: () => BookingRecord[] }
       return rows.find((r) => r.slug === slug && r.idempotencyKey === key) ?? null;
     },
     async insert(record) {
-      const mine = bookingToBusy(record);
-      const clash = rows.some((r) => {
-        if (r.slug !== record.slug || r.staffId !== record.staffId || r.date !== record.date) return false;
-        const other = bookingToBusy(r);
-        return mine.start < other.end && other.start < mine.end;
-      });
-      if (clash) return { ok: false, reason: "conflict" };
-      rows.push(record);
-      return { ok: true, booking: record };
+      const normalised: BookingRecord = {
+        ...record,
+        status: record.status ?? "booked",
+        remindersSent: record.remindersSent ? [...record.remindersSent] : [],
+      };
+      if (isActive(normalised) && hasConflict(normalised)) return { ok: false, reason: "conflict" };
+      rows.push(normalised);
+      return { ok: true, booking: { ...normalised } };
+    },
+    async findByToken(token) {
+      const hit = rows.find((r) => r.token === token);
+      return hit ? { ...hit, remindersSent: hit.remindersSent ? [...hit.remindersSent] : [] } : null;
+    },
+    async findUpcomingByPhone(phone) {
+      return rows
+        .filter((r) => isActive(r) && r.phone === phone)
+        .map((r) => ({ ...r, remindersSent: r.remindersSent ? [...r.remindersSent] : [] }));
+    },
+    async listActive() {
+      return rows
+        .filter(isActive)
+        .map((r) => ({ ...r, remindersSent: r.remindersSent ? [...r.remindersSent] : [] }));
+    },
+    async reschedule(id, patch) {
+      const idx = rows.findIndex((r) => r.id === id);
+      if (idx === -1) return { ok: false, reason: "conflict" };
+      const cur = rows[idx];
+      const next: BookingRecord = {
+        ...cur,
+        date: patch.date,
+        startMin: patch.startMin,
+        staffId: patch.staffId,
+        updatedAt: patch.updatedAt,
+        remindersSent: [],
+      };
+      if (hasConflict(next, id)) return { ok: false, reason: "conflict" };
+      rows[idx] = next;
+      return { ok: true, booking: { ...next, remindersSent: [] } };
+    },
+    async updateStatus(id, patch) {
+      const idx = rows.findIndex((r) => r.id === id);
+      if (idx === -1) return null;
+      const cur = rows[idx];
+      const next: BookingRecord = {
+        ...cur,
+        status: patch.status,
+        confirmedAt: patch.confirmedAt !== undefined ? patch.confirmedAt : cur.confirmedAt,
+        cancelledAt: patch.cancelledAt !== undefined ? patch.cancelledAt : cur.cancelledAt,
+        updatedAt: patch.updatedAt,
+      };
+      rows[idx] = next;
+      return { ...next, remindersSent: next.remindersSent ? [...next.remindersSent] : [] };
+    },
+    async markRemindersSent(id, kinds) {
+      const idx = rows.findIndex((r) => r.id === id);
+      if (idx === -1) return null;
+      const cur = rows[idx];
+      const merged = Array.from(new Set([...(cur.remindersSent ?? []), ...kinds])) as BookingReminderKind[];
+      const next: BookingRecord = { ...cur, remindersSent: merged };
+      rows[idx] = next;
+      return { ...next, remindersSent: [...merged] };
     },
   };
+}
+
+let sharedDevRepo: (BookingRepo & { all: () => BookingRecord[] }) | null = null;
+
+/** Shared dev/test in-memory repo until step 4 supplies repo-supabase.ts. Never used in production builds. */
+export function getDevBookingRepo(): BookingRepo & { all: () => BookingRecord[] } {
+  return (sharedDevRepo ??= createMemoryRepo());
+}
+
+/** Test helper to reset the shared dev in-memory repo between route tests. */
+export function resetDevBookingRepo(): void {
+  sharedDevRepo = null;
 }

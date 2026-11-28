@@ -19,3 +19,28 @@
 - Texts must match the samples promised in `docs/19b` (Twilio reviewers compare them).
 
 ## Result
+Completed 2026-11-28 (Run 60, Antigravity) — WEB-089 step 5 built over the step-2b in-memory repository with a fake SMS sender (no live texts, no Twilio calls, no deploy; live 855 webhook untouched).
+
+### What changed
+- `lib/time/local.ts`: added DST-safe `localToUtc(date, minutes, timeZone)`.
+- `lib/booking/save.ts`: added `BookingStatus`, `BookingReminderKind`, lifecycle fields (`status`, `remindersSent`, `confirmedAt`, `cancelledAt`, `updatedAt`), manage/lookup/update methods on `BookingRepo` + `createMemoryRepo()` (cancelled slots ignored in `busyFor` and conflict checks; self-exclusion on reschedule), and shared dev helper `getDevBookingRepo()` / `resetDevBookingRepo()`.
+- `lib/booking/texts.ts`: builders for `confirmation`, `change`, `cancel`, `reminder_24h` and `reminder_2h` in EN/FR/ES (each starts `Bookfront for <Shop>:`, includes `bookfront.ca/m/<token>`, ends with STOP opt-out, EN matches `docs/19b` / `BOOKING_SMS_SAMPLES`, all ≤2 GSM-7 segments); accurate GSM-7/UCS-2 `smsSegments()` calculator; `BookingSmsSender` interface with `createFakeSmsSender()` and `createTwilioBookingSender()` (hard-disabled while `BOOKING_SMS_NUMBER` is empty or `BOOKING_TEXTS_ENABLED !== "1"`, never reads `TWILIO_FROM_NUMBER`); `BookingSmsStore` + `createMemorySmsStore()` for global STOP opt-outs and pending 1/2 confirm choices; consent + opt-out gated `sendBookingText()`.
+- `lib/booking/manage.ts`, `lib/i18n/manage.ts`, `components/booking/ManageBooking.tsx`, `app/m/[token]/page.tsx`, `app/api/m/[token]/route.ts`: `/m/<token>` manage page (view, move re-checked with `resolveSlot`, cancel, EN/FR/ES, mobile-first 380 px layout, read-only GET, flag-gated POST + non-prod guard until step 4).
+- `lib/embed-path.ts` & `lib/seo.ts`: excluded `/m/*` from cookie banner, GA and Meta Pixel (`isEmbedPath`) and added `"/m/"` to `PRIVATE_DISALLOW`.
+- `lib/booking/inbound.ts` & `app/api/sms/booking/route.ts`: flag-gated Twilio inbound webhook for the shared booking number (HMAC signature check, STOP/START/HELP per `sms-consent.ts`, global STOP opt-out across all shops, `"C"` confirms next appointment, 2+ shops → `"reply 1 / 2"` flow with 2 h TTL).
+- `lib/booking/reminders.ts` & `app/api/cron/reminders/route.ts`: pure `dueBookingReminder()` and `pickDueReminders()` for 24 h / 2 h reminders (lead-time & outage catch-up safe, DST-safe) plus `runBookingReminders()`; cron wiring stays off behind `bookingTextsEnabled() && bookingSaveEnabled()` and non-production.
+- `app/api/book/route.ts`: switched to shared `getDevBookingRepo()` and wired `sendBookingText()` confirmation hook via the disabled Twilio booking sender.
+- `.env.example`: documented `BOOKING_TEXTS_ENABLED` and `BOOKING_SMS_INBOUND_URL`.
+- Tests: `lib/booking/texts.test.ts`, `lib/booking/inbound.test.ts`, `lib/booking/reminders.test.ts`, `lib/booking/manage.test.ts` (+28 tests).
+- Docs updated: `docs/specs/WEB-089-inhouse-booking.md` (step 5 ticked), `docs/BOARD.md`, `docs/STATUS.md`.
+
+### How it was checked
+- `npm test` (Vitest): **60 files, 620 tests passed** (+28 new tests covering all 5 message types × EN/FR/ES, `docs/19b` sample parity, GSM-7/UCS-2 segment counts, DST `localToUtc`, disabled Twilio sender, consent & global STOP opt-out, STOP/START/HELP/C/1-2 replies, `/m/<token>` view/move with `resolveSlot`/cancel + API + no-banner/GA/pixel guards, and 24 h/2 h reminder scheduling with fake clock & fake sender).
+- `npm run lint`: 0 errors, 0 warnings.
+- `npm run typecheck` (`next typegen && tsc --noEmit`): clean.
+- `npm run build`: green (69 routes, including `/m/[token]`, `/api/m/[token]`, `/api/sms/booking`).
+
+### What's left
+- Step 4 **[OWNER]**: apply migration `0013_inhouse_booking.sql` and wire `lib/booking/repo-supabase.ts` (plus persistent tables for `sms_optouts` / pending confirm choices) before turning `BOOKING_SAVE_ENABLED=true` in production.
+- Buy & verify the second Twilio toll-free number (`docs/19b-twilio-booking-number.md`), set `BOOKING_SMS_NUMBER` in `lib/booking/sms-consent.ts`, configure its inbound webhook to `https://bookfront.ca/api/sms/booking`, and set `BOOKING_TEXTS_ENABLED=1` only when ready for live texts.
+- Visual check of `/m/<token>` in a real browser at 380 px (not started in this unattended run).

@@ -34,7 +34,7 @@ export const PUBLIC_PATHS = [
 export type PublicPath = (typeof PUBLIC_PATHS)[number];
 
 /** Prefixes left out of the sitemap and disallowed in robots.txt on the live site. */
-export const PRIVATE_DISALLOW = ["/admin", "/leads", "/onboarding", "/clients", "/api/", "/b/", "/d/", "/s/"] as const;
+export const PRIVATE_DISALLOW = ["/admin", "/leads", "/onboarding", "/clients", "/api/", "/b/", "/d/", "/m/", "/s/"] as const;
 
 const PRODUCTION_HOSTS = new Set(["bookfront.ca", "www.bookfront.ca"]);
 

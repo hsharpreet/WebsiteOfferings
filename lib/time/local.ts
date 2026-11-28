@@ -73,3 +73,23 @@ export function formatDateShort(date: string): string {
     timeZone: "UTC",
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
+
+/**
+ * Convert a wall-clock date + minute in an IANA timezone to the exact UTC Date.
+ * Uses two-pass offset convergence so DST transitions (spring forward / fall back)
+ * settle cleanly without external timezone libraries.
+ */
+export function localToUtc(date: string, minutes: Minutes, timeZone: string): Date {
+  const [y, m, d] = date.split("-").map(Number);
+  const targetDayUtc = Date.UTC(y, m - 1, d);
+  let guess = targetDayUtc + minutes * 60_000;
+  for (let i = 0; i < 2; i++) {
+    const obs = localNow(timeZone, new Date(guess));
+    const [oy, om, od] = obs.date.split("-").map(Number);
+    const obsDayUtc = Date.UTC(oy, om - 1, od);
+    const diffMs = targetDayUtc - obsDayUtc + (minutes - obs.minutes) * 60_000;
+    if (diffMs === 0) break;
+    guess += diffMs;
+  }
+  return new Date(guess);
+}
