@@ -25,3 +25,5 @@ Notion pages touched:
 - Hub (new section "People-facing pages: are they current?" at the end): https://www.notion.so/3ff25c2ad4f081a5881bd1cda667d140
 
 Notes: board counts are from the board file (Ready 0, WEB-085 In Progress; the request said Ready, the file wins). r55 to r57 were already in the log. Live-deploy facts are from the request, not checked live. Pages rated: price sheet and pricing explainer out of date; leads dashboard partly; product document and video plan not checked. The Task Board and Action Board databases were not touched. Left: rewrite those pages (HQ queues). Log entries on the Notion page are not strictly in date order.
+
+**HQ review (2026-11-28): PASS** with 2 corrections made by HQ on the Live Status page.
