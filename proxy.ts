@@ -1,17 +1,43 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { isIndexable, requestHostname } from "@/lib/seo";
+import { isIndexable } from "@/lib/seo";
+import { listAllSlugs, listIndexableSlugs } from "@/lib/site/get-site";
+import { extractTenantSubdomain, requestHost, resolveHostRoute, rootDomainFromEnv } from "@/lib/site/host";
 
 /**
- * The test site (and any host that is not bookfront.ca) must not compete in Google.
- * HTML for public pages is prerendered as indexable; this header is the request-time noindex.
- * robots.txt and sitemap.xml apply the same rule in their own handlers.
+ * 1. Hostname routing (WEB-085 step 11): `<slug>.bookfront.ca` -> `/s/<slug>` for known slugs;
+ *    unknown subdomains get the normal Next.js 404. Apex `bookfront.ca` and reserved subdomains
+ *    (`www`, `test`, `bookfront-test`) stay untouched.
+ * 2. Search indexing (WEB-083 / WEB-085 step 7): non-live hosts (including `bookfront-test`,
+ *    localhost, preview/demo subdomains, and unknown subdomains) get `X-Robots-Tag: noindex, nofollow`.
+ *    Paid client subdomains flagged `indexable: true` omit the noindex header on live deploys.
  */
 export function proxy(request: NextRequest) {
-  const host = requestHostname(request.headers.get("x-forwarded-host"), request.headers.get("host"));
-  if (isIndexable({ requestHost: host })) return NextResponse.next();
-  const response = NextResponse.next();
-  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  const host = requestHost(request.headers.get("x-forwarded-host"), request.headers.get("host"));
+  const rootDomain = rootDomainFromEnv();
+  const knownSlugs = new Set(listAllSlugs());
+  const route = resolveHostRoute({ host, pathname: request.nextUrl.pathname, knownSlugs, rootDomain });
+
+  let response: NextResponse;
+  if (route.kind === "rewrite") {
+    const url = request.nextUrl.clone();
+    url.pathname = route.pathname;
+    response = NextResponse.rewrite(url);
+  } else if (route.kind === "not_found") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/not-found";
+    url.search = "";
+    response = NextResponse.rewrite(url);
+  } else {
+    response = NextResponse.next();
+  }
+
+  const sub = extractTenantSubdomain(host, rootDomain);
+  const indexableSubdomain = Boolean(sub && isIndexable() && listIndexableSlugs().includes(sub));
+  if (!indexableSubdomain && !isIndexable({ requestHost: host })) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
   return response;
 }
 

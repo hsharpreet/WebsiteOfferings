@@ -6,6 +6,8 @@ const en = {
   team: "Team",
   hours: "Hours",
   book: "Book",
+  call: "Call",
+  directions: "Directions",
   servicesTitle: "Services and prices",
   servicesLead: "Tap a service to see open times. Prices in Canadian dollars, before GST.",
   teamTitle: {
@@ -48,6 +50,8 @@ const fr: typeof en = {
   team: "Équipe",
   hours: "Heures",
   book: "Réserver",
+  call: "Appeler",
+  directions: "Itinéraire",
   servicesTitle: "Services et prix",
   servicesLead: "Touchez un service pour voir les heures libres. Prix en dollars canadiens, avant la TPS.",
   teamTitle: {
@@ -90,6 +94,8 @@ const es: typeof en = {
   team: "Equipo",
   hours: "Horario",
   book: "Reservar",
+  call: "Llamar",
+  directions: "Cómo llegar",
   servicesTitle: "Servicios y precios",
   servicesLead: "Toque un servicio para ver horarios libres. Precios en dólares canadienses, antes del GST.",
   teamTitle: {

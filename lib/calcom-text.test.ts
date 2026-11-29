@@ -1,12 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  CLIENT_CAL_SHOPS,
+  bookfrontCalShop,
   calText,
+  parseCalShopMapEnv,
   parseCalWebhook,
   processCalWebhook,
   signCalBody,
   verifyCalSignature,
   type CalDeps,
   type CalJob,
+  type CalShopConfig,
 } from "@/lib/calcom-text";
 
 const SLUGS = ["15min"];
@@ -153,5 +157,131 @@ describe("processCalWebhook", () => {
     const d = deps();
     await processCalWebhook(job({ lang: "fr" }), d);
     expect((d.send as ReturnType<typeof vi.fn>).mock.calls[0][1]).toContain("réservé");
+  });
+});
+
+describe("per-shop Cal.com webhook routing (WEB-085 step 16)", () => {
+  const SECOND_SHOP_BY_OWNER: CalShopConfig = {
+    id: "maple-fade",
+    shopName: "Maple Fade",
+    ownerKeys: ["owner@maplefade.test", "maplefade"],
+    senderEnvVar: "TWILIO_FROM_MAPLE_FADE",
+    bookingHost: "maple-fade.bookfront.ca",
+  };
+
+  const THIRD_SHOP_BY_SLUG: CalShopConfig = {
+    id: "pine-nails",
+    shopName: "Pine Nails",
+    eventSlugs: ["gel-manicure"],
+    senderEnvVar: "TWILIO_FROM_PINE_NAILS",
+    bookingHost: "pine-nails.bookfront.ca",
+  };
+
+  const SHOPS: CalShopConfig[] = [bookfrontCalShop(["15min"]), SECOND_SHOP_BY_OWNER, THIRD_SHOP_BY_SLUG];
+
+  it("keeps live 855 behaviour unchanged for Bookfront's own 15min event", async () => {
+    const parsed = parseCalWebhook(body({ organizer: { email: "harry@bookfront.ca", username: "bookfront" } }), SHOPS);
+    expect(parsed.kind).toBe("job");
+    if (parsed.kind !== "job") return;
+    expect(parsed.job.shop?.id).toBe("bookfront");
+    expect(parsed.job.shop?.isBookfrontCall).toBe(true);
+
+    const d = deps();
+    expect(await processCalWebhook(parsed.job, d)).toBe("sent");
+    expect(d.send).toHaveBeenCalledTimes(1);
+    const call = (d.send as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(call).toHaveLength(2); // No `from` override — uses TWILIO_FROM_NUMBER (855) directly.
+    expect(call[1]).toMatch(/^Bookfront: your call with Harry is booked:/);
+    expect(d.log).toHaveBeenCalledWith(expect.objectContaining({ kind: "calcom_booked" }));
+  });
+
+  it("matches a second shop by organizer email or username even when the event slug is 15min", () => {
+    const byEmail = parseCalWebhook(
+      body({ type: "15min", organizer: { email: "OWNER@MAPLEFADE.TEST" } }),
+      SHOPS,
+    );
+    expect(byEmail.kind === "job" && byEmail.job.shop?.id).toBe("maple-fade");
+
+    const byUsername = parseCalWebhook(
+      body({ type: "haircut", organizer: { username: "maplefade" } }),
+      SHOPS,
+    );
+    expect(byUsername.kind === "job" && byUsername.job.shop?.id).toBe("maple-fade");
+  });
+
+  it("matches a shop by event slug and ignores unmapped events", () => {
+    const bySlug = parseCalWebhook(body({ type: "gel-manicure" }), SHOPS);
+    expect(bySlug.kind === "job" && bySlug.job.shop?.id).toBe("pine-nails");
+
+    const unknown = parseCalWebhook(body({ type: "other-event", organizer: { email: "stranger@example.com" } }), SHOPS);
+    expect(unknown).toEqual({ kind: "ignore", reason: "event_type" });
+  });
+
+  it("formats second-shop texts with the shop's name in EN, FR and ES", () => {
+    const enBooked = calText("booked", "2026-11-27T00:00:00.000Z", "u1", "en", SECOND_SHOP_BY_OWNER);
+    expect(enBooked).toMatch(/^Maple Fade: your appointment is booked:/);
+    expect(enBooked).not.toContain("Harry");
+    expect(enBooked).not.toContain("Bookfront:");
+    expect(enBooked.length).toBeLessThanOrEqual(160);
+
+    const enCancel = calText("cancelled", "2026-11-27T00:00:00.000Z", "u1", "en", SECOND_SHOP_BY_OWNER);
+    expect(enCancel).toContain("Maple Fade: your appointment");
+    expect(enCancel).toContain("maple-fade.bookfront.ca");
+
+    for (const ev of ["booked", "rescheduled", "cancelled"] as const) {
+      expect(calText(ev, "2026-11-27T00:00:00.000Z", "u1", "fr", SECOND_SHOP_BY_OWNER)).toMatch(/^Maple Fade: votre rendez-vous/);
+      expect(calText(ev, "2026-11-27T00:00:00.000Z", "u1", "es", SECOND_SHOP_BY_OWNER)).toMatch(/^Maple Fade: su cita/);
+    }
+  });
+
+  it("sends from the second shop's resolved env sender and never falls back to 855 when unset", async () => {
+    const parsed = parseCalWebhook(body({ type: "gel-manicure" }), SHOPS);
+    expect(parsed.kind).toBe("job");
+    if (parsed.kind !== "job") return;
+
+    const fakeSender = "+14035550199";
+    const d = deps({
+      resolveSender: (envVar) => (envVar === "TWILIO_FROM_PINE_NAILS" ? fakeSender : undefined),
+    });
+    expect(await processCalWebhook(parsed.job, d)).toBe("sent");
+    expect(d.send).toHaveBeenCalledWith("+14035550123", expect.stringMatching(/^Pine Nails: your appointment is booked:/), fakeSender);
+    expect(d.log).toHaveBeenCalledWith(expect.objectContaining({ kind: "calcom_pine-nails_booked" }));
+
+    // Unconfigured sender env var -> skipped cleanly as no_sender; never calls send (never uses 855).
+    const missing = deps({ resolveSender: () => undefined });
+    expect(await processCalWebhook(parsed.job, missing)).toBe("no_sender");
+    expect(missing.send).not.toHaveBeenCalled();
+  });
+
+  it("parses CALCOM_SHOP_MAP safely and rejects raw phone numbers in senderEnvVar", () => {
+    const raw = JSON.stringify([
+      {
+        id: "second-shop",
+        shopName: "Second Shop",
+        ownerKeys: ["Owner@Second.test"],
+        senderEnvVar: "TWILIO_FROM_SECOND_SHOP",
+        bookingHost: "second-shop.bookfront.ca",
+      },
+      {
+        id: "bad-raw-number",
+        shopName: "Bad Shop",
+        eventSlugs: ["cut"],
+        senderEnvVar: "+14035550100",
+      },
+    ]);
+    const list = parseCalShopMapEnv(raw);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      id: "second-shop",
+      shopName: "Second Shop",
+      ownerKeys: ["owner@second.test"],
+      senderEnvVar: "TWILIO_FROM_SECOND_SHOP",
+      isBookfrontCall: false,
+    });
+    expect(parseCalShopMapEnv("not-json")).toEqual([]);
+    // No sender phone numbers committed in CLIENT_CAL_SHOPS.
+    for (const s of CLIENT_CAL_SHOPS) {
+      expect(s.senderEnvVar).toMatch(/^[A-Z][A-Z0-9_]*$/);
+    }
   });
 });

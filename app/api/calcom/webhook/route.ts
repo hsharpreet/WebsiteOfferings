@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { parseCalWebhook, processCalWebhook, verifyCalSignature } from "@/lib/calcom-text";
+import { getCalShops, parseCalWebhook, processCalWebhook, verifyCalSignature } from "@/lib/calcom-text";
 import { liveCalDeps } from "@/lib/calcom-text-server";
 
 /**
- * Cal.com webhook (BOOKING_CREATED / RESCHEDULED / CANCELLED) -> a text from Bookfront's Twilio number.
+ * Cal.com webhook (BOOKING_CREATED / RESCHEDULED / CANCELLED) -> a text from the matched shop's Twilio sender.
  * https://bookfront.ca/api/calcom/webhook. Signed with CALCOM_WEBHOOK_SECRET (X-Cal-Signature-256).
- * Only Bookfront's own call event types (CALCOM_EVENT_SLUGS) get a text. Never returns the secret.
+ * Bookfront's own call events (CALCOM_EVENT_SLUGS) keep the live 855 sender and wording; client shops
+ * match by Cal.com event owner or slug via `getCalShops()` (lib/calcom-text.ts). Never returns the secret.
  */
 export async function POST(req: NextRequest) {
   const secret = process.env.CALCOM_WEBHOOK_SECRET;
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "bad_json" }, { status: 400 });
   }
-  const parsed = parseCalWebhook(body);
+  const parsed = parseCalWebhook(body, getCalShops());
   if (parsed.kind === "ignore") return NextResponse.json({ ok: true, ignored: parsed.reason });
   try {
     const outcome = await processCalWebhook(parsed.job, liveCalDeps());

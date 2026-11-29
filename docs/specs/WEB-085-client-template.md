@@ -65,14 +65,14 @@ Highest priority first. Each is 15–30 minutes unless marked. **(O)** = needs t
 - [ ] 10. Deploy: test site first, then live, smoke test, per `docs/16-deploy.md`. Client site live at `bookfront.ca/s/<slug>`. (HQ/lead; **O** approves the live deploy)
 
 ### Phase 2: free subdomain and own domain
-- [ ] 11. Hostname routing: `proxy.ts` rewrites `<slug>.bookfront.ca` to `/s/<slug>` for known slugs; unit test for host parsing (reserved: `www`, `test`, `bookfront-test`). (lead, since `proxy.ts` is root config; `proxy.ts`, `lib/site/host.ts`)
+- [x] 11. (Run 67) Hostname routing: `proxy.ts` rewrites `<slug>.bookfront.ca` to `/s/<slug>` for known slugs; unknown subdomains rewrite to `/not-found` (normal 404); unit tests for host parsing (reserved: `www`, `test`, `bookfront-test`, apex untouched, ports/uppercase) and proxy noindex rules. (lead, since `proxy.ts` is root config; `proxy.ts`, `lib/site/host.ts`, `lib/site/host.test.ts`, `tests/unit/proxy.test.ts`)
 - [ ] 12. **(O) DNS:** add wildcard `*.bookfront.ca` on Cloudflare and confirm SSL (touches DNS: owner does or approves). 15 min.
 - [ ] 13. Own domain runbook: Cloudflare for SaaS custom hostname (or client CNAME), certificate check, canonical URL; add to `DELIVERY.md`. **(O)** per client, owner or client does the DNS. (lead)
 
 ### Phase 3: Booking client (Website + Booking)
-- [ ] 14. `bookingUrl` wired: header "Book" button and `MobileBookBar` link to the client's Cal.com event (new tab, no embed); if absent, today's call/directions fallback. Tests. (frontend-dev; `components/site/MobileBookBar.tsx`, `SiteHeader.tsx`)
+- [x] 14. (Run 67) `bookingUrl` wired: header "Book" button and `MobileBookBar` (plus `SimpleSitePage`) open the client's Cal.com link in a new tab (`rel="noopener"`); if absent on a client site, call/directions fallback (demos keep the interactive `BookingSheet`). EN/FR/ES labels (`lib/i18n/chrome.ts`), 44 px mobile tap targets. Tests in `lib/site/booking-action.test.ts` and `tests/unit/site-booking-buttons.test.ts`. (frontend-dev; `components/site/MobileBookBar.tsx`, `SiteHeader.tsx`, `SimpleSitePage.tsx`, `lib/site/booking-action.ts`)
 - [ ] 15. **(O) Cal.com for the client:** create the account/team seat, one event per service (duration and buffer from intake), Phone required, connect their Google Calendar, copy the event link into the intake. 30 to 60 min per client.
-- [ ] 16. Webhook per shop: in `app/api/calcom/webhook/route.ts` look up shop name and sender by Cal.com event owner or slug (config map in `lib/calcom-text.ts` data), so texts say the shop's name; tests with a second shop. (backend-dev)
+- [x] 16. (Run 67) Webhook per shop: `app/api/calcom/webhook/route.ts` uses `getCalShops()` (`lib/calcom-text.ts`) to resolve shop name and `senderEnvVar` by Cal.com event owner or slug (`CLIENT_CAL_SHOPS` + optional `CALCOM_SHOP_MAP`, no numbers in git; live 855 Bookfront call events unchanged; missing client sender skips as `no_sender` instead of falling back to 855); tests with a second shop in `lib/calcom-text.test.ts`. (backend-dev)
 - [ ] 17. **(O) Texts sender:** per D-008, buy and verify one number in the shop's name (Twilio toll-free per shop, or VoIP.ms only after their written yes). Store `smsSenderName` and the number in server config, never in git. Verification can take days: start on payment day.
 - [ ] 18. Reminders per shop: confirm `app/api/cron/reminders/route.ts` reads the shop name and sender; add a test with two shops. (backend-dev)
 

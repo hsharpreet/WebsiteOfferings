@@ -15,7 +15,8 @@ export function liveCalDeps(): CalDeps {
     setStatus: async (key, status) => {
       await dbUpdate("calcom_text_events", `event_key=eq.${enc(key)}`, { status });
     },
-    send: sendSms,
+    send: (to, body, from) => sendSms(to, body, from),
+    resolveSender: (envVar) => process.env[envVar]?.trim() || undefined,
     log: async (row) => {
       await dbInsert("sms_log", { ...row, provider: "twilio" });
     },

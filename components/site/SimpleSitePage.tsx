@@ -1,8 +1,9 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { BookButton, BookingProvider } from "@/components/booking/BookingContext";
+import { BookButton, BookingProvider, type BookingPreset } from "@/components/booking/BookingContext";
 import { DemoPortalTop } from "@/components/site/DemoPortalTop";
+import { safeBookingUrl } from "@/lib/site/booking-action";
 import { readableAccent, textOn } from "@/lib/site/contrast";
 import { openStatus } from "@/lib/site/open-status";
 import type { SimpleLook, TenantSite, Weekday } from "@/lib/site/types";
@@ -45,7 +46,8 @@ export function SimpleSitePage({ site }: { site: TenantSite & { simple: SimpleLo
       <MobileBar site={site} />
     </div>
   );
-  return look.booking ? <BookingProvider site={site}>{page}</BookingProvider> : page;
+  const needsDemoSheet = !safeBookingUrl(site.bookingUrl) && look.booking && site.isDemo;
+  return needsDemoSheet ? <BookingProvider site={site}>{page}</BookingProvider> : page;
 }
 
 type Props = { site: TenantSite & { simple: SimpleLook } };
@@ -85,9 +87,42 @@ const wordsFor = (look: SimpleLook) => WORDS[look.lang ?? "en"];
 const telHref = (phone: string) => `tel:+1${phone.replace(/\D/g, "").slice(-10)}`;
 const dirHref = (q: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
 
-/** The main call to action: book online, or call when the shop does not take bookings. */
+/** Booking CTA inside the simple template: external Cal.com link when set, else demo sheet when `isDemo`. */
+function SimpleBookCta({
+  site,
+  className = "ss-btn",
+  preset,
+  children,
+}: Props & { className?: string; preset?: BookingPreset; children: ReactNode }) {
+  const bookingUrl = safeBookingUrl(site.bookingUrl);
+  if (bookingUrl) {
+    return (
+      <a className={className} href={bookingUrl} target="_blank" rel="noopener">
+        {children}
+      </a>
+    );
+  }
+  return (
+    <BookButton className={className} preset={preset}>
+      {children}
+    </BookButton>
+  );
+}
+
+/** True when the simple site should show booking buttons (either external bookingUrl or demo sheet). */
+function hasSimpleBooking(site: TenantSite & { simple: SimpleLook }): boolean {
+  return Boolean(safeBookingUrl(site.bookingUrl)) || (site.simple.booking && site.isDemo);
+}
+
+/** The main call to action: book online (Cal.com or demo sheet), or call when absent. */
 function MainAction({ site, className = "ss-btn", children }: Props & { className?: string; children?: ReactNode }) {
-  if (site.simple.booking) return <BookButton className={className}>{children ?? site.content.hero.ctaLabel}</BookButton>;
+  if (hasSimpleBooking(site)) {
+    return (
+      <SimpleBookCta site={site} className={className}>
+        {children ?? site.content.hero.ctaLabel}
+      </SimpleBookCta>
+    );
+  }
   return (
     <a className={className} href={telHref(site.content.contact.phone)}>
       {children ?? site.content.hero.ctaLabel}
@@ -97,6 +132,7 @@ function MainAction({ site, className = "ss-btn", children }: Props & { classNam
 
 function Header({ site }: Props) {
   const w = wordsFor(site.simple);
+  const canBook = hasSimpleBooking(site);
   return (
     <header className="ss-header">
       <div className="ss-wrap ss-header-row">
@@ -105,12 +141,12 @@ function Header({ site }: Props) {
           {site.wordmark}
         </a>
         <nav className="ss-nav" aria-label="Sections">
-          <a href="#services">{site.simple.booking ? w.treatments : w.shop}</a>
+          <a href="#services">{canBook ? w.treatments : w.shop}</a>
           <a href="#about">{w.about}</a>
           <a href="#visit">{w.visit}</a>
           {site.simple.altLangHref && <a href={site.simple.altLangHref} lang={site.simple.lang === "fr" ? "en" : "fr"}>{w.other}</a>}
         </nav>
-        <MainAction site={site} className="ss-btn ss-btn-sm">{site.simple.booking ? w.book : w.call}</MainAction>
+        <MainAction site={site} className="ss-btn ss-btn-sm">{canBook ? w.book : w.call}</MainAction>
       </div>
     </header>
   );
@@ -205,8 +241,8 @@ function ServicesGrid({ site }: Props) {
               <p>{s.blurb}</p>
               <div className="ss-card-foot">
                 <span className="ss-price">{price(look, s.priceCents)}</span>
-                {look.booking && (
-                  <BookButton className="ss-link" preset={{ serviceId: s.id }}>{w.bookArrow}</BookButton>
+                {hasSimpleBooking(site) && (
+                  <SimpleBookCta site={site} className="ss-link" preset={{ serviceId: s.id }}>{w.bookArrow}</SimpleBookCta>
                 )}
               </div>
             </article>
@@ -232,8 +268,8 @@ function TeamRow({ site }: Props) {
                 <strong>{p.name}</strong>
                 <span className="ss-muted">{p.role}</span>
                 {p.bio && <p>{p.bio}</p>}
-                {site.simple.booking && (
-                  <BookButton className="ss-link" preset={{ staffId: p.id }}>{w.bookWith(p.name)}</BookButton>
+                {hasSimpleBooking(site) && (
+                  <SimpleBookCta site={site} className="ss-link" preset={{ staffId: p.id }}>{w.bookWith(p.name)}</SimpleBookCta>
                 )}
               </div>
             </div>
@@ -307,8 +343,8 @@ function VisitBlock({ site }: Props) {
           )}
           <div className="ss-actions">
             <a className="ss-btn" href={dirHref(contact.mapQuery)} target="_blank" rel="noopener noreferrer">{w.directions}</a>
-            {site.simple.booking ? (
-              <BookButton className="ss-btn ss-btn-ghost">{w.bookOnline}</BookButton>
+            {hasSimpleBooking(site) ? (
+              <SimpleBookCta site={site} className="ss-btn ss-btn-ghost">{w.bookOnline}</SimpleBookCta>
             ) : (
               <a className="ss-btn ss-btn-ghost" href={telHref(contact.phone)}>{w.callNum(contact.phone)}</a>
             )}
@@ -342,10 +378,10 @@ function MobileBar({ site }: Props) {
   return (
     <div className="ss-mobilebar">
       <a className="ss-btn ss-btn-ghost" href={telHref(site.content.contact.phone)}>{w.call}</a>
-      {site.simple.booking ? (
-        <BookButton className="ss-btn">{w.bookOnline}</BookButton>
+      {hasSimpleBooking(site) ? (
+        <SimpleBookCta site={site} className="ss-btn">{w.bookOnline}</SimpleBookCta>
       ) : (
-        <a className="ss-btn" href={dirHref(site.content.contact.mapQuery)} target="_blank" rel="noopener noreferrer">{w.directionsShort}</a>
+        <a className="ss-btn" href={dirHref(site.content.contact.mapQuery)} target="_blank" rel="noopener">{w.directionsShort}</a>
       )}
     </div>
   );

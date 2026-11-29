@@ -17,3 +17,31 @@
 - Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+Done, not deployed, no DNS / Cal.com / Twilio changes, no live texts.
+
+**Changed**
+- **Step 11 (hostname routing):**
+  - `lib/site/host.ts` + `lib/site/host.test.ts`: host normalization (uppercase, ports, trailing dots, comma-separated `X-Forwarded-Host`), `extractTenantSubdomain` (reserved: `www`, `test`, `bookfront-test`; apex `bookfront.ca` untouched; multi-level/invalid/lookalike hosts ignored), and `resolveHostRoute`.
+  - `proxy.ts` + `tests/unit/proxy.test.ts`: rewrites `<known-slug>.bookfront.ca/` → `/s/<slug>` (preserving query params), rewrites unknown subdomains to `/not-found` (normal Next.js 404, never Bookfront's homepage), leaves apex and reserved hosts untouched, and keeps `X-Robots-Tag: noindex, nofollow` on all non-live / preview / unknown / test hosts (only paid `indexable: true` subdomains on a live env omit `X-Robots-Tag`).
+- **Step 14 (`bookingUrl` wired):**
+  - `lib/i18n/chrome.ts`: added EN/FR/ES `call` ("Call" / "Appeler" / "Llamar") and `directions` ("Directions" / "Itinéraire" / "Cómo llegar") alongside `book` ("Book" / "Réserver" / "Reservar").
+  - `lib/site/booking-action.ts` + `lib/site/booking-action.test.ts`: validates http(s) `bookingUrl` (rejects unsafe schemes), builds `tel:` and Google Maps directions fallback URLs, and resolves `booking_url` vs `demo_sheet` vs `fallback`.
+  - `components/site/SiteHeader.tsx`, `components/site/MobileBookBar.tsx`, `components/site/SimpleSitePage.tsx`, and `tests/unit/site-booking-buttons.test.ts`: header "Book" button and `MobileBookBar` (plus `SimpleSitePage` booking CTAs) open `site.bookingUrl` in a new tab (`target="_blank" rel="noopener"`) with 44 px (`h-11`) mobile tap targets; when `bookingUrl` is absent on a client site, header falls back to Call (or Directions) and `MobileBookBar` falls back to equal-width Call + Directions (380 px friendly in EN/FR/ES); demo sites without `bookingUrl` keep the interactive `BookingSheet`.
+- **Step 16 (per-shop Cal.com webhook):**
+  - `lib/calcom-text.ts` + `lib/calcom-text.test.ts`: added `CalShopConfig`, `CLIENT_CAL_SHOPS` data map, optional server-only `CALCOM_SHOP_MAP` parser (rejects raw numbers in `senderEnvVar`), `findCalOwners`, `resolveCalShop` (matches client shops by event owner or slug before Bookfront's default slug), EN/FR/ES client-shop appointment texts starting with `<shopName>:`, and `no_sender` guard so a client shop without its sender env var never falls back to Bookfront's 855 number. Bookfront's own 855 call events keep their exact wording, 2-arg `send`, and `calcom_<event>` log kind.
+  - `lib/sms.ts`: added optional `fromOverride` to `sendSms` (explicit override never falls back to `TWILIO_FROM_NUMBER`).
+  - `lib/calcom-text-server.ts`, `app/api/calcom/webhook/route.ts`: wired `getCalShops()`, `resolveSender`, and per-shop `from`.
+  - `.env.example`: documented optional `CALCOM_SHOP_MAP` (env var names only, no numbers).
+- **Docs:** ticked steps 11, 14, 16 in `docs/specs/WEB-085-client-template.md`; updated `docs/STATUS.md` and `docs/BOARD.md`.
+
+**Checked**
+- `npm run lint` — 0 errors, 0 warnings.
+- `npm run typecheck` — clean (`next typegen && tsc --noEmit`).
+- `npm test` — 67 files, 685 tests passed (+34 new tests covering host parsing, proxy rewrites/noindex, EN/FR/ES bookingUrl + fallback logic and SSR markup, and multi-shop Cal.com webhook routing/formatting/sender guard).
+- `npm run build` — green (69 routes + Proxy).
+
+**What's left**
+- Browser visual check at 380 px for `SiteHeader` and `MobileBookBar` (no dev server run here).
+- Deploy (test then live) and owner wildcard DNS `*.bookfront.ca` (step 12) when ready for subdomains.
+- Next WEB-085 steps: step 8 (`scripts/draft-copy.mjs`, paid Haiku call), step 18 (reminders per shop), step 19 (`scripts/new-retell-kb.mjs`), step 21 (`ai_lines` shop lookup), plus owner steps.

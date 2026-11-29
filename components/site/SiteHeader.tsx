@@ -5,6 +5,7 @@ import { motion, useMotionTemplate, useMotionValue, useScroll, useTransform } fr
 import { BookButton } from "@/components/booking/BookingContext";
 import { useSiteChrome } from "@/lib/i18n/context";
 import { useDemoTopHeight } from "@/components/site/DemoPortalTop";
+import { resolveSiteActions } from "@/lib/site/booking-action";
 import type { TenantSite } from "@/lib/site/types";
 
 /** Header background RGB, derived per-kind so light themes get a matching frosted bar. */
@@ -25,6 +26,7 @@ function headerBorderRgb(kind: TenantSite["kind"]) {
 /** Floating glass bar. It frosts over as you leave the hero and clears when you return to the top. */
 export function SiteHeader({ site }: { site: TenantSite }) {
   const chrome = useSiteChrome();
+  const actions = resolveSiteActions(site, chrome);
   const links = [
     { href: "#services", label: chrome.services },
     { href: "#team", label: chrome.team },
@@ -56,7 +58,7 @@ export function SiteHeader({ site }: { site: TenantSite }) {
       >
         <motion.a
           href="#top"
-          className="mr-auto font-[family-name:var(--font-display)] text-base font-bold tracking-tight text-ice no-underline"
+          className="mr-auto min-w-0 truncate font-[family-name:var(--font-display)] text-base font-bold tracking-tight text-ice no-underline"
           style={{ opacity: wordmarkOpacity }}
         >
           {site.wordmark}
@@ -73,7 +75,28 @@ export function SiteHeader({ site }: { site: TenantSite }) {
             </li>
           ))}
         </ul>
-        <BookButton className="btn btn-primary h-10 min-h-0 px-4 text-sm">{chrome.book}</BookButton>
+        {actions.mode === "booking_url" ? (
+          <a
+            href={actions.header.href}
+            target="_blank"
+            rel="noopener"
+            className="btn btn-primary h-11 min-h-0 shrink-0 px-4 text-sm"
+          >
+            {actions.header.label}
+          </a>
+        ) : actions.mode === "demo_sheet" ? (
+          <BookButton className="btn btn-primary h-11 min-h-0 shrink-0 px-4 text-sm">
+            {actions.headerLabel}
+          </BookButton>
+        ) : actions.header ? (
+          <a
+            href={actions.header.href}
+            {...(actions.header.newTab ? { target: "_blank", rel: "noopener" } : {})}
+            className="btn btn-primary h-11 min-h-0 shrink-0 px-4 text-sm"
+          >
+            {actions.header.label}
+          </a>
+        ) : null}
       </motion.nav>
     </motion.header>
   );

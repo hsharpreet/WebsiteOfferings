@@ -32,10 +32,11 @@ export function isSmsConfigured(): boolean {
   return Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER);
 }
 
-export async function sendSms(to: string, body: string): Promise<SmsResult> {
+export async function sendSms(to: string, body: string, fromOverride?: string): Promise<SmsResult> {
   const sid = process.env.TWILIO_ACCOUNT_SID;
   const token = process.env.TWILIO_AUTH_TOKEN;
-  const from = process.env.TWILIO_FROM_NUMBER;
+  // When a caller passes an explicit sender (e.g. a client shop), never silently fall back to Bookfront's 855.
+  const from = fromOverride !== undefined ? fromOverride.trim() : process.env.TWILIO_FROM_NUMBER;
   if (!sid || !token || !from) return { ok: false, error: "not_configured" };
   if (!normalisePhone(to)) return { ok: false, error: "bad_number" };
   try {
