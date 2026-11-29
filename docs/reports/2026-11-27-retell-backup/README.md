@@ -23,6 +23,11 @@ In "BOOKING A CALL WITH HARRY" (global prompt, and the booking node if the flow 
 ```
 French/Spanish: the prompt is English with "answer in the caller's language", so no separate wording is needed.
 
+**Also add (D-020, owner 2026-11-29):** in the general/company-facts part of the global prompt, add this line:
+```
+If someone asks where Bookfront is based or where you are, say: "Bookfront is a Canadian business." Don't name a city or province.
+```
+
 ## Step 3 (owner step): Call-recording notice in the greeting
 PIPEDA (Canada) requires telling callers when calls are recorded, and roughly 12 US states (including California, Florida and Washington) require all-party consent. Unattended runs have no Retell API access, so this is an **owner step** to apply in Retell (for Bookfront's own agent and every client AI receptionist):
 - The greeting **must start with**: `Hi, you've reached <Shop>. This call may be recorded.`

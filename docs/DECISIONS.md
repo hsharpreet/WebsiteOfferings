@@ -16,13 +16,15 @@ Format (agents copy this exactly):
 
 ## Open
 
+## Decided
+
 ### D-020 What does the AI receptionist say about texts on a phone booking, and "Alberta-built" vs the Laval, QC address? (run 65)
 - Asked: 2026-11-29 by frontend-dev (run 65)
 - Context: `/messaging` only describes opt-in for web boxes (sign-up form, demo call, shop booking page). It says nothing about consent on a phone call to the 855 line, so the FAQ now says booking texts need opt-in and links to `/messaging`. The home trust line says "Alberta-built" (EN/FR/ES) while the footer, Privacy, Terms and `/messaging` show 10 Rue D'Edimbourg, Laval, QC.
 - Options: A) Keep both; add a call-flow consent sentence to `/messaging` once Retell asks the caller aloud · B) Change "Alberta-built" to "Proudly Canadian" (already used on the site) · C) Keep as is
 - Recommendation: B for the trust line, A for the call flow. Not changed in this run.
+- Answer: 2026-11-29, owner on Telegram (msg 554, said "D-025", speech-to-text for D-020): "how about agent say Canadian business? For us, we will keep Alberta because the business we scrap for leads are mostly local" → Site keeps "Alberta-built" (option C for the trust line). The AI receptionist describes Bookfront as "a Canadian business" when asked where we are. Call-flow consent sentence (A) stays open until Retell asks callers aloud.
 
-## Decided
 
 ### D-019 For client 4 onward, hosted Cal.com Teams, or a copy we run ourselves? (card WEB-090)
 - Asked: 2026-11-26 by market-researcher (run 50)
