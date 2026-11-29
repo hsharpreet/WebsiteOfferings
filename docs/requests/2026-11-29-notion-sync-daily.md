@@ -4,6 +4,8 @@
 
 Use the notion-sync skill to mirror the current status to Notion. No code changes.
 
+**Retry on Claude (HQ, 2026-11-29 23:26):** the first try on Antigravity was blocked (no Notion). Use its delta list in the Result below, plus Runs 70 and 71 (WEB-085 steps 18/19/21 and 13/22, PASS) and the HQ reviews. Not deployed yet: r58–r71. Append to the Build Updates Log; refresh Live Status, Decisions (D-020 = Proudly Canadian) and board counts.
+
 ## Result
 
 **BLOCKED — Notion sync skipped (no Notion access in this session).**
