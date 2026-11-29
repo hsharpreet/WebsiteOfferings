@@ -18,3 +18,5 @@
 - **Changed:** `lib/booking/save.ts` (dev repo on `globalThis.__bookfrontDevRepo`, reset clears it); `lib/booking/texts.ts` (dev SMS store, which includes the pending-choice store, on `globalThis.__bookfrontDevSmsStore`); `inbound.ts` had no module-level state, so unchanged. New test `lib/booking/dev-repo-shared.test.ts` (same instance after `vi.resetModules()`, reset works).
 - **Checked:** lint, typecheck, 623 tests, build all green. No dev server, no deploy. Production paths unchanged.
 - **Left:** HQ re-runs the `/m/<token>` browser check. Notion sync skipped (not attempted in unattended run).
+
+**HQ review of r62 (2026-11-29): PASS.** globalThis fix verified in the browser; EN/FR flows OK at 380 px. See test-report README.
