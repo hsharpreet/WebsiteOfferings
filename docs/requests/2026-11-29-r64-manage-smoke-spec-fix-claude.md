@@ -18,3 +18,9 @@
 - Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+## Result
+
+- Changed: `tests/smoke/manage-page.spec.ts` only (networkidle waits, `main`-scoped button queries, one seed booking, stops on 429, header note on `too_many`). `data-ready` not added (would need component state). `docs/STATUS.md` updated.
+- Checked: lint, typecheck and unit tests green. The Playwright spec was NOT run (no dev server allowed).
+- Left: HQ re-runs the spec against a dev server with BOOKING_SAVE_ENABLED=true. Notion sync skipped.
