@@ -22,6 +22,14 @@ import { useLocalNow } from "@/lib/time/use-clock";
  */
 const HEX = /^[0-9a-f]{6}$/i;
 
+// SMS opt-in box (Twilio rejected an opt-in that "appears pre-selected"). Unchecked must read as
+// EMPTY in any browser or screenshot: white inside, dark border. Checked: accent fill + white tick.
+export const SMS_OPTIN_BOX_CLASS =
+  "mt-0.5 size-6 shrink-0 cursor-pointer appearance-none rounded-md border-2 border-slate-700 bg-white bg-center bg-no-repeat " +
+  "checked:border-[var(--bf-accent)] checked:bg-[var(--bf-accent)] " +
+  "checked:bg-[url('data:image/svg+xml;utf8,<svg_xmlns=%27http://www.w3.org/2000/svg%27_viewBox=%270_0_16_16%27><path_d=%27M3.5_8.5l3_3_6-7%27_stroke=%27white%27_stroke-width=%272.2%27_fill=%27none%27_stroke-linecap=%27round%27_stroke-linejoin=%27round%27/></svg>')] " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
+
 export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: (payload: BookingPayload) => void }) {
   const params = useSearchParams();
   const langParam = params.get("lang");
@@ -287,7 +295,7 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
               name="smsOptIn"
               checked={smsOptIn}
               onChange={(e) => setSmsOptIn(e.target.checked)}
-              className="mt-0.5 size-6 shrink-0 accent-[var(--bf-accent)]"
+              className={SMS_OPTIN_BOX_CLASS}
             />
             <span>{bookingSmsConsentText(locale, site.name)}</span>
           </label>

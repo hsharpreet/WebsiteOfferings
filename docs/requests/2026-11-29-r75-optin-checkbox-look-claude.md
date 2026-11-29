@@ -16,3 +16,7 @@
 - Update `docs/STATUS.md` and the Result below.
 
 ## Result
+- `components/booking/EmbedBooking.tsx`: opt-in checkbox drawn explicitly via exported `SMS_OPTIN_BOX_CLASS`: `appearance-none size-6 rounded-md bg-white border-2 border-slate-700` unchecked; checked = accent fill + accent border + inline SVG white tick; `cursor-pointer`; visible focus ring. Still a real `<input type="checkbox" name="smsOptIn">`, same label, text, default (unticked) and consent logic. Tap target is the whole label row.
+- `IntakeForm` and `BookingSheet` already share the hand-drawn `.sms-optin-box` CSS (white, dark border), so no change there.
+- Test added in `lib/booking/sms-consent.test.ts` (bg-white + dark border classes, default unticked).
+- Checks: lint, typecheck, test (732 pass), build all green. Not viewed in a real browser; check /book/royal-fades after HQ deploys. Not deployed.

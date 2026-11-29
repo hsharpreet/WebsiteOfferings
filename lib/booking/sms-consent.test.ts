@@ -75,6 +75,17 @@ describe("the /book form", () => {
     expect(src).toContain("smsConsent: buildSmsConsent(smsOptIn, locale)");
     expect(src).toContain("if (!(nameOk && phoneOk && emailOk)) return;");
   });
+
+  it("draws the unchecked box white with a dark border (run 75)", () => {
+    const m = src.match(/SMS_OPTIN_BOX_CLASS =([\s\S]*?);\n/);
+    const cls = (m?.[1] ?? "").replace(/["+\s]+/g, " ");
+    for (const c of ["appearance-none", "size-6", "rounded-md", "bg-white", "border-2", "border-slate-700", "cursor-pointer", "focus-visible:outline-2"]) {
+      expect(cls).toContain(` ${c} `.trimStart().replace(/ $/, ""));
+    }
+    expect(src).toContain("className={SMS_OPTIN_BOX_CLASS}");
+    expect(src).not.toMatch(/type="checkbox"[^>]*\bchecked(?!=\{smsOptIn\})/);
+    expect(src).toContain("useState(false)");
+  });
 });
 
 describe("opt-in legal line (run 74)", () => {
