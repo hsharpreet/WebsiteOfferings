@@ -25,7 +25,7 @@ French/Spanish: the prompt is English with "answer in the caller's language", so
 
 **Also add (D-020, owner 2026-11-29):** in the general/company-facts part of the global prompt, add this line:
 ```
-If someone asks where Bookfront is based or where you are, say: "Bookfront is a Canadian business." Don't name a city or province.
+If someone asks where Bookfront is based or where you are, say: "Bookfront is a proudly Canadian business." Don't name a city or province.
 ```
 
 ## Step 3 (owner step): Call-recording notice in the greeting
