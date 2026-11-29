@@ -19,3 +19,25 @@
 - Update `docs/STATUS.md` and the Result below with the 3 Notion URLs.
 
 ## Result
+
+**Done (docs only, no code, no board moves).**
+
+Notion (under the hub, new "Guides for calls" page: https://app.notion.com/p/42725c2ad4f081c6be78e5a6df4a74d3):
+1. How Bookfront works (5-minute read): https://app.notion.com/p/42725c2ad4f081e5aeabeb6b8ec4d256
+2. Call script: https://app.notion.com/p/42725c2ad4f081229c99e888973f6a0c
+3. Common questions and answers (18): https://app.notion.com/p/42725c2ad4f08163aee9fca41d260e15
+
+Markdown copies: `docs/guides/calls/01-how-bookfront-works.md`, `02-call-script.md`, `03-common-questions.md`. Each starts with "Last checked against bookfront.ca: 2026-11-28".
+
+How checked: read `docs/22-call-cheat-sheet.md`, PROJECT.md, D-005, and fetched live bookfront.ca, /pricing, /ai-receptionist, /messaging, /what-you-get, /refund and /support. The live site won on conflicts. No tests run (docs only).
+
+Choices made:
+- Plan names follow the live site ("Custom Website + Booking"), not D-005's "Online Booking"; the guide describes it as online booking in plain words.
+- Calls at once: 2 (live pricing page agrees with the cheat sheet).
+- Not stated on the site, so the guides say "check with Harpreet": consent law detail, languages switched mid-call, keeping an existing site, what happens to calls outside AI hours.
+
+Left for the owner:
+- Site conflict: the AI receptionist FAQ says callers agree to booking texts by booking; /messaging says it is an empty-by-default checkbox. Guide avoids the claim; please fix the site wording.
+- Phone numbers differ by page (home (855) 772-2650, pricing 403-713-1007); both listed.
+- Footer address is Laval, QC while copy says Alberta-built.
+- The hub's older pages (price sheet, pricing year 1/2) are still out of date; not touched.
