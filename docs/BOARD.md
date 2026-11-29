@@ -88,6 +88,7 @@ kanban-plugin: basic
 
 ## Done
 
+- [x] WEB-095 [research] Four more RTX 5090 jobs for Bookfront — 2026-11-29 (run 72, Grok). One recommendation each: Qwen-Image-Edit-2511 for real shop photos, Ollama + Qwen3-30B-A3B-Instruct-2507 for night drafts, faster-whisper large-v3 for a Monday call review, BiRefNet + Real-ESRGAN + vtracer for logos. Nothing installed. Note: `docs/research/2026-11-29-pc-uses.md`
 - [x] WEB-086 Side-by-side pricing questions answered 2026-11-27: D-016 = A (keep $1,000 + $130), D-017 = A (keep $52). Nothing to build; no price change — 2026-11-28
 - [x] WEB-092 [research] How Bookfront sends booking texts for many shops — 2026-11-26 (run 52, Grok). One new Twilio toll-free, verified once as Bookfront, shared by every shop. Not the live 855, not a number per shop, not a short code, not a pool of random numbers, not VoIP.ms. No price change. Note: `docs/research/2026-11-27-sms-senders.md`. Docs only.
 - [x] WEB-075 [research] Best VoIP.ms calling setup for MacBook Pro + iPad Pro (no personal Android) — 2026-11-25 (run 30, Antigravity). Explained why only Mac rang (one registration per VoIP.ms account/sub-account), wrote 7-step Recommended setup with exact portal steps (2 free sub-accounts + Vancouver POP + Ring Group + Voicemail-to-email failovers), compared iPad/Mac apps (push, CallKit, price, `tel:` link limits), Canadian CNAM reality, call recording options + Canada rule link, and headset tip. Note: `docs/research/2026-11-25-calling-setup.md`. Docs only; no app code changed.

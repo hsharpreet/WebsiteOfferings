@@ -18,3 +18,8 @@ HP Omen 45L, RTX 5090 32 GB, 64 GB RAM, Windows (Home). Reached from HQ over SSH
 - Research only: no installs, no downloads of models, no sign-ups, no API calls to Retell. Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+- Wrote `docs/research/2026-11-29-pc-uses.md`. One recommendation each: (c) Qwen-Image-Edit-2511 on the client's own photos, FLUX.2 klein 4B only for a captioned illustration; (d) Ollama per user, Qwen3-30B-A3B-Instruct-2507, drafts only; (e) Retell transcript first, faster-whisper large-v3 on French, Spanish, unhappy, or failed calls, 90-day Retell retention; (f) BiRefNet, Real-ESRGAN portable zip, vtracer. BRIA RMBG and klein 9B called out as non-commercial.
+- Board: WEB-095 marked done in `docs/BOARD.md` (research only). `docs/STATUS.md` next-step line points at the note. No app code, no install, no download, no Retell API call.
+- Checked by reading the model cards, licence files, Ollama's Windows page, and Retell's Get Call / list-calls / retention docs. Lint 0, typecheck clean, 728 tests pass (71 files). No app file changed.
+- Left for HQ, when someone is at the PC: the install steps in the note, as `hqagent`. Left for the owner: Retell retention 90 days, and the recording sentence in the greeting (already an open owner step). The hero still shows Unsplash until a later change reads `public/clients/<slug>/`.
