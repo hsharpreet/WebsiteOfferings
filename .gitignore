@@ -77,4 +77,7 @@ realcustomer/
 # night-shift scratch file for backup AI tools
 .night-shift-task.md
 
+# generated Retell knowledge bases (a real client's public phone must not be committed)
+docs/playbook/generated/
+
 test-results/

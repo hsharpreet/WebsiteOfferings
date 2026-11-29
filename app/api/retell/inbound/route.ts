@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { handleInboundCall } from "@/lib/ai-concurrency/handle";
-import { isChatInbound, parseInbound, verifyRetellSignature } from "@/lib/ai-concurrency/logic";
+import { chatInboundBody, isChatInbound, parseChatToNumber, parseInbound, verifyRetellSignature } from "@/lib/ai-concurrency/logic";
 import { fallbackApplier, getLedger } from "@/lib/ai-concurrency/server";
 
 /**
@@ -25,7 +25,18 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "bad_json" }, { status: 400 });
   }
-  if (isChatInbound(payload)) return NextResponse.json({ chat_inbound: {} });
+  if (isChatInbound(payload)) {
+    // Texts do not take a call slot. Unknown number keeps the empty body.
+    const to = parseChatToNumber(payload);
+    if (!to) return NextResponse.json({ chat_inbound: {} });
+    try {
+      const shop = (await getLedger().findShop?.(to)) ?? null;
+      return NextResponse.json(chatInboundBody(shop));
+    } catch (err) {
+      console.error("[retell] chat shop lookup failed", err);
+      return NextResponse.json({ chat_inbound: {} });
+    }
+  }
   const call = parseInbound(payload);
   if (!call) return NextResponse.json({ call_inbound: {} });
   try {

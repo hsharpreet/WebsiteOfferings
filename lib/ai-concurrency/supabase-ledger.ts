@@ -1,5 +1,5 @@
-import { dbRpc } from "@/lib/db";
-import type { ClaimResult, ReleaseResult } from "@/lib/ai-concurrency/logic";
+import { dbRpc, dbSelect, isDbConfigured } from "@/lib/db";
+import { normalizeE164, type AiShopMatch, type ClaimResult, type ReleaseResult } from "@/lib/ai-concurrency/logic";
 
 type ClaimJson = {
   action: ClaimResult["action"];
@@ -64,5 +64,27 @@ export const supabaseLedger = {
   async release(callId: string): Promise<ReleaseResult | null> {
     const row = await dbRpc<ReleaseJson>("release_ai_call", { p_call_id: callId });
     return mapRelease(row);
+  },
+  /** Reads `ai_lines` by the called number (migration 0008 columns). Unknown number → null. */
+  async findShop(retellNumber: string): Promise<AiShopMatch | null> {
+    const phone = normalizeE164(retellNumber);
+    if (!phone || !isDbConfigured()) return null;
+    const rows = await dbSelect<{
+      business_name?: string;
+      retell_phone_e164?: string;
+      shop_phone_e164?: string | null;
+      max_concurrent?: number;
+    }>(
+      "ai_lines",
+      `retell_phone_e164=eq.${encodeURIComponent(phone)}&select=business_name,retell_phone_e164,shop_phone_e164,max_concurrent&limit=1`,
+    );
+    const row = rows[0];
+    if (!row?.business_name || !row.retell_phone_e164) return null;
+    return {
+      businessName: row.business_name,
+      retellPhone: row.retell_phone_e164,
+      shopPhone: row.shop_phone_e164 ?? null,
+      maxConcurrent: typeof row.max_concurrent === "number" ? row.max_concurrent : 2,
+    };
   },
 };

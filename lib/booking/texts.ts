@@ -222,13 +222,19 @@ export function smsSegments(body: string): SmsSegmentCount {
 
 // ── Sender interface, fake sender & flag-gated Twilio booking sender ──
 export interface BookingSmsSender {
-  send(to: string, body: string): Promise<SmsResult>;
+  /**
+   * `from` is set only for a client shop's own sender (WEB-085 step 18).
+   * When it is set, the implementation must use that number and must not substitute Bookfront's 855.
+   */
+  send(to: string, body: string, from?: string): Promise<SmsResult>;
 }
 
 export interface SentBookingSms {
   to: string;
   body: string;
   at: string;
+  /** Present when the text was sent from a shop's own number. */
+  from?: string;
 }
 
 export interface FakeBookingSmsSender extends BookingSmsSender {
@@ -245,11 +251,13 @@ export function createFakeSmsSender(opts: { now?: () => Date; failWith?: string 
     clear() {
       sent.length = 0;
     },
-    async send(to: string, body: string): Promise<SmsResult> {
+    async send(to: string, body: string, from?: string): Promise<SmsResult> {
       const e164 = normalisePhone(to);
       if (!e164) return { ok: false, error: "bad_number" };
       if (opts.failWith) return { ok: false, error: opts.failWith };
-      sent.push({ to: e164, body, at: (opts.now ?? (() => new Date()))().toISOString() });
+      const row: SentBookingSms = { to: e164, body, at: (opts.now ?? (() => new Date()))().toISOString() };
+      if (from) row.from = from;
+      sent.push(row);
       return { ok: true, sid: `SM_FAKE_${++seq}` };
     },
   };
@@ -281,13 +289,23 @@ export function createTwilioBookingSender(
   } = {},
 ): BookingSmsSender {
   return {
-    async send(to: string, body: string): Promise<SmsResult> {
+    async send(to: string, body: string, fromOverride?: string): Promise<SmsResult> {
       const env = opts.env ?? process.env;
-      const rawFrom = opts.fromNumber ?? BOOKING_SMS_NUMBER;
-      if (!bookingTextsEnabled(env, rawFrom)) return { ok: false, error: "disabled" };
-
-      const from = normalisePhone(rawFrom);
       const dest = normalisePhone(to);
+      let from: string | null;
+      if (fromOverride !== undefined) {
+        // Client shop: this number only. Never substitute Bookfront's 855, even when the shared flag is off.
+        const shopFrom = normalisePhone(fromOverride);
+        const bookfront = normalisePhone(env.TWILIO_FROM_NUMBER ?? "");
+        if (!shopFrom || (bookfront && shopFrom === bookfront)) return { ok: false, error: "no_sender" };
+        if (!dest) return { ok: false, error: "bad_number" };
+        from = shopFrom;
+      } else {
+        const rawFrom = opts.fromNumber ?? BOOKING_SMS_NUMBER;
+        if (!bookingTextsEnabled(env, rawFrom)) return { ok: false, error: "disabled" };
+        from = normalisePhone(rawFrom);
+        if (!from || !dest) return { ok: false, error: "bad_number" };
+      }
       if (!from || !dest) return { ok: false, error: "bad_number" };
 
       const sid = env.TWILIO_ACCOUNT_SID;
@@ -405,6 +423,8 @@ export async function sendBookingText(
     shopName: string;
     serviceName: string;
     timeZone: string;
+    /** Client shop's own sender. Omit for the shared booking number. */
+    from?: string;
   },
 ): Promise<SendBookingTextOutcome> {
   if (!args.booking.smsConsent?.given) {
@@ -426,7 +446,7 @@ export async function sendBookingText(
     locale,
     confirmed: args.booking.status === "confirmed",
   });
-  const result = await deps.sender.send(args.booking.phone, body);
+  const result = await deps.sender.send(args.booking.phone, body, args.from);
   if (!result.ok) {
     return { sent: false, reason: "send_failed", body, result };
   }

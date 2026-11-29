@@ -109,6 +109,45 @@ describe("POST /api/retell/inbound", () => {
     expect(await res.json()).toEqual({ chat_inbound: {} });
   });
 
+  it("finds two shops by number and leaves an unknown number unchanged", async () => {
+    const ledger = new MemoryLedger();
+    ledger.addLine({ businessName: "Maple Fade", retellPhone: "+15875550111", retellAgentId: "agent_maple", shopPhone: "+14035550111", maxConcurrent: 2 });
+    ledger.addLine({ businessName: "Pine Nails", retellPhone: "+15875550222", retellAgentId: "agent_pine", shopPhone: "+14035550222", maxConcurrent: 2 });
+    setLedgerForTests(ledger);
+
+    const text = await inbound(signed({ event: "chat_inbound", chat_inbound: { chat_id: "t1", to_number: "+15875550111" } }));
+    expect(await text.json()).toEqual({
+      chat_inbound: {
+        metadata: { bookfront_shop: "Maple Fade" },
+        dynamic_variables: { shop_name: "Maple Fade" },
+      },
+    });
+    const textUnknown = await inbound(signed({ event: "chat_inbound", chat_inbound: { chat_id: "t2", to_number: "+18557722650" } }));
+    expect(await textUnknown.json()).toEqual({ chat_inbound: {} });
+
+    const maple1 = await inbound(signed(inboundBody("m1", "+15875550111")));
+    const maple2 = await inbound(signed(inboundBody("m2", "+15875550111")));
+    const maple1Json = await maple1.json();
+    const maple2Json = await maple2.json();
+    expect(maple1Json.call_inbound.dynamic_variables.shop_name).toBe("Maple Fade");
+    expect(maple1Json.call_inbound.metadata.bookfront_action).toBe("accept");
+    expect(maple2Json.call_inbound.metadata.bookfront_action).toBe("accept");
+
+    const mapleFull = await inbound(signed(inboundBody("m3", "+15875550111")));
+    const mapleJson = await mapleFull.json();
+    expect(mapleJson.call_inbound.metadata.bookfront_action).toBe("forward");
+    expect(mapleJson.call_inbound.metadata.bookfront_forward_to).toBe("+14035550111");
+    expect(mapleJson.call_inbound.dynamic_variables.shop_name).toBe("Maple Fade");
+
+    const pine = await inbound(signed(inboundBody("p1", "+15875550222")));
+    const pineJson = await pine.json();
+    expect(pineJson.call_inbound.metadata.bookfront_action).toBe("accept");
+    expect(pineJson.call_inbound.dynamic_variables.shop_name).toBe("Pine Nails");
+
+    const sales = await inbound(signed(inboundBody("sales", "+18557722650")));
+    expect(await sales.json()).toEqual({ call_inbound: {} });
+  });
+
   it("returns 501 when the Retell key is unset", async () => {
     vi.stubEnv("RETELL_API_KEY", "");
     const res = await inbound(signed(inboundBody("nokey"), ""));

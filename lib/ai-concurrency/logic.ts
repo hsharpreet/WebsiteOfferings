@@ -47,6 +47,53 @@ export type InboundResponse = {
   };
 };
 
+/** A row in `ai_lines`, found by the number that was called or texted. */
+export type AiShopMatch = {
+  businessName: string;
+  retellPhone: string;
+  shopPhone: string | null;
+  maxConcurrent: number;
+};
+
+/**
+ * Adds the shop name for a line we already matched. A passthrough body (unknown number,
+ * including Bookfront's own line) has no metadata and is returned unchanged.
+ */
+export function withShopName(body: InboundResponse, shop: Pick<AiShopMatch, "businessName"> | null): InboundResponse {
+  if (!shop?.businessName || !body.call_inbound.metadata) return body;
+  return {
+    call_inbound: {
+      ...body.call_inbound,
+      dynamic_variables: { ...(body.call_inbound.dynamic_variables ?? {}), shop_name: shop.businessName },
+    },
+  };
+}
+
+/** Inbound text. Unknown number, or no number, keeps the empty body Retell already expects. */
+export function chatInboundBody(shop: Pick<AiShopMatch, "businessName"> | null): {
+  chat_inbound: {
+    metadata?: { bookfront_shop: string };
+    dynamic_variables?: { shop_name: string };
+  };
+} {
+  if (!shop?.businessName) return { chat_inbound: {} };
+  return {
+    chat_inbound: {
+      metadata: { bookfront_shop: shop.businessName },
+      dynamic_variables: { shop_name: shop.businessName },
+    },
+  };
+}
+
+/** The shop number on a Retell inbound text, if the payload has one. */
+export function parseChatToNumber(payload: unknown): string {
+  if (!payload || typeof payload !== "object") return "";
+  const chat = (payload as { chat_inbound?: unknown }).chat_inbound;
+  if (!chat || typeof chat !== "object") return "";
+  const to = (chat as { to_number?: unknown }).to_number;
+  return typeof to === "string" ? to.trim() : "";
+}
+
 /** Same three branches as claim_ai_inbound in migration 0008. */
 export function decide(liveAccepts: number, maxConcurrent: number, shopPhone: string | null): Exclude<CallAction, "passthrough"> {
   if (liveAccepts < maxConcurrent) return "accept";

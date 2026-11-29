@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { reminderShopFromEnv } from "@/lib/booking/reminder-shop";
 import { runBookingReminders } from "@/lib/booking/reminders";
 import { bookingSaveEnabled, getDevBookingRepo } from "@/lib/booking/save";
 import { bookingTextsEnabled, createTwilioBookingSender, getDevSmsStore } from "@/lib/booking/texts";
@@ -11,6 +12,9 @@ import { getSite } from "@/lib/site/get-site";
  * `Authorization: Bearer $CRON_SECRET`. Without the secret set, the route is off.
  * In-house booking reminders (WEB-089 step 5) stay off behind `BOOKING_TEXTS_ENABLED=1`,
  * `BOOKING_SAVE_ENABLED=true`, non-empty `BOOKING_SMS_NUMBER`, and non-production until step 4.
+ * Client-shop reminders (WEB-085 step 18) use the same shop name and sender env var as the
+ * Cal.com webhook. A shop with no sender is skipped and never falls back to Bookfront's 855.
+ * Demo-shop reminders are unchanged.
  */
 export async function POST(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -28,6 +32,7 @@ export async function POST(req: NextRequest) {
         smsStore: getDevSmsStore(),
         sender: createTwilioBookingSender(),
         getSite,
+        resolveShop: (site) => reminderShopFromEnv(site),
       });
       return NextResponse.json({ ...demo, booking });
     }

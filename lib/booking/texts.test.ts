@@ -154,6 +154,28 @@ describe("sender gating and consent enforcement", () => {
     expect(bookingTextsEnabled({ BOOKING_TEXTS_ENABLED: "true" }, "(888) 455-0100")).toBe(false);
     expect(bookingTextsEnabled({ BOOKING_TEXTS_ENABLED: "1" }, "(888) 455-0100")).toBe(true);
     expect(fetchSpy).not.toHaveBeenCalled();
+
+    // A client shop's own sender is not the 855, and is not blocked by the shared-number flag.
+    const shopFetch = vi.fn(async (url: string, init?: RequestInit) => {
+      expect(String(url)).toContain("Messages.json");
+      expect(init?.method).toBe("POST");
+      return new Response(JSON.stringify({ sid: "SM_SHOP" }), { status: 200 });
+    });
+    const shopSender = createTwilioBookingSender({
+      env: {
+        BOOKING_TEXTS_ENABLED: "0",
+        TWILIO_ACCOUNT_SID: "AC123",
+        TWILIO_AUTH_TOKEN: "tok",
+        TWILIO_FROM_NUMBER: "+18557722650",
+      },
+      fetchImpl: shopFetch as unknown as typeof fetch,
+    });
+    expect(await shopSender.send("+14034550199", "hi", "+18557722650")).toEqual({ ok: false, error: "no_sender" });
+    expect(shopFetch).not.toHaveBeenCalled();
+    const sent = await shopSender.send("+14034550199", "hi", "+14034550222");
+    expect(sent).toEqual({ ok: true, sid: "SM_SHOP" });
+    const params = new URLSearchParams(String(shopFetch.mock.calls[0][1]?.body));
+    expect(params.get("From")).toBe("+14034550222");
   });
 
   it("sendBookingText requires smsConsent and respects global STOP opt-out", async () => {

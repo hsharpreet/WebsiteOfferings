@@ -175,7 +175,7 @@ describe("pickDueReminders DST handling and runBookingReminders with fake sender
 
     // At T-24h for the 5:00 PM booking -> only ES booking gets 24h reminder
     const r1 = await runBookingReminders(deps, before(24));
-    expect(r1).toEqual({ checked: 3, marked: 1, sent: 1 });
+    expect(r1).toEqual({ checked: 3, marked: 1, sent: 1, skippedNoSender: 0 });
     expect(sender.sent).toHaveLength(1);
     expect(sender.sent[0].to).toBe("+14034550101");
     expect(sender.sent[0].body).toContain("Recordatorio: su Fade es mañana");
@@ -183,12 +183,12 @@ describe("pickDueReminders DST handling and runBookingReminders with fake sender
 
     // Re-running right away does not duplicate
     const rRepeat = await runBookingReminders(deps, before(23));
-    expect(rRepeat).toEqual({ checked: 3, marked: 0, sent: 0 });
+    expect(rRepeat).toEqual({ checked: 3, marked: 0, sent: 0, skippedNoSender: 0 });
     expect(sender.sent).toHaveLength(1);
 
     // At T-2h -> ES booking gets 2h reminder
     const r2 = await runBookingReminders(deps, before(2));
-    expect(r2).toEqual({ checked: 3, marked: 1, sent: 1 });
+    expect(r2).toEqual({ checked: 3, marked: 1, sent: 1, skippedNoSender: 0 });
     expect(sender.sent).toHaveLength(2);
     expect(sender.sent[1].body).toContain("en 2 horas");
   });

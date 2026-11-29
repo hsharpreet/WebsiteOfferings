@@ -57,6 +57,9 @@ Migration 0006 (2026-11-24; `short_links`, `sms_optouts`, `call_attempts`, same 
 Migration 0008 (2026-11-25; `ai_lines`, `ai_live_calls`; RLS on, no policies; functions
 `claim_ai_inbound` and `release_ai_call` granted to `service_role` only): `app/api/retell/inbound`
 and `app/api/retell/events` (ADR 0025). One line per business. Unknown numbers are not capped.
+The inbound route also reads `ai_lines` by `retell_phone_e164` (same service-role route, columns from
+0008/0010) to name the shop on a known call or text. An unknown number, including Bookfront's own line,
+stays the empty passthrough body. No new table.
 Migration 0010 (2026-11-25; not applied in the run that wrote it) sets `ai_lines.max_concurrent`
 default to 2 and does not update existing rows (ADR 0026). See `docs/25-ai-concurrency.md`.
 

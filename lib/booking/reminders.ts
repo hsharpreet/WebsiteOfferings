@@ -1,3 +1,4 @@
+import { type ReminderDispatch } from "@/lib/booking/reminder-shop";
 import type { BookingRecord, BookingReminderKind, BookingRepo, BookingStatus } from "@/lib/booking/save";
 import {
   sendBookingText,
@@ -123,9 +124,14 @@ export async function runBookingReminders(
     sender: BookingSmsSender;
     getSite: (slug: string) => Promise<TenantSite | null>;
     appUrl?: string;
+    /**
+     * Per-shop name and sender (WEB-085 step 18). When omitted, every shop uses `site.name`
+     * and the shared booking sender passed in `sender` (not Bookfront's 855).
+     */
+    resolveShop?: (site: TenantSite) => ReminderDispatch;
   },
   now: Date = new Date(),
-): Promise<{ checked: number; marked: number; sent: number }> {
+): Promise<{ checked: number; marked: number; sent: number; skippedNoSender: number }> {
   const active = await deps.repo.listActive();
   const candidates: ReminderCandidate[] = [];
   for (const booking of active) {
@@ -136,10 +142,22 @@ export async function runBookingReminders(
   }
 
   const due = pickDueReminders(candidates, now);
+  let marked = 0;
   let sent = 0;
+  let skippedNoSender = 0;
   for (const item of due) {
+    const dispatch: ReminderDispatch = deps.resolveShop
+      ? deps.resolveShop(item.site)
+      : { shopName: item.site.name, from: null, ownSender: false };
+    // A client shop with no sender is left unmarked so a later run can send once the number exists.
+    // Never call the sender: an omitted From would be Bookfront's 855.
+    if (dispatch.ownSender && !dispatch.from) {
+      skippedNoSender += 1;
+      continue;
+    }
     // Mark first, then send: crash-safe against duplicate reminders.
     const updated = (await deps.repo.markRemindersSent(item.booking.id, item.mark)) ?? item.booking;
+    marked += 1;
     if (!item.send) continue;
     const serviceName = item.site.services.find((s) => s.id === updated.serviceId)?.name ?? "Appointment";
     const outcome = await sendBookingText(
@@ -147,13 +165,14 @@ export async function runBookingReminders(
       {
         booking: updated,
         kind: textKindFor(item.send),
-        shopName: item.site.name,
+        shopName: dispatch.shopName,
         serviceName,
         timeZone: item.site.timezone,
+        from: dispatch.ownSender ? (dispatch.from ?? undefined) : undefined,
       },
     );
     if (outcome.sent) sent += 1;
   }
 
-  return { checked: candidates.length, marked: due.length, sent };
+  return { checked: candidates.length, marked, sent, skippedNoSender };
 }

@@ -1,4 +1,4 @@
-import { decide, normalizeE164, STALE_MS, type ClaimResult, type ReleaseResult } from "@/lib/ai-concurrency/logic";
+import { decide, normalizeE164, STALE_MS, type AiShopMatch, type ClaimResult, type ReleaseResult } from "@/lib/ai-concurrency/logic";
 
 export type MemoryLine = {
   id: string;
@@ -99,6 +99,18 @@ export class MemoryLedger {
       liveAccepts: live,
       maxConcurrent: line.maxConcurrent,
       belowCap: live < line.maxConcurrent,
+    };
+  }
+
+  /** Phone only. Does not match a different shop by agent id, and does not count a call. */
+  async findShop(retellNumber: string): Promise<AiShopMatch | null> {
+    const line = this.findLine(retellNumber, null);
+    if (!line) return null;
+    return {
+      businessName: line.businessName,
+      retellPhone: line.retellPhone,
+      shopPhone: line.shopPhone,
+      maxConcurrent: line.maxConcurrent,
     };
   }
 
