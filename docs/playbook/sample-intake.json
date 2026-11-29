@@ -1,0 +1,40 @@
+{
+  "businessName": "Sample Salon",
+  "email": "owner@example.com",
+  "businessType": "Hair salon",
+  "city": "Calgary",
+  "address": "123 Sample Street SW, Calgary, AB T2P 0A0",
+  "instagram": "@samplesalon",
+  "languages": ["English"],
+  "domainPreference": "subdomain",
+  "slug": "sample-salon",
+  "plan": "website",
+  "wordmark": "Sample Salon",
+  "phone": "(403) 555-0100",
+  "palette": "sage",
+  "tagline": "A fake shop for testing the generator",
+  "closedDates": ["2026-12-25", "2026-12-26", "2027-01-01"],
+  "serviceBlurbs": { "women's cut": "Wash, cut and blow-dry." },
+  "roles": { "alex sample": "Owner and stylist" },
+  "booking": { "bufferMin": 5, "cancelNoticeHours": 4 },
+  "reviews": [{ "name": "Pat Example", "text": "A made-up review for the sample file.", "rating": 5 }],
+  "team": [
+    {
+      "name": "Alex Sample",
+      "hours": {
+        "mon": { "open": false, "start": "09:00", "end": "17:00" },
+        "tue": { "open": true, "start": "10:00", "end": "18:00" },
+        "wed": { "open": true, "start": "10:00", "end": "18:00" },
+        "thu": { "open": true, "start": "10:00", "end": "20:00" },
+        "fri": { "open": true, "start": "10:00", "end": "18:00" },
+        "sat": { "open": true, "start": "09:00", "end": "16:00" },
+        "sun": { "open": false, "start": "10:00", "end": "16:00" }
+      },
+      "services": [
+        { "name": "Women's cut", "durationMin": 60, "priceCad": 65 },
+        { "name": "Men's cut", "durationMin": 30, "priceCad": 35 },
+        { "name": "Colour", "durationMin": 120, "priceCad": 140 }
+      ]
+    }
+  ]
+}

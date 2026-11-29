@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TenantSitePage } from "@/components/site/TenantSitePage";
+import { tenantMetadata } from "@/lib/seo";
 import { getSite, listAllSlugs } from "@/lib/site/get-site";
 
 /**
@@ -15,11 +16,8 @@ export async function generateMetadata({ params }: PageProps<"/s/[slug]">): Prom
   const { slug } = await params;
   const site = await getSite(slug);
   if (!site) return {};
-  return {
-    title: `${site.name} | Book online`,
-    description: site.content.hero.subheadline,
-    robots: { index: false, follow: false },
-  };
+  // Static: env-based host check. proxy.ts adds X-Robots-Tag noindex on any non-live host at request time.
+  return tenantMetadata(site);
 }
 
 export default async function TenantPage({ params }: PageProps<"/s/[slug]">) {

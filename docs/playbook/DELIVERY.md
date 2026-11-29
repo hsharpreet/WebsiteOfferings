@@ -4,6 +4,12 @@ _Run 48, 2026-11-27. Plans: `docs/specs/WEB-085-client-template.md` (step number
 
 Rules that apply to all three: refund window is 7 days (ADR 0020), so show the client a preview early. Deploy test site first, then live (`docs/16-deploy.md`). Canadian spelling; EN/FR/ES as the client asked. Nothing is charged by us beyond the Stripe checkout they already paid.
 
+## Generator and client files (WEB-085 steps 5–7)
+
+- **Make the site file:** save the client's answers as `intake.json` (model: `docs/playbook/sample-intake.json`, a fake "Sample Salon" with a 555 number) in a working folder **outside git**, then run `node scripts/new-client.mjs <intake.json>`. It stops and lists what is missing, writes `lib/clients/<slug>.ts`, and refuses to overwrite an existing file unless `--force`. It prints the two lines to paste into `lib/site/get-site.ts` (import + `CLIENT_TENANTS` entry); it never edits that file. Look: `simple` for the Website plan; the animated look for Booking/AI when the type has a theme (barber, salon, nail, dental, auto), otherwise `simple` with booking on.
+- **Asset folder rule:** `public/clients/<slug>/` holds that client's files and nothing else. In `intake.json`, `logo` and `photos` are file names **relative to the folder holding `intake.json`** (or `--assets <dir>`); nothing outside that folder is read. The script copies the logo to `logo.<ext>` and each photo to `photo-<n>.webp` (1280 px wide) plus `photo-<n>-640.webp` (640 px) when `sharp` is installed (it is not a dependency of ours; without it the originals are copied as `photo-<n>.<ext>` and a note says so). Max 8 photos, logo under 200 KB, no client files under any other `public/` path. Only commit images the client sent for their own site; keep the raw intake and originals out of git.
+- **Indexing:** a new client file has no `indexable` flag, so `/s/<slug>` is `noindex` (preview). At go-live set `indexable: true` in `lib/clients/<slug>.ts`: the page then gets `index, follow` and a canonical, and `/sitemap.xml` and `robots.txt` list it. This only takes effect on `bookfront.ca`; `bookfront-test` and any other host stay `noindex` and `Disallow: /` whatever the flag says.
+
 ## Plan 1: Custom Website ($500 + $50/mo). Target 4–8 h of work, live in 2–3 days
 
 | When | Who | What |

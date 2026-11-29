@@ -48,7 +48,40 @@ export type IndexInput = {
   envUrl?: string | null;
   /** Host header or X-Forwarded-Host, with or without a port. */
   requestHost?: string | null;
+  /** Slugs of paid client sites (`TenantSite.indexable`) that get a sitemap entry and a robots Allow. */
+  tenantSlugs?: readonly string[];
 };
+
+/** Minimal shape of a tenant site this file needs, so lib/seo.ts does not import the site types. */
+export type TenantSeoSite = {
+  slug: string;
+  name: string;
+  indexable?: boolean;
+  content: { hero: { subheadline: string } };
+};
+
+const TENANT_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** A paid client site is found on Google only when it is flagged `indexable` AND the host is the live one. */
+export function isTenantIndexable(site: Pick<TenantSeoSite, "indexable">, input: IndexInput = {}): boolean {
+  return site.indexable === true && isIndexable(input);
+}
+
+/** Metadata for /s/<slug>: `index, follow` for a paid live client, `noindex` for previews and test hosts. */
+export function tenantMetadata(site: TenantSeoSite, input: IndexInput = {}): Metadata {
+  const indexable = isTenantIndexable(site, input);
+  const meta: Metadata = {
+    title: `${site.name} | Book online`,
+    description: site.content.hero.subheadline,
+    robots: robotsValue(indexable),
+  };
+  if (indexable) meta.alternates = { canonical: `${CANONICAL_ORIGIN}/s/${site.slug}` };
+  return meta;
+}
+
+function liveTenantSlugs(input: IndexInput): string[] {
+  return [...new Set(input.tenantSlugs ?? [])].filter((s) => TENANT_SLUG.test(s));
+}
 
 /** Runtime read. A direct process.env.NEXT_PUBLIC_* lookup is frozen at build, which the image does not have. */
 function runtimeAppUrl(): string | undefined {
@@ -280,11 +313,17 @@ export const PRIVATE_ROBOTS: Metadata["robots"] = { index: false, follow: false 
 export function buildSitemap(input: IndexInput = {}): MetadataRoute.Sitemap {
   if (!isIndexable(input)) return [];
   const origin = siteOrigin(input);
-  return PUBLIC_PATHS.map((path) => ({
+  const pages: MetadataRoute.Sitemap = PUBLIC_PATHS.map((path) => ({
     url: pageUrl(path, origin),
     changeFrequency: path === "/" || path === "/pricing" ? "weekly" : "monthly",
     priority: path === "/" ? 1 : path === "/pricing" || path === "/request" ? 0.8 : 0.6,
   }));
+  const clients: MetadataRoute.Sitemap = liveTenantSlugs(input).map((slug) => ({
+    url: `${origin}/s/${slug}`,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+  return [...pages, ...clients];
 }
 
 export function buildRobots(input: IndexInput = {}): MetadataRoute.Robots {
@@ -295,10 +334,12 @@ export function buildRobots(input: IndexInput = {}): MetadataRoute.Robots {
       sitemap: `${origin}/sitemap.xml`,
     };
   }
+  // /s/ stays disallowed for previews; a paid client's own path is allowed (the longer rule wins).
+  const clientAllows = liveTenantSlugs(input).map((slug) => `/s/${slug}`);
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
+      allow: clientAllows.length > 0 ? ["/", ...clientAllows] : "/",
       disallow: [...PRIVATE_DISALLOW],
     },
     sitemap: `${origin}/sitemap.xml`,

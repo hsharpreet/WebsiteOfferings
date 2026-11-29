@@ -17,6 +17,7 @@ import {
   pricingJsonLd,
   publicPageCopy,
   requestHostname,
+  tenantMetadata,
 } from "@/lib/seo";
 
 const LIVE = { envUrl: "https://bookfront.ca" };
@@ -39,6 +40,52 @@ describe("SEO index decision (WEB-083)", () => {
       "bookfront-test.truagenticai.com",
     );
     expect(requestHostname(null, "bookfront.ca:443")).toBe("bookfront.ca");
+  });
+});
+
+describe("paid client sites (WEB-085 step 7)", () => {
+  const paid = { slug: "sample-salon", name: "Sample Salon", indexable: true, content: { hero: { subheadline: "Hair in Calgary." } } };
+  const preview = { ...paid, slug: "preview-salon", indexable: undefined };
+  const NOINDEX = { index: false, follow: false };
+
+  it("gives a paid site on the live host index, follow and a canonical", () => {
+    const meta = tenantMetadata(paid, LIVE);
+    expect(meta.robots).toEqual({ index: true, follow: true });
+    expect(meta.alternates?.canonical).toBe(`${CANONICAL_ORIGIN}/s/sample-salon`);
+  });
+
+  it("keeps a preview site (not flagged indexable) noindex even on the live host", () => {
+    expect(tenantMetadata(preview, LIVE).robots).toEqual(NOINDEX);
+    expect(tenantMetadata({ ...paid, indexable: false }, LIVE).robots).toEqual(NOINDEX);
+  });
+
+  it("keeps a paid site noindex on the test host and any non-live host", () => {
+    expect(tenantMetadata(paid, TEST_ENV).robots).toEqual(NOINDEX);
+    expect(tenantMetadata(paid, TEST_HOST).robots).toEqual(NOINDEX);
+    expect(tenantMetadata(paid, { envUrl: "https://bookfront.ca", requestHost: "localhost:3000" }).robots).toEqual(NOINDEX);
+  });
+
+  it("adds paid sites to the sitemap on the live host only", () => {
+    const urls = buildSitemap({ ...LIVE, tenantSlugs: ["sample-salon"] }).map((e) => e.url);
+    expect(urls).toContain(`${CANONICAL_ORIGIN}/s/sample-salon`);
+    expect(urls).toHaveLength(PUBLIC_PATHS.length + 1);
+    expect(buildSitemap({ ...TEST_HOST, tenantSlugs: ["sample-salon"] })).toEqual([]);
+    expect(buildSitemap({ ...TEST_ENV, tenantSlugs: ["sample-salon"] })).toEqual([]);
+  });
+
+  it("ignores slugs that are not clean path segments", () => {
+    const urls = buildSitemap({ ...LIVE, tenantSlugs: ["../admin", "a b", "ok-one"] }).map((e) => e.url);
+    expect(urls.filter((u) => u.includes("/s/"))).toEqual([`${CANONICAL_ORIGIN}/s/ok-one`]);
+  });
+
+  it("allows only the paid client path under the disallowed /s/ prefix", () => {
+    const robots = buildRobots({ ...LIVE, tenantSlugs: ["sample-salon"] });
+    expect(robots.rules).toMatchObject({ allow: ["/", "/s/sample-salon"], disallow: [...PRIVATE_DISALLOW] });
+    expect(buildRobots(LIVE).rules).toMatchObject({ allow: "/" });
+  });
+
+  it("disallows everything on the test host even with paid sites", () => {
+    expect(buildRobots({ ...TEST_HOST, tenantSlugs: ["sample-salon"] }).rules).toEqual({ userAgent: "*", disallow: "/" });
   });
 });
 

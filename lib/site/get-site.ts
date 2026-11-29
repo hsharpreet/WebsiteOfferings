@@ -48,6 +48,13 @@ export function listAllSlugs(): string[] {
   return Object.keys(ALL_TENANTS);
 }
 
+/** Slugs of client sites flagged `indexable` (paid and live): they go in the sitemap and robots Allow. */
+export function listIndexableSlugs(): string[] {
+  return Object.values(CLIENT_TENANTS)
+    .filter((s) => s.indexable === true)
+    .map((s) => s.slug);
+}
+
 /** Real client/prospect example sites, for the hidden /clients index. */
 export function listClientSites(): TenantSite[] {
   return Object.values(CLIENT_TENANTS);
