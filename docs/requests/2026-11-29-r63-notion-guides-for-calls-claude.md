@@ -41,3 +41,5 @@ Left for the owner:
 - Phone numbers differ by page (home (855) 772-2650, pricing 403-713-1007); both listed.
 - Footer address is Laval, QC while copy says Alberta-built.
 - The hub's older pages (price sheet, pricing year 1/2) are still out of date; not touched.
+
+**HQ review (2026-11-29): PASS.** Every $ figure in the 3 guides is in the cheat sheet or on the live site (logo "from $49" checked on /what-you-get and lib/pricing.ts). No "cancel anytime"/"24/7"/guarantees. Site conflicts the agent found (texts-consent wording on AI page vs /messaging; two phone numbers; Laval vs Alberta) → HQ queued a site-copy fix run; live deploy needs owner OK.
