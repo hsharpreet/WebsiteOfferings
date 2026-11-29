@@ -24,3 +24,5 @@
 - Changed: `tests/smoke/manage-page.spec.ts` only (networkidle waits, `main`-scoped button queries, one seed booking, stops on 429, header note on `too_many`). `data-ready` not added (would need component state). `docs/STATUS.md` updated.
 - Checked: lint, typecheck and unit tests green. The Playwright spec was NOT run (no dev server allowed).
 - Left: HQ re-runs the spec against a dev server with BOOKING_SAVE_ENABLED=true. Notion sync skipped.
+
+**HQ review (2026-11-29): PASS.** HQ re-ran `BASE_URL=http://localhost:3061 npx playwright test -c playwright.smoke.config.ts manage-page` on a fresh dev server (BOOKING_SAVE_ENABLED=true): **4/4 passed** (phone + desktop). WEB-089 step 5 visual check closed (EN/FR screenshots; ES not-found card).
