@@ -38,3 +38,5 @@
 ### What's left
 - HQ runs one live sample call of `scripts/draft-copy.mjs` against a sample/client intake when ready to verify real Haiku output quality.
 - No deploy in this run; no real client data added to git. Remaining non-owner WEB-085 steps: 13, 18, 19, 21, 22, 24–25.
+
+**HQ review (2026-11-29): PASS.** HQ re-ran: 706/706 tests, lint ok, typecheck ok. Model default claude-haiku-5-5 (same as leads judge); no real API call made. HQ live sample call queued (cents).
