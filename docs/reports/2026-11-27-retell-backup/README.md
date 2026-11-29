@@ -1,4 +1,4 @@
-# Retell phone-number fix (run 49): NOT applied, owner/HQ steps
+# Retell phone-number fix (run 49): Cal.com phone field verified OPTIONAL 2026-11-29 (public event data). Prompt paste sent to owner (Tg 633), not yet confirmed.
 
 **Why not applied:** this unattended session had no `.env` (only `.env.example` exists in the repo) and the shell could not read environment variables, so the Cal.com and Retell APIs could not be called. Nothing live was read, backed up or changed. No keys are in this file.
 
@@ -16,7 +16,7 @@ In "BOOKING A CALL WITH HARRY" (global prompt, and the booking node if the flow 
 ```
 3. Ask for their full name, then their email address.
 4. Spell the email back letter by letter and get a clear yes.
-5. Ask for their mobile number. Read it back digit by digit and get a clear yes. (Canadian numbers: add +1.)
+5. Ask for their mobile number. Read it back digit by digit and get a clear yes. (Canadian numbers: add +1.) If they don't want to give a number, that's fine, continue.
 6. Repeat the day, the time, the email and the number, and ask them to confirm.
 7. Only after that yes, use book_appointment with the exact time they chose, the name, the email and the phone number.
 8. Say it is booked only when the tool succeeds. Tell them an email confirmation is on its way.
