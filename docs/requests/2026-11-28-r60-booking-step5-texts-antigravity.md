@@ -44,3 +44,5 @@ Completed 2026-11-28 (Run 60, Antigravity) — WEB-089 step 5 built over the ste
 - Step 4 **[OWNER]**: apply migration `0013_inhouse_booking.sql` and wire `lib/booking/repo-supabase.ts` (plus persistent tables for `sms_optouts` / pending confirm choices) before turning `BOOKING_SAVE_ENABLED=true` in production.
 - Buy & verify the second Twilio toll-free number (`docs/19b-twilio-booking-number.md`), set `BOOKING_SMS_NUMBER` in `lib/booking/sms-consent.ts`, configure its inbound webhook to `https://bookfront.ca/api/sms/booking`, and set `BOOKING_TEXTS_ENABLED=1` only when ready for live texts.
 - Visual check of `/m/<token>` in a real browser at 380 px (not started in this unattended run).
+
+**HQ review (2026-11-28): PASS.** Re-ran: 620/620 tests, typecheck clean, lint 0. Sender is hard-off unless BOOKING_SMS_NUMBER is set AND BOOKING_TEXTS_ENABLED=1; 855 untouched. Next: /m/<token> visual check at 380 px on TEST, then step 4 (owner: DB migration).
