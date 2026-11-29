@@ -132,12 +132,13 @@ describe("time formatting and DST conversion", () => {
 
 describe("sender gating and consent enforcement", () => {
   it("Twilio booking sender is disabled while BOOKING_SMS_NUMBER is empty or BOOKING_TEXTS_ENABLED !== '1'", async () => {
-    expect(BOOKING_SMS_NUMBER).toBe("");
+    expect(BOOKING_SMS_NUMBER).toBe("(888) 998-8266");
     const fetchSpy = vi.fn();
 
-    // Default BOOKING_SMS_NUMBER is empty -> disabled even if flag is "1"
+    // Empty number -> disabled even if flag is "1"
     const s1 = createTwilioBookingSender({
       env: { BOOKING_TEXTS_ENABLED: "1", TWILIO_ACCOUNT_SID: "AC123", TWILIO_AUTH_TOKEN: "tok" },
+      fromNumber: "",
       fetchImpl: fetchSpy as unknown as typeof fetch,
     });
     expect(await s1.send("+14034550199", "hello")).toEqual({ ok: false, error: "disabled" });

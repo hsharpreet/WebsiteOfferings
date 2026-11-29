@@ -22,15 +22,23 @@ describe("booking-text opt-in wording", () => {
     );
   });
 
-  it("says 'from Bookfront' with no number while the number is empty", () => {
-    expect(BOOKING_SMS_NUMBER).toBe("");
+  it("shows the booking number (888) 998-8266 in EN/FR/ES", () => {
+    expect(BOOKING_SMS_NUMBER).toBe("(888) 998-8266");
     for (const l of LOCALES) {
       const text = bookingSmsConsentText(l, "Royal Fades");
       expect(text).toContain("Royal Fades");
       expect(text).toContain("Bookfront");
+      expect(text).toContain("(888) 998-8266");
+    }
+    expect(bookingSmsConsentText("en", "X")).toContain("from Bookfront at (888) 998-8266. Msg frequency");
+  });
+
+  it("says 'from Bookfront' with no number when given an empty one", () => {
+    for (const l of LOCALES) {
+      const text = bookingSmsConsentText(l, "Royal Fades", "");
       expect(text).not.toMatch(/ at \S*\d|\b(au|desde el) \(?\d/);
     }
-    expect(bookingSmsConsentText("en", "X")).toContain("from Bookfront. Msg frequency");
+    expect(bookingSmsConsentText("en", "X", "")).toContain("from Bookfront. Msg frequency");
   });
 
   it("FR and ES keep STOP/HELP, frequency, rates and 'optional'", () => {

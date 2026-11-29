@@ -269,8 +269,8 @@ describe("handleBookingInbound: 'C' single shop and 2-shop 1/2 flow", () => {
 });
 
 describe("POST /api/sms/booking route handler", () => {
-  it("stays disabled (503) while BOOKING_SMS_NUMBER is empty or flag is off", async () => {
-    for (const flag of ["", "1"]) {
+  it("stays disabled (503) while BOOKING_TEXTS_ENABLED is not 1", async () => {
+    for (const flag of ["", "0"]) {
       vi.stubEnv("BOOKING_TEXTS_ENABLED", flag);
       const req = new NextRequest("http://localhost/api/sms/booking", {
         method: "POST",

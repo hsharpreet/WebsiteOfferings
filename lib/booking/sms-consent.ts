@@ -6,8 +6,8 @@ import type { Locale } from "@/lib/i18n/types";
  * (docs/19b-twilio-booking-number.md): change one, change the other, and bump the version.
  */
 
-/** The second toll-free number that sends booking texts. Empty until the owner buys and verifies it. */
-export const BOOKING_SMS_NUMBER: string = "";
+/** The second toll-free number that sends booking texts (+1 888-998-8266). Sending stays off until BOOKING_TEXTS_ENABLED=1. */
+export const BOOKING_SMS_NUMBER: string = "(888) 998-8266";
 
 /** Bump when the box wording changes, so each stored consent says which wording the person saw. */
 export const BOOKING_SMS_CONSENT_VERSION = "2026-11-27-v1";
