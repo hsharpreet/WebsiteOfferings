@@ -20,3 +20,12 @@ Use the notion-sync skill to mirror the current status to Notion. No code change
      - **Build Updates Log** (append only): add r60, r61, r63, r64, r66, r67, r68, r69 (r65 is already logged).
      - **Decisions:** D-020 updated to B ("Proudly Canadian" on site + Retell; site built in r69, not deployed). **0 open decisions** in `docs/DECISIONS.md`.
      - **Board counts:** Backlog 18 · Ready 0 · In Progress 5 (`WEB-085`, `WEB-089`, `WEB-027`, `WEB-016`, `WEB-018`) · Waiting on You 0 · Review 32 (incl. `WEB-094`) · Done 42.
+
+## Result (Claude retry, 2026-11-29)
+
+**DONE: Notion hub mirrored. No code changed.**
+
+- **Notion pages updated:** Live Status (rewritten: not deployed r58–r71, board counts, next steps), Build Updates Log (added r60, r61, r63, r64, r67–r71 at the top; r65 and r66 were already there), Decisions (D-020 marked decided = B; 0 open).
+- **Files changed:** `docs/STATUS.md`, this file. `docs/BOARD.md` unchanged.
+- **How checked:** fetched the hub and the three child pages first, then one write each, content taken from `docs/STATUS.md` and `docs/BOARD.md`. No tests rerun (no code changed).
+- **Left (HQ):** pin the daily cron to an agent with Notion MCP instead of `Agent: any`. Older decisions further down the Decisions page still read "open" there; they are decided in the repo.
