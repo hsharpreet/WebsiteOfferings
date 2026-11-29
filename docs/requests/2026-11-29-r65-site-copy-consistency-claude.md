@@ -13,3 +13,16 @@
 - Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+**Done 2026-11-29 (not deployed).**
+
+**1. Texts consent.** AI receptionist FAQ "Do callers get a text?" (`lib/i18n/pages.ts`, `ai.faq`, EN/FR/ES) no longer says "by booking, they agree". It now says: booking texts only if they opt in; optional, empty by default, booking works without it; sent from a separate Bookfront booking number, each starting "Bookfront for" + shop name; reply STOP; details at bookfront.ca/messaging. All sentences come from `/messaging` and `lib/booking/sms-consent.ts`. Gap: `/messaging` says nothing about consent given on a phone call to the 855 line, so I did not invent any (see D-020).
+
+**2. Phone numbers: both are real and intentional.** Already constants in `lib/pricing.ts`: `phoneDisplay` (855) 772-2650 = Bookfront's own toll-free line, answered by the Retell AI receptionist (sales/demo, books free calls); `contactPhoneDisplay` 403-713-1007 = Harry's direct line. Roles per `docs/06-pricing.md:26`, `docs/22-call-cheat-sheet.md:61`, `lib/calcom-text.ts`. Labels now: Home "Call our AI receptionist: (855)…" (new `aiLineLabel`, `lib/i18n/portal.ts`); Pricing button "Talk to us: 403-713-1007" (`lib/i18n/pricing-table.ts`); Contact page (About) "Talk to us" (`lib/i18n/pages.ts`); What you get and Support "AI receptionist line" (`lib/i18n/what-you-get.ts`, `support.ts`); AI receptionist page and demo shop already explain the 855 line. Legal pages and `/messaging` keep the 855 as the company/texting contact (unchanged). Nothing stale, so nothing replaced.
+
+**3. "Alberta-built" vs Laval (not changed, for HQ to ask the owner).**
+- "Alberta-built": `lib/i18n/pages.ts:89` (EN home trust line; FR line 474 "Conçu en Alberta"; ES line 857 "Hecho en Alberta"), shown by `components/portal/HomeView.tsx:62`. Also in a media capture `media/bookfront-ai-demo/capture/extracted/tokens.json` (not shipped).
+- Laval, QC: `lib/pricing.ts:57` (`MAILING_ADDRESS`), rendered by `components/portal/PortalFooter.tsx:36` (every page footer), `app/messaging/page.tsx:54,146`, legal pages via `lib/i18n/legal.ts` (`privacyWhoWeAre`); `lib/legal-gaps.test.ts:14`; `docs/19b-twilio-booking-number.md:41`.
+- Other "Alberta" uses are time zone / local demo shops, not claims about the company.
+
+**Checks.** New `lib/i18n/copy-consistency.test.ts` (EN/FR/ES FAQ + labels). `npm run lint` clean, `npm run typecheck` clean, `npm test` 635 pass (62 files), `npm run build` green. Not checked in a browser. Left: D-020; HQ deploys TEST.

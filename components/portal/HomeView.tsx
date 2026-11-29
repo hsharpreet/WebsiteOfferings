@@ -179,7 +179,7 @@ export function HomeView() {
             {t.questions}{" "}
             {PRICING.aiLineLive && (
               <>
-                <a href={t.phoneHref}>{t.phoneDisplay}</a>
+                {t.aiLineLabel} <a href={t.phoneHref}>{t.phoneDisplay}</a>
                 {" · "}
               </>
             )}

@@ -92,7 +92,7 @@ const en: PricingTableCopy = {
   customTitle: "Custom requests",
   customBody: "Need something else? Premium AI voice, custom agents, animations, a hero video… Tell us and we'll quote it.",
   contact: "Contact us",
-  callUs: "Call",
+  callUs: "Talk to us:",
 };
 
 const fr: PricingTableCopy = {
@@ -142,7 +142,7 @@ const fr: PricingTableCopy = {
   customTitle: "Demandes sur mesure",
   customBody: "Besoin d'autre chose? Voix IA Premium, agents sur mesure, animations, vidéo d'accueil… Dites-le-nous et nous vous ferons un prix.",
   contact: "Nous joindre",
-  callUs: "Appelez le",
+  callUs: "Parlez-nous au :",
 };
 
 const es: PricingTableCopy = {
@@ -192,7 +192,7 @@ const es: PricingTableCopy = {
   customTitle: "Pedidos a medida",
   customBody: "¿Necesita algo más? Voz IA Premium, agentes a medida, animaciones, video de portada… Cuéntenos y le daremos un precio.",
   contact: "Contáctenos",
-  callUs: "Llame al",
+  callUs: "Hable con nosotros al:",
 };
 
 export const pricingTableCopy: Record<Locale, PricingTableCopy> = { en, fr, es };
