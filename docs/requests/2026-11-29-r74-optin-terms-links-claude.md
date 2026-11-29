@@ -22,3 +22,5 @@ Done 2026-11-29 (lead, solo; small change).
 - FR/ES: Conditions / Politique de confidentialité; Términos / Política de privacidad.
 - Tests added in `lib/booking/sms-consent.test.ts`. lint, typecheck, test (731), build all green.
 - Not done: no deploy; not checked by eye at 380 px (inline links wrap). HQ deploys.
+
+**HQ review (2026-11-29): PASS.** HQ re-ran: 731/731 tests, lint, typecheck, build OK. Deploy together with r75 (checkbox look).
