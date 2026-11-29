@@ -5,3 +5,16 @@
 Use the notion-sync skill to mirror the current status to Notion. No code changes.
 
 ## Result
+
+**BLOCKED — Notion sync skipped (no Notion access in this session).**
+
+- **Why:** Dispatched to `antigravity3` (`Agent: any`), which has no `notion-sync` skill installed, no Notion MCP server/tools connected, and no `NOTION_*` env vars or Notion API script in this repo.
+- **Files changed:** `docs/STATUS.md`, `docs/requests/2026-11-29-notion-sync-daily.md`. No application code changed; `docs/BOARD.md` unchanged.
+- **How checked:** Confirmed available skills, tool list, workspace files (`scripts/`, `.claude/`, `package.json`, `.env.example`), and `NOTION*` env var names; no Notion integration is present in this environment. No code changed, so tests/lint were not rerun.
+- **What's left (HQ):**
+  1. Re-run the daily Notion sync in a session with the `notion-sync` skill and signed-in Notion MCP (e.g. Claude, as in runs 59b, 63, and 65), and pin the daily cron from `Agent: any` to an agent with Notion MCP.
+  2. Delta to mirror to the hub (`https://www.notion.so/3ff25c2ad4f081a5881bd1cda667d140`):
+     - **Live Status** (last rewritten in r59b): refresh from `docs/STATUS.md` and `docs/BOARD.md` (not deployed: r69 home trust line "Proudly Canadian", r66–r68 WEB-085 steps 5–8/11/14/16, r60–r61/r64 WEB-089 step 5 + manage-page fixes, r65 copy consistency; Retell "proudly Canadian business" line still unpublished).
+     - **Build Updates Log** (append only): add r60, r61, r63, r64, r66, r67, r68, r69 (r65 is already logged).
+     - **Decisions:** D-020 updated to B ("Proudly Canadian" on site + Retell; site built in r69, not deployed). **0 open decisions** in `docs/DECISIONS.md`.
+     - **Board counts:** Backlog 18 · Ready 0 · In Progress 5 (`WEB-085`, `WEB-089`, `WEB-027`, `WEB-016`, `WEB-018`) · Waiting on You 0 · Review 32 (incl. `WEB-094`) · Done 42.
