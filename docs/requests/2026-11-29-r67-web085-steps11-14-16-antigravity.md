@@ -45,3 +45,5 @@ Done, not deployed, no DNS / Cal.com / Twilio changes, no live texts.
 - Browser visual check at 380 px for `SiteHeader` and `MobileBookBar` (no dev server run here).
 - Deploy (test then live) and owner wildcard DNS `*.bookfront.ca` (step 12) when ready for subdomains.
 - Next WEB-085 steps: step 8 (`scripts/draft-copy.mjs`, paid Haiku call), step 18 (reminders per shop), step 19 (`scripts/new-retell-kb.mjs`), step 21 (`ai_lines` shop lookup), plus owner steps.
+
+**HQ review (2026-11-29): PASS.** HQ re-ran: 685/685 tests, lint ok, typecheck ok. Live 855 wording unchanged; client shops without a sender never fall back to 855. Open: 380 px browser check of header/MobileBookBar on a client page (HQ with next dev).
