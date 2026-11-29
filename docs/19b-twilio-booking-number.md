@@ -16,8 +16,9 @@ people who tick the optional, unticked box on a shop's Bookfront booking page (`
    `bookfront.ca/book/royal-fades` shows the box; Privacy and Terms have no "never texts on behalf of
    other businesses" line.
 2. **Buy the number** in the existing Twilio account (C$3.06 a month). Do not attach it to anything yet.
-3. **Fill in `BOOKING_SMS_NUMBER`** in `lib/booking/sms-consent.ts` with that number, in the
-   form `(587) 555-0100`, and redeploy. The box on the booking page and `/messaging` must show the
+   _Done 2026-11-29: bought **+1 888-998-8266**._
+3. **`BOOKING_SMS_NUMBER`** in `lib/booking/sms-consent.ts` is set to `(888) 998-8266` (run 73, 2026-11-29); deploy it
+   (test, then live). The box on the booking page and `/messaging` must show the
    same number that is on the Twilio form. (Empty means the box says "from Bookfront" with no number.)
 4. **Take the proof screenshot** (below) after step 3, from the live site, at phone width.
 5. Check hello@bookfront.ca receives mail, and that the Trust Hub profile's email is @bookfront.ca (30482).
@@ -61,9 +62,9 @@ people who tick the optional, unticked box on a shop's Bookfront booking page (`
 
 > Bookfront (bookfront.ca), a service of Tru Agentic AI Inc., provides online booking pages for small appointment businesses. This number sends booking texts only to customers who tick an optional, unticked box on a shop's Bookfront booking page: confirmation, change or cancellation notice, reminders, and a link to manage the booking. Every text starts "Bookfront for <Shop name>:". No marketing or promotions. Bookfront's own account texts use a separate, already verified toll-free number.
 
-**Opt-in description** (465 of 500 with `<NUMBER>` as shown; about 471 with a real number pasted in):
+**Opt-in description** (about 471 of 500 characters):
 
-> Web form: the Bookfront booking page of each shop (bookfront.ca/book/<shop>). Next to the mobile field is an optional checkbox, unticked by default: "Text me booking confirmations and reminders for <Shop> from Bookfront at <NUMBER>. Msg frequency varies (usually 1–4 per booking). Msg & data rates may apply. Reply STOP to opt out, HELP for help. Optional, not needed to book." Booking works without it. Shown at bookfront.ca/messaging. Opt-in data is never shared.
+> Web form: the Bookfront booking page of each shop (bookfront.ca/book/<shop>). Next to the mobile field is an optional checkbox, unticked by default: "Text me booking confirmations and reminders for <Shop> from Bookfront at (888) 998-8266. Msg frequency varies (usually 1–4 per booking). Msg & data rates may apply. Reply STOP to opt out, HELP for help. Optional, not needed to book." Booking works without it. Shown at bookfront.ca/messaging. Opt-in data is never shared.
 
 **Proof URL and screenshot.** URL: `https://bookfront.ca/messaging` (section "Booking texts" shows the box
 wording, samples, STOP/HELP/START, frequency and rates). Screenshot to attach: the live

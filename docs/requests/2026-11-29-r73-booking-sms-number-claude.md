@@ -14,3 +14,10 @@
 - Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+## Result
+**Changed:** `lib/booking/sms-consent.ts` (`BOOKING_SMS_NUMBER = "(888) 998-8266"`); tests `sms-consent.test.ts`, `texts.test.ts`, `inbound.test.ts`; `docs/19b-twilio-booking-number.md` (steps 2–3 marked done, `<NUMBER>` filled, opt-in description now reads "…from Bookfront at (888) 998-8266…").
+**Shows the number automatically:** `/book/<shop>` box (EN/FR/ES, built by `bookingSmsConsentText`) and the `/messaging` "Booking texts" section. Sample texts don't include the number.
+**Checked:** lint clean, typecheck clean, 729/729 tests, `npm run build` OK.
+**Choices:** `BOOKING_TEXTS_ENABLED` NOT set, sender still off. 855 / `TWILIO_FROM_NUMBER` untouched. Two tests had assumed the empty number: the sender test now passes an empty number explicitly, and the inbound-route test now checks the flag only (flag "" or "0" → 503).
+**Left:** HQ deploys test then live, screenshot `/book/<shop>` at 380 px, then submit verification. Note: when turning texts on, the sender normalises the display string "(888) 998-8266" to +1888… (via `normalisePhone`); worth one test send check first.
