@@ -24,3 +24,5 @@
 - Checked: lint 0, typecheck clean, 620 tests, build green. Texts wording untouched.
 - Left: run the dev server and the spec, take the EN/FR/ES screenshots. Steps in `docs/test-reports/2026-11-29-web089-manage-page/README.md`.
 - Notion sync skipped: nothing was verified in a browser to mirror.
+
+**HQ review (2026-11-29): FAIL, send back (small).** HQ ran the dev server (port 3061, BOOKING_SAVE_ENABLED=true) and `npx playwright test -c playwright.smoke.config.ts manage-page`: 2 passed, 2 failed (phone + desktop "view…then cancel"). Cause: `/api/book` creates the booking but `/m/<token>` shows "We couldn’t find that appointment". `getDevBookingRepo()` keeps the repo in a module variable (`lib/booking/save.ts:305`); Next dev loads route handlers and pages as separate module instances, so each gets its own empty repo. Fix: keep the dev repo (and the dev SMS store if it has the same pattern) on `globalThis` (e.g. `globalThis.__bookfrontDevRepo`), keep `resetDevBookingRepo()` working for unit tests. Don't run a dev server; HQ re-runs the smoke spec and takes the screenshots after.

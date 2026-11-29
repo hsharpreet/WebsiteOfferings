@@ -299,14 +299,21 @@ export function createMemoryRepo(): BookingRepo & { all: () => BookingRecord[] }
   };
 }
 
-let sharedDevRepo: (BookingRepo & { all: () => BookingRecord[] }) | null = null;
+type DevBookingRepo = BookingRepo & { all: () => BookingRecord[] };
 
-/** Shared dev/test in-memory repo until step 4 supplies repo-supabase.ts. Never used in production builds. */
-export function getDevBookingRepo(): BookingRepo & { all: () => BookingRecord[] } {
-  return (sharedDevRepo ??= createMemoryRepo());
+declare global {
+  var __bookfrontDevRepo: DevBookingRepo | undefined;
+}
+
+/**
+ * Shared dev/test in-memory repo until step 4 supplies repo-supabase.ts. Never used in production builds.
+ * Held on globalThis so route handlers and server components (separate module graphs in Next dev) share one instance.
+ */
+export function getDevBookingRepo(): DevBookingRepo {
+  return (globalThis.__bookfrontDevRepo ??= createMemoryRepo());
 }
 
 /** Test helper to reset the shared dev in-memory repo between route tests. */
 export function resetDevBookingRepo(): void {
-  sharedDevRepo = null;
+  globalThis.__bookfrontDevRepo = undefined;
 }

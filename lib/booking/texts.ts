@@ -373,14 +373,19 @@ export function createMemorySmsStore(): BookingSmsStore & {
   };
 }
 
-let sharedDevSmsStore: (BookingSmsStore & { optedOutPhones: () => string[] }) | null = null;
+type DevSmsStore = BookingSmsStore & { optedOutPhones: () => string[] };
 
-export function getDevSmsStore(): BookingSmsStore & { optedOutPhones: () => string[] } {
-  return (sharedDevSmsStore ??= createMemorySmsStore());
+declare global {
+  var __bookfrontDevSmsStore: DevSmsStore | undefined;
+}
+
+/** Held on globalThis so route handlers and server components share one instance in Next dev. */
+export function getDevSmsStore(): DevSmsStore {
+  return (globalThis.__bookfrontDevSmsStore ??= createMemorySmsStore());
 }
 
 export function resetDevSmsStore(): void {
-  sharedDevSmsStore = null;
+  globalThis.__bookfrontDevSmsStore = undefined;
 }
 
 // ── Consent-gated send helper ────────────────────────────────────────

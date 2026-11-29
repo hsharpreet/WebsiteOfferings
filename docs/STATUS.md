@@ -181,3 +181,5 @@ Older entries: see `git log -p docs/STATUS.md`.
 | Home videos | Repo `public/videos/ai-call.mp4` is the run 24 cut (720×1280, 31.900 s, "Takes 2 calls at once"). The live site still has the WEB-063 file until the next deploy. `demo-sites` was not changed. |
 | Ads | Not running. Latest vertical cut: `media/ad-vertical/renders/ad-9x16.mp4` (run 24, 1080×1920, 22 s, says 2 calls at once). |
 | Twilio texts | The approved toll-free use stays as in `docs/19-twilio-toll-free-resubmission.md`. The 30-minute demo sample uses the 403 number, not this toll-free number. |
+
+**Run 62 (Claude): dev booking repo now shared across route handlers and server components.** `getDevBookingRepo()` (`lib/booking/save.ts`) and `getDevSmsStore()` (`lib/booking/texts.ts`, which holds the pending-choice store) live on `globalThis`, so `/m/<token>` can find bookings made by `/api/book` in dev. `inbound.ts` had no module-level state. New test `lib/booking/dev-repo-shared.test.ts`. Lint, typecheck, 623 tests, build green. No dev server started; HQ still runs the browser check. Notion sync skipped: no Notion run in this unattended session.
