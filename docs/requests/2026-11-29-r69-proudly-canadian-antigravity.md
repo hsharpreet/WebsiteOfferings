@@ -12,3 +12,14 @@
 - Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+Home trust line now says Canada, in all three languages. Not deployed.
+
+- `lib/i18n/pages.ts`: EN "Proudly Canadian · website live in 5 to 10 business days · 7-day full refund"; FR "Fièrement canadien · …"; ES "Orgullosamente canadiense · …". Days and refund wording unchanged.
+- `components/portal/HomeView.tsx` already prints `h.trust`. No component edit.
+- Offer bar (`lib/i18n/portal.ts` `builtIn`) already said the same phrase and was left as is. At 380 px that label is `display: none`, so the words show once, on the trust line. At 1280 px both show, with the nav and headline between them (about 400 px). Not stacked.
+- Laval footer (10 Rue D'Edimbourg), time zones, and demo shops were not edited.
+- Test: `lib/i18n/copy-consistency.test.ts` (two new cases).
+- Checks: `npm run lint` 0, `npm run typecheck` clean, `npm test` 708/708 (68 files), `npm run build` green (69 routes + Proxy).
+- Browser: localhost home at 380×812, EN/FR/ES, overflow 0 px. ES wraps to three lines inside the column. Shot: `docs/test-reports/2026-11-29-r69/home-trust-es-380.png`. Desktop 1280 px EN also overflow 0.
+- Left: HQ deploys. The AI receptionist line ("Bookfront is a proudly Canadian business") was not in this run. The home page title still says "Alberta shops".

@@ -52,6 +52,25 @@ describe("AI receptionist FAQ: booking texts follow /messaging (opt-in only)", (
   });
 });
 
+describe("home trust line is Proudly Canadian (D-020 B)", () => {
+  it("en / fr / es name Canada and no longer say Alberta", () => {
+    const en = pagesCopy.en.home.trust(PRICING.standardDaysMin, PRICING.standardDaysMax);
+    const fr = pagesCopy.fr.home.trust(PRICING.standardDaysMin, PRICING.standardDaysMax);
+    const es = pagesCopy.es.home.trust(PRICING.standardDaysMin, PRICING.standardDaysMax);
+    expect(en).toBe("Proudly Canadian · website live in 5 to 10 business days · 7-day full refund");
+    expect(fr).toBe("Fièrement canadien · site en ligne en 5 à 10 jours ouvrables · remboursement complet sur 7 jours");
+    expect(es).toBe("Orgullosamente canadiense · sitio en línea en 5 a 10 días hábiles · reembolso completo en 7 días");
+    for (const line of [en, fr, es]) expect(line).not.toMatch(/Alberta/i);
+  });
+
+  it("the offer bar keeps the same phrase, and it is not the trust line", () => {
+    expect(portalCopy.en.builtIn).toBe("Proudly Canadian");
+    expect(portalCopy.fr.builtIn).toBe("Fièrement canadien");
+    expect(portalCopy.es.builtIn).toBe("Orgullosamente canadiense");
+    expect(pagesCopy.en.home.trust(5, 10).startsWith(portalCopy.en.builtIn)).toBe(true);
+  });
+});
+
 describe("two phone numbers are each labelled", () => {
   it("keeps the numbers in lib/pricing.ts", () => {
     expect(PRICING.phoneDisplay).toBe("(855) 772-2650");

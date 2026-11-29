@@ -25,6 +25,7 @@ Format (agents copy this exactly):
 - Recommendation: B for the trust line, A for the call flow. Not changed in this run.
 - Answer: 2026-11-29, owner on Telegram (msg 554, said "D-025", speech-to-text for D-020): "how about agent say Canadian business? For us, we will keep Alberta because the business we scrap for leads are mostly local" → Site keeps "Alberta-built" (option C for the trust line). The AI receptionist describes Bookfront as "a Canadian business" when asked where we are. Call-flow consent sentence (A) stays open until Retell asks callers aloud.
 - **Changed 2026-11-29 (owner, Telegram 571):** "I love the wording [Proudly Canadian]… put it on our website and go live with it and then do the same with the AI receptionist." → **B**: trust line becomes "Proudly Canadian" (EN/FR/ES); the AI receptionist says "Bookfront is a proudly Canadian business." Live deploy approved by the owner for this change.
+- Applied (site only) 2026-11-29 run 69: home trust line is "Proudly Canadian" / "Fièrement canadien" / "Orgullosamente canadiense". Not deployed. The AI receptionist prompt was not changed in that run.
 
 
 ### D-019 For client 4 onward, hosted Cal.com Teams, or a copy we run ourselves? (card WEB-090)
