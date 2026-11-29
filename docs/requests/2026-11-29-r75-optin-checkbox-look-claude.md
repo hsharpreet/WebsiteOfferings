@@ -20,3 +20,5 @@
 - `IntakeForm` and `BookingSheet` already share the hand-drawn `.sms-optin-box` CSS (white, dark border), so no change there.
 - Test added in `lib/booking/sms-consent.test.ts` (bg-white + dark border classes, default unticked).
 - Checks: lint, typecheck, test (732 pass), build all green. Not viewed in a real browser; check /book/royal-fades after HQ deploys. Not deployed.
+
+**HQ review (2026-11-29): PASS.** HQ re-ran 732/732, lint, typecheck, build; viewed at 380 px locally: white box, dark border, Terms/Privacy line under it. Ready to deploy with r74.
