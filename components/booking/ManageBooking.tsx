@@ -148,7 +148,7 @@ export function ManageBooking({ initial, initialLang }: { initial: ManageViewDat
               type="button"
               aria-pressed={locale === l.id}
               onClick={() => setLocale(l.id)}
-              className={`min-h-8 rounded-lg border px-2 text-xs font-semibold ${
+              className={`min-h-11 min-w-11 rounded-lg border px-2 text-xs font-semibold ${
                 locale === l.id ? "border-[var(--bf-accent)] bg-[var(--bf-accent)] text-white" : "border-slate-300 bg-white text-slate-700"
               }`}
             >
@@ -338,7 +338,7 @@ export function ManageBooking({ initial, initialLang }: { initial: ManageViewDat
                 setError("");
                 setMode("view");
               }}
-              className="mt-2 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700"
+              className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700"
             >
               {t.back}
             </button>

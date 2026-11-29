@@ -19,3 +19,8 @@
 - Update `docs/STATUS.md` and the Result below.
 
 ## Result
+**Partly done, browser check blocked.** Starting a dev server was denied (no approval surface), so no screenshots and the new e2e was not run.
+- Changed: `components/booking/ManageBooking.tsx` (language buttons and Back button now >= 44 px tall); new `tests/smoke/manage-page.spec.ts` (380 px: view, tap targets, noindex, cancel, FR not-found; skips without a flag-on dev server).
+- Checked: lint 0, typecheck clean, 620 tests, build green. Texts wording untouched.
+- Left: run the dev server and the spec, take the EN/FR/ES screenshots. Steps in `docs/test-reports/2026-11-29-web089-manage-page/README.md`.
+- Notion sync skipped: nothing was verified in a browser to mirror.
