@@ -23,3 +23,5 @@ Home trust line now says Canada, in all three languages. Not deployed.
 - Checks: `npm run lint` 0, `npm run typecheck` clean, `npm test` 708/708 (68 files), `npm run build` green (69 routes + Proxy).
 - Browser: localhost home at 380×812, EN/FR/ES, overflow 0 px. ES wraps to three lines inside the column. Shot: `docs/test-reports/2026-11-29-r69/home-trust-es-380.png`. Desktop 1280 px EN also overflow 0.
 - Left: HQ deploys. The AI receptionist line ("Bookfront is a proudly Canadian business") was not in this run. The home page title still says "Alberta shops".
+
+**HQ review (2026-11-29): PASS.** HQ re-ran: 708/708 tests, lint ok, typecheck ok; EN/FR/ES lines checked in code. Home page title "Alberta shops" left as is on purpose (owner: leads are local). Waiting for TEST + live deploy (server login approval).
