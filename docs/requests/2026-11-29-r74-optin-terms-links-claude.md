@@ -15,3 +15,10 @@
 - Update `docs/STATUS.md` and the Result below. Be quick: owner is waiting.
 
 ## Result
+
+Done 2026-11-29 (lead, solo; small change).
+- New `bookingSmsLegalLine` + Terms/Privacy URLs in `lib/booking/sms-consent.ts`; new `components/booking/SmsLegalLine.tsx` (real `<a>` links, new tab, `rel=noopener`, small inline text).
+- Shown directly under the checkbox in `components/booking/EmbedBooking.tsx` (outside the label, so the checkbox sentence and consent version are unchanged) and in the `/messaging` Booking texts section (`app/messaging/page.tsx`).
+- FR/ES: Conditions / Politique de confidentialité; Términos / Política de privacidad.
+- Tests added in `lib/booking/sms-consent.test.ts`. lint, typecheck, test (731), build all green.
+- Not done: no deploy; not checked by eye at 380 px (inline links wrap). HQ deploys.

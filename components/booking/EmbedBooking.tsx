@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { availabilityDays } from "@/lib/booking/availability";
 import { CHIP_BASE, CHIP_OFF, CHIP_ON, CHIP_PICKED, DAY_OFF } from "@/lib/booking/chip-classes";
 import { buildSmsConsent, bookingSmsConsentText, type BookingPayload } from "@/lib/booking/sms-consent";
+import { SmsLegalLine } from "@/components/booking/SmsLegalLine";
 import { demoBusy } from "@/lib/demo/busy";
 import { BOOK_COPY } from "@/lib/i18n/book";
 import type { Locale } from "@/lib/i18n/types";
@@ -290,6 +291,7 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
             />
             <span>{bookingSmsConsentText(locale, site.name)}</span>
           </label>
+          <SmsLegalLine locale={locale} />
           <Input label={t.email} type="email" inputMode="email" autoComplete="email" value={form.email} error={touched && !emailOk ? t.emailError : undefined} onChange={(v) => setForm((f) => ({ ...f, email: v }))} />
           <button type="submit" disabled={saving} className="min-h-12 rounded-xl bg-[var(--bf-accent)] px-4 font-semibold text-white disabled:opacity-60">
             {saving ? t.saving : `${t.book} ${active.isToday ? t.today : formatDateShort(active.date)} ${formatMinutes(start)}`}

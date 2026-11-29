@@ -24,6 +24,20 @@ export function bookingSmsConsentText(locale: Locale, shop: string, number: stri
   return `Text me booking confirmations and reminders for ${shop} from Bookfront${n ? ` at ${n}` : ""}. Msg frequency varies (usually 1–4 per booking). Msg & data rates may apply. Reply STOP to opt out, HELP for help. Optional, not needed to book.`;
 }
 
+export const BOOKING_SMS_TERMS_URL = "https://bookfront.ca/terms";
+export const BOOKING_SMS_PRIVACY_URL = "https://bookfront.ca/privacy";
+
+/** Line under the box (run 74, Twilio checklist): consent is optional, plus Terms and Privacy links. Rendered as real links. */
+export function bookingSmsLegalLine(locale: Locale): { before: string; terms: string; between: string; privacy: string; after: string } {
+  if (locale === "fr") {
+    return { before: "Le consentement n’est pas requis pour réserver. Consultez nos ", terms: "Conditions", between: " et notre ", privacy: "Politique de confidentialité", after: "." };
+  }
+  if (locale === "es") {
+    return { before: "El consentimiento no es necesario para reservar. Consulte nuestros ", terms: "Términos", between: " y nuestra ", privacy: "Política de privacidad", after: "." };
+  }
+  return { before: "Consent is not required to book. See our ", terms: "Terms", between: " and ", privacy: "Privacy Policy", after: "." };
+}
+
 /** Sample booking texts, word for word, shown on /messaging and pasted into the Twilio form (docs/19b). */
 export const BOOKING_SMS_SAMPLE_SHOP = "Northline Barbers";
 export const BOOKING_SMS_SAMPLES = [

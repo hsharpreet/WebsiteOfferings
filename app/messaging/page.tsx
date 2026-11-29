@@ -10,6 +10,7 @@ import {
 } from "@/lib/booking/sms-consent";
 import { PRICING } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
+import { SmsLegalLine } from "@/components/booking/SmsLegalLine";
 import { LegalLine } from "@/components/legal/LegalLine";
 import { MailingAddress } from "@/components/legal/MailingAddress";
 import { PortalShell } from "@/components/portal/PortalShell";
@@ -152,6 +153,10 @@ export default function MessagingPage() {
           </p>
           <blockquote className="mt-3 border-l-2 border-[var(--frost-edge)] pl-4 text-sm">
             &ldquo;{bookingSmsConsentText("en", "<Shop>")}&rdquo;
+          </blockquote>
+          <p className="mt-2 text-sm">Directly under the box, the form also shows:</p>
+          <blockquote className="mt-2 border-l-2 border-[var(--frost-edge)] pl-4 text-sm">
+            <SmsLegalLine locale="en" className="m-0 text-sm" />
           </blockquote>
           <p className="mt-3">
             <strong>What they are:</strong> a confirmation when you book, a notice if the appointment is

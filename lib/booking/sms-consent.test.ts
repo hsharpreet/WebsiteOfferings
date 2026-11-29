@@ -10,6 +10,9 @@ import {
   BOOKING_SMS_SAMPLES,
   bookingSmsConsentText,
   buildSmsConsent,
+  bookingSmsLegalLine,
+  BOOKING_SMS_TERMS_URL,
+  BOOKING_SMS_PRIVACY_URL,
 } from "./sms-consent";
 
 const LOCALES: Locale[] = ["en", "fr", "es"];
@@ -71,6 +74,25 @@ describe("the /book form", () => {
     expect(src).not.toMatch(/\bsmsOptIn\b[^;\n]*&&[^;\n]*setSubmitted/);
     expect(src).toContain("smsConsent: buildSmsConsent(smsOptIn, locale)");
     expect(src).toContain("if (!(nameOk && phoneOk && emailOk)) return;");
+  });
+});
+
+describe("opt-in legal line (run 74)", () => {
+  it("says consent is not required, EN/FR/ES", () => {
+    const l = (x: Locale) => Object.values(bookingSmsLegalLine(x)).join("");
+    expect(l("en")).toBe("Consent is not required to book. See our Terms and Privacy Policy.");
+    expect(l("fr")).toBe("Le consentement n’est pas requis pour réserver. Consultez nos Conditions et notre Politique de confidentialité.");
+    expect(l("es")).toBe("El consentimiento no es necesario para reservar. Consulte nuestros Términos y nuestra Política de privacidad.");
+  });
+  it("links point at /terms and /privacy and render as new-tab anchors in the form and /messaging", () => {
+    expect(BOOKING_SMS_TERMS_URL).toBe("https://bookfront.ca/terms");
+    expect(BOOKING_SMS_PRIVACY_URL).toBe("https://bookfront.ca/privacy");
+    const comp = read("components/booking/SmsLegalLine.tsx");
+    expect(comp).toContain("BOOKING_SMS_TERMS_URL");
+    expect(comp).toContain("BOOKING_SMS_PRIVACY_URL");
+    expect(comp).toContain('target="_blank"');
+    expect(read("components/booking/EmbedBooking.tsx")).toContain("<SmsLegalLine");
+    expect(read("app/messaging/page.tsx")).toContain("<SmsLegalLine");
   });
 });
 
