@@ -26,3 +26,5 @@
 - Other "Alberta" uses are time zone / local demo shops, not claims about the company.
 
 **Checks.** New `lib/i18n/copy-consistency.test.ts` (EN/FR/ES FAQ + labels). `npm run lint` clean, `npm run typecheck` clean, `npm test` 635 pass (62 files), `npm run build` green. Not checked in a browser. Left: D-020; HQ deploys TEST.
+
+**HQ review (2026-11-29): PASS.** HQ re-ran: 635/635 tests, lint ok. Consent FAQ now matches /messaging (opt-in, unticked); both numbers intentional and now labelled. D-020 added for the owner (lean B: "Proudly Canadian"). **TEST deploy not done:** this HQ session's permission system blocked root SSH to the VPS; r58–r65 wait for TEST + live.
