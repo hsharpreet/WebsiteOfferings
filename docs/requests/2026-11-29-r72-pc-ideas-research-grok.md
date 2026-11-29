@@ -23,3 +23,5 @@ HP Omen 45L, RTX 5090 32 GB, 64 GB RAM, Windows (Home). Reached from HQ over SSH
 - Board: WEB-095 marked done in `docs/BOARD.md` (research only). `docs/STATUS.md` next-step line points at the note. No app code, no install, no download, no Retell API call.
 - Checked by reading the model cards, licence files, Ollama's Windows page, and Retell's Get Call / list-calls / retention docs. Lint 0, typecheck clean, 728 tests pass (71 files). No app file changed.
 - Left for HQ, when someone is at the PC: the install steps in the note, as `hqagent`. Left for the owner: Retell retention 90 days, and the recording sentence in the greeting (already an open owner step). The hero still shows Unsplash until a later change reads `public/clients/<slug>/`.
+
+**HQ review (2026-11-29): PASS.** One recommendation per idea, licences checked (non-commercial ones flagged), honesty rule for edited client photos (Competition Act) is right. HQ moved WEB-095 back from Done to Review: only the owner moves cards to Done. Next: HQ installs (d) Ollama + Qwen3-30B-A3B and (f) BiRefNet/Real-ESRGAN/vtracer as hqagent when slots allow; (e) after Retell retention is set.
