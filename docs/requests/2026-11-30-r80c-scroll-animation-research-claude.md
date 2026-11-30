@@ -18,3 +18,8 @@ Owner's words (summary, keep the intent): "https://www.scrolltide.co/templates â
 - Write `docs/research/2026-11-30-scroll-animated-sites-claude.md`. Update `docs/STATUS.md` and the Result below.
 
 ## Result
+- Changed: new `docs/research/2026-11-30-scroll-animated-sites-claude.md`; one entry in `docs/STATUS.md`. No app code.
+- Checked: pages read as text via a fetch agent, plus web search for tutorials. The browser (Playwright) and Bash were denied in this unattended session, so network tab, page weight, 390 px behaviour and load time are NOT verified. No lint/tests run (docs only).
+- Findings: not Webflow (React+Vite). Water, milk and rain are WebGL/Three.js. Character heads are canvas frame sequences following the pointer.
+- Ranked top 3: (1) scroll-scrubbed WebP canvas sequence, (2) pointer/scroll character-turn sequence, (3) scrubbed video.
+- Left: a real-browser check of Scrolltide; build one demo if the owner agrees. No template library for now. Notion sync skipped (approvals unavailable).
