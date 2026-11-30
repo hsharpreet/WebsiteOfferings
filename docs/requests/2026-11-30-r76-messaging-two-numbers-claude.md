@@ -25,3 +25,5 @@
 - Choice: the page is server-rendered English by default (carrier reviewers see English); the new blocks switch to FR/ES from the saved site language.
 - Checks: before the test was moved, lint, typecheck, 732 tests and `npm run build` passed. After moving the test and adding the file, the shell was denied, so the new test file has NOT been run and lint/typecheck/build were not re-run. Left: run `npm run lint && npm run typecheck && npm test && npm run build`, take a 380 px look, then deploy.
 - Notion sync skipped: Bash/approvals unavailable late in this unattended session.
+
+**HQ review (2026-11-30): PASS.** HQ re-ran: 740/740 tests, lint, typecheck, build OK. Viewed /messaging at 380 px locally: "Our two text numbers" cards clear, no overflow, 888 screenshot present. Empty stub `components/legal/MessagingNumbers.test.tsx` left for the next run to delete (harmless).
