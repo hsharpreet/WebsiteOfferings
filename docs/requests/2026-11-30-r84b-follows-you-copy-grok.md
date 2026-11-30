@@ -22,3 +22,5 @@ Shop-customer wording is on `/s/northline-film` under the turning chair. Heading
 **Checked:** `npm run lint` 0 errors, `npm run typecheck` clean, `npm test` 795 passed (77 files). Browser at `http://localhost:3000/s/northline-film`: EN at 1280 px and FR at 380 px, drag still turns the chair (desktop frame 20→49, phone 17→1), no degree in the visible text, 0 px sideways overflow. Screenshots: `docs/test-reports/follows-you/r84b-en-1280-hint.png`, `docs/test-reports/follows-you/r84b-fr-380-copy.png`.
 
 **Left:** HQ deploys to TEST. Card `WEB-101` stays in Review.
+
+HQ review (2026-11-30): **FAIL**. Copy is good, but `npm run build` fails: lib/site/follows-you.test.ts(186,9) TS2769 — '{ site: TenantSite; }' missing required 'children'. `npm run typecheck` does not catch it; the build's type check does. Sent back as r84c.
