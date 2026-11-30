@@ -1,5 +1,7 @@
 # Status
 
+**Run 79 (2026-11-30, Claude): Notion price pages refreshed.** Price sheet and pricing explainer rewritten from the live /pricing, lib/pricing.ts and the call cheat sheet, with Booking only in its own "On request, not on the website" block. Docs only, no code. Notion sync done for these pages; Live Status and Build Updates Log not updated this run. Still old in Notion: leads dashboard and product document pages.
+
 **Run 78 (2026-11-30, Claude): Booking only is an internal plan.** `INTERNAL_PLANS.bookingOnly` in `lib/pricing.ts` ($500 + $80; CHRISTMAS $584 today; year 2 $56), `public: false`. Row on the /leads Pricing table tab, call cheat sheet (22) and call guide Q 7b updated. Nothing public changed; Retell knowledge base untouched. Lint, typecheck, 743 tests, build green. Not deployed; HQ look at /leads at 380 px. Notion sync skipped: approvals unavailable in this unattended session.
 
 **Daily Notion sync (2026-11-30, Claude): DONE.** Live Status, Build Updates Log (runs 72 to 77) and Decisions (D-021 open) updated. Docs only.
