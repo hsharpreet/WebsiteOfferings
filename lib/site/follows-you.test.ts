@@ -180,12 +180,20 @@ describe("FollowsYou reduced-motion fallback & asset budgets", () => {
       path.join(process.cwd(), "components", "site", "BarberFilmScene.tsx"),
       "utf8"
     );
+    // BookingProvider requires children. React 19's createElement types only
+    // accept that as a prop, which react/no-children-prop forbids. Same cast
+    // as tests/unit/site-booking-buttons.test.ts.
+    const Provider = BookingProvider as React.ComponentType<
+      Omit<React.ComponentProps<typeof BookingProvider>, "children"> & {
+        children?: React.ReactNode;
+      }
+    >;
     const html = renderToStaticMarkup(
       React.createElement(
-        BookingProvider,
+        Provider,
         { site: northlineFilm },
-        React.createElement(BarberFilmScene, { site: northlineFilm })
-      )
+        React.createElement(BarberFilmScene, { site: northlineFilm }),
+      ),
     );
 
     expect(html).toContain("The chair turns to meet you.");
