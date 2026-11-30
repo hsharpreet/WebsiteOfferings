@@ -34,3 +34,5 @@ Owner's words: "We have to make another amendment to the website: do not offer b
 - **What's left:** Card `WEB-100` is in Review (`docs/BOARD.md`); HQ reviews and deploys to TEST (and republishes Retell draft / Notion call guides when ready).
 
 HQ review (2026-11-30): **PASS**. HQ grep: 0 free-bilingual/🎁 left in EN/FR/ES (remaining 'bonus' = CHRISTMAS AI minutes only). Re-ran lint/typecheck/785 tests. On TEST: smoke 16 passed, /services shows 'available on request'. Live Retell knowledge base may still mention bilingual — owner paste needed (HQ to send).
+
+LIVE 2026-11-30 16:24 (owner 'Approved live', Tg 892): commit a421c76, tag deploy-live-20261130-1624, backup /opt/bookfront.bak-live-20261130-1624 + image bookfront:before-20261130-1624, smoke 16 passed. Rollback: docker tag bookfront:before-20261130-1624 bookfront:latest && cd /opt/bookfront && docker compose up -d --no-build

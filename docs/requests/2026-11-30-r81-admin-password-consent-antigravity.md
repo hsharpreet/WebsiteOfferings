@@ -61,3 +61,5 @@ Change the banner to **"Accept all"** and **"Essential only"** (equal size and p
 - `WEB-081` remains in **Review** (Phase 2 live Stripe refund button still awaits owner approval).
 
 HQ review (2026-11-30): **PASS**. Read lib/admin/auth.ts, app/admin/page.tsx, all 3 /api/admin routes (bf_admin only, off when unset, no fallback). Re-ran: lint 0, typecheck clean, 764/764 tests. Deployed TEST (backup /opt/bookfront-test.bak-<date>, image bookfront:test-before-<date>); smoke 16 passed / 2 skipped; /admin shows only 'not found' and /api/admin 404 until ADMIN_PASSWORD is set. LIVE waits for owner OK + ADMIN_PASSWORD on the server.
+
+LIVE 2026-11-30 16:24 (owner 'Approved live', Tg 892): commit a421c76, tag deploy-live-20261130-1624, backup /opt/bookfront.bak-live-20261130-1624 + image bookfront:before-20261130-1624, smoke 16 passed. Rollback: docker tag bookfront:before-20261130-1624 bookfront:latest && cd /opt/bookfront && docker compose up -d --no-build
