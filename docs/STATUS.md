@@ -1,5 +1,7 @@
 # Status
 
+**Daily Notion sync (2026-11-30, Claude): DONE.** Live Status, Build Updates Log (runs 72 to 77) and Decisions (D-021 open) updated. Docs only.
+
 **Run 77 (2026-11-30, Grok, research only): one price for Booking only.** A shop that already has a website: **$500 setup and $80/mo** (CHRISTMAS **$200 + $32**, **$584** today; year 2 prepaid **$56**). Same 500 texts and same extra staff as Website + Booking. Buying a website and this plan costs the same as the $130 bundle, so the bundle is not undercut. Note: `docs/research/2026-11-30-booking-only-pricing.md`. No price and no code changed. D-021 is open (WEB-096, Waiting on You). Do not publish it until WEB-089 can save a booking. Lint 0, typecheck clean, 740 tests passed. Notion sync skipped: Notion MCP was not signed in.
 
 **Run 76 (2026-11-30):** /messaging has an "Our two text numbers" comparison at the top (855 vs 888, EN/FR/ES, stacked at 380 px) and the 888 opt-in screenshot with caption in Booking texts. Additions only; no consent/sample/STOP/HELP wording changed. New test `lib/i18n/messaging-compare.test.ts` NOT yet run, and lint/typecheck/build not re-run after it was added (shell denied); earlier lint, typecheck, 732 tests and build were green. HQ: run the four checks, look at 380 px, deploy. Delete the stub `components/legal/MessagingNumbers.test.tsx`. Notion sync skipped: Bash approvals unavailable in this unattended session.
