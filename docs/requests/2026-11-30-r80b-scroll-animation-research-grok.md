@@ -18,3 +18,11 @@ Owner's words (summary, keep the intent): "https://www.scrolltide.co/templates â
 - Write `docs/research/2026-11-30-scroll-animated-sites-grok.md`. Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+Research only. The library and all six named template pages loaded. Wrote `docs/research/2026-11-30-scroll-animated-sites-grok.md`. Updated `docs/STATUS.md`, `docs/BOARD.md` (WEB-098 in Review) and `docs/research/README.md`. No app code, no prototype, no sign-up, no purchase, no decision filed.
+
+Checked in the browser: library document 696 ms, `saanjh` document 347 ms, 0 px horizontal overflow at 390Ã—844, preview video played. File sizes from the browser's range responses (saanjh 743 KB, goldie 669 KB, Hushfall 3.12 MB, Heliotrope 7.64 MB, Valente 9.37 MB, either 704 KB). Our demo photos measured on disk (about 1.41 MB across six JPEGs).
+
+Checked: lint 0, typecheck clean, 743 tests passed (72 files). Docs only, so nothing new to break. Notion sync skipped: Notion was not signed in.
+
+Left: HQ compares the three independent notes. No Scrolltide-style demo is built.
