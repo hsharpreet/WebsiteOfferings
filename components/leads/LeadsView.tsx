@@ -7,7 +7,7 @@ import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
 import { PricingTable } from "@/components/portal/PricingTable";
-import { AI_RECEPTIONIST as AI, AI_TILE, BUNDLE_SETUP, CANCEL, CHRISTMAS_CAP, CHRISTMAS_PREPAID_MONTHS, CUSTOM_PRICING_TEXT, EXTRAS, FIRST_MONTH, PLAN_NAMES, PREPAID_YEAR, PRICING, SMS_ALLOWANCE, TEAM_MEMBERS, longDate, money, oneMonthAfter } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, AI_TILE, BUNDLE_SETUP, CANCEL, CHRISTMAS_CAP, CHRISTMAS_PREPAID_MONTHS, CUSTOM_PRICING_TEXT, EXTRAS, FIRST_MONTH, INTERNAL_PLANS, PLAN_NAMES, PREPAID_YEAR, PRICING, SMS_ALLOWANCE, TEAM_MEMBERS, longDate, money, oneMonthAfter } from "@/lib/pricing";
 
 /**
  * Bookfront's private call list. A caller signs in once, works through the businesses (best
@@ -390,6 +390,28 @@ function Playbook() {
   );
 }
 
+/** Internal-only plan (D-021): shown on this dashboard, never on /pricing or in checkout. */
+function BookingOnlyRow() {
+  const b = INTERNAL_PLANS.bookingOnly;
+  const t = TEAM_MEMBERS;
+  return (
+    <section className="pane" aria-label={b.name} style={{ marginTop: 16 }}>
+      <h2 className="pt-box-title">{b.name} <span className="ds-note">On request, not on the website</span></h2>
+      <p className="pt-val">For a shop that already has a website and only wants online booking. Offer it only if they ask.</p>
+      <table className="pt-table" style={{ width: "100%" }}>
+        <thead><tr><th>Setup</th><th>Monthly</th><th>CHRISTMAS, paid today</th><th>Year 2, paid up front</th></tr></thead>
+        <tbody><tr>
+          <td>{money(b.setupRegular)}</td>
+          <td>{money(b.monthlyRegular)}</td>
+          <td>{money(b.prepaidYear)} ({money(b.setupLaunch)} + {CHRISTMAS_PREPAID_MONTHS} × {money(b.monthlyLaunch)})</td>
+          <td>{money(b.renewalMonthly)}/mo</td>
+        </tr></tbody>
+      </table>
+      <p className="pt-val">{b.staffIncluded} staff member and {b.texts} texts a month included. Extra staff: +{money(t.setupFee)} setup and +{money(t.monthly)}/mo each. Link or embed on their own site; we set it up.</p>
+    </section>
+  );
+}
+
 export function LeadsView() {
   const [auth, setAuth] = useState<"checking" | "in" | "out" | "off">("checking");
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -458,7 +480,7 @@ export function LeadsView() {
         </div>
       </header>
 
-      {tab === "pricing" ? <PricingTable locale="en" withCustom /> : tab === "playbook" ? <Playbook /> : (
+      {tab === "pricing" ? <><PricingTable locale="en" withCustom /><BookingOnlyRow /></> : tab === "playbook" ? <Playbook /> : (
         <>
           <div className="leads-filters">
             {FILTERS.map(([f, label]) => (

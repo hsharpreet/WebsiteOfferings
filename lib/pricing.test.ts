@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
+  INTERNAL_PLANS,
+  PLAN_NAMES,
+  publicInternalPlanKeys,
   AI_BOOKING,
   AI_RECEPTIONIST,
   AI_TILE,
@@ -338,5 +343,37 @@ describe("renew the year at 30% off (ADR 0022)", () => {
     expect(renewalMonthly(r)).toBe(280 + 35);
     const withDomain = cq({ plan: "website_basic", addons: [], delivery: "standard", domain: "managed", code: "CHRISTMAS", now: Date.UTC(2026, 10, 20) });
     expect(renewalMonthly(withDomain)).toBe(35 + 5);
+  });
+});
+
+describe("INTERNAL_PLANS: Booking only (D-021)", () => {
+  it("has the agreed numbers", () => {
+    const b = INTERNAL_PLANS.bookingOnly;
+    expect([b.setupRegular, b.monthlyRegular]).toEqual([500, 80]);
+    expect([b.setupLaunch, b.monthlyLaunch]).toEqual([200, 32]);
+    expect(b.prepaidYear).toBe(584);
+    expect(b.renewalMonthly).toBe(56);
+    expect(b.texts).toBe(500);
+    expect(b.staffIncluded).toBe(1);
+  });
+
+  it("is internal: not public and not in the public plan names", () => {
+    expect(INTERNAL_PLANS.bookingOnly.public).toBe(false);
+    expect(publicInternalPlanKeys()).not.toContain("booking_only");
+    expect(Object.values(PLAN_NAMES)).not.toContain("Booking only");
+  });
+
+  it("is not referenced by public pages, the order flow or Stripe", () => {
+    const files = [
+      "components/portal/PricingTable.tsx",
+      "components/portal/PricingView.tsx",
+      "lib/i18n/pricing-table.ts",
+      "lib/checkout.ts",
+      "lib/stripe.ts",
+    ];
+    for (const f of files) {
+      const src = readFileSync(join(process.cwd(), f), "utf8");
+      expect(src, f).not.toMatch(/INTERNAL_PLANS|booking_only|Booking only/);
+    }
   });
 });

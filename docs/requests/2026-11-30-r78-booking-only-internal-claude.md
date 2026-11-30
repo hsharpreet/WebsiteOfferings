@@ -16,3 +16,20 @@
 - Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+Booking only is now an internal plan: quotable on calls and shown on /leads, but not on /pricing, the order flow or Stripe.
+
+**Changed**
+- `lib/pricing.ts`: `INTERNAL_PLANS.bookingOnly` ($500 + $80, `public: false`, CHRISTMAS $200 + 12 × $32 = $584, year 2 $56/mo). Not part of `Plan`, `computeQuote` or checkout.
+- `components/leads/LeadsView.tsx`: Booking only row under the Pricing table tab, marked "On request, not on the website". The tab is English-only today, so no FR/ES copy.
+- `docs/22-call-cheat-sheet.md`: price line plus when to offer it (shop has a website and only wants booking).
+- `docs/guides/calls/03-common-questions.md`: Q 7b, "I already have a website, can I just get booking?"
+- `lib/pricing.test.ts`: tests for the numbers, `public: false`, and no reference in PricingTable, PricingView, pricing-table copy, checkout or Stripe.
+
+**Checked:** lint clean, typecheck clean, 743 tests passed (72 files), build OK.
+
+**Left**
+- Retell knowledge base not changed (owner has not asked the receptionist to quote it).
+- Notion copies of the call guides are for HQ to update.
+- Not deployed; /leads at 380 px not looked at.
+- Notion sync skipped: Bash/Notion approvals unavailable in this unattended session.

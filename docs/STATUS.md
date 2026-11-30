@@ -1,5 +1,7 @@
 # Status
 
+**Run 78 (2026-11-30, Claude): Booking only is an internal plan.** `INTERNAL_PLANS.bookingOnly` in `lib/pricing.ts` ($500 + $80; CHRISTMAS $584 today; year 2 $56), `public: false`. Row on the /leads Pricing table tab, call cheat sheet (22) and call guide Q 7b updated. Nothing public changed; Retell knowledge base untouched. Lint, typecheck, 743 tests, build green. Not deployed; HQ look at /leads at 380 px. Notion sync skipped: approvals unavailable in this unattended session.
+
 **Daily Notion sync (2026-11-30, Claude): DONE.** Live Status, Build Updates Log (runs 72 to 77) and Decisions (D-021 open) updated. Docs only.
 
 **Run 77 (2026-11-30, Grok, research only): one price for Booking only.** A shop that already has a website: **$500 setup and $80/mo** (CHRISTMAS **$200 + $32**, **$584** today; year 2 prepaid **$56**). Same 500 texts and same extra staff as Website + Booking. Buying a website and this plan costs the same as the $130 bundle, so the bundle is not undercut. Note: `docs/research/2026-11-30-booking-only-pricing.md`. No price and no code changed. D-021 is open (WEB-096, Waiting on You). Do not publish it until WEB-089 can save a booking. Lint 0, typecheck clean, 740 tests passed. Notion sync skipped: Notion MCP was not signed in.

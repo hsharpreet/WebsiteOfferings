@@ -696,3 +696,36 @@ export const PREPAID_YEAR = {
 export function renewalMonthly(quote: Pick<Quote, "allMonthlyLines">): number {
   return round2(quote.allMonthlyLines.reduce((sum, l) => sum + (l.discounted === false ? l.later : renewalPrice(l.later)), 0));
 }
+
+/**
+ * INTERNAL plans (D-021, owner 2026-11-30). Quoted on calls when asked and shown on /leads only.
+ * `public: false` means /pricing, the order flow, Stripe and the Retell knowledge base never list
+ * them. They are deliberately NOT part of `Plan`, `computeQuote` or checkout.
+ *
+ * Booking only: for a shop that already has a website and only wants online booking.
+ * $500 setup + $80/mo (= Custom Website + Booking minus Custom Website), 1 staff member and 500
+ * texts a month included; extra staff use TEAM_MEMBERS. CHRISTMAS = 60% off, prepaid year.
+ */
+export const INTERNAL_PLANS = {
+  bookingOnly: {
+    key: "booking_only",
+    name: "Booking only",
+    public: false,
+    note: "On request. Not on the website.",
+    setupRegular: 500,
+    monthlyRegular: 80,
+    setupLaunch: launchPrice(500), // 200
+    monthlyLaunch: launchPrice(80), // 32
+    /** CHRISTMAS, paid today: $200 + 12 x $32 = $584. */
+    prepaidYear: round2(launchPrice(500) + CHRISTMAS_PREPAID_MONTHS * launchPrice(80)),
+    /** Year 2, paid up front (30% off): $56/mo. */
+    renewalMonthly: renewalPrice(80),
+    texts: SMS_ALLOWANCE.included,
+    staffIncluded: TEAM_MEMBERS.included,
+  },
+} as const;
+
+/** Keys of plans that may appear on public pages, the order flow and Stripe (none of the internal ones). */
+export function publicInternalPlanKeys(): string[] {
+  return Object.values(INTERNAL_PLANS).filter((p) => p.public !== false).map((p) => p.key);
+}
