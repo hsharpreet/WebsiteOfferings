@@ -16,16 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-022 Which scroll animation do we build first as a Bookfront demo? (WEB-097)
-- Asked: 2026-11-30 by HQ (owner Tg 803/807: three research reports judged)
-- Context: three independent reports agree the Scrolltide look is buildable with our stack at $0. Verdict and details: docs/research/2026-11-30-scroll-animated-sites.md (HQ verdict at the end).
-- Options: A) Scroll film (clip cut into ~60 pictures, plays as you scroll), ½–2 days · B) "Turns to follow you" character/object hero, 2–3 days · C) One light water/gloss ripple over a photo, 1–2 days · D) Not now
-- Recommendation: A first (barbershop or salon), then B on the same demo if A lands well. Template store: park.
-- Answer:
-
-
-## Decided
-
 ### D-021 Add a public Booking only plan at $500 setup and $80 a month? (card WEB-096)
 - Asked: 2026-11-30 by market-researcher (run 77)
 - Context: A shop that already has a website could use bookfront.ca/book/<shop> or the embed. There is no price for that. $80 is the gap between Custom Website ($50) and Custom Website + Booking ($130), so buying both costs the same as the bundle. Note: docs/research/2026-11-30-booking-only-pricing.md. Do not publish it until WEB-089 can save a booking.
