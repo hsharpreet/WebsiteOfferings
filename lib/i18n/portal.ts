@@ -55,7 +55,7 @@ const en = {
   demosLead: "Five different designs. Tap one and try the live booking.",
   explore: "Explore demo →",
   demos: [
-    { href: "/s/northline-film", badge: "Scroll film · Custom on request", badgeClass: "portal-demo-badge portal-demo-badge-brass", name: "Northline Barber · Scroll Film", location: "Chestermere, AB", desc: "Scroll-scrubbed studio film · 3 barbers · live booking · French" },
+    { href: "/s/northline-film", badge: "Scroll film · Custom on request", badgeClass: "portal-demo-badge portal-demo-badge-brass", name: "Northline Barber · Scroll Film", location: "Chestermere, AB", desc: "Scroll film + interactive turning chair · 3 barbers · live booking" },
     { href: "/s/northline", badge: "Barbershop", badgeClass: "portal-demo-badge", name: "Northline Barber Co.", location: "Chestermere, AB", desc: "3 barbers · 6 services · live booking · French" },
     { href: "/s/brentwood-dental", badge: "Dental office", badgeClass: "portal-demo-badge portal-demo-badge-teal", name: "Brentwood Dental Centre", location: "Calgary, AB", desc: "2 dentists · 5 services · emergency slots" },
     { href: "/s/velvet-nails", badge: "Nail studio", badgeClass: "portal-demo-badge portal-demo-badge-rose", name: "Velvet Nail Studio", location: "St. Albert, AB", desc: "2 nail techs · 6 services · Spanish" },
@@ -165,7 +165,7 @@ const fr: typeof en = {
   demosLead: "Cinq designs différents. Touchez-en un et essayez la réservation.",
   explore: "Voir la démo →",
   demos: [
-    { href: "/s/northline-film", badge: "Film au défilement · Sur demande", badgeClass: "portal-demo-badge portal-demo-badge-brass", name: "Northline Barber · Film", location: "Chestermere, AB", desc: "Film au défilement · 3 barbiers · réservation · français" },
+    { href: "/s/northline-film", badge: "Film au défilement · Sur demande", badgeClass: "portal-demo-badge portal-demo-badge-brass", name: "Northline Barber · Film", location: "Chestermere, AB", desc: "Film au défilement + fauteuil interactif · 3 barbiers · réservation" },
     { href: "/s/northline", badge: "Barbier", badgeClass: "portal-demo-badge", name: "Northline Barber Co.", location: "Chestermere, AB", desc: "3 barbiers · 6 services · réservation · français" },
     { href: "/s/brentwood-dental", badge: "Dentaire", badgeClass: "portal-demo-badge portal-demo-badge-teal", name: "Brentwood Dental Centre", location: "Calgary, AB", desc: "2 dentistes · 5 services · urgences" },
     { href: "/s/velvet-nails", badge: "Ongles", badgeClass: "portal-demo-badge portal-demo-badge-rose", name: "Velvet Nail Studio", location: "St. Albert, AB", desc: "2 techniciennes · 6 services · espagnol" },
@@ -275,7 +275,7 @@ const es: typeof en = {
   demosLead: "Cinco diseños distintos. Toque uno y pruebe la reserva.",
   explore: "Ver la demo →",
   demos: [
-    { href: "/s/northline-film", badge: "Película al desplazar · A pedido", badgeClass: "portal-demo-badge portal-demo-badge-brass", name: "Northline Barber · Película", location: "Chestermere, AB", desc: "Película al desplazarse · 3 barberos · reservas · francés" },
+    { href: "/s/northline-film", badge: "Película al desplazar · A pedido", badgeClass: "portal-demo-badge portal-demo-badge-brass", name: "Northline Barber · Película", location: "Chestermere, AB", desc: "Película al desplazar + silla interactiva · 3 barberos · reservas" },
     { href: "/s/northline", badge: "Barbería", badgeClass: "portal-demo-badge", name: "Northline Barber Co.", location: "Chestermere, AB", desc: "3 barberos · 6 servicios · reservas · francés" },
     { href: "/s/brentwood-dental", badge: "Dental", badgeClass: "portal-demo-badge portal-demo-badge-teal", name: "Brentwood Dental Centre", location: "Calgary, AB", desc: "2 dentistas · 5 servicios · urgencias" },
     { href: "/s/velvet-nails", badge: "Uñas", badgeClass: "portal-demo-badge portal-demo-badge-rose", name: "Velvet Nail Studio", location: "St. Albert, AB", desc: "2 técnicas · 6 servicios · español" },

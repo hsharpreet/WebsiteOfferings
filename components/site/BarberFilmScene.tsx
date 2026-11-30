@@ -1,10 +1,22 @@
 "use client";
 
 import { BookButton } from "@/components/booking/BookingContext";
+import { FollowsYou } from "@/components/site/FollowsYou";
 import { ScrollFilm } from "@/components/site/ScrollFilm";
 import { useLocale } from "@/lib/i18n/context";
 import type { ScrollFilmBeat } from "@/lib/site/scroll-film";
 import type { TenantSite } from "@/lib/site/types";
+
+interface BarberChairTurntableCopy {
+  eyebrow: string;
+  badge: string;
+  headline: string;
+  lead: string;
+  points: ReadonlyArray<string>;
+  desktopHint: string;
+  touchHint: string;
+  posterAlt: string;
+}
 
 interface BarberFilmCopy {
   eyebrow: string;
@@ -15,6 +27,7 @@ interface BarberFilmCopy {
   progressLabel: string;
   posterAlt: string;
   beats: ReadonlyArray<ScrollFilmBeat>;
+  turntable: BarberChairTurntableCopy;
 }
 
 const COPY_EN: BarberFilmCopy = {
@@ -49,6 +62,21 @@ const COPY_EN: BarberFilmCopy = {
       end: 1,
     },
   ],
+  turntable: {
+    eyebrow: "Interactive centrepiece",
+    badge: "Follows you · Custom on request",
+    headline: "The chair turns to meet you.",
+    lead: "Move your cursor across the studio — or drag with a thumb on your phone — to inspect the brass-and-leather chair from −60° to +60°.",
+    points: [
+      "49 studio frames preloaded progressively for instant response",
+      "Follows your pointer on desktop, touch-drag and gentle sway on phones",
+      "Automatically drops to a single crisp still for reduced motion or data saver",
+    ],
+    desktopHint: "Move cursor left or right — or drag",
+    touchHint: "Drag left or right to turn",
+    posterAlt:
+      "Vintage espresso-leather and brushed-brass barber chair on a dark studio background, facing forward.",
+  },
 };
 
 const COPY_FR: BarberFilmCopy = {
@@ -83,37 +111,77 @@ const COPY_FR: BarberFilmCopy = {
       end: 1,
     },
   ],
+  turntable: {
+    eyebrow: "Pièce maîtresse interactive",
+    badge: "Vous suit du regard · Sur demande",
+    headline: "Le fauteuil tourne vers vous.",
+    lead: "Déplacez votre curseur — ou glissez le doigt sur votre téléphone — pour faire pivoter le fauteuil en cuir et laiton de −60° à +60°.",
+    points: [
+      "49 images studio préchargées progressivement pour une réponse instantanée",
+      "Suit le curseur sur ordinateur, glissement tactile et léger balancement sur téléphone",
+      "Passe automatiquement à une image fixe si les animations sont réduites",
+    ],
+    desktopHint: "Déplacez le curseur — ou glissez",
+    touchHint: "Glissez à gauche ou à droite",
+    posterAlt:
+      "Fauteuil de barbier classique en cuir expresso et laiton brossé sur fond sombre, vu de face.",
+  },
 };
 
 export const BARBER_FILM_FRAME_COUNT = 60;
 export const BARBER_FILM_DESKTOP_PATTERN = "/demo/scroll-film/desktop/frame_{n}.webp";
 export const BARBER_FILM_PHONE_PATTERN = "/demo/scroll-film/phone/frame_{n}.webp";
 
+export const BARBER_TURNTABLE_FRAME_COUNT = 49;
+export const BARBER_TURNTABLE_CENTER_INDEX = 24;
+export const BARBER_TURNTABLE_DESKTOP_PATTERN = "/demo/follows-you/desktop/frame_{n}.webp";
+export const BARBER_TURNTABLE_PHONE_PATTERN = "/demo/follows-you/phone/frame_{n}.webp";
+
 /**
- * Showcase scroll-film scene for `/s/northline-film` (WEB-099 / D-022 A).
- * 60 locally rendered Blender 3D frames (ink/brass palette, commercial-safe, no faces).
+ * Showcase animated scenes for `/s/northline-film` (WEB-099 Scroll Film + WEB-101 Follows You).
+ * Locally rendered Blender 3D frames (ink/brass palette, commercial-safe, no faces, no logos).
  */
 export function BarberFilmScene({ site }: { site: TenantSite }) {
   const { locale } = useLocale();
   const copy = locale === "fr" ? COPY_FR : COPY_EN;
 
   return (
-    <ScrollFilm
-      eyebrow={copy.eyebrow}
-      badge={copy.badge}
-      headline={copy.headline}
-      lead={copy.lead}
-      cta={
-        <BookButton className="btn btn-primary">{site.content.hero.ctaLabel}</BookButton>
-      }
-      desktopPattern={BARBER_FILM_DESKTOP_PATTERN}
-      phonePattern={BARBER_FILM_PHONE_PATTERN}
-      frameCount={BARBER_FILM_FRAME_COUNT}
-      stillFrameIndex={0}
-      posterAlt={copy.posterAlt}
-      beats={copy.beats}
-      scrollHint={copy.scrollHint}
-      progressLabel={copy.progressLabel}
-    />
+    <>
+      <ScrollFilm
+        eyebrow={copy.eyebrow}
+        badge={copy.badge}
+        headline={copy.headline}
+        lead={copy.lead}
+        cta={
+          <BookButton className="btn btn-primary">{site.content.hero.ctaLabel}</BookButton>
+        }
+        desktopPattern={BARBER_FILM_DESKTOP_PATTERN}
+        phonePattern={BARBER_FILM_PHONE_PATTERN}
+        frameCount={BARBER_FILM_FRAME_COUNT}
+        stillFrameIndex={0}
+        posterAlt={copy.posterAlt}
+        beats={copy.beats}
+        scrollHint={copy.scrollHint}
+        progressLabel={copy.progressLabel}
+      />
+      <FollowsYou
+        eyebrow={copy.turntable.eyebrow}
+        badge={copy.turntable.badge}
+        headline={copy.turntable.headline}
+        lead={copy.turntable.lead}
+        points={copy.turntable.points}
+        cta={
+          <BookButton className="btn btn-primary">{site.content.hero.ctaLabel}</BookButton>
+        }
+        desktopPattern={BARBER_TURNTABLE_DESKTOP_PATTERN}
+        phonePattern={BARBER_TURNTABLE_PHONE_PATTERN}
+        frameCount={BARBER_TURNTABLE_FRAME_COUNT}
+        stillFrameIndex={BARBER_TURNTABLE_CENTER_INDEX}
+        posterAlt={copy.turntable.posterAlt}
+        desktopHint={copy.turntable.desktopHint}
+        touchHint={copy.turntable.touchHint}
+        stageBg="#040202"
+      />
+    </>
   );
 }

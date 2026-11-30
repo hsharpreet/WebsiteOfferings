@@ -52,6 +52,10 @@ const nextConfig: NextConfig = {
               source: "/demo/scroll-film/:path*",
               headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
             },
+            {
+              source: "/demo/follows-you/:path*",
+              headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+            },
           ];
         },
       }),
