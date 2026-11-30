@@ -32,3 +32,5 @@ Owner's words: "We have to make another amendment to the website: do not offer b
   - `npm run build`: green (72 routes + Proxy)
   - Final `git grep` across `app/`, `components/`, `lib/`, and call/Retell docs: **0 remaining** free-bilingual / 🎁 / bilingual-bonus matches outside the negative assertions in `lib/i18n/copy-consistency.test.ts` (all remaining `bonus` hits are strictly the CHRISTMAS +100 AI minutes).
 - **What's left:** Card `WEB-100` is in Review (`docs/BOARD.md`); HQ reviews and deploys to TEST (and republishes Retell draft / Notion call guides when ready).
+
+HQ review (2026-11-30): **PASS**. HQ grep: 0 free-bilingual/🎁 left in EN/FR/ES (remaining 'bonus' = CHRISTMAS AI minutes only). Re-ran lint/typecheck/785 tests. On TEST: smoke 16 passed, /services shows 'available on request'. Live Retell knowledge base may still mention bilingual — owner paste needed (HQ to send).
