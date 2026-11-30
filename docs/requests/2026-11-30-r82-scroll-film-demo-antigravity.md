@@ -54,3 +54,5 @@ Built the reusable Scroll Film demo (`WEB-099`, D-022 = A) locally with $0 spent
 ### What's left
 - Not deployed: HQ reviews `WEB-099` and deploys to the TEST site (`bookfront-test.truagenticai.com`) for owner review on phone and desktop.
 - If HQ wants to swap in a different filmed or Wan 2.2 clip later, run `node scripts/scroll-film-frames.mjs <clip.mp4> --out public/demo/scroll-film`.
+
+HQ review (2026-11-30): **PASS**. Frames checked by HQ (4-frame sheet: shears + gold clipper on dark stone → leather/brass chair, on-brand, no faces) and the 390 px screenshot. Re-ran lint/typecheck/775 tests. On TEST: /s/northline-film 200, smoke 16 passed. LIVE with the r81 admin fix after owner OK.
