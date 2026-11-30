@@ -16,6 +16,13 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-021 Add a public Booking only plan at $500 setup and $80 a month? (card WEB-096)
+- Asked: 2026-11-30 by market-researcher (run 77)
+- Context: A shop that already has a website could use bookfront.ca/book/<shop> or the embed. There is no price for that. $80 is the gap between Custom Website ($50) and Custom Website + Booking ($130), so buying both costs the same as the bundle. Note: docs/research/2026-11-30-booking-only-pricing.md. Do not publish it until WEB-089 can save a booking.
+- Options: A) Add it at $500 + $80 (CHRISTMAS $200 + $32, $584 today; year-2 prepaid $56). Same 500 texts, same extra staff, same $5 packs. Sell it only when they already have a site. Leave $1,000 + $130 alone · B) No public plan. If a shop asks, quote the same $500 + $80 by hand · C) Do not offer booking without a website
+- Recommendation: A, because it covers the texts (about C$12 at 500) and it does not undercut the $130 plan.
+- Answer:
+
 ## Decided
 
 ### D-020 What does the AI receptionist say about texts on a phone booking, and "Alberta-built" vs the Laval, QC address? (run 65)

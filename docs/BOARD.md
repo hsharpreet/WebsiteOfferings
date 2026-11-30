@@ -47,6 +47,7 @@ kanban-plugin: basic
 
 ## Waiting on You
 
+- [ ] WEB-096 [idea] Booking only plan for a shop that already has a website — research 2026-11-30 (run 77). One price: $500 setup + $80/mo (CHRISTMAS $200 + $32, $584 today; year 2 prepaid $56). Same 500 texts and same extra staff as Website + Booking. Do not build and do not change `/pricing` until D-021 is answered, and not until WEB-089 can save a booking. Note: docs/research/2026-11-30-booking-only-pricing.md
 
 ## Review
 - [ ] WEB-095 [research] Four more RTX 5090 jobs for Bookfront — 2026-11-29 (run 72, Grok). One recommendation each: Qwen-Image-Edit-2511 for real shop photos, Ollama + Qwen3-30B-A3B-Instruct-2507 for night drafts, faster-whisper large-v3 for a Monday call review, BiRefNet + Real-ESRGAN + vtracer for logos. Nothing installed. Note: `docs/research/2026-11-29-pc-uses.md`

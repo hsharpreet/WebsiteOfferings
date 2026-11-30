@@ -17,3 +17,8 @@
 - Research only. No sign-ups, no code, no price changes. Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+- **Changed (docs only):** `docs/research/2026-11-30-booking-only-pricing.md` (one price), `docs/DECISIONS.md` (D-021 open), `docs/BOARD.md` (WEB-096 in Waiting on You), `docs/STATUS.md`, `docs/research/README.md`. No application file, no price, no Stripe change.
+- **Recommendation:** Booking only at $500 setup and $80/mo. CHRISTMAS $200 + $32/mo, $584 today. Year 2 prepaid $56. Same 500 texts and same extra staff as Website + Booking. Stacking a website plus this plan equals the $1,000 + $130 bundle.
+- **Checked:** live bookfront.ca/pricing and the eight vendor pricing pages this session (links and dates in the note). Bank of Canada USD/CAD 1.4247 on 2026-11-27. Lint 0, typecheck clean, 740 tests passed. Docs only, so no browser check.
+- **Left:** owner answers D-021. Do not publish the plan until WEB-089 step 4 saves a booking. Notion sync skipped (Notion MCP not signed in).
