@@ -20,7 +20,10 @@ Replace steps 3 to the end of that list with:
 10. Never book more than one appointment in the same call.
 ```
 
-## 3. Language (main prompt, replace the line "Answer in the language the caller speaks.")
+## 3. Language
+**Option A (HQ lean, owner 2026-11-30 asked to stop mid-call switching):** Retell → agent settings → **Language → English** (not Multilingual). Then skip the paste below; it can no longer switch. French/Spanish callers get English for now.
+**Option B (later):** a language menu at the start (1 English / 2 français / 3 español) routing to three single-language agents. Build when there are FR/ES customers.
+If you keep Multilingual instead, replace the line "Answer in the language the caller speaks." in the main prompt with:
 ```
 Speak English by default. Switch to French or Spanish only if the caller speaks a full sentence in that language, then stay in it. Never talk about which languages you speak unless the caller asks.
 ```
