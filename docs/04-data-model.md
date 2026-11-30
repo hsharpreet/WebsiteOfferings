@@ -64,12 +64,15 @@ Migration 0010 (2026-11-25; not applied in the run that wrote it) sets `ai_lines
 default to 2 and does not update existing rows (ADR 0026). See `docs/25-ai-concurrency.md`.
 
 Migration 0009 (2026-11-25; `app_settings` key/value, RLS on, no policies): `app/api/cron/leads`
-(reads `leads_daily_paused` before any Google or Claude call) and `app/api/leads/daily` (the
-password-cookie switch on `/leads` and `/admin`). A missing table means the job is not paused.
+(reads `leads_daily_paused` before any Google or Claude call), `app/api/leads/daily` (the
+`bf_leads` cookie switch on `/leads`), and `app/api/admin/daily` (the `bf_admin` cookie switch on
+`/admin`). A missing table means the job is not paused.
 
-WEB-081 (2026-11-26; read-only admin portal behind the `LEADS_PASSWORD` cookie `bf_leads`): `app/api/admin`
-and `app/api/admin/customers/[id]` (reads `signups`, `onboarding_details`, `sms_log`, `sms_optouts`,
-`demo_bookings`, `call_list`, `call_attempts`, plus read-only Stripe API lookups). Also best-effort writes
+WEB-081 (2026-11-26; updated 2026-11-30 Run 81: read-only admin portal behind its own `ADMIN_PASSWORD`
+and `bf_admin` cookie, never falling back to `LEADS_PASSWORD` / `bf_leads`): `app/api/admin`,
+`app/api/admin/customers/[id]`, and `app/api/admin/daily` (reads `signups`, `onboarding_details`,
+`sms_log`, `sms_optouts`, `demo_bookings`, `call_list`, `call_attempts`, `app_settings`, plus read-only
+Stripe API lookups). Also best-effort writes
 to `sms_log` from `lib/signup-sms.ts` and `lib/twilio-inbound.ts` (`provider = 'twilio'`).
 
 1. `POST /api/bookings` (create) and manage-token reschedule/cancel
