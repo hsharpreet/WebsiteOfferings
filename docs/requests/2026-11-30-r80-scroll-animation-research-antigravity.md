@@ -11,6 +11,8 @@ Owner's words (summary, keep the intent): "https://www.scrolltide.co/templates �
 4. **Tiny proof (throwaway, not wired into the site):** in `prototypes/scroll-sequence/` build one static HTML page that scroll-scrubs a short frame sequence on a <canvas> (generate ~60 simple frames yourself with ffmpeg from any test pattern or a CSS-rendered shape — no copyrighted assets, nothing copied from Scrolltide). Proves the technique and measures smoothness. Do not add it to the app, routes, or build.
 5. **Template-library business, honest take (½ page):** who sells these (Scrolltide, Webflow/Framer marketplaces, others) and at what prices, how many templates a library needs, effort per template with our pipeline, licensing pitfalls (AI-generated assets, fonts), and whether it fits Bookfront (salons/barbers) or is a separate product. No sign-ups, no purchases.
 
+**Independent report** (owner Tg 807): Grok and Claude research this separately; don't read their files (`*-grok.md`, `*-claude.md`). End your doc with your own **ranked top 3 approaches** for Bookfront (effort, cost, page weight, phone performance, risk).
+
 ## Rules
 - No purchases, sign-ups, or downloads of paid templates. Don't copy their code or assets.
 - Plain language in the summary (the owner is not technical); technical detail below it.
