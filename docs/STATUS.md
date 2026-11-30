@@ -1,5 +1,7 @@
 # Status
 
+**Run 76 (2026-11-30):** /messaging has an "Our two text numbers" comparison at the top (855 vs 888, EN/FR/ES, stacked at 380 px) and the 888 opt-in screenshot with caption in Booking texts. Additions only; no consent/sample/STOP/HELP wording changed. New test `lib/i18n/messaging-compare.test.ts` NOT yet run, and lint/typecheck/build not re-run after it was added (shell denied); earlier lint, typecheck, 732 tests and build were green. HQ: run the four checks, look at 380 px, deploy. Delete the stub `components/legal/MessagingNumbers.test.tsx`. Notion sync skipped: Bash approvals unavailable in this unattended session.
+
 **Run 73 (2026-11-29):** `BOOKING_SMS_NUMBER` = (888) 998-8266 in `lib/booking/sms-consent.ts`; box on /book + /messaging show it; 19b filled. Sending still OFF (`BOOKING_TEXTS_ENABLED` unset). Lint/typecheck/729 tests/build green. HQ: deploy test then live, take the 380 px screenshot, then submit the toll-free verification. Not deployed.
 
 **Run 75 (2026-11-29):** /book opt-in checkbox now drawn explicitly: white inside, 2px dark border when unticked; accent fill + white tick when ticked (`SMS_OPTIN_BOX_CLASS` in `EmbedBooking.tsx`). Text, default and consent logic unchanged. Lint, typecheck, 732 tests, build green. Not deployed; HQ deploys and takes the 380 px screenshot. Notion sync skipped: not run in this unattended session (Bash approvals unavailable).

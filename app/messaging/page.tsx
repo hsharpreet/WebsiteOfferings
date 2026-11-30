@@ -13,6 +13,7 @@ import { pageMetadata } from "@/lib/seo";
 import { SmsLegalLine } from "@/components/booking/SmsLegalLine";
 import { LegalLine } from "@/components/legal/LegalLine";
 import { MailingAddress } from "@/components/legal/MailingAddress";
+import { BookingOptInShotAuto, MessagingNumbers } from "@/components/legal/MessagingNumbers";
 import { PortalShell } from "@/components/portal/PortalShell";
 import {
   BOOKFRONT_HELP_REPLY,
@@ -44,7 +45,9 @@ export default function MessagingPage() {
         <p className="portal-eyebrow">Updated 27 November 2026</p>
         <h1 className="display text-3xl text-ice mb-6">Messaging terms</h1>
 
-        <section className="legal-section">
+        <MessagingNumbers accountNumber={PRICING.phoneDisplay} bookingNumber={BOOKING_SMS_NUMBER} />
+
+        <section className="legal-section" id="account-texts">
           <h2>Who sends these texts</h2>
           <p>
             <strong>Bookfront</strong> is operated by <strong>{PRICING.legalName}</strong>, a federally
@@ -175,6 +178,7 @@ export default function MessagingPage() {
             booking. <strong>Rates:</strong> message and data rates may apply. Opt-in data and consent are
             never shared with third parties or affiliates for marketing.
           </p>
+          <BookingOptInShotAuto />
         </section>
 
         <section className="legal-section">

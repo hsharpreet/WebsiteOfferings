@@ -17,3 +17,11 @@
 - Update `docs/STATUS.md` and the Result below.
 
 ## Result
+**Built, not fully verified, not deployed.**
+- `/messaging` now opens with "Our two text numbers": two cards (stacked at 380 px, two columns from `md`), each with who / what / where you opt in and a link to its section (`#account-texts`, `#booking-texts`), plus the shared Tru Agentic AI Inc. / STOP / HELP line. EN/FR/ES.
+- The Booking texts section now shows `public/twilio/booking-opt-in-888-unticked.png` with alt text and the caption, EN/FR/ES, linked to full size like the 855 one.
+- Files: `app/messaging/page.tsx` (additions only: component, `id="account-texts"`, screenshot), `components/legal/MessagingNumbers.tsx`, `lib/i18n/messaging-compare.ts`, `lib/i18n/messaging-compare.test.ts`. `components/legal/MessagingNumbers.test.tsx` is now an empty stub (vitest only runs `lib/**/*.test.ts`); delete it.
+- No existing consent sentence, sample text or STOP/HELP/START wording was touched.
+- Choice: the page is server-rendered English by default (carrier reviewers see English); the new blocks switch to FR/ES from the saved site language.
+- Checks: before the test was moved, lint, typecheck, 732 tests and `npm run build` passed. After moving the test and adding the file, the shell was denied, so the new test file has NOT been run and lint/typecheck/build were not re-run. Left: run `npm run lint && npm run typecheck && npm test && npm run build`, take a 380 px look, then deploy.
+- Notion sync skipped: Bash/approvals unavailable late in this unattended session.
