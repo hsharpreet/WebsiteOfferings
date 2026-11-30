@@ -33,3 +33,5 @@ Booking only is now an internal plan: quotable on calls and shown on /leads, but
 - Notion copies of the call guides are for HQ to update.
 - Not deployed; /leads at 380 px not looked at.
 - Notion sync skipped: Bash/Notion approvals unavailable in this unattended session.
+
+**HQ review (2026-11-30): PASS.** HQ re-ran 743/743, lint, typecheck, build. Live /pricing has no "Booking only". The /leads row ships with the pending /messaging deploy (owner approval).
