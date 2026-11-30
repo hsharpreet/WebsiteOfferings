@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { DailyPauseSwitch } from "@/components/leads/DailyPauseSwitch";
 import { RefundCalculator } from "@/components/admin/RefundCalculator";
 import type {
@@ -52,64 +53,6 @@ function fmtDateTime(iso: string): string {
     hour: "numeric",
     minute: "2-digit",
   }).format(d);
-}
-
-function AdminLogin({ onDone }: { onDone: () => void }) {
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setBusy(true);
-    try {
-      const res = await fetch("/api/admin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "login", password }),
-      });
-      if (res.ok) {
-        onDone();
-      } else {
-        setError(
-          res.status === 429
-            ? "Too many tries. Wait ten minutes."
-            : res.status === 501
-              ? "Admin portal is not switched on yet (LEADS_PASSWORD unset)."
-              : "That password is not right.",
-        );
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <form className="pane leads-login" onSubmit={submit}>
-      <h1 className="leads-title">Bookfront admin</h1>
-      <p className="leads-sub">Owner sign-in (same password as /leads).</p>
-      <label className="intake-label" htmlFor="admin-pw">
-        Password
-      </label>
-      <input
-        id="admin-pw"
-        className="intake-input"
-        type="password"
-        autoComplete="current-password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      {error && (
-        <p className="onb-problems" role="alert">
-          {error}
-        </p>
-      )}
-      <button type="submit" className="btn btn-primary leads-wide" disabled={busy}>
-        {busy ? "Signing in…" : "Sign in"}
-      </button>
-    </form>
-  );
 }
 
 function timelineTag(kind: TimelineEvent["kind"]): string {
@@ -354,11 +297,20 @@ function CustomerDetailPanel({
   );
 }
 
-export function AdminView() {
-  const [auth, setAuth] = useState<"checking" | "in" | "out" | "off">("checking");
-  const [data, setData] = useState<AdminOverviewResponse | null>(null);
+export function AdminView({
+  initial,
+  initialError = "",
+}: {
+  initial: AdminOverviewResponse | null;
+  initialError?: string;
+}) {
+  const router = useRouter();
+  const [data, setData] = useState<AdminOverviewResponse | null>(initial);
+  const [overviewError, setOverviewError] = useState(initialError);
   const [tab, setTab] = useState<Tab>("customers");
-  const [modeFilter, setModeFilter] = useState<ModeFilter>("all");
+  const [modeFilter, setModeFilter] = useState<ModeFilter>(() =>
+    initial && initial.insights.signupsTotal > 0 && initial.insights.testSignupsTotal > 0 ? "live" : "all",
+  );
   const [query, setQuery] = useState("");
   const [refreshing, setRefreshing] = useState(false);
 
@@ -367,50 +319,63 @@ export function AdminView() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
 
+  const dropToLogin = useCallback(() => {
+    setData(null);
+    setSelectedId(null);
+    setDetail(null);
+    router.refresh();
+  }, [router]);
+
   const load = useCallback(async () => {
     setRefreshing(true);
+    setOverviewError("");
     try {
       const res = await fetch("/api/admin", { cache: "no-store" });
-      if (res.status === 401) return setAuth("out");
-      if (!res.ok) return setAuth("off");
+      if (res.status === 401 || res.status === 404) {
+        dropToLogin();
+        return;
+      }
+      if (!res.ok) {
+        setOverviewError("Could not load admin overview. Try Refresh.");
+        return;
+      }
       const json = (await res.json()) as AdminOverviewResponse;
       setData(json);
       setModeFilter((prev) =>
         prev === "all" && json.insights.signupsTotal > 0 && json.insights.testSignupsTotal > 0 ? "live" : prev,
       );
-      setAuth("in");
+    } catch {
+      setOverviewError("Could not reach the server.");
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [dropToLogin]);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial authenticated overview fetch
-    void load();
-  }, [load]);
-
-  const openCustomer = useCallback(async (id: string) => {
-    setSelectedId(id);
-    setDetail(null);
-    setDetailError("");
-    setDetailLoading(true);
-    try {
-      const res = await fetch(`/api/admin/customers/${encodeURIComponent(id)}`, { cache: "no-store" });
-      if (res.status === 401) {
-        setAuth("out");
-        return;
+  const openCustomer = useCallback(
+    async (id: string) => {
+      setSelectedId(id);
+      setDetail(null);
+      setDetailError("");
+      setDetailLoading(true);
+      try {
+        const res = await fetch(`/api/admin/customers/${encodeURIComponent(id)}`, { cache: "no-store" });
+        if (res.status === 401 || res.status === 404) {
+          dropToLogin();
+          return;
+        }
+        if (!res.ok) {
+          setDetailError("Could not load customer details.");
+          return;
+        }
+        setDetail((await res.json()) as AdminCustomerDetail);
+      } catch {
+        setDetailError("Could not reach the server.");
+      } finally {
+        setDetailLoading(false);
       }
-      if (!res.ok) {
-        setDetailError("Could not load customer details.");
-        return;
-      }
-      setDetail((await res.json()) as AdminCustomerDetail);
-    } catch {
-      setDetailError("Could not reach the server.");
-    } finally {
-      setDetailLoading(false);
-    }
-  }, []);
+    },
+    [dropToLogin],
+  );
 
   const signOut = async () => {
     await fetch("/api/admin", {
@@ -418,10 +383,7 @@ export function AdminView() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "logout" }),
     }).catch(() => undefined);
-    setData(null);
-    setSelectedId(null);
-    setDetail(null);
-    setAuth("out");
+    dropToLogin();
   };
 
   const filteredCustomers = useMemo<AdminCustomerSummary[]>(() => {
@@ -435,28 +397,6 @@ export function AdminView() {
         .includes(q);
     });
   }, [data, modeFilter, query]);
-
-  if (auth === "checking") {
-    return (
-      <main className="leads-wrap">
-        <p className="ds-note">Loading…</p>
-      </main>
-    );
-  }
-  if (auth === "off") {
-    return (
-      <main className="leads-wrap">
-        <p className="ds-note">Admin portal is not switched on (set LEADS_PASSWORD).</p>
-      </main>
-    );
-  }
-  if (auth === "out") {
-    return (
-      <main className="leads-wrap">
-        <AdminLogin onDone={() => void load()} />
-      </main>
-    );
-  }
 
   const insights = data?.insights;
 
@@ -506,7 +446,13 @@ export function AdminView() {
         </div>
       </header>
 
-      <DailyPauseSwitch />
+      {overviewError && (
+        <p className="onb-problems" role="alert">
+          {overviewError}
+        </p>
+      )}
+
+      <DailyPauseSwitch endpoint="/api/admin/daily" />
 
       {insights && (
         <section className="admin-insights" aria-label="Business insights">

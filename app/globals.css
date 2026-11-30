@@ -3267,6 +3267,12 @@
   gap: 0.75rem;
 }
 
+.consent-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .consent-title {
   margin: 0 0 0.15rem;
   font-weight: 700;
@@ -3290,21 +3296,88 @@
 .consent-actions {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.consent-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 0.5rem;
+  width: 100%;
 }
 
 .consent-btn {
-  flex: 1 1 auto;
   width: 100%;
-  padding: 0.7rem 1rem;
-  font-size: 0.95rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.92rem;
   line-height: 1.25;
   white-space: normal;
+  text-align: center;
   min-height: 44px;
 }
 
+.consent-choose {
+  background: transparent;
+  border: 0;
+  padding: 0.35rem 0.6rem;
+  min-height: 36px;
+  font-size: 0.84rem;
+  color: var(--chrome);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.consent-choose:hover {
+  color: var(--ice);
+}
+
+.consent-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--frost-edge);
+}
+
+.consent-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.consent-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--chrome);
+  cursor: pointer;
+}
+
+.consent-option input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.1rem;
+  flex: 0 0 auto;
+  accent-color: var(--accent-fill);
+}
+
+.consent-option strong {
+  color: var(--ice);
+}
+
+.consent-save {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.9rem;
+}
+
 @media (min-width: 960px) {
-  .consent-inner {
+  .consent-main {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -3319,16 +3392,35 @@
   .consent-actions {
     flex: 0 0 auto;
     flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .consent-buttons {
     width: auto;
-    max-width: none;
+    grid-template-columns: repeat(2, minmax(10.5rem, 1fr));
   }
 
   .consent-btn {
-    width: auto;
-    flex: 0 0 auto;
     white-space: nowrap;
+  }
+
+  .consent-custom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .consent-options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  .consent-save {
+    flex: 0 0 auto;
+    align-self: center;
   }
 }
 

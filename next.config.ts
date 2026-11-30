@@ -15,6 +15,10 @@ const baseHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 const securityHeaders = [...baseHeaders, { key: "X-Frame-Options", value: "SAMEORIGIN" }];
+const adminNoStoreHeaders = [
+  { key: "Cache-Control", value: "no-store" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+];
 /**
  * /book/<shop> is the one page a shop frames on its own website (WEB-089). It has no X-Frame-Options;
  * `Content-Security-Policy: frame-ancestors` limits who may frame it (per-shop list in lib/booking/embed-frames.ts).
@@ -40,6 +44,10 @@ const nextConfig: NextConfig = {
           return [
             { source: "/((?!book/).*)", headers: securityHeaders },
             ...embedRules,
+            { source: "/admin", headers: adminNoStoreHeaders },
+            { source: "/admin/:path*", headers: adminNoStoreHeaders },
+            { source: "/api/admin", headers: adminNoStoreHeaders },
+            { source: "/api/admin/:path*", headers: adminNoStoreHeaders },
           ];
         },
       }),

@@ -40,5 +40,12 @@ describe("next.config headers", () => {
     const rest = rules.find((r) => !r.source.startsWith("/book/"))!;
     expect(rest.headers).toContainEqual({ key: "X-Frame-Options", value: "SAMEORIGIN" });
     expect(rest.headers.some((h) => h.key === "Content-Security-Policy")).toBe(false);
+
+    for (const source of ["/admin", "/admin/:path*", "/api/admin", "/api/admin/:path*"]) {
+      const rule = rules.find((r) => r.source === source);
+      expect(rule, `header rule for ${source}`).toBeDefined();
+      expect(rule!.headers).toContainEqual({ key: "Cache-Control", value: "no-store" });
+      expect(rule!.headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+    }
   });
 });

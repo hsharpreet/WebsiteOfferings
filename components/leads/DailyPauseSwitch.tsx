@@ -23,15 +23,16 @@ function pausedOn(iso: string): string {
 
 /**
  * Shared weekday call-list pause switch used on both /leads and /admin (WEB-066 + WEB-081).
- * Single source of truth: GET/POST /api/leads/daily backed by app_settings.leads_daily_paused.
+ * Single source of truth: app_settings.leads_daily_paused, accessed via /api/leads/daily on /leads
+ * or /api/admin/daily on /admin so the two password cookies stay completely separate.
  */
-export function DailyPauseSwitch() {
+export function DailyPauseSwitch({ endpoint = "/api/leads/daily" }: { endpoint?: string }) {
   const [state, setState] = useState<PauseState | "loading" | "error">("loading");
   const [note, setNote] = useState("");
 
   useEffect(() => {
     let gone = false;
-    void fetch("/api/leads/daily", { cache: "no-store" })
+    void fetch(endpoint, { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         const json = (await res.json()) as PauseState;
@@ -43,13 +44,13 @@ export function DailyPauseSwitch() {
     return () => {
       gone = true;
     };
-  }, []);
+  }, [endpoint]);
 
   const flip = async () => {
     if (state === "loading" || state === "error" || !state.available) return;
     setNote("");
     const next = !state.paused;
-    const res = await fetch("/api/leads/daily", {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ paused: next }),

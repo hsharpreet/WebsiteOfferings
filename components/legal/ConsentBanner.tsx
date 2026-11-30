@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CONSENT_KEY, makeConsent, parseConsent } from "@/lib/consent";
 import { isEmbedPath } from "@/lib/embed-path";
 import { useConsentCopy } from "@/lib/i18n/context";
@@ -10,6 +10,11 @@ import { useConsentCopy } from "@/lib/i18n/context";
 const EVENT = "bookfront-consent";
 // Set when storage is blocked (private mode) so the choice still sticks for this visit.
 let decidedThisVisit = false;
+
+/** Reset in-memory visit state (used by unit tests). */
+export function resetConsentVisitForTest() {
+  decidedThisVisit = false;
+}
 
 function subscribe(onChange: () => void) {
   window.addEventListener(EVENT, onChange);
@@ -30,17 +35,21 @@ function needsChoice(): boolean {
 }
 
 /**
- * Cookie/CASL consent bar. Shows once until the visitor chooses; the choice lives
- * only in their browser (localStorage). Essential cookies always run — this gates
- * optional analytics and, separately, marketing (the Meta Pixel). Declining is as easy
- * as accepting (one tap each, no extra step). Server render never shows it (no storage
- * there), so there is no hydration flash.
+ * Cookie consent bar. Shows once until the visitor chooses; the choice lives only in
+ * their browser (localStorage). Essential cookies always run — this gates optional
+ * analytics (GA4) and, separately, marketing (the Meta Pixel).
+ * Two equal-size, equal-prominence buttons ("Essential only" and "Accept all") satisfy
+ * Quebec Law 25 and Google Consent Mode v2, plus a small "Choose" toggle for granular
+ * analytics / ads selection. Server render never shows it, avoiding hydration flash.
  */
 export function ConsentBanner() {
   const t = useConsentCopy();
   const pathname = usePathname();
-  // Never inside a shop's embedded booking page (/book/*): not our banner to show there.
+  // Never inside a shop's embedded booking page (/book/*) or manage link (/m/*).
   const show = useSyncExternalStore(subscribe, needsChoice, () => false) && !isEmbedPath(pathname);
+  const [choosing, setChoosing] = useState(false);
+  const [analyticsOn, setAnalyticsOn] = useState(false);
+  const [adsOn, setAdsOn] = useState(false);
 
   function decide(analytics: boolean, marketing: boolean) {
     decidedThisVisit = true;
@@ -57,24 +66,76 @@ export function ConsentBanner() {
   return (
     <div className="consent" role="dialog" aria-label={t.title} aria-live="polite">
       <div className="consent-inner">
-        <div className="consent-text">
-          <p className="consent-title">{t.title}</p>
-          <p className="consent-body">
-            {t.body}{" "}
-            <Link href="/privacy" className="consent-link">{t.privacy}</Link>
-          </p>
+        <div className="consent-main">
+          <div className="consent-text">
+            <p className="consent-title">{t.title}</p>
+            <p className="consent-body">
+              {t.body}{" "}
+              <Link href="/privacy" className="consent-link">{t.privacy}</Link>
+            </p>
+          </div>
+          <div className="consent-actions">
+            <div className="consent-buttons">
+              <button
+                type="button"
+                className="btn btn-primary consent-btn"
+                onClick={() => decide(false, false)}
+              >
+                {t.essentialOnly}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary consent-btn"
+                onClick={() => decide(true, true)}
+              >
+                {t.acceptAll}
+              </button>
+            </div>
+            <button
+              type="button"
+              className="consent-choose"
+              aria-expanded={choosing}
+              aria-controls="consent-custom-panel"
+              onClick={() => setChoosing((prev) => !prev)}
+            >
+              {t.choose}
+            </button>
+          </div>
         </div>
-        <div className="consent-actions">
-          <button type="button" className="btn btn-glass consent-btn" onClick={() => decide(false, false)}>
-            {t.decline}
-          </button>
-          <button type="button" className="btn btn-glass consent-btn" onClick={() => decide(true, false)}>
-            {t.analyticsOnly}
-          </button>
-          <button type="button" className="btn btn-primary consent-btn" onClick={() => decide(true, true)}>
-            {t.accept}
-          </button>
-        </div>
+
+        {choosing && (
+          <div id="consent-custom-panel" className="consent-custom">
+            <div className="consent-options">
+              <label className="consent-option">
+                <input
+                  type="checkbox"
+                  checked={analyticsOn}
+                  onChange={(e) => setAnalyticsOn(e.target.checked)}
+                />
+                <span>
+                  <strong>{t.analyticsLabel}</strong> — {t.analyticsDesc}
+                </span>
+              </label>
+              <label className="consent-option">
+                <input
+                  type="checkbox"
+                  checked={adsOn}
+                  onChange={(e) => setAdsOn(e.target.checked)}
+                />
+                <span>
+                  <strong>{t.adsLabel}</strong> — {t.adsDesc}
+                </span>
+              </label>
+            </div>
+            <button
+              type="button"
+              className="btn btn-glass consent-save"
+              onClick={() => decide(analyticsOn, adsOn)}
+            >
+              {t.saveChoices}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

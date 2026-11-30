@@ -2,28 +2,43 @@ import type { Locale } from "@/lib/i18n/types";
 
 const en = {
   title: "Your privacy",
-  body: "We use only the cookies needed to run this site. May we also use optional analytics cookies to see what works, and marketing cookies (the Meta Pixel) to measure our ads? Essential cookies stay on either way. You can accept analytics without ads.",
-  accept: "Analytics and ads",
-  analyticsOnly: "Analytics only",
-  decline: "Essential only",
+  body: "We use essential cookies to run this site. May we also use optional analytics and ad cookies (Google Analytics and the Meta Pixel) to see what works and measure our ads?",
+  acceptAll: "Accept all",
+  essentialOnly: "Essential only",
+  choose: "Choose",
+  saveChoices: "Save choices",
+  analyticsLabel: "Analytics",
+  analyticsDesc: "Google Analytics to see which pages and buttons are used.",
+  adsLabel: "Ads (Meta Pixel)",
+  adsDesc: "Measure visits and sign-ups from our ads.",
   privacy: "Privacy policy",
 };
 
 const fr: typeof en = {
   title: "Votre vie privée",
-  body: "Nous utilisons seulement les témoins nécessaires au fonctionnement du site. Pouvons-nous aussi utiliser des témoins d'analyse facultatifs pour voir ce qui fonctionne, et des témoins marketing (le Meta Pixel) pour mesurer nos publicités? Les témoins essentiels restent actifs dans tous les cas. Vous pouvez accepter l'analyse sans les publicités.",
-  accept: "Analyse et publicités",
-  analyticsOnly: "Analyse seulement",
-  decline: "Essentiels seulement",
+  body: "Nous utilisons des témoins essentiels pour faire fonctionner ce site. Pouvons-nous aussi utiliser des témoins facultatifs d'analyse et de publicité (Google Analytics et le Meta Pixel) pour voir ce qui fonctionne et mesurer nos publicités?",
+  acceptAll: "Tout accepter",
+  essentialOnly: "Essentiels seulement",
+  choose: "Choisir",
+  saveChoices: "Enregistrer mes choix",
+  analyticsLabel: "Analyse",
+  analyticsDesc: "Google Analytics pour voir quelles pages et quels boutons servent.",
+  adsLabel: "Publicités (Meta Pixel)",
+  adsDesc: "Mesurer les visites et inscriptions provenant de nos publicités.",
   privacy: "Politique de confidentialité",
 };
 
 const es: typeof en = {
   title: "Su privacidad",
-  body: "Usamos solo las cookies necesarias para que el sitio funcione. ¿Podemos usar también cookies de análisis opcionales para ver qué funciona, y cookies de marketing (el Meta Pixel) para medir nuestros anuncios? Las cookies esenciales quedan activas de todos modos. Puede aceptar el análisis sin anuncios.",
-  accept: "Análisis y anuncios",
-  analyticsOnly: "Solo análisis",
-  decline: "Solo esenciales",
+  body: "Usamos cookies esenciales para que este sitio funcione. ¿Podemos usar también cookies opcionales de análisis y anuncios (Google Analytics y el Meta Pixel) para ver qué funciona y medir nuestros anuncios?",
+  acceptAll: "Aceptar todo",
+  essentialOnly: "Solo esenciales",
+  choose: "Elegir",
+  saveChoices: "Guardar opciones",
+  analyticsLabel: "Análisis",
+  analyticsDesc: "Google Analytics para ver qué páginas y botones se usan.",
+  adsLabel: "Anuncios (Meta Pixel)",
+  adsDesc: "Medir las visitas e inscripciones que vienen de nuestros anuncios.",
   privacy: "Política de privacidad",
 };
 

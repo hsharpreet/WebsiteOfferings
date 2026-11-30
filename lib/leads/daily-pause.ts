@@ -81,10 +81,13 @@ export async function readLeadsDailyPause(): Promise<LeadsDailyState> {
 }
 
 /** Writes the flag. Returns available: false when the table is not there yet. */
-export async function setLeadsDailyPause(paused: boolean): Promise<LeadsDailyState> {
+export async function setLeadsDailyPause(
+  paused: boolean,
+  updatedBy: string = LEADS_DAILY_ACTOR,
+): Promise<LeadsDailyState> {
   if (!isDbConfigured()) return unavailable();
   const now = new Date().toISOString();
-  const patch = { value: paused, updated_at: now, updated_by: LEADS_DAILY_ACTOR };
+  const patch = { value: paused, updated_at: now, updated_by: updatedBy };
   try {
     const rows = await dbUpdate<SettingsRow>("app_settings", SELECT, patch);
     const row = rows[0] ?? await dbInsert<SettingsRow>("app_settings", { key: LEADS_DAILY_KEY, ...patch });

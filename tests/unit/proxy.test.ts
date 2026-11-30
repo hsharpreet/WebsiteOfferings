@@ -58,4 +58,12 @@ describe("proxy hostname routing and noindex (WEB-085 step 11)", () => {
       else process.env.NEXT_PUBLIC_APP_URL = prev;
     }
   });
+
+  it("forces noindex, nofollow and Cache-Control: no-store on /admin and /api/admin* even on live bookfront.ca", () => {
+    for (const path of ["/admin", "/admin/details", "/api/admin", "/api/admin/customers/123", "/api/admin/daily"]) {
+      const res = proxy(makeReq(`https://bookfront.ca${path}`, { host: "bookfront.ca" }));
+      expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+    }
+  });
 });
