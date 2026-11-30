@@ -6,6 +6,7 @@ import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 
 /** A photo for each animated demo tile. The townhome demo has no shop photo, so it gets the salon interior. */
 const PHOTOS: Record<string, string> = {
+  "/s/northline-film": "/demo/scroll-film/desktop/frame_001.webp",
   "/s/northline": "/portal/barber.jpg",
   "/s/brentwood-dental": "/portal/clinic.jpg",
   "/s/velvet-nails": "/portal/nails.jpg",

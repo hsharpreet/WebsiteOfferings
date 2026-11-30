@@ -9,6 +9,7 @@
  */
 
 import { BarberAssemblyScene } from "@/components/site/BarberAssemblyScene";
+import { BarberFilmScene } from "@/components/site/BarberFilmScene";
 import { CarScrollScene } from "@/components/site/CarScrollScene";
 import { DentalSparkleScene } from "@/components/site/DentalSparkleScene";
 import { NailDripScene } from "@/components/site/NailDripScene";
@@ -16,6 +17,9 @@ import { TownhomeTiles } from "@/components/site/TownhomeTiles";
 import type { TenantSite } from "@/lib/site/types";
 
 export function SignatureReveal({ site }: { site: TenantSite }) {
+  if (site.signatureScene === "scroll_film") {
+    return <BarberFilmScene site={site} />;
+  }
   switch (site.kind) {
     case "auto_detailing":
       return <CarScrollScene />;

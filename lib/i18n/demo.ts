@@ -113,13 +113,13 @@ function apply(site: TenantSite, copy: CopyBits): TenantSite {
 
 export function demoHasLocale(slug: string, locale: Locale): boolean {
   if (locale === "en") return true;
-  if (locale === "fr" && slug === "northline") return true;
+  if (locale === "fr" && (slug === "northline" || slug === "northline-film")) return true;
   if (locale === "es" && slug === "velvet-nails") return true;
   return false;
 }
 
 export function localizeDemo(site: TenantSite, locale: Locale): TenantSite {
-  if (locale === "fr" && site.slug === "northline") return apply(site, northlineFr);
+  if (locale === "fr" && (site.slug === "northline" || site.slug === "northline-film")) return apply(site, northlineFr);
   if (locale === "es" && site.slug === "velvet-nails") return apply(site, velvetEs);
   return site;
 }

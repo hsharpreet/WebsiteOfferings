@@ -79,6 +79,8 @@ export interface TenantSite {
   phoneE164?: string;
   /** True once the client is paid and live, so the page can be found on Google. Absent = noindex. */
   indexable?: boolean;
+  /** Optional override for the animated signature section (e.g. "scroll_film" on /s/northline-film). */
+  signatureScene?: "scroll_film";
   /** Name shown as the sender of booking texts. The number itself stays in server config. */
   smsSenderName?: string;
 }
