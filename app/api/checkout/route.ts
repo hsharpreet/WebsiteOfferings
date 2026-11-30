@@ -6,7 +6,7 @@ import {
 } from "@/lib/checkout";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { dbCount, isDbConfigured } from "@/lib/db";
-import { CHRISTMAS_CAP, christmasCodeEnded, EXTRAS, isChristmasCode } from "@/lib/pricing";
+import { CHRISTMAS_CAP, christmasCodeEnded, isChristmasCode } from "@/lib/pricing";
 
 /**
  * WEB-030 / D-013: the CHRISTMAS offer is for the first 100 businesses. Paid live sign-ups record the code
@@ -29,6 +29,7 @@ const DOMAINS = new Set(["subdomain", "own", "managed"]);
 /** The intake form's language buttons; "Other" arrives as the name they typed (letters only). */
 const KNOWN_LANGUAGES = new Set(["English", "French", "Spanish"]);
 const OTHER_LANGUAGE = /^\p{L}[\p{L} .'-]{0,39}$/u;
+const MAX_REQUESTED_LANGUAGES = 4;
 const TEXT_MAX = 200;
 
 const isText = (v: unknown, max: number) => typeof v === "string" && v.length <= max;
@@ -51,7 +52,7 @@ function invalidField(input: Record<string, unknown>): string | null {
   if (input.teamMembers !== undefined && (typeof input.teamMembers !== "number" || !Number.isFinite(input.teamMembers))) return "teamMembers";
   if (input.languages !== undefined && input.languages !== null) {
     const langs = input.languages;
-    if (!Array.isArray(langs) || langs.length > EXTRAS.includedLanguages) return "languages";
+    if (!Array.isArray(langs) || langs.length > MAX_REQUESTED_LANGUAGES) return "languages";
     if (!langs.every((l) => typeof l === "string" && (KNOWN_LANGUAGES.has(l) || OTHER_LANGUAGE.test(l)))) return "languages";
   }
   return null;

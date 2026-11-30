@@ -50,7 +50,7 @@ export interface CheckoutInput {
   ownDomain?: string;
   /** The .ca name they would like us to register, when domain === "managed". */
   wantedDomain?: string;
-  /** Site languages chosen at intake (two included). */
+  /** Site languages noted at intake (bilingual or multi-language is available on request). */
   languages?: string[];
   code: string;
   referrer?: string;

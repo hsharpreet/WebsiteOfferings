@@ -4256,22 +4256,6 @@
 }
 
 @layer components {
-  /* corner ribbon for the free bilingual site */
-  .portal-bonus {
-    position: absolute;
-    top: 0.85rem;
-    right: 0.85rem;
-    z-index: 1;
-    padding: 0.25rem 0.7rem;
-    border-radius: 999px;
-    background: var(--accent-fill);
-    color: var(--on-accent);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
   .portal-custom-banner {
     padding: 1.75rem 1.4rem;
     text-align: center;
@@ -4383,10 +4367,6 @@
 
   .intake-pane .pane::before {
     display: none;
-  }
-
-  .portal-plan-card:has(> .portal-bonus) > .portal-plan-title {
-    margin-top: 1.75rem;
   }
 }
 
@@ -4547,7 +4527,6 @@
     font-size: 1.15rem;
   }
 
-  .portal-flow .portal-tile .portal-bonus,
   .portal-flow .portal-tile .portal-badge,
   .portal-flow .portal-tile .portal-addon-soon {
     position: static;
@@ -5943,11 +5922,11 @@ ul.onb-problems {
 .cfg-sum-dates strong { color: var(--ice); }
 .cfg-sum-code { margin: 0 0 0.6rem; padding: 0.55rem 0.7rem; border-radius: 0.7rem; background: var(--deal-bg); color: var(--ice); font-size: 0.833rem; line-height: 1.45; }
 .cfg-sum-lock { margin: 0 0 0.75rem; color: var(--ice); font-size: 0.833rem; line-height: 1.45; }
-.cfg-bonus { margin-top: 0.4rem; padding: 0.8rem 0.9rem; border-radius: 0.9rem; border: 1.5px dashed var(--frost-edge); background: var(--accent-soft); }
-.cfg-bonus-title { margin: 0 0 0.35rem; color: var(--accent); font-weight: 800; font-size: 0.88rem; }
-.cfg-bonus ul { margin: 0; padding-left: 1.05rem; color: var(--chrome); font-size: 0.833rem; line-height: 1.5; }
-.cfg-bonus strong { color: var(--ice); }
-.cfg-bonus a { color: var(--link); }
+.cfg-included { margin-top: 0.4rem; padding: 0.8rem 0.9rem; border-radius: 0.9rem; border: 1.5px dashed var(--frost-edge); background: var(--accent-soft); }
+.cfg-included-title { margin: 0 0 0.35rem; color: var(--accent); font-weight: 800; font-size: 0.88rem; }
+.cfg-included ul { margin: 0; padding-left: 1.05rem; color: var(--chrome); font-size: 0.833rem; line-height: 1.5; }
+.cfg-included strong { color: var(--ice); }
+.cfg-included a { color: var(--link); }
 
 /* ── Header: "Contact us", highlighted, with "Free 15-min call" above it (2026-11-17) ── */
 .portal-menu a.portal-menu-contact {
@@ -5985,9 +5964,9 @@ select.intake-input optgroup { background-color: var(--surface); color: var(--ic
 select.intake-input option:checked { background-color: var(--accent-fill); color: var(--on-accent); }
 .home-videos-full { position: absolute; top: 0.6rem; right: 0.6rem; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 0.7rem; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(10, 14, 24, 0.55); color: #fff; font-size: 1.15rem; cursor: pointer; backdrop-filter: blur(6px); }
 .home-videos-full:hover { background: rgba(10, 14, 24, 0.8); }
-.cfg-bonus ul, .cfg-sum-items, .cfg-sum-dates { list-style: disc; }
+.cfg-included ul, .cfg-sum-items, .cfg-sum-dates { list-style: disc; }
 .cfg-sum-dates { list-style: decimal; }
-.cfg-bonus li + li { margin-top: 0.3rem; }
+.cfg-included li + li { margin-top: 0.3rem; }
 /* /demos: the French version of a demo, as a small tile under its main tile (2026-11-18). */
 .demo-tile-stack { display: flex; flex-direction: column; gap: 0.6rem; }
 .demo-lang-tile { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 1rem; border: 1px solid var(--frost-edge); background: var(--surface); color: var(--ice); font-weight: 700; font-size: 0.9rem; text-decoration: none; }

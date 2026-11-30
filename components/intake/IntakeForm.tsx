@@ -67,18 +67,29 @@ interface IntakeData {
   wantedDomain: string;
   languages: string[];
   otherLanguage: string;
+  /** Optional "I'd like another language" checkbox on Step 1 (on request — quoted, no auto add-on). */
+  extraLanguageRequested: boolean;
+  /** Optional note listing which additional language(s) they want quoted. */
+  extraLanguageNote: string;
   referrer: string;
   promoCode: string;
 }
 
 /** Longest "Need something else?" text; with the "Custom request: " label it leaves room in NOTES_MAX. */
 const CUSTOM_REQUEST_MAX = 600;
+const EXTRA_LANG_MAX = 120;
 
-/** The notes sent with the order: their own notes, then the custom request, trimmed to NOTES_MAX. */
+/** The notes sent with the order: their own notes, optional extra-language request, and custom request, trimmed to NOTES_MAX. */
 function notesForCheckout(data: IntakeData): string {
+  const extras: string[] = [];
+  if (data.plan !== "ai_only" && data.extraLanguageRequested) {
+    const langNote = data.extraLanguageNote.trim();
+    extras.push(langNote ? `Additional language request (to quote): ${langNote}` : "Additional language request (to quote)");
+  }
   const custom = data.customRequest.trim();
-  if (!custom) return data.notes.trim().slice(0, NOTES_MAX);
-  const tail = `Custom request: ${custom}`.slice(0, NOTES_MAX);
+  if (custom) extras.push(`Custom request: ${custom}`);
+  if (extras.length === 0) return data.notes.trim().slice(0, NOTES_MAX);
+  const tail = extras.join("\n\n").slice(0, NOTES_MAX);
   const head = data.notes.trim().slice(0, Math.max(0, NOTES_MAX - tail.length - 2));
   return head ? `${head}\n\n${tail}` : tail;
 }
@@ -109,6 +120,8 @@ const defaultData = (): IntakeData => ({
   wantedDomain: "",
   languages: [],
   otherLanguage: "",
+  extraLanguageRequested: false,
+  extraLanguageNote: "",
   referrer: "",
   promoCode: "",
 });
@@ -143,6 +156,8 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     data.smsOptIn = false;
     data.teamMembers = clampTeamMembers(data.teamMembers);
     data.customRequest = typeof data.customRequest === "string" ? data.customRequest.slice(0, CUSTOM_REQUEST_MAX) : "";
+    data.extraLanguageRequested = data.extraLanguageRequested === true;
+    data.extraLanguageNote = typeof data.extraLanguageNote === "string" ? data.extraLanguageNote.slice(0, EXTRA_LANG_MAX) : "";
     // "animated", "ai_premium" and "ai_booking" are not sent from checkout: drop them from old drafts.
     data.addons = (Array.isArray(data.addons) ? data.addons : []).filter((a) => a !== "animated" && a !== "ai_premium" && a !== AI_BOOKING.key);
 
@@ -691,12 +706,10 @@ function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
             <span><strong>{c.sum.codeToggle}</strong> {c.sum.codeHintEmpty(months)}</span>
           </label>
         )}
-        <Bonuses website />
+        <IncludedGuarantees />
       </aside>
     );
   }
-  const plan = data.plan as Plan;
-  const website = plan !== "ai_only";
   const q = quoteOf(data);
   const offer = quoteOf(data, "CHRISTMAS");
   const today = new Date();
@@ -782,20 +795,19 @@ function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
         </ol>
       )}
 
-      <Bonuses website={website} />
+      <IncludedGuarantees />
       <p className="text-chrome text-xs m-0 mt-3">{c.sum.cad}</p>
     </aside>
   );
 }
 
-/** The bonus box inside PlanSummary. */
-function Bonuses({ website }: { website: boolean }) {
+/** The guarantee box inside PlanSummary. */
+function IncludedGuarantees() {
   const c = useIntakeCopy();
   return (
-    <div className="cfg-bonus">
-      <p className="cfg-bonus-title">{c.sum.bonusTitle}</p>
+    <div className="cfg-included">
+      <p className="cfg-included-title">{c.sum.includedTitle}</p>
       <ul>
-        {website && <li><strong>{c.sum.bilingualStrong}</strong> {c.sum.bilingual}</li>}
         <li>
           <strong>{c.sum.cancelStrong}</strong> {c.sum.cancel}{" "}
           <Link href="/refund" target="_blank" className="underline">{c.sum.details}</Link>
@@ -832,7 +844,7 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
     ];
     const teamMembers = next.site === "website" ? data.teamMembers : 0;
     if (next.site) patch({ plan: next.site, addons, teamMembers });
-    else if (next.ai) patch({ plan: "ai_only", addons, teamMembers: 0, delivery: "standard", domain: "subdomain" });
+    else if (next.ai) patch({ plan: "ai_only", addons, teamMembers: 0, delivery: "standard", domain: "subdomain", extraLanguageRequested: false, extraLanguageNote: "" });
     else patch({ plan: "", addons: [], teamMembers: 0 });
   };
   const pickTile = (id: TileId) => {
@@ -988,6 +1000,41 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
                     <span>{t.addDomainBody}</span>
                   </span>
                 </label>
+                <div>
+                  <label className={`cfg-check${data.extraLanguageRequested ? " is-on" : ""}`}>
+                    <input
+                      type="checkbox"
+                      checked={data.extraLanguageRequested}
+                      onChange={() =>
+                        patch(
+                          data.extraLanguageRequested
+                            ? { extraLanguageRequested: false, extraLanguageNote: "" }
+                            : { extraLanguageRequested: true },
+                        )
+                      }
+                    />
+                    <span className="cfg-check-text">
+                      <strong>{t.addLangLabel}</strong>
+                      <span>{t.addLangBody}</span>
+                    </span>
+                  </label>
+                  <div className={`cfg-expand${data.extraLanguageRequested ? " is-open" : ""}`} inert={!data.extraLanguageRequested}>
+                    <div className="cfg-expand-inner">
+                      <div className="cfg-custom-body">
+                        <input
+                          id="extra-language-note"
+                          type="text"
+                          className="intake-input"
+                          maxLength={EXTRA_LANG_MAX}
+                          placeholder={t.addLangPh}
+                          aria-label={t.addLangPh}
+                          value={data.extraLanguageNote}
+                          onChange={(e) => patch({ extraLanguageNote: e.target.value })}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </section>
             )}
 
@@ -1150,6 +1197,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
           {quote.codeApplied && t.codeLater(months, $(quote.monthlyLater), $(renewalMonthly(quote)), RENEWAL.offPercent)}
           {website && t.changes}
           {website && data.languages.length > 0 && t.languages(chosenLanguages(data).map((l) => c.langNames[l] ?? l).join(t.and))}
+          {website && data.extraLanguageRequested && t.extraLang(data.extraLanguageNote.trim())}
         </p>
       </div>
 

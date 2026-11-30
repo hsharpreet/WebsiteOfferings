@@ -178,7 +178,7 @@ function pageCopy(path: PublicPath): PageCopy {
       return {
         title: "Services — Bookfront",
         description:
-          "What a Bookfront website includes for a barber, salon or appointment business in Alberta: a custom site, Google Maps, online booking, reminders, two languages, hosting and security.",
+          "What a Bookfront website includes for a barber, salon or appointment business in Alberta: a custom site, Google Maps, online booking, reminders, hosting and security.",
       };
     case "/ai-receptionist":
       return {

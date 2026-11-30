@@ -41,6 +41,8 @@ const BUSINESS_TYPES = [
 ] as const;
 
 const LANGUAGES = ["English", "French", "Spanish", "Other"] as const;
+/** Matches cleanOnboarding's 4-language cap; more than EXTRAS.includedLanguages (1) is quoted on request. */
+const MAX_LANGUAGES = 4;
 
 const STARTER_SERVICES: Record<string, OnboardingService[]> = {
   barbershop: [
@@ -195,7 +197,7 @@ function OnboardingFormBody(props: Props) {
   const toggleLanguage = (lang: string) => {
     if (data.languages.includes(lang)) {
       patch({ languages: data.languages.filter((l) => l !== lang) });
-    } else if (data.languages.length < EXTRAS.includedLanguages) {
+    } else if (data.languages.length < MAX_LANGUAGES) {
       patch({ languages: [...data.languages, lang] });
     }
   };
@@ -334,7 +336,7 @@ function OnboardingFormBody(props: Props) {
           <div className="flex flex-wrap gap-2 mb-3">
             {LANGUAGES.map((lang) => {
               const on = data.languages.includes(lang);
-              const full = !on && data.languages.length >= EXTRAS.includedLanguages;
+              const full = !on && data.languages.length >= MAX_LANGUAGES;
               return (
                 <button
                   key={lang}
@@ -349,6 +351,9 @@ function OnboardingFormBody(props: Props) {
               );
             })}
           </div>
+          {data.languages.length > EXTRAS.includedLanguages && (
+            <p className="text-chrome text-xs mb-3" role="note">{o.langQuoteNote}</p>
+          )}
           {data.languages.includes("Other") && (
             <input
               className="intake-input mb-3"

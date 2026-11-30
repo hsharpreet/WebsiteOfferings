@@ -114,9 +114,9 @@ function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) 
         </div>
       )}
       <div className="leads-price-block">
-        <strong>Free with it</strong>
+        <strong>Good to know</strong>
         <ul>
-          {web && <li>The website in two languages (English and French).</li>}
+          {web && <li>Bilingual or multi-language website: available on request.</li>}
           <li>No contract. Cancel anytime.</li>
         </ul>
       </div>

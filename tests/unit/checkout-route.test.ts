@@ -101,7 +101,7 @@ describe("POST /api/checkout (WEB-032)", () => {
     const bad: Record<string, unknown>[] = [
       { code: 123 }, { code: ["CHRISTMAS"] }, { plan: "enterprise" }, { plan: undefined }, { delivery: "tomorrow" },
       { domain: "stolen" }, { ownerName: "x".repeat(201) }, { city: 42 }, { referrer: { a: 1 } }, { notes: "n".repeat(1001) },
-      { languages: ["English", "<script>"] }, { languages: ["English", "French", "Spanish"] }, { languages: "English" },
+      { languages: ["English", "<script>"] }, { languages: ["English", "French", "Spanish", "Punjabi", "German"] }, { languages: "English" },
       { smsOptIn: "yes" }, { addons: Array(11).fill("animated") },
     ];
     for (const patch of bad) {

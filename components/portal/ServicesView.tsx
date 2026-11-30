@@ -10,9 +10,6 @@ import { PRICING } from "@/lib/pricing";
 /** One drawn icon per "Your website may include" item, in the same order as the copy. */
 const WEBSITE_ICONS = ["globe", "search", "pin", "calendar", "bell", "lang", "globe", "star", "check", "lock"];
 
-/** The bilingual site is the free extra, so its row (same order as the copy) wears a Bonus tag. */
-const BONUS_TILE = 5;
-
 /**
  * Services: custom-built, what the website may include (the one full list on the site), how that
  * differs from doing it yourself, and what we do every month. Not included, add-ons, the refund and
@@ -36,7 +33,6 @@ export function ServicesView() {
             {s.website.map((f, i) => (
               <li key={f.title} className="portal-tile">
                 <span className="portal-tile-icon" aria-hidden><AddonIcon kind={WEBSITE_ICONS[i]} /></span>
-                {i === BONUS_TILE && <span className="portal-bonus">{s.bonus}</span>}
                 <h3 className="portal-tile-title">{f.title}</h3>
                 <p className="portal-tile-body">{f.body}</p>
               </li>

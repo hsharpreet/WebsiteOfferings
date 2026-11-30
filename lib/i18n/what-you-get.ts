@@ -4,7 +4,6 @@ import {
   AI_TILE,
   CANCEL,
   CHRISTMAS_PREPAID_MONTHS,
-  EXTRAS,
   PRICING,
   RENEWAL,
   SMS_ALLOWANCE,
@@ -79,7 +78,7 @@ const en: WhatYouGetCopy = {
       items: [
         "Custom-designed website with your services or products, prices, photos and reviews",
         "Opening hours, Google Maps pin with one-tap directions, Google star rating and tap-to-call",
-        `Bilingual website (${EXTRAS.includedLanguages} languages, English and French by default, included free)`,
+        "Bilingual or multi-language website: available on request",
         "Hosting, security updates, backups and a free bookfront.ca address (connect your own domain free, or add a managed .ca domain registered in your business's name)",
         "1 small edit a month included (larger or extra changes have a fee)",
         "No online booking or text reminders",
@@ -181,7 +180,7 @@ const fr: WhatYouGetCopy = {
       items: [
         "Site conçu sur mesure avec vos services ou produits, vos prix, vos photos et vos avis",
         "Heures d'ouverture, épingle Google Maps avec itinéraire en un geste, note Google et appel en un geste",
-        `Site bilingue (${EXTRAS.includedLanguages} langues, français et anglais par défaut, inclus gratuitement)`,
+        "Site bilingue ou multilingue : sur demande",
         "Hébergement, mises à jour de sécurité, sauvegardes et adresse gratuite sur bookfront.ca (branchez votre domaine gratuitement, ou ajoutez un domaine .ca géré enregistré au nom de votre commerce)",
         "1 petite modification par mois incluse (les changements plus importants ou en plus comportent des frais)",
         "Sans réservation en ligne ni textos de rappel",
@@ -283,7 +282,7 @@ const es: WhatYouGetCopy = {
       items: [
         "Sitio diseñado a medida con sus servicios o productos, precios, fotos y reseñas",
         "Horario, pin de Google Maps con indicaciones en un toque, calificación de Google y llamada con un toque",
-        `Sitio bilingüe (${EXTRAS.includedLanguages} idiomas, inglés y francés por defecto, incluido gratis)`,
+        "Sitio bilingüe o multilingüe: a pedido",
         "Alojamiento, actualizaciones de seguridad, copias de respaldo y dirección gratis en bookfront.ca (conecte su propio dominio gratis, o agregue un dominio .ca administrado registrado a nombre de su negocio)",
         "1 cambio pequeño al mes incluido (los cambios más grandes o adicionales tienen un cargo)",
         "Sin reservas en línea ni mensajes de recordatorio",

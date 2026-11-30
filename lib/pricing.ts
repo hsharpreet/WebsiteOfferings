@@ -289,8 +289,8 @@ export const EXTRAS = {
   /** A custom logo designed for the business, on request. A simple text logo is free. */
   logoDesign: 49,
   /** The "Animated design" upgrade has no price (2026-11-24): available on request, charges may apply (CUSTOM_PRICING_TEXT). */
-  /** Languages included in a website; more are quoted. */
-  includedLanguages: 2,
+  /** One language is included in a website; bilingual or multi-language websites are available on request (quoted). */
+  includedLanguages: 1,
   extraRevision: 25,
   /** Nightly-refreshed Google reviews; regular vs CHRISTMAS. Added by Harry on request. */
   liveReviewsRegular: 25,

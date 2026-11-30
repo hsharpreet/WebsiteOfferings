@@ -138,7 +138,7 @@ export function HomeView() {
             </p>
             <p className="home-price-note">{h.offer.teaserNote(regular, ends)}</p>
             <ul className="home-chips">
-              {h.offer.bonuses.map((b) => (
+              {h.offer.perks.map((b) => (
                 <li key={b.title} className="home-chip">
                   <AddonIcon kind={b.kind} />
                   {b.title}

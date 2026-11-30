@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { intakeCopy } from "@/lib/i18n/intake";
+import { legalCopy } from "@/lib/i18n/legal";
+import { onboardingCopy } from "@/lib/i18n/onboarding";
 import { pagesCopy } from "@/lib/i18n/pages";
 import { pricingTableCopy } from "@/lib/i18n/pricing-table";
 import { portalCopy } from "@/lib/i18n/portal";
 import { supportCopy } from "@/lib/i18n/support";
 import { whatYouGetCopy } from "@/lib/i18n/what-you-get";
-import { PRICING } from "@/lib/pricing";
+import { EXTRAS, PRICING } from "@/lib/pricing";
+import { getSite } from "@/lib/site/get-site";
 import type { Locale } from "@/lib/i18n/types";
 
 const LOCALES: Locale[] = ["en", "fr", "es"];
@@ -83,5 +87,64 @@ describe("two phone numbers are each labelled", () => {
     expect(portalCopy[l].aiLineLabel).toMatch(/AI receptionist|réceptionniste IA|recepcionista IA/);
     expect(whatYouGetCopy[l].reachPhoneLabel).toMatch(/AI receptionist|réceptionniste IA|recepcionista IA/);
     expect(supportCopy[l].phone).toMatch(/AI receptionist|réceptionniste IA|recepcionista IA/);
+  });
+});
+
+describe("Run 83 (WEB-100): bilingual/multi-language is on request, never a free bonus", () => {
+  const CANONICAL: Record<Locale, string> = {
+    en: "Bilingual or multi-language website: available on request",
+    fr: "Site bilingue ou multilingue : sur demande",
+    es: "Sitio bilingüe o multilingüe: a pedido",
+  };
+
+  it("sets includedLanguages to 1 in lib/pricing.ts", () => {
+    expect(EXTRAS.includedLanguages).toBe(1);
+  });
+
+  it.each(LOCALES)("%s: removes free bilingual / bonus badge wording across all copy", (l) => {
+    const blobs = [
+      JSON.stringify(pagesCopy[l]),
+      JSON.stringify(intakeCopy[l]),
+      JSON.stringify(onboardingCopy[l]),
+      JSON.stringify(whatYouGetCopy[l]),
+      JSON.stringify(legalCopy[l]),
+      JSON.stringify(portalCopy[l]),
+      JSON.stringify(supportCopy[l]),
+    ].join("\n");
+
+    expect(blobs).not.toContain("🎁");
+    expect(blobs).not.toMatch(/bilingu[^\n"]{0,40}(free|gratuit|gratis)/i);
+    expect(blobs).not.toMatch(/(bonus|bono|regalo)[^\n"]{0,30}biling/i);
+    expect(blobs).not.toMatch(/two languages|deux langues|dos idiomas|second language|deuxième langue|segundo idioma/i);
+    expect(blobs).not.toMatch(/added for free|ajouté gratuitement|agregado gratis|se agrega gratis|included free|inclus gratuitement|incluido gratis|incluidos gratis|incluses gratuitement/i);
+  });
+
+  it.each(LOCALES)("%s: uses the consistent on-request line with no price shown", (l) => {
+    const line = CANONICAL[l];
+    expect(pagesCopy[l].services.website.some((item) => item.body.includes(line))).toBe(true);
+    expect(pagesCopy[l].services.notIncluded).toContain(line);
+    expect(pagesCopy[l].pricing.extras.languages).toBe(line);
+    expect(whatYouGetCopy[l].plans[0].items).toContain(line);
+    expect(intakeCopy[l].s2.addLangBody).toContain(line);
+    expect(onboardingCopy[l].langBody).toContain(line);
+    // No price shown on any of the bilingual/multi-language lines.
+    for (const text of [
+      pagesCopy[l].pricing.extras.languages,
+      pagesCopy[l].pricing.extras.languagesSub,
+      intakeCopy[l].s2.addLangBody,
+      onboardingCopy[l].langBody,
+      onboardingCopy[l].langQuoteNote,
+    ]) {
+      expect(text).not.toMatch(/\$\d|\d\s?\$/);
+    }
+  });
+
+  it.each(LOCALES)("%s: /demos lists both /s/northline and /s/northline-film as separate cards", async (l) => {
+    const hrefs = portalCopy[l].demos.map((d) => d.href);
+    expect(hrefs).toContain("/s/northline");
+    expect(hrefs).toContain("/s/northline-film");
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    expect(await getSite("northline")).not.toBeNull();
+    expect(await getSite("northline-film")).not.toBeNull();
   });
 });
