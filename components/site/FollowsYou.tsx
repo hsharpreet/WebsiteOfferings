@@ -146,7 +146,6 @@ export function FollowsYou({
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const angleLabelRef = useRef<HTMLSpanElement>(null);
   const indicatorDotRef = useRef<HTMLSpanElement>(null);
 
   const motionReduced = useReducedMotion();
@@ -216,9 +215,6 @@ export function FollowsYou({
 
     const syncAngleIndicators = (progress: number) => {
       const angle = progressToAngleDeg(progress, maxAngleDeg);
-      if (angleLabelRef.current) {
-        angleLabelRef.current.textContent = angle === 0 ? "0°" : `${angle > 0 ? "+" : ""}${angle}°`;
-      }
       if (indicatorDotRef.current) {
         indicatorDotRef.current.style.left = `${(clampProgress(progress) * 100).toFixed(2)}%`;
       }
@@ -591,26 +587,18 @@ export function FollowsYou({
               />
             </div>
 
-            {/* Subtle interaction cue & live angle track (hidden in reduced-motion still mode) */}
+            {/* Drag hint and position slider. The degree readout stays off the page. */}
             {!stillMode && (
               <div className="mt-4 flex items-center justify-between gap-4 px-1" aria-hidden="true">
                 <p className="m-0 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[#C4A265]">
                   {isPhone ? touchHint : desktopHint}
                 </p>
-                <div className="flex shrink-0 items-center gap-2.5">
-                  <div className="relative h-1 w-20 rounded-full bg-white/15 sm:w-24">
-                    <span
-                      ref={indicatorDotRef}
-                      style={{ left: "50%" }}
-                      className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#14110E] bg-[#C4A265] shadow-[0_0_8px_rgba(196,162,101,0.75)]"
-                    />
-                  </div>
+                <div className="relative h-1 w-20 shrink-0 rounded-full bg-white/15 sm:w-24">
                   <span
-                    ref={angleLabelRef}
-                    className="w-9 text-right font-mono text-[0.7rem] text-[#F6F0E6]/75"
-                  >
-                    0°
-                  </span>
+                    ref={indicatorDotRef}
+                    style={{ left: "50%" }}
+                    className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#14110E] bg-[#C4A265] shadow-[0_0_8px_rgba(196,162,101,0.75)]"
+                  />
                 </div>
               </div>
             )}

@@ -3,13 +3,16 @@ import path from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { FollowsYou } from "@/components/site/FollowsYou";
+import { BookingProvider } from "@/components/booking/BookingContext";
 import {
   BARBER_TURNTABLE_CENTER_INDEX,
   BARBER_TURNTABLE_DESKTOP_PATTERN,
   BARBER_TURNTABLE_FRAME_COUNT,
   BARBER_TURNTABLE_PHONE_PATTERN,
+  BarberFilmScene,
 } from "@/components/site/BarberFilmScene";
+import { FollowsYou } from "@/components/site/FollowsYou";
+import { northlineFilm } from "@/lib/demo/northline-film";
 import {
   FOLLOWS_YOU_DEFAULT_DAMPING,
   buildFollowsYouPreloadOrder,
@@ -144,8 +147,8 @@ describe("FollowsYou reduced-motion fallback & asset budgets", () => {
         eyebrow: "Interactive centrepiece",
         badge: "Follows you · Custom on request",
         headline: "The chair turns to meet you.",
-        lead: "Move your cursor across the studio.",
-        points: ["49 studio frames", "Reduced-motion still"],
+        lead: "Our signature chair. Brass, leather, and twenty minutes that are all yours.",
+        points: ["Hot-towel finish", "Classic and modern cuts", "Book online in under a minute"],
         cta: React.createElement("button", { type: "button" }, "Book a cut"),
         desktopPattern: BARBER_TURNTABLE_DESKTOP_PATTERN,
         phonePattern: BARBER_TURNTABLE_PHONE_PATTERN,
@@ -161,8 +164,48 @@ describe("FollowsYou reduced-motion fallback & asset budgets", () => {
     expect(html).toContain("/demo/follows-you/desktop/frame_025.webp");
     expect(html).toContain('media="(max-width: 767px)"');
     expect(html).toContain("The chair turns to meet you.");
+    expect(html).toContain("Follows you · Custom on request");
+    expect(html).toContain("Our signature chair. Brass, leather, and twenty minutes that are all yours.");
+    expect(html).toContain("Hot-towel finish");
+    expect(html).toContain("Classic and modern cuts");
+    expect(html).toContain("Book online in under a minute");
     expect(html).toContain("Book a cut");
-    expect(html).toContain("49 studio frames");
+    expect(html).not.toContain("49 studio frames");
+    expect(html).not.toContain("0°");
+    expect(html).not.toContain("reduced motion");
+  });
+
+  it("puts Northline shop copy under the turning chair, in English and French", () => {
+    const scene = fs.readFileSync(
+      path.join(process.cwd(), "components", "site", "BarberFilmScene.tsx"),
+      "utf8"
+    );
+    const html = renderToStaticMarkup(
+      React.createElement(
+        BookingProvider,
+        { site: northlineFilm },
+        React.createElement(BarberFilmScene, { site: northlineFilm })
+      )
+    );
+
+    expect(html).toContain("The chair turns to meet you.");
+    expect(html).toContain("Follows you · Custom on request");
+    expect(html).toContain("Our signature chair. Brass, leather, and twenty minutes that are all yours.");
+    expect(html).toContain("Hot-towel finish");
+    expect(html).toContain("Classic and modern cuts");
+    expect(html).toContain("Book online in under a minute");
+    expect(html).not.toContain("49 studio frames");
+    expect(html).not.toContain("−60°");
+    expect(html).not.toContain("0°");
+
+    expect(scene).toContain("Notre fauteuil signature. Laiton, cuir, et vingt minutes rien qu'à vous.");
+    expect(scene).toContain("Finition à la serviette chaude");
+    expect(scene).toContain("Coupes classiques et modernes");
+    expect(scene).toContain("Réservez en ligne en moins d'une minute");
+    expect(scene).toContain('headline: "Le fauteuil tourne vers vous."');
+    expect(scene).toContain('badge: "Vous suit du regard · Sur demande"');
+    expect(scene).not.toContain("49 images studio");
+    expect(scene).not.toContain("−60°");
   });
 
   it("ships 49 WebP turntable frames per set within the 1.2 MB phone and 2.5 MB desktop budgets", () => {

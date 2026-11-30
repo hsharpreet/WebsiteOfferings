@@ -14,3 +14,11 @@ The section under the turning chair on `/s/northline-film` (`components/site/Bar
 lint, typecheck, test pass; Result filled; STATUS updated. HQ deploys to TEST.
 
 ## Result
+
+Shop-customer wording is on `/s/northline-film` under the turning chair. Heading and badge are unchanged. The paragraph and three bullets are barbershop copy in English and French. The degree number is gone. "Drag to turn" (desktop: "Move cursor left or right — or drag"; phone: "Drag left or right to turn" / « Glissez à gauche ou à droite ») and the slider stay.
+
+**Files:** `components/site/BarberFilmScene.tsx` (EN/FR lead and bullets), `components/site/FollowsYou.tsx` (degree readout removed), `lib/site/follows-you.test.ts` (asserts the new copy and that the old frame-count line is absent).
+
+**Checked:** `npm run lint` 0 errors, `npm run typecheck` clean, `npm test` 795 passed (77 files). Browser at `http://localhost:3000/s/northline-film`: EN at 1280 px and FR at 380 px, drag still turns the chair (desktop frame 20→49, phone 17→1), no degree in the visible text, 0 px sideways overflow. Screenshots: `docs/test-reports/follows-you/r84b-en-1280-hint.png`, `docs/test-reports/follows-you/r84b-fr-380-copy.png`.
+
+**Left:** HQ deploys to TEST. Card `WEB-101` stays in Review.
