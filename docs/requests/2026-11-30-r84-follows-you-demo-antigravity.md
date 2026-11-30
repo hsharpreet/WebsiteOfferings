@@ -48,3 +48,5 @@ Built the reusable "Follows you" turntable demo (`WEB-101`, D-022 B) locally at 
 
 ### What's left
 - Not deployed: HQ reviews `WEB-101` and deploys to TEST (`bookfront-test.truagenticai.com`).
+
+HQ review (2026-11-30): **PASS with one fix** → r84b. Frames excellent (3-angle sheet checked), budgets met, 794 tests. Fix: the section copy is developer-speak for a shop customer ("49 studio frames preloaded progressively", "-60° to +60°", "drops to a single crisp still").
