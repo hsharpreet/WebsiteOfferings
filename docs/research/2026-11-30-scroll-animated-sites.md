@@ -191,3 +191,24 @@ The animated-template and "AI design prompt" space is crowded and priced aggress
   1. **Do NOT build a template-library marketplace** until Bookfront has steady paying shops (protect our `CLAUDE.md` scope guard).
   2. **DO steal the best technique for Bookfront's sales pitch:** Build **1 showcase scroll-sequence demo** (e.g., a luxury barbershop or hair salon using our RTX 5090 + FFmpeg + Next.js `<canvas>` pipeline, or a real 3-second tripod video clip) and put it on `/demos` under "Animated / Custom on request". That gives us a Scrolltide-level "wow" moment on sales calls and ads, justifies a premium custom-animation upsell ($1,500–$3,000+ quoted on request), and costs us **$0 in subscriptions**.
   3. **If you ever want to test a template library later:** treat it as a separate brand/product only after Bookfront is profitable — and differentiate by niching into **"local-business scroll kits with working booking flows"** rather than fighting Scrolltide head-on in generic dark SaaS/3D heroes.
+
+---
+
+## HQ verdict — three independent reports judged (2026-11-30, owner Tg 807)
+
+Reports: Antigravity (this file + `prototypes/scroll-sequence/`), Grok (`…-grok.md`), Claude (`…-claude.md`).
+
+**Quality:** Antigravity strongest (live browser at 1440 + 390 px, page weights, audit of our 5 demos, working prototype at ~100 fps). Grok solid (live browser, measured preview files, clearest ranking). Claude weakest (browser denied in its unattended session, so weights/phone unverified) but added useful tutorial links and frame counts for character templates (Scowlby 97, Marmalade 45, Pouterby 190 frames).
+
+**All three agree:** not Webflow (Next.js site; templates are React + Vite code from AI prompts, prompts locked behind the plan); water/milk/rain are live WebGL/Three.js (heavy, GPU/battery-hungry on phones); the turning characters are canvas frame sequences or WebGL busts; #1 for Bookfront = scroll-driven picture sequence; do NOT start a template store now (separate business for developers, 30–50 templates + weekly drops, 2–4 months before launch).
+
+**HQ top 3 for Bookfront:**
+1. **Scroll film** — a 2–3 s clip (Flow/Veo, our PC's Wan 2.2, or a real phone clip on a tripod) cut into ~50–70 WebP frames drawn on a `<canvas>` as you scroll. ~1–1.5 MB on phones, poster first, still image for reduced motion / data saver. ½–2 days for the first one, $0. Proven by the prototype. Unanimous #1.
+2. **"Turns to follow you" hero** — a character or object (barber chair, product, mascot) as 45–100 frames; follows the pointer on laptop and the scroll/drag on phones. 2–3 days. The exact effect the owner loved; needs a consistent render of one subject.
+3. **One light live effect** — a single small WebGL ripple/sheen over a photo (saanjh-style water, nail-polish gloss), ~120 lines, no Three.js, < 400 KB, with a still fallback on phones. 1–2 days. Only for a spa/nail/salon hero.
+
+**Rejected:** scroll-seeked `<video>` (iPhones jump/stall — two reports warn); full Three.js rain/milk/100k-dot portraits on client sites (too heavy for a $500 site that must load fast and take bookings).
+
+**HQ recommendation:** build #1 first as one showcase demo on `/demos` ("Animated — custom on request", quoted $1,500–3,000), barbershop or salon subject; add #2 to the same demo if #1 lands well. Frames from a Flow clip or a real tripod clip if the PC is asleep. Template store: park until Bookfront has steady paying shops. Owner decides what to build (D-022).
+
+**Review:** r80 PASS · r80b PASS · r80c PASS with caveat (no browser verification).

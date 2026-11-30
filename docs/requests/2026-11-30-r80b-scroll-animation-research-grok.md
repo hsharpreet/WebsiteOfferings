@@ -26,3 +26,5 @@ Checked in the browser: library document 696 ms, `saanjh` document 347 ms, 0 px 
 Checked: lint 0, typecheck clean, 743 tests passed (72 files). Docs only, so nothing new to break. Notion sync skipped: Notion was not signed in.
 
 Left: HQ compares the three independent notes. No Scrolltide-style demo is built.
+
+HQ review (2026-11-30): PASS — judged with the other two; verdict at the end of docs/research/2026-11-30-scroll-animated-sites.md.

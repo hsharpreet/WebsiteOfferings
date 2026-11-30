@@ -23,3 +23,5 @@ Owner's words (summary, keep the intent): "https://www.scrolltide.co/templates â
 - Findings: not Webflow (React+Vite). Water, milk and rain are WebGL/Three.js. Character heads are canvas frame sequences following the pointer.
 - Ranked top 3: (1) scroll-scrubbed WebP canvas sequence, (2) pointer/scroll character-turn sequence, (3) scrubbed video.
 - Left: a real-browser check of Scrolltide; build one demo if the owner agrees. No template library for now. Notion sync skipped (approvals unavailable).
+
+HQ review (2026-11-30): PASS â€” judged with the other two; verdict at the end of docs/research/2026-11-30-scroll-animated-sites.md.
