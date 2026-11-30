@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Scroll-Sequence Canvas Prototype (Throwaway Proof)</title>
+    <style>
+      :root {
+        --bg: #14110e;
+        --paper: #f6f0e6;
+        --muted: #c2b6a6;
+        --brass: #c4a265;
+        --wine: #9d3459;
+        --border: rgba(246, 240, 230, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--paper);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+
+      .stage {
+        position: relative;
+        height: 340vh;
+      }
+
+      .stage.reduced {
+        height: auto;
+      }
+
+      .pin {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        width: 100%;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+      }
+
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(20, 17, 14, 0.42) 0%,
+          rgba(20, 17, 14, 0.15) 45%,
+          rgba(20, 17, 14, 0.68) 100%
+        );
+        pointer-events: none;
+      }
+
+      .hud {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        max-width: calc(100vw - 24px);
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(20, 17, 14, 0.78);
+        backdrop-filter: blur(10px);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+
+      .hud strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+
+      .hud button {
+        border: 1px solid var(--border);
+        background: rgba(246, 240, 230, 0.08);
+        color: var(--paper);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .hud button:hover {
+        background: rgba(246, 240, 230, 0.16);
+      }
+
+      .beats {
+        position: relative;
+        z-index: 10;
+        width: min(720px, calc(100% - 32px));
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .beat {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 160ms linear, transform 160ms linear;
+      }
+
+      .beat.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--brass);
+      }
+
+      .beat h1,
+      .beat h2 {
+        margin: 0;
+        font-size: clamp(2rem, 6vw, 4rem);
+        line-height: 0.98;
+        letter-spacing: -0.02em;
+        color: var(--paper);
+      }
+
+      .beat p.sub {
+        margin: 14px auto 0;
+        max-width: 44ch;
+        font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .progress-track {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: rgba(246, 240, 230, 0.12);
+        z-index: 20;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--wine), var(--brass));
+        will-change: width;
+      }
+
+      .scroll-hint {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: opacity 250ms ease;
+      }
+
+      .after {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 72px 20px 96px;
+        border-top: 1px solid var(--border);
+      }
+
+      .after h2 {
+        margin: 0 0 12px;
+        font-size: 1.5rem;
+      }
+
+      .after p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+      .metric-card {
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(246, 240, 230, 0.04);
+      }
+
+      .metric-card span {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      .metric-card strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 1.25rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--paper);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .stage {
+          height: auto;
+        }
+        .scroll-hint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="hud" aria-label="Prototype telemetry">
+      <span>Frame <strong id="hud-frame">01/60</strong></span>
+      <span>Scroll <strong id="hud-scroll">0%</strong></span>
+      <span>FPS <strong id="hud-fps">--</strong></span>
+      <span>Loaded <strong id="hud-loaded">0/60</strong></span>
+      <button type="button" id="toggle-reduce">Reduced motion: Off</button>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="Scroll-scrubbed frame sequence proof">
+      <div class="pin">
+        <canvas id="seq-canvas" aria-hidden="true"></canvas>
+        <div class="scrim" aria-hidden="true"></div>
+
+        <div class="beats" style="min-height: 220px;">
+          <div class="beat active" data-beat="0">
+            <p class="eyebrow">Throwaway Proof · 60 WebP Frames</p>
+            <h1>Scroll scrubs every frame.</h1>
+            <p class="sub">
+              One pinned canvas drawing preloaded WebP images directly from scroll progress — zero video seek stutter.
+            </p>
+          </div>
+          <div class="beat" data-beat="1">
+            <p class="eyebrow">Frame-Accurate · Forward &amp; Reverse</p>
+            <h2>Smooth at 390 px and desktop.</h2>
+            <p class="sub">
+              Same technique works for a local studio clip rendered on our RTX 5090 (FLUX + Wan 2.2) and exported via FFmpeg.
+            </p>
+          </div>
+          <div class="beat" data-beat="2">
+            <p class="eyebrow">Graceful Fallback</p>
+            <h2>Reduced motion stays calm.</h2>
+            <p class="sub">
+              Visitors with prefers-reduced-motion see one crisp still frame with zero scroll hijacking.
+            </p>
+          </div>
+        </div>
+
+        <p class="scroll-hint" id="scroll-hint">Scroll to scrub ↓</p>
+      </div>
+    </section>
+
+    <section class="after">
+      <h2>Measured smoothness (this session)</h2>
+      <p>
+        This standalone page lives in <code>prototypes/scroll-sequence/</code> and is not wired into the Next.js app,
+        routes, or build. Scroll up and down through the canvas above to watch live frame timings below.
+      </p>
+      <div class="metrics-grid">
+        <div class="metric-card"><span>Frames</span><strong id="m-frames">60</strong></div>
+        <div class="metric-card"><span>Preload time</span><strong id="m-preload">--</strong></div>
+        <div class="metric-card"><span>Draw calls</span><strong id="m-draws">0</strong></div>
+        <div class="metric-card"><span>Avg draw</span><strong id="m-avg-draw">--</strong></div>
+        <div class="metric-card"><span>p95 RAF delta</span><strong id="m-p95">--</strong></div>
+        <div class="metric-card"><span>Effective FPS</span><strong id="m-fps">--</strong></div>
+      </div>
+    </section>
+
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <script>
+      (() => {
+        const FRAME_COUNT = 60;
+        const STILL_FRAME = 29; // mid-sequence poster for reduced motion
+        const frameUrl = (i) => `frames/frame_${String(i + 1).padStart(3, "0")}.webp`;
+
+        const stage = document.getElementById("stage");
+        const canvas = document.getElementById("seq-canvas");
+        const ctx = canvas.getContext("2d", { alpha: false });
+        const beats = Array.from(document.querySelectorAll(".beat"));
+        const hudFrame = document.getElementById("hud-frame");
+        const hudScroll = document.getElementById("hud-scroll");
+        const hudFps = document.getElementById("hud-fps");
+        const hudLoaded = document.getElementById("hud-loaded");
+        const scrollHint = document.getElementById("scroll-hint");
+        const progressFill = document.getElementById("progress-fill");
+        const toggleReduceBtn = document.getElementById("toggle-reduce");
+
+        const mPreload = document.getElementById("m-preload");
+        const mDraws = document.getElementById("m-draws");
+        const mAvgDraw = document.getElementById("m-avg-draw");
+        const mP95 = document.getElementById("m-p95");
+        const mFps = document.getElementById("m-fps");
+
+        const mediaReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let reduceMotion = mediaReduce.matches;
+
+        const images = new Array(FRAME_COUNT);
+        let loadedCount = 0;
+        const preloadStart = performance.now();
+        let preloadMs = null;
+
+        let targetProgress = 0;
+        let currentProgress = 0;
+        let lastDrawnIndex = -1;
+
+        // Smoothness metrics
+        let drawCount = 0;
+        let drawTimeSum = 0;
+        const rafDeltas = [];
+        let lastRafTs = null;
+
+        function syncCanvasSize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+          const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+            lastDrawnIndex = -1;
+          }
+        }
+
+        function drawFrame(index) {
+          const img = images[index];
+          if (!img || !img.complete || !img.naturalWidth) return false;
+          const t0 = performance.now();
+          const cw = canvas.width;
+          const ch = canvas.height;
+          const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+          const dw = img.naturalWidth * scale;
+          const dh = img.naturalHeight * scale;
+          const dx = (cw - dw) * 0.5;
+          const dy = (ch - dh) * 0.5;
+          ctx.drawImage(img, dx, dy, dw, dh);
+          const dt = performance.now() - t0;
+          drawCount++;
+          drawTimeSum += dt;
+          lastDrawnIndex = index;
+          return true;
+        }
+
+        function updateBeats(p) {
+          const active = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+          beats.forEach((el, idx) => el.classList.toggle("active", idx === active));
+          scrollHint.style.opacity = p > 0.06 || reduceMotion ? "0" : "1";
+        }
+
+        function readScrollProgress() {
+          if (reduceMotion) return STILL_FRAME / (FRAME_COUNT - 1);
+          const rect = stage.getBoundingClientRect();
+          const travel = Math.max(1, stage.offsetHeight - window.innerHeight);
+          const scrolled = Math.min(travel, Math.max(0, -rect.top));
+          return scrolled / travel;
+        }
+
+        function publishMetrics() {
+          const avgDraw = drawCount ? drawTimeSum / drawCount : 0;
+          let p95 = 0;
+          let fps = 0;
+          if (rafDeltas.length > 2) {
+            const sorted = [...rafDeltas].sort((a, b) => a - b);
+            p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+            const avgDelta = rafDeltas.reduce((a, b) => a + b, 0) / rafDeltas.length;
+            fps = avgDelta > 0 ? 1000 / avgDelta : 0;
+          }
+          hudFps.textContent = fps ? `${Math.round(fps)}` : "--";
+          mDraws.textContent = String(drawCount);
+          mAvgDraw.textContent = drawCount ? `${avgDraw.toFixed(2)} ms` : "--";
+          mP95.textContent = p95 ? `${p95.toFixed(1)} ms` : "--";
+          mFps.textContent = fps ? `${fps.toFixed(1)} fps` : "--";
+          if (preloadMs !== null) mPreload.textContent = `${Math.round(preloadMs)} ms`;
+
+          window.__scrollProofMetrics = {
+            frameCount: FRAME_COUNT,
+            loadedCount,
+            preloadMs: preloadMs !== null ? Math.round(preloadMs) : null,
+            drawCount,
+            avgDrawMs: Number(avgDraw.toFixed(3)),
+            p95RafMs: Number(p95.toFixed(2)),
+            avgFps: Number(fps.toFixed(1)),
+            lastDrawnIndex,
+            reduceMotion,
+            viewport: { width: window.innerWidth, height: window.innerHeight },
+          };
+        }
+
+        function tick(ts) {
+          if (lastRafTs !== null) {
+            const delta = ts - lastRafTs;
+            if (delta > 0 && delta < 250) {
+              rafDeltas.push(delta);
+              if (rafDeltas.length > 180) rafDeltas.shift();
+            }
+          }
+          lastRafTs = ts;
+
+          targetProgress = readScrollProgress();
+          if (reduceMotion) {
+            currentProgress = STILL_FRAME / (FRAME_COUNT - 1);
+          } else {
+            // Light damping keeps wheel notches silky without sluggish lag
+            currentProgress += (targetProgress - currentProgress) * 0.22;
+            if (Math.abs(targetProgress - currentProgress) < 0.0005) {
+              currentProgress = targetProgress;
+            }
+          }
+
+          const frameIdx = Math.min(
+            FRAME_COUNT - 1,
+            Math.max(0, Math.round(currentProgress * (FRAME_COUNT - 1)))
+          );
+
+          if (frameIdx !== lastDrawnIndex) {
+            drawFrame(frameIdx);
+          }
+
+          hudFrame.textContent = `${String(frameIdx + 1).padStart(2, "0")}/${FRAME_COUNT}`;
+          hudScroll.textContent = `${Math.round(currentProgress * 100)}%`;
+          progressFill.style.width = `${(currentProgress * 100).toFixed(2)}%`;
+          updateBeats(currentProgress);
+          publishMetrics();
+
+          requestAnimationFrame(tick);
+        }
+
+        function applyReduceMode() {
+          stage.classList.toggle("reduced", reduceMotion);
+          toggleReduceBtn.textContent = `Reduced motion: ${reduceMotion ? "On" : "Off"}`;
+          lastDrawnIndex = -1;
+          if (reduceMotion) {
+            drawFrame(STILL_FRAME);
+          }
+        }
+
+        toggleReduceBtn.addEventListener("click", () => {
+          reduceMotion = !reduceMotion;
+          applyReduceMode();
+        });
+
+        window.addEventListener("resize", () => {
+          syncCanvasSize();
+          const idx = reduceMotion
+            ? STILL_FRAME
+            : Math.round(currentProgress * (FRAME_COUNT - 1));
+          drawFrame(idx);
+        });
+
+        // Preload frames: frame 0 & poster frame first so first paint is instant
+        const loadOrder = [0, STILL_FRAME];
+        for (let i = 1; i < FRAME_COUNT; i++) {
+          if (i !== STILL_FRAME) loadOrder.push(i);
+        }
+
+        for (const idx of loadOrder) {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = frameUrl(idx);
+          img.onload = () => {
+            loadedCount++;
+            hudLoaded.textContent = `${loadedCount}/${FRAME_COUNT}`;
+            if ((idx === 0 && !reduceMotion) || (idx === STILL_FRAME && reduceMotion)) {
+              drawFrame(idx);
+            }
+            if (loadedCount === FRAME_COUNT) {
+              preloadMs = performance.now() - preloadStart;
+              publishMetrics();
+            }
+          };
+          images[idx] = img;
+        }
+
+        syncCanvasSize();
+        applyReduceMode();
+        requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>

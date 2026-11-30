@@ -19,3 +19,23 @@ Owner's words (summary, keep the intent): "https://www.scrolltide.co/templates �
 - Write `docs/research/2026-11-30-scroll-animated-sites.md`. Update `docs/STATUS.md` and the Result below.
 
 ## Result
+
+### What changed
+- Added research report: `docs/research/2026-11-30-scroll-animated-sites.md` (plain-language owner summary, live browser + network inspection of `scrolltide.co/templates` and all 6 named templates `saanjh`, `goldie`, `Hushfall`, `Heliotrope`, `Valente`, `either.` + free benchmark `NAÏADE`, production pipelines & current links, audit of Bookfront's 5 existing animated demos, Next.js + RTX 5090 blueprint, throwaway prototype benchmarks, and honest ½-page template-library business assessment).
+- Added throwaway standalone prototype (NOT wired into the Next.js app, routes, or build):
+  - `prototypes/scroll-sequence/index.html` (pinned `<canvas>` scroll scrubber with `requestAnimationFrame` damping, 3 caption beats, telemetry HUD, and `prefers-reduced-motion` static fallback)
+  - `prototypes/scroll-sequence/frames/frame_001.webp` … `frame_060.webp` (60 synthetic 960×540 WebP frames generated locally with FFmpeg, 248.3 KB total; zero copyrighted or Scrolltide assets)
+  - `prototypes/scroll-sequence/README.md`
+- Updated `docs/STATUS.md` (Run 80 entry) and `docs/BOARD.md` (added `WEB-097` under Review).
+- No app code, routes, dependencies, or build config touched. No purchases, no sign-ups, no paid downloads.
+
+### How it was checked
+- Headless Chrome (Playwright) inspection of `https://www.scrolltide.co/templates`, `/pricing`, `/faq`, `/why-scrolltide`, `/templates/{saanjh,goldie,hushfall,heliotrope,valente,either}`, and free pages `/templates/{naiade,otis}` at 1440×900 desktop and 390×844 phone viewports.
+- Headless Chrome benchmark of `prototypes/scroll-sequence/index.html` across `1280×800` desktop (95 ms preload, 111 draws, 0.144 ms avg draw, 103.1 FPS, 0 px overflow, 0 console errors), `390×844` phone (98 ms preload, 110 draws, 0.052 ms avg draw, 103.8 FPS, 0 px overflow, 0 errors), and `390×844` reduced-motion mode (1 static draw on mid-frame, collapsed runway, 0 px overflow, 0 errors).
+- `npm run lint`: 0 errors, 0 warnings.
+- `npm run typecheck`: clean.
+- `npm test`: 72 files, 743 tests passed.
+
+### What's left
+- Owner reads `docs/research/2026-11-30-scroll-animated-sites.md` and optionally opens `prototypes/scroll-sequence/index.html` locally to feel the scroll-scrubbing.
+- If the owner wants one Scrolltide-style scroll-sequence demo on `/demos`, queue a separate build card (1–2 days using Next.js + either RTX 5090 FLUX.2 [klein] 4B / Wan 2.2 or a real 3-second shop tripod clip).
