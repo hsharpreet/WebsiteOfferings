@@ -39,3 +39,5 @@ Owner's words (summary, keep the intent): "https://www.scrolltide.co/templates �
 ### What's left
 - Owner reads `docs/research/2026-11-30-scroll-animated-sites.md` and optionally opens `prototypes/scroll-sequence/index.html` locally to feel the scroll-scrubbing.
 - If the owner wants one Scrolltide-style scroll-sequence demo on `/demos`, queue a separate build card (1–2 days using Next.js + either RTX 5090 FLUX.2 [klein] 4B / Wan 2.2 or a real 3-second shop tripod clip).
+
+HQ note (2026-11-30): report 1 of 3 received (lint/typecheck/743 tests pass; prototype isolated in prototypes/, not in the app). No explicit ranked top 3 (instruction added after start) — pipelines A/B/C serve instead. Final PASS/FAIL and the judged top 3 come after Grok (r80b) and Claude (r80c) report.
