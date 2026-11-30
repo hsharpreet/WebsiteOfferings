@@ -36,3 +36,5 @@ The production build type-checks again. Only the test render changed. The chair,
 TypeScript step: `Finished TypeScript in 5.7s`.
 
 **Left:** HQ reviews WEB-101 (runs 84, 84b, 84c) and deploys to TEST. Not deployed.
+
+HQ review (2026-11-30): **PASS**. HQ re-ran lint, typecheck, 795 tests and `npm run build` (72/72 pages). Deployed TEST (commit 5bb2726): smoke 16 passed; /s/northline-film shows the chair section with shop copy. LIVE after owner OK.
