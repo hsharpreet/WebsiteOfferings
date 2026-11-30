@@ -13,6 +13,8 @@ _For whoever makes or takes sales calls. Updated 2026-11-25. The website and `li
 | Website + Custom AI Receptionist | $1,800 | $410 | **$2,688 today** | $287/mo |
 | Booking website + Custom AI Receptionist | $2,250 | $490 | **$3,252 today** | $343/mo |
 
+**Booking only (on request, NOT on the website):** $500 setup, $80/mo, **$584 today** with CHRISTMAS ($200 + 12 × $32), $56/mo in year 2. 1 staff member and 500 texts included; extra staff +$50 setup and +$20/mo. **When to offer:** the shop already has a website and only wants online booking. Quote it only if they ask; never put it on /pricing or in an order.
+
 Phone bookings and 500 texts are included in the Custom AI Receptionist. Do not quote them as an add-on, and do not quote the old $1,500 / $400 split.
 
 Animated design, Premium AI and custom agents have no price. Say "I'll have Harpreet quote that."

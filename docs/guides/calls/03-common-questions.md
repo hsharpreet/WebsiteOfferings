@@ -29,6 +29,9 @@ Short answers you can say out loud. For anything not listed here, or anything yo
 **7. "I already have a website."**
 "Great. How is it working for you? If it is old, or clients can't book on it, we can build you a new one." For anything about moving or keeping their current site: "Let me check with Harpreet and call you back."
 
+**7b. "I already have a website. Can I just get booking?"**
+"Yes. That is our Booking only plan: $500 to set up and $80 a month. It includes one staff member and 500 texts a month. You get a booking link or an embed for your own site, and we set it all up. With the Christmas offer it is $584 today for the setup and the first year." Say it only when they ask; it is not on the website.
+
 ## The AI receptionist
 
 **8. "Is the AI receptionist a robot? Will my clients hate it?"**
