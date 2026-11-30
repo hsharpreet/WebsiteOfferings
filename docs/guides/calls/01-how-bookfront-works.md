@@ -64,13 +64,13 @@ Some things we do not have a price for. Say: **"I'll have Harpreet quote that."*
 
 - Animated design
 - Premium AI and custom AI agents
-- More than two website languages, or ads
+- Bilingual or multi-language website, or ads
 - Anything unusual or custom
 
 Harpreet's direct line is 403-713-1007. Our main line is (855) 772-2650. Email is hello@bookfront.ca.
 
 ## Good to know
 
-- Two website languages are free, for example English and French. Others (Spanish, Punjabi) are quoted.
+- Bilingual or multi-language website: available on request. Say "I'll have Harpreet quote that."
 - Taking payments or deposits when someone books is "coming later". Do not promise it.
 - Logo design, professional photos and ad spend are not included. A custom logo starts from $49.

@@ -60,7 +60,7 @@ Short answers you can say out loud. For anything not listed here, or anything yo
 ## Website languages
 
 **15. "Can my website be in French or Spanish?"**
-"Two languages are free, for example English and French. A third, or a language like Spanish or Punjabi on top of two, is quoted. I'll have Harpreet quote that."
+"A bilingual or multi-language website is available on request. I'll have Harpreet quote that."
 
 ## Contracts, cancelling and timing
 

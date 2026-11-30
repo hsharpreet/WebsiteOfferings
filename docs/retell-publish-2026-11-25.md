@@ -191,7 +191,7 @@ Premium AI models, custom agents, animations and a hero video have no listed pri
   No coupon on packs.
 - Hosting, security updates and backups.
 - A free address like yourshop.bookfront.ca.
-- English and French included as a free bonus.
+- Bilingual or multi-language website: available on request (we'll quote it on a call with Harry; do not give a price).
 - Texting and the AI phone line need the phone carriers to verify the business first. We handle the paperwork. It is usually ready within 4 weeks, subject to their approval.
 
 ## Domains
