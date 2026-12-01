@@ -25,3 +25,12 @@
 ## Checks HQ will run
 - Every claim about Meta access/review has a current link.
 - The recommendation says exactly what the owner must click and what HQ automates.
+
+## Result
+- Wrote `docs/research/2026-12-01-auto-posting.md`. Pick: Graph API on the VPS, Business app, Standard access, system-user token. Facebook scheduled (10 min–30 days). Instagram sent at 08:00 and 14:00 `America/Edmonton` because the Content Publishing guide has no schedule field and containers expire in 24 hours. No App Review for our own Page (Instagram overview 29 Oct 2026; App Review table 30 Jun 2026; access levels 30 Jun 2026).
+- Bridge: Meta Business Suite, one post at a time, 20 minutes to 29 days ([Facebook Help](https://www.facebook.com/help/389849807718635)). No CSV for photo posts. Bulk upload reels is Facebook-only.
+- Skipped as the daily path: Buffer free (10 queued per channel), Later (14-day trial, no $0 plan; 30 posts per profile per month on Starter), Metricool free (20 posts a month), Postiz (AGPL, still needs our own Meta app).
+- Card `WEB-108` added to the Backlog. No `D-0xx`: the owner’s rule was to pick the fastest allowed free path, and the logged-out test has a written fallback.
+- No app, no token, no post, no sign-up, no app code. Docs only: this request, `docs/research/2026-12-01-auto-posting.md`, `docs/research/README.md`, `docs/BOARD.md`, `docs/STATUS.md`.
+- Checks: `npm run lint` 0, `npm run typecheck` clean, `npm test` 795 passed (77 files). No app code changed. Sources were opened in this session, not assumed from memory.
+- Left: owner does the ten clicks in the note, puts the token in the server environment (not Telegram), and confirms one logged-out test post. HQ builds the cron only after `WEB-108` is in Ready.

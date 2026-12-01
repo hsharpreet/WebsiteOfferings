@@ -14,6 +14,7 @@ kanban-plugin: basic
 
 ## Backlog
 
+- [ ] WEB-108 [idea] Auto-post the daily pictures at 8:00 and 14:00 Alberta time from the VPS (Meta API; Facebook scheduled, Instagram sent at the time). Do not build until this card is in Ready and the owner has put the system-user token on the server. Bridge until then: batch the week in Meta Business Suite. No app review, no fee — research: docs/research/2026-12-01-auto-posting.md
 - [ ] WEB-103 [idea] Cheap AI entry rung (missed-call text-back or after-hours only); do not build until D-023 is answered — research: docs/research/2026-11-30-scan.md
 - [ ] WEB-102 [idea] Post-visit text asking for a Google review (shop's own profile, opt-in clients only); needs WEB-089 texts — research: docs/research/2026-11-30-scan.md
 - [ ] WEB-104 [idea] Setup step: Google profile "Book" link points to the shop's own booking page (extends WEB-036) — research: docs/research/2026-11-30-scan.md
