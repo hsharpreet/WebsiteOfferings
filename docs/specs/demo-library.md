@@ -19,7 +19,7 @@ Next candidates: hair salon / colourist, lash & brow, med-spa / laser, optometry
 - Lint, typecheck, tests and `npm run build` pass. TEST deploy only after HQ review; live needs the owner's OK.
 
 ## Steps
-- [ ] 1. Chiropractor demo data file + page (WEB-106)
-- [ ] 2. Chiropractor /demos card EN/FR/ES + tests
+- [x] 1. Chiropractor demo data file + page (WEB-106): `lib/demo/chiropractor.ts`, `chiropractor-fr.ts`, registered in `lib/site/get-site.ts` (NOT yet verified: lint/typecheck/test/build could not be run, shell was denied)
+- [x] 2. Chiropractor /demos card EN/FR/ES + tests: `lib/i18n/portal.ts`, `components/portal/DemosView.tsx`, `tests/unit/demo-chiropractor.test.ts` (NOT yet run)
 - [ ] 3. Physiotherapy demo data file + page (WEB-107)
 - [ ] 4. Physiotherapy /demos card EN/FR/ES + tests

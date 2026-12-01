@@ -12,6 +12,7 @@ const PHOTOS: Record<string, string> = {
   "/s/velvet-nails": "/portal/nails.jpg",
   "/s/apex-auto": "/portal/detail.jpg",
   "/s/rowan-court": "/portal/salon.jpg",
+  "/s/larkhill-chiro": "/portal/clinic.jpg",
 };
 
 /**

@@ -6,6 +6,8 @@ import { apexAuto } from "@/lib/demo/auto-detailing";
 import { rowanCourt } from "@/lib/demo/rowan-court";
 import { pawsPantry } from "@/lib/demo/paws-pantry";
 import { pawsPantryFr } from "@/lib/demo/paws-pantry-fr";
+import { larkhillChiro } from "@/lib/demo/chiropractor";
+import { larkhillChiroFr } from "@/lib/demo/chiropractor-fr";
 import { stillwater } from "@/lib/demo/stillwater";
 import { royalFades } from "@/lib/clients/royal-fades";
 import type { TenantSite } from "@/lib/site/types";
@@ -29,6 +31,8 @@ const DEMO_TENANTS: Record<string, TenantSite> = {
   [pawsPantry.slug]: pawsPantry,
   [pawsPantryFr.slug]: pawsPantryFr,
   [stillwater.slug]: stillwater,
+  [larkhillChiro.slug]: larkhillChiro,
+  [larkhillChiroFr.slug]: larkhillChiroFr,
 };
 
 const CLIENT_TENANTS: Record<string, TenantSite> = {
