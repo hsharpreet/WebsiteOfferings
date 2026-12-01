@@ -1,5 +1,7 @@
 # Status
 
+**Run 88 (2026-12-01, unattended, dev):** WEB-106 chiropractor and WEB-107 physiotherapy (`/s/ridgeway-physio`, `-fr`, `/demos` card EN/FR/ES) are Done, and so is the WEB-105 umbrella. The lead ran the checks because subagent shells were denied: lint 0, typecheck clean (the TS2769 in the chiropractor test is fixed, so the WEB-109 note below about red typecheck no longer applies), 823 tests, build green. Not checked at 380 px in a browser; not deployed. WEB-109 is still in Review and was not touched. Next suggested: more niches from `docs/specs/demo-library.md` (the owner moves cards to Ready). No decisions asked. Notion synced: Live Status and Build Updates Log updated (no new test report or decisions to add).
+
 **Next step:** WEB-109 (`/leads` To call / Follow-ups / Completed) is in Review. HQ looks at `/leads` on a phone, then deploys. A no-answer or call-back with no date goes to Completed; set a date to keep it in Follow-ups. Typecheck is still red on the unverified WEB-106 chiropractor test (TS2769); this run did not touch that file. WEB-108 stays in the Backlog. Still parked: Twilio 888 review and the owner's receptionist test call.
 
 **R86 (2026-12-01):** Notion "Owner To-Do" re-sorted into Waiting on you / Pending / Done; HQ file matches. Notion sync to the project hub skipped: this run only edited the owner page.

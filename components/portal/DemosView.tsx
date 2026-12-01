@@ -13,6 +13,7 @@ const PHOTOS: Record<string, string> = {
   "/s/apex-auto": "/portal/detail.jpg",
   "/s/rowan-court": "/portal/salon.jpg",
   "/s/larkhill-chiro": "/portal/clinic.jpg",
+  "/s/ridgeway-physio": "/portal/clinic.jpg",
 };
 
 /**

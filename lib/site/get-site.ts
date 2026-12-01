@@ -8,6 +8,8 @@ import { pawsPantry } from "@/lib/demo/paws-pantry";
 import { pawsPantryFr } from "@/lib/demo/paws-pantry-fr";
 import { larkhillChiro } from "@/lib/demo/chiropractor";
 import { larkhillChiroFr } from "@/lib/demo/chiropractor-fr";
+import { ridgewayPhysio } from "@/lib/demo/physiotherapy";
+import { ridgewayPhysioFr } from "@/lib/demo/physiotherapy-fr";
 import { stillwater } from "@/lib/demo/stillwater";
 import { royalFades } from "@/lib/clients/royal-fades";
 import type { TenantSite } from "@/lib/site/types";
@@ -33,6 +35,8 @@ const DEMO_TENANTS: Record<string, TenantSite> = {
   [stillwater.slug]: stillwater,
   [larkhillChiro.slug]: larkhillChiro,
   [larkhillChiroFr.slug]: larkhillChiroFr,
+  [ridgewayPhysio.slug]: ridgewayPhysio,
+  [ridgewayPhysioFr.slug]: ridgewayPhysioFr,
 };
 
 const CLIENT_TENANTS: Record<string, TenantSite> = {

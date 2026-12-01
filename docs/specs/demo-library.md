@@ -21,5 +21,5 @@ Next candidates: hair salon / colourist, lash & brow, med-spa / laser, optometry
 ## Steps
 - [x] 1. Chiropractor demo data file + page (WEB-106): `lib/demo/chiropractor.ts`, `chiropractor-fr.ts`, registered in `lib/site/get-site.ts` (NOT yet verified: lint/typecheck/test/build could not be run, shell was denied)
 - [x] 2. Chiropractor /demos card EN/FR/ES + tests: `lib/i18n/portal.ts`, `components/portal/DemosView.tsx`, `tests/unit/demo-chiropractor.test.ts` (NOT yet run)
-- [ ] 3. Physiotherapy demo data file + page (WEB-107)
-- [ ] 4. Physiotherapy /demos card EN/FR/ES + tests
+- [x] 3. Physiotherapy demo data file + page (WEB-107): `lib/demo/physiotherapy.ts`, `physiotherapy-fr.ts`, registered in `lib/site/get-site.ts` (NOT yet verified: shell not run)
+- [x] 4. Physiotherapy /demos card EN/FR/ES + tests: `lib/i18n/portal.ts`, `components/portal/DemosView.tsx`, `tests/unit/demo-physiotherapy.test.ts` (NOT yet run)

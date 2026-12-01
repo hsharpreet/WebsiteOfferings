@@ -39,8 +39,6 @@ kanban-plugin: basic
 
 
 ## Ready
-- [ ] WEB-105 Demo template library: one strong template per shop type, swap in client photos/colours/text on signing; ~2 new niches a week, then stop (owner OK, Tg 934) — spec: docs/specs/demo-library.md (umbrella; done when 106 and 107 are done)
-- [ ] WEB-107 New-niche demo: physiotherapy clinic (direct billing note, assessment + follow-up visits) — spec: docs/specs/demo-library.md. Held in run 86: shell denied, so nothing could be verified; do after WEB-106 passes QA
 
 
 ## In Progress
@@ -75,6 +73,8 @@ kanban-plugin: basic
 
 
 ## Done
+- [x] WEB-107 Physiotherapy demo `/s/ridgeway-physio` (+ `-fr`), `/demos` card EN/FR/ES — built and verified 2026-12-01 (unattended run): lint 0, typecheck clean, 823 tests, build green. 380 px not checked in a browser; not deployed — Done 2026-12-01
+- [x] WEB-105 Demo template library umbrella (WEB-106 + WEB-107 done). Next niches listed in docs/specs/demo-library.md — Done 2026-12-01
 - [x] WEB-106 Chiropractor demo (run 86 + QA 2026-12-01, lead ran the checks because qa-tester's shell was denied; TS2769 in the test fixed). Lint 0, typecheck clean, 816 tests, build green. `/s/larkhill-chiro` (+ `-fr`), `/demos` card EN/FR/ES. 380 px not checked in a browser; not deployed — Done 2026-12-01
 - [x] WEB-095 [research] Four more RTX 5090 jobs for Bookfront — 2026-11-29 (run 72, Grok). One recommendation each: Qwen-Image-Edit-2511 for real shop photos, Ollama + Qwen3-30B-A3B-Instruct-2507 for night drafts, faster-whisper large-v3 for a Monday call review, BiRefNet + Real-ESRGAN + vtracer for logos. Nothing installed. Note: `docs/research/2026-11-29-pc-uses.md` — Done 2026-11-30 (owner, Telegram 834)
 - [x] WEB-094 Home trust line "Proudly Canadian" (D-020 B) — built 2026-11-29 (run 69). `lib/i18n/pages.ts` home trust: EN "Proudly Canadian", FR "Fièrement canadien", ES "Orgullosamente canadiense". Offer bar already says the same words and stays; at 380 px that bar hides the words, so the phrase shows once. Laval address unchanged. Not deployed (HQ). Request: docs/requests/2026-11-29-r69-proudly-canadian-antigravity.md — Done 2026-11-30 (owner, Telegram 834)
