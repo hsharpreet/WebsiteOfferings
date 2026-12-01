@@ -9,8 +9,11 @@ import { portalCopy } from "@/lib/i18n/portal";
 import { getSite, listDemoSlugs } from "@/lib/site/get-site";
 import type { SimpleLook, TenantSite } from "@/lib/site/types";
 
+// React 19's createElement types reject `null` props when `children` is required.
+// The cast lets the child stay an argument, which react/no-children-prop requires.
+const Provider = LocaleProvider as React.ComponentType<{ children?: React.ReactNode }>;
 const render = (node: React.ReactElement) =>
-  renderToStaticMarkup(React.createElement(LocaleProvider, null, node));
+  renderToStaticMarkup(React.createElement(Provider, null, node));
 
 function asSimple(site: TenantSite): TenantSite & { simple: SimpleLook } {
   if (!site.simple) throw new Error(`${site.slug} has no simple look`);

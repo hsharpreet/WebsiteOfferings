@@ -18,3 +18,12 @@ The other feedback is that why don't we move the option to after the call option
 
 ## Rules
 UI + tests only. No API/schema/data changes. No deploy (HQ asks the owner). Add `## Result` with test count.
+
+## Result
+- The call result (dropdown, follow-up date, notes, Save, Saved note) is now directly under the phone and address, and before What to offer, the site report and the script. Dropdown and Save share one row. Opening a card scrolls that row into view on a phone.
+- Saving on To call still removes the card. The next card's top is scrolled into view. The note still says where it went.
+- The `no_answer` label is "No answer / busy" / « Pas de réponse / occupé » / « No contesta / ocupado ». The stored value is unchanged.
+- The WEB-106 test type error (TS2769 in `tests/unit/demo-chiropractor.test.ts`) is fixed so typecheck is clean.
+- Files: `components/leads/LeadsView.tsx`, `app/globals.css`, `lib/i18n/leads-list.ts`, `lib/leads/types.ts`, `tests/unit/leads-call-lists.test.ts`, `lib/leads/list-filter.test.ts`, `tests/unit/demo-chiropractor.test.ts`.
+- Checked: `npm run lint` 0, `npm run typecheck` clean, `npm test` 826 passed (81 files). Browser at 390×844 and 380×844 with a mocked list: dropdown and Save on screen when the card is open, side by side, 0 px horizontal overflow; choosing No answer / busy and Save drops that shop from To call (count 2 → 1) and the next shop is in view. Screenshots: `docs/test-reports/2026-12-01-leads-result/phone-390.png`, `phone-390-after-save.png`.
+- Left: not deployed. HQ asks the owner, then deploys. The live site still has the old list until then.

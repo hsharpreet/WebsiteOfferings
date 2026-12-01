@@ -47,7 +47,7 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 export const STATUS_LABEL: Record<LeadStatus, string> = {
   new: "Not called yet",
-  no_answer: "No answer",
+  no_answer: "No answer / busy",
   call_back: "Call back",
   interested: "Interested",
   not_interested: "Not interested",

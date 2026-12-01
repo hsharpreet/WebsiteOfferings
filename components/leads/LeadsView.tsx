@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { DailyPauseSwitch } from "@/components/leads/DailyPauseSwitch";
 import { useLocale } from "@/lib/i18n/context";
-import { leadsListCopy } from "@/lib/i18n/leads-list";
+import { leadsListCopy, type LeadsListCopy } from "@/lib/i18n/leads-list";
 import { LEAD_LIST_FILTERS, leadListBucket, matches, sortFollowUps, type LeadListFilter } from "@/lib/leads/list-filter";
 import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
@@ -42,6 +42,31 @@ function siteFacts(lead: Lead): [string, boolean][] {
 }
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(new Date());
+
+function statusLabel(status: LeadStatus, copy: LeadsListCopy): string {
+  if (status === "no_answer") return copy.noAnswer;
+  if (status === "interested") return copy.interested;
+  return STATUS_LABEL[status];
+}
+
+/** Bring an element fully into view, with room at the edges. Instant, so a phone does not animate. */
+function revealInView(el: HTMLElement, block: ScrollLogicalPosition) {
+  const box = el.getBoundingClientRect();
+  const pad = 24;
+  const limit = window.innerHeight - pad;
+  if (box.height > 0 && box.top >= pad && box.bottom <= limit) return;
+  if (typeof el.scrollIntoView !== "function") return;
+  const root = document.documentElement;
+  const previous = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  if (block !== "start" && box.height > 0 && box.height < window.innerHeight - pad * 2 && typeof window.scrollBy === "function") {
+    const delta = box.bottom > limit ? box.bottom - limit : box.top < pad ? box.top - pad : 0;
+    if (delta !== 0) window.scrollBy(0, delta);
+  } else {
+    el.scrollIntoView({ block, inline: "nearest" });
+  }
+  root.style.scrollBehavior = previous;
+}
 
 const SCORE_LABELS: ["website" | "newWebsite" | "ai", string][] = [
   ["website", "Their website today"],
@@ -205,6 +230,7 @@ function Login({ onDone }: { onDone: () => void }) {
 function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved: (lead: Lead) => void }) {
   const copy = leadsListCopy[useLocale().locale];
   const [open, setOpen] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<LeadStatus>(lead.status);
   const [notes, setNotes] = useState(lead.notes);
   const [followUp, setFollowUp] = useState(lead.follow_up ?? "");
@@ -242,8 +268,17 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
     setState("saved");
   };
 
+  // The page header is tall on a phone. Opening a card brings the result and Save into view.
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() => {
+      if (resultRef.current) revealInView(resultRef.current, "nearest");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+
   return (
-    <li className={`pane leads-card is-${lead.site_verdict}${noCall ? " is-off" : ""}`}>
+    <li className={`pane leads-card is-${lead.site_verdict}${noCall ? " is-off" : ""}`} data-lead-id={lead.id}>
       <button type="button" className="leads-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <span className="leads-num">{index}</span>
         <span className="leads-head-main">
@@ -256,7 +291,7 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
         </span>
         <span className="leads-head-side">
           <span className="leads-score" title="How good a fit, 0 to 100">{lead.score}</span>
-          <span className={`leads-status is-${lead.status}`}>{lead.status === "interested" ? copy.interested : STATUS_LABEL[lead.status]}</span>
+          <span className={`leads-status is-${lead.status}`}>{statusLabel(lead.status, copy)}</span>
         </span>
       </button>
 
@@ -275,6 +310,31 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
             )}
           </div>
           <p className="leads-sub">{lead.address || "No address available"}</p>
+
+          <div className="leads-result">
+            <h3 className="leads-h">After the call</h3>
+            <div className="leads-result-top" ref={resultRef}>
+              <label className="intake-field">
+                <span className="intake-label">What happened</span>
+                <select className="intake-input" value={status} onChange={(e) => setStatus(e.target.value as LeadStatus)}>
+                  {LEAD_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s, copy)}</option>)}
+                </select>
+              </label>
+              <button type="button" className="btn btn-primary" disabled={!dirty || state === "saving"} onClick={save}>
+                {state === "saving" ? "Saving…" : "Save"}
+              </button>
+            </div>
+            {state === "saved" && !dirty && <p className="leads-saved" role="status">Saved</p>}
+            {state === "failed" && <p className="leads-failed" role="alert">Not saved. Try again.</p>}
+            <label className="intake-field">
+              <span className="intake-label">Follow up on</span>
+              <input className="intake-input" type="date" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+            </label>
+            <label className="intake-field leads-notes">
+              <span className="intake-label">Notes: who you spoke to, what they said, what they asked for</span>
+              <textarea className="intake-input" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </label>
+          </div>
 
           {report.scores && (
             <>
@@ -328,29 +388,6 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
             </div>
             {report.offer && <PriceBox offer={report.offer} />}
           </div>
-
-          <h3 className="leads-h">After the call</h3>
-          <div className="leads-form">
-            <label className="intake-field">
-              <span className="intake-label">What happened</span>
-              <select className="intake-input" value={status} onChange={(e) => setStatus(e.target.value as LeadStatus)}>
-                {LEAD_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-              </select>
-            </label>
-            <label className="intake-field">
-              <span className="intake-label">Follow up on</span>
-              <input className="intake-input" type="date" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
-            </label>
-            <label className="intake-field leads-notes">
-              <span className="intake-label">Notes: who you spoke to, what they said, what they asked for</span>
-              <textarea className="intake-input" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
-            </label>
-          </div>
-          <button type="button" className="btn btn-primary" disabled={!dirty || state === "saving"} onClick={save}>
-            {state === "saving" ? "Saving…" : "Save"}
-          </button>
-          {state === "saved" && !dirty && <span className="leads-saved" role="status"> ✓ Saved</span>}
-          {state === "failed" && <span className="leads-failed" role="alert"> Not saved. Try again.</span>}
         </div>
       )}
     </li>
@@ -411,6 +448,8 @@ export function LeadsView() {
   const [offer, setOffer] = useState<OfferFilter>("any");
   const [find, setFind] = useState({ city: "", type: "all", count: 20 });
   const [finding, setFinding] = useState("");
+  // Set when a save removes the card. "" means scroll the list itself (it was the last card).
+  const scrollNextId = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/leads", { cache: "no-store" });
@@ -441,8 +480,20 @@ export function LeadsView() {
     const prev = leads.find((l) => l.id === saved.id);
     setLeads((all) => all.map((l) => (l.id === saved.id ? saved : l)));
     if (!prev || filter === "all" || !matches(prev, filter) || matches(saved, filter)) return;
+    const idx = shown.findIndex((l) => l.id === saved.id);
+    scrollNextId.current = shown[idx + 1]?.id ?? "";
     setMoveNote(`${saved.name}: ${copy.moved[leadListBucket(saved)]}`);
   };
+
+  useEffect(() => {
+    if (scrollNextId.current === null) return;
+    const id = scrollNextId.current;
+    scrollNextId.current = null;
+    const target = id
+      ? document.querySelector<HTMLElement>(`[data-lead-id="${CSS.escape(id)}"]`)
+      : document.querySelector<HTMLElement>(".leads-list");
+    if (target) revealInView(target, "start");
+  }, [leads]);
   const newToday = leads.filter((l) => l.batch_date === today()).length;
 
   const runFind = async () => {

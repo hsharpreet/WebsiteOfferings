@@ -78,6 +78,9 @@ describe("call list copy", () => {
     expect(leadsListCopy.en.moved.follow_up).toBe("Moved to Follow-ups");
     expect(leadsListCopy.en.moved.completed).toBe("Moved to Completed");
     expect(leadsListCopy.en.interested).toBe("Interested");
+    expect(leadsListCopy.en.noAnswer).toBe("No answer / busy");
+    expect(leadsListCopy.fr.noAnswer).toBe("Pas de réponse / occupé");
+    expect(leadsListCopy.es.noAnswer).toBe("No contesta / ocupado");
 
     const english = JSON.stringify(leadsListCopy.en.filters) + leadsListCopy.en.moved.follow_up + leadsListCopy.en.interested;
     for (const locale of ["fr", "es"] as const) {

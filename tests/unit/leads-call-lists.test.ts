@@ -13,7 +13,7 @@ vi.mock("next/link", () => ({
     createElement("a", { href, className }, children),
 }));
 
-function lead(over: { id: string; name: string; status: LeadStatus; follow_up?: string | null }): Lead {
+function lead(over: Partial<Lead> & { id: string; name: string; status: LeadStatus }): Lead {
   return {
     category: "Barber",
     phone: "4035550100",
@@ -190,5 +190,80 @@ describe("call list chips", () => {
       root = createRoot(container);
     }
     expect(seen).toEqual({ en: "Interested", fr: "Intéressé", es: "Interesado" });
+  });
+
+  it("puts the call result before what to offer", async () => {
+    rows = [lead({
+      id: "ada",
+      name: "Ada Cuts",
+      status: "new",
+      site_report: { offer: "website", offerWhy: "No site of their own." },
+    })];
+    await shown();
+    const card = container.querySelector(".leads-card") as HTMLElement;
+    act(() => {
+      (card.querySelector(".leads-head") as HTMLButtonElement).click();
+    });
+    const body = card.querySelector(".leads-body") as HTMLElement;
+    const result = body.querySelector(".leads-result") as HTMLElement;
+    const offer = [...body.querySelectorAll("h3")].find((heading) => heading.textContent === "What to offer") as HTMLElement;
+    const address = body.querySelector(".leads-sub") as HTMLElement;
+    expect(result.querySelector("select")).toBeTruthy();
+    expect(result.textContent).toContain("Save");
+    expect(result.querySelector('option[value="no_answer"]')?.textContent).toBe("No answer / busy");
+    expect(address.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(result.compareDocumentPosition(offer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("labels no answer or busy in EN, FR and ES", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    const seen: Record<string, string> = {};
+    for (const locale of ["en", "fr", "es"] as const) {
+      localStorage.setItem("bookfront_locale", locale);
+      await shown();
+      const card = container.querySelector(".leads-card") as HTMLElement;
+      act(() => {
+        (card.querySelector(".leads-head") as HTMLButtonElement).click();
+      });
+      seen[locale] = card.querySelector('option[value="no_answer"]')?.textContent ?? "";
+      act(() => {
+        root.unmount();
+      });
+      root = createRoot(container);
+    }
+    expect(seen).toEqual({
+      en: "No answer / busy",
+      fr: "Pas de réponse / occupé",
+      es: "No contesta / ocupado",
+    });
+  });
+
+  it("scrolls the next To call card into view after save", async () => {
+    const scrolled: Element[] = [];
+    HTMLElement.prototype.scrollIntoView = function scrollIntoView() {
+      scrolled.push(this);
+    };
+    rows = [
+      lead({ id: "ada", name: "Ada Cuts", status: "new" }),
+      lead({ id: "bea", name: "Bea Cuts", status: "new" }),
+    ];
+    await shown();
+    const card = container.querySelector(".leads-card") as HTMLElement;
+    act(() => {
+      (card.querySelector(".leads-head") as HTMLButtonElement).click();
+    });
+    setControl(card.querySelector("select") as HTMLSelectElement, "no_answer");
+    const save = [...card.querySelectorAll("button")].find((button) => button.textContent === "Save") as HTMLButtonElement;
+    await act(async () => {
+      save.click();
+    });
+    for (let i = 0; i < 8; i += 1) {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+    expect(container.querySelector(".leads-list")?.textContent).not.toContain("Ada Cuts");
+    expect(container.querySelector("[data-lead-id='bea']")).toBeTruthy();
+    expect(scrolled.some((el) => el.getAttribute("data-lead-id") === "bea")).toBe(true);
   });
 });

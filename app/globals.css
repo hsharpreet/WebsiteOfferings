@@ -5423,10 +5423,30 @@ ul.onb-problems {
 .leads-quote { padding: 0.7rem 0.9rem; border-left: 3px solid var(--accent); background: var(--surface-subtle); color: var(--ice); border-radius: 0 0.5rem 0.5rem 0; }
 .leads-points { display: grid; gap: 0.35rem; padding-left: 1.1rem; list-style: disc; color: var(--ice); font-size: 0.93rem; }
 .leads-form { display: grid; gap: 0.75rem; }
+.leads-result { display: grid; gap: 0.45rem; }
+.leads-result .leads-h { margin-top: 0; }
+.leads-result-top {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.leads-result-top .intake-field { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+.leads-result .intake-label { margin-bottom: 0.2rem; }
+.leads-result .intake-input { padding: 0.5rem 0.75rem; }
+.leads-result-top .btn { flex: none; padding-inline: 1.1rem; }
+.leads-result .leads-saved,
+.leads-result .leads-failed { margin: 0; }
 @media (min-width: 640px) {
   .leads-form { grid-template-columns: 1fr 1fr 1fr; }
   .leads-card .leads-form { grid-template-columns: 1fr 1fr; }
   .leads-notes { grid-column: 1 / -1; }
+  .leads-result { grid-template-columns: 1fr 1fr; }
+  .leads-result .leads-h,
+  .leads-result-top,
+  .leads-result .leads-notes,
+  .leads-result .leads-saved,
+  .leads-result .leads-failed { grid-column: 1 / -1; }
 }
 .leads-saved { color: var(--deal); }
 .leads-failed { color: var(--error); }
