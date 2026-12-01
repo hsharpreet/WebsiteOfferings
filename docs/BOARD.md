@@ -14,6 +14,9 @@ kanban-plugin: basic
 
 ## Backlog
 
+- [ ] WEB-103 [idea] Cheap AI entry rung (missed-call text-back or after-hours only); do not build until D-023 is answered — research: docs/research/2026-11-30-scan.md
+- [ ] WEB-102 [idea] Post-visit text asking for a Google review (shop's own profile, opt-in clients only); needs WEB-089 texts — research: docs/research/2026-11-30-scan.md
+- [ ] WEB-104 [idea] Setup step: Google profile "Book" link points to the shop's own booking page (extends WEB-036) — research: docs/research/2026-11-30-scan.md
 - [ ] WEB-090 Self-hosted Cal.com for client bookings — do not deploy. The full product is no longer a free local install (closed source, April 2026). Plan, costs, and the install steps if you still want a trial: docs/research/2026-11-27-booking-engine-options.md. Blocked on D-019. If D-019 is A, cancel this card
 - [ ] WEB-087 [idea] Add the missing intake questions to `/onboarding` (logo and photo upload, colour picker with 3 presets, phone, closed dates, booking rules, texts consent) — list: docs/playbook/INTAKE.md. Also WEB-085 step 2
 - [ ] WEB-088 [idea] Tenant sites from Supabase and publish from `/admin` so a new client never needs a deploy (WEB-010 + WEB-081 Phase 3) — WEB-085 phase 5

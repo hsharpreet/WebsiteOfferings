@@ -16,4 +16,11 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
+- Asked: 2026-11-30 by market-researcher
+- Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.
+- Options: A) Keep one AI price · B) Add a lite tier (price to decide) · C) Free listen-first demo only (WEB-037)
+- Recommendation: C first, because it costs no pricing change and tests interest.
+- Answer:
+
 
