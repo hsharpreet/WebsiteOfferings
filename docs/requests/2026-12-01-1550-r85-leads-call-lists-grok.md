@@ -23,3 +23,12 @@
 ## Rules
 - Edit only the leads UI and its tests. No API, schema or data changes. No deploy (HQ asks the owner).
 - Update docs/STATUS.md and add a line under `## Result` at the end of this file: what changed, test count.
+
+## Result
+Called leads leave To call as soon as a result is saved. Chips, in order, default To call: To call (`new` only), Follow-ups (a follow-up date, except do not call / not interested / signed up; soonest date first), Completed (everything else that is not `new`), All. A save updates the list and the counts with no reload and shows "Moved to Follow-ups" or "Moved to Completed" (EN/FR/ES). The Interested chip is gone; the card keeps an Interested badge (FR Intéressé, ES Interesado).
+
+Files: `lib/leads/list-filter.ts`, `lib/leads/list-filter.test.ts`, `lib/i18n/leads-list.ts`, `components/leads/LeadsView.tsx`, `tests/unit/leads-call-lists.test.ts`, `app/globals.css` (`.leads-moved` only). No API, schema or data change.
+
+Checked: `npm run lint` 0. `npm test` 816 passed (80 files; +12 list-rule tests, +3 UI tests that click Save). `npm run typecheck` fails only in `tests/unit/demo-chiropractor.test.ts` TS2769 (WEB-106, from run 86, not this change). The save path was not opened in a live browser (nothing on port 3000, and saving there would change real leads). Not deployed.
+
+Left: HQ looks at `/leads` on a phone. A no-answer or call-back with no date goes to Completed; set a date to keep it under Follow-ups. WEB-109 is in Review.

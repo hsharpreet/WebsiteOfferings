@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { DailyPauseSwitch } from "@/components/leads/DailyPauseSwitch";
+import { useLocale } from "@/lib/i18n/context";
+import { leadsListCopy } from "@/lib/i18n/leads-list";
+import { LEAD_LIST_FILTERS, leadListBucket, matches, sortFollowUps, type LeadListFilter } from "@/lib/leads/list-filter";
 import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
@@ -15,7 +18,6 @@ import { AI_RECEPTIONIST as AI, AI_TILE, BUNDLE_SETUP, CANCEL, CHRISTMAS_CAP, CH
  */
 
 type Tab = "list" | "playbook" | "pricing";
-type Filter = "to_call" | "follow_up" | "interested" | "done" | "all";
 type OfferFilter = "any" | "website" | "ai_receptionist" | "both";
 
 const OFFER_FILTERS: [OfferFilter, string][] = [
@@ -39,23 +41,7 @@ function siteFacts(lead: Lead): [string, boolean][] {
   ];
 }
 
-const FILTERS: [Filter, string][] = [
-  ["to_call", "To call"],
-  ["follow_up", "Follow up"],
-  ["interested", "Interested"],
-  ["done", "Closed"],
-  ["all", "All"],
-];
-
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(new Date());
-
-function matches(lead: Lead, filter: Filter): boolean {
-  if (filter === "all") return true;
-  if (filter === "to_call") return lead.status === "new" || lead.status === "no_answer";
-  if (filter === "follow_up") return lead.status === "call_back";
-  if (filter === "interested") return lead.status === "interested" || lead.status === "customer";
-  return lead.status === "not_interested" || lead.status === "do_not_call";
-}
 
 const SCORE_LABELS: ["website" | "newWebsite" | "ai", string][] = [
   ["website", "Their website today"],
@@ -217,6 +203,7 @@ function Login({ onDone }: { onDone: () => void }) {
 }
 
 function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved: (lead: Lead) => void }) {
+  const copy = leadsListCopy[useLocale().locale];
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<LeadStatus>(lead.status);
   const [notes, setNotes] = useState(lead.notes);
@@ -269,7 +256,7 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
         </span>
         <span className="leads-head-side">
           <span className="leads-score" title="How good a fit, 0 to 100">{lead.score}</span>
-          <span className={`leads-status is-${lead.status}`}>{STATUS_LABEL[lead.status]}</span>
+          <span className={`leads-status is-${lead.status}`}>{lead.status === "interested" ? copy.interested : STATUS_LABEL[lead.status]}</span>
         </span>
       </button>
 
@@ -413,11 +400,13 @@ function BookingOnlyRow() {
 }
 
 export function LeadsView() {
+  const copy = leadsListCopy[useLocale().locale];
   const [auth, setAuth] = useState<"checking" | "in" | "out" | "off">("checking");
   const [leads, setLeads] = useState<Lead[]>([]);
   const [types, setTypes] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>("list");
-  const [filter, setFilter] = useState<Filter>("to_call");
+  const [filter, setFilter] = useState<LeadListFilter>("to_call");
+  const [moveNote, setMoveNote] = useState("");
   const [query, setQuery] = useState("");
   const [offer, setOffer] = useState<OfferFilter>("any");
   const [find, setFind] = useState({ city: "", type: "all", count: 20 });
@@ -442,12 +431,18 @@ export function LeadsView() {
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = leads.filter((l) => matches(l, filter) && (offer === "any" || l.site_report?.offer === offer) && (!q || `${l.name} ${l.category} ${l.address} ${l.notes}`.toLowerCase().includes(q)));
-    if (filter === "follow_up") list.sort((a, b) => (a.follow_up ?? "9999").localeCompare(b.follow_up ?? "9999"));
-    return list;
+    return filter === "follow_up" ? sortFollowUps(list) : list;
   }, [leads, filter, query, offer]);
 
-  const counts = useMemo(() => Object.fromEntries(FILTERS.map(([f]) => [f, leads.filter((l) => matches(l, f)).length])) as Record<Filter, number>, [leads]);
-  const dueToday = leads.filter((l) => l.status === "call_back" && l.follow_up && l.follow_up <= today()).length;
+  const counts = useMemo(() => Object.fromEntries(LEAD_LIST_FILTERS.map((f) => [f, leads.filter((l) => matches(l, f)).length])) as Record<LeadListFilter, number>, [leads]);
+  const dueToday = leads.filter((l) => leadListBucket(l) === "follow_up" && l.follow_up && l.follow_up <= today()).length;
+
+  const onLeadSaved = (saved: Lead) => {
+    const prev = leads.find((l) => l.id === saved.id);
+    setLeads((all) => all.map((l) => (l.id === saved.id ? saved : l)));
+    if (!prev || filter === "all" || !matches(prev, filter) || matches(saved, filter)) return;
+    setMoveNote(`${saved.name}: ${copy.moved[leadListBucket(saved)]}`);
+  };
   const newToday = leads.filter((l) => l.batch_date === today()).length;
 
   const runFind = async () => {
@@ -471,7 +466,7 @@ export function LeadsView() {
           <Link className="btn btn-glass" href="/admin">Admin portal →</Link>
         </div>
         <p className="leads-sub">
-          {newToday} new today · {counts.to_call} to call · {dueToday} follow-up{dueToday === 1 ? "" : "s"} due
+          {copy.summary(newToday, counts.to_call, dueToday)}
         </p>
         <div className="leads-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === "list"} className={`ds-chip${tab === "list" ? " is-on" : ""}`} onClick={() => setTab("list")}>Businesses</button>
@@ -483,9 +478,9 @@ export function LeadsView() {
       {tab === "pricing" ? <><PricingTable locale="en" withCustom /><BookingOnlyRow /></> : tab === "playbook" ? <Playbook /> : (
         <>
           <div className="leads-filters">
-            {FILTERS.map(([f, label]) => (
-              <button key={f} type="button" className={`ds-chip${filter === f ? " is-on" : ""}`} onClick={() => setFilter(f)}>
-                {label} ({counts[f]})
+            {LEAD_LIST_FILTERS.map((f) => (
+              <button key={f} type="button" className={`ds-chip${filter === f ? " is-on" : ""}`} onClick={() => { setFilter(f); setMoveNote(""); }}>
+                {copy.filters[f]} ({counts[f]})
               </button>
             ))}
             <select className="intake-input leads-offer-pick" aria-label="What to offer" value={offer} onChange={(e) => setOffer(e.target.value as OfferFilter)}>
@@ -494,10 +489,11 @@ export function LeadsView() {
             <input className="intake-input leads-search" type="search" placeholder="Search name, type, notes" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
 
+          {moveNote && <p className="leads-moved" role="status">{moveNote}</p>}
           {shown.length === 0 && <p className="ds-note">Nothing here yet.</p>}
           <ol className="leads-list">
             {shown.map((lead, i) => (
-              <LeadCard key={`${lead.id}:${lead.status}:${lead.follow_up ?? ""}`} lead={lead} index={i + 1} onSaved={(saved) => setLeads((all) => all.map((l) => (l.id === saved.id ? saved : l)))} />
+              <LeadCard key={`${lead.id}:${lead.status}:${lead.follow_up ?? ""}`} lead={lead} index={i + 1} onSaved={onLeadSaved} />
             ))}
           </ol>
 
