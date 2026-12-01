@@ -38,6 +38,9 @@ kanban-plugin: basic
 
 
 ## Ready
+- [ ] WEB-105 Demo template library: one strong template per shop type, swap in client photos/colours/text on signing; scroll film + turning object as premium add-on; ~2 new niches a week, then stop (owner OK, Tg 934) — spec: docs/specs/demo-library.md
+- [ ] WEB-106 New-niche demo: chiropractor clinic (EN/FR, booking, new-patient assessment flow) — spec: docs/specs/demo-library.md
+- [ ] WEB-107 New-niche demo: physiotherapy clinic (direct billing note, assessment + follow-up visits) — spec: docs/specs/demo-library.md
 
 
 ## In Progress
