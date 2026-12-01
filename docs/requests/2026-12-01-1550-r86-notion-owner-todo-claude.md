@@ -18,4 +18,7 @@
 6. Plain business words: no file paths, test counts or tech jargon on the Notion page.
 
 ## Result
-(add here: counts per section)
+- Notion page rebuilt: Waiting on you 11 items + 4 dates, Pending 5, Done 11 (collapsed; "PC sleep = Never" moved here). Decisions kept in a collapsed toggle. 4 guide sub-pages kept.
+- Unsure: "paste receptionist fixes" (Done list says pasted) stays under Waiting with "(check)".
+- Dropped from Pending as already live: admin password/cookie banner, Scroll Film demo.
+- `_HQ/PENDING-FOR-OWNER.md` rewritten to match. No code changed, so no tests run.
