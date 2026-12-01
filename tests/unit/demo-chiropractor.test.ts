@@ -7,9 +7,15 @@ import { larkhillChiroFr } from "@/lib/demo/chiropractor-fr";
 import { LocaleProvider } from "@/lib/i18n/context";
 import { portalCopy } from "@/lib/i18n/portal";
 import { getSite, listDemoSlugs } from "@/lib/site/get-site";
+import type { SimpleLook, TenantSite } from "@/lib/site/types";
 
 const render = (node: React.ReactElement) =>
   renderToStaticMarkup(React.createElement(LocaleProvider, null, node));
+
+function asSimple(site: TenantSite): TenantSite & { simple: SimpleLook } {
+  if (!site.simple) throw new Error(`${site.slug} has no simple look`);
+  return { ...site, isDemo: false, simple: site.simple };
+}
 
 describe("chiropractor demo (WEB-106)", () => {
   it("is registered at /s/<slug> in English and French", async () => {
@@ -60,10 +66,10 @@ describe("chiropractor demo (WEB-106)", () => {
   });
 
   it("renders the page in both languages", () => {
-    const en = render(React.createElement(SimpleSitePage, { site: { ...larkhillChiro, isDemo: false } }));
+    const en = render(React.createElement(SimpleSitePage, { site: asSimple(larkhillChiro) }));
     expect(en).toContain("Chiropractic care that gets you moving.");
     expect(en).toContain("Dr. Amara");
-    const fr = render(React.createElement(SimpleSitePage, { site: { ...larkhillChiroFr, isDemo: false } }));
+    const fr = render(React.createElement(SimpleSitePage, { site: asSimple(larkhillChiroFr) }));
     expect(fr).toContain("Des soins chiropratiques pour bouger librement.");
     expect(fr).toContain("Dre Amara");
   });
