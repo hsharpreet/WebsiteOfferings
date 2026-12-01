@@ -24,3 +24,5 @@ Format (agents copy this exactly):
 - Answer:
 
 
+
+- **2026-12-01 (owner Tg 915):** Turning chair (WEB-101) approved for live. Admin password: HQ generates it (done, given via a private Notion page). Demo library: build one template per shop type, not one demo a day (HQ recommendation, owner asked).
