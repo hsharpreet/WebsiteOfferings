@@ -18,3 +18,19 @@ So the ad is NOT failing on interest: impressions are low because spend is tiny.
 
 ## Rules
 Research only. No posting, no ad changes, no sign-ups. Add `## Result`.
+
+## Result
+
+Wrote the plan and the owner steps. Nothing was posted, no ad was edited, and no account was created.
+
+### What changed
+- `docs/research/2026-12-02-growth-plan.md`: 10-line summary, the $8/day ladder, which Reel to keep, day-7 stop and scale rules, the one-offer page (not built), the channel ranking, the 25-second call, and the 30-day weeks.
+- `docs/guides/social/daily-posting.md`: Meta Business Suite clicks from the Page help page opened this session, the week calendar, the AI label on the Ryan Reel, and the two pictures not to post (day 09, day 11).
+- `docs/BOARD.md`: `WEB-111` and `WEB-112` in the Backlog. `WEB-108` now points at the posting guide.
+- `docs/research/README.md` and `docs/STATUS.md`: this run.
+
+### How it was checked
+Sources are linked in the plan. Meta's schedule page, learning-phase pages, landing-page-view page, and AI-label page were opened, as were Google's Business Profile steps, Kijiji's Services fee page, the Chamber and BNI fee pages, Nextdoor's Canada business page, and the CASL overview. The Reel files were listed on disk: v3 and v3.1 are in `VideosEditing/media/renders/drafts/reels/`. v3.2 is not. Ads Manager was not opened. The $17 figures are the ones HQ pulled, not a new export. Docs only, so the app was not exercised in a browser. `npm run lint` 0, `npm run typecheck` clean, `npm test` 845 passed (83 files). Notion was not updated: the Notion connector is not signed in. HQ can paste the posting guide into Owner To-Do.
+
+### Left
+The owner sets $8 a day and the $180 limit, and schedules the first week. HQ does not press Schedule and does not edit the live ads. `WEB-110` still needs migration `0014`, a deploy, and the text flag, after the drafts are accepted. `WEB-111` stays in the Backlog until the owner moves it. The call guide was not rewritten. The short opener is ready to use from the lead card. Putting it into the written guide still needs the yes already asked for.

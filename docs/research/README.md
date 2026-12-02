@@ -7,4 +7,5 @@ Written by the `market-researcher` agent (weekly via the night shift, or on requ
 - `2026-11-30-booking-only-pricing.md`: one price for a shop that already has a website. $500 setup + $80/mo. Nothing changed on the site.
 - `2026-11-30-scroll-animated-sites-grok.md`: how Scrolltide-style sites are made, and whether Bookfront should sell templates. Advice only. One scrollbar film later. No library.
 - `2026-12-01-auto-posting.md`: post the daily pictures at 8:00 and 14:00 Alberta time. Use Meta's API from the VPS. No app review for our own Page. Business Suite once a week until the token exists. No fee. Nothing was connected.
+- `2026-12-02-growth-plan.md`: first paying client. Ads stay on landing page views at $8 a day. HQ cannot post yet; the owner schedules the week. Calls and one walk-in afternoon outrank more channels. Nothing was posted.
 Ideas land as `[idea]` cards in the Backlog. You decide what moves to Ready.

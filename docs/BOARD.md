@@ -14,7 +14,9 @@ kanban-plugin: basic
 
 ## Backlog
 
-- [ ] WEB-108 [idea] Auto-post the daily pictures at 8:00 and 14:00 Alberta time from the VPS (Meta API; Facebook scheduled, Instagram sent at the time). Do not build until this card is in Ready and the owner has put the system-user token on the server. Bridge until then: batch the week in Meta Business Suite. No app review, no fee — research: docs/research/2026-12-01-auto-posting.md
+- [ ] WEB-108 [idea] Auto-post the daily pictures at 8:00 and 14:00 Alberta time from the VPS (Meta API; Facebook scheduled, Instagram sent at the time). Do not build until this card is in Ready and the owner has put the system-user token on the server. Bridge until then: batch the week in Meta Business Suite. No app review, no fee — research: docs/research/2026-12-01-auto-posting.md. Owner steps for the bridge: docs/guides/social/daily-posting.md
+- [ ] WEB-111 [idea] One-offer page for Meta ad visitors (one line, one live demo, one button). Do not change the organic home page until this card is in Ready. Until then the day-7 fallback is /demos. Research: docs/research/2026-12-02-growth-plan.md
+- [ ] WEB-112 [idea] Local pages per trade and city (barber website Calgary, and the same for the other trades). Not a 30-day channel. Do not build until the first paying shop is live. Research: docs/research/2026-12-02-growth-plan.md
 - [ ] WEB-103 [idea] Cheap AI entry rung (missed-call text-back or after-hours only); do not build until D-023 is answered — research: docs/research/2026-11-30-scan.md
 - [ ] WEB-102 [idea] Post-visit text asking for a Google review (shop's own profile, opt-in clients only); needs WEB-089 texts — research: docs/research/2026-11-30-scan.md
 - [ ] WEB-104 [idea] Setup step: Google profile "Book" link points to the shop's own booking page (extends WEB-036) — research: docs/research/2026-11-30-scan.md
