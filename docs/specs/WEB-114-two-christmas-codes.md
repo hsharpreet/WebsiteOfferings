@@ -59,7 +59,7 @@ Unchanged: same end date (31 Dec 2026, first 100 businesses), packs/priority bui
 - `docs/06-pricing.md` (current table), new ADR in `docs/decisions/` (supersedes the "prepaid only" part of ADR 0021).
 
 ## Steps
-- [ ] 1 Price logic + tests (`lib/pricing.ts`, checkout, refund)
+- [x] 1 Price logic + tests (`lib/pricing.ts`, checkout, refund)
 - [ ] 2 Website pages EN/FR/ES + screenshots 1280/380 px
 - [ ] 3 Leads dashboard + info text
 - [ ] 4 Admin portal
