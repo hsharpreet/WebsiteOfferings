@@ -65,7 +65,7 @@ Unchanged: same end date (31 Dec 2026, first 100 businesses), packs/priority bui
 - [x] 4 Admin portal
 - [x] 5 Docs, call guides, Retell text, ADR
 - [x] 6 [HQ] Stripe test-mode coupons + codes, test checkout with 4242 card for both codes — 2026-12-02: test coupon CHRISTMAS-12M-50 (50%, 12 months, 4 plan products, expires 31 Dec 23:59 Alberta) in `.env.test`; TEST deployed (backup /opt/bookfront-test.bak-20261202-1301, image bookfront:test-before-20261202-1301); Website+Booking totals 1,130 / 565 / 1,024 / 1,024 (none/50/60/legacy) PASS
-- [ ] 7 [HQ] Stripe live coupons, release (owner says "release now")
+- [x] 7 [HQ] Stripe live coupons, release (owner says "release now") — LIVE 2026-12-02 13:24 Alberta (owner Tg 1160): tag deploy-live-20261202-1324, backup /opt/bookfront.bak-live-20261202-1324 + image bookfront:before-20261202-1324; migration 0014 applied; live coupon CHRISTMAS-12M-50 (4 plan products, domain excluded); live sessions checked and expired: basic 550/275/440, booking+50 565, AI+50 1,225, legacy CHRISTMAS 440. Rollback: docker tag bookfront:before-20261202-1324 bookfront:latest && cd /opt/bookfront && docker compose up -d. LEFT: Retell prompt + knowledge base (patch ready on server: /root/retell_two_codes_2026-12-02.py --apply, backup /root/.secrets/retell-flow-before-2026-12-02-two-codes.json), needs owner OK at laptop; LEADS_TEXT_INFO_ENABLED still off until owner approves wording.
 
 ## Acceptance
 - Both codes (any case) and the old CHRISTMAS work on test checkout; totals match the table above.
