@@ -22,3 +22,36 @@
 
 ## Rules
 No deploy. Lint, typecheck, full tests. Update `docs/STATUS.md`, add `## Result` here.
+
+## Result
+
+### What changed
+1. **`/demos` product layout (`components/portal/DemosView.tsx`, `components/portal/PricingTable.tsx`, `lib/i18n/pages.ts`, `app/globals.css`)**
+   - Desktop (`>= 1024 px`): two-part layout (`2fr / 1fr`, `max-width: 1260 px`). Left (~2/3) shows **Row 1** as two equal columns (**Custom Website** | **Custom Website + Booking**) with demo tiles matching the animated-website `.portal-demo-tile` format (image/art header, trade badge, title, location, description, open link, plus the French version link under Paws & Pantry), and **Row 2** as the **Animated Custom Website** 8-tile grid (`2×4` aligned with Row 1). Right (~1/3, sticky at `top: 6.25rem`) holds the **Custom AI Receptionist** box with both the Custom AI Receptionist CTA (`/ai-receptionist`) and the live demo CTA (`/demo-shop`).
+   - Mobile (`< 1024 px`): single column stacked in order **Custom Website → Custom Website + Booking → Custom AI Receptionist & Live Demo → Animated Custom Website**, with `0 px` horizontal overflow at `380 px`.
+   - Each of the four sections has its own accent border colour (light & dark tuned: wine, teal, amber/brass, indigo), a localized EN/FR/ES product tag pill, and a direct anchor link to `/pricing` (`#plan-basic`, `#plan-booking`, `#plan-ai`, `#custom-requests` with `scroll-margin-top`).
+2. **Smaller, unified inner-page hero headings (`app/globals.css`)**
+   - Reduced `.portal-page-title` to `clamp(1.55rem, 1.05rem + 1.8vw, 2.35rem)` (mobile `<= 480 px`: `clamp(1.4rem, 6.2vw, 1.75rem)`), giving the exact same rendered H1 size on `/demos`, `/services`, `/ai-receptionist`, and `/pricing` (`41.94 px` at 1280 px, `25.2 px` at 380 px).
+   - Home (`/`) hero heading `.home-hero .portal-headline` was not changed (`56.68 px` at 1280 px, `31.5 px` at 380 px).
+3. **`/leads` collapsible "Send SMS" box & pre-filled "Kimmi" (`components/leads/LeadsView.tsx`, `lib/i18n/leads-list.ts`, `app/globals.css`)**
+   - Wrapped `TextInfoBox` in a teal-bordered `.leads-sms-box` that starts collapsed by default with a coloured header button **"Send SMS"** (FR: **"Envoyer un texto"**, ES: **"Enviar SMS"**) and expands on tap. If already sent, the header also shows the `"Sent ✓"` pill while collapsed.
+   - Kept all inner controls unchanged (consent checkbox, 4-way interest selector, live SMS preview + segment counter, language picker, send button). Did **not** touch `lib/leads/text-info.ts` or any SMS wording.
+   - Added `export const DEFAULT_CALLER_NAME = "Kimmi"` to pre-fill "Your name"; edits remain editable and persist in `localStorage` (`bookfront_leads_caller`).
+4. **Tests & docs**
+   - Added `tests/unit/demos-layout.test.ts` (product section order, tile style, pricing links, EN/FR/ES product tags).
+   - Updated `tests/unit/leads-call-lists.test.ts` (collapsed-by-default toggle, EN/FR/ES header labels, `"Kimmi"` default + `localStorage` persistence, and all existing send/interest/error checks).
+   - Added card `WEB-115` to `docs/BOARD.md` (Review) and updated `docs/STATUS.md`.
+
+### How it was checked
+- `npm run lint` — 0 errors, 0 warnings.
+- `npm run typecheck` — clean (`next typegen && tsc --noEmit`).
+- `npm test` — **880 passed (86 files)**.
+- `npm run build` — green (81 static pages + Proxy).
+- Headless Chrome (Playwright against production `next start`) — **22 screenshots** saved in `docs/test-reports/2026-12-02-demos-layout/`:
+  - `/demos`, `/services`, `/ai-receptionist`, `/pricing` at `1280` and `380 px` in light & dark (`16` images).
+  - `/leads` Send SMS box closed & open at `1280 px` (light & dark) and `380 px` (light) with mocked `/api/leads` (`6` images, no live DB or SMS).
+  - Verified identical H1 computed sizes (`41.94 px` / `25.2 px`), sticky right rail (`top: 113 px` after scrolling 1200 px), right-rail cards fitting flush inside border, mobile stacking order (AI box after Row 1), `"Kimmi"` pre-fill, `0 px` horizontal overflow, and `0` console/page errors.
+
+### What's left
+- Owner visual review of screenshots in `docs/test-reports/2026-12-02-demos-layout/` and deploy via HQ when ready (no deploy run here).
+- Next job: owner's updated SMS wording (untouched in this run).

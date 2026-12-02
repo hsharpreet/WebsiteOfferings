@@ -16,30 +16,53 @@ const PHOTOS: Record<string, string> = {
   "/s/ridgeway-physio": "/portal/clinic.jpg",
 };
 
+interface CoreProduct {
+  id: "website" | "booking";
+  rowIndex: 0 | 1;
+  href: string;
+  name: string;
+  location: string;
+  art: string;
+  badgeClass: string;
+  pricingHref: string;
+  frHref?: string;
+}
+
 /**
- * The Custom Website rows (2026-11-17): one demo on the left, what the plan means on the right.
- * The thumbnail is the same illustration as the demo's hero. English only for now, like the demo shop.
+ * Row 1 core website products: each shown as its own clearly framed product column with a tile
+ * matching the animated-website tile style and a direct link to its price on /pricing.
  */
-const PLAN_ROWS = [
+const CORE_PRODUCTS: CoreProduct[] = [
   {
     id: "website",
+    rowIndex: 0,
     href: "/s/paws-pantry",
     name: "Paws & Pantry Pet Supply",
     location: "Calgary, AB",
     art: "/portal/paws-pantry.svg",
-    frHref: "/s/paws-pantry-fr" as string | undefined,
+    badgeClass: "portal-demo-badge",
+    pricingHref: "/pricing#plan-basic",
+    frHref: "/s/paws-pantry-fr",
   },
   {
     id: "booking",
+    rowIndex: 1,
     href: "/s/stillwater",
     name: "Stillwater Massage Studio",
     location: "Calgary, AB",
     art: "/portal/stillwater.svg",
-    frHref: undefined as string | undefined,
+    badgeClass: "portal-demo-badge portal-demo-badge-teal",
+    pricingHref: "/pricing#plan-booking",
   },
 ];
 
-/** Demos: the live texts + AI demo first (WEB-055), then Custom Website, with booking, and animated (on request, no price). */
+/**
+ * Demos grouped clearly by product (WEB-115):
+ * - Desktop (>= 1024px): Left (~2/3) has Row 1 (Custom Website | Custom Website + Booking) and
+ *   Row 2 (Animated Custom Website 8-tile grid); Right (~1/3, sticky) has the Custom AI Receptionist
+ *   & live booking-texts demo box with its own distinct border colour.
+ * - Mobile (< 1024px): single column, Row 1 -> AI & live demo box -> Row 2.
+ */
 export function DemosView() {
   const t = usePortalCopy();
   const p = usePagesCopy();
@@ -50,78 +73,149 @@ export function DemosView() {
       <PageIntro title={d.title} lead={d.lead} />
 
       <section className="portal-section demo-page">
-        {/* WEB-055: the live demo and the Custom AI Receptionist come first. */}
-        <div id="ai" className="demo-cat demo-cat-wide">
-          <div className="demo-cat-text">
-            <h2 className="demo-group-title">{d.extrasTitle}</h2>
-          </div>
-          <div className="demo-extra-row">
-            <Link href="/demo-shop" className="pane portal-live-demo">
-              <span className="portal-live-demo-badge">● {d.liveBadge}</span>
-              <h2 className="portal-live-demo-title">{d.liveTitle}</h2>
-              <p className="portal-live-demo-body">{d.liveBody}</p>
-              <span className="btn btn-primary">{d.liveCta} →</span>
-            </Link>
-            <Link href="/ai-receptionist" className="pane portal-live-demo">
-              <span className="portal-live-demo-badge">● {d.aiBadge}</span>
-              <h2 className="portal-live-demo-title">{d.aiTitle}</h2>
-              <p className="portal-live-demo-body">{d.aiBody}</p>
-              <span className="btn btn-primary">{d.aiCta}</span>
-            </Link>
-          </div>
-        </div>
+        <div className="demo-board">
+          {/* Row 1: two side-by-side core website products on tablet/desktop */}
+          <div className="demo-row-core">
+            {CORE_PRODUCTS.map((product) => {
+              const rowCopy = d.rows[product.rowIndex];
+              const tileCopy = d.coreTiles[product.id];
+              return (
+                <section
+                  key={product.id}
+                  id={product.id}
+                  className={`demo-product demo-product-${product.id}`}
+                  aria-labelledby={`demo-heading-${product.id}`}
+                >
+                  <div className="demo-product-head">
+                    <span className="demo-product-tag">{d.productTags[product.id]}</span>
+                    <h2 id={`demo-heading-${product.id}`} className="demo-group-title">
+                      {rowCopy.plan}
+                    </h2>
+                    <p className="demo-group-lead">{rowCopy.means}</p>
+                  </div>
 
-        {PLAN_ROWS.map((row, i) => (
-          <div key={row.href} id={row.id} className="demo-cat">
-            <div className="demo-tile-stack">
-            <Link href={row.href} className="pane demo-simple-tile">
-              <div className="demo-simple-swatch" style={{ backgroundImage: `url(${row.art})` }} aria-hidden />
-              <div className="portal-demo-tile-body">
-                <p className="portal-demo-name">{row.name}</p>
-                <p className="portal-demo-location">{row.location}</p>
-                <span className="portal-demo-link">{d.open} →</span>
+                  <div className="demo-tile-stack">
+                    <Link href={product.href} className="pane portal-demo-tile">
+                      <div
+                        className="portal-demo-photo"
+                        style={{ backgroundImage: `url(${product.art})` }}
+                        aria-hidden
+                      />
+                      <div className="portal-demo-tile-body">
+                        <div className={product.badgeClass}>{tileCopy.badge}</div>
+                        <p className="portal-demo-name">{product.name}</p>
+                        <p className="portal-demo-location">{product.location}</p>
+                        <p className="portal-demo-desc">{tileCopy.desc}</p>
+                        <span className="portal-demo-link">{d.open} →</span>
+                      </div>
+                    </Link>
+                    {product.frHref && (
+                      <Link href={product.frHref} className="demo-lang-tile" lang="fr">
+                        <span className="demo-lang-badge" aria-hidden>FR</span> {d.frVersion} →
+                      </Link>
+                    )}
+                  </div>
+
+                  <div className="demo-product-details">
+                    <p className="demo-cat-may">{d.mayInclude}</p>
+                    <ul className="portal-list portal-list-yes">
+                      {rowCopy.may.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="demo-product-foot">
+                    <Link href={product.pricingHref} className="demo-product-pricing">
+                      {d.seePricing}
+                    </Link>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+
+          {/* Right column on desktop (>= 1024px, sticky); appears right after Row 1 on mobile */}
+          <div className="demo-aside">
+            <aside
+              id="ai"
+              className="demo-product demo-product-ai demo-ai-sticky"
+              aria-labelledby="demo-heading-ai"
+            >
+              <div className="demo-product-head">
+                <span className="demo-product-tag">{d.productTags.ai}</span>
+                <h2 id="demo-heading-ai" className="demo-group-title">
+                  {d.extrasTitle}
+                </h2>
               </div>
-            </Link>
-            {row.frHref && (
-              <Link href={row.frHref} className="demo-lang-tile" lang="fr">
-                <span className="demo-lang-badge" aria-hidden>FR</span> {d.frVersion} →
-              </Link>
-            )}
-            </div>
-            <div className="demo-cat-text">
-              <h2 className="demo-group-title">{d.rows[i].plan}</h2>
-              <p className="demo-group-lead">{d.rows[i].means}</p>
-              <p className="demo-cat-may">{d.mayInclude}</p>
-              <ul className="portal-list portal-list-yes">
-                {d.rows[i].may.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-              <Link href="/pricing" className="text-ice underline text-sm">{d.seePricing}</Link>
-            </div>
-          </div>
-        ))}
 
-        <div className="demo-cat demo-cat-wide">
-          <div className="demo-cat-text">
-            <h2 className="demo-group-title">
-              {d.animTitle} <span className="demo-group-price">{d.animNote}</span>
-            </h2>
-            <p className="demo-group-lead">
-              {d.animLead}
-            </p>
+              <div className="demo-aside-stack">
+                <Link href="/ai-receptionist" className="pane portal-live-demo demo-aside-card">
+                  <span className="portal-live-demo-badge">● {d.aiBadge}</span>
+                  <h3 className="portal-live-demo-title">{d.aiTitle}</h3>
+                  <p className="portal-live-demo-body">{d.aiBody}</p>
+                  <span className="btn btn-primary">{d.aiCta}</span>
+                </Link>
+
+                <Link href="/demo-shop" className="pane portal-live-demo demo-aside-card">
+                  <span className="portal-live-demo-badge">● {d.liveBadge}</span>
+                  <h3 className="portal-live-demo-title">{d.liveTitle}</h3>
+                  <p className="portal-live-demo-body">{d.liveBody}</p>
+                  <span className="btn btn-primary">{d.liveCta} →</span>
+                </Link>
+              </div>
+
+              <div className="demo-product-foot">
+                <Link href="/pricing#plan-ai" className="demo-product-pricing">
+                  {d.seePricing}
+                </Link>
+              </div>
+            </aside>
           </div>
-          <div className="portal-demo-tiles demo-animated-tiles">
-            {t.demos.map((card) => (
-              <Link key={card.href} href={card.href} className="pane portal-demo-tile">
-                <div className="portal-demo-photo" style={{ backgroundImage: `url(${PHOTOS[card.href]})` }} aria-hidden />
-                <div className="portal-demo-tile-body">
-                  <div className={card.badgeClass}>{card.badge}</div>
-                  <p className="portal-demo-name">{card.name}</p>
-                  <p className="portal-demo-location">{card.location}</p>
-                  <p className="portal-demo-desc">{card.desc}</p>
-                  <span className="portal-demo-link">{d.open} →</span>
+
+          {/* Row 2: Animated Custom Website (custom design add-on) 8-tile grid */}
+          <div className="demo-row-anim">
+            <section
+              id="animated"
+              className="demo-product demo-product-anim"
+              aria-labelledby="demo-heading-animated"
+            >
+              <div className="demo-product-head">
+                <div className="demo-product-head-meta">
+                  <span className="demo-product-tag">{d.productTags.animated}</span>
+                  <span className="demo-group-price">{d.animNote}</span>
                 </div>
-              </Link>
-            ))}
+                <h2 id="demo-heading-animated" className="demo-group-title">
+                  {d.animTitle}
+                </h2>
+                <p className="demo-group-lead">{d.animLead}</p>
+              </div>
+
+              <div className="portal-demo-tiles demo-animated-tiles">
+                {t.demos.map((card) => (
+                  <Link key={card.href} href={card.href} className="pane portal-demo-tile">
+                    <div
+                      className="portal-demo-photo"
+                      style={{ backgroundImage: `url(${PHOTOS[card.href]})` }}
+                      aria-hidden
+                    />
+                    <div className="portal-demo-tile-body">
+                      <div className={card.badgeClass}>{card.badge}</div>
+                      <p className="portal-demo-name">{card.name}</p>
+                      <p className="portal-demo-location">{card.location}</p>
+                      <p className="portal-demo-desc">{card.desc}</p>
+                      <span className="portal-demo-link">{d.open} →</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="demo-product-foot">
+                <Link href="/pricing#custom-requests" className="demo-product-pricing">
+                  {d.seePricing}
+                </Link>
+              </div>
+            </section>
           </div>
         </div>
 

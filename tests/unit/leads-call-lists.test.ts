@@ -2,7 +2,7 @@
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LeadsView } from "@/components/leads/LeadsView";
+import { DEFAULT_CALLER_NAME, LeadsView } from "@/components/leads/LeadsView";
 import { LocaleProvider } from "@/lib/i18n/context";
 import type { Lead, LeadStatus } from "@/lib/leads/types";
 
@@ -40,7 +40,7 @@ function lead(over: Partial<Lead> & { id: string; name: string; status: LeadStat
 }
 
 let rows: Lead[] = [];
-let textPosts: { id?: string; consent?: boolean; locale?: string; interest?: string }[] = [];
+let textPosts: { id?: string; consent?: boolean; locale?: string; interest?: string; caller?: string }[] = [];
 let textFail: { status: number; body: unknown } | null = null;
 let container: HTMLDivElement;
 let root: Root;
@@ -60,7 +60,7 @@ beforeEach(() => {
       return json({ available: true, paused: false, count: 0, updatedAt: null, updatedBy: null });
     }
     if (path.includes("/api/leads/text-info")) {
-      const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; locale?: string; interest?: string };
+      const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; locale?: string; interest?: string; caller?: string };
       textPosts.push(body);
       if (textFail) return json(textFail.body, textFail.status);
       const current = rows.find((row) => row.id === body.id);
@@ -295,15 +295,70 @@ function openFirstCard() {
   return card;
 }
 
+function smsToggle(card: ParentNode): HTMLButtonElement {
+  return card.querySelector("[data-action=toggle-sms]") as HTMLButtonElement;
+}
+
+function openSmsBox(card: ParentNode): HTMLButtonElement {
+  const toggle = smsToggle(card);
+  if (toggle.getAttribute("aria-expanded") !== "true") {
+    act(() => {
+      toggle.click();
+    });
+  }
+  return toggle;
+}
+
 function textButton(card: ParentNode): HTMLButtonElement {
   return card.querySelector("[data-action=text-info]") as HTMLButtonElement;
 }
 
 describe("text them the info", () => {
+  it("starts collapsed with a Send SMS header and expands on tap", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    await shown();
+    const card = openFirstCard();
+    const toggle = smsToggle(card);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.textContent).toContain("Send SMS");
+    expect(card.querySelector("[data-action=text-yes]")).toBeNull();
+    expect(card.querySelector("[data-action=text-info]")).toBeNull();
+
+    openSmsBox(card);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(card.querySelector("[data-action=text-yes]")).toBeTruthy();
+    expect(textButton(card)).toBeTruthy();
+  });
+
+  it("pre-fills Your name with Kimmi, allows editing, and remembers it in localStorage", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    await shown();
+    const card = openFirstCard();
+    openSmsBox(card);
+
+    const nameInput = card.querySelector("[data-field=caller-name]") as HTMLInputElement;
+    expect(DEFAULT_CALLER_NAME).toBe("Kimmi");
+    expect(nameInput.value).toBe("Kimmi");
+
+    setControl(nameInput, "Harpreet");
+    expect(nameInput.value).toBe("Harpreet");
+    expect(localStorage.getItem("bookfront_leads_caller")).toBe("Harpreet");
+
+    act(() => {
+      root.unmount();
+    });
+    root = createRoot(container);
+    await shown();
+    const reloaded = openFirstCard();
+    openSmsBox(reloaded);
+    expect((reloaded.querySelector("[data-field=caller-name]") as HTMLInputElement).value).toBe("Harpreet");
+  });
+
   it("stays disabled until they said yes", async () => {
     rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
     await shown();
     const card = openFirstCard();
+    openSmsBox(card);
     const button = textButton(card);
     expect(button.disabled).toBe(true);
     expect(button.textContent).toBe("Text them the info");
@@ -317,6 +372,7 @@ describe("text them the info", () => {
     rows = [lead({ id: "no-phone", name: "No Phone", status: "new", phone: "" })];
     await shown();
     const card = openFirstCard();
+    openSmsBox(card);
     act(() => {
       (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
     });
@@ -328,16 +384,18 @@ describe("text them the info", () => {
     await shown();
     const card = openFirstCard();
     expect(card.textContent).toContain("Sent ✓");
+    openSmsBox(card);
     act(() => {
       (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
     });
     expect(textButton(card).disabled).toBe(true);
   });
 
-  it("posts the yes and then shows Sent", async () => {
+  it("posts the yes with default caller Kimmi and then shows Sent", async () => {
     rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
     await shown();
     const card = openFirstCard();
+    openSmsBox(card);
     act(() => {
       (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
     });
@@ -349,7 +407,7 @@ describe("text them the info", () => {
         await Promise.resolve();
       });
     }
-    expect(textPosts[0]).toMatchObject({ id: "ada", consent: true, locale: "en", interest: "all" });
+    expect(textPosts[0]).toMatchObject({ id: "ada", consent: true, locale: "en", interest: "all", caller: "Kimmi" });
     expect(container.textContent).toContain("Sent ✓");
     expect(textButton(container).disabled).toBe(true);
   });
@@ -358,6 +416,7 @@ describe("text them the info", () => {
     rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
     await shown();
     const card = openFirstCard();
+    openSmsBox(card);
 
     const allChip = card.querySelector("[data-interest=all]") as HTMLButtonElement;
     const webChip = card.querySelector("[data-interest=website]") as HTMLButtonElement;
@@ -400,6 +459,7 @@ describe("text them the info", () => {
     rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
     await shown();
     const card = openFirstCard();
+    openSmsBox(card);
     act(() => {
       (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
     });
@@ -415,21 +475,23 @@ describe("text them the info", () => {
     expect(card.textContent).not.toContain("Sent ✓");
   });
 
-  it("names the checkbox, interest choices, and button in FR and ES", async () => {
+  it("names the header, checkbox, interest choices, and button in FR and ES", async () => {
     rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
     const seen: Record<string, string> = {};
     for (const locale of ["fr", "es"] as const) {
       localStorage.setItem("bookfront_locale", locale);
       await shown();
       const card = openFirstCard();
+      const header = smsToggle(card).querySelector(".leads-sms-title")?.textContent ?? "";
+      openSmsBox(card);
       const interests = [...card.querySelectorAll("[data-interest]")].map((el) => el.textContent).join(" · ");
-      seen[locale] = `${card.querySelector(".leads-text-yes")?.textContent ?? ""} | ${interests} | ${textButton(card).textContent}`;
+      seen[locale] = `${header} | ${card.querySelector(".leads-text-yes")?.textContent ?? ""} | ${interests} | ${textButton(card).textContent}`;
       act(() => {
         root.unmount();
       });
       root = createRoot(container);
     }
-    expect(seen.fr).toBe("Ils ont dit oui pour un texto | Site web · Site + Réservation · Réceptionniste IA · Tout | Leur texter l'info");
-    expect(seen.es).toBe("Dijeron que sí a un texto | Sitio web · Sitio + Reservas · Recepcionista IA · Todo | Enviarles la info por texto");
+    expect(seen.fr).toBe("Envoyer un texto | Ils ont dit oui pour un texto | Site web · Site + Réservation · Réceptionniste IA · Tout | Leur texter l'info");
+    expect(seen.es).toBe("Enviar SMS | Dijeron que sí a un texto | Sitio web · Sitio + Reservas · Recepcionista IA · Todo | Enviarles la info por texto");
   });
 });

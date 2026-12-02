@@ -11,6 +11,7 @@ export interface LeadsListCopy {
   noAnswer: string;
   summary: (newToday: number, toCall: number, due: number) => string;
   /** After the call: verbal yes, then one info text. */
+  textBoxTitle: string;
   textYes: string;
   textInterest: string;
   textInterests: Record<InfoTextInterest, string>;
@@ -45,6 +46,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     noAnswer: "No answer / busy",
     summary: (newToday, toCall, due) =>
       `${newToday} new today · ${toCall} to call · ${due} follow-up${due === 1 ? "" : "s"} due`,
+    textBoxTitle: "Send SMS",
     textYes: "They said yes to a text",
     textInterest: "They want",
     textInterests: {
@@ -80,6 +82,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     },
     interested: "Intéressé",
     noAnswer: "Pas de réponse / occupé",
+    textBoxTitle: "Envoyer un texto",
     textYes: "Ils ont dit oui pour un texto",
     textInterest: "Ils veulent",
     textInterests: {
@@ -120,6 +123,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     },
     interested: "Interesado",
     noAnswer: "No contesta / ocupado",
+    textBoxTitle: "Enviar SMS",
     textYes: "Dijeron que sí a un texto",
     textInterest: "Quieren",
     textInterests: {

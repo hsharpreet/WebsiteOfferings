@@ -374,6 +374,22 @@ const en = {
     aiTitle: "Hear it answer a call.",
     aiBody: "Watch a recorded call, or phone our own line and talk to it. It books, moves and cancels appointments and answers questions on the hours you choose.",
     aiCta: "Hear the Custom AI Receptionist →",
+    productTags: {
+      website: "Product 1 · Website",
+      booking: "Product 2 · Website + Booking",
+      animated: "Custom design add-on",
+      ai: "Product 3 · Custom AI Receptionist",
+    },
+    coreTiles: {
+      website: {
+        badge: "Pet supply shop",
+        desc: "Products, prices, hours & Google map · French version",
+      },
+      booking: {
+        badge: "Massage studio",
+        desc: "Services, team, online booking & reminder texts",
+      },
+    },
   },
   about: {
     eyebrow: "Contact us",
@@ -764,6 +780,22 @@ const fr: PagesCopy = {
     aiTitle: "Écoutez-la répondre à un appel.",
     aiBody: "Regardez un appel enregistré, ou appelez notre propre ligne et parlez-lui. Elle prend, déplace et annule les rendez-vous et répond aux questions selon les heures que vous choisissez.",
     aiCta: "Écouter la Réceptionniste IA personnalisée →",
+    productTags: {
+      website: "Produit 1 · Site web",
+      booking: "Produit 2 · Site + Réservation",
+      animated: "Option design sur mesure",
+      ai: "Produit 3 · Réceptionniste IA",
+    },
+    coreTiles: {
+      website: {
+        badge: "Animalerie",
+        desc: "Produits, prix, heures et carte Google · version française",
+      },
+      booking: {
+        badge: "Studio de massage",
+        desc: "Services, équipe, réservation en ligne et textos de rappel",
+      },
+    },
   },
   about: {
     eyebrow: "Nous joindre",
@@ -1152,6 +1184,22 @@ const es: PagesCopy = {
     aiTitle: "Escúchela contestar una llamada.",
     aiBody: "Vea una llamada grabada, o llame a nuestra línea y hable con ella. Reserva, mueve y cancela citas y responde preguntas en el horario que usted elija.",
     aiCta: "Escuchar la Recepcionista IA personalizada →",
+    productTags: {
+      website: "Producto 1 · Sitio web",
+      booking: "Producto 2 · Sitio + Reservas",
+      animated: "Opción de diseño a medida",
+      ai: "Producto 3 · Recepcionista IA",
+    },
+    coreTiles: {
+      website: {
+        badge: "Tienda de mascotas",
+        desc: "Productos, precios, horario y mapa · versión en francés",
+      },
+      booking: {
+        badge: "Estudio de masaje",
+        desc: "Servicios, equipo, reservas en línea y recordatorios",
+      },
+    },
   },
   about: {
     eyebrow: "Contáctenos",

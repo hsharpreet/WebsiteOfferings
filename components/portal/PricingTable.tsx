@@ -36,7 +36,7 @@ export function CustomRequestsBand({ locale }: { locale?: Locale }) {
   const c = pricingTableCopy[lang];
 
   return (
-    <section className="pane pt-custom-band" aria-label={c.customTitle}>
+    <section id="custom-requests" className="pane pt-custom-band" aria-label={c.customTitle}>
       <div className="pt-custom-copy">
         <h2 className="pt-box-title">{c.customTitle}</h2>
         <p className="pt-val">{c.customBody}</p>
@@ -155,6 +155,7 @@ export function PricingTable({ locale, withCustom = false, now }: { locale?: Loc
           return (
             <article
               key={plan.key}
+              id={`plan-${plan.key}`}
               className="pane pt-col"
               data-plan={plan.key}
             >

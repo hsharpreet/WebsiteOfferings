@@ -242,6 +242,7 @@ function Login({ onDone }: { onDone: () => void }) {
   );
 }
 
+export const DEFAULT_CALLER_NAME = "Kimmi";
 const CALLER_KEY = "bookfront_leads_caller";
 
 function textErrorLine(code: string, copy: LeadsListCopy): string {
@@ -256,10 +257,11 @@ function textErrorLine(code: string, copy: LeadsListCopy): string {
 function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: string; onNotes: (notes: string) => void; onSaved: (lead: Lead) => void }) {
   const { locale } = useLocale();
   const copy = leadsListCopy[locale];
+  const [open, setOpen] = useState(false);
   const [saidYes, setSaidYes] = useState(false);
   const [interest, setInterest] = useState<InfoTextInterest>(DEFAULT_INFO_TEXT_INTEREST);
   const [textLocale, setTextLocale] = useState<InfoTextLocale>(locale);
-  const [callerName, setCallerName] = useState("");
+  const [callerName, setCallerName] = useState(DEFAULT_CALLER_NAME);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const tooSoon = infoTextTooSoon(lead.info_text_sent_at);
@@ -277,9 +279,9 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
       const saved = localStorage.getItem(CALLER_KEY);
       // The name lives only in this browser, so the server render cannot know it.
       // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage after mount
-      if (saved) setCallerName(saved);
+      if (saved !== null) setCallerName(saved);
     } catch {
-      // Private mode: the note falls back to "the caller".
+      // Private mode: falls back to DEFAULT_CALLER_NAME.
     }
   }, []);
 
@@ -309,68 +311,89 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
     }
   };
 
+  const sentLabel = lead.info_text_sent_at ? copy.textSent(formatInfoSentAt(lead.info_text_sent_at, locale)) : null;
+
   return (
-    <div className="leads-text-info">
-      <div className="leads-text-top">
-        <label className="leads-text-yes">
-          <input data-action="text-yes" type="checkbox" checked={saidYes} onChange={(e) => setSaidYes(e.target.checked)} />
-          <span>{copy.textYes}</span>
-        </label>
-        <div className="leads-text-interest" role="group" aria-label={copy.textInterest}>
-          <span className="intake-label">{copy.textInterest}:</span>
-          <div className="leads-text-interest-chips">
-            {INFO_TEXT_INTERESTS.map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                className={`ds-chip${interest === opt ? " is-on" : ""}`}
-                data-interest={opt}
-                aria-pressed={interest === opt}
-                onClick={() => setInterest(opt)}
-              >
-                {copy.textInterests[opt]}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className="leads-text-preview" aria-live="polite">
-        <p className="leads-text-preview-body" data-role="text-preview">{previewText}</p>
-        <p className="leads-text-preview-meta" data-role="text-segments">
-          {copy.textPreviewMeta(previewMeta.units, previewMeta.segments)}
-        </p>
-      </div>
-      <div className="leads-text-tools">
-        <label className="intake-field">
-          <span className="intake-label">{copy.textLang}</span>
-          <select className="intake-input" value={textLocale} onChange={(e) => setTextLocale(e.target.value as InfoTextLocale)}>
-            <option value="en">English</option>
-            <option value="fr">Français</option>
-            <option value="es">Español</option>
-          </select>
-        </label>
-        <label className="intake-field">
-          <span className="intake-label">{copy.textYourName}</span>
-          <input
-            className="intake-input"
-            value={callerName}
-            maxLength={60}
-            autoComplete="name"
-            onChange={(e) => {
-              const next = e.target.value.slice(0, 60);
-              setCallerName(next);
-              try { localStorage.setItem(CALLER_KEY, next); } catch { /* ignore */ }
-            }}
-          />
-        </label>
-      </div>
-      <button type="button" className="btn btn-primary" data-action="text-info" disabled={!canSend} onClick={send}>
-        {sending ? copy.textSending : copy.textSend}
+    <div className={`leads-text-info leads-sms-box${open ? " is-open" : ""}`} data-sms-box>
+      <button
+        type="button"
+        className="leads-sms-toggle"
+        data-action="toggle-sms"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="leads-sms-toggle-main">
+          <span className="leads-sms-title">{copy.textBoxTitle}</span>
+          {sentLabel && <span className="leads-sms-sent-pill">{sentLabel}</span>}
+        </span>
+        <span className="leads-sms-chev" aria-hidden>{open ? "▴" : "▾"}</span>
       </button>
-      {lead.info_text_sent_at && (
-        <p className="leads-saved" role="status">{copy.textSent(formatInfoSentAt(lead.info_text_sent_at, locale))}</p>
+
+      {open && (
+        <div className="leads-sms-body">
+          <div className="leads-text-top">
+            <label className="leads-text-yes">
+              <input data-action="text-yes" type="checkbox" checked={saidYes} onChange={(e) => setSaidYes(e.target.checked)} />
+              <span>{copy.textYes}</span>
+            </label>
+            <div className="leads-text-interest" role="group" aria-label={copy.textInterest}>
+              <span className="intake-label">{copy.textInterest}:</span>
+              <div className="leads-text-interest-chips">
+                {INFO_TEXT_INTERESTS.map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    className={`ds-chip${interest === opt ? " is-on" : ""}`}
+                    data-interest={opt}
+                    aria-pressed={interest === opt}
+                    onClick={() => setInterest(opt)}
+                  >
+                    {copy.textInterests[opt]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="leads-text-preview" aria-live="polite">
+            <p className="leads-text-preview-body" data-role="text-preview">{previewText}</p>
+            <p className="leads-text-preview-meta" data-role="text-segments">
+              {copy.textPreviewMeta(previewMeta.units, previewMeta.segments)}
+            </p>
+          </div>
+          <div className="leads-text-tools">
+            <label className="intake-field">
+              <span className="intake-label">{copy.textLang}</span>
+              <select className="intake-input" value={textLocale} onChange={(e) => setTextLocale(e.target.value as InfoTextLocale)}>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+              </select>
+            </label>
+            <label className="intake-field">
+              <span className="intake-label">{copy.textYourName}</span>
+              <input
+                className="intake-input"
+                data-field="caller-name"
+                value={callerName}
+                maxLength={60}
+                autoComplete="name"
+                onChange={(e) => {
+                  const next = e.target.value.slice(0, 60);
+                  setCallerName(next);
+                  try { localStorage.setItem(CALLER_KEY, next); } catch { /* ignore */ }
+                }}
+              />
+            </label>
+          </div>
+          <button type="button" className="btn btn-primary" data-action="text-info" disabled={!canSend} onClick={send}>
+            {sending ? copy.textSending : copy.textSend}
+          </button>
+          {sentLabel && (
+            <p className="leads-saved" role="status">{sentLabel}</p>
+          )}
+          {error && <p className="leads-failed" role="alert">{error}</p>}
+        </div>
       )}
-      {error && <p className="leads-failed" role="alert">{error}</p>}
     </div>
   );
 }
