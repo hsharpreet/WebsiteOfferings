@@ -9,6 +9,19 @@ export interface LeadsListCopy {
   /** Visible label for status `no_answer`. The stored value does not change. */
   noAnswer: string;
   summary: (newToday: number, toCall: number, due: number) => string;
+  /** After the call: verbal yes, then one info text. */
+  textYes: string;
+  textSend: string;
+  textSending: string;
+  textSent: (when: string) => string;
+  textLang: string;
+  textYourName: string;
+  textOff: string;
+  textLandline: string;
+  textFailed: string;
+  textOptedOut: string;
+  textNoCall: string;
+  textTooSoon: string;
 }
 
 export const leadsListCopy: Record<Locale, LeadsListCopy> = {
@@ -28,6 +41,18 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     noAnswer: "No answer / busy",
     summary: (newToday, toCall, due) =>
       `${newToday} new today · ${toCall} to call · ${due} follow-up${due === 1 ? "" : "s"} due`,
+    textYes: "They said yes to a text",
+    textSend: "Text them the info",
+    textSending: "Sending…",
+    textSent: (when) => `Sent ✓ ${when}`,
+    textLang: "Text language",
+    textYourName: "Your name",
+    textOff: "Texting is not switched on yet",
+    textLandline: "This number can't get texts. Try email.",
+    textFailed: "The text was not sent. Try again.",
+    textOptedOut: "This number has opted out of texts.",
+    textNoCall: "This lead is marked do not call.",
+    textTooSoon: "Already sent in the last 24 hours.",
   },
   fr: {
     filters: {
@@ -43,6 +68,18 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     },
     interested: "Intéressé",
     noAnswer: "Pas de réponse / occupé",
+    textYes: "Ils ont dit oui pour un texto",
+    textSend: "Leur texter l'info",
+    textSending: "Envoi…",
+    textSent: (when) => `Envoyé ✓ ${when}`,
+    textLang: "Langue du texto",
+    textYourName: "Votre nom",
+    textOff: "Les textos ne sont pas encore activés.",
+    textLandline: "Ce numéro ne peut pas recevoir de textos. Essayez le courriel.",
+    textFailed: "Le texto n'a pas été envoyé. Réessayez.",
+    textOptedOut: "Ce numéro s'est désabonné des textos.",
+    textNoCall: "Ce prospect est marqué ne plus appeler.",
+    textTooSoon: "Déjà envoyé dans les dernières 24 heures.",
     summary: (newToday, toCall, due) => {
       const nouveau = newToday === 1 ? "nouveau" : "nouveaux";
       const suivi = due === 1 ? "suivi à faire" : "suivis à faire";
@@ -63,6 +100,18 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     },
     interested: "Interesado",
     noAnswer: "No contesta / ocupado",
+    textYes: "Dijeron que sí a un texto",
+    textSend: "Enviarles la info por texto",
+    textSending: "Enviando…",
+    textSent: (when) => `Enviado ✓ ${when}`,
+    textLang: "Idioma del texto",
+    textYourName: "Su nombre",
+    textOff: "Los textos aún no están activados.",
+    textLandline: "Este número no puede recibir textos. Pruebe el correo.",
+    textFailed: "El texto no se envió. Inténtelo de nuevo.",
+    textOptedOut: "Este número se dio de baja de los textos.",
+    textNoCall: "Este prospecto está marcado como no llamar.",
+    textTooSoon: "Ya se envió en las últimas 24 horas.",
     summary: (newToday, toCall, due) => {
       const nuevo = newToday === 1 ? "nuevo" : "nuevos";
       const seg = due === 1 ? "seguimiento pendiente" : "seguimientos pendientes";

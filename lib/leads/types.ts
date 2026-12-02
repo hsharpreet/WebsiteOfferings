@@ -40,6 +40,12 @@ export interface Lead {
   follow_up: string | null;
   last_called_at: string | null;
   batch_date: string;
+  /** Verbal yes on the call, UTC. Null until they agree to a text. */
+  consent_text_at?: string | null;
+  /** "verbal yes on call by <caller>". */
+  consent_note?: string | null;
+  /** When the info text last went out, UTC. One send per 24 hours. */
+  info_text_sent_at?: string | null;
 }
 
 export const LEAD_STATUSES = ["new", "no_answer", "call_back", "interested", "not_interested", "do_not_call", "customer"] as const;
@@ -56,4 +62,4 @@ export const STATUS_LABEL: Record<LeadStatus, string> = {
 };
 
 export const LEAD_COLUMNS =
-  "id,name,category,phone,address,city,website,maps_url,rating,review_count,site_verdict,site_summary,site_platform,site_year,site_report,pointers,opening_line,score,status,notes,follow_up,last_called_at,batch_date";
+  "id,name,category,phone,address,city,website,maps_url,rating,review_count,site_verdict,site_summary,site_platform,site_year,site_report,pointers,opening_line,score,status,notes,follow_up,last_called_at,batch_date,consent_text_at,consent_note,info_text_sent_at";

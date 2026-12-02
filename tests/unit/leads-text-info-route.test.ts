@@ -1,0 +1,182 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { smsSegments } from "@/lib/booking/texts";
+import type { Lead } from "@/lib/leads/types";
+
+const mocks = vi.hoisted(() => ({
+  dbSelect: vi.fn(),
+  dbUpdate: vi.fn(),
+  dbCount: vi.fn(),
+  sendSmsVoipms: vi.fn(),
+}));
+
+vi.mock("@/lib/db", () => ({
+  isDbConfigured: () => true,
+  dbSelect: mocks.dbSelect,
+  dbUpdate: mocks.dbUpdate,
+  dbCount: mocks.dbCount,
+}));
+
+vi.mock("@/lib/sms", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/sms")>("@/lib/sms");
+  return { ...actual, sendSmsVoipms: mocks.sendSmsVoipms };
+});
+
+import { POST } from "@/app/api/leads/text-info/route";
+import { NOT_SMS_MESSAGE, TEXTS_OFF_MESSAGE } from "@/lib/leads/text-info";
+import { cookieForPassword, LEADS_COOKIE } from "@/lib/leads/auth";
+import { money, PRICING } from "@/lib/pricing";
+
+const PASSWORD = "leads-test-password";
+const ID = "11111111-1111-4111-8111-111111111111";
+
+function lead(over: Partial<Lead> = {}): Lead {
+  return {
+    id: ID,
+    name: "Ada Cuts",
+    category: "Barber",
+    phone: "4035550199",
+    address: "1 Street",
+    city: "Calgary",
+    website: "",
+    maps_url: "",
+    rating: null,
+    review_count: null,
+    site_verdict: "none",
+    site_summary: "",
+    site_platform: "",
+    site_year: null,
+    site_report: {},
+    pointers: [],
+    opening_line: "",
+    score: 1,
+    status: "interested",
+    notes: "Spoke to Sam.",
+    follow_up: null,
+    last_called_at: null,
+    batch_date: "2026-12-01",
+    consent_text_at: null,
+    consent_note: null,
+    info_text_sent_at: null,
+    ...over,
+  };
+}
+
+function goodCookie(): string {
+  const value = cookieForPassword(PASSWORD);
+  if (!value) throw new Error("password was not accepted");
+  return `${LEADS_COOKIE}=${value}`;
+}
+
+function request(body: unknown, cookie = goodCookie()) {
+  const headers = new Headers({ "content-type": "application/json" });
+  if (cookie) headers.set("cookie", cookie);
+  return new NextRequest("http://localhost/api/leads/text-info", { method: "POST", headers, body: JSON.stringify(body) });
+}
+
+beforeEach(() => {
+  process.env.LEADS_PASSWORD = PASSWORD;
+  process.env.LEADS_TEXT_INFO_ENABLED = "1";
+  process.env.VOIPMS_API_USER = "owner@example.com";
+  process.env.VOIPMS_API_PASSWORD = "api-secret";
+  process.env.VOIPMS_DID = "4035550100";
+  mocks.dbSelect.mockReset();
+  mocks.dbUpdate.mockReset();
+  mocks.dbCount.mockReset();
+  mocks.sendSmsVoipms.mockReset();
+  mocks.dbSelect.mockResolvedValue([lead()]);
+  mocks.dbCount.mockResolvedValue(0);
+  mocks.sendSmsVoipms.mockResolvedValue({ ok: true, sid: "55" });
+  mocks.dbUpdate.mockImplementation(async (_table: string, _query: string, patch: Record<string, unknown>) => [{ ...lead(), ...patch }]);
+});
+
+afterEach(() => {
+  delete process.env.LEADS_TEXT_INFO_ENABLED;
+  delete process.env.VOIPMS_API_USER;
+  delete process.env.VOIPMS_API_PASSWORD;
+  delete process.env.VOIPMS_DID;
+});
+
+describe("POST /api/leads/text-info", () => {
+  it("rejects a caller who is not signed in and sends nothing", async () => {
+    const res = await POST(request({ id: ID, consent: true }, ""));
+    expect(res.status).toBe(401);
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+    expect(mocks.dbUpdate).not.toHaveBeenCalled();
+  });
+
+  it("requires a verbal yes and does not send without it", async () => {
+    const res = await POST(request({ id: ID, consent: false }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "no_consent" });
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+    expect(mocks.dbSelect).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the flag is off", async () => {
+    process.env.LEADS_TEXT_INFO_ENABLED = "";
+    const res = await POST(request({ id: ID, consent: true }));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "texts_off", message: TEXTS_OFF_MESSAGE });
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+    expect(mocks.dbSelect).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the VoIP.ms keys are missing", async () => {
+    delete process.env.VOIPMS_API_PASSWORD;
+    const res = await POST(request({ id: ID, consent: true }));
+    expect(res.status).toBe(503);
+    expect((await res.json()).message).toBe(TEXTS_OFF_MESSAGE);
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+  });
+
+  it("refuses a second text inside 24 hours", async () => {
+    mocks.dbSelect.mockResolvedValue([lead({ info_text_sent_at: new Date().toISOString() })]);
+    const res = await POST(request({ id: ID, consent: true }));
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe("too_soon");
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+    expect(mocks.dbUpdate).not.toHaveBeenCalled();
+  });
+
+  it("does not mark a landline as sent", async () => {
+    mocks.sendSmsVoipms.mockResolvedValue({ ok: false, error: "sms_failed" });
+    const res = await POST(request({ id: ID, consent: true }));
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({ error: "not_sms", message: NOT_SMS_MESSAGE });
+    expect(mocks.dbUpdate).not.toHaveBeenCalled();
+  });
+
+  it("sends from VoIP.ms and records the yes, using prices from lib/pricing.ts", async () => {
+    const res = await POST(request({ id: ID, consent: true, locale: "en", caller: "Ada", notes: "Spoke to Sam." }));
+    expect(res.status).toBe(200);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(1);
+    const [phone, message] = mocks.sendSmsVoipms.mock.calls[0] as [string, string];
+    expect(phone).toBe("+14035550199");
+    expect(message).toContain(money(PRICING.basicMonthlyLaunch));
+    expect(message).toContain(money(PRICING.basicSetupLaunch));
+    expect(message).toContain("STOP");
+    expect(message).toContain("/demos");
+    expect(smsSegments(message).segments).toBeLessThanOrEqual(3);
+    const patch = mocks.dbUpdate.mock.calls[0][2] as { consent_note: string; notes: string; info_text_sent_at: string; consent_text_at: string };
+    expect(patch.consent_note).toBe("verbal yes on call by Ada");
+    expect(patch.consent_text_at).toBe(patch.info_text_sent_at);
+    expect(patch.notes).toContain("Spoke to Sam.");
+    expect(patch.notes).toContain("verbal yes on call by Ada");
+    expect(mocks.dbCount).toHaveBeenCalled();
+  });
+
+  it("does not text a number that has opted out or a do-not-call lead", async () => {
+    mocks.dbCount.mockResolvedValue(1);
+    const opted = await POST(request({ id: ID, consent: true }));
+    expect(opted.status).toBe(409);
+    expect((await opted.json()).error).toBe("opted_out");
+
+    mocks.dbCount.mockResolvedValue(0);
+    mocks.dbSelect.mockResolvedValue([lead({ status: "do_not_call" })]);
+    const blocked = await POST(request({ id: ID, consent: true }));
+    expect(blocked.status).toBe(409);
+    expect((await blocked.json()).error).toBe("no_call");
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+  });
+});

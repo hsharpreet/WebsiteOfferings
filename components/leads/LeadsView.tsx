@@ -5,6 +5,8 @@ import Link from "next/link";
 import { DailyPauseSwitch } from "@/components/leads/DailyPauseSwitch";
 import { useLocale } from "@/lib/i18n/context";
 import { leadsListCopy, type LeadsListCopy } from "@/lib/i18n/leads-list";
+import { formatInfoSentAt, infoTextTooSoon } from "@/lib/leads/text-info-time";
+import type { InfoTextLocale } from "@/lib/leads/text-info";
 import { LEAD_LIST_FILTERS, leadListBucket, matches, sortFollowUps, type LeadListFilter } from "@/lib/leads/list-filter";
 import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
@@ -227,6 +229,107 @@ function Login({ onDone }: { onDone: () => void }) {
   );
 }
 
+const CALLER_KEY = "bookfront_leads_caller";
+
+function textErrorLine(code: string, copy: LeadsListCopy): string {
+  if (code === "texts_off") return copy.textOff;
+  if (code === "not_sms") return copy.textLandline;
+  if (code === "opted_out") return copy.textOptedOut;
+  if (code === "no_call") return copy.textNoCall;
+  if (code === "too_soon") return copy.textTooSoon;
+  return copy.textFailed;
+}
+
+function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: string; onNotes: (notes: string) => void; onSaved: (lead: Lead) => void }) {
+  const { locale } = useLocale();
+  const copy = leadsListCopy[locale];
+  const [saidYes, setSaidYes] = useState(false);
+  const [textLocale, setTextLocale] = useState<InfoTextLocale>(locale);
+  const [callerName, setCallerName] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const tooSoon = infoTextTooSoon(lead.info_text_sent_at);
+  const hasPhone = Boolean(lead.phone?.trim());
+  const canSend = saidYes && hasPhone && !tooSoon && !sending && lead.status !== "do_not_call";
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(CALLER_KEY);
+      // The name lives only in this browser, so the server render cannot know it.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage after mount
+      if (saved) setCallerName(saved);
+    } catch {
+      // Private mode: the note falls back to "the caller".
+    }
+  }, []);
+
+  const send = async () => {
+    if (!canSend) return;
+    setSending(true);
+    setError("");
+    try {
+      const res = await fetch("/api/leads/text-info", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lead.id, consent: true, locale: textLocale, caller: callerName, notes }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { error?: string; lead?: Lead };
+      if (!res.ok || !body.lead) {
+        setError(textErrorLine(body.error ?? "", copy));
+        setSending(false);
+        return;
+      }
+      onNotes(body.lead.notes);
+      onSaved(body.lead);
+      setSaidYes(false);
+      setSending(false);
+    } catch {
+      setError(copy.textFailed);
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="leads-text-info">
+      <label className="leads-text-yes">
+        <input data-action="text-yes" type="checkbox" checked={saidYes} onChange={(e) => setSaidYes(e.target.checked)} />
+        <span>{copy.textYes}</span>
+      </label>
+      <div className="leads-text-tools">
+        <label className="intake-field">
+          <span className="intake-label">{copy.textLang}</span>
+          <select className="intake-input" value={textLocale} onChange={(e) => setTextLocale(e.target.value as InfoTextLocale)}>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+          </select>
+        </label>
+        <label className="intake-field">
+          <span className="intake-label">{copy.textYourName}</span>
+          <input
+            className="intake-input"
+            value={callerName}
+            maxLength={60}
+            autoComplete="name"
+            onChange={(e) => {
+              const next = e.target.value.slice(0, 60);
+              setCallerName(next);
+              try { localStorage.setItem(CALLER_KEY, next); } catch { /* ignore */ }
+            }}
+          />
+        </label>
+      </div>
+      <button type="button" className="btn btn-primary" data-action="text-info" disabled={!canSend} onClick={send}>
+        {sending ? copy.textSending : copy.textSend}
+      </button>
+      {lead.info_text_sent_at && (
+        <p className="leads-saved" role="status">{copy.textSent(formatInfoSentAt(lead.info_text_sent_at, locale))}</p>
+      )}
+      {error && <p className="leads-failed" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved: (lead: Lead) => void }) {
   const copy = leadsListCopy[useLocale().locale];
   const [open, setOpen] = useState(false);
@@ -334,6 +437,7 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
               <span className="intake-label">Notes: who you spoke to, what they said, what they asked for</span>
               <textarea className="intake-input" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </label>
+            <TextInfoBox lead={lead} notes={notes} onNotes={setNotes} onSaved={onSaved} />
           </div>
 
           {report.scores && (

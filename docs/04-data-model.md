@@ -54,6 +54,11 @@ Migration 0006 (2026-11-24; `short_links`, `sms_optouts`, `call_attempts`, same 
 (short-link redirect), `app/api/sms/voipms` (VoIP.ms STOP/START callback, shared secret) and
 `app/api/leads` (the "call" action, behind the /leads password).
 
+Migration 0014 (2026-12-02; `call_list.consent_text_at`, `consent_note`, `info_text_sent_at`, all nullable):
+`POST /api/leads/text-info` (same `/leads` password cookie). Apply 0014 before deploying that route.
+The list read in `GET /api/leads` selects the new columns. No new table, so the existing RLS
+(on, no policies) still limits the table to the service role.
+
 Migration 0008 (2026-11-25; `ai_lines`, `ai_live_calls`; RLS on, no policies; functions
 `claim_ai_inbound` and `release_ai_call` granted to `service_role` only): `app/api/retell/inbound`
 and `app/api/retell/events` (ADR 0025). One line per business. Unknown numbers are not capped.

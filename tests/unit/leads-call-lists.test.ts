@@ -40,6 +40,8 @@ function lead(over: Partial<Lead> & { id: string; name: string; status: LeadStat
 }
 
 let rows: Lead[] = [];
+let textPosts: { id?: string; consent?: boolean; locale?: string }[] = [];
+let textFail: { status: number; body: unknown } | null = null;
 let container: HTMLDivElement;
 let root: Root;
 
@@ -49,11 +51,28 @@ function json(body: unknown, status = 200) {
 
 beforeEach(() => {
   rows = [];
+  textPosts = [];
+  textFail = null;
   localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const path = String(url);
     if (path.includes("/api/leads/daily")) {
       return json({ available: true, paused: false, count: 0, updatedAt: null, updatedBy: null });
+    }
+    if (path.includes("/api/leads/text-info")) {
+      const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; locale?: string };
+      textPosts.push(body);
+      if (textFail) return json(textFail.body, textFail.status);
+      const current = rows.find((row) => row.id === body.id);
+      const saved = {
+        ...current,
+        notes: `${current?.notes ?? ""}\nInfo text sent.`.trim(),
+        consent_text_at: new Date().toISOString(),
+        consent_note: "verbal yes on call by the caller",
+        info_text_sent_at: new Date().toISOString(),
+      } as Lead;
+      rows = rows.map((row) => (row.id === saved.id ? saved : row));
+      return json({ lead: saved });
     }
     if (init?.method === "PATCH") {
       const body = JSON.parse(String(init.body)) as { id: string; status: LeadStatus; notes: string; followUp: string };
@@ -265,5 +284,110 @@ describe("call list chips", () => {
     expect(container.querySelector(".leads-list")?.textContent).not.toContain("Ada Cuts");
     expect(container.querySelector("[data-lead-id='bea']")).toBeTruthy();
     expect(scrolled.some((el) => el.getAttribute("data-lead-id") === "bea")).toBe(true);
+  });
+});
+
+function openFirstCard() {
+  const card = container.querySelector(".leads-card") as HTMLElement;
+  act(() => {
+    (card.querySelector(".leads-head") as HTMLButtonElement).click();
+  });
+  return card;
+}
+
+function textButton(card: ParentNode): HTMLButtonElement {
+  return card.querySelector("[data-action=text-info]") as HTMLButtonElement;
+}
+
+describe("text them the info", () => {
+  it("stays disabled until they said yes", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    await shown();
+    const card = openFirstCard();
+    const button = textButton(card);
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toBe("Text them the info");
+    act(() => {
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+    expect(textButton(card).disabled).toBe(false);
+  });
+
+  it("stays disabled when the lead has no phone number", async () => {
+    rows = [lead({ id: "no-phone", name: "No Phone", status: "new", phone: "" })];
+    await shown();
+    const card = openFirstCard();
+    act(() => {
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+    expect(textButton(card).disabled).toBe(true);
+  });
+
+  it("shows Sent and blocks another text for a day", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new", info_text_sent_at: new Date().toISOString() })];
+    await shown();
+    const card = openFirstCard();
+    expect(card.textContent).toContain("Sent ✓");
+    act(() => {
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+    expect(textButton(card).disabled).toBe(true);
+  });
+
+  it("posts the yes and then shows Sent", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    await shown();
+    const card = openFirstCard();
+    act(() => {
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+    await act(async () => {
+      textButton(card).click();
+    });
+    for (let i = 0; i < 8; i += 1) {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+    expect(textPosts[0]).toMatchObject({ id: "ada", consent: true, locale: "en" });
+    expect(container.textContent).toContain("Sent ✓");
+    expect(textButton(container).disabled).toBe(true);
+  });
+
+  it("shows the landline sentence and does not show Sent", async () => {
+    textFail = { status: 422, body: { error: "not_sms", message: "This number can't get texts. Try email." } };
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    await shown();
+    const card = openFirstCard();
+    act(() => {
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+    await act(async () => {
+      textButton(card).click();
+    });
+    for (let i = 0; i < 8; i += 1) {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+    expect(card.textContent).toContain("This number can't get texts. Try email.");
+    expect(card.textContent).not.toContain("Sent ✓");
+  });
+
+  it("names the checkbox and the button in FR and ES", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    const seen: Record<string, string> = {};
+    for (const locale of ["fr", "es"] as const) {
+      localStorage.setItem("bookfront_locale", locale);
+      await shown();
+      const card = openFirstCard();
+      seen[locale] = `${card.querySelector(".leads-text-yes")?.textContent ?? ""} | ${textButton(card).textContent}`;
+      act(() => {
+        root.unmount();
+      });
+      root = createRoot(container);
+    }
+    expect(seen.fr).toBe("Ils ont dit oui pour un texto | Leur texter l'info");
+    expect(seen.es).toBe("Dijeron que sí a un texto | Enviarles la info por texto");
   });
 });
