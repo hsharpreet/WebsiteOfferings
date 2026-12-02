@@ -196,7 +196,7 @@ export async function POST(req: NextRequest) {
     .join(",");
   return NextResponse.json(
     {
-      lead: updated[0] ?? { ...lead, consent_text_at: at, consent_note: note, info_text_sent_at: at, notes },
+      lead: updated[0] ?? { ...lead, consent_text_at: at, consent_note: note, info_text_sent_at: at, notes, updated_at: at },
       sid,
       results,
     },

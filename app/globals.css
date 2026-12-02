@@ -5517,7 +5517,30 @@ ul.onb-problems {
 .leads-tabs, .leads-filters, .leads-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .leads-filters { margin-bottom: 1rem; }
 .leads-moved { margin: 0 0 0.75rem; color: var(--deal); font-size: 0.9rem; }
-.leads-search { flex: 1 1 12rem; min-width: 0; }
+.leads-search-bar { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem; }
+.leads-search { flex: 1 1 auto; min-width: 0; }
+.leads-search-clear { flex: none; min-height: 42px; padding-inline: 0.85rem; }
+.leads-search-results { display: grid; gap: 0.75rem; }
+.leads-search-meta { margin: 0; color: var(--chrome); font-size: 0.88rem; font-weight: 600; }
+.leads-search-more { justify-self: start; }
+.leads-head-phone { font-size: 0.88rem; font-weight: 600; color: var(--ice); font-variant-numeric: tabular-nums; }
+.leads-list-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid var(--frost-edge);
+  background: var(--surface-subtle);
+  color: var(--ice);
+  white-space: nowrap;
+}
+.leads-list-tag.is-to_call { border-color: var(--accent); color: var(--accent); }
+.leads-list-tag.is-follow_up { border-color: #b45309; color: #b45309; }
+.leads-list-tag.is-completed { border-color: var(--deal); color: var(--deal); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .leads-list-tag.is-follow_up { border-color: #f5b942; color: #f5b942; }
+}
+:root[data-theme="dark"] .leads-list-tag.is-follow_up { border-color: #f5b942; color: #f5b942; }
 .leads-list { display: grid; gap: 0.75rem; list-style: none; padding: 0; }
 .leads-card { padding: 0; overflow: hidden; border-left: 4px solid var(--chrome); }
 .leads-card.is-none, .leads-card.is-broken, .leads-card.is-social_only { border-left-color: var(--pole-red); }

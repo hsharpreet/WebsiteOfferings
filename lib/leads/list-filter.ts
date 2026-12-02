@@ -36,7 +36,29 @@ export function matches(lead: LeadListItem, filter: LeadListFilter): boolean {
   return leadListBucket(lead) === filter;
 }
 
-/** Due and overdue dates first. Leads with no date sort last (they are not Follow-ups). */
-export function sortFollowUps<T extends { follow_up: string | null }>(list: readonly T[]): T[] {
-  return [...list].sort((a, b) => (a.follow_up ?? "9999").localeCompare(b.follow_up ?? "9999"));
+export interface LeadActivityTimes {
+  last_called_at?: string | null;
+  updated_at?: string | null;
+}
+
+function parseActivityMs(value: string | null | undefined): number {
+  if (!value) return -1;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? ms : -1;
+}
+
+/** Most recent call or update time in epoch milliseconds, or -1 if neither is present. */
+export function leadActivityMs(lead: LeadActivityTimes): number {
+  return Math.max(parseActivityMs(lead.last_called_at), parseActivityMs(lead.updated_at));
+}
+
+/** Sort by last call/update time, newest first. Ties preserve original order. */
+export function sortNewestFirst<T extends LeadActivityTimes>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => leadActivityMs(b) - leadActivityMs(a));
+}
+
+/** Completed and Follow-ups show the most recently called/updated lead first; other lists keep their order. */
+export function sortForFilter<T extends LeadActivityTimes>(list: readonly T[], filter: LeadListFilter): T[] {
+  if (filter === "completed" || filter === "follow_up") return sortNewestFirst(list);
+  return [...list];
 }

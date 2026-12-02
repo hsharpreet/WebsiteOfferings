@@ -9,6 +9,13 @@ export interface LeadsListCopy {
   interested: string;
   /** Visible label for status `no_answer`. The stored value does not change. */
   noAnswer: string;
+  /** Top search across every list at once (phone + business name + owner + notes). */
+  searchPlaceholder: string;
+  searchLabel: string;
+  searchClear: string;
+  searchResults: (count: number) => string;
+  searchEmpty: string;
+  searchShowAll: (count: number) => string;
   summary: (newToday: number, toCall: number, due: number) => string;
   /** After the call: verbal yes, then one info text. */
   textBoxTitle: string;
@@ -50,6 +57,12 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     },
     interested: "Interested",
     noAnswer: "No answer / busy",
+    searchPlaceholder: "Search by phone or business name",
+    searchLabel: "Search all lists by phone or business name",
+    searchClear: "Clear",
+    searchResults: (count) => (count === 1 ? "1 match across all lists" : `${count} matches across all lists`),
+    searchEmpty: "No businesses match that search.",
+    searchShowAll: (count) => `Show all ${count} matches`,
     summary: (newToday, toCall, due) =>
       `${newToday} new today · ${toCall} to call · ${due} follow-up${due === 1 ? "" : "s"} due`,
     textBoxTitle: "Send SMS",
@@ -99,6 +112,12 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     },
     interested: "Intéressé",
     noAnswer: "Pas de réponse / occupé",
+    searchPlaceholder: "Rechercher par téléphone ou nom d'entreprise",
+    searchLabel: "Rechercher dans toutes les listes par téléphone ou nom d'entreprise",
+    searchClear: "Effacer",
+    searchResults: (count) => (count === 1 ? "1 résultat dans toutes les listes" : `${count} résultats dans toutes les listes`),
+    searchEmpty: "Aucune entreprise ne correspond à cette recherche.",
+    searchShowAll: (count) => `Afficher les ${count} résultats`,
     textBoxTitle: "Envoyer un texto",
     textYes: "Ils ont dit oui pour un texto",
     textSendTo: "Envoyer au",
@@ -151,6 +170,12 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     },
     interested: "Interesado",
     noAnswer: "No contesta / ocupado",
+    searchPlaceholder: "Buscar por teléfono o nombre del negocio",
+    searchLabel: "Buscar en todas las listas por teléfono o nombre del negocio",
+    searchClear: "Borrar",
+    searchResults: (count) => (count === 1 ? "1 resultado en todas las listas" : `${count} resultados en todas las listas`),
+    searchEmpty: "Ningún negocio coincide con esa búsqueda.",
+    searchShowAll: (count) => `Mostrar los ${count} resultados`,
     textBoxTitle: "Enviar SMS",
     textYes: "Dijeron que sí a un texto",
     textSendTo: "Enviar a",

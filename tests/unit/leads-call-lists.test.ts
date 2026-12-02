@@ -79,7 +79,15 @@ beforeEach(() => {
     if (init?.method === "PATCH") {
       const body = JSON.parse(String(init.body)) as { id: string; status: LeadStatus; notes: string; followUp: string };
       const current = rows.find((row) => row.id === body.id);
-      const saved = { ...current, status: body.status, notes: body.notes, follow_up: body.followUp || null } as Lead;
+      const now = new Date().toISOString();
+      const saved = {
+        ...current,
+        status: body.status,
+        notes: body.notes,
+        follow_up: body.followUp || null,
+        updated_at: now,
+        ...(body.status !== "new" ? { last_called_at: now } : {}),
+      } as Lead;
       rows = rows.map((row) => (row.id === saved.id ? saved : row));
       return json({ lead: saved });
     }
@@ -159,10 +167,17 @@ describe("call list chips", () => {
     expect(chipText()).toEqual(["To call (0)", "Follow-ups (0)", "Completed (2)", "All (2)"]);
   });
 
-  it("moves a no-answer with a date to Follow-ups, soonest date first", async () => {
+  it("moves a no-answer with a date to Follow-ups, newest called/updated first", async () => {
     rows = [
       lead({ id: "ada", name: "Ada Cuts", status: "new" }),
-      lead({ id: "cam", name: "Cam Cuts", status: "call_back", follow_up: "2026-12-20" }),
+      lead({
+        id: "cam",
+        name: "Cam Cuts",
+        status: "call_back",
+        follow_up: "2026-12-01",
+        last_called_at: "2026-12-01T10:00:00Z",
+        updated_at: "2026-12-01T10:00:00Z",
+      }),
     ];
     await shown();
 
@@ -171,7 +186,7 @@ describe("call list chips", () => {
       (card.querySelector(".leads-head") as HTMLButtonElement).click();
     });
     setControl(card.querySelector("select") as HTMLSelectElement, "no_answer");
-    setControl(card.querySelector("input[type=date]") as HTMLInputElement, "2026-12-02");
+    setControl(card.querySelector("input[type=date]") as HTMLInputElement, "2026-12-20");
     const save = [...card.querySelectorAll("button")].find((button) => button.textContent === "Save") as HTMLButtonElement;
     await act(async () => {
       save.click();
@@ -190,7 +205,46 @@ describe("call list chips", () => {
       ([...container.querySelectorAll(".leads-filters button")].find((button) => button.textContent?.startsWith("Follow-ups")) as HTMLButtonElement).click();
     });
     const names = [...container.querySelectorAll(".leads-head strong")].map((node) => node.textContent);
+    // Ada Cuts was just saved (newest), so it appears first even though its follow-up date is later than Cam Cuts.
     expect(names).toEqual(["Ada Cuts", "Cam Cuts"]);
+  });
+
+  it("sorts Completed and Follow-ups newest-first while leaving To call in its original order", async () => {
+    rows = [
+      lead({ id: "t1", name: "First To Call", status: "new", score: 95 }),
+      lead({ id: "t2", name: "Second To Call", status: "new", score: 85 }),
+      lead({ id: "c1", name: "Old Completed", status: "no_answer", last_called_at: "2026-12-01T09:00:00Z" }),
+      lead({ id: "c2", name: "Newest Completed", status: "not_interested", last_called_at: "2026-12-02T16:00:00Z" }),
+      lead({ id: "c3", name: "Middle Completed", status: "no_answer", last_called_at: "2026-12-02T12:00:00Z" }),
+      lead({ id: "f1", name: "Old Follow-up", status: "call_back", follow_up: "2026-12-03", last_called_at: "2026-12-01T11:00:00Z" }),
+      lead({ id: "f2", name: "Latest Follow-up", status: "interested", follow_up: "2026-12-15", last_called_at: "2026-12-02T17:30:00Z" }),
+    ];
+    await shown();
+
+    // To call keeps its original order
+    expect([...container.querySelectorAll(".leads-head strong")].map((n) => n.textContent)).toEqual([
+      "First To Call",
+      "Second To Call",
+    ]);
+
+    // Follow-ups: newest first
+    act(() => {
+      ([...container.querySelectorAll(".leads-filters button")].find((b) => b.textContent?.startsWith("Follow-ups")) as HTMLButtonElement).click();
+    });
+    expect([...container.querySelectorAll(".leads-head strong")].map((n) => n.textContent)).toEqual([
+      "Latest Follow-up",
+      "Old Follow-up",
+    ]);
+
+    // Completed: newest first
+    act(() => {
+      ([...container.querySelectorAll(".leads-filters button")].find((b) => b.textContent?.startsWith("Completed")) as HTMLButtonElement).click();
+    });
+    expect([...container.querySelectorAll(".leads-head strong")].map((n) => n.textContent)).toEqual([
+      "Newest Completed",
+      "Middle Completed",
+      "Old Completed",
+    ]);
   });
 
   it("shows an Interested badge on Completed in EN, FR and ES, and no Interested chip", async () => {
@@ -561,5 +615,115 @@ describe("text them the info", () => {
     expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("Can't get texts");
     expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("(587) 555-0144");
     expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("Sent ✓");
+  });
+});
+
+function setTextarea(element: HTMLTextAreaElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+  act(() => {
+    setter?.call(element, value);
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+describe("top search across all lists", () => {
+  it("searches across To call, Follow-ups, and Completed by phone with debounce, tags each list, edits inline, and clears back to normal view", async () => {
+    vi.useFakeTimers();
+    try {
+      rows = [
+        lead({ id: "t1", name: "Alpha Barber", phone: "(403) 555-0123", status: "new" }),
+        lead({
+          id: "f1",
+          name: "Beta Salon",
+          phone: "+1 403-555-0123",
+          status: "call_back",
+          follow_up: "2026-12-12",
+          notes: "Spoke to Maria",
+        }),
+        lead({
+          id: "c1",
+          name: "Gamma Auto",
+          phone: "4035550123",
+          status: "no_answer",
+          notes: "No answer Tuesday",
+        }),
+        lead({ id: "other", name: "Delta Dental", phone: "(587) 555-9999", status: "new" }),
+      ];
+      await shown();
+
+      const searchInput = container.querySelector("[data-field=leads-search]") as HTMLInputElement;
+      expect(searchInput.placeholder).toBe("Search by phone or business name");
+
+      // Type formatted 7-digit callback number; debounced ~200 ms
+      setControl(searchInput, "555-0123");
+      // Before debounce expires, still in normal To call view
+      expect(container.querySelector("[data-role=search-results]")).toBeNull();
+
+      await act(async () => {
+        vi.advanceTimersByTime(220);
+      });
+
+      expect(container.querySelector("[data-role=search-meta]")?.textContent).toBe("3 matches across all lists");
+      const resultNames = [...container.querySelectorAll(".leads-head strong")].map((n) => n.textContent);
+      expect(resultNames).toEqual(["Alpha Barber", "Beta Salon", "Gamma Auto"]);
+      const listTags = [...container.querySelectorAll("[data-role=lead-list-tag]")].map((n) => n.textContent);
+      expect(listTags).toEqual(["To call", "Follow-ups", "Completed"]);
+
+      // Open Alpha Barber right inside search results, add notes + mark Completed, save, and see list tag update live
+      const firstCard = container.querySelector("[data-lead-id=t1]") as HTMLElement;
+      act(() => {
+        (firstCard.querySelector(".leads-head") as HTMLButtonElement).click();
+      });
+      setControl(firstCard.querySelector("select") as HTMLSelectElement, "interested");
+      setTextarea(firstCard.querySelector("textarea") as HTMLTextAreaElement, "Called back, wants booking");
+      const saveBtn = [...firstCard.querySelectorAll("button")].find((b) => b.textContent === "Save") as HTMLButtonElement;
+      await act(async () => {
+        saveBtn.click();
+      });
+      for (let i = 0; i < 6; i += 1) {
+        await act(async () => {
+          await Promise.resolve();
+        });
+      }
+      expect(firstCard.querySelector("[data-role=lead-list-tag]")?.textContent).toBe("Completed");
+      expect(firstCard.textContent).toContain("Saved");
+
+      // Search by notes (case-insensitive)
+      setControl(searchInput, "MARIA");
+      await act(async () => {
+        vi.advanceTimersByTime(220);
+      });
+      expect([...container.querySelectorAll(".leads-head strong")].map((n) => n.textContent)).toEqual(["Beta Salon"]);
+
+      // Clearing returns immediately to the normal view
+      act(() => {
+        (container.querySelector("[data-action=clear-search]") as HTMLButtonElement).click();
+      });
+      expect(container.querySelector("[data-role=search-results]")).toBeNull();
+      expect(container.querySelector(".leads-filters")).toBeTruthy();
+      expect([...container.querySelectorAll(".leads-head strong")].map((n) => n.textContent)).toEqual(["Delta Dental"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows localized search placeholders in FR and ES", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    const placeholders: Record<string, string> = {};
+    for (const locale of ["en", "fr", "es"] as const) {
+      localStorage.setItem("bookfront_locale", locale);
+      await shown();
+      placeholders[locale] = (container.querySelector("[data-field=leads-search]") as HTMLInputElement).placeholder;
+      act(() => {
+        root.unmount();
+      });
+      root = createRoot(container);
+    }
+    expect(placeholders).toEqual({
+      en: "Search by phone or business name",
+      fr: "Rechercher par téléphone ou nom d'entreprise",
+      es: "Buscar por teléfono o nombre del negocio",
+    });
   });
 });

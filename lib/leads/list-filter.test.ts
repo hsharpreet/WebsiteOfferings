@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { leadsListCopy } from "@/lib/i18n/leads-list";
 import { LOCALES } from "@/lib/i18n/types";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/leads/types";
-import { LEAD_LIST_FILTERS, leadListBucket, matches, sortFollowUps, type LeadListFilter } from "@/lib/leads/list-filter";
+import {
+  LEAD_LIST_FILTERS,
+  leadActivityMs,
+  leadListBucket,
+  matches,
+  sortForFilter,
+  sortNewestFirst,
+  type LeadListFilter,
+} from "@/lib/leads/list-filter";
 
 const DATE = "2026-12-08";
 
@@ -55,14 +63,45 @@ describe("call list matches()", () => {
     }
   });
 
-  it("sorts follow-ups with the due and overdue dates first", () => {
-    const sorted = sortFollowUps([
-      { id: "later", follow_up: "2026-12-20" },
-      { id: "overdue", follow_up: "2026-11-01" },
-      { id: "due", follow_up: "2026-12-01" },
-      { id: "none", follow_up: null },
+  it("sorts Completed and Follow-ups by last call/update time newest first, keeping other lists in order", () => {
+    const items = [
+      { id: "oldest", last_called_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z" },
+      { id: "updated-latest", last_called_at: "2026-12-01T11:00:00Z", updated_at: "2026-12-02T18:00:00Z" },
+      { id: "called-mid", last_called_at: "2026-12-02T12:00:00Z", updated_at: null },
+      { id: "no-time", last_called_at: null, updated_at: null },
+    ];
+
+    expect(sortNewestFirst(items).map((lead) => lead.id)).toEqual([
+      "updated-latest",
+      "called-mid",
+      "oldest",
+      "no-time",
     ]);
-    expect(sorted.map((lead) => lead.id)).toEqual(["overdue", "due", "later", "none"]);
+    expect(sortForFilter(items, "completed").map((lead) => lead.id)).toEqual([
+      "updated-latest",
+      "called-mid",
+      "oldest",
+      "no-time",
+    ]);
+    expect(sortForFilter(items, "follow_up").map((lead) => lead.id)).toEqual([
+      "updated-latest",
+      "called-mid",
+      "oldest",
+      "no-time",
+    ]);
+    expect(sortForFilter(items, "to_call").map((lead) => lead.id)).toEqual([
+      "oldest",
+      "updated-latest",
+      "called-mid",
+      "no-time",
+    ]);
+    expect(sortForFilter(items, "all").map((lead) => lead.id)).toEqual([
+      "oldest",
+      "updated-latest",
+      "called-mid",
+      "no-time",
+    ]);
+    expect(leadActivityMs({ last_called_at: null, updated_at: null })).toBe(-1);
   });
 });
 
@@ -81,6 +120,9 @@ describe("call list copy", () => {
     expect(leadsListCopy.en.noAnswer).toBe("No answer / busy");
     expect(leadsListCopy.fr.noAnswer).toBe("Pas de réponse / occupé");
     expect(leadsListCopy.es.noAnswer).toBe("No contesta / ocupado");
+    expect(leadsListCopy.en.searchPlaceholder).toBe("Search by phone or business name");
+    expect(leadsListCopy.fr.searchPlaceholder).toBe("Rechercher par téléphone ou nom d'entreprise");
+    expect(leadsListCopy.es.searchPlaceholder).toBe("Buscar por teléfono o nombre del negocio");
 
     const english = JSON.stringify(leadsListCopy.en.filters) + leadsListCopy.en.moved.follow_up + leadsListCopy.en.interested;
     for (const locale of ["fr", "es"] as const) {

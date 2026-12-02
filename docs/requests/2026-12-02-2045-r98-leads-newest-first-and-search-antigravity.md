@@ -16,3 +16,25 @@
 
 ## Rules
 No deploy, no texts. Lint, typecheck, full tests. Update `docs/STATUS.md`, add `## Result` here.
+
+## Result
+- **Files changed:**
+  - `lib/leads/types.ts` — added `updated_at` to `Lead` and `LEAD_COLUMNS` (existing column from `0004_leads.sql`, no migration needed) plus optional `owner_name`.
+  - `app/api/leads/text-info/route.ts` — included `updated_at: at` on the fallback lead payload after sending an info text.
+  - `lib/leads/list-filter.ts` — added `leadActivityMs`, `sortNewestFirst`, and `sortForFilter` so `completed` and `follow_up` sort by last call/update time newest first while `to_call` and `all` keep their existing order.
+  - `lib/leads/search.ts` — new pre-indexed cross-list search helper (`SEARCH_DEBOUNCE_MS = 200`, `SEARCH_RESULT_LIMIT = 100`, `indexLeadsForSearch`, `searchIndexedLeads`, `searchLeads`): ignores phone formatting and `+1` prefixes, matches last 7 or 10 digits (plus alternate numbers in notes), and matches business name, owner name, and notes case-insensitively without false digit matches on alphanumeric names.
+  - `lib/i18n/leads-list.ts` — added EN/FR/ES search placeholder (`"Search by phone or business name"` / `"Rechercher par téléphone ou nom d'entreprise"` / `"Buscar por teléfono o nombre del negocio"`), label, Clear button, match count, empty state, and show-all strings.
+  - `components/leads/LeadsView.tsx` — added the top search bar (debounced 200 ms, immediate clear) searching every list at once from any tab, rendering normal editable `LeadCard`s with a list tag (`To call` / `Follow-ups` / `Completed`) and visible phone line in the header, updating list tags live on Save, and sorting Completed & Follow-ups newest first via `sortForFilter`.
+  - `app/globals.css` — styled `.leads-search-bar`, `.leads-search-clear`, `.leads-search-meta`, `.leads-head-phone`, and light/dark `.leads-list-tag` pills (`to_call`, `follow_up`, `completed`).
+  - Tests: `lib/leads/search.test.ts` (new), `lib/leads/list-filter.test.ts`, and `tests/unit/leads-call-lists.test.ts`.
+  - Docs & screenshots: `docs/BOARD.md` (`WEB-117` in Review), `docs/STATUS.md`, and screenshots in `docs/test-reports/2026-12-02-r98/`.
+- **How it was checked:**
+  - `npm run lint`: 0 errors, 0 warnings.
+  - `npx tsc --noEmit`: clean.
+  - `npm test`: **904 passed (88 files)** (+9 tests covering newest-first Completed/Follow-ups order vs preserved To call/All order, all phone formats including 10-digit/7-digit/`+1`/formatted/notes numbers, case-insensitive business name/owner/notes matching, cross-list tags, inline edit & live tag update, empty/cleared query, EN/FR/ES placeholders, and 3,000-lead search speed).
+  - `npm run build`: green (81 static pages + Proxy).
+  - Headless Chrome screenshots at 1280 px and 380 px (mocked `/api/leads`, no real texts, 0 px horizontal overflow, 0 console/page errors):
+    - `docs/test-reports/2026-12-02-r98/leads-phone-search-1280.png`
+    - `docs/test-reports/2026-12-02-r98/leads-phone-search-380.png`
+- **What's left:**
+  - HQ reviews the diff and screenshots in `docs/test-reports/2026-12-02-r98/`, then deploys live with tonight's batch (owner pre-approved; no deploy and no texts sent in this run).

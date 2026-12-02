@@ -21,7 +21,8 @@ import {
   type InfoTextLocale,
   type InfoTextRecipientResult,
 } from "@/lib/leads/text-info";
-import { LEAD_LIST_FILTERS, leadListBucket, matches, sortFollowUps, type LeadListFilter } from "@/lib/leads/list-filter";
+import { LEAD_LIST_FILTERS, leadListBucket, matches, sortForFilter, type LeadListBucket, type LeadListFilter } from "@/lib/leads/list-filter";
+import { SEARCH_DEBOUNCE_MS, SEARCH_RESULT_LIMIT, indexLeadsForSearch, searchIndexedLeads } from "@/lib/leads/search";
 import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
@@ -466,7 +467,17 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
   );
 }
 
-function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved: (lead: Lead) => void }) {
+function LeadCard({
+  lead,
+  index,
+  listBucket,
+  onSaved,
+}: {
+  lead: Lead;
+  index: number;
+  listBucket?: LeadListBucket;
+  onSaved: (lead: Lead) => void;
+}) {
   const copy = leadsListCopy[useLocale().locale];
   const [open, setOpen] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -522,6 +533,7 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
         <span className="leads-num">{index}</span>
         <span className="leads-head-main">
           <strong>{lead.name}</strong>
+          {listBucket && lead.phone && <span className="leads-head-phone">{lead.phone}</span>}
           <span className="leads-sub">
             {lead.category} · {lead.rating !== null ? `${lead.rating.toFixed(1)}★ (${lead.review_count ?? 0} reviews)` : "no reviews yet"}
           </span>
@@ -530,6 +542,11 @@ function LeadCard({ lead, index, onSaved }: { lead: Lead; index: number; onSaved
         </span>
         <span className="leads-head-side">
           <span className="leads-score" title="How good a fit, 0 to 100">{lead.score}</span>
+          {listBucket && (
+            <span className={`leads-list-tag is-${listBucket}`} data-role="lead-list-tag">
+              {copy.filters[listBucket]}
+            </span>
+          )}
           <span className={`leads-status is-${lead.status}`}>{statusLabel(lead.status, copy)}</span>
         </span>
       </button>
@@ -685,12 +702,27 @@ export function LeadsView() {
   const [tab, setTab] = useState<Tab>("list");
   const [filter, setFilter] = useState<LeadListFilter>("to_call");
   const [moveNote, setMoveNote] = useState("");
-  const [query, setQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showAllSearch, setShowAllSearch] = useState(false);
   const [offer, setOffer] = useState<OfferFilter>("any");
   const [find, setFind] = useState({ city: "", type: "all", count: 20 });
   const [finding, setFinding] = useState("");
   // Set when a save removes the card. "" means scroll the list itself (it was the last card).
   const scrollNextId = useRef<string | null>(null);
+
+  const handleSearchChange = (value: string) => {
+    setSearchInput(value);
+    setShowAllSearch(false);
+    if (!value.trim()) setSearchQuery("");
+  };
+
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (!trimmed) return;
+    const timer = setTimeout(() => setSearchQuery(trimmed), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/leads", { cache: "no-store" });
@@ -708,11 +740,20 @@ export function LeadsView() {
     void load();
   }, [load]);
 
+  const searchIndex = useMemo(() => indexLeadsForSearch(leads), [leads]);
+  const isSearching = searchQuery.length > 0;
+
+  const searchResults = useMemo(
+    () => (isSearching ? searchIndexedLeads(searchIndex, searchQuery) : []),
+    [isSearching, searchIndex, searchQuery],
+  );
+
   const shown = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = leads.filter((l) => matches(l, filter) && (offer === "any" || l.site_report?.offer === offer) && (!q || `${l.name} ${l.category} ${l.address} ${l.notes}`.toLowerCase().includes(q)));
-    return filter === "follow_up" ? sortFollowUps(list) : list;
-  }, [leads, filter, query, offer]);
+    const list = leads.filter((l) => matches(l, filter) && (offer === "any" || l.site_report?.offer === offer));
+    return sortForFilter(list, filter);
+  }, [leads, filter, offer]);
+
+  const visibleSearchResults = showAllSearch ? searchResults : searchResults.slice(0, SEARCH_RESULT_LIMIT);
 
   const counts = useMemo(() => Object.fromEntries(LEAD_LIST_FILTERS.map((f) => [f, leads.filter((l) => matches(l, f)).length])) as Record<LeadListFilter, number>, [leads]);
   const dueToday = leads.filter((l) => leadListBucket(l) === "follow_up" && l.follow_up && l.follow_up <= today()).length;
@@ -720,6 +761,12 @@ export function LeadsView() {
   const onLeadSaved = (saved: Lead) => {
     const prev = leads.find((l) => l.id === saved.id);
     setLeads((all) => all.map((l) => (l.id === saved.id ? saved : l)));
+    if (isSearching) {
+      if (prev && leadListBucket(prev) !== leadListBucket(saved)) {
+        setMoveNote(`${saved.name}: ${copy.moved[leadListBucket(saved)]}`);
+      }
+      return;
+    }
     if (!prev || filter === "all" || !matches(prev, filter) || matches(saved, filter)) return;
     const idx = shown.findIndex((l) => l.id === saved.id);
     scrollNextId.current = shown[idx + 1]?.id ?? "";
@@ -761,13 +808,61 @@ export function LeadsView() {
           {copy.summary(newToday, counts.to_call, dueToday)}
         </p>
         <div className="leads-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === "list"} className={`ds-chip${tab === "list" ? " is-on" : ""}`} onClick={() => setTab("list")}>Businesses</button>
-          <button type="button" role="tab" aria-selected={tab === "playbook"} className={`ds-chip${tab === "playbook" ? " is-on" : ""}`} onClick={() => setTab("playbook")}>Playbook: what to say</button>
-          <button type="button" role="tab" aria-selected={tab === "pricing"} className={`ds-chip${tab === "pricing" ? " is-on" : ""}`} onClick={() => setTab("pricing")}>Pricing table</button>
+          <button type="button" role="tab" aria-selected={tab === "list"} className={`ds-chip${tab === "list" ? " is-on" : ""}`} onClick={() => { setTab("list"); handleSearchChange(""); }}>Businesses</button>
+          <button type="button" role="tab" aria-selected={tab === "playbook"} className={`ds-chip${tab === "playbook" ? " is-on" : ""}`} onClick={() => { setTab("playbook"); handleSearchChange(""); }}>Playbook: what to say</button>
+          <button type="button" role="tab" aria-selected={tab === "pricing"} className={`ds-chip${tab === "pricing" ? " is-on" : ""}`} onClick={() => { setTab("pricing"); handleSearchChange(""); }}>Pricing table</button>
+        </div>
+        <div className="leads-search-bar" role="search">
+          <input
+            className="intake-input leads-search"
+            type="search"
+            data-field="leads-search"
+            aria-label={copy.searchLabel}
+            placeholder={copy.searchPlaceholder}
+            value={searchInput}
+            onChange={(e) => handleSearchChange(e.target.value)}
+          />
+          {searchInput && (
+            <button
+              type="button"
+              className="btn btn-glass leads-search-clear"
+              data-action="clear-search"
+              onClick={() => handleSearchChange("")}
+            >
+              {copy.searchClear}
+            </button>
+          )}
         </div>
       </header>
 
-      {tab === "pricing" ? <><PricingTable locale="en" withCustom /><BookingOnlyRow /></> : tab === "playbook" ? <Playbook /> : (
+      {isSearching ? (
+        <section className="leads-search-results" data-role="search-results">
+          <p className="leads-search-meta" data-role="search-meta" role="status">
+            {copy.searchResults(searchResults.length)}
+          </p>
+          {moveNote && <p className="leads-moved" role="status">{moveNote}</p>}
+          {searchResults.length === 0 ? (
+            <p className="ds-note">{copy.searchEmpty}</p>
+          ) : (
+            <>
+              <ol className="leads-list">
+                {visibleSearchResults.map(({ lead, bucket }, i) => (
+                  <LeadCard key={lead.id} lead={lead} index={i + 1} listBucket={bucket} onSaved={onLeadSaved} />
+                ))}
+              </ol>
+              {!showAllSearch && searchResults.length > SEARCH_RESULT_LIMIT && (
+                <button
+                  type="button"
+                  className="btn btn-glass leads-search-more"
+                  onClick={() => setShowAllSearch(true)}
+                >
+                  {copy.searchShowAll(searchResults.length)}
+                </button>
+              )}
+            </>
+          )}
+        </section>
+      ) : tab === "pricing" ? <><PricingTable locale="en" withCustom /><BookingOnlyRow /></> : tab === "playbook" ? <Playbook /> : (
         <>
           <div className="leads-filters">
             {LEAD_LIST_FILTERS.map((f) => (
@@ -778,7 +873,6 @@ export function LeadsView() {
             <select className="intake-input leads-offer-pick" aria-label="What to offer" value={offer} onChange={(e) => setOffer(e.target.value as OfferFilter)}>
               {OFFER_FILTERS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
-            <input className="intake-input leads-search" type="search" placeholder="Search name, type, notes" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
 
           {moveNote && <p className="leads-moved" role="status">{moveNote}</p>}
