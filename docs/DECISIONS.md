@@ -16,13 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-024 Offer the Christmas discount on monthly, cancel-anytime payments too? (card WEB-016)
-- Asked: 2026-12-02 by HQ
-- Context: Owner (Tg 1124): "Since we have revisited pricing so many times, do you think we should move from the model paying one year upfront to cancel anytime monthly based model?" Today CHRISTMAS (60% off) only applies when setup + 12 months are paid up front (for example, Custom Website $440 today). Monthly payers get no discount. There are no paying clients yet, and ad clicks are coming in (docs/research/2026-12-02-growth-plan.md). A large upfront payment is the biggest hurdle for a small shop. The setup fee already covers our build cost if someone cancels early.
-- Options: A) Keep it as is (discount only on a prepaid year) · B) Keep the prepaid year at 60% off, and add CHRISTMAS monthly: 60% off setup, 50% off monthly for the first 12 months, cancel anytime (Custom Website = $200 setup + $25/mo) · C) Drop the prepaid year and go monthly only
-- Recommendation: B. The ad and the text can lead with a low monthly price and "cancel anytime", and owners who want the best deal still prepay. Needs a Stripe coupon and a pricing-page change (one agent run, then a release).
-- Answer:
-
 
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
@@ -34,3 +27,12 @@ Format (agents copy this exactly):
 
 
 - **2026-12-01 (owner Tg 915):** Turning chair (WEB-101) approved for live. Admin password: HQ generates it (done, given via a private Notion page). Demo library: build one template per shop type, not one demo a day (HQ recommendation, owner asked).
+
+## Decided
+
+### D-024 Offer the Christmas discount on monthly, cancel-anytime payments too? (card WEB-016)
+- Asked: 2026-12-02 by HQ
+- Context: Owner (Tg 1124): "Since we have revisited pricing so many times, do you think we should move from the model paying one year upfront to cancel anytime monthly based model?" Today CHRISTMAS (60% off) only applies when setup + 12 months are paid up front (for example, Custom Website $440 today). Monthly payers get no discount. There are no paying clients yet, and ad clicks are coming in (docs/research/2026-12-02-growth-plan.md). A large upfront payment is the biggest hurdle for a small shop. The setup fee already covers our build cost if someone cancels early.
+- Options: A) Keep it as is (discount only on a prepaid year) · B) Keep the prepaid year at 60% off, and add CHRISTMAS monthly: 60% off setup, 50% off monthly for the first 12 months, cancel anytime (Custom Website = $200 setup + $25/mo) · C) Drop the prepaid year and go monthly only
+- Recommendation: B. The ad and the text can lead with a low monthly price and "cancel anytime", and owners who want the best deal still prepay. Needs a Stripe coupon and a pricing-page change (one agent run, then a release).
+- Answer: Modified B. "Let's offer a 50% discount on the setup and monthly fees. The plan will be cancelable at any time, with no requirement for an upfront annual payment. We should also create a coupon code ... And then we can give 60% on both the pricing when they pay upfront prepaid for a year." Two codes: monthly 50% (cancel anytime) and prepaid year 60%. Code names to confirm (HQ proposes CHRISTMAS50 / CHRISTMAS60, old CHRISTMAS = CHRISTMAS60). Owner, Telegram 1142, 2026-12-02. Card WEB-114, spec docs/specs/WEB-114-two-christmas-codes.md.

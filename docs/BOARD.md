@@ -13,6 +13,7 @@ kanban-plugin: basic
 > Waiting on You → Review → Done.
 
 ## Backlog
+- [ ] WEB-114 Two Christmas codes: 50% monthly cancel-anytime + 60% prepaid year (D-024) — code names to confirm — spec: docs/specs/WEB-114-two-christmas-codes.md
 
 - [ ] WEB-108 [idea] Auto-post the daily pictures at 8:00 and 14:00 Alberta time from the VPS (Meta API; Facebook scheduled, Instagram sent at the time). Do not build until this card is in Ready and the owner has put the system-user token on the server. Bridge until then: batch the week in Meta Business Suite. No app review, no fee — research: docs/research/2026-12-01-auto-posting.md. Owner steps for the bridge: docs/guides/social/daily-posting.md — UPDATE 2026-12-02 (owner Tg 1124): 3 posts a day between 8:00 and 20:00 Alberta time: 1 video (10–30 s, can run a bit longer) + 2 pictures (Bookfront offer, current promotion, contact number). Still needs the owner's Meta system-user token on the server.
 - [ ] WEB-111 [idea] One-offer page for Meta ad visitors (one line, one live demo, one button). Do not change the organic home page until this card is in Ready. Until then the day-7 fallback is /demos. Research: docs/research/2026-12-02-growth-plan.md
