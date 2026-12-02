@@ -11,6 +11,7 @@ export interface PricingTableCopy {
   lead: string;
   cad: string;
   promoPrefix: string;
+  promoPrefixAlt: string;
   promoCode: string;
   promoCodeMonthly: string;
   promoCodePrepaid: string;
@@ -58,6 +59,7 @@ const en: PricingTableCopy = {
   lead: "One-time setup, then a monthly fee. Cancel anytime.",
   cad: "All prices in CAD",
   promoPrefix: "Use ",
+  promoPrefixAlt: "Or use ",
   promoCode: PROMO_CODES.monthly,
   promoCodeMonthly: PROMO_CODES.monthly,
   promoCodePrepaid: PROMO_CODES.prepaid,
@@ -115,6 +117,7 @@ const fr: PricingTableCopy = {
   lead: "Une mise en place unique, puis des frais mensuels. Annulez en tout temps.",
   cad: "Tous les prix sont en $ CA",
   promoPrefix: "Utilisez ",
+  promoPrefixAlt: "Ou utilisez ",
   promoCode: PROMO_CODES.monthly,
   promoCodeMonthly: PROMO_CODES.monthly,
   promoCodePrepaid: PROMO_CODES.prepaid,
@@ -172,6 +175,7 @@ const es: PricingTableCopy = {
   lead: "Una configuración única y luego una mensualidad. Cancele cuando quiera.",
   cad: "Todos los precios en CAD",
   promoPrefix: "Use ",
+  promoPrefixAlt: "O use ",
   promoCode: PROMO_CODES.monthly,
   promoCodeMonthly: PROMO_CODES.monthly,
   promoCodePrepaid: PROMO_CODES.prepaid,

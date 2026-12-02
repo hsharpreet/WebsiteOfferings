@@ -1,5 +1,5 @@
 import type { LeadListBucket, LeadListFilter } from "@/lib/leads/list-filter";
-import type { InfoTextInterest } from "@/lib/leads/text-info";
+import type { InfoTextInterest, InfoTextRecipientStatus } from "@/lib/leads/text-info";
 import type { Locale } from "@/lib/i18n/types";
 
 /** Words for the /leads call-list chips and the note shown when a save moves a card. */
@@ -13,6 +13,12 @@ export interface LeadsListCopy {
   /** After the call: verbal yes, then one info text. */
   textBoxTitle: string;
   textYes: string;
+  textSendTo: string;
+  textSendToHelp: string;
+  textSendToPlaceholder: string;
+  textBadNumber: (raw: string) => string;
+  textTooManyNumbers: (max: number) => string;
+  textResultStatus: Record<InfoTextRecipientStatus, string>;
   textInterest: string;
   textInterests: Record<InfoTextInterest, string>;
   textPreviewMeta: (chars: number, segments: number) => string;
@@ -48,6 +54,17 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
       `${newToday} new today · ${toCall} to call · ${due} follow-up${due === 1 ? "" : "s"} due`,
     textBoxTitle: "Send SMS",
     textYes: "They said yes to a text",
+    textSendTo: "Send to",
+    textSendToHelp: "Ask for a cell number if this is a landline. Separate several with commas.",
+    textSendToPlaceholder: "403-555-0100, 587-555-0199",
+    textBadNumber: (raw) => `"${raw}" is not a valid 10-digit North American number.`,
+    textTooManyNumbers: (max) => `Up to ${max} numbers at a time.`,
+    textResultStatus: {
+      sent: "Sent ✓",
+      sms_failed: "Can't get texts",
+      bad_number: "Invalid number",
+      opted_out: "Opted out",
+    },
     textInterest: "They want",
     textInterests: {
       website: "Website",
@@ -84,6 +101,17 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     noAnswer: "Pas de réponse / occupé",
     textBoxTitle: "Envoyer un texto",
     textYes: "Ils ont dit oui pour un texto",
+    textSendTo: "Envoyer au",
+    textSendToHelp: "Demandez un numéro de cellulaire s'il s'agit d'une ligne fixe. Séparez plusieurs numéros par des virgules.",
+    textSendToPlaceholder: "403-555-0100, 587-555-0199",
+    textBadNumber: (raw) => `« ${raw} » n'est pas un numéro nord-américain valide à 10 chiffres.`,
+    textTooManyNumbers: (max) => `Jusqu'à ${max} numéros à la fois.`,
+    textResultStatus: {
+      sent: "Envoyé ✓",
+      sms_failed: "Ne peut pas recevoir de textos",
+      bad_number: "Numéro invalide",
+      opted_out: "Désabonné",
+    },
     textInterest: "Ils veulent",
     textInterests: {
       website: "Site web",
@@ -125,6 +153,17 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     noAnswer: "No contesta / ocupado",
     textBoxTitle: "Enviar SMS",
     textYes: "Dijeron que sí a un texto",
+    textSendTo: "Enviar a",
+    textSendToHelp: "Pida un número de celular si es una línea fija. Separe varios números con comas.",
+    textSendToPlaceholder: "403-555-0100, 587-555-0199",
+    textBadNumber: (raw) => `"${raw}" no es un número norteamericano válido de 10 dígitos.`,
+    textTooManyNumbers: (max) => `Hasta ${max} números a la vez.`,
+    textResultStatus: {
+      sent: "Enviado ✓",
+      sms_failed: "No puede recibir textos",
+      bad_number: "Número inválido",
+      opted_out: "Dado de baja",
+    },
     textInterest: "Quieren",
     textInterests: {
       website: "Sitio web",

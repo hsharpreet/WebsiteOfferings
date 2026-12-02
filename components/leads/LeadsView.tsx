@@ -9,12 +9,15 @@ import { formatInfoSentAt, infoTextTooSoon } from "@/lib/leads/text-info-time";
 import {
   DEFAULT_INFO_TEXT_INTEREST,
   INFO_TEXT_INTERESTS,
+  MAX_INFO_TEXT_NUMBERS,
   infoTextDemoLink,
   infoTextPrices,
   infoTextSegments,
   leadInfoMessage,
+  parseLeadPhones,
   type InfoTextInterest,
   type InfoTextLocale,
+  type InfoTextRecipientResult,
 } from "@/lib/leads/text-info";
 import { LEAD_LIST_FILTERS, leadListBucket, matches, sortFollowUps, type LeadListFilter } from "@/lib/leads/list-filter";
 import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer";
@@ -251,6 +254,7 @@ function textErrorLine(code: string, copy: LeadsListCopy): string {
   if (code === "opted_out") return copy.textOptedOut;
   if (code === "no_call") return copy.textNoCall;
   if (code === "too_soon") return copy.textTooSoon;
+  if (code === "too_many_numbers") return copy.textTooManyNumbers(MAX_INFO_TEXT_NUMBERS);
   return copy.textFailed;
 }
 
@@ -259,14 +263,17 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
   const copy = leadsListCopy[locale];
   const [open, setOpen] = useState(false);
   const [saidYes, setSaidYes] = useState(false);
+  const [toInput, setToInput] = useState(lead.phone ?? "");
   const [interest, setInterest] = useState<InfoTextInterest>(DEFAULT_INFO_TEXT_INTEREST);
   const [textLocale, setTextLocale] = useState<InfoTextLocale>(locale);
   const [callerName, setCallerName] = useState(DEFAULT_CALLER_NAME);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [sendResults, setSendResults] = useState<InfoTextRecipientResult[]>([]);
   const tooSoon = infoTextTooSoon(lead.info_text_sent_at);
-  const hasPhone = Boolean(lead.phone?.trim());
-  const canSend = saidYes && hasPhone && !tooSoon && !sending && lead.status !== "do_not_call";
+  const parsedPhones = useMemo(() => parseLeadPhones(toInput, MAX_INFO_TEXT_NUMBERS), [toInput]);
+  const hasValidPhones = parsedPhones.valid.length > 0 && parsedPhones.invalid.length === 0 && !parsedPhones.tooMany;
+  const canSend = saidYes && hasValidPhones && !tooSoon && !sending && lead.status !== "do_not_call";
 
   const previewText = useMemo(
     () => leadInfoMessage(textLocale, infoTextPrices(infoTextDemoLink()), interest),
@@ -289,13 +296,27 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
     if (!canSend) return;
     setSending(true);
     setError("");
+    setSendResults([]);
     try {
       const res = await fetch("/api/leads/text-info", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: lead.id, consent: true, locale: textLocale, interest, caller: callerName, notes }),
+        body: JSON.stringify({
+          id: lead.id,
+          consent: true,
+          to: parsedPhones.valid.map((p) => p.e164),
+          locale: textLocale,
+          interest,
+          caller: callerName,
+          notes,
+        }),
       });
-      const body = (await res.json().catch(() => ({}))) as { error?: string; lead?: Lead };
+      const body = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        lead?: Lead;
+        results?: InfoTextRecipientResult[];
+      };
+      if (Array.isArray(body.results)) setSendResults(body.results);
       if (!res.ok || !body.lead) {
         setError(textErrorLine(body.error ?? "", copy));
         setSending(false);
@@ -354,6 +375,42 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
               </div>
             </div>
           </div>
+          <div className="leads-text-to">
+            <label className="intake-field">
+              <span className="intake-label">{copy.textSendTo}</span>
+              <input
+                className="intake-input"
+                type="text"
+                inputMode="tel"
+                data-field="send-to"
+                placeholder={copy.textSendToPlaceholder}
+                value={toInput}
+                onChange={(e) => {
+                  setToInput(e.target.value);
+                  setError("");
+                }}
+                aria-invalid={parsedPhones.invalid.length > 0 || parsedPhones.tooMany}
+              />
+            </label>
+            <p className="leads-text-to-help">{copy.textSendToHelp}</p>
+            {parsedPhones.valid.length > 0 && (
+              <ul className="leads-phone-chips" data-role="phone-chips" aria-label={copy.textSendTo}>
+                {parsedPhones.valid.map((phone) => (
+                  <li key={phone.e164} className="leads-phone-chip" data-phone={phone.e164}>
+                    {phone.display}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {(parsedPhones.invalid.length > 0 || parsedPhones.tooMany) && (
+              <ul className="leads-phone-errors" data-role="phone-errors" role="alert">
+                {parsedPhones.invalid.map((bad, idx) => (
+                  <li key={`${bad}-${idx}`}>{copy.textBadNumber(bad)}</li>
+                ))}
+                {parsedPhones.tooMany && <li>{copy.textTooManyNumbers(MAX_INFO_TEXT_NUMBERS)}</li>}
+              </ul>
+            )}
+          </div>
           <div className="leads-text-preview" aria-live="polite">
             <p className="leads-text-preview-body" data-role="text-preview">{previewText}</p>
             <p className="leads-text-preview-meta" data-role="text-segments">
@@ -390,6 +447,15 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
           </button>
           {sentLabel && (
             <p className="leads-saved" role="status">{sentLabel}</p>
+          )}
+          {sendResults.length > 0 && (
+            <ul className="leads-send-results" data-role="send-results" role="status">
+              {sendResults.map((r, idx) => (
+                <li key={`${r.to}-${idx}`} className={`leads-send-result is-${r.status}`} data-result-status={r.status}>
+                  <span>{r.display}</span> — <span>{copy.textResultStatus[r.status]}</span>
+                </li>
+              ))}
+            </ul>
           )}
           {error && <p className="leads-failed" role="alert">{error}</p>}
         </div>

@@ -143,13 +143,21 @@ describe("POST /api/leads/text-info", () => {
     mocks.sendSmsVoipms.mockResolvedValue({ ok: false, error: "sms_failed" });
     const res = await POST(request({ id: ID, consent: true }));
     expect(res.status).toBe(422);
-    expect(await res.json()).toEqual({ error: "not_sms", message: NOT_SMS_MESSAGE });
+    expect(await res.json()).toEqual({
+      error: "not_sms",
+      message: NOT_SMS_MESSAGE,
+      results: [{ to: "+14035550199", display: "(403) 555-0199", status: "sms_failed", error: "sms_failed" }],
+    });
     expect(mocks.dbUpdate).not.toHaveBeenCalled();
   });
 
-  it("sends from VoIP.ms and records the yes, using prices from lib/pricing.ts", async () => {
+  it("sends from VoIP.ms to default lead number and records the yes, using prices from lib/pricing.ts", async () => {
     const res = await POST(request({ id: ID, consent: true, locale: "en", caller: "Ada", notes: "Spoke to Sam." }));
     expect(res.status).toBe(200);
+    const body = (await res.json()) as { sid: string; results: { to: string; status: string }[] };
+    expect(body.results).toEqual([
+      { to: "+14035550199", display: "(403) 555-0199", status: "sent", sid: "55" },
+    ]);
     expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(1);
     const [phone, message] = mocks.sendSmsVoipms.mock.calls[0] as [string, string];
     expect(phone).toBe("+14035550199");
@@ -166,8 +174,7 @@ describe("POST /api/leads/text-info", () => {
     expect(patch.consent_note).toBe("verbal yes on call by Ada");
     expect(patch.consent_text_at).toBe(patch.info_text_sent_at);
     expect(patch.notes).toContain("Spoke to Sam.");
-    expect(patch.notes).toContain("Info text sent: all");
-    expect(patch.notes).toContain("verbal yes on call by Ada");
+    expect(patch.notes).toContain("Info text sent: all to (403) 555-0199 (verbal yes, Ada)");
     expect(mocks.dbCount).toHaveBeenCalled();
   });
 
@@ -220,5 +227,131 @@ describe("POST /api/leads/text-info", () => {
     expect(blocked.status).toBe(409);
     expect((await blocked.json()).error).toBe("no_call");
     expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+  });
+
+  it("replaces the lead phone when a single alternate number is passed in to[]", async () => {
+    const res = await POST(
+      request({ id: ID, consent: true, to: ["(587) 555-0144"], interest: "website", caller: "Kimmi" }),
+    );
+    expect(res.status).toBe(200);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(1);
+    expect(mocks.sendSmsVoipms.mock.calls[0][0]).toBe("+15875550144");
+    const body = (await res.json()) as { results: { to: string; status: string }[] };
+    expect(body.results).toEqual([
+      { to: "+15875550144", display: "(587) 555-0144", status: "sent", sid: "55" },
+    ]);
+    const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
+    expect(patch.notes).toContain("Info text sent: website to (587) 555-0144 (verbal yes, Kimmi)");
+  });
+
+  it("sends to two numbers in one click and records both in notes", async () => {
+    mocks.sendSmsVoipms
+      .mockResolvedValueOnce({ ok: true, sid: "s1" })
+      .mockResolvedValueOnce({ ok: true, sid: "s2" });
+    const res = await POST(
+      request({
+        id: ID,
+        consent: true,
+        to: ["403-555-0199", "+1 587 555 0144"],
+        interest: "booking",
+        caller: "Kimmi",
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(2);
+    expect(mocks.sendSmsVoipms.mock.calls.map((c) => c[0])).toEqual(["+14035550199", "+15875550144"]);
+    const body = (await res.json()) as { sid: string; results: { to: string; status: string }[] };
+    expect(body.sid).toBe("s1,s2");
+    expect(body.results).toEqual([
+      { to: "+14035550199", display: "(403) 555-0199", status: "sent", sid: "s1" },
+      { to: "+15875550144", display: "(587) 555-0144", status: "sent", sid: "s2" },
+    ]);
+    const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
+    expect(patch.notes).toContain("Info text sent: booking to (403) 555-0199, (587) 555-0144 (verbal yes, Kimmi)");
+  });
+
+  it("returns bad_number when all recipients are invalid and skips invalid entries when another succeeds", async () => {
+    const allBad = await POST(request({ id: ID, consent: true, to: ["1234"] }));
+    expect(allBad.status).toBe(400);
+    expect(await allBad.json()).toEqual({
+      error: "bad_number",
+      results: [{ to: "1234", display: "1234", status: "bad_number" }],
+    });
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+    expect(mocks.dbUpdate).not.toHaveBeenCalled();
+
+    const mixed = await POST(request({ id: ID, consent: true, to: ["403-555-0199", "not-a-phone"], caller: "Kimmi" }));
+    expect(mixed.status).toBe(200);
+    const body = (await mixed.json()) as { results: { to: string; status: string }[] };
+    expect(body.results).toEqual([
+      { to: "+14035550199", display: "(403) 555-0199", status: "sent", sid: "55" },
+      { to: "not-a-phone", display: "not-a-phone", status: "bad_number" },
+    ]);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(1);
+    expect(mocks.dbUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips any number in sms_optouts while still texting the other valid number", async () => {
+    mocks.dbCount.mockImplementation(async (_table: string, query: string) =>
+      query.includes(encodeURIComponent("+14035550199")) ? 1 : 0,
+    );
+    const res = await POST(
+      request({ id: ID, consent: true, to: ["403-555-0199", "587-555-0144"], caller: "Kimmi" }),
+    );
+    expect(res.status).toBe(200);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(1);
+    expect(mocks.sendSmsVoipms.mock.calls[0][0]).toBe("+15875550144");
+    const body = (await res.json()) as { results: { to: string; status: string }[] };
+    expect(body.results).toEqual([
+      { to: "+14035550199", display: "(403) 555-0199", status: "opted_out" },
+      { to: "+15875550144", display: "(587) 555-0144", status: "sent", sid: "55" },
+    ]);
+    const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
+    expect(patch.notes).toContain("Info text sent: all to (587) 555-0144 (verbal yes, Kimmi)");
+    expect(patch.notes).not.toContain("(403) 555-0199");
+  });
+
+  it("marks lead sent on partial failure when one number fails and another succeeds", async () => {
+    mocks.sendSmsVoipms
+      .mockResolvedValueOnce({ ok: false, error: "sms_failed" })
+      .mockResolvedValueOnce({ ok: true, sid: "ok-2" });
+    const res = await POST(
+      request({ id: ID, consent: true, to: ["403-555-0199", "587-555-0144"], interest: "ai", caller: "Kimmi" }),
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { results: { to: string; status: string; error?: string; sid?: string }[] };
+    expect(body.results).toEqual([
+      { to: "+14035550199", display: "(403) 555-0199", status: "sms_failed", error: "sms_failed" },
+      { to: "+15875550144", display: "(587) 555-0144", status: "sent", sid: "ok-2" },
+    ]);
+    expect(mocks.dbUpdate).toHaveBeenCalledTimes(1);
+    const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
+    expect(patch.notes).toContain("Info text sent: ai to (587) 555-0144 (verbal yes, Kimmi)");
+    expect(patch.notes).not.toContain("(403) 555-0199");
+  });
+
+  it("allows up to 3 numbers and rejects 4 or more with 400 without touching the DB", async () => {
+    const tooMany = await POST(
+      request({
+        id: ID,
+        consent: true,
+        to: ["403-555-0101", "403-555-0102", "403-555-0103", "403-555-0104"],
+      }),
+    );
+    expect(tooMany.status).toBe(400);
+    expect(await tooMany.json()).toEqual({ error: "too_many_numbers", max: 3 });
+    expect(mocks.dbSelect).not.toHaveBeenCalled();
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+
+    const three = await POST(
+      request({
+        id: ID,
+        consent: true,
+        to: ["403-555-0101", "403-555-0102", "403-555-0103"],
+        caller: "Kimmi",
+      }),
+    );
+    expect(three.status).toBe(200);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(3);
   });
 });

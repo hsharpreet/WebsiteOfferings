@@ -101,12 +101,12 @@ export function PricingTable({ locale, withCustom = false, now }: { locale?: Loc
   const price = (regular: number, unit: string) =>
     promoOn ? (
       <div className="pt-price-stack">
-        <p className="pt-price">
+        <p className="pt-price" data-promo-code={PROMO_CODES.monthly}>
           <s className="pt-was"><span className="sr-only">{c.regularSr} </span>{$(regular)}{unit}</s>
           <span className="pt-now">{$(launchPrice(regular, 50))}{unit}</span>
           <span className="pt-tag">{c.priceTagMonthly(PRICING.monthlyOffPercent)}</span>
         </p>
-        <p className="pt-price pt-price-alt">
+        <p className="pt-price pt-price-alt" data-promo-code={PROMO_CODES.prepaid}>
           <span className="pt-now-alt">{$(launchPrice(regular, 60))}{unit}</span>
           <span className="pt-tag">{c.priceTagPrepaid(PRICING.prepaidOffPercent)}</span>
         </p>
@@ -129,14 +129,18 @@ export function PricingTable({ locale, withCustom = false, now }: { locale?: Loc
 
       {promoOn && (
         <div className="pt-promo" role="note">
-          <p className="m-0">
-            {c.promoPrefix}
-            <strong className="pt-promo-code">{PROMO_CODES.monthly}</strong>{" "}
-            {c.promoMonthlyDesc(PRICING.monthlyOffPercent, PRICING.promoMonths)}
-            {c.promoMid}
-            <strong className="pt-promo-code">{PROMO_CODES.prepaid}</strong>{" "}
-            {c.promoPrepaidDesc(PRICING.prepaidOffPercent, CHRISTMAS_PREPAID_MONTHS)}.
-          </p>
+          <ul className="pt-promo-list">
+            <li className="pt-promo-item" data-promo-line={PROMO_CODES.monthly}>
+              {c.promoPrefix}
+              <strong className="pt-promo-code">{PROMO_CODES.monthly}</strong>{" "}
+              {c.promoMonthlyDesc(PRICING.monthlyOffPercent, PRICING.promoMonths)}.
+            </li>
+            <li className="pt-promo-item" data-promo-line={PROMO_CODES.prepaid}>
+              {c.promoPrefixAlt}
+              <strong className="pt-promo-code">{PROMO_CODES.prepaid}</strong>{" "}
+              {c.promoPrepaidDesc(PRICING.prepaidOffPercent, CHRISTMAS_PREPAID_MONTHS)}.
+            </li>
+          </ul>
           <p className="pt-promo-rise">{c.promoPricesRise}</p>
         </div>
       )}

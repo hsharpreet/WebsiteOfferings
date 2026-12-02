@@ -3566,8 +3566,8 @@
 
   .portal-page-title {
     margin: 0.25rem 0 0.85rem;
-    font-size: clamp(1.55rem, 1.05rem + 1.8vw, 2.35rem);
-    line-height: 1.1;
+    font-size: clamp(1.35rem, 0.95rem + 1.45vw, 1.98rem);
+    line-height: 1.12;
     color: var(--ice);
   }
 
@@ -5658,6 +5658,63 @@ ul.onb-problems {
   padding: 0.45rem 0.75rem;
   font-size: 0.88rem;
 }
+.leads-text-to {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.leads-text-to .intake-field { margin: 0; }
+.leads-text-to-help {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--chrome);
+}
+.leads-phone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.leads-phone-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sms-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--sms-accent) 12%, var(--surface));
+  color: var(--ice);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.leads-phone-errors {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--error);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.leads-send-results {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  list-style: none;
+  border: 1px solid var(--frost-edge);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  font-size: 0.84rem;
+}
+.leads-send-result.is-sent { color: var(--deal); font-weight: 600; }
+.leads-send-result.is-sms_failed,
+.leads-send-result.is-bad_number,
+.leads-send-result.is-opted_out { color: var(--error); font-weight: 600; }
 .leads-text-preview {
   display: grid;
   gap: 0.3rem;
@@ -6212,12 +6269,16 @@ ul.onb-problems {
 .ss-hero-card.has-art { background-size: cover; background-position: center; }
 .ss-hero { position: relative; overflow: hidden; }
 
-/* ── /demos grouped by product (WEB-115): 2/3 left product rows + 1/3 right sticky AI box ── */
-.portal-section.demo-page { max-width: 1260px; margin-inline: auto; }
+/* ── /demos grouped by product (WEB-115 + r96 wider desktop layout): left product rows + right sticky AI rail ── */
+.bookfront-portal .portal-section.demo-page {
+  max-width: 1480px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2.5vw, 2.25rem);
+}
 .demo-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: 1.35rem;
   align-items: start;
 }
 .demo-row-core {
@@ -6234,11 +6295,11 @@ ul.onb-problems {
 .demo-row-anim { min-width: 0; }
 @media (min-width: 1024px) {
   .demo-board {
-    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 330px);
     grid-template-areas:
       "core aside"
       "anim aside";
-    gap: 1.5rem;
+    gap: 1.35rem 1.5rem;
   }
   .demo-row-core { grid-area: core; }
   .demo-aside { grid-area: aside; align-self: stretch; }
@@ -6401,9 +6462,18 @@ ul.onb-problems {
 .demo-cat-may { margin: 0.25rem 0 0.2rem; color: var(--ice); font-weight: 700; font-size: 0.9rem; }
 .demo-cat-text .portal-list { margin-bottom: 0.9rem; }
 .demo-simple-swatch { background-size: cover; background-position: center; }
-/* Two-column animated grid aligns with Row 1 inside the 2/3 left rail (4 symmetrical rows for 8 tiles). */
-.demo-animated-tiles { grid-template-columns: minmax(0, 1fr); }
+/* Wider desktop grid: 2 cols on tablet/small desktop, 3 cols at 1180px+, 4 cols at 1440px+ (2 rows of 4). */
+.demo-animated-tiles { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 @media (min-width: 700px) { .demo-animated-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1180px) {
+  .demo-animated-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .demo-animated-tiles .portal-demo-photo { height: 145px; }
+  .demo-animated-tiles .portal-demo-tile-body { padding: 1rem; gap: 0.3rem; }
+}
+@media (min-width: 1440px) {
+  .demo-animated-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.demo-product .portal-demo-tile-body { min-width: 0; overflow-wrap: break-word; }
 [id^="plan-"],
 #custom-requests { scroll-margin-top: 7.5rem; }
 
@@ -7094,12 +7164,14 @@ body:has(.consent) .home-mobilebar { display: none; }
 
 .pt { display: grid; gap: 1.15rem; min-width: 0; }
 .pt-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.45rem 1rem; }
-.pt-title { margin: 0; color: var(--ice); font-family: var(--font-display); font-size: clamp(28px, 22px + 1.2vw, 36px); line-height: 1.15; }
+.pt-title { margin: 0; color: var(--ice); font-family: var(--font-display); font-size: clamp(24px, 20px + 0.8vw, 30px); line-height: 1.15; }
 .pt-lead { margin: 0.25rem 0 0; color: var(--chrome); font-size: 0.95rem; }
 .pt-cad { margin: 0; padding: 0.2rem 0.7rem; border: 1px solid var(--frost-edge); border-radius: 999px; color: var(--chrome); font-size: 0.833rem; font-weight: 700; white-space: nowrap; }
-.pt-promo { margin: 0; padding: 0.75rem 1rem; border: 1px solid var(--deal-edge); border-radius: 14px; background: var(--deal-bg); color: var(--deal); font-size: 0.95rem; font-weight: 600; line-height: 1.45; }
+.pt-promo { margin: 0; padding: 0.85rem 1rem; border: 1px solid var(--deal-edge); border-radius: 14px; background: var(--deal-bg); color: var(--deal); font-size: 0.95rem; font-weight: 600; line-height: 1.45; }
+.pt-promo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.pt-promo-item { margin: 0; }
 .pt-promo-code { display: inline-block; padding: 0.05rem 0.42rem; border-radius: 6px; border: 1px solid var(--deal-edge); font-weight: 800; letter-spacing: 0.03em; }
-.pt-promo-rise { margin: 0.25rem 0 0; font-size: 0.88rem; font-weight: 500; opacity: 0.92; }
+.pt-promo-rise { margin: 0.45rem 0 0; font-size: 0.88rem; font-weight: 500; opacity: 0.92; }
 .pt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
 .pt-col { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1.2rem; }
 .pt-best { margin: 0; color: var(--chrome); font-size: 0.85rem; line-height: 1.45; overflow-wrap: anywhere; }
@@ -7461,7 +7533,7 @@ body:has(.consent) .home-mobilebar { display: none; }
   .intake-wrap { padding: 1.5rem 0.75rem 3rem; }
   .intake-pane { padding: 1.25rem 1rem; }
   .home-hero .portal-headline { font-size: clamp(1.75rem, 8.2vw, 2.3rem); }
-  .portal-page-title { font-size: clamp(1.4rem, 6.2vw, 1.75rem); }
+  .portal-page-title { font-size: clamp(1.22rem, 5.4vw, 1.52rem); }
   .demo-product { padding: 0.95rem; }
   .home-sec { padding: 1.75rem 0.85rem; }
   .portal-section.portal-flow-wrap { padding: 1rem 0.65rem 2.5rem; }

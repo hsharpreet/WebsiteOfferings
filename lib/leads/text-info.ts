@@ -10,6 +10,86 @@ import { AI_TILE, CANCEL, EXTRAS, PRICING, PROMO_CODES, launchPrice, money } fro
 export const INFO_TEXT_MAX_SEGMENTS = 4;
 /** 2 concatenated GSM-7 segments (306 septets) hard cap for single-plan tailored texts. */
 export const INFO_TEXT_SINGLE_MAX_SEGMENTS = 2;
+/** Maximum recipients allowed in a single "Send SMS" click on /leads. */
+export const MAX_INFO_TEXT_NUMBERS = 3;
+
+export type InfoTextRecipientStatus = "sent" | "sms_failed" | "bad_number" | "opted_out";
+
+export interface InfoTextRecipientResult {
+  /** Normalized E.164 when valid, otherwise the trimmed raw entry. */
+  to: string;
+  /** Human-readable North American format "(403) 555-0199" when valid, otherwise raw. */
+  display: string;
+  status: InfoTextRecipientStatus;
+  sid?: string;
+  error?: string;
+}
+
+export interface ParsedLeadPhone {
+  raw: string;
+  e164: string;
+  display: string;
+}
+
+export interface ParsedLeadPhones {
+  valid: ParsedLeadPhone[];
+  invalid: string[];
+  /** True when more than MAX_INFO_TEXT_NUMBERS non-empty comma-separated entries were entered. */
+  tooMany: boolean;
+  /** Total non-empty comma-separated entries before deduplication. */
+  totalEntries: number;
+}
+
+/**
+ * Client- and server-safe North American phone normalizer (10 digits, optional leading +1/1).
+ * Matches lib/sms.ts normalisePhone rules: area code & exchange start 2-9, no 900/976/911/411/555 area codes.
+ */
+export function normaliseLeadPhone(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  // Reject alphabetic characters so junk like "abc4035550100" does not silently pass.
+  if (/[a-zA-Z]/.test(trimmed)) return null;
+  const digits = trimmed.replace(/\D/g, "");
+  const ten = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(ten)) return null;
+  if (/^(900|976|911|411|555)/.test(ten)) return null;
+  return `+1${ten}`;
+}
+
+/** "+14035550199" -> "(403) 555-0199". Falls back to the input unchanged if not E.164 +1. */
+export function formatLeadPhone(e164: string): string {
+  const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(e164);
+  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : e164;
+}
+
+/** Parses a comma-separated list of up to `max` North American phone numbers. */
+export function parseLeadPhones(input: string, max: number = MAX_INFO_TEXT_NUMBERS): ParsedLeadPhones {
+  const tokens = input
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const valid: ParsedLeadPhone[] = [];
+  const invalid: string[] = [];
+  const seen = new Set<string>();
+
+  for (const raw of tokens) {
+    const e164 = normaliseLeadPhone(raw);
+    if (!e164) {
+      invalid.push(raw);
+      continue;
+    }
+    if (seen.has(e164)) continue;
+    seen.add(e164);
+    valid.push({ raw, e164, display: formatLeadPhone(e164) });
+  }
+
+  return {
+    valid,
+    invalid,
+    tooMany: tokens.length > max || valid.length > max,
+    totalEntries: tokens.length,
+  };
+}
 
 export const INFO_TEXT_INTERESTS = ["website", "booking", "ai", "all"] as const;
 export type InfoTextInterest = (typeof INFO_TEXT_INTERESTS)[number];
@@ -343,8 +423,11 @@ export function appendInfoTextNote(notes: string, line: string): string {
 export function infoTextNoteLine(
   atIso: string,
   locale: InfoTextLocale,
-  note: string,
+  caller: string,
   interest: InfoTextInterest = DEFAULT_INFO_TEXT_INTEREST,
+  recipients: string[] = [],
 ): string {
-  return `${atIso} Info text sent: ${interest} (${locale}). ${note}.`;
+  const cleaned = cleanCaller(caller);
+  const numbers = recipients.length > 0 ? ` to ${recipients.map(formatLeadPhone).join(", ")}` : "";
+  return `${atIso} Info text sent: ${interest}${numbers} (verbal yes, ${cleaned}) [${locale}].`;
 }

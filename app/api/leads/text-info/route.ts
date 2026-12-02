@@ -3,11 +3,13 @@ import { dbCount, dbSelect, dbUpdate, isDbConfigured } from "@/lib/db";
 import { isLeadsCookieValid, LEADS_COOKIE, leadsEnabled } from "@/lib/leads/auth";
 import {
   DEFAULT_INFO_TEXT_INTEREST,
+  MAX_INFO_TEXT_NUMBERS,
   NOT_SMS_MESSAGE,
   TEXTS_OFF_MESSAGE,
   appendInfoTextNote,
   cleanCaller,
   consentNote,
+  formatLeadPhone,
   infoTextDemoLink,
   infoTextMaxSegments,
   infoTextNoteLine,
@@ -16,21 +18,23 @@ import {
   isInfoLocale,
   leadInfoMessage,
   leadsTextInfoEnabled,
+  normaliseLeadPhone,
   voipmsCannotText,
   type InfoTextInterest,
   type InfoTextLocale,
+  type InfoTextRecipientResult,
 } from "@/lib/leads/text-info";
 import { infoTextTooSoon } from "@/lib/leads/text-info-time";
 import { LEAD_COLUMNS, type Lead } from "@/lib/leads/types";
 import { appBase } from "@/lib/short-links";
-import { isVoipmsConfigured, normalisePhone, sendSmsVoipms } from "@/lib/sms";
+import { isVoipmsConfigured, sendSmsVoipms } from "@/lib/sms";
 import { smsSegments } from "@/lib/booking/texts";
 
 /**
  * POST /api/leads/text-info
  * Sends the sales text from the VoIP.ms number after a verbal yes.
  * Same password cookie as /api/leads. Off unless LEADS_TEXT_INFO_ENABLED=1 and VOIPMS_* is set.
- * Body: { id, consent: true, locale?: "en"|"fr"|"es", interest?: "website"|"booking"|"ai"|"all", caller?: string, notes?: string }
+ * Body: { id, consent: true, to?: string[], locale?: "en"|"fr"|"es", interest?: "website"|"booking"|"ai"|"all", caller?: string, notes?: string }
  */
 
 const off = () => NextResponse.json({ error: "not_configured" }, { status: 501 });
@@ -58,6 +62,25 @@ export async function POST(req: NextRequest) {
     }
     interest = body.interest;
   }
+
+  let explicitTargets: string[] | null = null;
+  if (body.to !== undefined) {
+    if (!Array.isArray(body.to) || body.to.some((entry) => typeof entry !== "string")) {
+      return NextResponse.json({ error: "bad_to" }, { status: 400, headers: noStore });
+    }
+    const trimmed = (body.to as string[]).map((s) => s.trim()).filter(Boolean);
+    if (trimmed.length === 0) {
+      return NextResponse.json({ error: "bad_to" }, { status: 400, headers: noStore });
+    }
+    if (trimmed.length > MAX_INFO_TEXT_NUMBERS) {
+      return NextResponse.json(
+        { error: "too_many_numbers", max: MAX_INFO_TEXT_NUMBERS },
+        { status: 400, headers: noStore },
+      );
+    }
+    explicitTargets = trimmed;
+  }
+
   // Flag and keys are checked before any read or send, so "off" never texts and never writes.
   if (!leadsTextInfoEnabled() || !isVoipmsConfigured()) {
     return NextResponse.json({ error: "texts_off", message: TEXTS_OFF_MESSAGE }, { status: 503, headers: noStore });
@@ -69,8 +92,15 @@ export async function POST(req: NextRequest) {
   if (lead.status === "do_not_call") {
     return NextResponse.json({ error: "no_call" }, { status: 409, headers: noStore });
   }
-  const phone = normalisePhone(lead.phone);
-  if (!phone) return NextResponse.json({ error: "no_phone" }, { status: 409, headers: noStore });
+
+  let rawTargets: string[];
+  if (explicitTargets) {
+    rawTargets = explicitTargets;
+  } else {
+    const defaultPhone = normaliseLeadPhone(lead.phone ?? "");
+    if (!defaultPhone) return NextResponse.json({ error: "no_phone" }, { status: 409, headers: noStore });
+    rawTargets = [defaultPhone];
+  }
 
   const now = new Date();
   if (infoTextTooSoon(lead.info_text_sent_at, now.getTime())) {
@@ -78,17 +108,6 @@ export async function POST(req: NextRequest) {
       { error: "too_soon", sentAt: lead.info_text_sent_at, message: "Already sent in the last 24 hours." },
       { status: 409, headers: noStore },
     );
-  }
-
-  let optedOut = 0;
-  try {
-    optedOut = await dbCount("sms_optouts", `phone=eq.${encodeURIComponent(phone)}`);
-  } catch (err) {
-    console.error("[leads] text-info opt-out check failed", err);
-    return NextResponse.json({ error: "text_failed" }, { status: 502, headers: noStore });
-  }
-  if (optedOut > 0) {
-    return NextResponse.json({ error: "opted_out" }, { status: 409, headers: noStore });
   }
 
   const locale: InfoTextLocale = isInfoLocale(body.locale) ? body.locale : "en";
@@ -100,18 +119,65 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "text_failed" }, { status: 500, headers: noStore });
   }
 
-  const sent = await sendSmsVoipms(phone, message);
-  if (!sent.ok) {
-    if (voipmsCannotText(sent.error)) {
-      return NextResponse.json({ error: "not_sms", message: NOT_SMS_MESSAGE }, { status: 422, headers: noStore });
+  const results: InfoTextRecipientResult[] = [];
+  const seen = new Set<string>();
+
+  for (const raw of rawTargets) {
+    const e164 = normaliseLeadPhone(raw);
+    if (!e164) {
+      results.push({ to: raw, display: raw, status: "bad_number" });
+      continue;
     }
-    return NextResponse.json({ error: "text_failed" }, { status: 502, headers: noStore });
+    if (seen.has(e164)) continue;
+    seen.add(e164);
+    const display = formatLeadPhone(e164);
+
+    let optedOut = 0;
+    try {
+      optedOut = await dbCount("sms_optouts", `phone=eq.${encodeURIComponent(e164)}`);
+    } catch (err) {
+      console.error("[leads] text-info opt-out check failed", err);
+      results.push({ to: e164, display, status: "sms_failed", error: "optout_check_failed" });
+      continue;
+    }
+    if (optedOut > 0) {
+      results.push({ to: e164, display, status: "opted_out" });
+      continue;
+    }
+
+    const sent = await sendSmsVoipms(e164, message);
+    if (sent.ok) {
+      results.push({ to: e164, display, status: "sent", sid: sent.sid });
+    } else {
+      results.push({ to: e164, display, status: "sms_failed", error: sent.error });
+    }
+  }
+
+  const sentResults = results.filter((r) => r.status === "sent");
+  if (sentResults.length === 0) {
+    if (results.every((r) => r.status === "bad_number")) {
+      return NextResponse.json({ error: "bad_number", results }, { status: 400, headers: noStore });
+    }
+    const nonBad = results.filter((r) => r.status !== "bad_number");
+    if (nonBad.length > 0 && nonBad.every((r) => r.status === "opted_out")) {
+      return NextResponse.json({ error: "opted_out", results }, { status: 409, headers: noStore });
+    }
+    const failed = results.filter((r) => r.status === "sms_failed");
+    if (failed.length > 0 && failed.every((r) => voipmsCannotText(r.error))) {
+      return NextResponse.json(
+        { error: "not_sms", message: NOT_SMS_MESSAGE, results },
+        { status: 422, headers: noStore },
+      );
+    }
+    return NextResponse.json({ error: "text_failed", results }, { status: 502, headers: noStore });
   }
 
   const at = now.toISOString();
-  const note = consentNote(cleanCaller(body.caller));
+  const caller = cleanCaller(body.caller);
+  const note = consentNote(caller);
   const base = typeof body.notes === "string" ? body.notes : lead.notes;
-  const notes = appendInfoTextNote(base, infoTextNoteLine(at, locale, note, interest));
+  const sentNumbers = sentResults.map((r) => r.to);
+  const notes = appendInfoTextNote(base, infoTextNoteLine(at, locale, caller, interest, sentNumbers));
   const updated = await dbUpdate<Lead>("call_list", `id=eq.${id}&select=${LEAD_COLUMNS}`, {
     consent_text_at: at,
     consent_note: note,
@@ -119,5 +185,16 @@ export async function POST(req: NextRequest) {
     notes,
     updated_at: at,
   });
-  return NextResponse.json({ lead: updated[0] ?? { ...lead, consent_text_at: at, consent_note: note, info_text_sent_at: at, notes }, sid: sent.sid }, { headers: noStore });
+  const sid = sentResults
+    .map((r) => r.sid)
+    .filter(Boolean)
+    .join(",");
+  return NextResponse.json(
+    {
+      lead: updated[0] ?? { ...lead, consent_text_at: at, consent_note: note, info_text_sent_at: at, notes },
+      sid,
+      results,
+    },
+    { headers: noStore },
+  );
 }

@@ -8,10 +8,12 @@ import {
   INFO_TEXT_INTERESTS,
   INFO_TEXT_MAX_SEGMENTS,
   INFO_TEXT_SINGLE_MAX_SEGMENTS,
+  MAX_INFO_TEXT_NUMBERS,
   NOT_SMS_MESSAGE,
   TEXTS_OFF_MESSAGE,
   appendInfoTextNote,
   consentNote,
+  formatLeadPhone,
   formatPromoEnds,
   infoTextMaxSegments,
   infoTextNoteLine,
@@ -20,6 +22,8 @@ import {
   isInfoInterest,
   leadInfoMessage,
   leadsTextInfoEnabled,
+  normaliseLeadPhone,
+  parseLeadPhones,
   voipmsCannotText,
   type InfoTextInterest,
   type InfoTextLocale,
@@ -238,18 +242,43 @@ describe("lead info text", () => {
     }
   });
 
-  it("records a verbal yes with the chosen interest and blocks a second text for 24 hours", () => {
+  it("records a verbal yes with the chosen interest and recipients, and blocks a second text for 24 hours", () => {
     expect(consentNote("Ada")).toBe("verbal yes on call by Ada");
     expect(consentNote("  ")).toBe("verbal yes on call by the caller");
-    const defaultLine = infoTextNoteLine("2026-12-02T18:00:00.000Z", "en", consentNote("Ada"));
-    expect(defaultLine).toContain("Info text sent: all");
-    const webLine = infoTextNoteLine("2026-12-02T18:00:00.000Z", "en", consentNote("Ada"), "website");
-    expect(webLine).toContain("Info text sent: website");
+    const defaultLine = infoTextNoteLine("2026-12-02T18:00:00.000Z", "en", "Ada", "all", ["+14035550199"]);
+    expect(defaultLine).toContain("Info text sent: all to (403) 555-0199 (verbal yes, Ada)");
+    const webLine = infoTextNoteLine("2026-12-02T18:00:00.000Z", "en", "Kimmi", "website", ["+14035550199", "+15875550144"]);
+    expect(webLine).toContain("Info text sent: website to (403) 555-0199, (587) 555-0144 (verbal yes, Kimmi)");
     expect(appendInfoTextNote("Spoke to Sam.", webLine)).toBe(`Spoke to Sam.\n${webLine}`);
     const now = Date.parse("2026-12-02T18:00:00.000Z");
     expect(infoTextTooSoon("2026-12-02T17:30:00.000Z", now)).toBe(true);
     expect(infoTextTooSoon("2026-12-01T17:00:00.000Z", now)).toBe(false);
     expect(infoTextTooSoon(null, now)).toBe(false);
+  });
+
+  it("parses and validates comma-separated North American numbers up to max 3", () => {
+    expect(MAX_INFO_TEXT_NUMBERS).toBe(3);
+    expect(normaliseLeadPhone("(403) 555-0199")).toBe("+14035550199");
+    expect(normaliseLeadPhone("+1 587.555.0144")).toBe("+15875550144");
+    expect(normaliseLeadPhone("12345")).toBeNull();
+    expect(normaliseLeadPhone("abc4035550199")).toBeNull();
+    expect(normaliseLeadPhone("555-555-0199")).toBeNull();
+    expect(formatLeadPhone("+14035550199")).toBe("(403) 555-0199");
+
+    const two = parseLeadPhones("403-555-0199, +1 587 555 0144");
+    expect(two.valid.map((p) => p.e164)).toEqual(["+14035550199", "+15875550144"]);
+    expect(two.valid.map((p) => p.display)).toEqual(["(403) 555-0199", "(587) 555-0144"]);
+    expect(two.invalid).toEqual([]);
+    expect(two.tooMany).toBe(false);
+
+    const mixed = parseLeadPhones("403-555-0199, bad-num, 123");
+    expect(mixed.valid.map((p) => p.e164)).toEqual(["+14035550199"]);
+    expect(mixed.invalid).toEqual(["bad-num", "123"]);
+    expect(mixed.tooMany).toBe(false);
+
+    const four = parseLeadPhones("403-555-0101, 403-555-0102, 403-555-0103, 403-555-0104");
+    expect(four.tooMany).toBe(true);
+    expect(four.totalEntries).toBe(4);
   });
 
   it("treats a VoIP.ms delivery failure as a number that cannot take texts", () => {

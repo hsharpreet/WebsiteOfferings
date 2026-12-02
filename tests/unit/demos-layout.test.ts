@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -89,5 +91,37 @@ describe("DemosView product layout (WEB-115)", () => {
     expect(container.querySelector("#animated .demo-product-tag")?.textContent).toBe(d.productTags.animated);
     expect(container.querySelector("#website .portal-demo-badge")?.textContent).toBe(d.coreTiles.website.badge);
     expect(container.querySelector("#booking .portal-demo-badge")?.textContent).toBe(d.coreTiles.booking.badge);
+  });
+
+  it("stacks sections on mobile (380 px) in exact sequence: Product 1 -> Product 2 -> Product 3 -> Animated", async () => {
+    await renderDemos("en");
+
+    const sections = [...container.querySelectorAll(".demo-board .demo-product")];
+    expect(sections.map((el) => el.id)).toEqual(["website", "booking", "ai", "animated"]);
+    expect(sections.map((el) => el.querySelector(".demo-group-title")?.textContent)).toEqual([
+      pagesCopy.en.demos.rows[0].plan,
+      pagesCopy.en.demos.rows[1].plan,
+      pagesCopy.en.demos.extrasTitle,
+      pagesCopy.en.demos.animTitle,
+    ]);
+    expect(sections.map((el) => el.querySelector(".demo-product-tag")?.textContent)).toEqual([
+      "Product 1 · Website",
+      "Product 2 · Website + Booking",
+      "Product 3 · Custom AI Receptionist",
+      "Custom design add-on",
+    ]);
+
+    const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+    const demoCss = css.slice(css.indexOf(".bookfront-portal .portal-section.demo-page"), css.indexOf("#custom-requests"));
+    // No CSS order override reorders mobile sections out of DOM sequence.
+    expect(demoCss).not.toMatch(/\border\s*:/);
+    // Desktop container is widened to 1440-1520 px with 3-4 column animated tiles.
+    const widthMatch = demoCss.match(/\.bookfront-portal\s+\.portal-section\.demo-page\s*\{[^}]*max-width:\s*(\d+)px/);
+    expect(widthMatch).toBeTruthy();
+    const maxWidth = Number(widthMatch?.[1]);
+    expect(maxWidth).toBeGreaterThanOrEqual(1440);
+    expect(maxWidth).toBeLessThanOrEqual(1520);
+    expect(demoCss).toContain("repeat(3, minmax(0, 1fr))");
+    expect(demoCss).toContain("repeat(4, minmax(0, 1fr))");
   });
 });

@@ -40,8 +40,9 @@ function lead(over: Partial<Lead> & { id: string; name: string; status: LeadStat
 }
 
 let rows: Lead[] = [];
-let textPosts: { id?: string; consent?: boolean; locale?: string; interest?: string; caller?: string }[] = [];
+let textPosts: { id?: string; consent?: boolean; to?: string[]; locale?: string; interest?: string; caller?: string }[] = [];
 let textFail: { status: number; body: unknown } | null = null;
+let textSuccessResults: { to: string; display: string; status: string; sid?: string; error?: string }[] | null = null;
 let container: HTMLDivElement;
 let root: Root;
 
@@ -53,6 +54,7 @@ beforeEach(() => {
   rows = [];
   textPosts = [];
   textFail = null;
+  textSuccessResults = null;
   localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const path = String(url);
@@ -60,7 +62,7 @@ beforeEach(() => {
       return json({ available: true, paused: false, count: 0, updatedAt: null, updatedBy: null });
     }
     if (path.includes("/api/leads/text-info")) {
-      const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; locale?: string; interest?: string; caller?: string };
+      const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; to?: string[]; locale?: string; interest?: string; caller?: string };
       textPosts.push(body);
       if (textFail) return json(textFail.body, textFail.status);
       const current = rows.find((row) => row.id === body.id);
@@ -72,7 +74,7 @@ beforeEach(() => {
         info_text_sent_at: new Date().toISOString(),
       } as Lead;
       rows = rows.map((row) => (row.id === saved.id ? saved : row));
-      return json({ lead: saved });
+      return json({ lead: saved, results: textSuccessResults ?? undefined });
     }
     if (init?.method === "PATCH") {
       const body = JSON.parse(String(init.body)) as { id: string; status: LeadStatus; notes: string; followUp: string };
@@ -493,5 +495,63 @@ describe("text them the info", () => {
     }
     expect(seen.fr).toBe("Envoyer un texto | Ils ont dit oui pour un texto | Site web · Site + Réservation · Réceptionniste IA · Tout | Leur texter l'info");
     expect(seen.es).toBe("Enviar SMS | Dijeron que sí a un texto | Sitio web · Sitio + Reservas · Recepcionista IA · Todo | Enviarles la info por texto");
+  });
+
+  it("pre-fills Send to with the lead phone, parses chips, validates bad/max-3 numbers, and sends multiple numbers", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new", phone: "4035550100" })];
+    await shown();
+    const card = openFirstCard();
+    openSmsBox(card);
+
+    const sendTo = card.querySelector("[data-field=send-to]") as HTMLInputElement;
+    expect(sendTo.value).toBe("4035550100");
+    expect(card.textContent).toContain("Ask for a cell number if this is a landline. Separate several with commas.");
+    expect([...card.querySelectorAll("[data-role=phone-chips] li")].map((el) => el.textContent)).toEqual(["(403) 555-0100"]);
+
+    act(() => {
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+
+    // Replace with two comma-separated numbers
+    setControl(sendTo, "403-555-0100, +1 587 555 0144");
+    expect([...card.querySelectorAll("[data-role=phone-chips] li")].map((el) => el.textContent)).toEqual([
+      "(403) 555-0100",
+      "(587) 555-0144",
+    ]);
+    expect(textButton(card).disabled).toBe(false);
+
+    // Bad number shows per-number error and disables Send
+    setControl(sendTo, "403-555-0100, 1234");
+    expect(card.querySelector("[data-role=phone-errors]")?.textContent).toContain("1234");
+    expect(textButton(card).disabled).toBe(true);
+
+    // More than 3 numbers shows max-3 error and disables Send
+    setControl(sendTo, "403-555-0101, 403-555-0102, 403-555-0103, 403-555-0104");
+    expect(card.querySelector("[data-role=phone-errors]")?.textContent).toContain("Up to 3 numbers");
+    expect(textButton(card).disabled).toBe(true);
+
+    // Back to two valid numbers and simulate partial failure response
+    setControl(sendTo, "403-555-0100, 587-555-0144");
+    textSuccessResults = [
+      { to: "+14035550100", display: "(403) 555-0100", status: "sms_failed", error: "sms_failed" },
+      { to: "+15875550144", display: "(587) 555-0144", status: "sent", sid: "ok-2" },
+    ];
+    await act(async () => {
+      textButton(card).click();
+    });
+    for (let i = 0; i < 8; i += 1) {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+    expect(textPosts[0]).toMatchObject({
+      id: "ada",
+      consent: true,
+      to: ["+14035550100", "+15875550144"],
+    });
+    expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("(403) 555-0100");
+    expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("Can't get texts");
+    expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("(587) 555-0144");
+    expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("Sent ✓");
   });
 });
