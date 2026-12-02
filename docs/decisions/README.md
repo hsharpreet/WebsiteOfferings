@@ -15,5 +15,6 @@
 | 0021 | Prices of 19 Nov 2026: CHRISTMAS = 60% off a prepaid year; texts $5 per 100; team members |
 | 0022 | Whole-dollar prices ($500 / $1,000 / $1,500 setup; $50 / $130 / $400 a month); renew the year at 30% off; no AI price lock |
 | 0023 | Remove the 5-year website price lock (year 1 60% off, year 2 30% off, then regular) |
+| 0028 | Two Christmas codes: CHRISTMAS50 (50% off monthly, 12 mo, cancel anytime) and CHRISTMAS60 / CHRISTMAS (60% off prepaid year) |
 
 New decision: copy the format, 10 lines max, add a row here.

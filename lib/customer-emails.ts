@@ -4,7 +4,7 @@
  */
 import { orderedKinds, type SignupRecord } from "@/lib/signup-notify";
 import { requestNumber } from "@/lib/signup-sms";
-import { AI_RECEPTIONIST as AI, CANCEL, CHRISTMAS_PREPAID_MONTHS, PRICING } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, CANCEL, CHRISTMAS_PREPAID_MONTHS, PRICING, PROMO_CODES, matchPromoCodeWord } from "@/lib/pricing";
 
 const SIGN_OFF = [
   "",
@@ -23,11 +23,12 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
   // Only an order that names the AI and no website is AI-only; anything unrecognised gets the website text.
   const website = kinds.website || !kinds.ai;
   const hasAI = kinds.ai;
-  const christmas = record.code === "CHRISTMAS";
+  const promo = matchPromoCodeWord(record.code);
+  const codeLabel = record.code.trim() || promo?.code || "";
   const aiMinutesLine = !hasAI
     ? ""
-    : christmas
-      ? `Included AI minutes: ${AI.baseMinutes} minutes a month + ${AI.bonusMinutes} bonus minutes with CHRISTMAS (${AI.baseMinutes + AI.bonusMinutes} minutes a month).`
+    : promo
+      ? `Included AI minutes: ${AI.baseMinutes} minutes a month + ${AI.bonusMinutes} bonus minutes with ${codeLabel} (${AI.baseMinutes + AI.bonusMinutes} minutes a month).`
       : `Included AI minutes: ${AI.baseMinutes} minutes a month.`;
   const detailsUrl = `${appUrl}/onboarding?session_id=${encodeURIComponent(record.stripe_session)}`;
   const lines = [
@@ -41,8 +42,10 @@ export function buildWelcomeEmail(record: SignupRecord, appUrl: string): { subje
     `Paid today: ${record.paid_today}`,
     record.first_monthly_charge
       ? kinds.prepaid
-        ? `Today you paid your setup and your first ${CHRISTMAS_PREPAID_MONTHS} months (the CHRISTMAS prepaid year). Your first monthly charge, at the regular price: ${record.first_monthly_charge}. Changed your mind? Cancel within ${CANCEL.days} days and we refund you in full.`
-        : `Today you paid your first-month fee (setup and your first month). Your next monthly charge: ${record.first_monthly_charge}. Changed your mind? Cancel within ${CANCEL.days} days and we refund you in full.`
+        ? `Today you paid your setup and your first ${CHRISTMAS_PREPAID_MONTHS} months (the ${codeLabel || PROMO_CODES.prepaid} prepaid year, ${PRICING.prepaidOffPercent}% off). Your first monthly charge, at the regular price: ${record.first_monthly_charge}. Changed your mind? Cancel within ${CANCEL.days} days and we refund you in full.`
+        : promo?.kind === "monthly_50"
+          ? `Today you paid ${PRICING.monthlyOffPercent}% off your setup and your first month (${codeLabel}). Your next monthly charge (${PRICING.monthlyOffPercent}% off for your first ${PRICING.promoMonths} months, cancel anytime; then regular price): ${record.first_monthly_charge}. Changed your mind? Cancel within ${CANCEL.days} days and we refund you in full.`
+          : `Today you paid your setup and your first month. Your next monthly charge: ${record.first_monthly_charge}. Changed your mind? Cancel within ${CANCEL.days} days and we refund you in full.`
       : "",
     "Your receipt comes in a separate email from our payment provider, Stripe. It may show \"Link\" as the sender. On your card statement the charge has BOOKFRONT in its name.",
     "",

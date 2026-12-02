@@ -1,5 +1,5 @@
 import { requestNumber } from "@/lib/signup-sms";
-import { AI_RECEPTIONIST as AI, TEAM_MEMBERS, clampTeamMembers } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, PROMO_CODES, TEAM_MEMBERS, clampTeamMembers, matchPromoCodeWord } from "@/lib/pricing";
 
 /**
  * Extra team members paid for in a booking-plan checkout session (metadata `team_members`).
@@ -136,7 +136,7 @@ export function buildSignupRecord(session: PaidSession): SignupRecord {
     instagram: m.instagram ?? "",
     tax_info: m.tax_info ?? "",
     referrer: m.referrer ?? "",
-    code: m.christmas === "yes" ? "CHRISTMAS" : "",
+    code: (m.promo_code ?? "").trim() || (m.christmas === "yes" ? PROMO_CODES.legacyPrepaid : ""),
     paid_today: `${((session.amount_total ?? 0) / 100).toFixed(2)} ${(session.currency ?? "cad").toUpperCase()}`,
     // Since ADR 0021 the checkout records the date (month 13 for a CHRISTMAS prepaid year). Checkouts
     // before 2026-11-17 had a trial; between then and ADR 0021 the first month was paid today.
@@ -198,10 +198,11 @@ export function signupLines(record: SignupRecord): string[] {
 export function buildSignupEmail(record: SignupRecord): { subject: string; text: string } {
   const test = record.mode === "test" ? "[TEST] " : "";
   const hasAI = orderedKinds(record.ordered).ai;
+  const promo = matchPromoCodeWord(record.code);
   const aiMinutesLine = !hasAI
     ? []
-    : record.code === "CHRISTMAS"
-      ? [`AI minutes: ${AI.baseMinutes} + ${AI.bonusMinutes} bonus with CHRISTMAS (${AI.baseMinutes + AI.bonusMinutes} min/mo)`]
+    : promo
+      ? [`AI minutes: ${AI.baseMinutes} + ${AI.bonusMinutes} bonus with ${record.code.trim() || promo.code} (${AI.baseMinutes + AI.bonusMinutes} min/mo)`]
       : [`AI minutes: ${AI.baseMinutes} min/mo`];
   return {
     subject: customerSubject(record),

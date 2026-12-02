@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/types";
-import { CANCEL, CHRISTMAS_PREPAID_MONTHS, EXTRAS, PRICING, money } from "@/lib/pricing";
+import { CANCEL, CHRISTMAS_PREPAID_MONTHS, EXTRAS, PRICING, PROMO_CODES, money } from "@/lib/pricing";
 
 /** Copy for /support and the payment success page (/request/success), EN/FR/ES (2026-11-18). */
 const en = {
@@ -35,7 +35,7 @@ const en = {
   privacy: "Privacy Policy",
   success: {
     title: "Payment received — thank you!",
-    body: `Your payment is through and your receipt is on its way by email. Next, tell us your business details, team, hours, services and prices so we can start: it is ready ${PRICING.standardDaysMin} to ${PRICING.standardDaysMax} business days after we have them. Your monthly fee starts one month from today, on the same card; if you paid for the year with CHRISTMAS, it starts in month ${CHRISTMAS_PREPAID_MONTHS + 1}. Changed your mind? Cancel within ${CANCEL.days} days for a full refund, setup included.`,
+    body: `Your payment is through and your receipt is on its way by email. Next, tell us your business details, team, hours, services and prices so we can start: it is ready ${PRICING.standardDaysMin} to ${PRICING.standardDaysMax} business days after we have them. Your monthly fee starts one month from today, on the same card (50% off for your first 12 months with ${PROMO_CODES.monthly}); if you paid for the year up front with ${PROMO_CODES.prepaid}, regular monthly billing starts in month ${CHRISTMAS_PREPAID_MONTHS + 1}. Changed your mind? Cancel within ${CANCEL.days} days for a full refund, setup included.`,
     details: "Add my details →",
     demo: "See a demo while you wait",
   },
@@ -76,7 +76,7 @@ const fr: SupportCopy = {
   privacy: "Politique de confidentialité",
   success: {
     title: "Paiement reçu, merci!",
-    body: `Votre paiement est passé et votre reçu arrive par courriel. Ensuite, donnez-nous les renseignements de votre commerce, votre équipe, vos heures, vos services et vos prix pour que nous commencions : c'est prêt ${PRICING.standardDaysMin} à ${PRICING.standardDaysMax} jours ouvrables après les avoir reçus. Vos frais mensuels commencent dans un mois, sur la même carte; si vous avez payé l'année avec CHRISTMAS, ils commencent au ${CHRISTMAS_PREPAID_MONTHS + 1}e mois. Vous changez d'idée? Annulez dans les ${CANCEL.days} jours pour un remboursement complet, mise en place comprise.`,
+    body: `Votre paiement est passé et votre reçu arrive par courriel. Ensuite, donnez-nous les renseignements de votre commerce, votre équipe, vos heures, vos services et vos prix pour que nous commencions : c'est prêt ${PRICING.standardDaysMin} à ${PRICING.standardDaysMax} jours ouvrables après les avoir reçus. Vos frais mensuels commencent dans un mois, sur la même carte (50 % de rabais pendant vos 12 premiers mois avec ${PROMO_CODES.monthly}); si vous avez payé l'année d'avance avec ${PROMO_CODES.prepaid}, la facturation mensuelle régulière commence au ${CHRISTMAS_PREPAID_MONTHS + 1}e mois. Vous changez d'idée? Annulez dans les ${CANCEL.days} jours pour un remboursement complet, mise en place comprise.`,
     details: "Ajouter mes renseignements →",
     demo: "Voir une démo en attendant",
   },
@@ -115,7 +115,7 @@ const es: SupportCopy = {
   privacy: "Política de privacidad",
   success: {
     title: "Pago recibido, ¡gracias!",
-    body: `Su pago está hecho y su recibo llega por correo. Ahora díganos los datos de su negocio, su equipo, horarios, servicios y precios para empezar: queda listo de ${PRICING.standardDaysMin} a ${PRICING.standardDaysMax} días hábiles después de tenerlos. Su mensualidad empieza en un mes, con la misma tarjeta; si pagó el año con CHRISTMAS, empieza en el mes ${CHRISTMAS_PREPAID_MONTHS + 1}. ¿Cambió de idea? Cancele dentro de ${CANCEL.days} días para un reembolso completo, configuración incluida.`,
+    body: `Su pago está hecho y su recibo llega por correo. Ahora díganos los datos de su negocio, su equipo, horarios, servicios y precios para empezar: queda listo de ${PRICING.standardDaysMin} a ${PRICING.standardDaysMax} días hábiles después de tenerlos. Su mensualidad empieza en un mes, con la misma tarjeta (50% de descuento en sus primeros 12 meses con ${PROMO_CODES.monthly}); si pagó el año por adelantado con ${PROMO_CODES.prepaid}, la mensualidad regular empieza en el mes ${CHRISTMAS_PREPAID_MONTHS + 1}. ¿Cambió de idea? Cancele dentro de ${CANCEL.days} días para un reembolso completo, configuración incluida.`,
     details: "Agregar mis datos →",
     demo: "Ver una demo mientras espera",
   },

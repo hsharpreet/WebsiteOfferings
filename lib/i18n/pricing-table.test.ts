@@ -84,11 +84,11 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     expect(en.minutes(AI_RECEPTIONIST.baseMinutes, AI_RECEPTIONIST.bonusMinutes)).toBe("200 included, +100 bonus with code");
   });
 
-  it("mentions CHRISTMAS once on /pricing (the promo line) and never in /pricing intro, packs note, or extras", () => {
+  it("mentions CHRISTMAS50 and CHRISTMAS60 in the /pricing promo line and never in /pricing intro, packs note, or extras", () => {
     for (const l of LOCALES) {
       const c = pricingTableCopy[l];
-      const promo = `${c.promoPrefix}${c.promoCode}${c.promoSuffix(PRICING.launchOffPercent, 12)}`;
-      expect(promo.match(/CHRISTMAS/gi)).toHaveLength(1);
+      expect(c.promoCodeMonthly).toBe("CHRISTMAS50");
+      expect(c.promoCodePrepaid).toBe("CHRISTMAS60");
       expect(c.minutes(AI_RECEPTIONIST.baseMinutes, AI_RECEPTIONIST.bonusMinutes)).not.toMatch(/CHRISTMAS/i);
       expect(c.offerEnds("December 31, 2026")).not.toMatch(/CHRISTMAS/i);
       expect(c.packsNote).not.toMatch(/CHRISTMAS/i);
@@ -206,24 +206,25 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
   });
 });
 
-describe("no prices outside /pricing (WEB-049 step 8, WEB-071)", () => {
-  it("Home says 'Websites from $20/mo with CHRISTMAS' and 'Paid for the year; $50/mo after' in EN/FR/ES", () => {
+describe("no prices outside /pricing (WEB-049 step 8, WEB-071, WEB-114)", () => {
+  it("Home says 'Websites from $25/mo, cancel anytime' and names both CHRISTMAS50 and CHRISTMAS60 in EN/FR/ES", () => {
     const home = pagesCopy.en.home as unknown as Record<string, unknown>;
     // Plain-string copy on Home carries no dollar amounts (teaser & note are functions fed from lib/pricing).
     expect(JSON.stringify(home).match(/\$\s?\d/g) ?? []).toEqual([]);
-    expect(pagesCopy.en.home.offer.teaser("$20")).toBe("Websites from $20/mo with CHRISTMAS");
-    expect(pagesCopy.en.home.offer.teaserNote("$50", "December 31, 2026")).toContain("Paid for the year; $50/mo after");
-    expect(pagesCopy.en.home.mobileBar("$20")).toContain("with CHRISTMAS");
-    expect(pagesCopy.en.home.mobileBarSub("$50")).toBe("Paid for the year; $50/mo after");
+    expect(pagesCopy.en.home.offer.teaser("$25")).toBe("Websites from $25/mo, cancel anytime");
+    expect(pagesCopy.en.home.offer.teaserNote("$50", "December 31, 2026")).toContain("$50/mo after 12 months");
+    expect(pagesCopy.en.home.mobileBar("$25")).toContain("cancel anytime");
+    expect(pagesCopy.en.home.mobileBarSub("$50")).toContain("CHRISTMAS50");
+    expect(pagesCopy.en.home.mobileBarSub("$50")).toContain("CHRISTMAS60");
 
-    expect(pagesCopy.fr.home.offer.teaser("20 $")).toBe("Sites web dès 20 $/mois avec CHRISTMAS");
-    expect(pagesCopy.fr.home.offer.teaserNote("50 $", "31 décembre 2026")).toContain("Payé pour l'année; 50 $/mois ensuite");
-    expect(pagesCopy.fr.home.mobileBar("20 $")).toContain("avec CHRISTMAS");
-    expect(pagesCopy.fr.home.mobileBarSub("50 $")).toBe("Payé pour l'année; 50 $/mois ensuite");
+    expect(pagesCopy.fr.home.offer.teaser("25 $")).toBe("Sites web dès 25 $/mois, annulez en tout temps");
+    expect(pagesCopy.fr.home.offer.teaserNote("50 $", "31 décembre 2026")).toContain("50 $/mois");
+    expect(pagesCopy.fr.home.mobileBar("25 $")).toContain("25 $/mois");
+    expect(pagesCopy.fr.home.mobileBarSub("50 $")).toContain("CHRISTMAS50");
 
-    expect(pagesCopy.es.home.offer.teaser("$20")).toBe("Sitios web desde $20/mes con CHRISTMAS");
-    expect(pagesCopy.es.home.offer.teaserNote("$50", "31 de diciembre de 2026")).toContain("Pagado por el año; $50/mes después");
-    expect(pagesCopy.es.home.mobileBar("$20")).toContain("con CHRISTMAS");
-    expect(pagesCopy.es.home.mobileBarSub("$50")).toBe("Pagado por el año; $50/mes después");
+    expect(pagesCopy.es.home.offer.teaser("$25")).toBe("Sitios web desde $25/mes, cancele cuando quiera");
+    expect(pagesCopy.es.home.offer.teaserNote("$50", "31 de diciembre de 2026")).toContain("$50/mes");
+    expect(pagesCopy.es.home.mobileBar("$25")).toContain("cancele cuando quiera");
+    expect(pagesCopy.es.home.mobileBarSub("$50")).toContain("CHRISTMAS50");
   });
 });

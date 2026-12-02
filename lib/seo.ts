@@ -201,7 +201,7 @@ function pageCopy(path: PublicPath): PageCopy {
     case "/offer":
       return {
         title: "Christmas offer terms — Bookfront",
-        description: "Who can use the code CHRISTMAS, what it covers for a Bookfront plan, how to apply it, and when the offer ends.",
+        description: "Who can use CHRISTMAS50 (50% off monthly) and CHRISTMAS60 (60% off prepaid year), what they cover, how to apply them, and when the offer ends.",
       };
     case "/demos":
       return {

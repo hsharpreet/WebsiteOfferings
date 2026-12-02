@@ -100,7 +100,7 @@ export function buildCustomerSummary(
   const specs = inferPlanSpecs(rec);
   const phone = normalisePhone(rec.phone ?? "") ?? (rec.phone ?? "").trim();
   const smsOptedOut = Boolean(phone && optedOutPhones.has(phone));
-  const { status, tone } = deriveCustomerStatus(stripe, onboardingReceived, specs.christmas);
+  const { status, tone } = deriveCustomerStatus(stripe, onboardingReceived, specs.billingMode === "prepaid_year");
   const paidTodayCad = parsePaidTodayCad(rec.paid_today);
 
   const canceled = isCanceledStripeStatus(stripe.subscriptionStatus);
@@ -125,7 +125,11 @@ export function buildCustomerSummary(
     nextChargeDate: stripe.nextChargeDate ?? nextChargeFallback,
     nextChargeAmountCad:
       stripe.nextChargeAmountCad ??
-      (nextChargeFallback && !canceled ? specs.monthlyRegularCad : null),
+      (nextChargeFallback && !canceled
+        ? specs.billingMode === "prepaid_year"
+          ? specs.monthlyRegularCad
+          : specs.monthlyPayableCad
+        : null),
   };
 
   return {
@@ -138,6 +142,7 @@ export function buildCustomerSummary(
     phone: (rec.phone ?? "").trim(),
     planDisplay: normalizePlanName(rec.ordered),
     code: (rec.code ?? "").trim(),
+    billingMode: specs.billingMode,
     status,
     statusTone: tone,
     signupDate,
@@ -224,12 +229,13 @@ export function buildCustomerTimeline(args: {
   const rec = row.record ?? {};
   const events: TimelineEvent[] = [];
 
+  const billingLabel = summary.billingMode === "prepaid_year" ? "Prepaid year" : "Monthly";
   events.push({
     id: `order:${row.id}`,
     at: row.created_at,
     kind: "order",
     title: `Signed up (${summary.requestNumber})`,
-    detail: `${summary.planDisplay}${summary.code ? ` · Code: ${summary.code}` : ""}`,
+    detail: `${summary.planDisplay} · ${billingLabel}${summary.code ? ` · Code: ${summary.code}` : ""}`,
     meta: rec.paid_today ? `Paid today: ${rec.paid_today}` : undefined,
     ok: true,
     url: summary.stripe.dashboardCustomerUrl ?? undefined,

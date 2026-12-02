@@ -196,13 +196,14 @@ export function calculateRefund(input: RefundInput): RefundResult {
     return invalidResult("Cancel date cannot be before the order date.");
   }
 
-  const prepaidMonths = Math.max(1, Math.floor(nonNeg(input.prepaidMonths) || 1));
-  const periodEndDate = addCalendarMonths(periodStartIso, prepaidMonths);
-  const periodEndMs = parseIsoDate(periodEndDate) ?? periodStartMs + MS_PER_DAY;
-  const totalPeriodDays = Math.max(1, Math.round((periodEndMs - periodStartMs) / MS_PER_DAY));
+  const hasPrepaidPeriod = input.prepaidMonths > 0;
+  const prepaidMonths = hasPrepaidPeriod ? Math.floor(nonNeg(input.prepaidMonths)) : 0;
+  const periodEndDate = hasPrepaidPeriod ? addCalendarMonths(periodStartIso, prepaidMonths) : periodStartIso;
+  const periodEndMs = hasPrepaidPeriod ? (parseIsoDate(periodEndDate) ?? periodStartMs + MS_PER_DAY) : periodStartMs;
+  const totalPeriodDays = hasPrepaidPeriod ? Math.max(1, Math.round((periodEndMs - periodStartMs) / MS_PER_DAY)) : 0;
   const rawPeriodUsed = Math.round((cancelMs - periodStartMs) / MS_PER_DAY);
-  const usedPeriodDays = Math.max(0, Math.min(totalPeriodDays, rawPeriodUsed));
-  const unusedPeriodDays = totalPeriodDays - usedPeriodDays;
+  const usedPeriodDays = hasPrepaidPeriod ? Math.max(0, Math.min(totalPeriodDays, rawPeriodUsed)) : 0;
+  const unusedPeriodDays = hasPrepaidPeriod ? totalPeriodDays - usedPeriodDays : 0;
 
   const setupPaid = round2(nonNeg(input.setupPaid));
   const priorityPaid = round2(nonNeg(input.priorityPaid));
@@ -261,10 +262,10 @@ export function calculateRefund(input: RefundInput): RefundResult {
       });
     }
     if (prepaidPaid > 0) {
-      const spanLabel = prepaidMonths === 1 ? "First month" : `${prepaidMonths} prepaid months`;
+      const spanLabel = prepaidMonths <= 1 ? "First month" : `${prepaidMonths} prepaid months`;
       lines.push({
         label: `${spanLabel} refunded`,
-        detail: "100% of prepaid plan fees",
+        detail: prepaidMonths === 0 ? "100% of first monthly payment" : "100% of prepaid plan fees",
         amount: prepaidPaid,
         kind: "credit",
       });
@@ -337,7 +338,7 @@ export function calculateRefund(input: RefundInput): RefundResult {
   const priorityRefunded = priorityPaid > 0 && !priorityWorkStarted ? priorityPaid : 0;
   const priorityKept = round2(priorityPaid - priorityRefunded);
   const proratedPrepaid =
-    prepaidPaid > 0 && unusedPeriodDays > 0
+    hasPrepaidPeriod && prepaidPaid > 0 && unusedPeriodDays > 0
       ? round2((prepaidPaid * unusedPeriodDays) / totalPeriodDays)
       : 0;
 
@@ -355,7 +356,9 @@ export function calculateRefund(input: RefundInput): RefundResult {
 
   lines.push({
     label: `After ${CANCEL.days}-day window`,
-    detail: `Day ${daysElapsed} from order (${input.orderDate} → ${input.cancelDate}): setup fee kept, unused prepaid days refunded.`,
+    detail: hasPrepaidPeriod
+      ? `Day ${daysElapsed} from order (${input.orderDate} → ${input.cancelDate}): setup fee kept, unused prepaid days refunded.`
+      : `Day ${daysElapsed} from order (${input.orderDate} → ${input.cancelDate}): monthly plan (nothing prepaid ahead), setup fee kept.`,
     amount: 0,
     kind: "info",
   });
@@ -389,7 +392,14 @@ export function calculateRefund(input: RefundInput): RefundResult {
     }
   }
 
-  if (prepaidPaid > 0) {
+  if (!hasPrepaidPeriod) {
+    lines.push({
+      label: "Monthly billing (nothing prepaid)",
+      detail: "No prepaid balance to prorate after 7 days; cancel the monthly subscription in Stripe before the next billing date.",
+      amount: 0,
+      kind: "info",
+    });
+  } else if (prepaidPaid > 0) {
     const approxMonths =
       prepaidMonths > 1 ? ` (~${((unusedPeriodDays / totalPeriodDays) * prepaidMonths).toFixed(1)} of ${prepaidMonths} mo)` : "";
     lines.push({

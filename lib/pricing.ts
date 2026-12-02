@@ -17,17 +17,22 @@
  * WITHOUT a code: setup + the first month are paid on the day of the order, then monthly from one
  * month later. Cancel anytime.
  *
- * WITH the code CHRISTMAS (to 31 Dec 2026, first 100 businesses): only as a PREPAID YEAR. Today =
- * 40% of setup fees + 12 x 40% of discounted monthly items (plus any non-discounted extras like
- * priority build at $249 and .ca domain from $5/mo). From month 13 the regular monthly prices are
- * billed monthly. There is no discount for monthly payers. CHRISTMAS applies to setup + plan
- * monthly fees only, never to packs, priority build, or .ca domains.
+ * WITH a Christmas code (to 31 Dec 2026, first 100 businesses; D-024, WEB-114):
+ * - CHRISTMAS50 (monthly, cancel anytime): 50% off setup + 50% off monthly for the first 12 months,
+ *   then regular monthly from month 13 (or renew a year up front at 30% off). Today = 50% of setup +
+ *   50% of month 1 (+ non-discounted extras like priority build at $249 and .ca domain at $5/mo).
+ * - CHRISTMAS60 (and legacy CHRISTMAS, prepaid year): 60% off setup + 12 prepaid months at 60% off.
+ *   Today = 40% of setup + 12 x 40% of discounted monthly items (+ non-discounted extras). Regular
+ *   monthly from month 13 (or renew a year up front at 30% off).
+ * Both codes apply to setup + plan monthly fees only (never packs, priority build, or .ca domains)
+ * and include the +100 bonus AI minutes (300/mo total) on AI plans.
  *
- * Cancelling (ADR 0021, updated 2026-11-24): within 7 days of the order, a full refund of everything
+ * Cancelling (ADR 0021, updated 2026-12-02): within 7 days of the order, a full refund of everything
  * paid (setup included, on every plan), less use over 100 AI minutes ($0.35/min) or 100 texts
- * ($0.05 each). After 7 days: cancel anytime (no lock-in, even on a prepaid year). We charge up to
- * the cancel day and refund the unused prepaid time; the setup fee is kept. Refunds are done by
- * hand in Stripe.
+ * ($0.05 each). After 7 days: cancel anytime (no lock-in, even on a prepaid year). On a prepaid year
+ * (CHRISTMAS60) we charge up to the cancel day and refund the unused prepaid time; on a monthly plan
+ * (regular or CHRISTMAS50) there is nothing prepaid ahead to prorate; the setup fee is kept.
+ * Refunds are done by hand in Stripe.
  */
 
 /** Wording for anything with no listed price (premium AI model, custom agents, animated design). */
@@ -42,9 +47,66 @@ export const PACKS = {
   minutes: { size: 100, price: 29 },
 } as const;
 
-/** Price with the 60% CHRISTMAS discount, rounded to the cent the way Stripe rounds it. */
-export function launchPrice(regular: number): number {
-  return Math.round(regular * 40) / 100;
+/**
+ * Active promo code names (D-024, WEB-114). Change these strings in one place to rename the offer
+ * (for example NEWYEAR50 / NEWYEAR60 after 31 December 2026).
+ */
+export const PROMO_CODES = {
+  /** 50% off setup + first 12 monthly payments, cancel anytime (no annual prepayment). */
+  monthly: "CHRISTMAS50",
+  /** 60% off setup + 12 prepaid months up front, cancel anytime with prorated refund. */
+  prepaid: "CHRISTMAS60",
+  /** Legacy alias kept working so anything already printed or said still applies the 60% prepaid year. */
+  legacyPrepaid: "CHRISTMAS",
+} as const;
+
+export type PromoCodeId = typeof PROMO_CODES.monthly | typeof PROMO_CODES.prepaid;
+export type PromoKind = "monthly_50" | "prepaid_60";
+
+export interface PromoOffer {
+  /** Canonical code stored on orders and shown in UI ("CHRISTMAS50" or "CHRISTMAS60"). */
+  code: PromoCodeId;
+  kind: PromoKind;
+  /** Discount percent on setup + plan monthly fees (50 or 60). */
+  offPercent: 50 | 60;
+  /** True when 12 months are paid up front today; false when billed monthly. */
+  prepaid: boolean;
+  /** Discounted months (12 for both offers). */
+  months: number;
+}
+
+export const PROMO_OFFERS: Record<PromoCodeId, PromoOffer> = {
+  [PROMO_CODES.monthly]: {
+    code: PROMO_CODES.monthly,
+    kind: "monthly_50",
+    offPercent: 50,
+    prepaid: false,
+    months: 12,
+  },
+  [PROMO_CODES.prepaid]: {
+    code: PROMO_CODES.prepaid,
+    kind: "prepaid_60",
+    offPercent: 60,
+    prepaid: true,
+    months: 12,
+  },
+};
+
+/** Every accepted promo word (canonical + legacy alias), used for cap counting and validation. */
+export const ALL_PROMO_WORDS: readonly string[] = [
+  PROMO_CODES.monthly,
+  PROMO_CODES.prepaid,
+  PROMO_CODES.legacyPrepaid,
+];
+
+/** Price with a promo discount (default 60% for CHRISTMAS60; pass 50 for CHRISTMAS50), rounded to the cent the way Stripe rounds it. */
+export function launchPrice(regular: number, offPercent: 50 | 60 = 60): number {
+  return Math.round(regular * (100 - offPercent)) / 100;
+}
+
+/** Price with the 50% monthly CHRISTMAS50 discount, rounded to the cent. */
+export function monthlyPromoPrice(regular: number): number {
+  return launchPrice(regular, 50);
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -59,24 +121,33 @@ export const MAILING_ADDRESS: string = "10 Rue D'Edimbourg, Laval, QC H7M 1M9";
 export const PRICING = {
   /** Custom Website + Booking: one-time setup ($1,000). */
   setupRegular: 1000,
-  setupLaunch: launchPrice(1000),
+  setupMonthlyPromo: launchPrice(1000, 50),
+  setupLaunch: launchPrice(1000, 60),
   /** Custom Website + Booking: booking, reminders, 500 texts a month ($130, ADR 0022: whole dollars). */
   monthlyRegular: 130,
-  monthlyLaunch: launchPrice(130),
+  monthlyMonthlyPromo: launchPrice(130, 50),
+  monthlyLaunch: launchPrice(130, 60),
   /** Custom Website (no booking): one-time setup ($500). */
   basicSetupRegular: 500,
-  basicSetupLaunch: launchPrice(500),
+  basicSetupMonthlyPromo: launchPrice(500, 50),
+  basicSetupLaunch: launchPrice(500, 60),
   /** Custom Website: the site, hosting, security and 1 small edit a month (D-014). No booking; larger or extra changes are paid. */
   basicMonthlyRegular: 50,
-  basicMonthlyLaunch: launchPrice(50),
-  /** Priority build: flat one-time fee, never discounted by CHRISTMAS. */
+  basicMonthlyMonthlyPromo: launchPrice(50, 50),
+  basicMonthlyLaunch: launchPrice(50, 60),
+  /** Priority build: flat one-time fee, never discounted by promo codes. */
   priorityFee: 249,
   /** Standard delivery is a range, counted from the day we have the customer's details. */
   standardDaysMin: 5,
   standardDaysMax: 10,
   priorityDays: 2,
+  /** 50% off monthly (CHRISTMAS50) vs 60% off prepaid year (CHRISTMAS60). */
+  monthlyOffPercent: 50,
+  prepaidOffPercent: 60,
   launchOffPercent: 60,
-  /** Months prepaid with CHRISTMAS (ADR 0021): the code only applies to a prepaid year. */
+  /** Discounted months for both CHRISTMAS50 (billed monthly) and CHRISTMAS60 (prepaid up front). */
+  promoMonths: 12,
+  /** Months prepaid with CHRISTMAS60 (and legacy CHRISTMAS). */
   launchMonths: 12,
   referralOffPercent: 15,
   /** Harry's direct line, shown in the Contact us section (WEB-046). One place to change it. */
@@ -151,15 +222,18 @@ export const FIRST_MONTH = {
 export const AI_RECEPTIONIST = {
   /** AI receptionist alone, monthly. */
   regularMonthly: 400,
-  launchMonthly: launchPrice(400),
+  monthlyPromoMonthly: launchPrice(400, 50),
+  launchMonthly: launchPrice(400, 60),
   /** 10% off the AI monthly fee when it is ordered together with a website. */
   bundleOffPercent: 10,
   /** AI monthly with a website (10% off). */
   bundleMonthly: 360,
-  bundleLaunchMonthly: launchPrice(360),
+  bundleMonthlyPromo: launchPrice(360, 50),
+  bundleLaunchMonthly: launchPrice(360, 60),
   /** AI setup when ordered alone. */
   setupFee: 1500,
-  setupLaunch: launchPrice(1500),
+  setupMonthlyPromo: launchPrice(1500, 50),
+  setupLaunch: launchPrice(1500, 60),
   /** AI setup line with the Custom Website: $1,800 combined - $500 website setup. */
   setupWithBasic: 1300,
   /** AI setup line with the booking website: $2,250 combined - $1,000 website setup. */
@@ -239,10 +313,12 @@ export const TEAM_MEMBERS = {
   maxExtra: 20,
   /** One-time setup per extra member. */
   setupFee: 50,
-  setupLaunch: launchPrice(50),
+  setupMonthlyPromo: launchPrice(50, 50),
+  setupLaunch: launchPrice(50, 60),
   /** Monthly fee per extra member. */
   monthly: 20,
-  monthlyLaunch: launchPrice(20),
+  monthlyMonthlyPromo: launchPrice(20, 50),
+  monthlyLaunch: launchPrice(20, 60),
   /** Extra texts a month that come with each extra member. */
   textsEach: 300,
 } as const;
@@ -258,9 +334,11 @@ export const AI_BOOKING = {
   key: "ai_booking",
   name: "Phone bookings with text confirmations",
   setupFee: 500,
-  setupLaunch: launchPrice(500),
+  setupMonthlyPromo: launchPrice(500, 50),
+  setupLaunch: launchPrice(500, 60),
   monthly: 50,
-  monthlyLaunch: launchPrice(50),
+  monthlyMonthlyPromo: launchPrice(50, 50),
+  monthlyLaunch: launchPrice(50, 60),
   /** Texts a month included with the add-on. */
   texts: 500,
 } as const;
@@ -366,7 +444,7 @@ export interface QuoteInput {
   domain?: DomainChoice;
   /** Extra team members beyond the one included. Booking plan ("website") only; clamped to 0..20. */
   teamMembers?: number;
-  /** Promo code the customer typed. "CHRISTMAS" (any case) turns the order into a prepaid year. */
+  /** Promo code the customer typed. "CHRISTMAS50" = 50% off monthly; "CHRISTMAS60" or "CHRISTMAS" = 60% off prepaid year (any case). */
   code: string;
   /** Time of the quote (ms), for the offer's end date. Defaults to now. */
   now?: number;
@@ -424,29 +502,40 @@ export function isBaseQuoteLine(line: AnyQuoteLine): line is QuoteLine {
 
 export interface Quote {
   codeApplied: boolean;
-  /** 12 when CHRISTMAS is applied (prepaid year), 0 otherwise. */
+  /** Canonical applied promo code ("CHRISTMAS50" or "CHRISTMAS60"), or null when no valid code is applied. */
+  promoCode: PromoCodeId | null;
+  /** "monthly_50" for CHRISTMAS50, "prepaid_60" for CHRISTMAS60/CHRISTMAS, or null without a code. */
+  promoKind: PromoKind | null;
+  /** Active discount percentage (50, 60, or 0). */
+  discountPercent: 0 | 50 | 60;
+  /** 12 when CHRISTMAS60/CHRISTMAS is applied (prepaid year), 0 otherwise (including CHRISTMAS50 monthly). */
   prepaidMonths: number;
+  /** 12 when any promo code is applied (months 1-12 discounted), 0 without a code. */
+  discountedMonths: number;
   /** One-time parts only (setups, priority). */
   dueNowRegular: number;
   dueNowPayable: number;
   /**
-   * What is charged on the day of the order. Without the code: one-time parts + the first month.
-   * With CHRISTMAS: one-time parts + 12 prepaid months. `todayRegular` is the same span at list prices.
+   * What is charged on the day of the order. Without a code or with CHRISTMAS50: one-time parts +
+   * the first month. With CHRISTMAS60/CHRISTMAS: one-time parts + 12 prepaid months.
+   * `todayRegular` is the same span at list prices.
    */
   todayRegular: number;
   todayPayable: number;
   /** Monthly total at list prices. */
   monthlyRegular: number;
-  /** Monthly total per month: during the prepaid year with the code, else the regular monthly. */
+  /** Monthly total per month during the discounted first 12 months (with a code), else the regular monthly. */
   monthlyPayable: number;
-  /** Regular monthly total once the prepaid year is over (equals monthlyPayable without the code). */
+  /** Regular monthly total once the 12-month discount period is over (equals monthlyPayable without a code). */
   monthlyLater: number;
-  /** The 12 prepaid months in today's charge (0 without the code). */
+  /** The 12 prepaid months in today's charge (0 without a prepaid code). */
   prepaidPayable: number;
-  /** The same 12 months at list prices (0 without the code). */
+  /** The same 12 months at list prices (0 without a prepaid code). */
   prepaidRegular: number;
-  /** Months after the order when regular monthly billing first charges: 12 with the code, 1 without. */
+  /** Months after the order when the next monthly charge occurs: 12 with CHRISTMAS60 (prepaid year), 1 without or with CHRISTMAS50 (monthly). */
   monthlyStartsAfterMonths: number;
+  /** Months after the order when regular (full-price) monthly billing starts: 12 with either code, 1 without. */
+  regularMonthlyStartsAfterMonths: number;
   /** Setup + the first 12 months at list prices. */
   yearRegular: number;
   /** Setup + the first 12 months as this quote charges them. */
@@ -541,14 +630,29 @@ export function isCouponWord(code: string, word: string): boolean {
   return code.trim().toUpperCase() === word.trim().toUpperCase();
 }
 
-/** True for the code CHRISTMAS (any case) while the offer runs (WEB-030). */
-export function isChristmasCode(code: string, now: number = Date.now()): boolean {
-  return isCouponWord(code, "CHRISTMAS") && couponOpen(COUPON_ENDS_MS, now);
+/** Matches a known promo word regardless of expiry (CHRISTMAS50, CHRISTMAS60, or legacy CHRISTMAS). */
+export function matchPromoCodeWord(code: string): PromoOffer | null {
+  if (isCouponWord(code, PROMO_CODES.monthly)) return PROMO_OFFERS[PROMO_CODES.monthly];
+  if (isCouponWord(code, PROMO_CODES.prepaid) || isCouponWord(code, PROMO_CODES.legacyPrepaid)) {
+    return PROMO_OFFERS[PROMO_CODES.prepaid];
+  }
+  return null;
 }
 
-/** The word CHRISTMAS after the end. Any other word is not "ended". */
+/** Resolves an active promo code while the offer runs (returns null if unknown or expired). */
+export function resolvePromoCode(code: string, now: number = Date.now()): PromoOffer | null {
+  const offer = matchPromoCodeWord(code);
+  return offer && couponOpen(COUPON_ENDS_MS, now) ? offer : null;
+}
+
+/** True for any active Christmas code (CHRISTMAS50, CHRISTMAS60, or legacy CHRISTMAS) while the offer runs (WEB-030, WEB-114). */
+export function isChristmasCode(code: string, now: number = Date.now()): boolean {
+  return resolvePromoCode(code, now) !== null;
+}
+
+/** True for any Christmas code word (CHRISTMAS50, CHRISTMAS60, CHRISTMAS) after the offer has ended. Any other word is not "ended". */
 export function christmasCodeEnded(code: string, now: number = Date.now()): boolean {
-  return isCouponWord(code, "CHRISTMAS") && !couponOpen(COUPON_ENDS_MS, now);
+  return matchPromoCodeWord(code) !== null && !couponOpen(COUPON_ENDS_MS, now);
 }
 
 /** The offer bar and the pricing promo line. Hidden from COUPON_ENDS_MS onward. */
@@ -571,7 +675,8 @@ export function clampTeamMembers(n: unknown): number {
  * Referral pricing is applied by Harry after the referral is confirmed (ADR 0011).
  */
 export function computeQuote(input: QuoteInput): Quote {
-  const codeApplied = isChristmasCode(input.code, input.now);
+  const promo = resolvePromoCode(input.code, input.now);
+  const codeApplied = promo !== null;
   const plan: Plan = input.plan ?? "website";
   const withWebsite = hasWebsite(plan);
   const wantsAI = !withWebsite || input.addons.includes("ai_receptionist");
@@ -585,7 +690,7 @@ export function computeQuote(input: QuoteInput): Quote {
     key: key as QuoteKey,
     label,
     regular: round2(regular * quantity),
-    payable: round2((codeApplied && discounted ? launchPrice(base) : base) * quantity),
+    payable: round2((promo && discounted ? launchPrice(base, promo.offPercent) : base) * quantity),
     later: round2(base * quantity),
     quantity,
     discounted,
@@ -637,7 +742,8 @@ export function computeQuote(input: QuoteInput): Quote {
     if (aiBooking) monthlyLines.push(line("aiBookingMonthly", `${AI_BOOKING.name} (${AI_BOOKING.texts} texts a month)`, AI_BOOKING.monthly));
   }
 
-  const prepaidMonths = codeApplied ? CHRISTMAS_PREPAID_MONTHS : 0;
+  const prepaidMonths = promo?.prepaid ? promo.months : 0;
+  const discountedMonths = promo ? promo.months : 0;
   const dueNowRegular = sumLines(dueNowLines, "regular");
   const dueNowPayable = sumLines(dueNowLines, "payable");
   const monthlyRegular = sumLines(monthlyLines, "regular");
@@ -650,17 +756,22 @@ export function computeQuote(input: QuoteInput): Quote {
     (plan === "website" ? SMS_ALLOWANCE.included + teamMembers * SMS_ALLOWANCE.perMember : 0) + (aiBooking ? AI_BOOKING.texts : 0);
   return {
     codeApplied,
+    promoCode: promo?.code ?? null,
+    promoKind: promo?.kind ?? null,
+    discountPercent: promo?.offPercent ?? 0,
     prepaidMonths,
+    discountedMonths,
     dueNowRegular,
     dueNowPayable,
-    todayRegular: codeApplied ? round2(dueNowRegular + prepaidRegular) : round2(dueNowRegular + monthlyRegular),
-    todayPayable: codeApplied ? round2(dueNowPayable + prepaidPayable) : round2(dueNowPayable + monthlyPayable),
+    todayRegular: prepaidMonths > 0 ? round2(dueNowRegular + prepaidRegular) : round2(dueNowRegular + monthlyRegular),
+    todayPayable: prepaidMonths > 0 ? round2(dueNowPayable + prepaidPayable) : round2(dueNowPayable + monthlyPayable),
     monthlyRegular,
     monthlyPayable,
     monthlyLater: sumLines(monthlyLines, "later"),
     prepaidPayable,
     prepaidRegular,
-    monthlyStartsAfterMonths: codeApplied ? CHRISTMAS_PREPAID_MONTHS : 1,
+    monthlyStartsAfterMonths: prepaidMonths > 0 ? prepaidMonths : 1,
+    regularMonthlyStartsAfterMonths: discountedMonths > 0 ? discountedMonths : 1,
     yearRegular,
     yearPayable,
     yearSavings: round2(yearRegular - yearPayable),
@@ -674,19 +785,29 @@ export function computeQuote(input: QuoteInput): Quote {
   };
 }
 
-/** When regular monthly billing first charges for an order placed on `orderDate` (month 2, or month 13 with CHRISTMAS). */
+/** When the next monthly charge occurs for an order placed on `orderDate` (month 2 for monthly orders including CHRISTMAS50, or month 13 for CHRISTMAS60 prepaid year). */
 export function firstMonthlyCharge(quote: Pick<Quote, "monthlyStartsAfterMonths">, orderDate: Date = new Date()): Date {
   return monthsAfter(orderDate, quote.monthlyStartsAfterMonths);
 }
 
-/** Today's charge with CHRISTMAS for each plan on its own (setup + 12 prepaid months, 40%). */
+/** Today's charge with CHRISTMAS50 for each plan on its own (50% setup + 50% month 1, paid monthly). */
+export const MONTHLY_PROMO = {
+  /** Custom Website: 50% of $500 + 50% of $50 = $275. */
+  basic: computeQuote({ plan: "website_basic", addons: [], delivery: "standard", code: PROMO_CODES.monthly, now: 0 }).todayPayable,
+  /** Custom Website + Booking: 50% of $1,000 + 50% of $130 = $565. */
+  booking: computeQuote({ plan: "website", addons: [], delivery: "standard", code: PROMO_CODES.monthly, now: 0 }).todayPayable,
+  /** Custom AI Receptionist: 50% of $2,000 + 50% of $450 = $1,225. */
+  aiAlone: computeQuote({ plan: "ai_only", addons: [], delivery: "standard", code: PROMO_CODES.monthly, now: 0 }).todayPayable,
+} as const;
+
+/** Today's charge with CHRISTMAS60 (or legacy CHRISTMAS) for each plan on its own (setup + 12 prepaid months, 40%). */
 export const PREPAID_YEAR = {
-  /** Custom Website: 40% of $500 + 12 x 40% of $50. */
-  basic: computeQuote({ plan: "website_basic", addons: [], delivery: "standard", code: "CHRISTMAS", now: 0 }).todayPayable,
-  /** Custom Website + Booking: 40% of $1,000 + 12 x 40% of $130. */
-  booking: computeQuote({ plan: "website", addons: [], delivery: "standard", code: "CHRISTMAS", now: 0 }).todayPayable,
-  /** AI receptionist alone: 40% of $1,500 + 12 x 40% of $400. */
-  aiAlone: computeQuote({ plan: "ai_only", addons: [], delivery: "standard", code: "CHRISTMAS", now: 0 }).todayPayable,
+  /** Custom Website: 40% of $500 + 12 x 40% of $50 = $440. */
+  basic: computeQuote({ plan: "website_basic", addons: [], delivery: "standard", code: PROMO_CODES.prepaid, now: 0 }).todayPayable,
+  /** Custom Website + Booking: 40% of $1,000 + 12 x 40% of $130 = $1,024. */
+  booking: computeQuote({ plan: "website", addons: [], delivery: "standard", code: PROMO_CODES.prepaid, now: 0 }).todayPayable,
+  /** Custom AI Receptionist: 40% of $2,000 + 12 x 40% of $450 = $2,960. */
+  aiAlone: computeQuote({ plan: "ai_only", addons: [], delivery: "standard", code: PROMO_CODES.prepaid, now: 0 }).todayPayable,
 } as const;
 
 /**
@@ -714,10 +835,14 @@ export const INTERNAL_PLANS = {
     note: "On request. Not on the website.",
     setupRegular: 500,
     monthlyRegular: 80,
-    setupLaunch: launchPrice(500), // 200
-    monthlyLaunch: launchPrice(80), // 32
-    /** CHRISTMAS, paid today: $200 + 12 x $32 = $584. */
-    prepaidYear: round2(launchPrice(500) + CHRISTMAS_PREPAID_MONTHS * launchPrice(80)),
+    setupMonthlyPromo: launchPrice(500, 50), // 250
+    monthlyMonthlyPromo: launchPrice(80, 50), // 40
+    /** CHRISTMAS50, paid today: $250 + $40 = $290. */
+    firstMonthPromo: round2(launchPrice(500, 50) + launchPrice(80, 50)),
+    setupLaunch: launchPrice(500, 60), // 200
+    monthlyLaunch: launchPrice(80, 60), // 32
+    /** CHRISTMAS60, paid today: $200 + 12 x $32 = $584. */
+    prepaidYear: round2(launchPrice(500, 60) + CHRISTMAS_PREPAID_MONTHS * launchPrice(80, 60)),
     /** Year 2, paid up front (30% off): $56/mo. */
     renewalMonthly: renewalPrice(80),
     texts: SMS_ALLOWANCE.included,

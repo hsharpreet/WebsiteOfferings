@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AI_RECEPTIONIST, AI_TILE, CHRISTMAS_PREPAID_MONTHS, PLAN_NAMES, PRICING, SMS_ALLOWANCE } from "@/lib/pricing";
+import { AI_RECEPTIONIST, AI_TILE, CHRISTMAS_PREPAID_MONTHS, PLAN_NAMES, PRICING, PROMO_CODES, SMS_ALLOWANCE } from "@/lib/pricing";
 import { calculateRefund, type RefundInput } from "@/lib/admin/refund";
 
 function todayAlberta(): string {
@@ -61,7 +61,7 @@ export function RefundCalculator({
     setForm((prev) => ({ ...prev, [key]: Number.isFinite(parsed) && parsed >= 0 ? parsed : 0 }));
   };
 
-  const applyPreset = (preset: "basic" | "booking" | "christmas" | "ai") => {
+  const applyPreset = (preset: "basic" | "booking" | "christmas50" | "christmas60" | "ai") => {
     const orderDate = form.orderDate || todayAlberta();
     const cancelDate = form.cancelDate || orderDate;
     if (preset === "basic") {
@@ -96,7 +96,23 @@ export function RefundCalculator({
         includedTextsMonthly: SMS_ALLOWANCE.included,
         managedDomain: false,
       });
-    } else if (preset === "christmas") {
+    } else if (preset === "christmas50") {
+      setForm({
+        orderDate,
+        cancelDate,
+        periodStartDate: orderDate,
+        setupPaid: PRICING.setupMonthlyPromo,
+        priorityPaid: 0,
+        priorityWorkStarted: true,
+        prepaidPaid: PRICING.monthlyMonthlyPromo,
+        prepaidMonths: 0,
+        aiMinutesUsed: 0,
+        textsUsed: 0,
+        includedMinutesMonthly: 0,
+        includedTextsMonthly: SMS_ALLOWANCE.included,
+        managedDomain: false,
+      });
+    } else if (preset === "christmas60") {
       setForm({
         orderDate,
         cancelDate,
@@ -147,7 +163,11 @@ export function RefundCalculator({
         {result.valid && (
           <div className="admin-refund-hero" aria-live="polite">
             <span className={`admin-pill ${result.window === "within_7_days" ? "is-active" : "is-pending"}`}>
-              {result.window === "within_7_days" ? "Within 7 days (full)" : "After 7 days (prorated)"} · Day {result.daysElapsed}
+              {result.window === "within_7_days"
+                ? "Within 7 days (full)"
+                : form.prepaidMonths === 0
+                  ? "After 7 days (monthly, nothing prepaid)"
+                  : "After 7 days (prorated)"} · Day {result.daysElapsed}
             </span>
             <strong className="admin-refund-amount">{fmtCad(result.refundAmount)} CAD</strong>
           </div>
@@ -162,8 +182,11 @@ export function RefundCalculator({
           <button type="button" className="ds-chip" onClick={() => applyPreset("booking")}>
             {PLAN_NAMES.booking}
           </button>
-          <button type="button" className="ds-chip" onClick={() => applyPreset("christmas")}>
-            CHRISTMAS (12 mo prepaid)
+          <button type="button" className="ds-chip" onClick={() => applyPreset("christmas50")}>
+            {PROMO_CODES.monthly} (monthly, 50% off)
+          </button>
+          <button type="button" className="ds-chip" onClick={() => applyPreset("christmas60")}>
+            {PROMO_CODES.prepaid} (12 mo prepaid, 60% off)
           </button>
           <button type="button" className="ds-chip" onClick={() => applyPreset("ai")}>
             {PLAN_NAMES.ai}
@@ -234,11 +257,11 @@ export function RefundCalculator({
         </label>
 
         <label className="intake-field">
-          <span className="intake-label">Prepaid months</span>
+          <span className="intake-label">Prepaid months (0 = monthly, 12 = prepaid year)</span>
           <input
             className="intake-input"
             type="number"
-            min={1}
+            min={0}
             max={24}
             step={1}
             value={form.prepaidMonths}

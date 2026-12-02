@@ -1,5 +1,5 @@
 import { callBrief, type CallBriefSection } from "@/lib/leads/offer";
-import { CHRISTMAS_PREPAID_MONTHS as MONTHS } from "@/lib/pricing";
+import { CHRISTMAS_PREPAID_MONTHS as MONTHS, PROMO_CODES } from "@/lib/pricing";
 
 /**
  * What a Bookfront caller says, on the "Playbook: what to say" tab of /leads (WEB-057, WEB-068).
@@ -60,7 +60,7 @@ export const PLAYBOOK: PlaybookSection[] = [
       { q: "Interested", lines: ["They want a demo, a call or a quote. Write exactly what. Follow up the same day."] },
       { q: "Not interested", lines: ["A polite no. Write the reason if they gave one."] },
       { q: "Do not call again", lines: ["They asked not to be called. Permanent. Keep it at least 3 years."] },
-      { q: "Signed up", lines: [`They became a customer. (CHRISTMAS: setup + ${MONTHS} months.)`] },
+      { q: "Signed up", lines: [`They became a customer. (${PROMO_CODES.monthly}: 50% monthly · ${PROMO_CODES.prepaid}: setup + ${MONTHS} months prepaid.)`] },
     ],
   },
 ];

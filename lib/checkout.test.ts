@@ -14,6 +14,7 @@ const config: CheckoutConfig = {
   priceManagedDomain: "price_domain",
   priceTeamMember: "price_team",
   priceAiBooking: "price_ai_booking",
+  couponChristmas50: "coupon_christmas50_12m",
   appUrl: "https://app.bookfront.ca",
 };
 
@@ -201,7 +202,58 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
     const p = buildCheckoutSessionParams(xmas, config, new Date(Date.UTC(2027, 0, 1, 6, 0)));
     expect(p.subscription_data?.trial_end).toBeUndefined();
     expect(p.metadata?.christmas).toBe("no");
+    expect(p.metadata?.promo_code).toBe("");
+    expect(p.metadata?.billing_mode).toBe("monthly");
     expect(inlineTotalCents(p)).toBe(100000);
+  });
+});
+
+describe("CHRISTMAS50: 50% off setup + 12-month repeating coupon, monthly cancel anytime (WEB-114)", () => {
+  const xmas50: CheckoutInput = { ...base, code: "CHRISTMAS50" };
+  const xmas60: CheckoutInput = { ...base, code: "CHRISTMAS60" };
+
+  it("booking website: 50% setup inline + recurring monthly with coupon, no trial, billing_mode monthly", () => {
+    const built = buildCheckout(xmas50, config, NOW);
+    const p = built.params;
+    expect(built.promoCode).toBe("CHRISTMAS50");
+    expect(built.promoKind).toBe("monthly_50");
+    expect(built.todayCents).toBe(50000 + 6500);
+    expect(inline(p)).toEqual([["Custom Website + Booking: setup", 50000, 1]]);
+    expect(recurring(p)).toEqual(["price_monthly"]);
+    expect(p.subscription_data?.trial_end).toBeUndefined();
+    expect(p.discounts).toEqual([{ coupon: "coupon_christmas50_12m" }]);
+    expect(p.metadata?.christmas).toBe("yes");
+    expect(p.metadata?.promo_code).toBe("CHRISTMAS50");
+    expect(p.metadata?.billing_mode).toBe("monthly");
+    expect(p.metadata?.prepaid_months).toBe("0");
+    expect(p.metadata?.first_monthly_charge).toBe("2026-12-19");
+    expect(p.expires_at).toBe((NOW.getTime() + 24 * 3600 * 1000) / 1000);
+  });
+
+  it("prefers STRIPE_PROMO_CHRISTMAS50 when configured, and throws when neither coupon nor promo is set", () => {
+    const withPromo = build(xmas50, { ...config, promoChristmas50: "promo_christmas50" });
+    expect(withPromo.discounts).toEqual([{ promotion_code: "promo_christmas50" }]);
+    expect(() => build(xmas50, { ...config, couponChristmas50: undefined, promoChristmas50: undefined })).toThrow(/STRIPE_COUPON_CHRISTMAS50/);
+  });
+
+  it("CHRISTMAS60 produces the exact same prepaid year session as legacy CHRISTMAS with promo_code CHRISTMAS60", () => {
+    const built60 = buildCheckout(xmas60, config, NOW);
+    const builtLegacy = buildCheckout(xmas, config, NOW);
+    expect(built60.todayCents).toBe(102400);
+    expect(built60.params.metadata?.promo_code).toBe("CHRISTMAS60");
+    expect(built60.params.metadata?.billing_mode).toBe("prepaid_year");
+    expect(builtLegacy.params.metadata?.promo_code).toBe("CHRISTMAS60");
+    expect(built60.params.discounts).toBeUndefined();
+    expect(built60.params).toEqual(builtLegacy.params);
+  });
+
+  it("checkoutNote explains CHRISTMAS50 monthly clearly", async () => {
+    const { checkoutNote } = await import("@/lib/checkout");
+    const note = checkoutNote(null, "https://bookfront.ca", "CHRISTMAS50");
+    expect(note).toContain("50% off setup and your first month with CHRISTMAS50");
+    expect(note).toContain("cancel anytime");
+    expect(note).toContain("30% off");
+    expect(note).not.toContain("trial");
   });
 });
 

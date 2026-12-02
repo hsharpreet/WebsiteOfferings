@@ -59,8 +59,34 @@ describe("admin normalization & plan inference (WEB-081)", () => {
       code: "",
     });
     expect(aiOnly.plan).toBe("ai_only");
+    expect(aiOnly.billingMode).toBe("monthly");
     expect(aiOnly.includedMinutesMonthly).toBe(200);
     expect(aiOnly.includedTextsMonthly).toBe(500);
+
+    const xmas50 = inferPlanSpecs({
+      ordered: "Custom Website + Booking",
+      code: "CHRISTMAS50",
+      delivery: "standard",
+      domain: "Free bookfront.ca address",
+    });
+    expect(xmas50.promoCode).toBe("CHRISTMAS50");
+    expect(xmas50.billingMode).toBe("monthly");
+    expect(xmas50.prepaidMonths).toBe(0);
+    expect(xmas50.setupPaidCad).toBe(PRICING.setupMonthlyPromo); // $500
+    expect(xmas50.monthlyPayableCad).toBe(PRICING.monthlyMonthlyPromo); // $65
+    expect(xmas50.monthlyRegularCad).toBe(PRICING.monthlyRegular); // $130
+
+    const xmas60 = inferPlanSpecs({
+      ordered: "Custom Website + Booking + 12 months prepaid",
+      code: "CHRISTMAS60",
+      delivery: "standard",
+      domain: "Free bookfront.ca address",
+    });
+    expect(xmas60.promoCode).toBe("CHRISTMAS60");
+    expect(xmas60.billingMode).toBe("prepaid_year");
+    expect(xmas60.prepaidMonths).toBe(12);
+    expect(xmas60.setupPaidCad).toBe(PRICING.setupLaunch); // $400
+    expect(xmas60.monthlyPayableCad).toBe(PRICING.monthlyLaunch); // $52
   });
 
   it("builds safe Stripe Dashboard links and rejects malformed IDs", () => {

@@ -17,20 +17,22 @@ const lastSecond = COUPON_ENDS_MS - 1000;
 const jan1 = COUPON_ENDS_MS;
 
 describe("WEB-030 promo hides after the end", () => {
-  it("hides the offer banner after 31 Dec 2026 23:59:59 Edmonton and shows it on that second", () => {
+  it("hides the offer banner after 31 Dec 2026 23:59:59 Edmonton and shows both codes on that second", () => {
     const open = renderToStaticMarkup(createElement(OfferBar, { now: lastSecond }));
     const shut = renderToStaticMarkup(createElement(OfferBar, { now: jan1 }));
-    expect(open).toContain("CHRISTMAS");
+    expect(open).toContain("CHRISTMAS50");
+    expect(open).toContain("CHRISTMAS60");
     expect(open).toContain("portal-offer");
     expect(open).toContain("Launch prices end December 31. Prices go up on January 1, 2027.");
     expect(shut).toBe("");
   });
 
-  it("hides the pricing promo line after the end and keeps it until then", () => {
+  it("hides the pricing promo line after the end and keeps both codes until then", () => {
     const open = renderToStaticMarkup(createElement(PricingTable, { now: lastSecond }));
     const shut = renderToStaticMarkup(createElement(PricingTable, { now: jan1 }));
     expect(open).toContain("pt-promo");
-    expect(open).toContain("CHRISTMAS");
+    expect(open).toContain("CHRISTMAS50");
+    expect(open).toContain("CHRISTMAS60");
     expect(open).toContain("Launch prices end December 31. Prices go up on January 1, 2027.");
     expect(shut).not.toContain("pt-promo");
     expect(shut).not.toContain("CHRISTMAS");

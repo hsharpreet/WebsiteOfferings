@@ -7,7 +7,9 @@ import {
   CHRISTMAS_PREPAID_MONTHS,
   PLAN_NAMES,
   computeQuote,
+  matchPromoCodeWord,
   type Plan,
+  type PromoCodeId,
 } from "@/lib/pricing";
 import { orderedKinds, type SignupRecord } from "@/lib/signup-notify";
 import type { RefundInput } from "@/lib/admin/refund";
@@ -109,6 +111,8 @@ export interface InferredPlanSpecs {
   priority: boolean;
   managedDomain: boolean;
   christmas: boolean;
+  promoCode: PromoCodeId | null;
+  billingMode: "monthly" | "prepaid_year";
   prepaidMonths: number;
   setupPaidCad: number;
   priorityPaidCad: number;
@@ -143,14 +147,19 @@ export function inferPlanSpecs(record: Partial<SignupRecord> | null | undefined)
   const priority = (record?.delivery ?? "").toLowerCase() === "priority" || /priority/i.test(ordered);
   const managedDomain =
     /^register for them/i.test(record?.domain ?? "") || /managed\s+\.ca\s+domain/i.test(ordered);
-  const christmas = (record?.code ?? "").trim().toUpperCase() === "CHRISTMAS";
-
+  const promo = matchPromoCodeWord(record?.code ?? "");
+  const christmas = promo !== null;
   const prepaidMatch = /(\d+)\s+months?\s+prepaid/i.exec(ordered);
+  const isPrepaidYear = Boolean(prepaidMatch && Number(prepaidMatch[1]) > 1) || Boolean(promo?.prepaid);
+  const billingMode: "monthly" | "prepaid_year" = isPrepaidYear ? "prepaid_year" : "monthly";
+
   const prepaidMonths = prepaidMatch
     ? Math.max(1, Number(prepaidMatch[1]) || 1)
-    : christmas
+    : promo?.prepaid
       ? CHRISTMAS_PREPAID_MONTHS
-      : 1;
+      : promo?.kind === "monthly_50"
+        ? 0
+        : 1;
 
   const quote = computeQuote({
     plan,
@@ -158,14 +167,15 @@ export function inferPlanSpecs(record: Partial<SignupRecord> | null | undefined)
     delivery: priority ? "priority" : "standard",
     domain: managedDomain ? "managed" : "subdomain",
     teamMembers,
-    code: christmas ? "CHRISTMAS" : "",
+    code: promo?.code ?? "",
     now: 0, // Evaluate code rates deterministically for historical orders
   });
 
   const priorityLine = quote.allDueNowLines.find((l) => l.key === "priority");
   const priorityPaidCad = priorityLine ? priorityLine.payable : 0;
   const setupPaidCad = round2(Math.max(0, quote.dueNowPayable - priorityPaidCad));
-  const prepaidPaidCad = round2(quote.monthlyPayable * prepaidMonths);
+  // For monthly_50 (prepaidMonths === 0), month 1 is still paid today (refundable within 7 days, not prorated after 7 days).
+  const prepaidPaidCad = round2(quote.monthlyPayable * (prepaidMonths > 0 ? prepaidMonths : 1));
 
   return {
     plan,
@@ -174,6 +184,8 @@ export function inferPlanSpecs(record: Partial<SignupRecord> | null | undefined)
     priority,
     managedDomain,
     christmas,
+    promoCode: promo?.code ?? null,
+    billingMode,
     prepaidMonths,
     setupPaidCad,
     priorityPaidCad,

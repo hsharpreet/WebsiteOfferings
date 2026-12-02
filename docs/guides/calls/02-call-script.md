@@ -1,6 +1,6 @@
 # Call script
 
-_Last checked against bookfront.ca: 2026-11-28_
+_Last checked against bookfront.ca: 2026-12-02 (WEB-114)_
 
 Prices come from bookfront.ca/pricing. If you are unsure of anything, say: **"Let me check with Harpreet and call you back."**
 
@@ -37,27 +37,36 @@ Say the plan in simple words:
 
 Say "Custom AI Receptionist", not just "AI receptionist".
 
-## 4. The Christmas offer (say it exactly)
+## 4. The two Christmas codes (say it plainly)
 
-> "It's 60% off when you pay the setup and the year up front."
+> "We have two Christmas codes right now. **CHRISTMAS50** gives you 50% off setup and monthly for 12 months, paid monthly, cancel anytime. Or **CHRISTMAS60** gives you 60% off when you pay the setup and the year up front."
+
+(If someone already saw the old code **CHRISTMAS**, it still works and gives the same 60% off prepaid year as **CHRISTMAS60**.)
 
 If they ask for more, you can add:
 
-- It ends on 31 December 2026, or after the first 100 businesses.
-- It is for paying the year up front. It does not apply to month-to-month, and it does not apply to text or minute packs.
+- Both codes end on 31 December 2026, or after the first 100 businesses combined.
+- Neither code applies to text packs ($5/100), minute packs ($29/100), priority build ($249), or managed `.ca` domains ($5/mo).
+- Both codes include 100 bonus AI minutes a month (300 total) on the Custom AI Receptionist.
 - Year 2: they can renew the year up front for 30% off, or pay the regular monthly price. One year at a time.
 - Prices go up on 1 January 2027.
 - "There's no contract. You can cancel any time."
 
-If they only want to pay monthly: "Without the code, you pay the setup and the first month today, then monthly."
+Without a code: "You pay the regular setup and the first month today, then monthly."
 
-**Quick prices with CHRISTMAS, paid for the year** (setup plus 12 months, taxes extra):
+**Quick prices with CHRISTMAS50 (50% off, paid monthly for 12 months, cancel anytime; taxes extra):**
 
-- Custom Website: $440
-- Custom Website + Booking: $1,024
-- Custom AI Receptionist: $2,960
+- Custom Website: $250 setup + $25/mo ($275 today)
+- Custom Website + Booking: $500 setup + $65/mo ($565 today)
+- Custom AI Receptionist: $1,000 setup + $225/mo ($1,225 today)
 
-Do not quote any other number. Do not say a prepaid year runs to the end if they cancel. We refund the unused time.
+**Quick prices with CHRISTMAS60 / CHRISTMAS (60% off, setup + 12 months paid up front; taxes extra):**
+
+- Custom Website: $440 today
+- Custom Website + Booking: $1,024 today
+- Custom AI Receptionist: $2,960 today
+
+Do not quote any other number. Do not say a prepaid year runs to the end if they cancel. We refund the unused prepaid time.
 
 ## 5. Closing
 

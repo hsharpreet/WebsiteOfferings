@@ -19,23 +19,26 @@ import {
   type InfoTextPrices,
 } from "@/lib/leads/text-info";
 import { infoTextTooSoon } from "@/lib/leads/text-info-time";
-import { AI_TILE, CANCEL, EXTRAS, PRICING, launchPrice, money } from "@/lib/pricing";
+import { AI_TILE, CANCEL, EXTRAS, PRICING, PROMO_CODES, launchPrice, money } from "@/lib/pricing";
 import { splitForSms } from "@/lib/sms";
 
 const LINK = "bookfront.ca/demos";
 
 describe("lead info text", () => {
-  it("uses launch prices from lib/pricing.ts and no handwritten amounts", () => {
+  it("uses 50% monthly prices (CHRISTMAS50) and mentions 60% prepaid year (CHRISTMAS60) from lib/pricing.ts with no handwritten amounts", () => {
     const prices = infoTextPrices(LINK);
-    expect(prices.monthly).toBe(money(PRICING.basicMonthlyLaunch));
-    expect(prices.setup).toBe(money(PRICING.basicSetupLaunch));
-    expect(prices.websiteMonthly).toBe(money(PRICING.basicMonthlyLaunch));
-    expect(prices.websiteSetup).toBe(money(PRICING.basicSetupLaunch));
-    expect(prices.bookingMonthly).toBe(money(PRICING.monthlyLaunch));
-    expect(prices.bookingSetup).toBe(money(PRICING.setupLaunch));
-    expect(prices.aiMonthly).toBe(money(launchPrice(AI_TILE.monthly)));
-    expect(prices.aiSetup).toBe(money(launchPrice(AI_TILE.setup)));
-    expect(prices.offPercent).toBe(PRICING.launchOffPercent);
+    expect(prices.monthly).toBe(money(PRICING.basicMonthlyMonthlyPromo));
+    expect(prices.setup).toBe(money(PRICING.basicSetupMonthlyPromo));
+    expect(prices.websiteMonthly).toBe(money(PRICING.basicMonthlyMonthlyPromo));
+    expect(prices.websiteSetup).toBe(money(PRICING.basicSetupMonthlyPromo));
+    expect(prices.bookingMonthly).toBe(money(PRICING.monthlyMonthlyPromo));
+    expect(prices.bookingSetup).toBe(money(PRICING.setupMonthlyPromo));
+    expect(prices.aiMonthly).toBe(money(launchPrice(AI_TILE.monthly, 50)));
+    expect(prices.aiSetup).toBe(money(launchPrice(AI_TILE.setup, 50)));
+    expect(prices.offPercent).toBe(PRICING.monthlyOffPercent);
+    expect(prices.prepaidOffPercent).toBe(PRICING.prepaidOffPercent);
+    expect(prices.monthlyCode).toBe(PROMO_CODES.monthly);
+    expect(prices.prepaidCode).toBe(PROMO_CODES.prepaid);
     expect(prices.cancelDays).toBe(CANCEL.days);
     expect(prices.promoEnds).toBe(EXTRAS.promoEnds);
     expect(prices.phone).toBe(PRICING.contactPhoneDisplay);
@@ -53,6 +56,9 @@ describe("lead info text", () => {
       monthly: "$17",
       setup: "$333",
       offPercent: 41,
+      prepaidOffPercent: 59,
+      monthlyCode: "TEST50",
+      prepaidCode: "TEST60",
       cancelDays: 9,
       promoEnds: "1 January 2099",
       phone: "403-000-0000",
@@ -66,13 +72,17 @@ describe("lead info text", () => {
     expect(custom).toContain("$7/mo");
     expect(custom).toContain("$6 setup");
     expect(custom).toContain("41%");
+    expect(custom).toContain("59%");
+    expect(custom).toContain("TEST50");
+    expect(custom).toContain("TEST60");
+    expect(custom).toContain("cancel anytime");
     expect(custom).toContain("after 9 days");
     expect(custom).toContain("1 January 2099");
     expect(custom).toContain("403-000-0000");
-    expect(custom).not.toContain(money(PRICING.basicMonthlyLaunch));
-    expect(custom).not.toContain(money(PRICING.basicSetupLaunch));
-    expect(custom).not.toContain(money(PRICING.monthlyLaunch));
-    expect(custom).not.toContain(money(launchPrice(AI_TILE.setup)));
+    expect(custom).not.toContain(money(PRICING.basicMonthlyMonthlyPromo));
+    expect(custom).not.toContain(money(PRICING.basicSetupMonthlyPromo));
+    expect(custom).not.toContain(money(PRICING.monthlyMonthlyPromo));
+    expect(custom).not.toContain(money(launchPrice(AI_TILE.setup, 50)));
   });
 
   it("stays within 4 GSM-7 segments in EN, FR and ES, with STOP, the three plans, and the demo link", () => {
@@ -96,6 +106,9 @@ describe("lead info text", () => {
       expect(body).toContain(formatPromoEnds(locale, prices.promoEnds));
       expect(body).toContain(prices.phone);
       expect(body).toContain(String(prices.offPercent));
+      expect(body).toContain(String(prices.prepaidOffPercent));
+      expect(body).toContain(prices.monthlyCode);
+      expect(body).toContain(prices.prepaidCode);
       expect(body).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
     }
   });
@@ -109,9 +122,9 @@ describe("lead info text", () => {
     const fr = leadInfoMessage("fr", prices);
     const es = leadInfoMessage("es", prices);
 
-    expect(en).toContain("until 31 December 2026.");
-    expect(fr).toContain("jusqu'au 31 decembre 2026.");
-    expect(es).toContain("hasta el 31 de diciembre de 2026.");
+    expect(en).toContain("until 31 December 2026");
+    expect(fr).toContain("jusqu'au 31 decembre 2026");
+    expect(es).toContain("hasta el 31 de diciembre de 2026");
 
     expect(fr).not.toMatch(englishMonths);
     expect(es).not.toMatch(englishMonths);

@@ -93,6 +93,8 @@ export interface AdminCustomerSummary {
   phone: string;
   planDisplay: string;
   code: string;
+  /** Whether the customer pays monthly (regular or CHRISTMAS50) or prepaid a year up front (CHRISTMAS60/CHRISTMAS). */
+  billingMode: "monthly" | "prepaid_year";
   status: string;
   statusTone: CustomerStatusTone;
   signupDate: string;

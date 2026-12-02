@@ -143,20 +143,20 @@ Or call (855) 772-2650.
 Music: Sascha Ende (ende.app), CC BY 4.0.
 ```
 
-**Caption B. Optional.** Only if code CHRISTMAS will really stop on 31 December 2026. The percent is the rate in `lib/pricing.ts` (`launchOffPercent`), not a dollar price. Full prices stay on /pricing.
+**Caption B. Optional.** Only while the Christmas codes are active through 31 December 2026. Percentages come from `lib/pricing.ts`. Full prices stay on /pricing.
 
 ```
 Missed another booking while you were with a client?
 
 Bookfront answers the phone for your shop. 2 calls at once. The third call comes to you.
 
-Code CHRISTMAS: 60% off setup and the monthly fee when you pay 12 months up front. Ends 31 December 2026. Not on text packs, minute packs, priority build, or the domain. Prices on bookfront.ca/pricing.
+Code CHRISTMAS50: 50% off setup and monthly for 12 months, billed monthly, cancel anytime. Or code CHRISTMAS60: 60% off setup and the monthly fee when you pay 12 months up front. Ends 31 December 2026, or after the first 100 businesses combined. Not on text packs, minute packs, priority build, or the domain. Prices on bookfront.ca/pricing.
 
 Or call (855) 772-2650.
 Music: Sascha Ende (ende.app), CC BY 4.0.
 ```
 
-Do not write "$20/mo" in the ad. That home-page line is the prepaid year on the website-only plan. This video says "Get your booking site", which is a different plan. The page states the conditions. The ad should not restate a cheaper number beside a booking pitch.
+Do not write "$25/mo" (or "$20/mo") in the ad. That home-page line is the website-only plan. This video says "Get your booking site", which is a different plan. The page states the conditions. The ad should not restate a cheaper number beside a booking pitch.
 
 **French (optional, not in the first $280):**
 

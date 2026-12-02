@@ -7,9 +7,10 @@ import { HomeVideos } from "@/components/portal/HomeVideos";
 import { JourneyTimeline } from "@/components/portal/JourneyTimeline";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { PriceCount, Reveal, TradeMarquee } from "@/components/portal/StageMotion";
+import { useOfferNow } from "@/components/portal/use-offer-now";
 import { useLocale, usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 import type { Locale } from "@/lib/i18n/types";
-import { CHRISTMAS_ENDS_MS, longDate, PRICING } from "@/lib/pricing";
+import { CHRISTMAS_ENDS_MS, christmasPromoVisible, longDate, PRICING, PROMO_CODES } from "@/lib/pricing";
 
 const DATE_LOCALE: Record<Locale, string> = { en: "en-CA", fr: "fr-CA", es: "es-CA" };
 
@@ -25,13 +26,17 @@ const PROOF = [
  * (features beside the customer's journey), a slim price teaser, and how it works with the close.
  * Every number comes from lib/pricing; the full prices and fine print live on /pricing.
  */
-export function HomeView() {
+export function HomeView({ now }: { now?: number }) {
   const { locale } = useLocale();
   const t = usePortalCopy();
   const p = usePagesCopy();
   const h = p.home;
-  const from = `${p.price(PRICING.basicMonthlyLaunch)}`;
+  const at = useOfferNow(now);
+  const promoOn = christmasPromoVisible(at);
+  const fromMonthly = `${p.price(PRICING.basicMonthlyMonthlyPromo)}`;
+  const fromPrepaid = `${p.price(PRICING.basicMonthlyLaunch)}`;
   const regular = `${p.price(PRICING.basicMonthlyRegular)}`;
+  const from = promoOn ? fromMonthly : regular;
   const ends = longDate(new Date(CHRISTMAS_ENDS_MS - 1), DATE_LOCALE[locale]);
 
   // The phone bar appears once the hero's button has scrolled away, so the two never stack.
@@ -124,19 +129,41 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* 4. Slim price teaser */}
-      <section className="home-sec">
+      {/* 4. Christmas offer & price teaser (both codes named clearly on the homepage) */}
+      <section className="home-sec" aria-label={h.offer.sectionLabel}>
         <div className="pane glass-strong home-price">
           <div className="home-price-copy">
             <p className="home-price-line">
               {h.offer.teaser(from).split(from).map((part, i, all) => (
                 <span key={i}>
                   {part}
-                  {i < all.length - 1 && <PriceCount from={PRICING.basicMonthlyRegular} to={PRICING.basicMonthlyLaunch} format={p.price} />}
+                  {i < all.length - 1 && (
+                    promoOn
+                      ? <PriceCount from={PRICING.basicMonthlyRegular} to={PRICING.basicMonthlyMonthlyPromo} format={p.price} />
+                      : <span className="home-price-count">{regular}</span>
+                  )}
                 </span>
               ))}
             </p>
-            <p className="home-price-note">{h.offer.teaserNote(regular, ends)}</p>
+            {promoOn && (
+              <div className="home-offer-codes" role="list" aria-label={h.offer.codesHeading}>
+                <div className="home-offer-card" role="listitem">
+                  <div className="home-offer-card-head">
+                    <strong className="pt-promo-code">{PROMO_CODES.monthly}</strong>
+                    <span className="home-offer-badge">{h.offer.monthlyBadge(PRICING.monthlyOffPercent)}</span>
+                  </div>
+                  <p className="home-offer-card-body">{h.offer.monthlyBody(fromMonthly, regular)}</p>
+                </div>
+                <div className="home-offer-card" role="listitem">
+                  <div className="home-offer-card-head">
+                    <strong className="pt-promo-code">{PROMO_CODES.prepaid}</strong>
+                    <span className="home-offer-badge">{h.offer.prepaidBadge(PRICING.prepaidOffPercent)}</span>
+                  </div>
+                  <p className="home-offer-card-body">{h.offer.prepaidBody(fromPrepaid, regular)}</p>
+                </div>
+              </div>
+            )}
+            <p className="home-price-note">{promoOn ? h.offer.teaserNote(regular, ends) : h.offer.teaserNoteRegular(regular)}</p>
             <ul className="home-chips">
               {h.offer.perks.map((b) => (
                 <li key={b.title} className="home-chip">

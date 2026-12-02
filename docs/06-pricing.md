@@ -1,18 +1,18 @@
 # 6. Pricing and unit economics
 
-> **Current prices (2026-11-25). Source of truth: `lib/pricing.ts`. Do not quote the history below.** These numbers are what the 2026-11-25 15:51 UTC deploy put on bookfront.ca, except the "2 calls" line: WEB-069 is not deployed, so the live page may still say 5 until that card ships. Quote 2.
-> Customer-facing prices live on `/pricing` only. Home says "Websites from $20/mo" (the CHRISTMAS monthly price of the Custom Website). Call sheet: `docs/22-call-cheat-sheet.md`.
+> **Current prices (2026-12-02, WEB-114). Source of truth: `lib/pricing.ts`. Do not quote the history below.** Two Christmas codes: **CHRISTMAS50** (50% off setup + monthly for 12 months, paid monthly, cancel anytime) and **CHRISTMAS60** (60% off setup + 12 prepaid months up front; legacy **CHRISTMAS** still works and resolves to CHRISTMAS60).
+> Customer-facing prices live on `/pricing` and `/request`. Home shows "Websites from $25/mo, cancel anytime" plus a visible offer block naming both codes. Call sheet: `docs/22-call-cheat-sheet.md`.
 
 ## Quote these (CAD, before GST)
 
-| Plan | Setup | Monthly | CHRISTMAS today (setup + 12 months, 60% off) | Year 2, year paid up front (30% off) |
-|---|---|---|---|---|
-| Custom Website | $500 | $50 | **$440** | $35/mo |
-| Custom Website + Booking | $1,000 | $130 | **$1,024** | $91/mo |
-| Extra team member (booking only) | +$50 | +$20 | **+$116** | $14/mo |
-| Custom AI Receptionist (phone bookings and 500 texts included) | $2,000 | $450 | **$2,960** | $315/mo |
-| Custom Website + Custom AI Receptionist | $1,800 | $410 | **$2,688** | $287/mo |
-| Booking website + Custom AI Receptionist | $2,250 | $490 | **$3,252** | $343/mo |
+| Plan | Setup | Monthly | CHRISTMAS50 (50% off, paid monthly, 12 mo) | CHRISTMAS60 / CHRISTMAS (60% off, prepaid year) | Year 2, year paid up front (30% off) |
+|---|---|---|---|---|---|
+| Custom Website | $500 | $50 | **$250 + $25/mo** ($275 today) | **$440 today** | $35/mo |
+| Custom Website + Booking | $1,000 | $130 | **$500 + $65/mo** ($565 today) | **$1,024 today** | $91/mo |
+| Extra team member (booking only) | +$50 | +$20 | **+$25 + $10/mo** (+$35 today) | **+$116 today** | $14/mo |
+| Custom AI Receptionist (phone bookings and 500 texts included) | $2,000 | $450 | **$1,000 + $225/mo** ($1,225 today) | **$2,960 today** | $315/mo |
+| Custom Website + Custom AI Receptionist | $1,800 | $410 | **$900 + $205/mo** ($1,105 today) | **$2,688 today** | $287/mo |
+| Booking website + Custom AI Receptionist | $2,250 | $490 | **$1,125 + $245/mo** ($1,370 today) | **$3,252 today** | $343/mo |
 
 The Custom AI Receptionist tile is what we quote. Checkout still splits it into the AI line and "Phone bookings with text confirmations" so the existing Stripe prices stay put. With a website the AI monthly line is $360 (10% off). Do not quote that split on a call; the order form shows the lines.
 
@@ -20,9 +20,12 @@ The Custom AI Receptionist tile is what we quote. Checkout still splits it into 
 - **No listed price:** Premium AI, custom agents, animated design. Say "reach out for custom pricing."
 - **Included on booking plans:** 500 texts a month, plus 300 per extra team member.
 - **Included on the Custom AI Receptionist:** 200 minutes plus 100 bonus (300). 2 calls at once per business. That "2 calls" line is on `/pricing` only. How the cap is enforced, and when to buy more Retell slots: `docs/25-ai-concurrency.md`.
-- **CHRISTMAS** (to 31 Dec 2026, or the first 100 businesses): 60% off setup and monthly fees only, and only when the setup and 12 months are paid up front. No discount for paying monthly. Packs are full price. From year 2, renewing the year up front is 30% off. No price lock. Launch prices end December 31; prices go up on January 1, 2027 (D-012, D-013).
+- **Two Christmas codes** (to 31 Dec 2026, or the first 100 businesses combined — D-024, ADR 0028):
+  - **CHRISTMAS50:** 50% off setup and monthly for the first 12 months, **billed monthly, cancel anytime** (paid today = 50% setup + 50% month 1). Month 13 on: regular monthly, or renew year 2 up front for 30% off.
+  - **CHRISTMAS60** (legacy **CHRISTMAS** still works and resolves to `CHRISTMAS60`): 60% off setup and 12 prepaid months paid up front. Unused prepaid time is refunded if you cancel after 7 days. From year 2, renewing the year up front is 30% off, or pay regular monthly.
+  - Both codes include the +100 bonus AI call minutes/mo (300 total). Neither code applies to text packs, minute packs, priority build ($249), or managed `.ca` domains ($5/mo). No price lock. Launch prices end December 31; prices go up on January 1, 2027 (D-012, D-013).
 - **Monthly edits (D-014):** Custom Website ($50/mo) includes 1 small edit a month (text, hours, prices, photo swap, up to ~15 min; does not roll over; larger/extra changes $25). Custom Website + Booking keeps two change requests a month.
-- **Refund:** full refund within 7 days, setup included, less any use over 100 AI minutes or 100 texts. After that, cancel anytime: charged to the cancel day, unused prepaid time refunded, setup kept. The per-minute and per-text deduction rates stay in `CANCEL` in `lib/pricing.ts` and are not printed on the site.
+- **Refund:** full refund within 7 days, setup included, less any use over 100 AI minutes or 100 texts. After 7 days, cancel anytime: on monthly plans (`CHRISTMAS50` or no code) billing stops at the end of the current month with nothing prepaid to refund; on prepaid-year plans (`CHRISTMAS60` / `CHRISTMAS`) we charge up to the cancel day and refund the unused prepaid time. Setup is kept after 7 days. The per-minute and per-text deduction rates stay in `CANCEL` in `lib/pricing.ts` and are not printed on the site.
 - **Contact phone** on Contact us: 403-713-1007. The answering line is (855) 772-2650.
 
 ## History (do not quote)

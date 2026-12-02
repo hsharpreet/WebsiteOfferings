@@ -62,7 +62,9 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(PREPAID_YEAR.basic).toBe(440);
     expect(PREPAID_YEAR.booking).toBe(1024);
     expect(PREPAID_YEAR.aiAlone).toBe(2960);
-    expect(pagesCopy.en.pricing.codeNote(12)).toBe("The CHRISTMAS price is for paying the setup and 12 months up front.");
+    expect(pagesCopy.en.pricing.codeNote(12)).toBe(
+      "CHRISTMAS50 is 50% off monthly for 12 months (cancel anytime); CHRISTMAS60 is 60% off when you pay 12 months up front.",
+    );
     expect(pagesCopy.en.pricing.fromMonth(30, "$91")).toBe("Year 2: 30% off when you renew the year ($91/mo).");
     // The order summary: "That works out to $85.30 a month for your first year" ($1,024 / 12).
     expect(intakeCopy.en.sum.perMonthYear("$85.30")).toBe("That works out to $85.30 a month for your first year");
@@ -212,5 +214,13 @@ describe("price copy (WEB-034, ADR 0021)", () => {
       expect(faqText).toMatch(/1 small edit|1 petite modification|1 cambio pequeño/i);
       expect(supportCopy[l].changeBody).toMatch(/1 small edit|1 petite modification|1 cambio pequeño/i);
     }
+  });
+
+  it("WEB-114: no copy in EN/FR/ES claims there is no discount for monthly payers", () => {
+    const all = [pagesCopy, intakeCopy, legalCopy, portalCopy, supportCopy, whatYouGetCopy]
+      .flatMap((copy) => [copy.en, copy.fr, copy.es])
+      .flatMap(strings)
+      .join("\n");
+    expect(all).not.toMatch(/no discount for (paying )?monthly|aucun rabais pour le paiement mensuel|no hay descuento para el pago mensual/i);
   });
 });

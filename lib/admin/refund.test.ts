@@ -250,4 +250,33 @@ describe("refund calculator (WEB-081)", () => {
     expect(expired.prepaidRefunded).toBe(0);
     expect(expired.refundAmount).toBe(0);
   });
+
+  it("CHRISTMAS50 monthly (prepaidMonths = 0): full refund within 7 days, $0 prepaid refund after 7 days", () => {
+    const within = calculateRefund({
+      orderDate: "2026-12-02",
+      cancelDate: "2026-12-07", // day 5
+      setupPaid: PRICING.setupMonthlyPromo, // $500
+      prepaidPaid: PRICING.monthlyMonthlyPromo, // $65 first month
+      prepaidMonths: 0,
+      includedTextsMonthly: 500,
+    });
+    expect(within.valid).toBe(true);
+    expect(within.window).toBe("within_7_days");
+    expect(within.refundAmount).toBe(565);
+
+    const after = calculateRefund({
+      orderDate: "2026-12-02",
+      cancelDate: "2026-12-15", // day 13
+      setupPaid: PRICING.setupMonthlyPromo, // $500
+      prepaidPaid: PRICING.monthlyMonthlyPromo, // $65
+      prepaidMonths: 0,
+      includedTextsMonthly: 500,
+    });
+    expect(after.valid).toBe(true);
+    expect(after.window).toBe("after_7_days");
+    expect(after.setupKept).toBe(500);
+    expect(after.prepaidRefunded).toBe(0);
+    expect(after.refundAmount).toBe(0);
+    expect(after.lines.some((l) => /nothing prepaid/i.test(l.label))).toBe(true);
+  });
 });

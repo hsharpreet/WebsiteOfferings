@@ -77,7 +77,7 @@ describe("customer emails", () => {
     expect(text).not.toContain("bonus minutes");
   });
 
-  it("lists 200 + 100 bonus AI minutes (300) when ordered with CHRISTMAS", () => {
+  it("lists 200 + 100 bonus AI minutes (300) when ordered with CHRISTMAS, CHRISTMAS50, or CHRISTMAS60", () => {
     const aiXmas = buildSignupRecord({
       id: "cs_2",
       created: 1,
@@ -88,6 +88,30 @@ describe("customer emails", () => {
     });
     const { text } = buildWelcomeEmail(aiXmas, "https://bookfront.ca");
     expect(text).toContain("Included AI minutes: 200 minutes a month + 100 bonus minutes with CHRISTMAS (300 minutes a month).");
+
+    const ai50 = buildSignupRecord({
+      id: "cs_50",
+      created: 1,
+      livemode: true,
+      amount_total: 122500,
+      currency: "cad",
+      metadata: { plan: "ai_only", christmas: "yes", promo_code: "CHRISTMAS50", billing_mode: "monthly", prepaid_months: "0", first_monthly_charge: "2027-01-02" },
+    });
+    const { text: text50 } = buildWelcomeEmail(ai50, "https://bookfront.ca");
+    expect(text50).toContain("Included AI minutes: 200 minutes a month + 100 bonus minutes with CHRISTMAS50 (300 minutes a month).");
+    expect(text50).toContain("50% off your setup and your first month (CHRISTMAS50)");
+    expect(text50).toContain("cancel anytime");
+
+    const ai60 = buildSignupRecord({
+      id: "cs_60",
+      created: 1,
+      livemode: true,
+      amount_total: 296000,
+      currency: "cad",
+      metadata: { plan: "ai_only", christmas: "yes", promo_code: "CHRISTMAS60", billing_mode: "prepaid_year", prepaid_months: "12", first_monthly_charge: "2027-12-02" },
+    });
+    const { text: text60 } = buildWelcomeEmail(ai60, "https://bookfront.ca");
+    expect(text60).toContain("CHRISTMAS60 prepaid year, 60% off");
   });
 
   it("confirms the details arrived", () => {

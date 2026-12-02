@@ -140,6 +140,10 @@ function CustomerDetailPanel({
           <div className="admin-badges">
             {c.mode === "test" && <span className="admin-pill is-warning">TEST</span>}
             <span className={`admin-pill is-${c.statusTone}`}>{c.status}</span>
+            <span className="admin-pill is-pending">
+              {c.billingMode === "prepaid_year" ? "Prepaid year" : "Monthly"}
+              {c.code ? ` · ${c.code}` : ""}
+            </span>
             {c.smsOptedOut ? (
               <span className="admin-pill is-canceled">SMS opted out</span>
             ) : c.smsOptIn ? (
@@ -162,6 +166,13 @@ function CustomerDetailPanel({
           <div>
             <dt>Phone</dt>
             <dd>{c.phone || "—"}</dd>
+          </div>
+          <div>
+            <dt>Billing &amp; code</dt>
+            <dd>
+              {c.billingMode === "prepaid_year" ? "Prepaid year (12 mo)" : "Monthly"}
+              {c.code ? ` · ${c.code}` : " · No code"}
+            </dd>
           </div>
           <div>
             <dt>Paid at sign-up</dt>
@@ -564,7 +575,8 @@ export function AdminView({
                         {c.mode === "test" && <span className="admin-pill is-warning">TEST</span>}
                       </div>
                       <p className="leads-sub">
-                        {c.ownerName || c.email || "No contact name"} · {c.planDisplay}
+                        {c.ownerName || c.email || "No contact name"} · {c.planDisplay} ·{" "}
+                        {c.billingMode === "prepaid_year" ? "Prepaid year" : "Monthly"}
                         {c.code ? ` · ${c.code}` : ""}
                       </p>
                     </div>

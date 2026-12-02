@@ -1,13 +1,13 @@
 import type { Locale } from "@/lib/i18n/types";
-import { CANCEL, CHRISTMAS_PREPAID_MONTHS, PRICING } from "@/lib/pricing";
+import { CANCEL, PRICING, PROMO_CODES } from "@/lib/pricing";
 
 const en = {
   builtIn: "Proudly Canadian",
-  offerKicker: `${PRICING.launchOffPercent}% off`,
-  offerLine: "Christmas offer · code CHRISTMAS when you pay for the year · until 31 December",
+  offerKicker: `${PRICING.monthlyOffPercent}%–${PRICING.prepaidOffPercent}% off`,
+  offerLine: `Christmas offer · ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}% off monthly, cancel anytime) or ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% off prepaid year) · until 31 December`,
   offerPricesRise: "Launch prices end December 31. Prices go up on January 1, 2027.",
   offerTerms: "Offer terms",
-  offerShort: "Code CHRISTMAS ›",
+  offerShort: `${PROMO_CODES.monthly} / ${PRICING.prepaidOffPercent} ›`,
   phoneDisplay: PRICING.phoneDisplay.replace(" ", "\u00a0"),
   phoneHref: PRICING.phoneHref,
   seeDemo: "See a demo",
@@ -48,8 +48,8 @@ const en = {
   stats: [
     { value: 5, prefix: "", label: "demo shops" },
     { value: 7, prefix: "", label: "business days, standard" },
-    { value: PRICING.launchOffPercent, prefix: "", label: "percent off with CHRISTMAS" },
-    { value: CHRISTMAS_PREPAID_MONTHS, prefix: "", label: "months paid up front" },
+    { value: PRICING.monthlyOffPercent, prefix: "", label: `percent off monthly (${PROMO_CODES.monthly})` },
+    { value: PRICING.prepaidOffPercent, prefix: "", label: `percent off prepaid year (${PROMO_CODES.prepaid})` },
   ],
   demosTitle: "See real examples",
   demosLead: "Five different designs. Tap one and try the live booking.",
@@ -77,7 +77,7 @@ const en = {
     { icon: "📆", title: "Calendar feed", body: "Every booking appears in your own phone calendar — Apple, Google or Outlook." },
   ],
   addonsTitle: "Add-ons",
-  addonsLead: "Tap a tile for the details. It turns back 5 seconds after you open it, or tap anywhere to turn it back. The marked prices are 60% off, and only if you take the website, until 31 December.",
+  addonsLead: `Tap a tile for the details. It turns back 5 seconds after you open it, or tap anywhere to turn it back. Christmas offer: ${PRICING.monthlyOffPercent}% off monthly (${PROMO_CODES.monthly}) or ${PRICING.prepaidOffPercent}% off prepaid year (${PROMO_CODES.prepaid}), until 31 December.`,
   soon: "Available soon",
   mostPopular: "Most popular",
   pricingTitle: "Simple pricing",
@@ -115,11 +115,11 @@ const en = {
 
 const fr: typeof en = {
   builtIn: "Fièrement canadien",
-  offerKicker: `${PRICING.launchOffPercent} % de rabais`,
-  offerLine: "Offre des Fêtes · code CHRISTMAS en payant l'année · jusqu'au 31 décembre",
+  offerKicker: `${PRICING.monthlyOffPercent} % à ${PRICING.prepaidOffPercent} % de rabais`,
+  offerLine: `Offre des Fêtes · ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent} % mensuel, annulez en tout temps) ou ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent} % année prépayée) · jusqu'au 31 décembre`,
   offerPricesRise: "Les prix de lancement prennent fin le 31 décembre. Les prix augmentent le 1er janvier 2027.",
   offerTerms: "Conditions de l'offre",
-  offerShort: "Code CHRISTMAS ›",
+  offerShort: `${PROMO_CODES.monthly} / ${PRICING.prepaidOffPercent} ›`,
   phoneDisplay: PRICING.phoneDisplay.replace(" ", "\u00a0"),
   phoneHref: PRICING.phoneHref,
   seeDemo: "Voir une démo",
@@ -160,8 +160,8 @@ const fr: typeof en = {
   stats: [
     { value: 5, prefix: "", label: "démos" },
     { value: 7, prefix: "", label: "jours ouvrables, standard" },
-    { value: PRICING.launchOffPercent, prefix: "", label: "pour cent de rabais avec CHRISTMAS" },
-    { value: CHRISTMAS_PREPAID_MONTHS, prefix: "", label: "mois payés d'avance" },
+    { value: PRICING.monthlyOffPercent, prefix: "", label: `pour cent mensuel (${PROMO_CODES.monthly})` },
+    { value: PRICING.prepaidOffPercent, prefix: "", label: `pour cent année prépayée (${PROMO_CODES.prepaid})` },
   ],
   demosTitle: "Des exemples réels",
   demosLead: "Cinq designs différents. Touchez-en un et essayez la réservation.",
@@ -189,7 +189,7 @@ const fr: typeof en = {
     { icon: "📆", title: "Fil d'agenda", body: "Chaque rendez-vous apparaît dans votre propre agenda — Apple, Google ou Outlook." },
   ],
   addonsTitle: "Options",
-  addonsLead: "Touchez une tuile pour les détails. Elle se retourne 5 secondes après l'ouverture, ou touchez n'importe où pour la remettre. Les prix indiqués sont à 60 % de rabais, seulement avec le site, jusqu'au 31 décembre.",
+  addonsLead: `Touchez une tuile pour les détails. Elle se retourne 5 secondes après l'ouverture, ou touchez n'importe où pour la remettre. Offre des Fêtes : ${PRICING.monthlyOffPercent} % de rabais mensuel (${PROMO_CODES.monthly}) ou ${PRICING.prepaidOffPercent} % sur l'année prépayée (${PROMO_CODES.prepaid}), jusqu'au 31 décembre.`,
   soon: "Bientôt offert",
   mostPopular: "Le plus demandé",
   pricingTitle: "Prix simples",
@@ -227,11 +227,11 @@ const fr: typeof en = {
 
 const es: typeof en = {
   builtIn: "Orgullosamente canadiense",
-  offerKicker: `${PRICING.launchOffPercent}% de descuento`,
-  offerLine: "Oferta de Navidad · código CHRISTMAS al pagar el año · hasta el 31 de diciembre",
+  offerKicker: `${PRICING.monthlyOffPercent}%–${PRICING.prepaidOffPercent}% de descuento`,
+  offerLine: `Oferta de Navidad · ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}% mensual, cancele cuando quiera) o ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% año prepagado) · hasta el 31 de diciembre`,
   offerPricesRise: "Los precios de lanzamiento terminan el 31 de diciembre. Los precios suben el 1 de enero de 2027.",
   offerTerms: "Condiciones de la oferta",
-  offerShort: "Código CHRISTMAS ›",
+  offerShort: `${PROMO_CODES.monthly} / ${PRICING.prepaidOffPercent} ›`,
   phoneDisplay: PRICING.phoneDisplay.replace(" ", "\u00a0"),
   phoneHref: PRICING.phoneHref,
   seeDemo: "Ver una demo",
@@ -272,8 +272,8 @@ const es: typeof en = {
   stats: [
     { value: 5, prefix: "", label: "demos" },
     { value: 7, prefix: "", label: "días hábiles, estándar" },
-    { value: PRICING.launchOffPercent, prefix: "", label: "por ciento de descuento con CHRISTMAS" },
-    { value: CHRISTMAS_PREPAID_MONTHS, prefix: "", label: "meses pagados por adelantado" },
+    { value: PRICING.monthlyOffPercent, prefix: "", label: `por ciento mensual (${PROMO_CODES.monthly})` },
+    { value: PRICING.prepaidOffPercent, prefix: "", label: `por ciento año prepagado (${PROMO_CODES.prepaid})` },
   ],
   demosTitle: "Ejemplos reales",
   demosLead: "Cinco diseños distintos. Toque uno y pruebe la reserva.",
@@ -301,7 +301,7 @@ const es: typeof en = {
     { icon: "📆", title: "Agenda en su teléfono", body: "Cada cita aparece en su propio calendario — Apple, Google u Outlook." },
   ],
   addonsTitle: "Complementos",
-  addonsLead: "Toque una ficha para los detalles. Vuelve sola 5 segundos después de abrirla, o toque en cualquier parte para volverla. Los precios marcados tienen 60% de descuento, solo con el sitio, hasta el 31 de diciembre.",
+  addonsLead: `Toque una ficha para los detalles. Vuelve sola 5 segundos después de abrirla, o toque en cualquier parte para volverla. Oferta de Navidad: ${PRICING.monthlyOffPercent}% de descuento mensual (${PROMO_CODES.monthly}) o ${PRICING.prepaidOffPercent}% en el año prepagado (${PROMO_CODES.prepaid}), hasta el 31 de diciembre.`,
   soon: "Pronto",
   mostPopular: "El más pedido",
   pricingTitle: "Precios simples",

@@ -5,6 +5,7 @@ import {
   CANCEL,
   CHRISTMAS_PREPAID_MONTHS,
   PRICING,
+  PROMO_CODES,
   RENEWAL,
   SMS_ALLOWANCE,
   TEAM_MEMBERS,
@@ -99,7 +100,7 @@ const en: WhatYouGetCopy = {
       items: [
         "Trained on your business (services, prices, hours and common questions) and answered on the hours you choose on your own toll-free number, set up and paid for by us",
         `Books, moves and cancels appointments, takes messages and sends text confirmations and reminders (${AI_TILE.texts} texts/month included on the standalone plan)`,
-        `${AI.baseMinutes} call minutes a month on Standard AI (+${AI.bonusMinutes} bonus minutes a month — ${AI.christmasMinutes} in all — with code CHRISTMAS); email alert at 80% used; extra packs of ${AI.extraPackMinutes} minutes available`,
+        `${AI.baseMinutes} call minutes a month on Standard AI (+${AI.bonusMinutes} bonus minutes a month — ${AI.christmasMinutes} in all — with ${PROMO_CODES.monthly} or ${PROMO_CODES.prepaid}); email alert at 80% used; extra packs of ${AI.extraPackMinutes} minutes available`,
         "Speaks English, French or Spanish and always tells callers it is an automated assistant",
         `Available on its own or added to a Bookfront website (${AI.bundleOffPercent}% off the AI monthly fee with a website)`,
       ],
@@ -111,7 +112,7 @@ const en: WhatYouGetCopy = {
   steps: [
     {
       title: "Payment today",
-      body: `Without a code, you pay the one-time setup and your first month today. With the code CHRISTMAS, you pay the setup and ${CHRISTMAS_PREPAID_MONTHS} months up front. Stripe emails your receipt separately.`,
+      body: `Without a code, you pay the one-time setup and your first month today. With ${PROMO_CODES.monthly}, you pay ${PRICING.monthlyOffPercent}% off setup and your first month today (billed monthly, cancel anytime). With ${PROMO_CODES.prepaid}, you pay ${PRICING.prepaidOffPercent}% off setup and ${CHRISTMAS_PREPAID_MONTHS} months up front. Stripe emails your receipt separately.`,
     },
     {
       title: "Send your details",
@@ -141,20 +142,20 @@ const en: WhatYouGetCopy = {
   monthlyCovers: [
     "Website plans: hosting, security updates, backups and your free bookfront.ca address (or your connected/managed domain). The Custom Website plan also includes 1 small edit a month.",
     `Online booking plan: unlimited bookings, email and text reminders (${SMS_ALLOWANCE.included} texts/month + ${SMS_ALLOWANCE.perMember} per extra team member), calendar feed, and two change requests a month.`,
-    `Custom AI Receptionist: your toll-free number, monthly maintenance and ${AI.baseMinutes} call minutes a month (${AI.christmasMinutes} with CHRISTMAS).`,
+    `Custom AI Receptionist: your toll-free number, monthly maintenance and ${AI.baseMinutes} call minutes a month (${AI.christmasMinutes} with ${PROMO_CODES.monthly} or ${PROMO_CODES.prepaid}).`,
   ],
   billingWhenTitle: "When you are charged",
   billingRegular:
     "Without a code: you pay the one-time setup and your first month on the day you order. Your next monthly fee is charged on the same card one month after your order, then on the same day each month.",
-  billingChristmas: `With code CHRISTMAS: you pay the setup and ${CHRISTMAS_PREPAID_MONTHS} months up front on the day you order. Regular monthly billing starts ${CHRISTMAS_PREPAID_MONTHS} months after your order, unless you renew the next year up front at ${RENEWAL.offPercent}% off. We remind you before your first year ends.`,
+  billingChristmas: `With ${PROMO_CODES.monthly}: ${PRICING.monthlyOffPercent}% off setup and your first ${PRICING.promoMonths} monthly payments (billed monthly, cancel anytime; regular monthly from month ${PRICING.promoMonths + 1}). With ${PROMO_CODES.prepaid}: ${PRICING.prepaidOffPercent}% off setup and ${CHRISTMAS_PREPAID_MONTHS} months paid up front on the day you order, then regular monthly from month ${CHRISTMAS_PREPAID_MONTHS + 1}. With either code, you can renew year 2 up front at ${RENEWAL.offPercent}% off. We remind you before your first year ends.`,
   billingReceipts: "Stripe emails your receipts and invoices. We do not store card numbers.",
   refundTitle: "Refunds and cancellation",
   refund7Title: `${CANCEL.days}-day full refund`,
-  refund7Body: `Changed your mind? Cancel within ${CANCEL.days} days of your order and we refund 100% of what you paid — setup included, on every plan (plus your first month or prepaid CHRISTMAS year, Priority delivery and any add-ons), no questions asked. The only exception is use beyond ${CANCEL.freeMinutes} AI call minutes or ${CANCEL.freeTexts} text messages, if any.`,
+  refund7Body: `Changed your mind? Cancel within ${CANCEL.days} days of your order and we refund 100% of what you paid — setup included, on every plan (plus your first month or prepaid ${PROMO_CODES.prepaid} year, Priority delivery and any add-ons), no questions asked. The only exception is use beyond ${CANCEL.freeMinutes} AI call minutes or ${CANCEL.freeTexts} text messages, if any.`,
   refund7Timing:
     "We reply within 2 business days. Refunds go back to the card you paid with through Stripe and usually show within 5 to 10 business days.",
   cancelTitle: `After ${CANCEL.days} days: cancel anytime`,
-  cancelBody: `There is no contract and no lock-in. Cancel anytime by emailing ${PRICING.email} or calling ${PRICING.phoneDisplay}. We charge you up to the day you cancel and refund the unused part of anything you prepaid (including unused months on a year paid with CHRISTMAS). After ${CANCEL.days} days, the setup fee is kept (along with Priority delivery once started, and extra minutes, extra texts or extra change requests already used). Nothing more is charged after the cancel day, and your service stops that day.`,
+  cancelBody: `There is no contract and no lock-in. Cancel anytime by emailing ${PRICING.email} or calling ${PRICING.phoneDisplay}. On a monthly plan (regular or ${PROMO_CODES.monthly}), future monthly charges stop and nothing more is billed; on a prepaid year (${PROMO_CODES.prepaid}), we charge you up to the day you cancel and refund the unused prepaid months. After ${CANCEL.days} days, the setup fee is kept (along with Priority delivery once started, and extra minutes, extra texts or extra change requests already used). Nothing more is charged after the cancel day, and your service stops that day.`,
   cancelDomain:
     "A .ca domain we register for you is registered in your business's name and stays yours; we transfer it when you ask (free after 12 months as a paying customer, or a one-time transfer fee before 12 months).",
   readTerms: "Read the full Terms",
@@ -201,7 +202,7 @@ const fr: WhatYouGetCopy = {
       items: [
         "Formée sur votre commerce (services, prix, heures et questions fréquentes), elle répond selon les heures que vous choisissez sur votre propre numéro sans frais, installé et payé par nous",
         `Prend, déplace et annule les rendez-vous, prend les messages et envoie des textos de confirmation et de rappel (${AI_TILE.texts} textos/mois inclus avec le forfait seul)`,
-        `${AI.baseMinutes} minutes d'appels par mois avec l'IA Standard (+${AI.bonusMinutes} minutes en prime par mois — ${AI.christmasMinutes} en tout — avec le code CHRISTMAS); avis par courriel à 80 % utilisé; blocs de ${AI.extraPackMinutes} minutes supplémentaires offerts`,
+        `${AI.baseMinutes} minutes d'appels par mois avec l'IA Standard (+${AI.bonusMinutes} minutes en prime par mois — ${AI.christmasMinutes} en tout — avec ${PROMO_CODES.monthly} ou ${PROMO_CODES.prepaid}); avis par courriel à 80 % utilisé; blocs de ${AI.extraPackMinutes} minutes supplémentaires offerts`,
         "Parle français, anglais ou espagnol et indique toujours aux appelants qu'elle est une assistante automatisée",
         `Offerte seule ou ajoutée à un site Bookfront (${AI.bundleOffPercent} % de rabais sur les frais mensuels de l'IA avec un site)`,
       ],
@@ -213,7 +214,7 @@ const fr: WhatYouGetCopy = {
   steps: [
     {
       title: "Paiement aujourd'hui",
-      body: `Sans code, vous payez aujourd'hui la mise en place unique et votre premier mois. Avec le code CHRISTMAS, vous payez la mise en place et ${CHRISTMAS_PREPAID_MONTHS} mois d'avance. Stripe vous envoie votre reçu séparément.`,
+      body: `Sans code, vous payez aujourd'hui la mise en place unique et votre premier mois. Avec ${PROMO_CODES.monthly}, vous payez ${PRICING.monthlyOffPercent} % de rabais sur la mise en place et votre premier mois (facturé chaque mois, annulez en tout temps). Avec ${PROMO_CODES.prepaid}, vous payez ${PRICING.prepaidOffPercent} % de rabais sur la mise en place et ${CHRISTMAS_PREPAID_MONTHS} mois d'avance. Stripe vous envoie votre reçu séparément.`,
     },
     {
       title: "Envoyez vos renseignements",
@@ -243,20 +244,20 @@ const fr: WhatYouGetCopy = {
   monthlyCovers: [
     "Forfaits de site web : hébergement, mises à jour de sécurité, sauvegardes et adresse gratuite sur bookfront.ca (ou votre domaine branché/géré). Le forfait Site Web sur mesure comprend aussi 1 petite modification par mois.",
     `Forfait avec réservation en ligne : rendez-vous illimités, rappels par courriel et par texto (${SMS_ALLOWANCE.included} textos/mois + ${SMS_ALLOWANCE.perMember} par membre d'équipe en plus), flux de calendrier et deux demandes de changement par mois.`,
-    `Réceptionniste IA personnalisée : votre numéro sans frais, l'entretien mensuel et ${AI.baseMinutes} minutes d'appels par mois (${AI.christmasMinutes} avec CHRISTMAS).`,
+    `Réceptionniste IA personnalisée : votre numéro sans frais, l'entretien mensuel et ${AI.baseMinutes} minutes d'appels par mois (${AI.christmasMinutes} avec ${PROMO_CODES.monthly} ou ${PROMO_CODES.prepaid}).`,
   ],
   billingWhenTitle: "Quand les paiements ont lieu",
   billingRegular:
     "Sans code : vous payez la mise en place unique et votre premier mois le jour de la commande. Vos frais mensuels suivants sont prélevés sur la même carte un mois après la commande, puis le même jour chaque mois.",
-  billingChristmas: `Avec le code CHRISTMAS : vous payez la mise en place et ${CHRISTMAS_PREPAID_MONTHS} mois d'avance le jour de la commande. La facturation mensuelle régulière commence ${CHRISTMAS_PREPAID_MONTHS} mois après la commande, sauf si vous renouvelez l'année suivante d'avance avec ${RENEWAL.offPercent} % de rabais. Nous vous le rappelons avant la fin de votre première année.`,
+  billingChristmas: `Avec ${PROMO_CODES.monthly} : ${PRICING.monthlyOffPercent} % de rabais sur la mise en place et vos ${PRICING.promoMonths} premiers paiements mensuels (facturés chaque mois, annulez en tout temps; tarif mensuel régulier dès le ${PRICING.promoMonths + 1}e mois). Avec ${PROMO_CODES.prepaid} : ${PRICING.prepaidOffPercent} % de rabais sur la mise en place et ${CHRISTMAS_PREPAID_MONTHS} mois payés d'avance le jour de la commande, puis tarif mensuel régulier dès le ${CHRISTMAS_PREPAID_MONTHS + 1}e mois. Avec l'un ou l'autre code, vous pouvez renouveler la 2e année d'avance avec ${RENEWAL.offPercent} % de rabais.`,
   billingReceipts: "Stripe vous envoie vos reçus et factures par courriel. Nous ne conservons pas les numéros de carte.",
   refundTitle: "Remboursements et annulation",
   refund7Title: `Remboursement complet sur ${CANCEL.days} jours`,
-  refund7Body: `Vous changez d'idée? Annulez dans les ${CANCEL.days} jours suivant votre commande et nous remboursons 100 % de ce que vous avez payé — mise en place comprise, sur tous les forfaits (ainsi que votre premier mois ou votre année CHRISTMAS payée d'avance, la livraison prioritaire et les options), sans questions. Nous retenons seulement l'usage au-delà de ${CANCEL.freeMinutes} minutes d'appels IA ou de ${CANCEL.freeTexts} textos, s'il y en a.`,
+  refund7Body: `Vous changez d'idée? Annulez dans les ${CANCEL.days} jours suivant votre commande et nous remboursons 100 % de ce que vous avez payé — mise en place comprise, sur tous les forfaits (ainsi que votre premier mois ou votre année ${PROMO_CODES.prepaid} payée d'avance, la livraison prioritaire et les options), sans questions. Nous retenons seulement l'usage au-delà de ${CANCEL.freeMinutes} minutes d'appels IA ou de ${CANCEL.freeTexts} textos, s'il y en a.`,
   refund7Timing:
     "Nous répondons dans les 2 jours ouvrables. Le remboursement retourne sur votre carte par Stripe et paraît habituellement dans les 5 à 10 jours ouvrables.",
   cancelTitle: `Après ${CANCEL.days} jours : annulez en tout temps`,
-  cancelBody: `Aucun contrat, aucun engagement. Annulez en tout temps en écrivant à ${PRICING.email} ou en appelant le ${PRICING.phoneDisplay}. Nous vous facturons jusqu'au jour de l'annulation et remboursons la partie inutilisée de tout ce que vous avez payé d'avance (y compris les mois non utilisés d'une année payée avec CHRISTMAS). Après ${CANCEL.days} jours, les frais de mise en place sont conservés (ainsi que la livraison prioritaire déjà commencée, et les minutes, textos ou changements supplémentaires déjà utilisés). Rien d'autre n'est facturé après le jour de l'annulation, et votre service s'arrête ce jour-là.`,
+  cancelBody: `Aucun contrat, aucun engagement. Annulez en tout temps en écrivant à ${PRICING.email} ou en appelant le ${PRICING.phoneDisplay}. Sur un forfait mensuel (régulier ou ${PROMO_CODES.monthly}), les paiements futurs s'arrêtent; sur une année prépayée (${PROMO_CODES.prepaid}), nous vous facturons jusqu'au jour de l'annulation et remboursons les mois prépayés non utilisés. Après ${CANCEL.days} jours, les frais de mise en place sont conservés (ainsi que la livraison prioritaire déjà commencée, et les minutes, textos ou changements supplémentaires déjà utilisés). Rien d'autre n'est facturé après le jour de l'annulation, et votre service s'arrête ce jour-là.`,
   cancelDomain:
     "Un domaine .ca que nous enregistrons pour vous est au nom de votre commerce et vous appartient; nous le transférons sur demande (gratuit après 12 mois comme client payant, ou moyennant des frais uniques de transfert avant 12 mois).",
   readTerms: "Lire les Conditions complètes",
@@ -303,7 +304,7 @@ const es: WhatYouGetCopy = {
       items: [
         "Entrenada con su negocio (servicios, precios, horarios y preguntas frecuentes), contesta en el horario que usted elija en su propio número gratuito, configurado y pagado por nosotros",
         `Agenda, mueve y cancela citas, toma mensajes y envía mensajes de confirmación y recordatorio (${AI_TILE.texts} mensajes/mes incluidos en el plan solo)`,
-        `${AI.baseMinutes} minutos de llamadas al mes con IA Estándar (+${AI.bonusMinutes} minutos de regalo al mes — ${AI.christmasMinutes} en total — con el código CHRISTMAS); aviso por correo al 80% de uso; paquetes extra de ${AI.extraPackMinutes} minutos disponibles`,
+        `${AI.baseMinutes} minutos de llamadas al mes con IA Estándar (+${AI.bonusMinutes} minutos de regalo al mes — ${AI.christmasMinutes} en total — con ${PROMO_CODES.monthly} o ${PROMO_CODES.prepaid}); aviso por correo al 80% de uso; paquetes extra de ${AI.extraPackMinutes} minutos disponibles`,
         "Habla español, inglés o francés y siempre informa a quien llama que es una asistente automatizada",
         `Disponible sola o sumada a un sitio de Bookfront (${AI.bundleOffPercent}% de descuento en la mensualidad de la IA con un sitio)`,
       ],
@@ -315,7 +316,7 @@ const es: WhatYouGetCopy = {
   steps: [
     {
       title: "Pago hoy",
-      body: `Sin código, hoy paga la configuración única y su primer mes. Con el código CHRISTMAS, paga hoy la configuración y ${CHRISTMAS_PREPAID_MONTHS} meses por adelantado. Stripe le envía su recibo por separado.`,
+      body: `Sin código, hoy paga la configuración única y su primer mes. Con ${PROMO_CODES.monthly}, hoy paga ${PRICING.monthlyOffPercent}% de descuento en la configuración y su primer mes (pago mensual, cancele cuando quiera). Con ${PROMO_CODES.prepaid}, paga ${PRICING.prepaidOffPercent}% de descuento en la configuración y ${CHRISTMAS_PREPAID_MONTHS} meses por adelantado. Stripe le envía su recibo por separado.`,
     },
     {
       title: "Envíe sus datos",
@@ -345,20 +346,20 @@ const es: WhatYouGetCopy = {
   monthlyCovers: [
     "Planes de sitio web: alojamiento, actualizaciones de seguridad, copias de respaldo y su dirección gratis en bookfront.ca (o su dominio conectado/administrado). El plan Sitio web a medida incluye además 1 cambio pequeño al mes.",
     `Plan con reservas en línea: citas sin límite, recordatorios por correo y mensaje (${SMS_ALLOWANCE.included} mensajes/mes + ${SMS_ALLOWANCE.perMember} por cada miembro extra del equipo), agenda en su calendario y dos solicitudes de cambio al mes.`,
-    `Recepcionista IA personalizada: su número gratuito, mantenimiento mensual y ${AI.baseMinutes} minutos de llamadas al mes (${AI.christmasMinutes} con CHRISTMAS).`,
+    `Recepcionista IA personalizada: su número gratuito, mantenimiento mensual y ${AI.baseMinutes} minutos de llamadas al mes (${AI.christmasMinutes} con ${PROMO_CODES.monthly} o ${PROMO_CODES.prepaid}).`,
   ],
   billingWhenTitle: "Cuándo se cobra",
   billingRegular:
     "Sin código: paga la configuración única y su primer mes el día del pedido. Su siguiente mensualidad se cobra en la misma tarjeta un mes después del pedido, y luego el mismo día cada mes.",
-  billingChristmas: `Con el código CHRISTMAS: paga la configuración y ${CHRISTMAS_PREPAID_MONTHS} meses por adelantado el día del pedido. La facturación mensual regular empieza ${CHRISTMAS_PREPAID_MONTHS} meses después del pedido, salvo que renueve el siguiente año por adelantado con ${RENEWAL.offPercent}% de descuento. Se lo recordamos antes de que termine su primer año.`,
+  billingChristmas: `Con ${PROMO_CODES.monthly}: ${PRICING.monthlyOffPercent}% de descuento en la configuración y sus primeros ${PRICING.promoMonths} pagos mensuales (pago mensual, cancele cuando quiera; mensualidad regular desde el mes ${PRICING.promoMonths + 1}). Con ${PROMO_CODES.prepaid}: ${PRICING.prepaidOffPercent}% de descuento en la configuración y ${CHRISTMAS_PREPAID_MONTHS} meses pagados por adelantado el día del pedido, y luego mensualidad regular desde el mes ${CHRISTMAS_PREPAID_MONTHS + 1}. Con cualquiera de los dos códigos, puede renovar el año 2 por adelantado con ${RENEWAL.offPercent}% de descuento.`,
   billingReceipts: "Stripe envía sus recibos y facturas por correo. No guardamos números de tarjeta.",
   refundTitle: "Reembolsos y cancelación",
   refund7Title: `Reembolso completo en ${CANCEL.days} días`,
-  refund7Body: `¿Cambió de idea? Cancele dentro de los ${CANCEL.days} días del pedido y le devolvemos el 100% de lo que pagó — configuración incluida, en todos los planes (más su primer mes o su año CHRISTMAS prepagado, entrega prioritaria y extras), sin preguntas. La única excepción es el uso por encima de ${CANCEL.freeMinutes} minutos de llamadas de IA o ${CANCEL.freeTexts} mensajes de texto, si lo hubiera.`,
+  refund7Body: `¿Cambió de idea? Cancele dentro de los ${CANCEL.days} días del pedido y le devolvemos el 100% de lo que pagó — configuración incluida, en todos los planes (más su primer mes o su año ${PROMO_CODES.prepaid} prepagado, entrega prioritaria y extras), sin preguntas. La única excepción es el uso por encima de ${CANCEL.freeMinutes} minutos de llamadas de IA o ${CANCEL.freeTexts} mensajes de texto, si lo hubiera.`,
   refund7Timing:
     "Respondemos dentro de 2 días hábiles. El reembolso vuelve a la tarjeta con la que pagó a través de Stripe y suele verse en 5 a 10 días hábiles.",
   cancelTitle: `Después de ${CANCEL.days} días: cancele cuando quiera`,
-  cancelBody: `No hay contrato ni permanencia. Cancele cuando quiera escribiendo a ${PRICING.email} o llamando al ${PRICING.phoneDisplay}. Le cobramos hasta el día en que cancela y devolvemos la parte sin usar de lo que pagó por adelantado (incluidos los meses sin usar de un año pagado con CHRISTMAS). Después de ${CANCEL.days} días se conserva la configuración (junto con la entrega prioritaria una vez iniciada, y los minutos, mensajes o cambios extra ya usados). No se cobra nada más después del día de cancelación, y su servicio se detiene ese día.`,
+  cancelBody: `No hay contrato ni permanencia. Cancele cuando quiera escribiendo a ${PRICING.email} o llamando al ${PRICING.phoneDisplay}. En un plan mensual (regular o ${PROMO_CODES.monthly}), se detienen los cobros futuros; en un año prepagado (${PROMO_CODES.prepaid}), le cobramos hasta el día en que cancela y devolvemos los meses prepagados sin usar. Después de ${CANCEL.days} días se conserva la configuración (junto con la entrega prioritaria una vez iniciada, y los minutos, mensajes o cambios extra ya usados). No se cobra nada más después del día de cancelación, y su servicio se detiene ese día.`,
   cancelDomain:
     "Un dominio .ca que registramos para usted queda a nombre de su negocio y sigue siendo suyo; se lo traspasamos cuando lo pida (gratis después de 12 meses como cliente de pago, o con un cargo único de traspaso antes de 12 meses).",
   readTerms: "Leer las Condiciones completas",

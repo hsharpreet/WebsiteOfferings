@@ -42,6 +42,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
   for (const [env] of Object.entries(PRICES)) process.env[env] = `price_${env}`;
+  process.env.STRIPE_COUPON_CHRISTMAS50 = "coupon_christmas50_12m";
   process.env.NEXT_PUBLIC_APP_URL = "https://app.bookfront.ca";
   stripeAmounts = Object.fromEntries(Object.entries(PRICES).map(([env, cents]) => [`price_${env}`, cents]));
   mocks.retrievePriceCached.mockImplementation(async (id: string) => ({
@@ -187,6 +188,48 @@ describe("POST /api/checkout (WEB-032)", () => {
       const res = await call({ ...order, code: "HELLO" });
       expect(res.status).toBe(200);
       expect(mocks.create.mock.calls[0][0].metadata?.christmas).toBe("no");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("with CHRISTMAS50: attaches the 50% coupon, checks today's total, and refuses 501 when the coupon env is unset", async () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 10, 19, 18), toFake: ["Date"] });
+    try {
+      mocks.create.mockResolvedValue({ id: "cs_50", url: "u50", amount_total: 50000 + 6500 });
+      const ok = await call({ ...order, code: "christmas50" });
+      expect(ok.status).toBe(200);
+      expect(mocks.create.mock.calls[0][0].discounts).toEqual([{ coupon: "coupon_christmas50_12m" }]);
+      expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe("CHRISTMAS50");
+      expect(mocks.create.mock.calls[0][0].metadata?.billing_mode).toBe("monthly");
+
+      // Mismatched total (e.g. coupon double-discounted setup) is caught and expired.
+      mocks.create.mockResolvedValue({ id: "cs_50_bad", url: "u50", amount_total: 25000 + 6500 });
+      const bad = await call({ ...order, code: "CHRISTMAS50" });
+      expect(bad.status).toBe(501);
+      expect(mocks.expire).toHaveBeenCalledWith("cs_50_bad");
+
+      // Missing env var refuses with 501 before calling Stripe.
+      delete process.env.STRIPE_COUPON_CHRISTMAS50;
+      delete process.env.STRIPE_PROMO_CHRISTMAS50;
+      mocks.create.mockClear();
+      const uncfg = await call({ ...order, code: "CHRISTMAS50" });
+      expect(uncfg.status).toBe(501);
+      expect(mocks.create).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("with CHRISTMAS60: creates the prepaid-year session like legacy CHRISTMAS", async () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 10, 19, 18), toFake: ["Date"] });
+    try {
+      mocks.create.mockResolvedValue({ id: "cs_60", url: "u60", amount_total: 102400 });
+      const res = await call({ ...order, code: "christmas60" });
+      expect(res.status).toBe(200);
+      expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe("CHRISTMAS60");
+      expect(mocks.create.mock.calls[0][0].metadata?.prepaid_months).toBe("12");
+      expect(mocks.create.mock.calls[0][0].discounts).toBeUndefined();
     } finally {
       vi.useRealTimers();
     }

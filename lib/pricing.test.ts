@@ -27,6 +27,12 @@ import {
   firstMonthlyCharge,
   isChristmasCode,
   launchPrice,
+  matchPromoCodeWord,
+  MONTHLY_PROMO,
+  monthlyPromoPrice,
+  PROMO_CODES,
+  PROMO_OFFERS,
+  resolvePromoCode,
   zonedLocalToUtcMs,
   money,
   monthsAfter,
@@ -45,23 +51,34 @@ const xmas = (input: Partial<QuoteInput>) => q({ code: "CHRISTMAS", ...input });
 
 const edmonton = (local: string) => zonedLocalToUtcMs(local, COUPON_ZONE);
 
-describe("isChristmasCode", () => {
-  it("matches regardless of case and surrounding space", () => {
+describe("isChristmasCode and two Christmas codes (WEB-114 / D-024)", () => {
+  it("matches CHRISTMAS50, CHRISTMAS60, and legacy CHRISTMAS regardless of case and surrounding space", () => {
     expect(isChristmasCode("CHRISTMAS", DURING)).toBe(true);
     expect(isChristmasCode("  christmas ", DURING)).toBe(true);
     expect(isChristmasCode("Christmas", DURING)).toBe(true);
+    expect(isChristmasCode("CHRISTMAS50", DURING)).toBe(true);
+    expect(isChristmasCode("  christmas50 ", DURING)).toBe(true);
+    expect(isChristmasCode("CHRISTMAS60", DURING)).toBe(true);
+    expect(isChristmasCode("christmas60", DURING)).toBe(true);
+    expect(resolvePromoCode("christmas50", DURING)).toEqual(PROMO_OFFERS[PROMO_CODES.monthly]);
+    expect(resolvePromoCode("christmas60", DURING)).toEqual(PROMO_OFFERS[PROMO_CODES.prepaid]);
+    expect(resolvePromoCode("christmas", DURING)).toEqual(PROMO_OFFERS[PROMO_CODES.prepaid]);
+    expect(matchPromoCodeWord("CHRISTMAS50")?.prepaid).toBe(false);
+    expect(matchPromoCodeWord("CHRISTMAS60")?.prepaid).toBe(true);
   });
-  it("accepts 31 Dec 2026 23:59:59 Edmonton and rejects 1 Jan 2027 00:00:00 Edmonton", () => {
+  it("accepts 31 Dec 2026 23:59:59 Edmonton and rejects 1 Jan 2027 00:00:00 Edmonton for all codes", () => {
     const lastSecond = edmonton("2026-12-31T23:59:59");
     const jan1 = edmonton("2027-01-01T00:00:00");
     expect(COUPON_ENDS_MS).toBe(jan1);
     expect(CHRISTMAS_ENDS_MS).toBe(COUPON_ENDS_MS);
     expect(jan1 - lastSecond).toBe(1000);
-    expect(isChristmasCode("CHRISTMAS", edmonton("2026-12-31T23:59:00"))).toBe(true);
-    expect(isChristmasCode("CHRISTMAS", lastSecond)).toBe(true);
-    expect(isChristmasCode("christmas", jan1)).toBe(false);
-    expect(christmasCodeEnded("CHRISTMAS", lastSecond)).toBe(false);
-    expect(christmasCodeEnded("  christmas ", jan1)).toBe(true);
+    for (const word of ["CHRISTMAS", "CHRISTMAS50", "CHRISTMAS60"]) {
+      expect(isChristmasCode(word, edmonton("2026-12-31T23:59:00"))).toBe(true);
+      expect(isChristmasCode(word, lastSecond)).toBe(true);
+      expect(isChristmasCode(word.toLowerCase(), jan1)).toBe(false);
+      expect(christmasCodeEnded(word, lastSecond)).toBe(false);
+      expect(christmasCodeEnded(`  ${word.toLowerCase()} `, jan1)).toBe(true);
+    }
     expect(christmasCodeEnded("XMAS", jan1)).toBe(false);
     expect(christmasPromoVisible(lastSecond)).toBe(true);
     expect(christmasPromoVisible(jan1)).toBe(false);
@@ -80,7 +97,7 @@ describe("isChristmasCode", () => {
 });
 
 describe("launchPrice", () => {
-  it("is 60% off, rounded to the cent", () => {
+  it("is 60% off by default, and 50% off when passed 50 (or via monthlyPromoPrice), rounded to the cent", () => {
     expect(launchPrice(50)).toBe(20);
     expect(launchPrice(130)).toBe(52);
     expect(launchPrice(400)).toBe(160);
@@ -89,6 +106,14 @@ describe("launchPrice", () => {
     expect(launchPrice(10)).toBe(4);
     expect(launchPrice(20)).toBe(8);
     expect(launchPrice(19)).toBe(7.6);
+    expect(launchPrice(500, 50)).toBe(250);
+    expect(launchPrice(50, 50)).toBe(25);
+    expect(launchPrice(1000, 50)).toBe(500);
+    expect(launchPrice(130, 50)).toBe(65);
+    expect(launchPrice(2000, 50)).toBe(1000);
+    expect(launchPrice(450, 50)).toBe(225);
+    expect(monthlyPromoPrice(130)).toBe(65);
+    expect([MONTHLY_PROMO.basic, MONTHLY_PROMO.booking, MONTHLY_PROMO.aiAlone]).toEqual([275, 565, 1225]);
   });
 });
 
@@ -258,6 +283,64 @@ describe("computeQuote with CHRISTMAS: a prepaid year", () => {
     const aiAfter = computeQuote({ plan: "ai_only", addons: [], delivery: "standard", code: "CHRISTMAS", now: CHRISTMAS_ENDS_MS });
     expect(aiAfter.codeApplied).toBe(false);
     expect(aiAfter.aiMinutesMonthly).toBe(200);
+  });
+});
+
+describe("computeQuote with CHRISTMAS50 (50% off monthly, cancel anytime) and CHRISTMAS60 (60% off prepaid year)", () => {
+  const xmas50 = (input: Partial<QuoteInput>) => q({ code: "CHRISTMAS50", ...input });
+  const xmas60 = (input: Partial<QuoteInput>) => q({ code: "CHRISTMAS60", ...input });
+
+  it("Custom Website: CHRISTMAS50 = $250 setup + $25/mo ($275 today), CHRISTMAS60 = $440 today", () => {
+    const m = xmas50({ plan: "website_basic" });
+    expect(m.codeApplied).toBe(true);
+    expect(m.promoCode).toBe("CHRISTMAS50");
+    expect(m.promoKind).toBe("monthly_50");
+    expect(m.discountPercent).toBe(50);
+    expect(m.prepaidMonths).toBe(0);
+    expect(m.discountedMonths).toBe(12);
+    expect(m.dueNowPayable).toBe(250);
+    expect(m.monthlyPayable).toBe(25);
+    expect(m.monthlyLater).toBe(50);
+    expect(m.todayPayable).toBe(275);
+    expect(m.todayRegular).toBe(550);
+    expect(m.monthlyStartsAfterMonths).toBe(1);
+    expect(m.regularMonthlyStartsAfterMonths).toBe(12);
+    expect(m.yearPayable).toBe(550);
+    expect(m.yearSavings).toBe(550);
+
+    const p = xmas60({ plan: "website_basic" });
+    expect(p.promoCode).toBe("CHRISTMAS60");
+    expect(p.promoKind).toBe("prepaid_60");
+    expect(p.discountPercent).toBe(60);
+    expect(p.prepaidMonths).toBe(12);
+    expect(p.todayPayable).toBe(440);
+    expect(p).toEqual(xmas({ plan: "website_basic" }));
+  });
+
+  it("Website + Booking: CHRISTMAS50 = $500 setup + $65/mo ($565 today), CHRISTMAS60 = $1,024 today", () => {
+    const m = xmas50({});
+    expect(m.dueNowPayable).toBe(500);
+    expect(m.monthlyPayable).toBe(65);
+    expect(m.todayPayable).toBe(565);
+    expect(xmas60({}).todayPayable).toBe(1024);
+  });
+
+  it("Custom AI Receptionist: CHRISTMAS50 = $1,000 setup + $225/mo ($1,225 today) + 300 min/mo; CHRISTMAS60 = $2,960 today", () => {
+    const m = xmas50({ plan: "ai_only" });
+    expect(m.dueNowPayable).toBe(1000);
+    expect(m.monthlyPayable).toBe(225);
+    expect(m.todayPayable).toBe(1225);
+    expect(m.monthlyLater).toBe(450);
+    expect(m.aiMinutesMonthly).toBe(300);
+    expect(xmas60({ plan: "ai_only" }).todayPayable).toBe(2960);
+  });
+
+  it("CHRISTMAS50 keeps priority ($249) and managed .ca domain ($5/mo) un-discounted, and discounts extra team members 50%", () => {
+    const m = xmas50({ delivery: "priority", domain: "managed", teamMembers: 2 });
+    expect(m.dueNowPayable).toBe(500 + 249 + 50);
+    expect(m.monthlyPayable).toBe(65 + 20 + 5);
+    expect(m.todayPayable).toBe(799 + 90);
+    expect(m.monthlyLater).toBe(130 + 40 + 5);
   });
 });
 

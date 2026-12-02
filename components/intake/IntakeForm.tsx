@@ -15,23 +15,26 @@ import {
   AI_RECEPTIONIST as AI,
   AI_TILE,
   CHRISTMAS_PREPAID_MONTHS,
-  clampTeamMembers,
   christmasCodeEnded,
+  christmasPromoVisible,
+  clampTeamMembers,
   computeQuote,
   firstMonthlyCharge,
-  isChristmasCode,
   launchPrice,
   longDate,
   PRICING,
+  PROMO_CODES,
   RENEWAL,
   renewalMonthly,
   renewalPrice,
+  resolvePromoCode,
   SMS_ALLOWANCE,
   TEAM_MEMBERS,
   type AnyQuoteLine,
   type Delivery,
   type DomainChoice,
   type Plan,
+  type PromoCodeId,
 } from "@/lib/pricing";
 
 // ── Types ──────────────────────────────────────────────────────────
@@ -519,7 +522,7 @@ function RunningTotal({ data }: { data: IntakeData }) {
         <span className="intake-running-label">{c.running.today}</span>
         <Price regular={quote.todayRegular} payable={quote.todayPayable} />
       </span>
-      {quote.codeApplied ? (
+      {quote.prepaidMonths > 0 ? (
         <span>
           <span className="intake-running-label">{c.running.perMonthCode}</span>
           <Price regular={cents(quote.todayPayable / quote.prepaidMonths)} payable={cents(quote.todayPayable / quote.prepaidMonths)} suffix="/mo" />
@@ -527,7 +530,7 @@ function RunningTotal({ data }: { data: IntakeData }) {
       ) : (
         <span>
           <span className="intake-running-label">{c.running.from(from)}</span>
-          <Price regular={quote.monthlyLater} payable={quote.monthlyLater} suffix="/mo" />
+          <Price regular={quote.monthlyRegular} payable={quote.monthlyPayable} suffix="/mo" />
         </span>
       )}
     </div>
@@ -684,36 +687,30 @@ function ConfigTile({
 }
 
 /**
- * The order summary beside the grid (ADR 0021): "Today" and "Monthly" without a code; "Today" and
- * "From month 13" with CHRISTMAS (setup + 12 prepaid months). The CHRISTMAS box here sets the same
- * code as the field on Step 3 (Pay).
+ * The order summary beside the grid (ADR 0021, WEB-114): shows regular prices by default so no
+ * code is pre-filled before the Pay step. If a code is applied (CHRISTMAS50 monthly or CHRISTMAS60
+ * prepaid year), reflects that mode accurately.
  */
-function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
+function PlanSummary({ data, now }: StepProps & { now?: number }) {
   const c = useIntakeCopy();
   const $ = c.$;
-  const offerOpen = isChristmasCode("CHRISTMAS", now);
+  const offerOpen = christmasPromoVisible(now);
   const months = CHRISTMAS_PREPAID_MONTHS;
-  const coded = isChristmasCode(data.promoCode, now);
-  const toggleCode = () => patch({ promoCode: coded ? "" : "CHRISTMAS" });
   if (!data.plan) {
     return (
       <aside className="pane cfg-summary">
         <p className="cfg-sum-title">{c.sum.yourPlan}</p>
         <p className="text-chrome text-sm m-0 mb-3">{c.sum.pick}</p>
-        {offerOpen && (
-          <label className={`cfg-sum-code${coded ? " is-on" : ""}`}>
-            <input type="checkbox" checked={coded} onChange={toggleCode} />
-            <span><strong>{c.sum.codeToggle}</strong> {c.sum.codeHintEmpty(months)}</span>
-          </label>
-        )}
+        {offerOpen && <p className="cfg-sum-note">{c.sum.codePromptPayStep}</p>}
         <IncludedGuarantees />
       </aside>
     );
   }
   const q = quoteOf(data);
-  const offer = quoteOf(data, "CHRISTMAS");
   const today = new Date();
   const next = firstMonthlyCharge(q, today);
+  const isPrepaid = q.prepaidMonths > 0;
+  const isMonthlyPromo = q.promoKind === "monthly_50";
   const includes = [
     q.textsMonthly > 0 ? c.sum.texts(q.textsMonthly) : "",
     q.aiMinutesMonthly > 0
@@ -744,39 +741,35 @@ function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
 
       {q.codeApplied && discount > 0 && (
         <div className="cfg-sum-discount">
-          <span>{c.sum.codeApplied}</span>
+          <span>{q.promoCode ? c.sum.codeAppliedNamed(q.promoCode) : c.sum.codeApplied}</span>
           <span className="deal-now">−{$(discount)}</span>
         </div>
       )}
       <div className="cfg-sum-row cfg-sum-total">
         <span>
-          <span className="cfg-sum-label">{q.codeApplied ? c.sum.todayCode(months) : c.sum.today}</span>
-          {!q.codeApplied && <span className="cfg-sum-small">{c.sum.todaySmall}</span>}
+          <span className="cfg-sum-label">
+            {isPrepaid ? c.sum.todayCode(months) : isMonthlyPromo ? c.sum.todayMonthlyPromo : c.sum.today}
+          </span>
+          {!isPrepaid && !isMonthlyPromo && <span className="cfg-sum-small">{c.sum.todaySmall}</span>}
         </span>
         <Price regular={q.todayRegular} payable={q.todayPayable} />
       </div>
-      {!q.codeApplied && (
+      {!isPrepaid && (
         <div className="cfg-sum-row cfg-sum-monthly">
           <span>
             <span className="cfg-sum-label">{c.sum.monthly}</span>
-            <span className="cfg-sum-small">{c.sum.monthlySmall}</span>
+            <span className="cfg-sum-small">
+              {isMonthlyPromo ? c.sum.monthlyPromoSub(q.discountedMonths) : c.sum.monthlySmall}
+            </span>
           </span>
-          <Price regular={q.monthlyLater} payable={q.monthlyLater} suffix="/mo" />
+          <Price regular={q.monthlyRegular} payable={q.monthlyPayable} suffix="/mo" />
         </div>
       )}
       {includes.length > 0 && <p className="cfg-sum-includes">{includes.join(" · ")}</p>}
 
-      {offerOpen && (
-        <label className={`cfg-sum-code${q.codeApplied ? " is-on" : ""}`}>
-          <input type="checkbox" checked={q.codeApplied} onChange={toggleCode} />
-          <span>
-            <strong>{c.sum.codeToggle}</strong>{" "}
-            {q.codeApplied ? c.sum.codeOn($(q.yearSavings), months) : c.sum.codeHint($(offer.todayPayable), $(offer.yearSavings), months)}
-          </span>
-        </label>
-      )}
+      {offerOpen && !q.codeApplied && <p className="cfg-sum-note">{c.sum.codePromptPayStep}</p>}
 
-      {q.codeApplied ? (
+      {isPrepaid ? (
         <div className="cfg-sum-years">
           <p className="cfg-sum-year1">
             <strong>{c.sum.yearOneLabel}:</strong> {longDate(today, c.dateLocale)}{c.sum.todayLineCode($(q.todayPayable), months)}
@@ -791,7 +784,12 @@ function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
       ) : (
         <ol className="cfg-sum-dates">
           <li><strong>{longDate(today, c.dateLocale)}</strong>{c.sum.todayLine($(q.todayPayable))}</li>
-          <li><strong>{longDate(next, c.dateLocale)}</strong>{c.sum.starts($(q.monthlyLater))}</li>
+          <li>
+            <strong>{longDate(next, c.dateLocale)}</strong>
+            {isMonthlyPromo
+              ? c.sum.startsPromo($(q.monthlyPayable), $(q.monthlyLater), q.discountedMonths)
+              : c.sum.starts($(q.monthlyLater))}
+          </li>
         </ol>
       )}
 
@@ -832,8 +830,8 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
   const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
   const priority = wantsWebsite && data.delivery === "priority";
   const managedDomain = wantsWebsite && data.domain === "managed";
-  const code = isChristmasCode(data.promoCode, now);
-  const offerOpen = isChristmasCode("CHRISTMAS", now);
+  const promo = resolvePromoCode(data.promoCode, now);
+  const offerOpen = christmasPromoVisible(now);
   const months = CHRISTMAS_PREPAID_MONTHS;
 
   const set = (next: { site: "" | "website" | "website_basic"; ai: boolean }) => {
@@ -858,11 +856,16 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
   const tilePrice = (setup: number, monthly: number, plus = false): { rows: TilePriceRow[]; sub?: string } => {
     const sign = plus ? "+" : "";
     const setupLabel = plus ? t.noteSetupAdd : t.noteSetup;
-    return code
+    return promo
       ? {
           rows: [
-            { label: setupLabel, was: `${sign}${$(setup)}`, now: `${sign}${$(launchPrice(setup))}` },
-            { label: t.monthlyLabel, was: `${sign}${$(monthly)}${mo}`, now: `${sign}${$(launchPrice(monthly))}${mo}`, note: t.monthsPaid(months) },
+            { label: setupLabel, was: `${sign}${$(setup)}`, now: `${sign}${$(launchPrice(setup, promo.offPercent))}` },
+            {
+              label: t.monthlyLabel,
+              was: `${sign}${$(monthly)}${mo}`,
+              now: `${sign}${$(launchPrice(monthly, promo.offPercent))}${mo}`,
+              note: promo.prepaid ? t.monthsPaid(months) : t.monthsMonthly(months),
+            },
           ],
           sub: t.laterCode($(renewalPrice(monthly)), RENEWAL.offPercent),
         }
@@ -871,7 +874,7 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
             { label: setupLabel, now: `${sign}${$(setup)}` },
             { label: t.monthlyLabel, now: `${sign}${$(monthly)}${mo}` },
           ],
-          sub: offerOpen ? t.yearHint(PRICING.launchOffPercent) : undefined,
+          sub: offerOpen ? t.yearHint(PRICING.monthlyOffPercent, PRICING.prepaidOffPercent) : undefined,
         };
   };
 
@@ -959,12 +962,12 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
                       <p className="cfg-team-body">
                         {t.teamBody($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly), TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra)}
                       </p>
-                      {code && (
+                      {promo && (
                         <p className="cfg-team-code">
                           {t.teamCode}{" "}
-                          <span className="nowrap"><Was>+{$(TEAM_MEMBERS.setupFee)}</Was> <span className="deal-now">+{$(TEAM_MEMBERS.setupLaunch)}</span> {t.setupWord}</span>
+                          <span className="nowrap"><Was>+{$(TEAM_MEMBERS.setupFee)}</Was> <span className="deal-now">+{$(launchPrice(TEAM_MEMBERS.setupFee, promo.offPercent))}</span> {t.setupWord}</span>
                           {" · "}
-                          <span className="nowrap"><Was>{$(TEAM_MEMBERS.monthly)}{mo}</Was> <span className="deal-now">{$(TEAM_MEMBERS.monthlyLaunch)}{mo}</span></span>
+                          <span className="nowrap"><Was>{$(TEAM_MEMBERS.monthly)}{mo}</Was> <span className="deal-now">{$(launchPrice(TEAM_MEMBERS.monthly, promo.offPercent))}{mo}</span></span>
                         </p>
                       )}
                     </div>
@@ -1125,34 +1128,76 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const [codeEnded, setCodeEnded] = useState(false);
   const website = data.plan !== "ai_only";
   const hasAI = !website || data.addons.includes("ai_receptionist");
+  const offerOpen = christmasPromoVisible();
   const quote = quoteOf(data);
+  const quote50 = quoteOf(data, PROMO_CODES.monthly);
+  const quote60 = quoteOf(data, PROMO_CODES.prepaid);
+  const isPrepaid = quote.prepaidMonths > 0;
+  const isMonthlyPromo = quote.promoKind === "monthly_50";
   const months = quote.prepaidMonths;
   const nextCharge = longDate(firstMonthlyCharge(quote), c.dateLocale);
   const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName, quote.codeApplied);
   const todayLines = [
     ...quote.allDueNowLines.map((l) => ({ label: label(l), regular: l.regular, payable: l.payable })),
     ...quote.allMonthlyLines.map((l) =>
-      months > 0
+      isPrepaid
         ? { label: c.prepaidOf(label(l), months), regular: cents(l.regular * months), payable: cents(l.payable * months) }
         : { label: c.firstMonthOf(label(l)), regular: l.regular, payable: l.payable },
     ),
   ];
-  const monthlyLines = quote.allMonthlyLines.map((l) => ({ label: label(l), regular: l.later, payable: l.later }));
+  const monthlyLines = quote.allMonthlyLines.map((l) =>
+    isMonthlyPromo
+      ? { label: label(l), regular: l.later, payable: l.payable }
+      : { label: label(l), regular: l.later, payable: l.later },
+  );
 
   const applyCode = () => {
-    const code = draftCode.trim();
-    const ended = christmasCodeEnded(code);
+    const raw = draftCode.trim();
+    const ended = christmasCodeEnded(raw);
+    const resolved = resolvePromoCode(raw);
     setCodeEnded(ended);
-    setCodeRejected(code !== "" && !isChristmasCode(code) && !ended);
-    patch({ promoCode: isChristmasCode(code) ? "CHRISTMAS" : "" });
+    setCodeRejected(raw !== "" && !resolved && !ended);
+    if (resolved) {
+      setDraftCode(resolved.code);
+      patch({ promoCode: resolved.code });
+    } else {
+      patch({ promoCode: "" });
+    }
   };
+
+  const pickAvailableCode = (code: PromoCodeId) => {
+    setCodeRejected(false);
+    setCodeEnded(false);
+    if (quote.promoCode === code) {
+      setDraftCode("");
+      patch({ promoCode: "" });
+    } else {
+      setDraftCode(code);
+      patch({ promoCode: code });
+    }
+  };
+
+  const clearCode = () => {
+    setDraftCode("");
+    setCodeRejected(false);
+    setCodeEnded(false);
+    patch({ promoCode: "" });
+  };
+
+  const discountLabel = quote.promoCode ? c.sum.codeAppliedNamed(quote.promoCode) : c.sum.codeApplied;
 
   return (
     <>
       <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
-      <p className="text-chrome mb-6 text-sm">{quote.codeApplied ? t.leadCode(nextCharge, months) : t.lead(nextCharge)}</p>
+      <p className="text-chrome mb-6 text-sm">
+        {isPrepaid
+          ? t.leadCode(nextCharge, months, quote.promoCode ?? PROMO_CODES.prepaid)
+          : isMonthlyPromo
+            ? t.leadMonthlyCode(nextCharge, quote.promoCode ?? PROMO_CODES.monthly, quote.discountedMonths)
+            : t.lead(nextCharge)}
+      </p>
 
-      {/* Promo code */}
+      {/* Promo code field + Available codes chooser (WEB-114) */}
       <div className="intake-field">
         <label className="intake-label" htmlFor="promo">{t.code}</label>
         <div className="intake-code-row">
@@ -1160,6 +1205,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
             id="promo"
             className="intake-input"
             type="text"
+            placeholder={t.codePlaceholder}
             value={draftCode}
             autoCapitalize="characters"
             onChange={(e) => { setDraftCode(e.target.value); setCodeRejected(false); setCodeEnded(false); }}
@@ -1167,26 +1213,95 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
           />
           <button type="button" className="btn btn-glass" onClick={applyCode}>{t.apply}</button>
         </div>
-        <p className="text-chrome text-xs mt-2 mb-0">{t.codeHelp(CHRISTMAS_PREPAID_MONTHS)}</p>
+        {offerOpen && <p className="text-chrome text-xs mt-2 mb-0">{t.codeHelp(CHRISTMAS_PREPAID_MONTHS)}</p>}
         {quote.codeApplied ? (
-          <p className="intake-promo is-on mt-2" role="status">
-            {t.applied($(quote.yearSavings), months)}
-          </p>
+          <div className="intake-promo-row mt-2" role="status">
+            <p className="intake-promo is-on m-0">
+              {isPrepaid
+                ? t.appliedPrepaid(quote.promoCode ?? PROMO_CODES.prepaid, $(quote.yearSavings), months)
+                : t.appliedMonthly(quote.promoCode ?? PROMO_CODES.monthly, $(quote.yearSavings), quote.discountedMonths)}
+            </p>
+            <button type="button" className="intake-promo-clear" onClick={clearCode}>{t.availRemove}</button>
+          </div>
         ) : codeEnded ? (
-          <span className="text-chrome text-xs" role="status">{t.codeEnded}</span>
+          <span className="text-chrome text-xs mt-2 block" role="status">{t.codeEnded}</span>
         ) : codeRejected ? (
-          <span className="text-chrome text-xs">
+          <span className="text-chrome text-xs mt-2 block" role="status">
             {t.unknown}
           </span>
         ) : null}
+
+        {offerOpen && (
+          <div className="intake-avail" role="group" aria-label={t.availHeading}>
+            <p className="intake-avail-head">{t.availHeading}</p>
+            <div className="intake-avail-grid">
+              <button
+                type="button"
+                data-promo-choice={PROMO_CODES.monthly}
+                className={`intake-avail-card${quote.promoCode === PROMO_CODES.monthly ? " is-on" : ""}`}
+                aria-pressed={quote.promoCode === PROMO_CODES.monthly}
+                onClick={() => pickAvailableCode(PROMO_CODES.monthly)}
+              >
+                <span className="intake-avail-top">
+                  <strong className="pt-promo-code">{PROMO_CODES.monthly}</strong>
+                  <span className="intake-avail-pill">
+                    {quote.promoCode === PROMO_CODES.monthly ? `✓ ${t.availSelected}` : t.availTapToApply}
+                  </span>
+                </span>
+                <span className="intake-avail-title">{t.availMonthlyTitle}</span>
+                <span className="intake-avail-desc">
+                  {t.availMonthlyDesc($(quote50.todayPayable), $(quote50.monthlyPayable), $(quote50.yearSavings))}
+                </span>
+              </button>
+              <button
+                type="button"
+                data-promo-choice={PROMO_CODES.prepaid}
+                className={`intake-avail-card${quote.promoCode === PROMO_CODES.prepaid ? " is-on" : ""}`}
+                aria-pressed={quote.promoCode === PROMO_CODES.prepaid}
+                onClick={() => pickAvailableCode(PROMO_CODES.prepaid)}
+              >
+                <span className="intake-avail-top">
+                  <strong className="pt-promo-code">{PROMO_CODES.prepaid}</strong>
+                  <span className="intake-avail-pill">
+                    {quote.promoCode === PROMO_CODES.prepaid ? `✓ ${t.availSelected}` : t.availTapToApply}
+                  </span>
+                </span>
+                <span className="intake-avail-title">{t.availPrepaidTitle}</span>
+                <span className="intake-avail-desc">
+                  {t.availPrepaidDesc(
+                    $(quote60.todayPayable),
+                    $(cents(quote60.todayPayable / CHRISTMAS_PREPAID_MONTHS)),
+                    $(quote60.yearSavings),
+                  )}
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Quote */}
       <div className="pane p-4 mb-4">
-        <QuoteBlock title={t.today(longDate(new Date(), c.dateLocale))} lines={todayLines} regular={quote.todayRegular} payable={quote.todayPayable} suffix=""
-          discount={quote.codeApplied ? cents(quote.todayRegular - quote.todayPayable) : 0} />
+        <p className={`intake-billing-mode${isPrepaid ? " is-prepaid" : ""}`} data-billing-mode={isPrepaid ? "prepaid_year" : "monthly"}>
+          {isPrepaid ? t.billingModePrepaid(months) : t.billingModeMonthly}
+        </p>
+        <QuoteBlock
+          title={t.today(longDate(new Date(), c.dateLocale))}
+          lines={todayLines}
+          regular={quote.todayRegular}
+          payable={quote.todayPayable}
+          suffix=""
+          discount={quote.codeApplied ? cents(quote.todayRegular - quote.todayPayable) : 0}
+          discountLabel={discountLabel}
+        />
         <div className="h-px bg-[var(--frost-edge)] my-3" />
-        <QuoteBlock title={t.monthlyFrom(nextCharge)} lines={monthlyLines} regular={quote.monthlyLater} payable={quote.monthlyLater} suffix="/mo" />
+        <QuoteBlock
+          title={isMonthlyPromo ? t.monthlyPromoFrom(nextCharge, quote.discountedMonths) : t.monthlyFrom(nextCharge)}
+          lines={monthlyLines}
+          regular={isMonthlyPromo ? quote.monthlyRegular : quote.monthlyLater}
+          payable={isMonthlyPromo ? quote.monthlyPayable : quote.monthlyLater}
+          suffix="/mo"
+        />
         <p className="text-chrome text-xs mt-3 m-0">
           {t.next} <strong className="text-ice">{nextCharge}</strong>{t.nextAfter}
           {hasAI && (quote.codeApplied ? t.aiMinutesCode : t.aiMinutes)}
@@ -1194,7 +1309,8 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
         </p>
         <p className="text-chrome text-xs mt-2 m-0">
           {t.cad}
-          {quote.codeApplied && t.codeLater(months, $(quote.monthlyLater), $(renewalMonthly(quote)), RENEWAL.offPercent)}
+          {isPrepaid && t.codeLater(months, $(quote.monthlyLater), $(renewalMonthly(quote)), RENEWAL.offPercent)}
+          {isMonthlyPromo && t.codeLaterMonthly(quote.discountedMonths, $(quote.monthlyLater), $(renewalMonthly(quote)), RENEWAL.offPercent)}
           {website && t.changes}
           {website && data.languages.length > 0 && t.languages(chosenLanguages(data).map((l) => c.langNames[l] ?? l).join(t.and))}
           {website && data.extraLanguageRequested && t.extraLang(data.extraLanguageNote.trim())}
@@ -1260,7 +1376,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 }
 
 function QuoteBlock({
-  title, lines, regular, payable, suffix, discount = 0,
+  title, lines, regular, payable, suffix, discount = 0, discountLabel,
 }: {
   title: string;
   lines: { label: string; regular: number; payable: number }[];
@@ -1268,6 +1384,7 @@ function QuoteBlock({
   payable: number;
   suffix: string;
   discount?: number;
+  discountLabel?: string;
 }) {
   const c = useIntakeCopy();
   const unit = suffix === "/mo" ? c.perMonth : suffix;
@@ -1287,7 +1404,7 @@ function QuoteBlock({
       ))}
       {discount > 0 && (
         <div className="flex justify-between gap-3 mt-2 text-sm">
-          <span className="text-ice font-semibold">{c.sum.codeApplied}</span>
+          <span className="text-ice font-semibold">{discountLabel ?? c.sum.codeApplied}</span>
           <span className="shrink-0 intake-saved">−{c.$(discount)}</span>
         </div>
       )}

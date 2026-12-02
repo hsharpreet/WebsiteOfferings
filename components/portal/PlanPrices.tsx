@@ -1,14 +1,12 @@
 "use client";
 
 import { usePagesCopy } from "@/lib/i18n/context";
-import { CHRISTMAS_PREPAID_MONTHS, RENEWAL, renewalPrice } from "@/lib/pricing";
+import { CHRISTMAS_PREPAID_MONTHS, launchPrice, RENEWAL, renewalPrice } from "@/lib/pricing";
 
 /**
- * One plan's prices (ADR 0021, Harry 2026-11-19): only the one-time setup and the monthly fee,
- * each with the regular price crossed out and the CHRISTMAS price in the deal colour, a short note
- * that the CHRISTMAS price means paying the year up front and the 30% renew-the-year price (ADR 0022), then
- * what is paid without a code. No year totals here: the year maths lives only in the order
- * summary on /request. Used on /pricing and /ai-receptionist.
+ * One plan's prices (ADR 0021, WEB-114): one-time setup and monthly fee, with regular struck out
+ * and discounted amounts, showing both CHRISTMAS50 (50% off monthly) and CHRISTMAS60 (60% off
+ * prepaid year), plus the 30% year-2 renewal and what is paid without a code.
  */
 export function PlanPrices({ setup, monthly, setupLaunch, monthlyLaunch, noCodeToday }: {
   setup: number;
@@ -23,6 +21,8 @@ export function PlanPrices({ setup, monthly, setupLaunch, monthlyLaunch, noCodeT
   const $ = p.price;
   const mo = p.perMonth;
   const months = CHRISTMAS_PREPAID_MONTHS;
+  const setup50 = launchPrice(setup, 50);
+  const monthly50 = launchPrice(monthly, 50);
   const was = (text: string) => (
     <s className="portal-price-was"><span className="sr-only">{r.regular} </span>{text}</s>
   );
@@ -35,14 +35,16 @@ export function PlanPrices({ setup, monthly, setupLaunch, monthlyLaunch, noCodeT
           <p className="portal-plan-label">{r.setupLabel}</p>
           <p className="portal-plan-amount">
             {was($(setup))}
-            <span className="deal-now">{$(setupLaunch)}</span>
+            <span className="deal-now">{$(setup50)}</span>
+            <span className="portal-plan-unit"> / {$(setupLaunch)}</span>
           </p>
         </div>
         <div>
           <p className="portal-plan-label">{r.monthlyLabel}</p>
           <p className="portal-plan-amount">
             {was(`${$(monthly)}${mo}`)}
-            <span className="deal-now">{$(monthlyLaunch)}<span className="portal-plan-unit">{mo}</span></span>
+            <span className="deal-now">{$(monthly50)}<span className="portal-plan-unit">{mo}</span></span>
+            <span className="portal-plan-unit"> / {$(monthlyLaunch)}{mo}</span>
           </p>
         </div>
       </div>

@@ -1,7 +1,8 @@
 import type { Locale } from "@/lib/i18n/types";
+import { PROMO_CODES } from "@/lib/pricing";
 
 /**
- * Copy for the shared PricingTable (WEB-049, Run 9b): /pricing and the "Pricing table" tab on /leads.
+ * Copy for the shared PricingTable (WEB-049, Run 9b, WEB-114): /pricing and the "Pricing table" tab on /leads.
  * Numbers are never written in here; the component passes them in from lib/pricing.
  * Canadian spelling in all three languages.
  */
@@ -11,8 +12,15 @@ export interface PricingTableCopy {
   cad: string;
   promoPrefix: string;
   promoCode: string;
-  promoSuffix: (pct: number, months: number) => string;
+  promoCodeMonthly: string;
+  promoCodePrepaid: string;
+  promoMid: string;
+  promoSuffix: (monthlyPct: number, prepaidPct: number, months: number) => string;
+  promoMonthlyDesc: (pct: number, months: number) => string;
+  promoPrepaidDesc: (pct: number, months: number) => string;
   promoPricesRise: string;
+  priceTagMonthly: (pct: number) => string;
+  priceTagPrepaid: (pct: number) => string;
   bestForLabel: string;
   plans: { name: string; sub: string; bestFor: string; cta: string }[];
   rows: {
@@ -49,10 +57,17 @@ const en: PricingTableCopy = {
   title: "Compare plans",
   lead: "One-time setup, then a monthly fee. Cancel anytime.",
   cad: "All prices in CAD",
-  promoPrefix: "Use code ",
-  promoCode: "CHRISTMAS",
-  promoSuffix: (pct, months) => `: ${pct}% off setup and monthly fees when you pay ${months} months up front.`,
+  promoPrefix: "Use ",
+  promoCode: PROMO_CODES.monthly,
+  promoCodeMonthly: PROMO_CODES.monthly,
+  promoCodePrepaid: PROMO_CODES.prepaid,
+  promoMid: " or ",
+  promoSuffix: (monthlyPct, prepaidPct, months) => `: ${monthlyPct}% off monthly for ${months} months (cancel anytime), or ${prepaidPct}% off when you pay ${months} months up front.`,
+  promoMonthlyDesc: (pct, months) => `(${pct}% off setup & first ${months} monthly payments, cancel anytime)`,
+  promoPrepaidDesc: (pct, months) => `(${pct}% off setup & ${months} months paid up front)`,
   promoPricesRise: "Launch prices end December 31. Prices go up on January 1, 2027.",
+  priceTagMonthly: (pct) => `${pct}% off monthly`,
+  priceTagPrepaid: (pct) => `${pct}% off prepaid yr`,
   bestForLabel: "Best for:",
   plans: [
     { name: "Custom Website", sub: "Your business online. No booking.", bestFor: "trades, cleaners, photographers and shops with a few calls a day and no bookings. Busy phone? See the AI Receptionist.", cta: "Start with this plan" },
@@ -99,10 +114,17 @@ const fr: PricingTableCopy = {
   title: "Comparez les forfaits",
   lead: "Une mise en place unique, puis des frais mensuels. Annulez en tout temps.",
   cad: "Tous les prix sont en $ CA",
-  promoPrefix: "Utilisez le code ",
-  promoCode: "CHRISTMAS",
-  promoSuffix: (pct, months) => ` : ${pct} % de rabais sur la mise en place et les frais mensuels quand vous payez ${months} mois d'avance.`,
+  promoPrefix: "Utilisez ",
+  promoCode: PROMO_CODES.monthly,
+  promoCodeMonthly: PROMO_CODES.monthly,
+  promoCodePrepaid: PROMO_CODES.prepaid,
+  promoMid: " ou ",
+  promoSuffix: (monthlyPct, prepaidPct, months) => ` : ${monthlyPct} % de rabais par mois pendant ${months} mois (annulez en tout temps), ou ${prepaidPct} % de rabais en payant ${months} mois d'avance.`,
+  promoMonthlyDesc: (pct, months) => `(${pct} % sur la mise en place et les ${months} premiers mois, annulez en tout temps)`,
+  promoPrepaidDesc: (pct, months) => `(${pct} % sur la mise en place et ${months} mois payés d'avance)`,
   promoPricesRise: "Les prix de lancement prennent fin le 31 décembre. Les prix augmentent le 1er janvier 2027.",
+  priceTagMonthly: (pct) => `${pct} % mensuel`,
+  priceTagPrepaid: (pct) => `${pct} % année prépayée`,
   bestForLabel: "Idéal pour :",
   plans: [
     { name: "Site Web sur mesure", sub: "Votre entreprise en ligne. Sans réservation.", bestFor: "les gens de métier, le ménage, les photographes et les commerces qui reçoivent quelques appels par jour, sans réservations. Le téléphone sonne sans arrêt? Voyez la Réceptionniste IA.", cta: "Commencer avec ce forfait" },
@@ -149,10 +171,17 @@ const es: PricingTableCopy = {
   title: "Compare los planes",
   lead: "Una configuración única y luego una mensualidad. Cancele cuando quiera.",
   cad: "Todos los precios en CAD",
-  promoPrefix: "Use el código ",
-  promoCode: "CHRISTMAS",
-  promoSuffix: (pct, months) => `: ${pct}% de descuento en la configuración y mensualidades al pagar ${months} meses por adelantado.`,
+  promoPrefix: "Use ",
+  promoCode: PROMO_CODES.monthly,
+  promoCodeMonthly: PROMO_CODES.monthly,
+  promoCodePrepaid: PROMO_CODES.prepaid,
+  promoMid: " o ",
+  promoSuffix: (monthlyPct, prepaidPct, months) => `: ${monthlyPct}% de descuento mensual por ${months} meses (cancele cuando quiera), o ${prepaidPct}% al pagar ${months} meses por adelantado.`,
+  promoMonthlyDesc: (pct, months) => `(${pct}% en configuración y primeros ${months} meses, cancele cuando quiera)`,
+  promoPrepaidDesc: (pct, months) => `(${pct}% en configuración y ${months} meses pagados por adelantado)`,
   promoPricesRise: "Los precios de lanzamiento terminan el 31 de diciembre. Los precios suben el 1 de enero de 2027.",
+  priceTagMonthly: (pct) => `${pct}% mensual`,
+  priceTagPrepaid: (pct) => `${pct}% año prepagado`,
   bestForLabel: "Ideal para:",
   plans: [
     { name: "Sitio web a medida", sub: "Su negocio en línea. Sin reservas.", bestFor: "oficios, limpieza, fotógrafos y tiendas con pocas llamadas al día y sin reservas. ¿Teléfono muy ocupado? Vea la Recepcionista IA.", cta: "Empezar con este plan" },

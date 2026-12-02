@@ -153,9 +153,11 @@ describe("POST /api/leads/text-info", () => {
     expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(1);
     const [phone, message] = mocks.sendSmsVoipms.mock.calls[0] as [string, string];
     expect(phone).toBe("+14035550199");
-    expect(message).toContain(money(PRICING.basicMonthlyLaunch));
-    expect(message).toContain(money(PRICING.basicSetupLaunch));
-    expect(message).toContain(money(PRICING.monthlyLaunch));
+    expect(message).toContain(money(PRICING.basicMonthlyMonthlyPromo));
+    expect(message).toContain(money(PRICING.basicSetupMonthlyPromo));
+    expect(message).toContain(money(PRICING.monthlyMonthlyPromo));
+    expect(message).toContain("CHRISTMAS50");
+    expect(message).toContain("CHRISTMAS60");
     expect(message).toContain(PRICING.contactPhoneDisplay);
     expect(message).toContain("STOP");
     expect(message).toContain("/demos");

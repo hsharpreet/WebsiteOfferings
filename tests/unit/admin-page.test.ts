@@ -38,6 +38,7 @@ const SAMPLE_OVERVIEW: AdminOverviewResponse = {
       signupDate: "2026-11-24T17:00:00.000Z",
       createdAt: "2026-11-24T17:00:00.000Z",
       prepaidMonths: 1,
+      billingMode: "monthly",
       onboardingReceived: true,
       planDisplay: "Custom Website + Booking",
       code: "",

@@ -1,6 +1,6 @@
 # How Bookfront works (5-minute read)
 
-_Last checked against bookfront.ca: 2026-11-28_
+_Last checked against bookfront.ca: 2026-12-02 (WEB-114)_
 
 If a page here and bookfront.ca ever disagree, the website is right.
 
@@ -35,9 +35,12 @@ Our best customer is a busy owner who has no real website, or a bad one, and who
 
 Extras are on bookfront.ca/pricing. Two that come up a lot: more texts are $5 per 100, and more AI minutes are $29 per 100.
 
-## The Christmas offer, in one line
+## The two Christmas codes, in two lines
 
-Code **CHRISTMAS** is 60% off setup and monthly when the owner pays for the year up front. It ends 31 December 2026, or after the first 100 businesses. Prices go up on 1 January 2027. See the call script for the exact words.
+- **CHRISTMAS50:** 50% off setup and monthly for the first 12 months, **paid monthly, cancel anytime**.
+- **CHRISTMAS60** (legacy **CHRISTMAS** also works): 60% off setup and monthly when the owner pays the year up front.
+
+Both codes end 31 December 2026, or after the first 100 businesses combined. Prices go up on 1 January 2027. See the call script for the exact words.
 
 ## What the customer gets after they pay
 
@@ -56,7 +59,7 @@ The customer has no login. They email hello@bookfront.ca for anything.
 ## Money back
 
 - **First 7 days:** full refund of everything paid, including setup. The only thing we keep is use above 100 AI minutes or 100 texts.
-- **After 7 days:** no contract. They cancel any time and we refund the unused time. We keep the setup fee.
+- **After 7 days:** no contract. They cancel any time. On monthly plans (`CHRISTMAS50` or regular), billing stops at the end of the current month. On a prepaid year (`CHRISTMAS60` / `CHRISTMAS`), we refund the unused time. We keep the setup fee after 7 days.
 
 ## Who to hand to
 

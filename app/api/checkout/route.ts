@@ -6,17 +6,18 @@ import {
 } from "@/lib/checkout";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { dbCount, isDbConfigured } from "@/lib/db";
-import { CHRISTMAS_CAP, christmasCodeEnded, isChristmasCode } from "@/lib/pricing";
+import { ALL_PROMO_WORDS, CHRISTMAS_CAP, christmasCodeEnded, isChristmasCode } from "@/lib/pricing";
 
 /**
- * WEB-030 / D-013: the CHRISTMAS offer is for the first 100 businesses. Paid live sign-ups record the code
- * (signups.record.code). If the count cannot be read, the offer stays open rather than blocking a sale.
+ * WEB-030 / D-013 / WEB-114: the Christmas offer (CHRISTMAS50, CHRISTMAS60, and legacy CHRISTMAS)
+ * is for the first 100 businesses combined. Paid live sign-ups record the code (signups.record.code).
+ * If the count cannot be read, the offer stays open rather than blocking a sale.
  * Open (unpaid) sessions are not counted, so a small overrun past the cap is accepted (WEB-032).
  */
 async function christmasIsFull(): Promise<boolean> {
   if (!isDbConfigured()) return false;
   try {
-    return (await dbCount("signups", "mode=eq.live&record->>code=eq.CHRISTMAS")) >= CHRISTMAS_CAP;
+    return (await dbCount("signups", `mode=eq.live&record->>code=in.(${ALL_PROMO_WORDS.join(",")})`)) >= CHRISTMAS_CAP;
   } catch (err) {
     console.error("[checkout] could not count CHRISTMAS sign-ups", err);
     return false;
@@ -157,6 +158,8 @@ export async function POST(req: NextRequest) {
     priceManagedDomain: process.env.STRIPE_PRICE_MANAGED_DOMAIN || undefined,
     priceTeamMember: process.env.STRIPE_PRICE_TEAM_MEMBER || undefined,
     priceAiBooking: process.env.STRIPE_PRICE_AI_BOOKING || undefined,
+    couponChristmas50: process.env.STRIPE_COUPON_CHRISTMAS50 || undefined,
+    promoChristmas50: process.env.STRIPE_PROMO_CHRISTMAS50 || undefined,
     appUrl: base,
   };
 
@@ -182,8 +185,9 @@ export async function POST(req: NextRequest) {
 
     const session = await stripe.checkout.sessions.create(built.params);
 
-    // No code: today's total is setup + the first month; Stripe must agree to the cent.
-    if (!built.christmas && !sessionTotalMatches(session.amount_total, built.todayCents)) {
+    // Monthly paths (no code and CHRISTMAS50): today's total is setup + first month; Stripe must agree to the cent.
+    // This also catches a misconfigured CHRISTMAS50 coupon that double-discounts setup or discounts priority/.ca.
+    if (built.quote.prepaidMonths === 0 && !sessionTotalMatches(session.amount_total, built.todayCents)) {
       console.error(`[checkout] session total ${session.amount_total} != quote ${built.todayCents}; session expired`);
       try {
         await stripe.checkout.sessions.expire(session.id);

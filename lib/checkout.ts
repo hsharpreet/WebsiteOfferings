@@ -1,24 +1,28 @@
 import type Stripe from "stripe";
 import {
-  CANCEL, CHRISTMAS_ENDS_MS, computeQuote, hasWebsite, isChristmasCode, RENEWAL,
-  type AnyQuoteKey, type AnyQuoteLine, type DomainChoice, type Plan, type Quote,
+  CANCEL, CHRISTMAS_ENDS_MS, computeQuote, hasWebsite, isChristmasCode, PROMO_CODES, RENEWAL, resolvePromoCode,
+  type AnyQuoteKey, type AnyQuoteLine, type DomainChoice, type Plan, type PromoCodeId, type PromoKind, type Quote,
 } from "@/lib/pricing";
 
 /**
- * Builds the Stripe Checkout Session for a new shop (ADR 0011, ADR 0016, ADR 0021).
+ * Builds the Stripe Checkout Session for a new shop (ADR 0011, ADR 0016, ADR 0021, WEB-114 / D-024).
  *
  * The amounts come from computeQuote (lib/pricing.ts), so the page and the charge cannot drift.
- * One checkout, in `subscription` mode, two paths:
+ * One checkout, in `subscription` mode, three paths:
  * - No code: today's invoice = the one-time lines (inline `price_data`) + the first month of every
  *   monthly item (fixed recurring Stripe prices). Stripe bills the monthly items again on the same
  *   day each month. Cancel anytime.
- * - CHRISTMAS (prepaid year): today's invoice = the one-time lines at 40% + one "12 months prepaid"
- *   line per monthly item (40%), all inline `price_data`. The regular
+ * - CHRISTMAS50 (monthly, cancel anytime): today's invoice = the one-time setup lines at 50%
+ *   (inline `price_data`; priority stays full price) + the first month of every recurring monthly
+ *   item with the 50%-off 12-month repeating Stripe coupon (`STRIPE_COUPON_CHRISTMAS50` or
+ *   `STRIPE_PROMO_CHRISTMAS50`, restricted via `applies_to.products` to the discounted plan
+ *   products so setup, priority, and .ca domain are never double-discounted or discounted).
+ *   Stripe bills 50% off for months 1-12, then regular monthly from month 13. Cancel anytime.
+ * - CHRISTMAS60 (and legacy CHRISTMAS, prepaid year): today's invoice = the one-time lines at 40% +
+ *   one "12 months prepaid" line per monthly item (40%), all inline `price_data`. The regular
  *   recurring prices start with `subscription_data.trial_end` 12 months after the order, so the
- *   first monthly charge is month 13, at the regular price. Stripe charges one-time items at once
- *   even when the subscription starts with a trial ("Combining trials with add_invoice_items",
- *   docs.stripe.com/billing/subscriptions/trials/free-trials). No coupon is used.
- * No Stripe promotion-code field: CHRISTMAS is typed on our form, and monthly payers get no discount.
+ *   first monthly charge is month 13, at the regular price. No Stripe coupon is attached.
+ * No Stripe promotion-code field: codes are entered on our form so prepaid vs monthly stays exact.
  *
  * This is a pure function (no network, no env reads) so the money logic is unit-tested.
  */
@@ -71,6 +75,10 @@ export interface CheckoutConfig {
   priceTeamMember?: string;
   /** Recurring: AI-only add-on "Phone bookings with text confirmations" ($49.99/mo). */
   priceAiBooking?: string;
+  /** Stripe coupon ID for CHRISTMAS50 (50% off, repeating 12 months, applies_to discounted monthly plan products). */
+  couponChristmas50?: string;
+  /** Optional Stripe Promotion Code ID (promo_...) pointing at the CHRISTMAS50 coupon; preferred over couponChristmas50 when set. */
+  promoChristmas50?: string;
   appUrl: string;
 }
 
@@ -151,6 +159,8 @@ export interface BuiltCheckout {
   params: Stripe.Checkout.SessionCreateParams;
   quote: Quote;
   christmas: boolean;
+  promoCode: PromoCodeId | null;
+  promoKind: PromoKind | null;
   /** What today's charge must be, in cents. */
   todayCents: number;
   expectedRecurring: ExpectedRecurringPrice[];
@@ -181,7 +191,8 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
   const managedDomain = withWebsite && input.domain === "managed";
   const code = typeof input.code === "string" ? input.code : "";
   if (christmasEndsTooSoon(code, now)) throw new ChristmasEndingError();
-  const christmas = isChristmasCode(code, now.getTime());
+  const promo = resolvePromoCode(code, now.getTime());
+  const christmas = promo !== null;
   const notes = (input.notes ?? "").trim().slice(0, NOTES_MAX);
   const quote = computeQuote({
     plan,
@@ -194,7 +205,7 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
   });
   const qty = (l: AnyQuoteLine) => l.quantity ?? 1;
 
-  // Every monthly item needs its fixed recurring Stripe price, in both paths (it bills from month 2 or 13).
+  // Every monthly item needs its fixed recurring Stripe price, in all paths (it bills from month 1/2 or 13).
   // `later` is the regular monthly price: what the recurring Stripe price must be, per unit.
   const expectedRecurring: ExpectedRecurringPrice[] = quote.allMonthlyLines.map((l) => ({
     priceId: recurringPrice(l.key, config),
@@ -210,15 +221,26 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = quote.allDueNowLines.map((l) => inlineLine(l.label, l.payable / qty(l), qty(l)));
 
   let trialEnd: Date | null = null;
+  let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
   if (quote.prepaidMonths > 0) {
-    // The prepaid year, one line per monthly item; the regular subscription then starts at month 13.
+    // CHRISTMAS60 / legacy CHRISTMAS: prepaid year inline; regular subscription starts at month 13.
     for (const l of quote.allMonthlyLines) {
       lineItems.push(inlineLine(`${l.label}: ${quote.prepaidMonths} months prepaid`, (l.payable / qty(l)) * quote.prepaidMonths, qty(l)));
     }
     trialEnd = addMonthsUtc(now, quote.prepaidMonths);
+  } else if (quote.promoKind === "monthly_50") {
+    // CHRISTMAS50: 50% off monthly for 12 months via Stripe coupon/promo code (restricted to plan products).
+    if (config.promoChristmas50) {
+      discounts = [{ promotion_code: config.promoChristmas50 }];
+    } else if (config.couponChristmas50) {
+      discounts = [{ coupon: config.couponChristmas50 }];
+    } else {
+      throw new Error("STRIPE_COUPON_CHRISTMAS50 is not set");
+    }
   }
   lineItems.push(...recurring);
   const firstMonthlyCharge = albertaDay(trialEnd ?? addMonthsUtc(now, 1));
+  const billingMode = quote.prepaidMonths > 0 ? "prepaid_year" : "monthly";
 
   const metadata: Record<string, string> = {
     business_name: input.businessName,
@@ -243,6 +265,8 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
     team_members: String(quote.teamMembers),
     referrer: input.referrer ?? "",
     christmas: christmas ? "yes" : "no",
+    promo_code: promo?.code ?? "",
+    billing_mode: billingMode,
     prepaid_months: String(quote.prepaidMonths),
     first_monthly_charge: firstMonthlyCharge,
   };
@@ -252,6 +276,7 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
     mode: "subscription",
     customer_email: input.email,
     line_items: lineItems,
+    ...(discounts ? { discounts } : {}),
     subscription_data: {
       // The business name on the subscription makes it easy to find at go-live.
       description: input.businessName.slice(0, 200),
@@ -259,19 +284,21 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
         business_name: input.businessName.slice(0, METADATA_VALUE_MAX),
         plan,
         christmas: christmas ? "yes" : "no",
+        promo_code: promo?.code ?? "",
+        billing_mode: billingMode,
         prepaid_months: String(quote.prepaidMonths),
         first_monthly_charge: firstMonthlyCharge,
       },
-      // With CHRISTMAS the year is prepaid today; the regular monthly prices first bill at month 13.
+      // With CHRISTMAS60 the year is prepaid today; the regular monthly prices first bill at month 13.
       ...(trialEnd ? { trial_end: Math.floor(trialEnd.getTime() / 1000) } : {}),
     },
     // Above the pay button (Harry, 2026-11-20): Stripe words a prepaid year as a "trial" ("Start
     // trial", "365 days free"), so say plainly what it is; every order links the refund policy.
-    custom_text: { submit: { message: checkoutNote(trialEnd ? firstMonthlyCharge : null, config.appUrl) } },
+    custom_text: { submit: { message: checkoutNote(trialEnd ? firstMonthlyCharge : null, config.appUrl, promo?.code ?? null) } },
     success_url: `${config.appUrl}/request/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${config.appUrl}/request?canceled=1`,
     metadata,
-    // With CHRISTMAS the session closes when the offer does (Stripe allows 30 min to 24 h ahead).
+    // With either Christmas code the session closes when the offer does (Stripe allows 30 min to 24 h ahead).
     ...(christmas ? { expires_at: Math.floor(Math.min(now.getTime() + SESSION_MAX_MS, CHRISTMAS_ENDS_MS) / 1000) } : {}),
   };
 
@@ -280,19 +307,25 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
   // (2026-11-15) went through that way without our asking, so every checkout now says no explicitly.
   (params as Stripe.Checkout.SessionCreateParams & { managed_payments?: { enabled: boolean } }).managed_payments = { enabled: false };
 
-  return { params, quote, christmas, todayCents: cents(quote.todayPayable), expectedRecurring };
+  return { params, quote, christmas, promoCode: promo?.code ?? null, promoKind: promo?.kind ?? null, todayCents: cents(quote.todayPayable), expectedRecurring };
 }
 
 /**
  * The note above Stripe's pay button (max 1,200 characters; Stripe renders Markdown links).
- * `prepaidUntil` is the first monthly charge ("2027-11-20", Alberta day) for a CHRISTMAS prepaid
- * year, or null for a monthly order.
+ * `prepaidUntil` is the first monthly charge ("2027-11-20", Alberta day) for a CHRISTMAS60 prepaid
+ * year, or null for a monthly order (regular or CHRISTMAS50).
  */
-export function checkoutNote(prepaidUntil: string | null, appUrl: string): string {
+export function checkoutNote(prepaidUntil: string | null, appUrl: string, promoCode?: PromoCodeId | null): string {
   const refund = `Cancel within ${CANCEL.days} days for a full refund, setup included (less any use over ${CANCEL.freeMinutes} AI minutes or ${CANCEL.freeTexts} texts): [refund and cancellation policy](${appUrl}/refund).`;
-  if (!prepaidUntil) return refund;
-  const date = new Date(`${prepaidUntil}T12:00:00Z`).toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-  return `Today you pay the setup and your first 12 months up front, 60% off with CHRISTMAS. That is why the prepaid months show as a trial: nothing more is charged until ${date}. Then the regular monthly price applies, or you can renew the year up front at ${RENEWAL.offPercent}% off. ${refund}`;
+  if (prepaidUntil) {
+    const codeLabel = promoCode ?? PROMO_CODES.prepaid;
+    const date = new Date(`${prepaidUntil}T12:00:00Z`).toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    return `Today you pay the setup and your first 12 months up front, 60% off with ${codeLabel}. That is why the prepaid months show as a trial: nothing more is charged until ${date}. Then the regular monthly price applies, or you can renew the year up front at ${RENEWAL.offPercent}% off. ${refund}`;
+  }
+  if (promoCode === PROMO_CODES.monthly) {
+    return `Today you pay 50% off setup and your first month with ${PROMO_CODES.monthly}. Your monthly plan stays 50% off for your first 12 months (cancel anytime), then returns to the regular monthly price — or you can renew a year up front at ${RENEWAL.offPercent}% off. ${refund}`;
+  }
+  return refund;
 }
 
 /** The fields of a Stripe Price the check reads. */
