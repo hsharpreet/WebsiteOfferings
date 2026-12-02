@@ -414,7 +414,7 @@ describe("text them the info", () => {
     expect(textButton(container).disabled).toBe(true);
   });
 
-  it("lets the caller pick an interest, previews the tailored text and segment count, and posts that interest", async () => {
+  it("lets the caller pick an interest, previews the wording A text with live caller name and segment count, and posts that interest", async () => {
     rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
     await shown();
     const card = openFirstCard();
@@ -423,23 +423,31 @@ describe("text them the info", () => {
     const allChip = card.querySelector("[data-interest=all]") as HTMLButtonElement;
     const webChip = card.querySelector("[data-interest=website]") as HTMLButtonElement;
     const aiChip = card.querySelector("[data-interest=ai]") as HTMLButtonElement;
+    const nameInput = card.querySelector("[data-field=caller-name]") as HTMLInputElement;
     expect(allChip.getAttribute("aria-pressed")).toBe("true");
-    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("1) Custom website:");
-    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("segments");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Hi, it's Kimmi from Bookfront.");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("bookfront.ca/pricing");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).not.toContain("1) Custom website:");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("3 segments");
+
+    setControl(nameInput, "Harpreet");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Hi, it's Harpreet from Bookfront.");
 
     act(() => {
       webChip.click();
     });
     expect(webChip.getAttribute("aria-pressed")).toBe("true");
     expect(allChip.getAttribute("aria-pressed")).toBe("false");
-    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Custom Website");
-    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("1 segment");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("custom website");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("from $20/mo");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("2 segments");
 
     act(() => {
       aiChip.click();
     });
-    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("AI Receptionist");
-    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("1 segment");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("AI receptionist");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).not.toContain("$20");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("2 segments");
 
     act(() => {
       webChip.click();
@@ -453,7 +461,7 @@ describe("text them the info", () => {
         await Promise.resolve();
       });
     }
-    expect(textPosts[0]).toMatchObject({ id: "ada", consent: true, locale: "en", interest: "website" });
+    expect(textPosts[0]).toMatchObject({ id: "ada", consent: true, locale: "en", interest: "website", caller: "Harpreet" });
   });
 
   it("shows the landline sentence and does not show Sent", async () => {

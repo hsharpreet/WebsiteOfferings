@@ -7,11 +7,13 @@ import { useLocale } from "@/lib/i18n/context";
 import { leadsListCopy, type LeadsListCopy } from "@/lib/i18n/leads-list";
 import { formatInfoSentAt, infoTextTooSoon } from "@/lib/leads/text-info-time";
 import {
+  DEFAULT_CALLER_NAME,
   DEFAULT_INFO_TEXT_INTEREST,
   INFO_TEXT_INTERESTS,
   MAX_INFO_TEXT_NUMBERS,
   infoTextDemoLink,
   infoTextPrices,
+  infoTextPricingLink,
   infoTextSegments,
   leadInfoMessage,
   parseLeadPhones,
@@ -245,7 +247,7 @@ function Login({ onDone }: { onDone: () => void }) {
   );
 }
 
-export const DEFAULT_CALLER_NAME = "Kimmi";
+export { DEFAULT_CALLER_NAME } from "@/lib/leads/text-info";
 const CALLER_KEY = "bookfront_leads_caller";
 
 function textErrorLine(code: string, copy: LeadsListCopy): string {
@@ -276,8 +278,8 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
   const canSend = saidYes && hasValidPhones && !tooSoon && !sending && lead.status !== "do_not_call";
 
   const previewText = useMemo(
-    () => leadInfoMessage(textLocale, infoTextPrices(infoTextDemoLink()), interest),
-    [textLocale, interest],
+    () => leadInfoMessage(textLocale, infoTextPrices(infoTextDemoLink(), infoTextPricingLink()), interest, callerName),
+    [textLocale, interest, callerName],
   );
   const previewMeta = useMemo(() => infoTextSegments(previewText), [previewText]);
 

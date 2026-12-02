@@ -1,10 +1,14 @@
 /**
- * The sales text a caller sends after a verbal yes (WEB-110).
- * Prices come from lib/pricing.ts. Single-plan texts aim for 1 GSM-7 segment in EN (hard cap 2
- * segments in EN/FR/ES); "all" stays at most 4 segments (612 septets).
+ * The sales text a caller sends after a verbal yes (WEB-110, r97 wording A).
+ * Prices, promo codes, cap, refund days, and phone come from lib/pricing.ts.
+ * Single-interest texts stay within 2 GSM-7 segments in EN/FR/ES (306 septets);
+ * "all" stays within 4 GSM-7 segments (612 septets).
  * French and Spanish use plain GSM-7 without accented letters.
  */
-import { AI_TILE, CANCEL, EXTRAS, PRICING, PROMO_CODES, launchPrice, money } from "@/lib/pricing";
+import { AI_TILE, CANCEL, CHRISTMAS_CAP, EXTRAS, PRICING, PROMO_CODES, launchPrice, money } from "@/lib/pricing";
+
+/** Default caller name for the /leads SMS field and outgoing greeting. */
+export const DEFAULT_CALLER_NAME = "Kimmi";
 
 /** 4 concatenated GSM-7 segments (153 septets each after the first) for the full "all" text. */
 export const INFO_TEXT_MAX_SEGMENTS = 4;
@@ -138,10 +142,18 @@ export function infoTextSegments(body: string): InfoTextSegmentCount {
   return { encoding: "ucs2", units, segments };
 }
 
+function infoTextHost(appUrl: string = process.env.NEXT_PUBLIC_APP_URL || "https://bookfront.ca"): string {
+  return appUrl.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "") || "bookfront.ca";
+}
+
 /** Shortest demo link without scheme ("bookfront.ca/demos", 18 chars — shorter than /b/<code>). */
-export function infoTextDemoLink(appUrl: string = process.env.NEXT_PUBLIC_APP_URL || "https://bookfront.ca"): string {
-  const host = appUrl.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "") || "bookfront.ca";
-  return `${host}/demos`;
+export function infoTextDemoLink(appUrl?: string): string {
+  return `${infoTextHost(appUrl)}/demos`;
+}
+
+/** Shortest pricing link without scheme ("bookfront.ca/pricing", 20 chars). */
+export function infoTextPricingLink(appUrl?: string): string {
+  return `${infoTextHost(appUrl)}/pricing`;
 }
 
 export function infoTextMaxSegments(interest: InfoTextInterest): number {
@@ -170,23 +182,35 @@ export interface InfoTextPrices {
   /** Same as websiteMonthly / websiteSetup. Kept so older checks still read the Custom Website price. */
   monthly: string;
   setup: string;
+  /** CHRISTMAS60 basic monthly (year prepaid starting price), from PRICING.basicMonthlyLaunch. */
+  websiteMonthlyPrepaid: string;
   /** 50% monthly discount (CHRISTMAS50). */
   offPercent: number;
   /** 60% prepaid-year discount (CHRISTMAS60). */
   prepaidOffPercent: number;
   monthlyCode: string;
   prepaidCode: string;
+  /** First-N businesses cap, from CHRISTMAS_CAP. */
+  promoCap: number;
   cancelDays: number;
   /** From EXTRAS.promoEnds, e.g. "31 December 2026". */
   promoEnds: string;
   /** Harry's line, from PRICING.contactPhoneDisplay. */
   phone: string;
-  /** Host and path, no scheme, e.g. "bookfront.ca/demos". */
+  /** Pricing page host and path, no scheme, e.g. "bookfront.ca/pricing". */
+  pricingLink: string;
+  /** Demos page host and path, no scheme, e.g. "bookfront.ca/demos". */
   link: string;
 }
 
-/** Regular + CHRISTMAS50 monthly prices (50% off, cancel anytime) + CHRISTMAS60 prepaid-year percent. Never a handwritten dollar amount. */
-export function infoTextPrices(link: string): InfoTextPrices {
+function pricingLinkFromDemoLink(demoLink: string): string {
+  const trimmed = demoLink.trim().replace(/\/+$/, "");
+  if (trimmed.endsWith("/demos")) return `${trimmed.slice(0, -"/demos".length)}/pricing`;
+  return infoTextPricingLink();
+}
+
+/** Prices, codes, cap, phone, and links from lib/pricing.ts. Never a handwritten dollar amount. */
+export function infoTextPrices(link: string = infoTextDemoLink(), pricingLink?: string): InfoTextPrices {
   const websiteMonthly = money(PRICING.basicMonthlyMonthlyPromo);
   const websiteSetup = money(PRICING.basicSetupMonthlyPromo);
   return {
@@ -204,13 +228,16 @@ export function infoTextPrices(link: string): InfoTextPrices {
     aiSetup: money(launchPrice(AI_TILE.setup, 50)),
     monthly: websiteMonthly,
     setup: websiteSetup,
+    websiteMonthlyPrepaid: money(PRICING.basicMonthlyLaunch),
     offPercent: PRICING.monthlyOffPercent,
     prepaidOffPercent: PRICING.prepaidOffPercent,
     monthlyCode: PROMO_CODES.monthly,
     prepaidCode: PROMO_CODES.prepaid,
+    promoCap: CHRISTMAS_CAP,
     cancelDays: CANCEL.days,
     promoEnds: EXTRAS.promoEnds,
     phone: PRICING.contactPhoneDisplay,
+    pricingLink: pricingLink ?? pricingLinkFromDemoLink(link),
     link,
   };
 }
@@ -268,117 +295,130 @@ export function formatPromoEnds(locale: InfoTextLocale, promoEnds: string): stri
   return month ? `${day} de ${month} de ${year}` : promoEnds;
 }
 
-interface SinglePlanCopy {
-  name: string;
-  setupRegular: string;
-  monthlyRegular: string;
-  setupPromo: string;
-  monthlyPromo: string;
+/**
+ * Caller name inserted into the outgoing SMS greeting.
+ * Defaults to DEFAULT_CALLER_NAME ("Kimmi") when blank/missing, and folds accents to plain ASCII
+ * GSM-7 so a name with diacritics never forces UCS-2 encoding.
+ */
+export function infoTextCaller(raw?: unknown): string {
+  if (typeof raw !== "string") return DEFAULT_CALLER_NAME;
+  const ascii = raw
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/[^\x20-\x7e]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 19)
+    .trim();
+  return ascii || DEFAULT_CALLER_NAME;
 }
 
-function singlePlanCopy(
+function singleInterestServiceLine(
   locale: InfoTextLocale,
-  prices: InfoTextPrices,
   interest: Exclude<InfoTextInterest, "all">,
-): SinglePlanCopy {
+): string {
   if (interest === "website") {
-    return {
-      name: locale === "fr" ? "Site sur mesure" : locale === "es" ? "Sitio a medida" : "Custom Website",
-      setupRegular: prices.websiteSetupRegular,
-      monthlyRegular: prices.websiteMonthlyRegular,
-      setupPromo: prices.websiteSetup,
-      monthlyPromo: prices.websiteMonthly,
-    };
+    if (locale === "fr") return "Site web sur mesure pour votre entreprise.";
+    if (locale === "es") return "Sitio web a medida para su negocio.";
+    return "We build a custom website for your business.";
   }
   if (interest === "booking") {
-    return {
-      name: locale === "fr" ? "Site + reservation" : locale === "es" ? "Sitio + reservas" : "Website+Booking",
-      setupRegular: prices.bookingSetupRegular,
-      monthlyRegular: prices.bookingMonthlyRegular,
-      setupPromo: prices.bookingSetup,
-      monthlyPromo: prices.bookingMonthly,
-    };
+    if (locale === "fr") return "Site web, reservation en ligne et textos de confirmation.";
+    if (locale === "es") return "Sitio web con reservas en linea y textos de confirmacion.";
+    return "We build a custom website with online booking and text confirmations.";
   }
-  return {
-    name: locale === "fr" ? "Receptionniste IA" : locale === "es" ? "Recepcionista IA" : "AI Receptionist",
-    setupRegular: prices.aiSetupRegular,
-    monthlyRegular: prices.aiMonthlyRegular,
-    setupPromo: prices.aiSetup,
-    monthlyPromo: prices.aiMonthly,
-  };
+  if (locale === "fr") return "Receptionniste IA qui repond et reserve vos appels 24x7.";
+  if (locale === "es") return "Recepcionista IA que contesta y agenda llamadas 24x7.";
+  return "We build an AI receptionist that answers and books calls for you 24x7.";
 }
 
 export function leadInfoMessage(
   locale: InfoTextLocale,
   prices: InfoTextPrices,
   interest: InfoTextInterest = DEFAULT_INFO_TEXT_INTEREST,
+  caller: unknown = DEFAULT_CALLER_NAME,
 ): string {
   const p = prices;
+  const name = infoTextCaller(caller);
+
   if (interest !== "all") {
-    const plan = singlePlanCopy(locale, p, interest);
+    const service = singleInterestServiceLine(locale, interest);
+    const showFrom = interest === "website" || interest === "booking";
     if (locale === "fr") {
+      const codes = showFrom
+        ? `${p.prepaidCode} = ${p.prepaidOffPercent}% rabais, des ${p.websiteMonthlyPrepaid}/mois (an prepaye), ou ${p.monthlyCode} = ${p.offPercent}% mensuel, annulez en tout temps.`
+        : `${p.prepaidCode} = ${p.prepaidOffPercent}% rabais (an prepaye), ou ${p.monthlyCode} = ${p.offPercent}% mensuel, annulez en tout temps.`;
       return [
-        `Bookfront Calgary: ${plan.name} ${plan.setupRegular} mise en place + ${plan.monthlyRegular}/mois.`,
-        `${p.monthlyCode}: ${plan.setupPromo}+${plan.monthlyPromo}/mois (annulez en tout temps).`,
-        `${p.prepaidCode}: ${p.prepaidOffPercent}% rabais paye a l'annee.`,
-        `Demos: ${p.link} Tel ${p.phone}.`,
+        `Bonjour, c'est ${name} de Bookfront.`,
+        service,
+        codes,
+        `Remboursement complet ${p.cancelDays} jours.`,
+        `Tarifs: ${p.pricingLink}`,
+        `Tel ${p.phone}.`,
         "Repondez STOP.",
       ].join(" ");
     }
     if (locale === "es") {
+      const codes = showFrom
+        ? `${p.prepaidCode} = ${p.prepaidOffPercent}% menos, desde ${p.websiteMonthlyPrepaid}/mes (pago anual), o ${p.monthlyCode} = ${p.offPercent}% mensual, cancele cuando quiera.`
+        : `${p.prepaidCode} = ${p.prepaidOffPercent}% menos (pago anual), o ${p.monthlyCode} = ${p.offPercent}% mensual, cancele cuando quiera.`;
       return [
-        `Bookfront Calgary: ${plan.name} ${plan.setupRegular} configuracion + ${plan.monthlyRegular}/mes.`,
-        `${p.monthlyCode}: ${plan.setupPromo}+${plan.monthlyPromo}/mes (cancele cuando quiera).`,
-        `${p.prepaidCode}: ${p.prepaidOffPercent}% menos pagado anual.`,
-        `Demos: ${p.link} Tel ${p.phone}.`,
+        `Hola, soy ${name} de Bookfront.`,
+        service,
+        codes,
+        `Reembolso total ${p.cancelDays} dias.`,
+        `Precios: ${p.pricingLink}`,
+        `Llame ${p.phone}.`,
         "Responda STOP.",
       ].join(" ");
     }
+    const codes = showFrom
+      ? `${p.prepaidCode} = ${p.prepaidOffPercent}% off, from ${p.websiteMonthlyPrepaid}/mo (year prepaid), or ${p.monthlyCode} = ${p.offPercent}% off monthly, cancel anytime.`
+      : `${p.prepaidCode} = ${p.prepaidOffPercent}% off (year prepaid), or ${p.monthlyCode} = ${p.offPercent}% off monthly, cancel anytime.`;
     return [
-      `Bookfront: ${plan.name} ${plan.setupRegular} setup+${plan.monthlyRegular}/mo.`,
-      `${p.monthlyCode} ${plan.setupPromo}+${plan.monthlyPromo}/mo, cancel anytime.`,
-      `${p.prepaidCode} ${p.prepaidOffPercent}% off yr.`,
-      `${p.link} ${p.phone}`,
-      "Reply STOP",
+      `Hi, it's ${name} from Bookfront.`,
+      service,
+      codes,
+      `${p.cancelDays}-day full refund.`,
+      `Pricing: ${p.pricingLink}`,
+      `Call ${p.phone}.`,
+      "Reply STOP to opt out.",
     ].join(" ");
   }
 
-  const promoEnds = formatPromoEnds(locale, p.promoEnds);
   if (locale === "fr") {
     return [
-      "Harry de Bookfront, Calgary.",
-      `1) Site sur mesure: ${p.websiteMonthly}/mois + ${p.websiteSetup} mise en place.`,
-      `2) Site avec reservation en ligne, textos et rappels: ${p.bookingMonthly}/mois + ${p.bookingSetup} mise en place.`,
-      `3) Receptionniste IA qui repond et reserve: ${p.aiMonthly}/mois + ${p.aiSetup} mise en place.`,
-      `Noel (jusqu'au ${promoEnds}): ${p.offPercent}% mensuel avec ${p.monthlyCode} (annulez en tout temps), ou ${p.prepaidOffPercent}% avec ${p.prepaidCode} paye a l'annee.`,
-      "En ligne en quelques jours.",
-      `Remboursement complet ${p.cancelDays} jours; mise en place gardee apres ${p.cancelDays} jours.`,
-      `Demos: ${p.link} Tel ${p.phone}.`,
+      `Bonjour, c'est ${name} de Bookfront.`,
+      "Nous creons un site web sur mesure, la reservation en ligne avec textos de confirmation, et une receptionniste IA qui repond et reserve vos appels 24x7.",
+      `Offre de Noel pour les ${p.promoCap} premieres entreprises: ${p.prepaidCode} = ${p.prepaidOffPercent}% de rabais, sites des ${p.websiteMonthlyPrepaid}/mois (an prepaye), ou ${p.monthlyCode} = ${p.offPercent}% de rabais mensuel, annulez en tout temps.`,
+      `Remboursement complet ${p.cancelDays} jours.`,
+      `Tarifs: ${p.pricingLink}`,
+      `Demos: ${p.link}`,
+      `Tel ${p.phone}.`,
       "Repondez STOP pour vous desabonner.",
     ].join(" ");
   }
   if (locale === "es") {
     return [
-      "Harry de Bookfront, Calgary.",
-      `1) Sitio a medida: ${p.websiteMonthly}/mes + ${p.websiteSetup} configuracion.`,
-      `2) Sitio con reserva en linea, textos y recordatorios: ${p.bookingMonthly}/mes + ${p.bookingSetup} configuracion.`,
-      `3) Recepcionista IA que contesta y reserva: ${p.aiMonthly}/mes + ${p.aiSetup} configuracion.`,
-      `Navidad (hasta el ${promoEnds}): ${p.offPercent}% mensual con ${p.monthlyCode} (cancele cuando quiera), o ${p.prepaidOffPercent}% con ${p.prepaidCode} pagado anual.`,
-      "En linea en unos dias.",
-      `Reembolso total ${p.cancelDays} dias; configuracion guardada tras ${p.cancelDays} dias.`,
-      `Demos: ${p.link} Tel ${p.phone}.`,
+      `Hola, soy ${name} de Bookfront.`,
+      "Creamos un sitio web a medida, reservas en linea con textos de confirmacion y una recepcionista IA que contesta y agenda llamadas por usted 24x7.",
+      `Oferta de Navidad para los primeros ${p.promoCap} negocios: ${p.prepaidCode} = ${p.prepaidOffPercent}% menos, sitios desde ${p.websiteMonthlyPrepaid}/mes (pago anual), o ${p.monthlyCode} = ${p.offPercent}% menos mensual, cancele cuando quiera.`,
+      `Reembolso total ${p.cancelDays} dias.`,
+      `Precios: ${p.pricingLink}`,
+      `Demos: ${p.link}`,
+      `Llame ${p.phone}.`,
       "Responda STOP para cancelar.",
     ].join(" ");
   }
   return [
-    "Harry from Bookfront, Calgary.",
-    `1) Custom website: ${p.websiteMonthly}/mo + ${p.websiteSetup} setup.`,
-    `2) Website with online booking, text confirmations and reminders: ${p.bookingMonthly}/mo + ${p.bookingSetup} setup.`,
-    `3) AI receptionist that answers calls and books: ${p.aiMonthly}/mo + ${p.aiSetup} setup.`,
-    `Christmas deal (until ${promoEnds}): ${p.offPercent}% off monthly with ${p.monthlyCode} (cancel anytime), or ${p.prepaidOffPercent}% off with ${p.prepaidCode} paid yearly.`,
-    "Live in days.",
-    `${p.cancelDays}-day full refund; setup kept after ${p.cancelDays} days.`,
-    `Demos: ${p.link} Call ${p.phone}.`,
+    `Hi, it's ${name} from Bookfront.`,
+    "We build a custom website, online booking with text confirmations, and an AI receptionist that answers and books calls for you 24x7.",
+    `Christmas deal for the first ${p.promoCap} businesses: ${p.prepaidCode} = ${p.prepaidOffPercent}% off, websites from ${p.websiteMonthlyPrepaid}/mo (year prepaid), or ${p.monthlyCode} = ${p.offPercent}% off monthly, cancel anytime.`,
+    `${p.cancelDays}-day full refund.`,
+    `Pricing: ${p.pricingLink}`,
+    `Demos: ${p.link}`,
+    `Call ${p.phone}.`,
     "Reply STOP to opt out.",
   ].join(" ");
 }

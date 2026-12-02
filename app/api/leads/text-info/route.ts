@@ -14,6 +14,7 @@ import {
   infoTextMaxSegments,
   infoTextNoteLine,
   infoTextPrices,
+  infoTextPricingLink,
   isInfoInterest,
   isInfoLocale,
   leadInfoMessage,
@@ -43,6 +44,10 @@ const noStore = { "Cache-Control": "no-store" };
 
 function demoLink(): string {
   return infoTextDemoLink(appBase());
+}
+
+function pricingLink(): string {
+  return infoTextPricingLink(appBase());
 }
 
 export async function POST(req: NextRequest) {
@@ -111,7 +116,7 @@ export async function POST(req: NextRequest) {
   }
 
   const locale: InfoTextLocale = isInfoLocale(body.locale) ? body.locale : "en";
-  const message = leadInfoMessage(locale, infoTextPrices(demoLink()), interest);
+  const message = leadInfoMessage(locale, infoTextPrices(demoLink(), pricingLink()), interest, body.caller);
   const segments = smsSegments(message);
   const maxSegments = infoTextMaxSegments(interest);
   if (segments.encoding !== "gsm7" || segments.segments > maxSegments) {

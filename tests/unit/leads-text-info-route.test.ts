@@ -25,7 +25,7 @@ vi.mock("@/lib/sms", async () => {
 import { POST } from "@/app/api/leads/text-info/route";
 import { NOT_SMS_MESSAGE, TEXTS_OFF_MESSAGE } from "@/lib/leads/text-info";
 import { cookieForPassword, LEADS_COOKIE } from "@/lib/leads/auth";
-import { AI_TILE, launchPrice, money, PRICING } from "@/lib/pricing";
+import { CANCEL, CHRISTMAS_CAP, money, PRICING } from "@/lib/pricing";
 
 const PASSWORD = "leads-test-password";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -151,7 +151,7 @@ describe("POST /api/leads/text-info", () => {
     expect(mocks.dbUpdate).not.toHaveBeenCalled();
   });
 
-  it("sends from VoIP.ms to default lead number and records the yes, using prices from lib/pricing.ts", async () => {
+  it("sends from VoIP.ms to default lead number with caller name and constants from lib/pricing.ts", async () => {
     const res = await POST(request({ id: ID, consent: true, locale: "en", caller: "Ada", notes: "Spoke to Sam." }));
     expect(res.status).toBe(200);
     const body = (await res.json()) as { sid: string; results: { to: string; status: string }[] };
@@ -161,14 +161,19 @@ describe("POST /api/leads/text-info", () => {
     expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(1);
     const [phone, message] = mocks.sendSmsVoipms.mock.calls[0] as [string, string];
     expect(phone).toBe("+14035550199");
-    expect(message).toContain(money(PRICING.basicMonthlyMonthlyPromo));
-    expect(message).toContain(money(PRICING.basicSetupMonthlyPromo));
-    expect(message).toContain(money(PRICING.monthlyMonthlyPromo));
-    expect(message).toContain("CHRISTMAS50");
+    expect(message).toContain("Hi, it's Ada from Bookfront.");
+    expect(message).not.toContain("Kimmi");
+    expect(message).not.toContain("1)");
+    expect(message).toContain("24x7");
+    expect(message).toContain(`first ${CHRISTMAS_CAP} businesses`);
+    expect(message).toContain(`from ${money(PRICING.basicMonthlyLaunch)}/mo`);
     expect(message).toContain("CHRISTMAS60");
-    expect(message).toContain(PRICING.contactPhoneDisplay);
-    expect(message).toContain("STOP");
+    expect(message).toContain("CHRISTMAS50");
+    expect(message).toContain(`${CANCEL.days}-day full refund`);
+    expect(message).toContain("/pricing");
     expect(message).toContain("/demos");
+    expect(message).toContain(PRICING.contactPhoneDisplay);
+    expect(message).toContain("Reply STOP to opt out.");
     expect(smsSegments(message).segments).toBeLessThanOrEqual(4);
     const patch = mocks.dbUpdate.mock.calls[0][2] as { consent_note: string; notes: string; info_text_sent_at: string; consent_text_at: string };
     expect(patch.consent_note).toBe("verbal yes on call by Ada");
@@ -176,6 +181,13 @@ describe("POST /api/leads/text-info", () => {
     expect(patch.notes).toContain("Spoke to Sam.");
     expect(patch.notes).toContain("Info text sent: all to (403) 555-0199 (verbal yes, Ada)");
     expect(mocks.dbCount).toHaveBeenCalled();
+  });
+
+  it("defaults the SMS greeting to Kimmi when caller is omitted", async () => {
+    const res = await POST(request({ id: ID, consent: true, locale: "en" }));
+    expect(res.status).toBe(200);
+    const [, message] = mocks.sendSmsVoipms.mock.calls[0] as [string, string];
+    expect(message).toContain("Hi, it's Kimmi from Bookfront.");
   });
 
   it("rejects an invalid interest with 400 without reading the DB or sending", async () => {
@@ -189,11 +201,12 @@ describe("POST /api/leads/text-info", () => {
     expect(mocks.dbUpdate).not.toHaveBeenCalled();
   });
 
-  it("sends a 1-segment tailored EN text per interest and records it on the notes line", async () => {
+  it("sends a <=2-segment tailored EN text per interest in wording A style and records it on the notes line", async () => {
+    const fromPrice = `from ${money(PRICING.basicMonthlyLaunch)}/mo`;
     const cases = [
-      { interest: "website", reg: money(PRICING.basicSetupRegular), promo: money(PRICING.basicMonthlyMonthlyPromo) },
-      { interest: "booking", reg: money(PRICING.setupRegular), promo: money(PRICING.monthlyMonthlyPromo) },
-      { interest: "ai", reg: money(AI_TILE.setup), promo: money(launchPrice(AI_TILE.monthly, 50)) },
+      { interest: "website", hasFromPrice: true, phrase: "custom website" },
+      { interest: "booking", hasFromPrice: true, phrase: "online booking and text confirmations" },
+      { interest: "ai", hasFromPrice: false, phrase: "AI receptionist" },
     ] as const;
 
     for (const c of cases) {
@@ -204,12 +217,20 @@ describe("POST /api/leads/text-info", () => {
       const [, message] = mocks.sendSmsVoipms.mock.calls[0] as [string, string];
       const seg = smsSegments(message);
       expect(seg.encoding).toBe("gsm7");
-      expect(seg.segments, `${c.interest}: ${message}`).toBe(1);
-      expect(message).toContain(c.reg);
-      expect(message).toContain(c.promo);
-      expect(message).toContain("CHRISTMAS50");
+      expect(seg.segments, `${c.interest}: ${message}`).toBeLessThanOrEqual(2);
+      expect(message).toContain("Hi, it's Ada from Bookfront.");
+      expect(message).toContain(c.phrase);
+      if (c.hasFromPrice) {
+        expect(message).toContain(fromPrice);
+      } else {
+        expect(message).not.toContain(money(PRICING.basicMonthlyLaunch));
+      }
       expect(message).toContain("CHRISTMAS60");
-      expect(message).toContain("Reply STOP");
+      expect(message).toContain("CHRISTMAS50");
+      expect(message).toContain(`${CANCEL.days}-day full refund`);
+      expect(message).toContain("/pricing");
+      expect(message).toContain(PRICING.contactPhoneDisplay);
+      expect(message).toContain("Reply STOP to opt out.");
       const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
       expect(patch.notes).toContain(`Info text sent: ${c.interest}`);
     }
