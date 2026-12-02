@@ -58,15 +58,69 @@ export function infoTextPrices(link: string): InfoTextPrices {
   };
 }
 
+const MONTHS_FR: Record<string, string> = {
+  january: "janvier",
+  february: "fevrier",
+  march: "mars",
+  april: "avril",
+  may: "mai",
+  june: "juin",
+  july: "juillet",
+  august: "aout",
+  september: "septembre",
+  october: "octobre",
+  november: "novembre",
+  december: "decembre",
+};
+
+const MONTHS_ES: Record<string, string> = {
+  january: "enero",
+  february: "febrero",
+  march: "marzo",
+  april: "abril",
+  may: "mayo",
+  june: "junio",
+  july: "julio",
+  august: "agosto",
+  september: "septiembre",
+  october: "octubre",
+  november: "noviembre",
+  december: "diciembre",
+};
+
+/**
+ * Localizes an English promo end date (e.g. "31 December 2026") to plain GSM-7 FR or ES
+ * without accented letters: FR "31 decembre 2026", ES "31 de diciembre de 2026".
+ * EN stays unchanged.
+ */
+export function formatPromoEnds(locale: InfoTextLocale, promoEnds: string): string {
+  if (locale === "en") return promoEnds;
+  const trimmed = promoEnds.trim();
+  const dayFirst = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(trimmed);
+  const monthFirst = !dayFirst ? /^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/.exec(trimmed) : null;
+  const day = dayFirst ? dayFirst[1] : monthFirst?.[2];
+  const rawMonth = dayFirst ? dayFirst[2] : monthFirst?.[1];
+  const year = dayFirst ? dayFirst[3] : monthFirst?.[3];
+  if (!day || !rawMonth || !year) return promoEnds;
+  const key = rawMonth.toLowerCase();
+  if (locale === "fr") {
+    const month = MONTHS_FR[key];
+    return month ? `${day} ${month} ${year}` : promoEnds;
+  }
+  const month = MONTHS_ES[key];
+  return month ? `${day} de ${month} de ${year}` : promoEnds;
+}
+
 export function leadInfoMessage(locale: InfoTextLocale, prices: InfoTextPrices): string {
   const p = prices;
+  const promoEnds = formatPromoEnds(locale, p.promoEnds);
   if (locale === "fr") {
     return [
       "Harry de Bookfront, Calgary.",
       `1) Site sur mesure: ${p.websiteMonthly}/mois + mise en place ${p.websiteSetup}.`,
       `2) Site avec reservation en ligne, textos de confirmation et rappels: ${p.bookingMonthly}/mois + mise en place ${p.bookingSetup}.`,
       `3) Receptionniste IA qui repond et reserve 24/7: ${p.aiMonthly}/mois + mise en place ${p.aiSetup}.`,
-      `Noel: ${p.offPercent}% de rabais si l'annee est payee d'avance, jusqu'au ${p.promoEnds}.`,
+      `Noel: ${p.offPercent}% de rabais si l'annee est payee d'avance, jusqu'au ${promoEnds}.`,
       "En ligne en quelques jours.",
       "Annulation en tout temps, temps non utilise rembourse.",
       `Mise en place gardee apres ${p.cancelDays} jours.`,
@@ -80,7 +134,7 @@ export function leadInfoMessage(locale: InfoTextLocale, prices: InfoTextPrices):
       `1) Sitio a medida: ${p.websiteMonthly}/mes + puesta en marcha ${p.websiteSetup}.`,
       `2) Sitio con reserva en linea, textos de confirmacion y recordatorios: ${p.bookingMonthly}/mes + puesta en marcha ${p.bookingSetup}.`,
       `3) Recepcionista IA que contesta y reserva 24/7: ${p.aiMonthly}/mes + puesta en marcha ${p.aiSetup}.`,
-      `Navidad: ${p.offPercent}% de descuento si el ano se paga por adelantado, hasta ${p.promoEnds}.`,
+      `Navidad: ${p.offPercent}% de descuento si el ano se paga por adelantado, hasta el ${promoEnds}.`,
       "En linea en unos dias.",
       "Cancele cuando quiera, tiempo no usado reembolsado.",
       `Puesta en marcha se conserva despues de ${p.cancelDays} dias.`,
@@ -93,7 +147,7 @@ export function leadInfoMessage(locale: InfoTextLocale, prices: InfoTextPrices):
     `1) Custom website: ${p.websiteMonthly}/mo + ${p.websiteSetup} setup.`,
     `2) Website with online booking, text confirmations and reminders: ${p.bookingMonthly}/mo + ${p.bookingSetup} setup.`,
     `3) AI receptionist that answers calls and books 24/7: ${p.aiMonthly}/mo + ${p.aiSetup} setup.`,
-    `Christmas deal: ${p.offPercent}% off when the year is paid up front, until ${p.promoEnds}.`,
+    `Christmas deal: ${p.offPercent}% off when the year is paid up front, until ${promoEnds}.`,
     "Live in days.",
     "Cancel anytime, unused time refunded.",
     `Setup kept after ${p.cancelDays} days.`,

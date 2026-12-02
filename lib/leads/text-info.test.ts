@@ -9,6 +9,7 @@ import {
   TEXTS_OFF_MESSAGE,
   appendInfoTextNote,
   consentNote,
+  formatPromoEnds,
   infoTextNoteLine,
   infoTextPrices,
   leadInfoMessage,
@@ -92,10 +93,51 @@ describe("lead info text", () => {
       expect(body).toContain(prices.bookingSetup);
       expect(body).toContain(prices.aiMonthly);
       expect(body).toContain(prices.aiSetup);
-      expect(body).toContain(prices.promoEnds);
+      expect(body).toContain(formatPromoEnds(locale, prices.promoEnds));
       expect(body).toContain(prices.phone);
       expect(body).toContain(String(prices.offPercent));
       expect(body).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
+    }
+  });
+
+  it("localizes the promo end date in FR and ES with no English month names and GSM-7 only", () => {
+    const englishMonths =
+      /\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i;
+    const prices = infoTextPrices(LINK);
+
+    const en = leadInfoMessage("en", prices);
+    const fr = leadInfoMessage("fr", prices);
+    const es = leadInfoMessage("es", prices);
+
+    expect(en).toContain("until 31 December 2026.");
+    expect(fr).toContain("jusqu'au 31 decembre 2026.");
+    expect(es).toContain("hasta el 31 de diciembre de 2026.");
+
+    expect(fr).not.toMatch(englishMonths);
+    expect(es).not.toMatch(englishMonths);
+
+    for (const [locale, body] of [
+      ["en", en],
+      ["fr", fr],
+      ["es", es],
+    ] as const) {
+      const seg = smsSegments(body);
+      expect(seg.encoding, locale).toBe("gsm7");
+      expect(seg.segments, `${locale} (${seg.units} chars)`).toBeLessThanOrEqual(INFO_TEXT_MAX_SEGMENTS);
+    }
+
+    // All 12 months localize cleanly in FR/ES with plain GSM-7 letters.
+    const months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December",
+    ];
+    for (const month of months) {
+      const frDate = formatPromoEnds("fr", `15 ${month} 2027`);
+      const esDate = formatPromoEnds("es", `15 ${month} 2027`);
+      expect(frDate).not.toMatch(englishMonths);
+      expect(esDate).not.toMatch(englishMonths);
+      expect(smsSegments(frDate).encoding, frDate).toBe("gsm7");
+      expect(smsSegments(esDate).encoding, esDate).toBe("gsm7");
     }
   });
 
