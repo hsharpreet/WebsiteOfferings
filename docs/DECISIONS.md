@@ -16,6 +16,14 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-024 Offer the Christmas discount on monthly, cancel-anytime payments too? (card WEB-016)
+- Asked: 2026-12-02 by HQ
+- Context: Owner (Tg 1124): "Since we have revisited pricing so many times, do you think we should move from the model paying one year upfront to cancel anytime monthly based model?" Today CHRISTMAS (60% off) only applies when setup + 12 months are paid up front (for example, Custom Website $440 today). Monthly payers get no discount. There are no paying clients yet, and ad clicks are coming in (docs/research/2026-12-02-growth-plan.md). A large upfront payment is the biggest hurdle for a small shop. The setup fee already covers our build cost if someone cancels early.
+- Options: A) Keep it as is (discount only on a prepaid year) · B) Keep the prepaid year at 60% off, and add CHRISTMAS monthly: 60% off setup, 50% off monthly for the first 12 months, cancel anytime (Custom Website = $200 setup + $25/mo) · C) Drop the prepaid year and go monthly only
+- Recommendation: B. The ad and the text can lead with a low monthly price and "cancel anytime", and owners who want the best deal still prepay. Needs a Stripe coupon and a pricing-page change (one agent run, then a release).
+- Answer:
+
+
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
 - Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.
