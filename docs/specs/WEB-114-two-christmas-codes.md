@@ -1,7 +1,7 @@
 # WEB-114 Two Christmas codes: 50% monthly (cancel anytime) and 60% prepaid year
 
 - Decision: D-024 (owner, Telegram 1142, 2026-12-02)
-- Code names: **to confirm with owner**. HQ proposal: `CHRISTMAS50` (monthly) and `CHRISTMAS60` (prepaid year). The old `CHRISTMAS` code keeps working and means `CHRISTMAS60`, so nothing already printed or said breaks. Names live in one constant in `lib/pricing.ts` so they can be renamed (for example `NEWYEAR50/60` after 31 Dec) in one line.
+- Code names: **confirmed by owner (Tg 1145)**: `CHRISTMAS50` (monthly) and `CHRISTMAS60` (prepaid year). The old `CHRISTMAS` code keeps working and means `CHRISTMAS60`, so nothing already printed or said breaks. Names live in one constant in `lib/pricing.ts` so they can be renamed (for example `NEWYEAR50/60` after 31 Dec) in one line.
 
 ## The offer
 | Code | Who | Setup | Monthly | Paid today | Cancel |
@@ -15,6 +15,13 @@ Examples at today's list prices (agents must compute from `lib/pricing.ts`, neve
 - Custom AI Receptionist ($2,000 + $450/mo): CHRISTMAS50 = $1,000 + $225/mo · CHRISTMAS60 = $2,960 today
 
 Unchanged: same end date (31 Dec 2026, first 100 businesses), packs/priority build/.ca domain never discounted, the 300 bonus minutes on the AI plan apply to both codes, year-2 renewal at 30% off stays, the 7-day full refund stays.
+
+## Owner's screen rules (Tg 1145)
+"Whenever we go to the front page, we tell them about the offer on the page somewhere on the front page, the homepage. And when we go to the checkout, it shows the plain pricing and a field to apply coupons. And whenever a customer applies a coupon, then it can suggest at the bottom available coupons, and then they can choose between 50 and 60 and the price changes accordingly."
+- Home page: a visible offer section (not only the top bar) naming both codes: 50% off monthly, cancel anytime · 60% off when you pay the year up front.
+- Checkout (`/request` Pay step): shows regular prices first, with a coupon field. No code is pre-filled.
+- Under the coupon field: "Available codes" with both codes as tap-to-apply choices showing what each does and the total for this order (today and per month). Picking one applies it, and switching between 50 and 60 updates the summary instantly. Typing either code (any case, or old CHRISTMAS) does the same.
+- 60 switches the order to a prepaid year; 50 keeps it monthly. The summary says which one clearly.
 
 ## Every place to update
 **1. Price logic (one source of truth)**
