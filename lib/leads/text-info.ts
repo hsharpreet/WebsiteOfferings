@@ -1,12 +1,19 @@
 /**
  * The sales text a caller sends after a verbal yes (WEB-110).
- * Prices come from lib/pricing.ts. The body stays in GSM-7, at most 4 segments (612 septets).
- * French and Spanish drop letters that are not in GSM-7 (ê, ç, á, í, ó, ú).
+ * Prices come from lib/pricing.ts. Single-plan texts aim for 1 GSM-7 segment in EN (hard cap 2
+ * segments in EN/FR/ES); "all" stays at most 4 segments (612 septets).
+ * French and Spanish use plain GSM-7 without accented letters.
  */
 import { AI_TILE, CANCEL, EXTRAS, PRICING, PROMO_CODES, launchPrice, money } from "@/lib/pricing";
 
-/** 4 concatenated GSM-7 segments (153 septets each after the first). */
+/** 4 concatenated GSM-7 segments (153 septets each after the first) for the full "all" text. */
 export const INFO_TEXT_MAX_SEGMENTS = 4;
+/** 2 concatenated GSM-7 segments (306 septets) hard cap for single-plan tailored texts. */
+export const INFO_TEXT_SINGLE_MAX_SEGMENTS = 2;
+
+export const INFO_TEXT_INTERESTS = ["website", "booking", "ai", "all"] as const;
+export type InfoTextInterest = (typeof INFO_TEXT_INTERESTS)[number];
+export const DEFAULT_INFO_TEXT_INTEREST: InfoTextInterest = "all";
 
 export type InfoTextLocale = "en" | "fr" | "es";
 
@@ -16,7 +23,63 @@ export const NOT_SMS_MESSAGE = "This number can't get texts. Try email.";
 /** VoIP.ms has no landline code. `sms_failed` means the number was not delivered an SMS. */
 const NOT_SMS = new Set(["sms_failed", "landline", "not_sms_capable", "sms_not_supported", "invalid_destination"]);
 
+/** GSM 03.38 7-bit tables for client-safe SMS segment counting (matches lib/booking/texts.ts). */
+const GSM7_BASIC = new Set(
+  "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà",
+);
+const GSM7_EXT = new Set("|^€{}[~]\\");
+
+export interface InfoTextSegmentCount {
+  encoding: "gsm7" | "ucs2";
+  units: number;
+  segments: number;
+}
+
+/** Exact SMS segment calculator (GSM-7 160/153 vs UCS-2 70/67), safe to run in client components. */
+export function infoTextSegments(body: string): InfoTextSegmentCount {
+  let septets = 0;
+  let isGsm7 = true;
+  for (const ch of body) {
+    if (GSM7_BASIC.has(ch)) {
+      septets += 1;
+    } else if (GSM7_EXT.has(ch)) {
+      septets += 2;
+    } else {
+      isGsm7 = false;
+      break;
+    }
+  }
+  if (isGsm7) {
+    const segments = septets === 0 ? 0 : septets <= 160 ? 1 : Math.ceil(septets / 153);
+    return { encoding: "gsm7", units: septets, segments };
+  }
+  const units = body.length;
+  const segments = units === 0 ? 0 : units <= 70 ? 1 : Math.ceil(units / 67);
+  return { encoding: "ucs2", units, segments };
+}
+
+/** Shortest demo link without scheme ("bookfront.ca/demos", 18 chars — shorter than /b/<code>). */
+export function infoTextDemoLink(appUrl: string = process.env.NEXT_PUBLIC_APP_URL || "https://bookfront.ca"): string {
+  const host = appUrl.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "") || "bookfront.ca";
+  return `${host}/demos`;
+}
+
+export function infoTextMaxSegments(interest: InfoTextInterest): number {
+  return interest === "all" ? INFO_TEXT_MAX_SEGMENTS : INFO_TEXT_SINGLE_MAX_SEGMENTS;
+}
+
+export function isInfoInterest(value: unknown): value is InfoTextInterest {
+  return value === "website" || value === "booking" || value === "ai" || value === "all";
+}
+
 export interface InfoTextPrices {
+  /** Regular (non-promo) prices formatted with money() from lib/pricing.ts. */
+  websiteMonthlyRegular: string;
+  websiteSetupRegular: string;
+  bookingMonthlyRegular: string;
+  bookingSetupRegular: string;
+  aiMonthlyRegular: string;
+  aiSetupRegular: string;
   /** Already formatted with money() from lib/pricing.ts. CHRISTMAS50 monthly prices (50% off, cancel anytime). */
   websiteMonthly: string;
   websiteSetup: string;
@@ -42,11 +105,17 @@ export interface InfoTextPrices {
   link: string;
 }
 
-/** CHRISTMAS50 monthly prices (50% off, cancel anytime) + CHRISTMAS60 prepaid-year percent. Never a handwritten dollar amount. */
+/** Regular + CHRISTMAS50 monthly prices (50% off, cancel anytime) + CHRISTMAS60 prepaid-year percent. Never a handwritten dollar amount. */
 export function infoTextPrices(link: string): InfoTextPrices {
   const websiteMonthly = money(PRICING.basicMonthlyMonthlyPromo);
   const websiteSetup = money(PRICING.basicSetupMonthlyPromo);
   return {
+    websiteMonthlyRegular: money(PRICING.basicMonthlyRegular),
+    websiteSetupRegular: money(PRICING.basicSetupRegular),
+    bookingMonthlyRegular: money(PRICING.monthlyRegular),
+    bookingSetupRegular: money(PRICING.setupRegular),
+    aiMonthlyRegular: money(AI_TILE.monthly),
+    aiSetupRegular: money(AI_TILE.setup),
     websiteMonthly,
     websiteSetup,
     bookingMonthly: money(PRICING.monthlyMonthlyPromo),
@@ -119,8 +188,81 @@ export function formatPromoEnds(locale: InfoTextLocale, promoEnds: string): stri
   return month ? `${day} de ${month} de ${year}` : promoEnds;
 }
 
-export function leadInfoMessage(locale: InfoTextLocale, prices: InfoTextPrices): string {
+interface SinglePlanCopy {
+  name: string;
+  setupRegular: string;
+  monthlyRegular: string;
+  setupPromo: string;
+  monthlyPromo: string;
+}
+
+function singlePlanCopy(
+  locale: InfoTextLocale,
+  prices: InfoTextPrices,
+  interest: Exclude<InfoTextInterest, "all">,
+): SinglePlanCopy {
+  if (interest === "website") {
+    return {
+      name: locale === "fr" ? "Site sur mesure" : locale === "es" ? "Sitio a medida" : "Custom Website",
+      setupRegular: prices.websiteSetupRegular,
+      monthlyRegular: prices.websiteMonthlyRegular,
+      setupPromo: prices.websiteSetup,
+      monthlyPromo: prices.websiteMonthly,
+    };
+  }
+  if (interest === "booking") {
+    return {
+      name: locale === "fr" ? "Site + reservation" : locale === "es" ? "Sitio + reservas" : "Website+Booking",
+      setupRegular: prices.bookingSetupRegular,
+      monthlyRegular: prices.bookingMonthlyRegular,
+      setupPromo: prices.bookingSetup,
+      monthlyPromo: prices.bookingMonthly,
+    };
+  }
+  return {
+    name: locale === "fr" ? "Receptionniste IA" : locale === "es" ? "Recepcionista IA" : "AI Receptionist",
+    setupRegular: prices.aiSetupRegular,
+    monthlyRegular: prices.aiMonthlyRegular,
+    setupPromo: prices.aiSetup,
+    monthlyPromo: prices.aiMonthly,
+  };
+}
+
+export function leadInfoMessage(
+  locale: InfoTextLocale,
+  prices: InfoTextPrices,
+  interest: InfoTextInterest = DEFAULT_INFO_TEXT_INTEREST,
+): string {
   const p = prices;
+  if (interest !== "all") {
+    const plan = singlePlanCopy(locale, p, interest);
+    if (locale === "fr") {
+      return [
+        `Bookfront Calgary: ${plan.name} ${plan.setupRegular} mise en place + ${plan.monthlyRegular}/mois.`,
+        `${p.monthlyCode}: ${plan.setupPromo}+${plan.monthlyPromo}/mois (annulez en tout temps).`,
+        `${p.prepaidCode}: ${p.prepaidOffPercent}% rabais paye a l'annee.`,
+        `Demos: ${p.link} Tel ${p.phone}.`,
+        "Repondez STOP.",
+      ].join(" ");
+    }
+    if (locale === "es") {
+      return [
+        `Bookfront Calgary: ${plan.name} ${plan.setupRegular} configuracion + ${plan.monthlyRegular}/mes.`,
+        `${p.monthlyCode}: ${plan.setupPromo}+${plan.monthlyPromo}/mes (cancele cuando quiera).`,
+        `${p.prepaidCode}: ${p.prepaidOffPercent}% menos pagado anual.`,
+        `Demos: ${p.link} Tel ${p.phone}.`,
+        "Responda STOP.",
+      ].join(" ");
+    }
+    return [
+      `Bookfront: ${plan.name} ${plan.setupRegular} setup+${plan.monthlyRegular}/mo.`,
+      `${p.monthlyCode} ${plan.setupPromo}+${plan.monthlyPromo}/mo, cancel anytime.`,
+      `${p.prepaidCode} ${p.prepaidOffPercent}% off yr.`,
+      `${p.link} ${p.phone}`,
+      "Reply STOP",
+    ].join(" ");
+  }
+
   const promoEnds = formatPromoEnds(locale, p.promoEnds);
   if (locale === "fr") {
     return [
@@ -198,6 +340,11 @@ export function appendInfoTextNote(notes: string, line: string): string {
   return `${kept}${kept ? joiner : ""}${extra}`.slice(0, 4000);
 }
 
-export function infoTextNoteLine(atIso: string, locale: InfoTextLocale, note: string): string {
-  return `${atIso} Info text sent (${locale}). ${note}.`;
+export function infoTextNoteLine(
+  atIso: string,
+  locale: InfoTextLocale,
+  note: string,
+  interest: InfoTextInterest = DEFAULT_INFO_TEXT_INTEREST,
+): string {
+  return `${atIso} Info text sent: ${interest} (${locale}). ${note}.`;
 }

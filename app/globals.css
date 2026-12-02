@@ -5553,7 +5553,13 @@ ul.onb-problems {
 .leads-result-top .btn { flex: none; padding-inline: 1.1rem; }
 .leads-result .leads-saved,
 .leads-result .leads-failed { margin: 0; }
-.leads-text-info { display: grid; gap: 0.45rem; }
+.leads-text-info { display: grid; gap: 0.55rem; }
+.leads-text-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
 .leads-text-yes {
   display: flex;
   align-items: center;
@@ -5562,6 +5568,42 @@ ul.onb-problems {
   font-size: 0.95rem;
 }
 .leads-text-yes input { width: 1.15rem; height: 1.15rem; flex: none; }
+.leads-text-interest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  min-width: 0;
+}
+.leads-text-interest .intake-label { margin: 0; }
+.leads-text-interest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.leads-text-interest-chips .ds-chip {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.88rem;
+}
+.leads-text-preview {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--frost-edge);
+  border-radius: 0.65rem;
+  background: var(--surface-subtle);
+}
+.leads-text-preview-body {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.leads-text-preview-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--chrome);
+}
 .leads-text-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; }
 .leads-text-tools .intake-field { flex: 1 1 8rem; margin: 0; min-width: 0; }
 .leads-text-info .btn { min-height: 44px; width: 100%; justify-content: center; }

@@ -40,7 +40,7 @@ function lead(over: Partial<Lead> & { id: string; name: string; status: LeadStat
 }
 
 let rows: Lead[] = [];
-let textPosts: { id?: string; consent?: boolean; locale?: string }[] = [];
+let textPosts: { id?: string; consent?: boolean; locale?: string; interest?: string }[] = [];
 let textFail: { status: number; body: unknown } | null = null;
 let container: HTMLDivElement;
 let root: Root;
@@ -60,7 +60,7 @@ beforeEach(() => {
       return json({ available: true, paused: false, count: 0, updatedAt: null, updatedBy: null });
     }
     if (path.includes("/api/leads/text-info")) {
-      const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; locale?: string };
+      const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; locale?: string; interest?: string };
       textPosts.push(body);
       if (textFail) return json(textFail.body, textFail.status);
       const current = rows.find((row) => row.id === body.id);
@@ -349,9 +349,50 @@ describe("text them the info", () => {
         await Promise.resolve();
       });
     }
-    expect(textPosts[0]).toMatchObject({ id: "ada", consent: true, locale: "en" });
+    expect(textPosts[0]).toMatchObject({ id: "ada", consent: true, locale: "en", interest: "all" });
     expect(container.textContent).toContain("Sent ✓");
     expect(textButton(container).disabled).toBe(true);
+  });
+
+  it("lets the caller pick an interest, previews the tailored text and segment count, and posts that interest", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    await shown();
+    const card = openFirstCard();
+
+    const allChip = card.querySelector("[data-interest=all]") as HTMLButtonElement;
+    const webChip = card.querySelector("[data-interest=website]") as HTMLButtonElement;
+    const aiChip = card.querySelector("[data-interest=ai]") as HTMLButtonElement;
+    expect(allChip.getAttribute("aria-pressed")).toBe("true");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("1) Custom website:");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("segments");
+
+    act(() => {
+      webChip.click();
+    });
+    expect(webChip.getAttribute("aria-pressed")).toBe("true");
+    expect(allChip.getAttribute("aria-pressed")).toBe("false");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Custom Website");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("1 segment");
+
+    act(() => {
+      aiChip.click();
+    });
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("AI Receptionist");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("1 segment");
+
+    act(() => {
+      webChip.click();
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+    await act(async () => {
+      textButton(card).click();
+    });
+    for (let i = 0; i < 8; i += 1) {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+    expect(textPosts[0]).toMatchObject({ id: "ada", consent: true, locale: "en", interest: "website" });
   });
 
   it("shows the landline sentence and does not show Sent", async () => {
@@ -374,20 +415,21 @@ describe("text them the info", () => {
     expect(card.textContent).not.toContain("Sent ✓");
   });
 
-  it("names the checkbox and the button in FR and ES", async () => {
+  it("names the checkbox, interest choices, and button in FR and ES", async () => {
     rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
     const seen: Record<string, string> = {};
     for (const locale of ["fr", "es"] as const) {
       localStorage.setItem("bookfront_locale", locale);
       await shown();
       const card = openFirstCard();
-      seen[locale] = `${card.querySelector(".leads-text-yes")?.textContent ?? ""} | ${textButton(card).textContent}`;
+      const interests = [...card.querySelectorAll("[data-interest]")].map((el) => el.textContent).join(" · ");
+      seen[locale] = `${card.querySelector(".leads-text-yes")?.textContent ?? ""} | ${interests} | ${textButton(card).textContent}`;
       act(() => {
         root.unmount();
       });
       root = createRoot(container);
     }
-    expect(seen.fr).toBe("Ils ont dit oui pour un texto | Leur texter l'info");
-    expect(seen.es).toBe("Dijeron que sí a un texto | Enviarles la info por texto");
+    expect(seen.fr).toBe("Ils ont dit oui pour un texto | Site web · Site + Réservation · Réceptionniste IA · Tout | Leur texter l'info");
+    expect(seen.es).toBe("Dijeron que sí a un texto | Sitio web · Sitio + Reservas · Recepcionista IA · Todo | Enviarles la info por texto");
   });
 });

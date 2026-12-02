@@ -25,7 +25,7 @@ vi.mock("@/lib/sms", async () => {
 import { POST } from "@/app/api/leads/text-info/route";
 import { NOT_SMS_MESSAGE, TEXTS_OFF_MESSAGE } from "@/lib/leads/text-info";
 import { cookieForPassword, LEADS_COOKIE } from "@/lib/leads/auth";
-import { money, PRICING } from "@/lib/pricing";
+import { AI_TILE, launchPrice, money, PRICING } from "@/lib/pricing";
 
 const PASSWORD = "leads-test-password";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -166,8 +166,46 @@ describe("POST /api/leads/text-info", () => {
     expect(patch.consent_note).toBe("verbal yes on call by Ada");
     expect(patch.consent_text_at).toBe(patch.info_text_sent_at);
     expect(patch.notes).toContain("Spoke to Sam.");
+    expect(patch.notes).toContain("Info text sent: all");
     expect(patch.notes).toContain("verbal yes on call by Ada");
     expect(mocks.dbCount).toHaveBeenCalled();
+  });
+
+  it("rejects an invalid interest with 400 without reading the DB or sending", async () => {
+    for (const bad of ["invalid", "", 123, null]) {
+      const res = await POST(request({ id: ID, consent: true, interest: bad }));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: "bad_interest" });
+    }
+    expect(mocks.dbSelect).not.toHaveBeenCalled();
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+    expect(mocks.dbUpdate).not.toHaveBeenCalled();
+  });
+
+  it("sends a 1-segment tailored EN text per interest and records it on the notes line", async () => {
+    const cases = [
+      { interest: "website", reg: money(PRICING.basicSetupRegular), promo: money(PRICING.basicMonthlyMonthlyPromo) },
+      { interest: "booking", reg: money(PRICING.setupRegular), promo: money(PRICING.monthlyMonthlyPromo) },
+      { interest: "ai", reg: money(AI_TILE.setup), promo: money(launchPrice(AI_TILE.monthly, 50)) },
+    ] as const;
+
+    for (const c of cases) {
+      mocks.sendSmsVoipms.mockClear();
+      mocks.dbUpdate.mockClear();
+      const res = await POST(request({ id: ID, consent: true, locale: "en", interest: c.interest, caller: "Ada", notes: "Spoke to Sam." }));
+      expect(res.status).toBe(200);
+      const [, message] = mocks.sendSmsVoipms.mock.calls[0] as [string, string];
+      const seg = smsSegments(message);
+      expect(seg.encoding).toBe("gsm7");
+      expect(seg.segments, `${c.interest}: ${message}`).toBe(1);
+      expect(message).toContain(c.reg);
+      expect(message).toContain(c.promo);
+      expect(message).toContain("CHRISTMAS50");
+      expect(message).toContain("CHRISTMAS60");
+      expect(message).toContain("Reply STOP");
+      const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
+      expect(patch.notes).toContain(`Info text sent: ${c.interest}`);
+    }
   });
 
   it("does not text a number that has opted out or a do-not-call lead", async () => {

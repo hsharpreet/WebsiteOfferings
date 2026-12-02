@@ -1,4 +1,5 @@
 import type { LeadListBucket, LeadListFilter } from "@/lib/leads/list-filter";
+import type { InfoTextInterest } from "@/lib/leads/text-info";
 import type { Locale } from "@/lib/i18n/types";
 
 /** Words for the /leads call-list chips and the note shown when a save moves a card. */
@@ -11,6 +12,9 @@ export interface LeadsListCopy {
   summary: (newToday: number, toCall: number, due: number) => string;
   /** After the call: verbal yes, then one info text. */
   textYes: string;
+  textInterest: string;
+  textInterests: Record<InfoTextInterest, string>;
+  textPreviewMeta: (chars: number, segments: number) => string;
   textSend: string;
   textSending: string;
   textSent: (when: string) => string;
@@ -42,6 +46,14 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     summary: (newToday, toCall, due) =>
       `${newToday} new today · ${toCall} to call · ${due} follow-up${due === 1 ? "" : "s"} due`,
     textYes: "They said yes to a text",
+    textInterest: "They want",
+    textInterests: {
+      website: "Website",
+      booking: "Website + Booking",
+      ai: "AI receptionist",
+      all: "All",
+    },
+    textPreviewMeta: (chars, segments) => `${chars} chars · ${segments} ${segments === 1 ? "segment" : "segments"}`,
     textSend: "Text them the info",
     textSending: "Sending…",
     textSent: (when) => `Sent ✓ ${when}`,
@@ -69,6 +81,14 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     interested: "Intéressé",
     noAnswer: "Pas de réponse / occupé",
     textYes: "Ils ont dit oui pour un texto",
+    textInterest: "Ils veulent",
+    textInterests: {
+      website: "Site web",
+      booking: "Site + Réservation",
+      ai: "Réceptionniste IA",
+      all: "Tout",
+    },
+    textPreviewMeta: (chars, segments) => `${chars} car. · ${segments} ${segments === 1 ? "segment" : "segments"}`,
     textSend: "Leur texter l'info",
     textSending: "Envoi…",
     textSent: (when) => `Envoyé ✓ ${when}`,
@@ -101,6 +121,14 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     interested: "Interesado",
     noAnswer: "No contesta / ocupado",
     textYes: "Dijeron que sí a un texto",
+    textInterest: "Quieren",
+    textInterests: {
+      website: "Sitio web",
+      booking: "Sitio + Reservas",
+      ai: "Recepcionista IA",
+      all: "Todo",
+    },
+    textPreviewMeta: (chars, segments) => `${chars} car. · ${segments} ${segments === 1 ? "segmento" : "segmentos"}`,
     textSend: "Enviarles la info por texto",
     textSending: "Enviando…",
     textSent: (when) => `Enviado ✓ ${when}`,

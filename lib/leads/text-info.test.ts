@@ -4,17 +4,24 @@ import { describe, expect, it } from "vitest";
 import { smsSegments } from "@/lib/booking/texts";
 import { leadsListCopy } from "@/lib/i18n/leads-list";
 import {
+  DEFAULT_INFO_TEXT_INTEREST,
+  INFO_TEXT_INTERESTS,
   INFO_TEXT_MAX_SEGMENTS,
+  INFO_TEXT_SINGLE_MAX_SEGMENTS,
   NOT_SMS_MESSAGE,
   TEXTS_OFF_MESSAGE,
   appendInfoTextNote,
   consentNote,
   formatPromoEnds,
+  infoTextMaxSegments,
   infoTextNoteLine,
   infoTextPrices,
+  infoTextSegments,
+  isInfoInterest,
   leadInfoMessage,
   leadsTextInfoEnabled,
   voipmsCannotText,
+  type InfoTextInterest,
   type InfoTextLocale,
   type InfoTextPrices,
 } from "@/lib/leads/text-info";
@@ -25,8 +32,14 @@ import { splitForSms } from "@/lib/sms";
 const LINK = "bookfront.ca/demos";
 
 describe("lead info text", () => {
-  it("uses 50% monthly prices (CHRISTMAS50) and mentions 60% prepaid year (CHRISTMAS60) from lib/pricing.ts with no handwritten amounts", () => {
+  it("uses regular + CHRISTMAS50 + CHRISTMAS60 prices from lib/pricing.ts with no handwritten amounts", () => {
     const prices = infoTextPrices(LINK);
+    expect(prices.websiteMonthlyRegular).toBe(money(PRICING.basicMonthlyRegular));
+    expect(prices.websiteSetupRegular).toBe(money(PRICING.basicSetupRegular));
+    expect(prices.bookingMonthlyRegular).toBe(money(PRICING.monthlyRegular));
+    expect(prices.bookingSetupRegular).toBe(money(PRICING.setupRegular));
+    expect(prices.aiMonthlyRegular).toBe(money(AI_TILE.monthly));
+    expect(prices.aiSetupRegular).toBe(money(AI_TILE.setup));
     expect(prices.monthly).toBe(money(PRICING.basicMonthlyMonthlyPromo));
     expect(prices.setup).toBe(money(PRICING.basicSetupMonthlyPromo));
     expect(prices.websiteMonthly).toBe(money(PRICING.basicMonthlyMonthlyPromo));
@@ -47,6 +60,12 @@ describe("lead info text", () => {
     expect(src).not.toMatch(/\$\d/);
 
     const customPrices: InfoTextPrices = {
+      websiteMonthlyRegular: "$34",
+      websiteSetupRegular: "$666",
+      bookingMonthlyRegular: "$18",
+      bookingSetupRegular: "$16",
+      aiMonthlyRegular: "$14",
+      aiSetupRegular: "$12",
       websiteMonthly: "$17",
       websiteSetup: "$333",
       bookingMonthly: "$9",
@@ -64,52 +83,117 @@ describe("lead info text", () => {
       phone: "403-000-0000",
       link: LINK,
     };
-    const custom = leadInfoMessage("en", customPrices);
-    expect(custom).toContain("$17/mo");
-    expect(custom).toContain("$333");
-    expect(custom).toContain("$9/mo");
-    expect(custom).toContain("$8 setup");
-    expect(custom).toContain("$7/mo");
-    expect(custom).toContain("$6 setup");
-    expect(custom).toContain("41%");
-    expect(custom).toContain("59%");
-    expect(custom).toContain("TEST50");
-    expect(custom).toContain("TEST60");
-    expect(custom).toContain("cancel anytime");
-    expect(custom).toContain("after 9 days");
-    expect(custom).toContain("1 January 2099");
-    expect(custom).toContain("403-000-0000");
-    expect(custom).not.toContain(money(PRICING.basicMonthlyMonthlyPromo));
-    expect(custom).not.toContain(money(PRICING.basicSetupMonthlyPromo));
-    expect(custom).not.toContain(money(PRICING.monthlyMonthlyPromo));
-    expect(custom).not.toContain(money(launchPrice(AI_TILE.setup, 50)));
+
+    const customAll = leadInfoMessage("en", customPrices);
+    expect(customAll).toBe(leadInfoMessage("en", customPrices, "all"));
+    expect(customAll).toContain("$17/mo");
+    expect(customAll).toContain("$333");
+    expect(customAll).toContain("$9/mo");
+    expect(customAll).toContain("$8 setup");
+    expect(customAll).toContain("$7/mo");
+    expect(customAll).toContain("$6 setup");
+    expect(customAll).toContain("41%");
+    expect(customAll).toContain("59%");
+    expect(customAll).toContain("TEST50");
+    expect(customAll).toContain("TEST60");
+    expect(customAll).toContain("cancel anytime");
+    expect(customAll).toContain("after 9 days");
+    expect(customAll).toContain("1 January 2099");
+    expect(customAll).toContain("403-000-0000");
+    expect(customAll).not.toContain(money(PRICING.basicMonthlyMonthlyPromo));
+    expect(customAll).not.toContain(money(PRICING.basicSetupMonthlyPromo));
+    expect(customAll).not.toContain(money(PRICING.monthlyMonthlyPromo));
+    expect(customAll).not.toContain(money(launchPrice(AI_TILE.setup, 50)));
+
+    const customWeb = leadInfoMessage("en", customPrices, "website");
+    expect(customWeb).toContain("$666");
+    expect(customWeb).toContain("$34/mo");
+    expect(customWeb).toContain("$333");
+    expect(customWeb).toContain("$17/mo");
+    expect(customWeb).toContain("TEST50");
+    expect(customWeb).toContain("TEST60");
+    expect(customWeb).toContain("59%");
+    expect(customWeb).toContain("403-000-0000");
+    expect(customWeb).not.toContain(money(PRICING.basicSetupRegular));
+    expect(customWeb).not.toContain(money(PRICING.basicMonthlyRegular));
+
+    const customBooking = leadInfoMessage("en", customPrices, "booking");
+    expect(customBooking).toContain("$16");
+    expect(customBooking).toContain("$18/mo");
+    expect(customBooking).toContain("$8");
+    expect(customBooking).toContain("$9/mo");
+    expect(customBooking).not.toContain(money(PRICING.setupRegular));
+
+    const customAi = leadInfoMessage("en", customPrices, "ai");
+    expect(customAi).toContain("$12");
+    expect(customAi).toContain("$14/mo");
+    expect(customAi).toContain("$6");
+    expect(customAi).toContain("$7/mo");
+    expect(customAi).not.toContain(money(AI_TILE.setup));
   });
 
-  it("stays within 4 GSM-7 segments in EN, FR and ES, with STOP, the three plans, and the demo link", () => {
+  it("keeps every interest x locale within its GSM-7 segment cap, plain ASCII in FR/ES, and 1 segment in EN for single plans", () => {
     const prices = infoTextPrices(LINK);
-    for (const locale of ["en", "fr", "es"] as InfoTextLocale[]) {
-      const body = leadInfoMessage(locale, prices);
-      const seg = smsSegments(body);
-      expect(seg.encoding, body).toBe("gsm7");
-      expect(seg.units, body).toBeLessThanOrEqual(612);
-      expect(seg.segments, `${locale} ${seg.units}`).toBeLessThanOrEqual(INFO_TEXT_MAX_SEGMENTS);
-      expect(seg.segments, locale).toBeGreaterThan(0);
-      expect(splitForSms(body).length, locale).toBeLessThanOrEqual(INFO_TEXT_MAX_SEGMENTS);
-      expect(body).toContain("STOP");
-      expect(body).toContain(LINK);
-      expect(body).toContain(prices.websiteMonthly);
-      expect(body).toContain(prices.websiteSetup);
-      expect(body).toContain(prices.bookingMonthly);
-      expect(body).toContain(prices.bookingSetup);
-      expect(body).toContain(prices.aiMonthly);
-      expect(body).toContain(prices.aiSetup);
-      expect(body).toContain(formatPromoEnds(locale, prices.promoEnds));
-      expect(body).toContain(prices.phone);
-      expect(body).toContain(String(prices.offPercent));
-      expect(body).toContain(String(prices.prepaidOffPercent));
-      expect(body).toContain(prices.monthlyCode);
-      expect(body).toContain(prices.prepaidCode);
-      expect(body).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
+    expect(DEFAULT_INFO_TEXT_INTEREST).toBe("all");
+    expect(isInfoInterest("website")).toBe(true);
+    expect(isInfoInterest("booking")).toBe(true);
+    expect(isInfoInterest("ai")).toBe(true);
+    expect(isInfoInterest("all")).toBe(true);
+    expect(isInfoInterest("other")).toBe(false);
+    expect(isInfoInterest("")).toBe(false);
+
+    for (const interest of INFO_TEXT_INTERESTS) {
+      const cap = infoTextMaxSegments(interest);
+      expect(cap).toBe(interest === "all" ? INFO_TEXT_MAX_SEGMENTS : INFO_TEXT_SINGLE_MAX_SEGMENTS);
+
+      for (const locale of ["en", "fr", "es"] as InfoTextLocale[]) {
+        const body = leadInfoMessage(locale, prices, interest);
+        const seg = smsSegments(body);
+        expect(infoTextSegments(body)).toEqual(seg);
+        expect(seg.encoding, `${interest}/${locale}: ${body}`).toBe("gsm7");
+        expect(body, `${interest}/${locale} plain ASCII GSM-7`).toMatch(/^[\x20-\x7e]+$/);
+        expect(seg.segments, `${interest}/${locale} (${seg.units} chars)`).toBeLessThanOrEqual(cap);
+        expect(seg.segments, `${interest}/${locale}`).toBeGreaterThan(0);
+        expect(splitForSms(body).length, `${interest}/${locale}`).toBeLessThanOrEqual(cap);
+        expect(body).toContain("STOP");
+        expect(body).toContain(LINK);
+        expect(body).toContain(prices.phone);
+        expect(body).toContain(prices.monthlyCode);
+        expect(body).toContain(prices.prepaidCode);
+        expect(body).toContain(String(prices.prepaidOffPercent));
+        expect(body).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
+
+        if (interest !== "all" && locale === "en") {
+          expect(seg.units, `EN ${interest} should fit 1 segment: ${body}`).toBeLessThanOrEqual(160);
+          expect(seg.segments, `EN ${interest}`).toBe(1);
+          expect(body).toContain("cancel anytime");
+        }
+        if (interest === "website") {
+          expect(body).toContain(prices.websiteSetupRegular);
+          expect(body).toContain(prices.websiteMonthlyRegular);
+          expect(body).toContain(prices.websiteSetup);
+          expect(body).toContain(prices.websiteMonthly);
+        } else if (interest === "booking") {
+          expect(body).toContain(prices.bookingSetupRegular);
+          expect(body).toContain(prices.bookingMonthlyRegular);
+          expect(body).toContain(prices.bookingSetup);
+          expect(body).toContain(prices.bookingMonthly);
+        } else if (interest === "ai") {
+          expect(body).toContain(prices.aiSetupRegular);
+          expect(body).toContain(prices.aiMonthlyRegular);
+          expect(body).toContain(prices.aiSetup);
+          expect(body).toContain(prices.aiMonthly);
+        } else {
+          expect(body).toContain(prices.websiteMonthly);
+          expect(body).toContain(prices.websiteSetup);
+          expect(body).toContain(prices.bookingMonthly);
+          expect(body).toContain(prices.bookingSetup);
+          expect(body).toContain(prices.aiMonthly);
+          expect(body).toContain(prices.aiSetup);
+          expect(body).toContain(formatPromoEnds(locale, prices.promoEnds));
+          expect(body).toContain(String(prices.offPercent));
+        }
+      }
     }
   });
 
@@ -154,11 +238,14 @@ describe("lead info text", () => {
     }
   });
 
-  it("records a verbal yes and blocks a second text for 24 hours", () => {
+  it("records a verbal yes with the chosen interest and blocks a second text for 24 hours", () => {
     expect(consentNote("Ada")).toBe("verbal yes on call by Ada");
     expect(consentNote("  ")).toBe("verbal yes on call by the caller");
-    const line = infoTextNoteLine("2026-12-02T18:00:00.000Z", "en", consentNote("Ada"));
-    expect(appendInfoTextNote("Spoke to Sam.", line)).toBe(`Spoke to Sam.\n${line}`);
+    const defaultLine = infoTextNoteLine("2026-12-02T18:00:00.000Z", "en", consentNote("Ada"));
+    expect(defaultLine).toContain("Info text sent: all");
+    const webLine = infoTextNoteLine("2026-12-02T18:00:00.000Z", "en", consentNote("Ada"), "website");
+    expect(webLine).toContain("Info text sent: website");
+    expect(appendInfoTextNote("Spoke to Sam.", webLine)).toBe(`Spoke to Sam.\n${webLine}`);
     const now = Date.parse("2026-12-02T18:00:00.000Z");
     expect(infoTextTooSoon("2026-12-02T17:30:00.000Z", now)).toBe(true);
     expect(infoTextTooSoon("2026-12-01T17:00:00.000Z", now)).toBe(false);
@@ -178,5 +265,10 @@ describe("lead info text", () => {
     expect(leadsTextInfoEnabled({ LEADS_TEXT_INFO_ENABLED: "1" })).toBe(true);
     expect(leadsTextInfoEnabled({})).toBe(false);
     expect(leadsTextInfoEnabled({ LEADS_TEXT_INFO_ENABLED: "true" })).toBe(false);
+  });
+
+  it("supports every interest value cleanly", () => {
+    const interests: InfoTextInterest[] = ["website", "booking", "ai", "all"];
+    expect(interests).toEqual([...INFO_TEXT_INTERESTS]);
   });
 });

@@ -6,7 +6,16 @@ import { DailyPauseSwitch } from "@/components/leads/DailyPauseSwitch";
 import { useLocale } from "@/lib/i18n/context";
 import { leadsListCopy, type LeadsListCopy } from "@/lib/i18n/leads-list";
 import { formatInfoSentAt, infoTextTooSoon } from "@/lib/leads/text-info-time";
-import type { InfoTextLocale } from "@/lib/leads/text-info";
+import {
+  DEFAULT_INFO_TEXT_INTEREST,
+  INFO_TEXT_INTERESTS,
+  infoTextDemoLink,
+  infoTextPrices,
+  infoTextSegments,
+  leadInfoMessage,
+  type InfoTextInterest,
+  type InfoTextLocale,
+} from "@/lib/leads/text-info";
 import { LEAD_LIST_FILTERS, leadListBucket, matches, sortFollowUps, type LeadListFilter } from "@/lib/leads/list-filter";
 import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
@@ -248,6 +257,7 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
   const { locale } = useLocale();
   const copy = leadsListCopy[locale];
   const [saidYes, setSaidYes] = useState(false);
+  const [interest, setInterest] = useState<InfoTextInterest>(DEFAULT_INFO_TEXT_INTEREST);
   const [textLocale, setTextLocale] = useState<InfoTextLocale>(locale);
   const [callerName, setCallerName] = useState("");
   const [sending, setSending] = useState(false);
@@ -255,6 +265,12 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
   const tooSoon = infoTextTooSoon(lead.info_text_sent_at);
   const hasPhone = Boolean(lead.phone?.trim());
   const canSend = saidYes && hasPhone && !tooSoon && !sending && lead.status !== "do_not_call";
+
+  const previewText = useMemo(
+    () => leadInfoMessage(textLocale, infoTextPrices(infoTextDemoLink()), interest),
+    [textLocale, interest],
+  );
+  const previewMeta = useMemo(() => infoTextSegments(previewText), [previewText]);
 
   useEffect(() => {
     try {
@@ -275,7 +291,7 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
       const res = await fetch("/api/leads/text-info", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: lead.id, consent: true, locale: textLocale, caller: callerName, notes }),
+        body: JSON.stringify({ id: lead.id, consent: true, locale: textLocale, interest, caller: callerName, notes }),
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; lead?: Lead };
       if (!res.ok || !body.lead) {
@@ -295,10 +311,35 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
 
   return (
     <div className="leads-text-info">
-      <label className="leads-text-yes">
-        <input data-action="text-yes" type="checkbox" checked={saidYes} onChange={(e) => setSaidYes(e.target.checked)} />
-        <span>{copy.textYes}</span>
-      </label>
+      <div className="leads-text-top">
+        <label className="leads-text-yes">
+          <input data-action="text-yes" type="checkbox" checked={saidYes} onChange={(e) => setSaidYes(e.target.checked)} />
+          <span>{copy.textYes}</span>
+        </label>
+        <div className="leads-text-interest" role="group" aria-label={copy.textInterest}>
+          <span className="intake-label">{copy.textInterest}:</span>
+          <div className="leads-text-interest-chips">
+            {INFO_TEXT_INTERESTS.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                className={`ds-chip${interest === opt ? " is-on" : ""}`}
+                data-interest={opt}
+                aria-pressed={interest === opt}
+                onClick={() => setInterest(opt)}
+              >
+                {copy.textInterests[opt]}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="leads-text-preview" aria-live="polite">
+        <p className="leads-text-preview-body" data-role="text-preview">{previewText}</p>
+        <p className="leads-text-preview-meta" data-role="text-segments">
+          {copy.textPreviewMeta(previewMeta.units, previewMeta.segments)}
+        </p>
+      </div>
       <div className="leads-text-tools">
         <label className="intake-field">
           <span className="intake-label">{copy.textLang}</span>

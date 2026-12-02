@@ -2,18 +2,22 @@ import { NextResponse, type NextRequest } from "next/server";
 import { dbCount, dbSelect, dbUpdate, isDbConfigured } from "@/lib/db";
 import { isLeadsCookieValid, LEADS_COOKIE, leadsEnabled } from "@/lib/leads/auth";
 import {
+  DEFAULT_INFO_TEXT_INTEREST,
   NOT_SMS_MESSAGE,
   TEXTS_OFF_MESSAGE,
   appendInfoTextNote,
   cleanCaller,
   consentNote,
+  infoTextDemoLink,
+  infoTextMaxSegments,
   infoTextNoteLine,
-  INFO_TEXT_MAX_SEGMENTS,
   infoTextPrices,
+  isInfoInterest,
   isInfoLocale,
   leadInfoMessage,
   leadsTextInfoEnabled,
   voipmsCannotText,
+  type InfoTextInterest,
   type InfoTextLocale,
 } from "@/lib/leads/text-info";
 import { infoTextTooSoon } from "@/lib/leads/text-info-time";
@@ -26,7 +30,7 @@ import { smsSegments } from "@/lib/booking/texts";
  * POST /api/leads/text-info
  * Sends the sales text from the VoIP.ms number after a verbal yes.
  * Same password cookie as /api/leads. Off unless LEADS_TEXT_INFO_ENABLED=1 and VOIPMS_* is set.
- * Body: { id, consent: true, locale?: "en"|"fr"|"es", caller?: string, notes?: string }
+ * Body: { id, consent: true, locale?: "en"|"fr"|"es", interest?: "website"|"booking"|"ai"|"all", caller?: string, notes?: string }
  */
 
 const off = () => NextResponse.json({ error: "not_configured" }, { status: 501 });
@@ -34,7 +38,7 @@ const denied = () => NextResponse.json({ error: "unauthorised" }, { status: 401 
 const noStore = { "Cache-Control": "no-store" };
 
 function demoLink(): string {
-  return `${appBase().replace(/^https?:\/\//, "")}/demos`;
+  return infoTextDemoLink(appBase());
 }
 
 export async function POST(req: NextRequest) {
@@ -46,6 +50,13 @@ export async function POST(req: NextRequest) {
   if (!id) return NextResponse.json({ error: "bad_request" }, { status: 400, headers: noStore });
   if (body.consent !== true) {
     return NextResponse.json({ error: "no_consent" }, { status: 400, headers: noStore });
+  }
+  let interest: InfoTextInterest = DEFAULT_INFO_TEXT_INTEREST;
+  if (body.interest !== undefined) {
+    if (!isInfoInterest(body.interest)) {
+      return NextResponse.json({ error: "bad_interest" }, { status: 400, headers: noStore });
+    }
+    interest = body.interest;
   }
   // Flag and keys are checked before any read or send, so "off" never texts and never writes.
   if (!leadsTextInfoEnabled() || !isVoipmsConfigured()) {
@@ -81,10 +92,11 @@ export async function POST(req: NextRequest) {
   }
 
   const locale: InfoTextLocale = isInfoLocale(body.locale) ? body.locale : "en";
-  const message = leadInfoMessage(locale, infoTextPrices(demoLink()));
+  const message = leadInfoMessage(locale, infoTextPrices(demoLink()), interest);
   const segments = smsSegments(message);
-  if (segments.encoding !== "gsm7" || segments.segments > INFO_TEXT_MAX_SEGMENTS) {
-    console.error("[leads] text-info message is too long", locale, segments);
+  const maxSegments = infoTextMaxSegments(interest);
+  if (segments.encoding !== "gsm7" || segments.segments > maxSegments) {
+    console.error("[leads] text-info message is too long", locale, interest, segments);
     return NextResponse.json({ error: "text_failed" }, { status: 500, headers: noStore });
   }
 
@@ -99,7 +111,7 @@ export async function POST(req: NextRequest) {
   const at = now.toISOString();
   const note = consentNote(cleanCaller(body.caller));
   const base = typeof body.notes === "string" ? body.notes : lead.notes;
-  const notes = appendInfoTextNote(base, infoTextNoteLine(at, locale, note));
+  const notes = appendInfoTextNote(base, infoTextNoteLine(at, locale, note, interest));
   const updated = await dbUpdate<Lead>("call_list", `id=eq.${id}&select=${LEAD_COLUMNS}`, {
     consent_text_at: at,
     consent_note: note,
