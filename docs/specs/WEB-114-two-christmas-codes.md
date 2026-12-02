@@ -64,7 +64,7 @@ Unchanged: same end date (31 Dec 2026, first 100 businesses), packs/priority bui
 - [x] 3 Leads dashboard + info text
 - [x] 4 Admin portal
 - [x] 5 Docs, call guides, Retell text, ADR
-- [ ] 6 [HQ] Stripe test-mode coupons + codes, test checkout with 4242 card for both codes
+- [x] 6 [HQ] Stripe test-mode coupons + codes, test checkout with 4242 card for both codes — 2026-12-02: test coupon CHRISTMAS-12M-50 (50%, 12 months, 4 plan products, expires 31 Dec 23:59 Alberta) in `.env.test`; TEST deployed (backup /opt/bookfront-test.bak-20261202-1301, image bookfront:test-before-20261202-1301); Website+Booking totals 1,130 / 565 / 1,024 / 1,024 (none/50/60/legacy) PASS
 - [ ] 7 [HQ] Stripe live coupons, release (owner says "release now")
 
 ## Acceptance
