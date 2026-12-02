@@ -6,8 +6,10 @@
  * calls Claude Haiku via `@anthropic-ai/sdk` (reusing the same `output_config.format = json_schema`
  * pattern as `lib/leads/judge.ts`), validates the EN/FR/ES output, and writes a clearly marked
  * `draftCopy` block into `lib/clients/<slug>.ts` for human review.
+ * `COPY_AI_PROVIDER=deepseek` with `DEEPSEEK_API_KEY` tries DeepSeek first and falls back to Claude once.
  */
 
+import { DEEPSEEK_MODEL, deepseekChat, deepseekSelected, type FetchLike } from "@/lib/ai/deepseek";
 import { DAY_KEYS, DAY_LABELS, type DayKey, type TeamMember } from "@/lib/onboarding-details";
 import type { ClientIntake } from "./intake";
 import type { DraftCopy, DraftCopyLocale, DraftCopyLocaleContent } from "./types";
@@ -608,6 +610,59 @@ export async function draftCopyWithClient(
     model,
     locales: validated.locales,
   };
+}
+
+/**
+ * Picks DeepSeek or Claude. Claude is unchanged when the provider is not `deepseek` or the key is missing.
+ * DeepSeek is one try. An error or JSON that fails validation falls back to Claude once.
+ */
+export async function draftCopyForProvider(
+  intake: ClientIntake,
+  opts: {
+    env?: Record<string, string | undefined>;
+    client?: AnthropicMessagesClient;
+    model?: string;
+    now?: Date;
+    fetchImpl?: FetchLike;
+    log?: (line: string) => void;
+  },
+): Promise<DraftCopy> {
+  const env = opts.env ?? process.env;
+  const log = opts.log ?? ((line: string) => console.error(line));
+  if (deepseekSelected(env.COPY_AI_PROVIDER, env.DEEPSEEK_API_KEY)) {
+    const prompt = buildCopyPrompt(intake);
+    // Unreviewed draft from the shop's own intake. Allowed.
+    // Never add a paying shop's customers (names, phones, emails, appointments) or card data.
+    const result = await deepseekChat({
+      apiKey: env.DEEPSEEK_API_KEY?.trim() ?? "",
+      system: `${prompt.system}\n\nReply with one JSON object only, with keys en, fr and es.`,
+      user: prompt.user,
+      maxTokens: 6000,
+      json: true,
+      fetchImpl: opts.fetchImpl,
+    });
+    if (result.ok) {
+      const validated = parseAndValidateDraftCopy(result.text, intake);
+      if (validated.ok) {
+        return {
+          reviewed: false,
+          generatedAt: (opts.now ?? new Date()).toISOString(),
+          model: DEEPSEEK_MODEL,
+          locales: validated.locales,
+        };
+      }
+      log("[draft-copy] DeepSeek returned unusable JSON. Falling back to Claude.");
+    } else {
+      log(`[draft-copy] DeepSeek failed. Falling back to Claude. ${result.error}`);
+    }
+  }
+
+  if (!opts.client) {
+    throw new Error(
+      "Missing ANTHROPIC_API_KEY. Set it for Claude, or set COPY_AI_PROVIDER=deepseek and DEEPSEEK_API_KEY.",
+    );
+  }
+  return draftCopyWithClient(intake, { client: opts.client, model: opts.model, now: opts.now });
 }
 
 export type ApplyDraftResult =

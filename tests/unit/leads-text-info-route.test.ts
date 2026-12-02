@@ -155,9 +155,11 @@ describe("POST /api/leads/text-info", () => {
     expect(phone).toBe("+14035550199");
     expect(message).toContain(money(PRICING.basicMonthlyLaunch));
     expect(message).toContain(money(PRICING.basicSetupLaunch));
+    expect(message).toContain(money(PRICING.monthlyLaunch));
+    expect(message).toContain(PRICING.contactPhoneDisplay);
     expect(message).toContain("STOP");
     expect(message).toContain("/demos");
-    expect(smsSegments(message).segments).toBeLessThanOrEqual(3);
+    expect(smsSegments(message).segments).toBeLessThanOrEqual(4);
     const patch = mocks.dbUpdate.mock.calls[0][2] as { consent_note: string; notes: string; info_text_sent_at: string; consent_text_at: string };
     expect(patch.consent_note).toBe("verbal yes on call by Ada");
     expect(patch.consent_text_at).toBe(patch.info_text_sent_at);

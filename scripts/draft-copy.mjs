@@ -7,11 +7,13 @@
  * - Validates the intake with parseIntake() (lib/site/intake.ts).
  * - Builds a grounded prompt from the intake (business type, services, tone, city, languages).
  * - With `--dry-run`: prints the prompt and makes NO API call and NO file writes.
- * - Without `--dry-run`: requires existing `ANTHROPIC_API_KEY` (never printed), checks that the
+ * - Without `--dry-run`: requires existing `ANTHROPIC_API_KEY` (never printed), unless
+ *   `COPY_AI_PROVIDER=deepseek` and `DEEPSEEK_API_KEY` are both set. Checks that the
  *   client file exists and does not contain reviewed copy (unless `--force`), calls Claude Haiku
- *   (`ANTHROPIC_COPY_MODEL` or default `claude-haiku-5-5`, matching `lib/leads/judge.ts`),
- *   validates the EN/FR/ES output, and writes a clearly marked `draftCopy` block into the client
- *   file for human review.
+ *   (`ANTHROPIC_COPY_MODEL` or default `claude-haiku-5-5`, matching `lib/leads/judge.ts`)
+ *   or DeepSeek (`deepseek-chat`) when that switch is on. A DeepSeek error or bad JSON falls
+ *   back to Claude once. Validates the EN/FR/ES output, and writes a clearly marked `draftCopy`
+ *   block into the client file for human review.
  *
  * Uses esbuild (already a devDependency) to load TypeScript from `lib/site`, matching
  * `scripts/new-client.mjs`.
@@ -94,6 +96,7 @@ export async function runDraftCopy(
     createClient = (apiKey) => new Anthropic({ apiKey, maxRetries: 1, timeout: 60_000 }),
     stdout = (line) => console.log(line),
     stderr = (line) => console.error(line),
+    fetchImpl,
     now,
   } = {},
 ) {
@@ -140,7 +143,10 @@ export async function runDraftCopy(
   }
 
   const apiKey = typeof env.ANTHROPIC_API_KEY === "string" ? env.ANTHROPIC_API_KEY.trim() : "";
-  if (!apiKey) {
+  const deepseekKey = typeof env.DEEPSEEK_API_KEY === "string" ? env.DEEPSEEK_API_KEY.trim() : "";
+  const copyProvider = typeof env.COPY_AI_PROVIDER === "string" ? env.COPY_AI_PROVIDER.trim().toLowerCase() : "";
+  const deepseekFirst = copyProvider === "deepseek" && Boolean(deepseekKey);
+  if (!deepseekFirst && !apiKey) {
     stderr(
       "Missing ANTHROPIC_API_KEY. Set ANTHROPIC_API_KEY in your environment (or use --dry-run to print the prompt without calling the API).",
     );
@@ -163,8 +169,15 @@ export async function runDraftCopy(
 
   let draft;
   try {
-    const client = createClient(apiKey);
-    draft = await mods.draftCopyWithClient(intake, { client, model, now });
+    const client = apiKey ? createClient(apiKey) : undefined;
+    draft = await mods.draftCopyForProvider(intake, {
+      env,
+      client,
+      model,
+      now,
+      fetchImpl,
+      log: (line) => stderr(line),
+    });
   } catch (err) {
     if (err instanceof Anthropic.APIError) {
       stderr(`Anthropic API error (${err.status ?? "unknown"}): ${err.message}`);

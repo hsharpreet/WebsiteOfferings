@@ -9,3 +9,4 @@ Owner (Telegram, 2026-12-02): after a verbal yes on the call, a button on the le
 - [x] 3. `POST /api/leads/text-info` (password cookie, flag, 24 h, landline, no send when off)
 - [x] 4. Checkbox and button in the After the call box (EN/FR/ES), disabled until yes + a phone number
 - [x] 5. Tests, lint, typecheck. No live text. No deploy.
+- [x] 6. (Run 92) Fuller EN/FR/ES text: who we are, all three plans at today's CHRISTMAS prices from `lib/pricing.ts`, promotion and end date, live in days, cancel anytime, demo link, 403-713-1007, Reply STOP. At most 4 GSM-7 segments (612). Flag still off.

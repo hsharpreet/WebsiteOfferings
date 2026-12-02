@@ -1,9 +1,12 @@
 /**
  * The sales text a caller sends after a verbal yes (WEB-110).
- * Prices come from lib/pricing.ts. The body stays in GSM-7 so three segments stay near 450 characters.
- * French and Spanish drop letters VoIP.ms would bill as Unicode (ê, ç, á, í, ó, ú).
+ * Prices come from lib/pricing.ts. The body stays in GSM-7, at most 4 segments (612 septets).
+ * French and Spanish drop letters that are not in GSM-7 (ê, ç, á, í, ó, ú).
  */
-import { CANCEL, PRICING, money } from "@/lib/pricing";
+import { AI_TILE, CANCEL, EXTRAS, PRICING, launchPrice, money } from "@/lib/pricing";
+
+/** 4 concatenated GSM-7 segments (153 septets each after the first). */
+export const INFO_TEXT_MAX_SEGMENTS = 4;
 
 export type InfoTextLocale = "en" | "fr" | "es";
 
@@ -14,22 +17,43 @@ export const NOT_SMS_MESSAGE = "This number can't get texts. Try email.";
 const NOT_SMS = new Set(["sms_failed", "landline", "not_sms_capable", "sms_not_supported", "invalid_destination"]);
 
 export interface InfoTextPrices {
-  /** Already formatted with money() from lib/pricing.ts. */
+  /** Already formatted with money() from lib/pricing.ts. CHRISTMAS year-up-front prices. */
+  websiteMonthly: string;
+  websiteSetup: string;
+  bookingMonthly: string;
+  bookingSetup: string;
+  aiMonthly: string;
+  aiSetup: string;
+  /** Same as websiteMonthly / websiteSetup. Kept so older checks still read the Custom Website price. */
   monthly: string;
   setup: string;
   offPercent: number;
   cancelDays: number;
+  /** From EXTRAS.promoEnds, e.g. "31 December 2026". */
+  promoEnds: string;
+  /** Harry's line, from PRICING.contactPhoneDisplay. */
+  phone: string;
   /** Host and path, no scheme, e.g. "bookfront.ca/demos". */
   link: string;
 }
 
-/** CHRISTMAS year-up-front price for the Custom Website. Never a handwritten dollar amount. */
+/** CHRISTMAS year-up-front prices for the three public plans. Never a handwritten dollar amount. */
 export function infoTextPrices(link: string): InfoTextPrices {
+  const websiteMonthly = money(PRICING.basicMonthlyLaunch);
+  const websiteSetup = money(PRICING.basicSetupLaunch);
   return {
-    monthly: money(PRICING.basicMonthlyLaunch),
-    setup: money(PRICING.basicSetupLaunch),
+    websiteMonthly,
+    websiteSetup,
+    bookingMonthly: money(PRICING.monthlyLaunch),
+    bookingSetup: money(PRICING.setupLaunch),
+    aiMonthly: money(launchPrice(AI_TILE.monthly)),
+    aiSetup: money(launchPrice(AI_TILE.setup)),
+    monthly: websiteMonthly,
+    setup: websiteSetup,
     offPercent: PRICING.launchOffPercent,
     cancelDays: CANCEL.days,
+    promoEnds: EXTRAS.promoEnds,
+    phone: PRICING.contactPhoneDisplay,
     link,
   };
 }
@@ -38,34 +62,43 @@ export function leadInfoMessage(locale: InfoTextLocale, prices: InfoTextPrices):
   const p = prices;
   if (locale === "fr") {
     return [
-      "Harry de Bookfront, Calgary, Canada.",
-      "Site avec reservation en ligne: vos clients reservent 24/7.",
-      "Receptionniste IA en option: elle repond quand vous travaillez.",
-      `Noel: ${p.offPercent}% de rabais. Site des ${p.monthly}/mois si l'annee est payee d'avance, plus mise en place ${p.setup}.`,
+      "Harry de Bookfront, Calgary.",
+      `1) Site sur mesure: ${p.websiteMonthly}/mois + mise en place ${p.websiteSetup}.`,
+      `2) Site avec reservation en ligne, textos de confirmation et rappels: ${p.bookingMonthly}/mois + mise en place ${p.bookingSetup}.`,
+      `3) Receptionniste IA qui repond et reserve 24/7: ${p.aiMonthly}/mois + mise en place ${p.aiSetup}.`,
+      `Noel: ${p.offPercent}% de rabais si l'annee est payee d'avance, jusqu'au ${p.promoEnds}.`,
       "En ligne en quelques jours.",
-      `Annulez en tout temps: temps prepaye inutilise rembourse. Mise en place gardee apres ${p.cancelDays} jours.`,
-      `${p.link} Repondez STOP pour vous desabonner.`,
+      "Annulation en tout temps, temps non utilise rembourse.",
+      `Mise en place gardee apres ${p.cancelDays} jours.`,
+      `Demos: ${p.link} Tel ${p.phone}.`,
+      "Repondez STOP pour vous desabonner.",
     ].join(" ");
   }
   if (locale === "es") {
     return [
-      "Harry de Bookfront, Calgary, Canada.",
-      "Sitio con reserva en linea: sus clientes reservan 24/7.",
-      "Recepcionista IA opcional que contesta cuando usted trabaja.",
-      `Navidad: ${p.offPercent}% de descuento. Sitio desde ${p.monthly}/mes si el ano se paga por adelantado, mas puesta en marcha ${p.setup}.`,
+      "Harry de Bookfront, Calgary.",
+      `1) Sitio a medida: ${p.websiteMonthly}/mes + puesta en marcha ${p.websiteSetup}.`,
+      `2) Sitio con reserva en linea, textos de confirmacion y recordatorios: ${p.bookingMonthly}/mes + puesta en marcha ${p.bookingSetup}.`,
+      `3) Recepcionista IA que contesta y reserva 24/7: ${p.aiMonthly}/mes + puesta en marcha ${p.aiSetup}.`,
+      `Navidad: ${p.offPercent}% de descuento si el ano se paga por adelantado, hasta ${p.promoEnds}.`,
       "En linea en unos dias.",
-      `Cancele cuando quiera: tiempo pagado no usado se reembolsa. Puesta en marcha se conserva despues de ${p.cancelDays} dias.`,
-      `${p.link} Responda STOP para cancelar.`,
+      "Cancele cuando quiera, tiempo no usado reembolsado.",
+      `Puesta en marcha se conserva despues de ${p.cancelDays} dias.`,
+      `Demos: ${p.link} Tel ${p.phone}.`,
+      "Responda STOP para cancelar.",
     ].join(" ");
   }
   return [
-    "Harry at Bookfront in Calgary, Canada.",
-    "A website with online booking so customers book 24/7.",
-    "An AI receptionist answers calls when you are busy (optional).",
-    `Christmas: ${p.offPercent}% off. Website from ${p.monthly}/mo when the year is paid up front, plus one-time setup ${p.setup}.`,
+    "Harry from Bookfront, Calgary.",
+    `1) Custom website: ${p.websiteMonthly}/mo + ${p.websiteSetup} setup.`,
+    `2) Website with online booking, text confirmations and reminders: ${p.bookingMonthly}/mo + ${p.bookingSetup} setup.`,
+    `3) AI receptionist that answers calls and books 24/7: ${p.aiMonthly}/mo + ${p.aiSetup} setup.`,
+    `Christmas deal: ${p.offPercent}% off when the year is paid up front, until ${p.promoEnds}.`,
     "Live in days.",
-    `Cancel anytime: unused prepaid time is refunded. Setup is kept after ${p.cancelDays} days.`,
-    `${p.link} Reply STOP to opt out.`,
+    "Cancel anytime, unused time refunded.",
+    `Setup kept after ${p.cancelDays} days.`,
+    `Demos: ${p.link} Call ${p.phone}.`,
+    "Reply STOP to opt out.",
   ].join(" ");
 }
 

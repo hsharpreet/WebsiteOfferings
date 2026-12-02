@@ -1,12 +1,14 @@
 /**
- * Asks Claude to read a business's home page and say what a caller should know: what the business
+ * Asks a model to read a business's home page and say what a caller should know: what the business
  * does, how the website comes across, what to offer, and what to say. Server only.
- * Uses ANTHROPIC_API_KEY. The model is LEADS_AI_MODEL (default: Claude Haiku 5.5, the small model:
- * a page costs a fraction of a cent). Returns null when there is no key, no page, or the call
- * fails, and the caller keeps the automatic report.
+ * Default is Claude (`ANTHROPIC_API_KEY`, model `LEADS_AI_MODEL` or Claude Haiku 5.5).
+ * When `LEADS_AI_PROVIDER=deepseek` and `DEEPSEEK_API_KEY` is set, DeepSeek goes first.
+ * A DeepSeek error or unusable JSON falls back to Claude once. No key for DeepSeek means Claude.
+ * Returns null when there is no key, no page, or the call fails, and the caller keeps the automatic report.
  * The model reads the page's words and code, not a screenshot, so it cannot judge colours or photos.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { deepseekChat, deepseekSelected, type FetchLike } from "@/lib/ai/deepseek";
 import { visibleText, type SiteReport } from "@/lib/leads/analyse";
 import type { Offer } from "@/lib/leads/offer";
 
@@ -56,19 +58,96 @@ Fields:
 - found: up to 6 short facts from the page (services, whether prices are listed, the booking tool by name, hours, team size, languages, anything out of date).
 - talkingPoints: up to 4 things the caller can say on the phone, each specific to this business and true of the page.`;
 
+const QUALITY = new Set<AiJudgement["quality"]>(["poor", "dated", "plain", "good", "excellent"]);
+const OFFERS = new Set<Offer>(["website", "ai_receptionist", "both"]);
+
 let client: Anthropic | null = null;
 
-export function isJudgeConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+type Env = Record<string, string | undefined>;
+
+export interface JudgeOptions {
+  /** Defaults to process.env. Tests pass a copy so a real key on the machine is not used. */
+  env?: Env;
+  fetchImpl?: FetchLike;
+  /** When set, Claude is this function and the Anthropic SDK is not constructed. */
+  claude?: (input: { model: string; system: string; user: string }) => Promise<string | null>;
+}
+
+export function isJudgeConfigured(env: Env = process.env): boolean {
+  if (deepseekSelected(env.LEADS_AI_PROVIDER, env.DEEPSEEK_API_KEY)) return true;
+  return Boolean(env.ANTHROPIC_API_KEY?.trim());
+}
+
+function stripFences(raw: string): string {
+  const trimmed = raw.trim();
+  const match = /^```(?:json)?\s*\r?\n?([\s\S]*?)\r?\n?```\s*$/i.exec(trimmed);
+  return match ? match[1].trim() : trimmed;
+}
+
+/** Accepts the JSON the prompt asks for. Null means "unusable", so the caller can fall back once. */
+export function parseJudgement(raw: string): AiJudgement | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stripFences(raw));
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const row = parsed as Record<string, unknown>;
+  if (typeof row.impression !== "string" || !row.impression.trim()) return null;
+  if (typeof row.quality !== "string" || !QUALITY.has(row.quality as AiJudgement["quality"])) return null;
+  if (typeof row.offer !== "string" || !OFFERS.has(row.offer as Offer)) return null;
+  if (typeof row.offerWhy !== "string") return null;
+  const found = Array.isArray(row.found) ? row.found : [];
+  const talkingPoints = Array.isArray(row.talkingPoints) ? row.talkingPoints : [];
+  return {
+    impression: row.impression.slice(0, 600),
+    quality: row.quality as AiJudgement["quality"],
+    offer: row.offer as Offer,
+    offerWhy: row.offerWhy.slice(0, 400),
+    found: found.slice(0, 6).map((s) => String(s).slice(0, 240)),
+    talkingPoints: talkingPoints.slice(0, 4).map((s) => String(s).slice(0, 300)),
+  };
+}
+
+async function claudeText(env: Env, model: string, system: string, user: string): Promise<string | null> {
+  if (!env.ANTHROPIC_API_KEY?.trim()) return null;
+  try {
+    // The process.env client is the production path (the SDK reads ANTHROPIC_API_KEY itself).
+    // A caller-supplied env gets its own client so a test key cannot stick on the cached one.
+    const anthropic =
+      env === process.env
+        ? (client ??= new Anthropic({ maxRetries: 1, timeout: 45_000 }))
+        : new Anthropic({ apiKey: env.ANTHROPIC_API_KEY.trim(), maxRetries: 1, timeout: 45_000 });
+    const response = await anthropic.messages.create({
+      model,
+      max_tokens: 4000,
+      system,
+      output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
+      messages: [{ role: "user", content: user }],
+    });
+    if (response.stop_reason !== "end_turn") return null;
+    const block = response.content.find((b) => b.type === "text");
+    if (!block || block.type !== "text") return null;
+    return block.text;
+  } catch (err) {
+    if (err instanceof Anthropic.APIError) console.error("[leads] AI check failed", err.status, err.message);
+    else console.error("[leads] AI check failed", err);
+    return null;
+  }
 }
 
 export async function judgeSite(
   business: { name: string; category: string; rating: number | null; reviews: number | null },
   report: SiteReport,
   html: string,
+  options: JudgeOptions = {},
 ): Promise<AiJudgement | null> {
-  if (!isJudgeConfigured() || !html) return null;
-  if (!client) client = new Anthropic({ maxRetries: 1, timeout: 45_000 });
+  if (!html) return null;
+  const env = options.env ?? process.env;
+  const deepseekOn = deepseekSelected(env.LEADS_AI_PROVIDER, env.DEEPSEEK_API_KEY);
+  const claudeReady = Boolean(options.claude) || Boolean(env.ANTHROPIC_API_KEY?.trim());
+  if (!deepseekOn && !claudeReady) return null;
 
   const facts = [
     `Business: ${business.name} (${business.category})`,
@@ -79,30 +158,33 @@ export async function judgeSite(
   ].filter(Boolean).join("\n");
   // The first part of the page is enough to judge it, and keeps each request small.
   const text = visibleText(html).slice(0, 7000);
+  const user = `${facts}\n\n<home_page_text>\n${text}\n</home_page_text>`;
+  const model = env.LEADS_AI_MODEL?.trim() || "claude-haiku-5-5";
 
-  try {
-    const response = await client.messages.create({
-      model: process.env.LEADS_AI_MODEL || "claude-haiku-5-5",
-      max_tokens: 4000,
-      system: SYSTEM,
-      output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-      messages: [{ role: "user", content: `${facts}\n\n<home_page_text>\n${text}\n</home_page_text>` }],
+  if (deepseekOn) {
+    // Public business page only. Never send a paying shop's customers
+    // (names, phones, emails, appointments) or card data to DeepSeek.
+    const result = await deepseekChat({
+      apiKey: env.DEEPSEEK_API_KEY?.trim() ?? "",
+      system: `${SYSTEM}\n\nReturn one JSON object and nothing else.`,
+      user,
+      maxTokens: 4000,
+      json: true,
+      fetchImpl: options.fetchImpl,
     });
-    if (response.stop_reason !== "end_turn") return null;
-    const block = response.content.find((b) => b.type === "text");
-    if (!block || block.type !== "text") return null;
-    const parsed = JSON.parse(block.text) as AiJudgement;
-    return {
-      impression: String(parsed.impression).slice(0, 600),
-      quality: parsed.quality,
-      offer: parsed.offer,
-      offerWhy: String(parsed.offerWhy).slice(0, 400),
-      found: (parsed.found ?? []).slice(0, 6).map((s) => String(s).slice(0, 240)),
-      talkingPoints: (parsed.talkingPoints ?? []).slice(0, 4).map((s) => String(s).slice(0, 300)),
-    };
-  } catch (err) {
-    if (err instanceof Anthropic.APIError) console.error("[leads] AI check failed", err.status, err.message);
-    else console.error("[leads] AI check failed", err);
-    return null;
+    if (result.ok) {
+      const parsed = parseJudgement(result.text);
+      if (parsed) return parsed;
+      console.error("[leads] DeepSeek returned unusable JSON. Falling back to Claude.");
+    } else {
+      console.error("[leads] DeepSeek failed. Falling back to Claude.", result.error);
+    }
   }
+
+  if (!claudeReady) return null;
+  const raw = options.claude
+    ? await options.claude({ model, system: SYSTEM, user })
+    : await claudeText(env, model, SYSTEM, user);
+  if (!raw) return null;
+  return parseJudgement(raw);
 }

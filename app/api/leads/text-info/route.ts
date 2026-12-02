@@ -8,6 +8,7 @@ import {
   cleanCaller,
   consentNote,
   infoTextNoteLine,
+  INFO_TEXT_MAX_SEGMENTS,
   infoTextPrices,
   isInfoLocale,
   leadInfoMessage,
@@ -82,7 +83,7 @@ export async function POST(req: NextRequest) {
   const locale: InfoTextLocale = isInfoLocale(body.locale) ? body.locale : "en";
   const message = leadInfoMessage(locale, infoTextPrices(demoLink()));
   const segments = smsSegments(message);
-  if (segments.encoding !== "gsm7" || segments.segments > 3) {
+  if (segments.encoding !== "gsm7" || segments.segments > INFO_TEXT_MAX_SEGMENTS) {
     console.error("[leads] text-info message is too long", locale, segments);
     return NextResponse.json({ error: "text_failed" }, { status: 500, headers: noStore });
   }

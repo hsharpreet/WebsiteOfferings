@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEEPSEEK_CHAT_URL, DEEPSEEK_MODEL } from "@/lib/ai/deepseek";
 import { buildClient, renderClientFile } from "./build-client";
 import {
   applyDraftCopyToClientFile,
@@ -13,6 +14,7 @@ import {
   DRAFT_COPY_END_MARKER,
   DRAFT_COPY_START_MARKER,
   DraftCopyValidationError,
+  draftCopyForProvider,
   draftCopyWithClient,
   extractPricesFromText,
   parseAndValidateDraftCopy,
@@ -117,6 +119,9 @@ function runCli(args: string[], envOverrides: Record<string, string | undefined>
   const env: NodeJS.ProcessEnv = { ...process.env };
   delete env.ANTHROPIC_API_KEY;
   delete env.ANTHROPIC_COPY_MODEL;
+  delete env.DEEPSEEK_API_KEY;
+  delete env.COPY_AI_PROVIDER;
+  delete env.LEADS_AI_PROVIDER;
   for (const [k, v] of Object.entries(envOverrides)) {
     if (v === undefined) delete env[k];
     else env[k] = v;
@@ -321,6 +326,84 @@ describe("mocked Anthropic call (WEB-085 step 8)", () => {
   it("throws if the model stops early", async () => {
     const { client } = makeMockClient(makeValidPayload(), "max_tokens");
     await expect(draftCopyWithClient(sampleIntake(), { client })).rejects.toThrow("stopped early");
+  });
+});
+
+function deepseekResponse(content: string, status = 200): Response {
+  return new Response(
+    JSON.stringify({ choices: [{ finish_reason: "stop", message: { content } }] }),
+    { status, headers: { "Content-Type": "application/json" } },
+  );
+}
+
+describe("COPY_AI_PROVIDER switch (mocked fetch, no live call)", () => {
+  const envBase = { ANTHROPIC_API_KEY: "sk-ant-test", ANTHROPIC_COPY_MODEL: DEFAULT_COPY_MODEL };
+
+  it("stays on Claude when the provider is unset, even if a DeepSeek key is present", async () => {
+    const fetchImpl = vi.fn();
+    const { client, create } = makeMockClient(makeValidPayload());
+    const draft = await draftCopyForProvider(sampleIntake(), {
+      env: { ...envBase, DEEPSEEK_API_KEY: "sk-deep-unused" },
+      client,
+      fetchImpl,
+    });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(draft.model).toBe(DEFAULT_COPY_MODEL);
+  });
+
+  it("calls DeepSeek when the provider is deepseek and the key is set", async () => {
+    const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
+      expect(url).toBe(DEEPSEEK_CHAT_URL);
+      const body = JSON.parse(String(init?.body)) as { model: string; response_format: { type: string } };
+      expect(body.model).toBe(DEEPSEEK_MODEL);
+      expect(body.response_format).toEqual({ type: "json_object" });
+      expect(String((init?.headers as Record<string, string>).Authorization)).toBe("Bearer sk-deep-test");
+      expect(String(init?.body)).not.toContain("sk-deep-test");
+      return deepseekResponse(JSON.stringify(makeValidPayload()));
+    });
+    const { client, create } = makeMockClient(makeValidPayload());
+    const now = new Date("2026-12-02T12:00:00.000Z");
+    const draft = await draftCopyForProvider(sampleIntake(), {
+      env: { ...envBase, COPY_AI_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk-deep-test" },
+      client,
+      fetchImpl,
+      now,
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(create).not.toHaveBeenCalled();
+    expect(draft.model).toBe(DEEPSEEK_MODEL);
+    expect(draft.generatedAt).toBe("2026-12-02T12:00:00.000Z");
+    expect(draft.locales.en.hero.headline).toBe("Fresh cuts and colour in Calgary");
+  });
+
+  it("uses Claude when the provider is deepseek but the key is missing", async () => {
+    const fetchImpl = vi.fn();
+    const { client, create } = makeMockClient(makeValidPayload());
+    const draft = await draftCopyForProvider(sampleIntake(), {
+      env: { ...envBase, COPY_AI_PROVIDER: " deepseek " },
+      client,
+      fetchImpl,
+    });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(draft.model).toBe(DEFAULT_COPY_MODEL);
+  });
+
+  it("falls back to Claude once when DeepSeek returns bad JSON", async () => {
+    const fetchImpl = vi.fn(async () => deepseekResponse("not json"));
+    const { client, create } = makeMockClient(makeValidPayload());
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const draft = await draftCopyForProvider(sampleIntake(), {
+      env: { ...envBase, COPY_AI_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk-deep-test" },
+      client,
+      fetchImpl,
+      log: () => {},
+    });
+    err.mockRestore();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(draft.model).toBe(DEFAULT_COPY_MODEL);
   });
 });
 
