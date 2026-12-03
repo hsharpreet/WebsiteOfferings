@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DailyPauseSwitch } from "@/components/leads/DailyPauseSwitch";
+import { AdminControls } from "@/components/admin/AdminControls";
 import { RefundCalculator } from "@/components/admin/RefundCalculator";
 import type {
   AdminCustomerDetail,
@@ -324,6 +324,7 @@ export function AdminView({
   );
   const [query, setQuery] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [controlsTick, setControlsTick] = useState(0);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<AdminCustomerDetail | null>(null);
@@ -340,6 +341,7 @@ export function AdminView({
   const load = useCallback(async () => {
     setRefreshing(true);
     setOverviewError("");
+    setControlsTick((n) => n + 1);
     try {
       const res = await fetch("/api/admin", { cache: "no-store" });
       if (res.status === 401 || res.status === 404) {
@@ -463,7 +465,7 @@ export function AdminView({
         </p>
       )}
 
-      <DailyPauseSwitch endpoint="/api/admin/daily" />
+      <AdminControls refreshTick={controlsTick} onAuthLost={dropToLogin} />
 
       {insights && (
         <section className="admin-insights" aria-label="Business insights">

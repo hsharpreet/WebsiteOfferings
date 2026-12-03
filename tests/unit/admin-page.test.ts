@@ -155,7 +155,9 @@ describe("/admin server component gate (Run 81)", () => {
     expect(html).not.toContain("MRR estimate");
     expect(html).not.toContain("Sign-ups (live)");
     expect(html).not.toContain("Refund calculator");
+    expect(html).not.toContain("Controls");
     expect(html).not.toContain("Daily new businesses");
+    expect(html).not.toContain("Text them the info");
     expect(html).not.toContain("$910");
   });
 
@@ -194,12 +196,15 @@ describe("/admin server component gate (Run 81)", () => {
     expect(html).toContain("MRR estimate");
     expect(html).toContain("$910");
     expect(html).toContain("Refund calculator");
+    expect(html).toContain("Controls");
     expect(html).toContain("Daily new businesses");
+    expect(html).toContain("Text them the info");
   });
 
   it("keeps AdminLoginForm isolated with no dashboard imports or mount data fetches", () => {
     const src = readFileSync(join(process.cwd(), "components/admin/AdminLoginForm.tsx"), "utf8");
     expect(src).not.toContain("AdminView");
+    expect(src).not.toContain("AdminControls");
     expect(src).not.toContain("RefundCalculator");
     expect(src).not.toContain("DailyPauseSwitch");
     expect(src).not.toContain("useEffect");

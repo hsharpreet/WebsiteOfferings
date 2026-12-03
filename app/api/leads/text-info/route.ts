@@ -26,6 +26,7 @@ import {
   type InfoTextRecipientResult,
 } from "@/lib/leads/text-info";
 import { infoTextTooSoon } from "@/lib/leads/text-info-time";
+import { readLeadsTextInfoSwitch } from "@/lib/leads/text-info-switch";
 import { LEAD_COLUMNS, type Lead } from "@/lib/leads/types";
 import { appBase } from "@/lib/short-links";
 import { isVoipmsConfigured, sendSmsVoipms } from "@/lib/sms";
@@ -34,7 +35,8 @@ import { smsSegments } from "@/lib/booking/texts";
 /**
  * POST /api/leads/text-info
  * Sends the sales text from the VoIP.ms number after a verbal yes.
- * Same password cookie as /api/leads. Off unless LEADS_TEXT_INFO_ENABLED=1 and VOIPMS_* is set.
+ * Same password cookie as /api/leads. Off unless LEADS_TEXT_INFO_ENABLED=1, VOIPMS_* is set,
+ * AND the admin portal switch (app_settings.leads_text_info_on) is On.
  * Body: { id, consent: true, to?: string[], locale?: "en"|"fr"|"es", interest?: "website"|"booking"|"ai"|"all", caller?: string, notes?: string }
  */
 
@@ -86,8 +88,12 @@ export async function POST(req: NextRequest) {
     explicitTargets = trimmed;
   }
 
-  // Flag and keys are checked before any read or send, so "off" never texts and never writes.
+  // Env flag, VoIP.ms keys, and admin switch are checked before any lead read or send, so "off" never texts and never writes.
   if (!leadsTextInfoEnabled() || !isVoipmsConfigured()) {
+    return NextResponse.json({ error: "texts_off", message: TEXTS_OFF_MESSAGE }, { status: 503, headers: noStore });
+  }
+  const textSwitch = await readLeadsTextInfoSwitch();
+  if (!textSwitch.active) {
     return NextResponse.json({ error: "texts_off", message: TEXTS_OFF_MESSAGE }, { status: 503, headers: noStore });
   }
 

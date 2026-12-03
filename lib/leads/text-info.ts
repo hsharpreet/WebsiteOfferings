@@ -101,7 +101,7 @@ export const DEFAULT_INFO_TEXT_INTEREST: InfoTextInterest = "all";
 
 export type InfoTextLocale = "en" | "fr" | "es";
 
-export const TEXTS_OFF_MESSAGE = "Texting is not switched on yet";
+export const TEXTS_OFF_MESSAGE = "Texts are off. The owner can turn them on in the Admin portal.";
 export const NOT_SMS_MESSAGE = "This number can't get texts. Try email.";
 
 /** VoIP.ms has no landline code. `sms_failed` means the number was not delivered an SMS. */

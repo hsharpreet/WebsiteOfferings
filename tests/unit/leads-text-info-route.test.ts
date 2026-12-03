@@ -10,7 +10,18 @@ const mocks = vi.hoisted(() => ({
   sendSmsVoipms: vi.fn(),
 }));
 
+let textInfoSwitchRow: { value: unknown; updated_at: string | null; updated_by: string | null }[] = [];
+
 vi.mock("@/lib/db", () => ({
+  DbError: class DbError extends Error {
+    status: number;
+    body: string;
+    constructor(status: number, body: string) {
+      super(`db ${status}`);
+      this.status = status;
+      this.body = body;
+    }
+  },
   isDbConfigured: () => true,
   dbSelect: mocks.dbSelect,
   dbUpdate: mocks.dbUpdate,
@@ -84,7 +95,11 @@ beforeEach(() => {
   mocks.dbUpdate.mockReset();
   mocks.dbCount.mockReset();
   mocks.sendSmsVoipms.mockReset();
-  mocks.dbSelect.mockResolvedValue([lead()]);
+  textInfoSwitchRow = [{ value: true, updated_at: "2026-12-03T18:00:00.000Z", updated_by: "admin portal" }];
+  mocks.dbSelect.mockImplementation(async (table: string) => {
+    if (table === "app_settings") return textInfoSwitchRow;
+    return [lead()];
+  });
   mocks.dbCount.mockResolvedValue(0);
   mocks.sendSmsVoipms.mockResolvedValue({ ok: true, sid: "55" });
   mocks.dbUpdate.mockImplementation(async (_table: string, _query: string, patch: Record<string, unknown>) => [{ ...lead(), ...patch }]);
@@ -113,13 +128,33 @@ describe("POST /api/leads/text-info", () => {
     expect(mocks.dbSelect).not.toHaveBeenCalled();
   });
 
-  it("sends nothing when the flag is off", async () => {
+  it("sends nothing when the env flag is off even if the admin switch is on", async () => {
     process.env.LEADS_TEXT_INFO_ENABLED = "";
+    textInfoSwitchRow = [{ value: true, updated_at: "2026-12-03T18:00:00.000Z", updated_by: "admin portal" }];
     const res = await POST(request({ id: ID, consent: true }));
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: "texts_off", message: TEXTS_OFF_MESSAGE });
+    expect(TEXTS_OFF_MESSAGE).toBe("Texts are off. The owner can turn them on in the Admin portal.");
     expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
     expect(mocks.dbSelect).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the env flag is on but the admin switch is off or missing", async () => {
+    process.env.LEADS_TEXT_INFO_ENABLED = "1";
+    textInfoSwitchRow = [{ value: false, updated_at: "2026-12-03T18:00:00.000Z", updated_by: "admin portal" }];
+    const resOff = await POST(request({ id: ID, consent: true }));
+    expect(resOff.status).toBe(503);
+    expect(await resOff.json()).toEqual({ error: "texts_off", message: TEXTS_OFF_MESSAGE });
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+    expect(mocks.dbSelect.mock.calls.some(([table]) => table === "call_list")).toBe(false);
+
+    mocks.dbSelect.mockClear();
+    textInfoSwitchRow = [];
+    const resMissing = await POST(request({ id: ID, consent: true }));
+    expect(resMissing.status).toBe(503);
+    expect(await resMissing.json()).toEqual({ error: "texts_off", message: TEXTS_OFF_MESSAGE });
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+    expect(mocks.dbSelect.mock.calls.some(([table]) => table === "call_list")).toBe(false);
   });
 
   it("sends nothing when the VoIP.ms keys are missing", async () => {
@@ -131,7 +166,9 @@ describe("POST /api/leads/text-info", () => {
   });
 
   it("refuses a second text inside 24 hours", async () => {
-    mocks.dbSelect.mockResolvedValue([lead({ info_text_sent_at: new Date().toISOString() })]);
+    mocks.dbSelect.mockImplementation(async (table: string) =>
+      table === "app_settings" ? textInfoSwitchRow : [lead({ info_text_sent_at: new Date().toISOString() })],
+    );
     const res = await POST(request({ id: ID, consent: true }));
     expect(res.status).toBe(409);
     expect((await res.json()).error).toBe("too_soon");
@@ -243,7 +280,9 @@ describe("POST /api/leads/text-info", () => {
     expect((await opted.json()).error).toBe("opted_out");
 
     mocks.dbCount.mockResolvedValue(0);
-    mocks.dbSelect.mockResolvedValue([lead({ status: "do_not_call" })]);
+    mocks.dbSelect.mockImplementation(async (table: string) =>
+      table === "app_settings" ? textInfoSwitchRow : [lead({ status: "do_not_call" })],
+    );
     const blocked = await POST(request({ id: ID, consent: true }));
     expect(blocked.status).toBe(409);
     expect((await blocked.json()).error).toBe("no_call");

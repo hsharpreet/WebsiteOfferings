@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { DailyPauseSwitch } from "@/components/leads/DailyPauseSwitch";
 import { useLocale } from "@/lib/i18n/context";
 import { leadsListCopy, type LeadsListCopy } from "@/lib/i18n/leads-list";
 import { formatInfoSentAt, infoTextTooSoon } from "@/lib/leads/text-info-time";
@@ -798,7 +797,6 @@ export function LeadsView() {
 
   return (
     <main className="leads-wrap">
-      <DailyPauseSwitch />
       <header className="leads-top">
         <div className="admin-head-row">
           <h1 className="leads-title">Bookfront call list</h1>

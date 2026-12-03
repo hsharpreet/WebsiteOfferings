@@ -57,6 +57,22 @@ const mocks = vi.hoisted(() => ({
     updatedAt: "2026-11-30T16:00:00.000Z",
     updatedBy,
   })),
+  readLeadsTextInfoSwitch: vi.fn(async () => ({
+    available: true,
+    envEnabled: process.env.LEADS_TEXT_INFO_ENABLED === "1",
+    enabled: false,
+    active: false,
+    updatedAt: null,
+    updatedBy: null,
+  })),
+  setLeadsTextInfoSwitch: vi.fn(async (enabled: boolean, updatedBy = "admin portal") => ({
+    available: true,
+    envEnabled: process.env.LEADS_TEXT_INFO_ENABLED === "1",
+    enabled,
+    active: process.env.LEADS_TEXT_INFO_ENABLED === "1" && enabled,
+    updatedAt: "2026-12-03T19:00:00.000Z",
+    updatedBy,
+  })),
 }));
 
 vi.mock("@/lib/admin/data", () => ({
@@ -69,6 +85,12 @@ vi.mock("@/lib/leads/daily-pause", () => ({
   setLeadsDailyPause: mocks.setLeadsDailyPause,
 }));
 
+vi.mock("@/lib/leads/text-info-switch", () => ({
+  LEADS_TEXT_INFO_ACTOR: "admin portal",
+  readLeadsTextInfoSwitch: mocks.readLeadsTextInfoSwitch,
+  setLeadsTextInfoSwitch: mocks.setLeadsTextInfoSwitch,
+}));
+
 vi.mock("next/server", async () => {
   const actual = await vi.importActual<typeof import("next/server")>("next/server");
   return { ...actual, connection: async () => undefined };
@@ -77,6 +99,7 @@ vi.mock("next/server", async () => {
 import { GET as getOverview, POST as postOverview } from "@/app/api/admin/route";
 import { GET as getDetail } from "@/app/api/admin/customers/[id]/route";
 import { GET as getAdminDaily, POST as postAdminDaily } from "@/app/api/admin/daily/route";
+import { GET as getAdminTextInfo, POST as postAdminTextInfo } from "@/app/api/admin/text-info/route";
 import { GET as getLeadsDaily } from "@/app/api/leads/daily/route";
 import { ADMIN_COOKIE, adminCookieForPassword } from "@/lib/admin/auth";
 import { cookieForPassword as leadsCookieForPassword, LEADS_COOKIE } from "@/lib/leads/auth";
@@ -119,10 +142,14 @@ beforeEach(() => {
   mocks.loadAdminCustomerDetail.mockClear();
   mocks.readLeadsDailyPause.mockClear();
   mocks.setLeadsDailyPause.mockClear();
+  mocks.readLeadsTextInfoSwitch.mockClear();
+  mocks.setLeadsTextInfoSwitch.mockClear();
+  delete process.env.LEADS_TEXT_INFO_ENABLED;
 });
 
 afterEach(() => {
   delete process.env.ADMIN_PASSWORD;
+  delete process.env.LEADS_TEXT_INFO_ENABLED;
 });
 
 describe("GET/POST /api/admin (WEB-081 + Run 81)", () => {
@@ -339,5 +366,87 @@ describe("GET/POST /api/admin/daily (Run 81)", () => {
     );
     expect(postRes.status).toBe(200);
     expect(mocks.setLeadsDailyPause).toHaveBeenCalledWith(true, "admin portal");
+  });
+});
+
+describe("GET/POST /api/admin/text-info (WEB-119, r100)", () => {
+  it("returns 404 when ADMIN_PASSWORD is unset and 401 for missing or bf_leads cookie", async () => {
+    delete process.env.ADMIN_PASSWORD;
+    expect((await getAdminTextInfo(makeReq("http://localhost/api/admin/text-info"))).status).toBe(404);
+
+    process.env.ADMIN_PASSWORD = ADMIN_PW;
+    expect((await getAdminTextInfo(makeReq("http://localhost/api/admin/text-info"))).status).toBe(401);
+    expect(
+      (await getAdminTextInfo(makeReq("http://localhost/api/admin/text-info", { cookie: goodLeadsCookie() }))).status,
+    ).toBe(401);
+    expect(
+      (
+        await postAdminTextInfo(
+          makeReq("http://localhost/api/admin/text-info", {
+            method: "POST",
+            cookie: goodLeadsCookie(),
+            body: { enabled: true },
+          }),
+        )
+      ).status,
+    ).toBe(401);
+    expect(mocks.readLeadsTextInfoSwitch).not.toHaveBeenCalled();
+    expect(mocks.setLeadsTextInfoSwitch).not.toHaveBeenCalled();
+  });
+
+  it("refuses to flip when LEADS_TEXT_INFO_ENABLED is off on the server (409 locked_off_on_server)", async () => {
+    delete process.env.LEADS_TEXT_INFO_ENABLED;
+    const res = await postAdminTextInfo(
+      makeReq("http://localhost/api/admin/text-info", {
+        method: "POST",
+        cookie: goodAdminCookie(),
+        body: { enabled: true },
+      }),
+    );
+    expect(res.status).toBe(409);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(await res.json()).toMatchObject({ error: "locked_off_on_server", envEnabled: false, active: false });
+    expect(mocks.setLeadsTextInfoSwitch).not.toHaveBeenCalled();
+  });
+
+  it("reads and flips the switch with bf_admin when LEADS_TEXT_INFO_ENABLED=1", async () => {
+    process.env.LEADS_TEXT_INFO_ENABLED = "1";
+    const getRes = await getAdminTextInfo(makeReq("http://localhost/api/admin/text-info", { cookie: goodAdminCookie() }));
+    expect(getRes.status).toBe(200);
+    expect(getRes.headers.get("cache-control")).toBe("no-store");
+    expect(getRes.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(await getRes.json()).toMatchObject({ available: true, envEnabled: true, enabled: false, active: false });
+
+    const bad = await postAdminTextInfo(
+      makeReq("http://localhost/api/admin/text-info", {
+        method: "POST",
+        cookie: goodAdminCookie(),
+        body: { enabled: "yes" },
+      }),
+    );
+    expect(bad.status).toBe(400);
+
+    const onRes = await postAdminTextInfo(
+      makeReq("http://localhost/api/admin/text-info", {
+        method: "POST",
+        cookie: goodAdminCookie(),
+        body: { enabled: true },
+      }),
+    );
+    expect(onRes.status).toBe(200);
+    expect(mocks.setLeadsTextInfoSwitch).toHaveBeenCalledWith(true, "admin portal");
+    expect(await onRes.json()).toMatchObject({ enabled: true, active: true, updatedBy: "admin portal" });
+
+    const offRes = await postAdminTextInfo(
+      makeReq("http://localhost/api/admin/text-info", {
+        method: "POST",
+        cookie: goodAdminCookie(),
+        body: { enabled: false },
+      }),
+    );
+    expect(offRes.status).toBe(200);
+    expect(mocks.setLeadsTextInfoSwitch).toHaveBeenCalledWith(false, "admin portal");
+    expect(await offRes.json()).toMatchObject({ enabled: false, active: false, updatedBy: "admin portal" });
   });
 });

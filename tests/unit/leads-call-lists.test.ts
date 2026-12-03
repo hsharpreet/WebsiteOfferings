@@ -726,4 +726,52 @@ describe("top search across all lists", () => {
       es: "Buscar por teléfono o nombre del negocio",
     });
   });
+
+  it("does not render the daily scraping pause switch on /leads and shows the admin-portal message when texts are off (WEB-119)", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new", phone: "4035550199" })];
+    textFail = { status: 503, body: { error: "texts_off" } };
+
+    const seenOffMessages: Record<string, string> = {};
+    for (const locale of ["en", "fr", "es"] as const) {
+      localStorage.setItem("bookfront_locale", locale);
+      await shown();
+
+      expect(container.querySelector('[role="switch"]')).toBeNull();
+      expect(container.textContent).not.toContain("Daily new businesses");
+
+      // Expand lead card and SMS box, tick consent, and try to send -> texts_off message
+      act(() => {
+        (container.querySelector(".leads-card .leads-head") as HTMLButtonElement).click();
+      });
+      act(() => {
+        (container.querySelector(".leads-text-toggle") as HTMLButtonElement).click();
+      });
+      const checkbox = container.querySelector('.leads-text-yes input[type="checkbox"]') as HTMLInputElement;
+      act(() => {
+        checkbox.click();
+      });
+      const sendBtn = container.querySelector(".leads-text-btn") as HTMLButtonElement;
+      await act(async () => {
+        sendBtn.click();
+        await Promise.resolve();
+      });
+      for (let i = 0; i < 4; i += 1) {
+        await act(async () => {
+          await Promise.resolve();
+        });
+      }
+      seenOffMessages[locale] = container.querySelector('.leads-text-box [role="alert"]')?.textContent ?? "";
+
+      act(() => {
+        root.unmount();
+      });
+      root = createRoot(container);
+    }
+
+    expect(seenOffMessages).toEqual({
+      en: "Texts are off. The owner can turn them on in the Admin portal.",
+      fr: "Les textos sont désactivés. Le propriétaire peut les activer dans le portail Admin.",
+      es: "Los textos están desactivados. El propietario puede activarlos en el portal de administración.",
+    });
+  });
 });
