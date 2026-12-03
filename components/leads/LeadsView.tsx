@@ -12,13 +12,16 @@ import {
   INFO_TEXT_MAX_CHARS,
   INFO_TEXT_MAX_SEGMENTS,
   MAX_INFO_TEXT_NUMBERS,
+  ensureInfoTextOptOut,
   infoTextDemoLink,
+  infoTextPartUnits,
   infoTextPrices,
   infoTextPricingLink,
-  infoTextSegments,
   leadInfoMessage,
   parseLeadPhones,
+  splitInfoText,
   validateCustomInfoText,
+  voipmsCannotText,
   type InfoTextInterest,
   type InfoTextLocale,
   type InfoTextRecipientResult,
@@ -256,7 +259,7 @@ const CALLER_KEY = "bookfront_leads_caller";
 function textErrorLine(
   code: string,
   copy: LeadsListCopy,
-  detail?: { chars?: number; segments?: number; encoding?: "gsm7" | "ucs2" },
+  detail?: { chars?: number; segments?: number; encoding?: "gsm7" | "ucs2"; failedPart?: number; partsTotal?: number },
 ): string {
   if (code === "texts_off") return copy.textOff;
   if (code === "not_sms") return copy.textLandline;
@@ -274,7 +277,20 @@ function textErrorLine(
       detail?.encoding ?? "gsm7",
     );
   }
+  if (detail?.failedPart && detail?.partsTotal && detail.partsTotal > 1) {
+    return copy.textPartStopped(detail.failedPart, detail.partsTotal);
+  }
   return copy.textFailed;
+}
+
+function recipientStatusLabel(r: InfoTextRecipientResult, copy: LeadsListCopy): string {
+  if (r.failedPart && r.partsTotal && r.partsTotal > 1) {
+    if (r.status === "sms_timeout") return copy.textPartTimeout(r.failedPart, r.partsTotal);
+    if (r.status === "sms_failed" && ((r.partsSent ?? 0) > 0 || !voipmsCannotText(r.error))) {
+      return copy.textPartFailed(r.failedPart, r.partsTotal);
+    }
+  }
+  return copy.textResultStatus[r.status];
 }
 
 function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: string; onNotes: (notes: string) => void; onSaved: (lead: Lead) => void }) {
@@ -307,9 +323,15 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
     () => (customMessage !== null ? validateCustomInfoText(customMessage, textLocale) : null),
     [customMessage, textLocale],
   );
-  const standardSegments = useMemo(() => infoTextSegments(standardText), [standardText]);
+  const effectiveText = useMemo(() => {
+    if (customMessage === null) return standardText;
+    if (customCheck?.ok) return customCheck.text;
+    return ensureInfoTextOptOut(customMessage, textLocale).text;
+  }, [customMessage, customCheck, standardText, textLocale]);
+  const splitPreview = useMemo(() => splitInfoText(effectiveText), [effectiveText]);
   const displayChars = customCheck ? customCheck.chars : standardText.length;
-  const displaySegments = customCheck ? customCheck.segments : standardSegments;
+  const displayTexts = splitPreview.parts.length;
+  const displayEncoding = customCheck ? customCheck.segments.encoding : splitPreview.encoding;
   const messageValid = customCheck ? customCheck.ok : true;
   const messageError = customCheck && !customCheck.ok
     ? customCheck.error === "bad_message"
@@ -384,6 +406,8 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
         chars?: number;
         segments?: number;
         encoding?: "gsm7" | "ucs2";
+        failedPart?: number;
+        partsTotal?: number;
         lead?: Lead;
         results?: InfoTextRecipientResult[];
         sentMessage?: string;
@@ -583,8 +607,23 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
               data-role="text-segments"
               aria-live="polite"
             >
-              {copy.textPreviewMeta(displayChars, displaySegments.segments, displaySegments.encoding)}
+              {copy.textPreviewMeta(displayChars, displayTexts, displayEncoding)}
             </p>
+            {splitPreview.parts.length > 1 && (
+              <div className="leads-text-parts" data-role="text-parts">
+                <span className="leads-text-parts-label">{copy.textPartsHeading(splitPreview.parts.length)}</span>
+                <ol className="leads-text-parts-list">
+                  {splitPreview.parts.map((part, idx) => (
+                    <li key={idx} className="leads-text-part" data-part={idx + 1}>
+                      <span className="leads-text-part-body">{part}</span>
+                      <span className="leads-text-part-count">
+                        {infoTextPartUnits(part, splitPreview.encoding)}/{splitPreview.partLimit}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
             {customCheck?.stopAppended && customCheck.ok && (
               <p className="leads-text-preview-note" data-role="text-stop-note">
                 {copy.textStopAutoNote}
@@ -638,7 +677,7 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
             <ul className="leads-send-results" data-role="send-results" role="status">
               {sendResults.map((r, idx) => (
                 <li key={`${r.to}-${idx}`} className={`leads-send-result is-${r.status}`} data-result-status={r.status}>
-                  <span>{r.display}</span> — <span>{copy.textResultStatus[r.status]}</span>
+                  <span>{r.display}</span> — <span>{recipientStatusLabel(r, copy)}</span>
                 </li>
               ))}
             </ul>

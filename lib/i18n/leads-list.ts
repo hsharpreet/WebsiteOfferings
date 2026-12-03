@@ -42,7 +42,11 @@ export interface LeadsListCopy {
   textEmpty: string;
   textTooLong: (chars: number, maxChars: number) => string;
   textTooManySegments: (segments: number, maxSegments: number, encoding: "gsm7" | "ucs2") => string;
-  textPreviewMeta: (chars: number, segments: number, encoding?: "gsm7" | "ucs2") => string;
+  textPreviewMeta: (chars: number, texts: number, encoding?: "gsm7" | "ucs2") => string;
+  textPartsHeading: (count: number) => string;
+  textPartFailed: (part: number, total: number) => string;
+  textPartTimeout: (part: number, total: number) => string;
+  textPartStopped: (part: number, total: number) => string;
   textSend: string;
   textSending: string;
   textSent: (when: string) => string;
@@ -112,8 +116,12 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     textTooLong: (chars, maxChars) => `${chars}/${maxChars} chars — shorten to ${maxChars} characters or fewer.`,
     textTooManySegments: (segments, maxSegments, encoding) =>
       `${segments} segments (${encoding === "ucs2" ? "Unicode" : "GSM-7"}) — max is ${maxSegments} segments.`,
-    textPreviewMeta: (chars, segments, encoding) =>
-      `${chars}/${INFO_TEXT_MAX_CHARS} chars · ${segments} ${segments === 1 ? "segment" : "segments"}${encoding ? ` (${encoding === "ucs2" ? "Unicode" : "GSM-7"})` : ""}`,
+    textPreviewMeta: (chars, texts, encoding) =>
+      `${chars}/${INFO_TEXT_MAX_CHARS} chars · ${texts} ${texts === 1 ? "text" : "texts"}${encoding ? ` (${encoding === "ucs2" ? "Unicode" : "GSM-7"})` : ""}`,
+    textPartsHeading: (count) => `Sent as ${count} texts:`,
+    textPartFailed: (part, total) => `Failed on part ${part}/${total} — stopped`,
+    textPartTimeout: (part, total) => `Timed out on part ${part}/${total} — may still arrive`,
+    textPartStopped: (part, total) => `Part ${part} of ${total} failed. Remaining parts were not sent.`,
     textSend: "Text them the info",
     textSending: "Sending…",
     textSent: (when) => `Sent ✓ ${when}`,
@@ -179,8 +187,12 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     textTooLong: (chars, maxChars) => `${chars}/${maxChars} car. — raccourcissez à ${maxChars} caractères ou moins.`,
     textTooManySegments: (segments, maxSegments, encoding) =>
       `${segments} segments (${encoding === "ucs2" ? "Unicode" : "GSM-7"}) — maximum ${maxSegments} segments.`,
-    textPreviewMeta: (chars, segments, encoding) =>
-      `${chars}/${INFO_TEXT_MAX_CHARS} car. · ${segments} ${segments === 1 ? "segment" : "segments"}${encoding ? ` (${encoding === "ucs2" ? "Unicode" : "GSM-7"})` : ""}`,
+    textPreviewMeta: (chars, texts, encoding) =>
+      `${chars}/${INFO_TEXT_MAX_CHARS} car. · ${texts} ${texts === 1 ? "texto" : "textos"}${encoding ? ` (${encoding === "ucs2" ? "Unicode" : "GSM-7"})` : ""}`,
+    textPartsHeading: (count) => `Envoyé en ${count} textos :`,
+    textPartFailed: (part, total) => `Échec à la partie ${part}/${total} — arrêté`,
+    textPartTimeout: (part, total) => `Délai dépassé à la partie ${part}/${total} — peut encore arriver`,
+    textPartStopped: (part, total) => `La partie ${part} sur ${total} a échoué. Les parties suivantes n'ont pas été envoyées.`,
     textSend: "Leur texter l'info",
     textSending: "Envoi…",
     textSent: (when) => `Envoyé ✓ ${when}`,
@@ -251,8 +263,12 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     textTooLong: (chars, maxChars) => `${chars}/${maxChars} car. — acorte a ${maxChars} caracteres o menos.`,
     textTooManySegments: (segments, maxSegments, encoding) =>
       `${segments} segmentos (${encoding === "ucs2" ? "Unicode" : "GSM-7"}) — máximo ${maxSegments} segmentos.`,
-    textPreviewMeta: (chars, segments, encoding) =>
-      `${chars}/${INFO_TEXT_MAX_CHARS} car. · ${segments} ${segments === 1 ? "segmento" : "segmentos"}${encoding ? ` (${encoding === "ucs2" ? "Unicode" : "GSM-7"})` : ""}`,
+    textPreviewMeta: (chars, texts, encoding) =>
+      `${chars}/${INFO_TEXT_MAX_CHARS} car. · ${texts} ${texts === 1 ? "texto" : "textos"}${encoding ? ` (${encoding === "ucs2" ? "Unicode" : "GSM-7"})` : ""}`,
+    textPartsHeading: (count) => `Se enviará en ${count} textos:`,
+    textPartFailed: (part, total) => `Falló en la parte ${part}/${total} — detenido`,
+    textPartTimeout: (part, total) => `Sin respuesta en la parte ${part}/${total} — aún puede llegar`,
+    textPartStopped: (part, total) => `Falló la parte ${part} de ${total}. Las partes restantes no se enviaron.`,
     textSend: "Enviarles la info por texto",
     textSending: "Enviando…",
     textSent: (when) => `Enviado ✓ ${when}`,

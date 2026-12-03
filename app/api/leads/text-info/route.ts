@@ -23,6 +23,7 @@ import {
   leadInfoMessage,
   leadsTextInfoEnabled,
   normaliseLeadPhone,
+  splitInfoText,
   validateCustomInfoText,
   voipmsCannotText,
   voipmsTimedOut,
@@ -173,6 +174,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const split = splitInfoText(message);
+  const parts = split.parts;
   const results: InfoTextRecipientResult[] = [];
   const seen = new Set<string>();
 
@@ -199,14 +202,70 @@ export async function POST(req: NextRequest) {
       continue;
     }
 
-    const sent = await sendSmsVoipms(e164, message);
-    if (sent.ok) {
-      results.push({ to: e164, display, status: "sent", sid: sent.sid });
-    } else if (voipmsTimedOut(sent.error)) {
-      console.warn("[leads] text-info timeout", id, interest, locale, sent.error, `***${e164.slice(-4)}`);
-      results.push({ to: e164, display, status: "sms_timeout", error: "sms_timeout" });
+    const partSids: string[] = [];
+    let failedPart: number | undefined;
+    let failedError: string | undefined;
+
+    for (let idx = 0; idx < parts.length; idx += 1) {
+      const sent = await sendSmsVoipms(e164, parts[idx]);
+      if (sent.ok) {
+        if (sent.sid) partSids.push(sent.sid);
+        continue;
+      }
+      failedPart = idx + 1;
+      failedError = sent.error;
+      break;
+    }
+
+    if (failedPart === undefined) {
+      results.push({
+        to: e164,
+        display,
+        status: "sent",
+        sid: partSids.join(","),
+        partsSent: parts.length,
+        partsTotal: parts.length,
+      });
+    } else if (voipmsTimedOut(failedError)) {
+      console.warn(
+        "[leads] text-info timeout",
+        id,
+        interest,
+        locale,
+        failedError,
+        `part ${failedPart}/${parts.length}`,
+        `***${e164.slice(-4)}`,
+      );
+      results.push({
+        to: e164,
+        display,
+        status: "sms_timeout",
+        ...(partSids.length > 0 ? { sid: partSids.join(",") } : {}),
+        error: "sms_timeout",
+        partsSent: failedPart - 1,
+        partsTotal: parts.length,
+        failedPart,
+      });
     } else {
-      results.push({ to: e164, display, status: "sms_failed", error: sent.error });
+      console.warn(
+        "[leads] text-info part failed",
+        id,
+        interest,
+        locale,
+        failedError,
+        `part ${failedPart}/${parts.length}`,
+        `***${e164.slice(-4)}`,
+      );
+      results.push({
+        to: e164,
+        display,
+        status: "sms_failed",
+        ...(partSids.length > 0 ? { sid: partSids.join(",") } : {}),
+        error: failedError,
+        partsSent: failedPart - 1,
+        partsTotal: parts.length,
+        failedPart,
+      });
     }
   }
 
@@ -222,18 +281,32 @@ export async function POST(req: NextRequest) {
     const timedOut = results.filter((r) => r.status === "sms_timeout");
     if (timedOut.length > 0) {
       return NextResponse.json(
-        { error: "sms_timeout", message: SMS_TIMEOUT_MESSAGE, results },
+        {
+          error: "sms_timeout",
+          message: SMS_TIMEOUT_MESSAGE,
+          results,
+          partsTotal: parts.length,
+          ...(timedOut[0].failedPart !== undefined ? { failedPart: timedOut[0].failedPart } : {}),
+        },
         { status: 504, headers: noStore },
       );
     }
     const failed = results.filter((r) => r.status === "sms_failed");
-    if (failed.length > 0 && failed.every((r) => voipmsCannotText(r.error))) {
+    if (failed.length > 0 && failed.every((r) => voipmsCannotText(r.error) && (r.partsSent ?? 0) === 0)) {
       return NextResponse.json(
         { error: "not_sms", message: NOT_SMS_MESSAGE, results },
         { status: 422, headers: noStore },
       );
     }
-    return NextResponse.json({ error: "text_failed", results }, { status: 502, headers: noStore });
+    return NextResponse.json(
+      {
+        error: "text_failed",
+        results,
+        partsTotal: parts.length,
+        ...(failed[0]?.failedPart !== undefined ? { failedPart: failed[0].failedPart } : {}),
+      },
+      { status: 502, headers: noStore },
+    );
   }
 
   const at = now.toISOString();
@@ -245,6 +318,7 @@ export async function POST(req: NextRequest) {
     console.info("[leads] text-info edited", id, interest, locale, {
       chars: message.length,
       segments: messageSegments.segments,
+      parts: parts.length,
       encoding: messageSegments.encoding,
       stopAppended,
     });
@@ -269,6 +343,7 @@ export async function POST(req: NextRequest) {
       lead: updated[0] ?? { ...lead, consent_text_at: at, consent_note: note, info_text_sent_at: at, notes, updated_at: at },
       sid,
       results,
+      parts,
       edited: wasEdited,
       sentMessage: message,
     },

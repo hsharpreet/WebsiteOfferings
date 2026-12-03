@@ -29,6 +29,12 @@ export interface InfoTextRecipientResult {
   status: InfoTextRecipientStatus;
   sid?: string;
   error?: string;
+  /** Number of SMS parts handed to VoIP.ms successfully for this recipient. */
+  partsSent?: number;
+  /** Total SMS parts planned for this message. */
+  partsTotal?: number;
+  /** 1-based part number that failed or timed out (remaining parts were not sent). */
+  failedPart?: number;
 }
 
 export interface ParsedLeadPhone {
@@ -146,6 +152,257 @@ export function infoTextSegments(body: string): InfoTextSegmentCount {
   const units = body.length;
   const segments = units === 0 ? 0 : units <= 70 ? 1 : Math.ceil(units / 67);
   return { encoding: "ucs2", units, segments };
+}
+
+/** Per-part standalone SMS capacity (one VoIP.ms sendSMS call per part, no UDH header). */
+export const INFO_TEXT_GSM7_PART_LIMIT = 160;
+export const INFO_TEXT_UCS2_PART_LIMIT = 70;
+
+export interface SplitInfoTextResult {
+  encoding: "gsm7" | "ucs2";
+  partLimit: number;
+  /** Exact parts to send sequentially. Single-part messages have no "(1/1) " label. */
+  parts: string[];
+}
+
+export function infoTextPartLimit(encoding: "gsm7" | "ucs2"): number {
+  return encoding === "gsm7" ? INFO_TEXT_GSM7_PART_LIMIT : INFO_TEXT_UCS2_PART_LIMIT;
+}
+
+export function infoTextPartUnits(text: string, encoding: "gsm7" | "ucs2"): number {
+  if (encoding === "ucs2") return text.length;
+  let septets = 0;
+  for (const ch of text) {
+    septets += GSM7_EXT.has(ch) ? 2 : 1;
+  }
+  return septets;
+}
+
+function detectInfoTextEncoding(text: string): "gsm7" | "ucs2" {
+  for (const ch of text) {
+    if (!GSM7_BASIC.has(ch) && !GSM7_EXT.has(ch)) return "ucs2";
+  }
+  return "gsm7";
+}
+
+const TRAILING_OPTOUT_PATTERNS = [
+  /(?:^|[\s\n])((?:reply|text|send|r[eé]pondez|responda|envoyer|env[ií]e)\s+stop\b[^\n.!?]*[.!?]?)$/i,
+  /(?:^|[\s\n])(stop\b[^\n.!?]{0,24}\b(?:opt[\s-]*out|unsub(?:scribe)?|d[eé]sabonner|cancelar)[^\n.!?]*[.!?]?)$/i,
+];
+
+function extractTrailingOptOut(trimmed: string): { main: string; trailingStop: string } {
+  for (const pattern of TRAILING_OPTOUT_PATTERNS) {
+    const match = pattern.exec(trimmed);
+    if (match && match[1]) {
+      return {
+        main: trimmed.slice(0, match.index).trim(),
+        trailingStop: match[1].trim(),
+      };
+    }
+  }
+  return { main: trimmed, trailingStop: "" };
+}
+
+function splitIntoSentenceUnits(trimmed: string): string[] {
+  const { main, trailingStop } = extractTrailingOptOut(trimmed);
+  const units: string[] = [];
+
+  if (main) {
+    const lines = main
+      .split(/\r?\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    for (const line of lines) {
+      const tokens = line.split(/\s+/).filter(Boolean);
+      let cur = "";
+      for (const tok of tokens) {
+        cur = cur ? `${cur} ${tok}` : tok;
+        if (/[.!?]+["')\]]*$/.test(tok) && !/^(?:Mr|Mrs|Ms|Dr|St|vs|etc)\.$/i.test(tok)) {
+          units.push(cur);
+          cur = "";
+        }
+      }
+      if (cur) units.push(cur);
+    }
+  }
+
+  if (trailingStop) units.push(trailingStop);
+  return units;
+}
+
+function tokenizePreservingPhones(sentence: string): string[] {
+  const tokens: string[] = [];
+  const re = /(?:\+?1[\s.-]?)?\(\d{3}\)\s+\d{3}[-\s.]?\d{4}|\S+/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(sentence)) !== null) {
+    tokens.push(match[0]);
+  }
+  return tokens;
+}
+
+function splitOversizedToken(token: string, maxUnits: number, encoding: "gsm7" | "ucs2"): string[] {
+  const pieces: string[] = [];
+  let piece = "";
+  for (const cp of token) {
+    if (piece && infoTextPartUnits(piece + cp, encoding) > maxUnits) {
+      pieces.push(piece);
+      piece = cp;
+    } else {
+      piece += cp;
+    }
+  }
+  if (piece) pieces.push(piece);
+  return pieces;
+}
+
+function splitLongUnit(unit: string, maxUnits: number, encoding: "gsm7" | "ucs2"): string[] {
+  const tokens = tokenizePreservingPhones(unit);
+  const chunks: string[] = [];
+  let cur: string[] = [];
+
+  const pushOversized = (tok: string) => {
+    const pieces = splitOversizedToken(tok, maxUnits, encoding);
+    chunks.push(...pieces.slice(0, -1));
+    const last = pieces[pieces.length - 1];
+    cur = last ? [last] : [];
+  };
+
+  for (const tok of tokens) {
+    if (cur.length === 0) {
+      if (infoTextPartUnits(tok, encoding) <= maxUnits) {
+        cur.push(tok);
+      } else {
+        pushOversized(tok);
+      }
+      continue;
+    }
+
+    const candidate = [...cur, tok].join(" ");
+    if (infoTextPartUnits(candidate, encoding) <= maxUnits) {
+      cur.push(tok);
+      continue;
+    }
+
+    // Prefer a clause boundary (comma/semicolon/colon) in the second half before falling back to space.
+    let splitIdx = -1;
+    for (let i = cur.length - 1; i >= 1; i -= 1) {
+      if (/[,;:]$/.test(cur[i - 1])) {
+        const left = cur.slice(0, i).join(" ");
+        if (infoTextPartUnits(left, encoding) >= maxUnits * 0.5) {
+          splitIdx = i;
+          break;
+        }
+      }
+    }
+
+    if (splitIdx > 0) {
+      chunks.push(cur.slice(0, splitIdx).join(" "));
+      const carry = cur.slice(splitIdx);
+      cur = [];
+      for (const item of [...carry, tok]) {
+        if (cur.length === 0) {
+          if (infoTextPartUnits(item, encoding) <= maxUnits) cur.push(item);
+          else pushOversized(item);
+        } else if (infoTextPartUnits([...cur, item].join(" "), encoding) <= maxUnits) {
+          cur.push(item);
+        } else {
+          chunks.push(cur.join(" "));
+          if (infoTextPartUnits(item, encoding) <= maxUnits) cur = [item];
+          else pushOversized(item);
+        }
+      }
+    } else {
+      chunks.push(cur.join(" "));
+      if (infoTextPartUnits(tok, encoding) <= maxUnits) {
+        cur = [tok];
+      } else {
+        pushOversized(tok);
+      }
+    }
+  }
+
+  if (cur.length > 0) chunks.push(cur.join(" "));
+  return chunks;
+}
+
+/**
+ * Splits a long info SMS into clean standalone parts that each fit ONE SMS including the
+ * "(1/N) " label (GSM-7: <= 160 septets; Unicode: <= 70 UTF-16 units).
+ * - Single-part messages return as-is with no label.
+ * - Splits at sentence ends first, then clause punctuation / spaces; never inside a word,
+ *   link, phone number, or promo code.
+ * - Keeps the trailing STOP opt-out line whole in the last part.
+ * Shared by both the /leads preview counter and POST /api/leads/text-info so what you see = what is sent.
+ */
+export function splitInfoText(raw: string): SplitInfoTextResult {
+  const trimmed = raw.trim();
+  if (!trimmed) return { encoding: "gsm7", partLimit: INFO_TEXT_GSM7_PART_LIMIT, parts: [] };
+
+  const encoding = detectInfoTextEncoding(trimmed);
+  const partLimit = infoTextPartLimit(encoding);
+  if (infoTextPartUnits(trimmed, encoding) <= partLimit) {
+    return { encoding, partLimit, parts: [trimmed] };
+  }
+
+  const units = splitIntoSentenceUnits(trimmed);
+  let estTotal = 2;
+
+  for (let iter = 0; iter < 6; iter += 1) {
+    const labelReserve = `(${estTotal}/${estTotal}) `.length;
+    const bodyLimit = Math.max(1, partLimit - labelReserve);
+    const rawParts: string[] = [];
+    let cur = "";
+
+    const appendUnit = (unit: string) => {
+      if (!cur) {
+        if (infoTextPartUnits(unit, encoding) <= bodyLimit) {
+          cur = unit;
+        } else {
+          const pieces = splitLongUnit(unit, bodyLimit, encoding);
+          rawParts.push(...pieces.slice(0, -1));
+          cur = pieces[pieces.length - 1] ?? "";
+        }
+        return;
+      }
+      const joined = `${cur} ${unit}`;
+      if (infoTextPartUnits(joined, encoding) <= bodyLimit) {
+        cur = joined;
+        return;
+      }
+      rawParts.push(cur);
+      if (infoTextPartUnits(unit, encoding) <= bodyLimit) {
+        cur = unit;
+      } else {
+        const pieces = splitLongUnit(unit, bodyLimit, encoding);
+        rawParts.push(...pieces.slice(0, -1));
+        cur = pieces[pieces.length - 1] ?? "";
+      }
+    };
+
+    for (const unit of units) appendUnit(unit);
+    if (cur) rawParts.push(cur);
+
+    if (rawParts.length <= 1) {
+      return { encoding, partLimit, parts: rawParts };
+    }
+
+    const total = rawParts.length;
+    const labeled = rawParts.map((part, i) => `(${i + 1}/${total}) ${part}`);
+    if (labeled.every((part) => infoTextPartUnits(part, encoding) <= partLimit)) {
+      return { encoding, partLimit, parts: labeled };
+    }
+    estTotal = total;
+  }
+
+  // Fallback should never be reached for any <= 600 char SMS, but guarantees termination.
+  const fallbackLabel = `(${estTotal}/${estTotal}) `.length;
+  const fallbackBody = splitLongUnit(trimmed, Math.max(1, partLimit - fallbackLabel), encoding);
+  const total = fallbackBody.length;
+  return {
+    encoding,
+    partLimit,
+    parts: total <= 1 ? fallbackBody : fallbackBody.map((part, i) => `(${i + 1}/${total}) ${part}`),
+  };
 }
 
 function infoTextHost(appUrl: string = process.env.NEXT_PUBLIC_APP_URL || "https://bookfront.ca"): string {

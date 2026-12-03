@@ -485,7 +485,9 @@ describe("text them the info", () => {
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Hi, it's Kimmi from Bookfront.");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("bookfront.ca/pricing");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).not.toContain("1) Custom website:");
-    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("3 segments");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("4 texts");
+    expect(card.querySelectorAll("[data-role=text-parts] [data-part]")).toHaveLength(4);
+    expect(card.querySelector("[data-role=text-parts] [data-part='1']")?.textContent).toContain("(1/4)");
 
     setControl(nameInput, "Harpreet");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Hi, it's Harpreet from Bookfront.");
@@ -497,14 +499,16 @@ describe("text them the info", () => {
     expect(allChip.getAttribute("aria-pressed")).toBe("false");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("custom website");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("from $20/mo");
-    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("2 segments");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("3 texts");
+    expect(card.querySelectorAll("[data-role=text-parts] [data-part]")).toHaveLength(3);
+    expect(card.querySelector("[data-role=text-parts] [data-part='3']")?.textContent).toContain("Reply STOP to opt out.");
 
     act(() => {
       aiChip.click();
     });
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("AI receptionist");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).not.toContain("$20");
-    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("2 segments");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("3 texts");
 
     act(() => {
       webChip.click();
@@ -730,7 +734,15 @@ describe("text them the info", () => {
     setTextarea(editor, "Hi Sam 👋 check bookfront.ca/demos");
     expect(card.querySelector("[data-role=text-edited-badge]")?.textContent).toBe("Edited");
     expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("Unicode");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("1 text");
+    expect(card.querySelector("[data-role=text-parts]")).toBeNull();
     expect(card.querySelector("[data-role=text-stop-note]")?.textContent).toContain("opt-out line");
+
+    // Multi-part Unicode edited text shows split preview with <=70-char labeled parts.
+    setTextarea(editor, "Hi 👋 it's Kimmi from Bookfront. Custom website + booking from $20/mo. Call 403-713-1007. Reply STOP to opt out.");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("3 texts (Unicode)");
+    expect(card.querySelectorAll("[data-role=text-parts] [data-part]")).toHaveLength(3);
+    expect(card.querySelector("[data-role=text-parts] [data-part='3']")?.textContent).toContain("Reply STOP to opt out.");
 
     // Exceeding 4 Unicode segments disables Send and shows an error.
     act(() => {
@@ -806,6 +818,46 @@ describe("text them the info", () => {
       });
     }
     expect(textPosts[0]).not.toHaveProperty("message");
+  });
+
+  it("reports the exact failed part when a multi-part send stops mid-way", async () => {
+    textFail = {
+      status: 502,
+      body: {
+        error: "text_failed",
+        failedPart: 2,
+        partsTotal: 3,
+        results: [
+          {
+            to: "+14035550100",
+            display: "(403) 555-0100",
+            status: "sms_failed",
+            error: "sms_failed",
+            partsSent: 1,
+            partsTotal: 3,
+            failedPart: 2,
+          },
+        ],
+      },
+    };
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    await shown();
+    const card = openFirstCard();
+    openSmsBox(card);
+    act(() => {
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+    await act(async () => {
+      textButton(card).click();
+    });
+    for (let i = 0; i < 8; i += 1) {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+    expect(card.textContent).toContain("Part 2 of 3 failed. Remaining parts were not sent.");
+    expect(card.querySelector("[data-result-status=sms_failed]")?.textContent).toContain("Failed on part 2/3 — stopped");
+    expect(card.textContent).not.toContain("Sent ✓");
   });
 });
 

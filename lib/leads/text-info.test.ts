@@ -6,10 +6,12 @@ import { leadsListCopy } from "@/lib/i18n/leads-list";
 import {
   DEFAULT_CALLER_NAME,
   DEFAULT_INFO_TEXT_INTEREST,
+  INFO_TEXT_GSM7_PART_LIMIT,
   INFO_TEXT_INTERESTS,
   INFO_TEXT_MAX_CHARS,
   INFO_TEXT_MAX_SEGMENTS,
   INFO_TEXT_SINGLE_MAX_SEGMENTS,
+  INFO_TEXT_UCS2_PART_LIMIT,
   MAX_INFO_TEXT_NUMBERS,
   NOT_SMS_MESSAGE,
   SMS_TIMEOUT_MESSAGE,
@@ -25,6 +27,7 @@ import {
   infoTextMaxSegments,
   infoTextNoteLine,
   infoTextOptOutLine,
+  infoTextPartUnits,
   infoTextPrices,
   infoTextPricingLink,
   infoTextSegments,
@@ -33,6 +36,7 @@ import {
   leadsTextInfoEnabled,
   normaliseLeadPhone,
   parseLeadPhones,
+  splitInfoText,
   validateCustomInfoText,
   voipmsCannotText,
   voipmsTimedOut,
@@ -424,5 +428,80 @@ describe("lead info text", () => {
     expect(editedNote).toBe(
       "2026-12-03T18:00:00.000Z Info text sent (edited): website to (403) 555-0199 (verbal yes, Kimmi) [en]. Text: Hi Sam, bookfront.ca/demos Reply STOP to opt out.",
     );
+  });
+
+  it("splits the exact owner sample cleanly at sentence boundaries with (k/n) labels, each <=160, and STOP whole in the last part", () => {
+    const split = splitInfoText(APPROVED_TEXT_A_EN);
+    expect(split.encoding).toBe("gsm7");
+    expect(split.partLimit).toBe(INFO_TEXT_GSM7_PART_LIMIT);
+    // Sentences 1+2 alone are 163 chars (+ 6-char label = 169 > 160), so clean sentence splitting produces 4 parts
+    // with zero mid-sentence cuts (never splits "...for you" / "24x7.").
+    expect(split.parts).toEqual([
+      "(1/4) Hi, it's Kimmi from Bookfront.",
+      "(2/4) We build a custom website, online booking with text confirmations, and an AI receptionist that answers and books calls for you 24x7.",
+      "(3/4) Christmas deal for the first 100 businesses: CHRISTMAS60 = 60% off, websites from $20/mo (year prepaid), or CHRISTMAS50 = 50% off monthly, cancel anytime.",
+      "(4/4) 7-day full refund. Pricing: bookfront.ca/pricing Demos: bookfront.ca/demos Call 403-713-1007. Reply STOP to opt out.",
+    ]);
+    for (const part of split.parts) {
+      expect(infoTextPartUnits(part, "gsm7")).toBeLessThanOrEqual(160);
+      expect(part.length).toBeLessThanOrEqual(160);
+    }
+    expect(split.parts[split.parts.length - 1]).toContain("Reply STOP to opt out.");
+  });
+
+  it("splits single-interest EN/FR/ES texts into 3 clean labeled parts and keeps every standard text within <=160 GSM-7 with STOP in last part", () => {
+    const prices = infoTextPrices(LINK, PRICING_LINK);
+    for (const interest of INFO_TEXT_INTERESTS) {
+      for (const locale of ["en", "fr", "es"] as InfoTextLocale[]) {
+        const body = leadInfoMessage(locale, prices, interest);
+        const split = splitInfoText(body);
+        expect(split.encoding, `${interest}/${locale}`).toBe("gsm7");
+        expect(split.parts.length, `${interest}/${locale}`).toBeGreaterThan(1);
+        if (interest !== "all") {
+          expect(split.parts.length, `${interest}/${locale}`).toBe(3);
+        }
+        split.parts.forEach((part, idx) => {
+          expect(part.startsWith(`(${idx + 1}/${split.parts.length}) `), `${interest}/${locale} part ${idx + 1}`).toBe(true);
+          expect(infoTextPartUnits(part, "gsm7"), `${interest}/${locale} part ${idx + 1}`).toBeLessThanOrEqual(160);
+        });
+        const joined = split.parts.map((p) => p.replace(/^\(\d+\/\d+\)\s+/, "")).join(" ");
+        expect(joined, `${interest}/${locale} preserves words`).toBe(body);
+        expect(hasInfoTextOptOut(split.parts[split.parts.length - 1]), `${interest}/${locale} STOP in last part`).toBe(true);
+        // Never splits inside links, phone number, or promo codes.
+        expect(split.parts.some((p) => p.includes(PRICING_LINK)), `${interest}/${locale} pricing link whole`).toBe(true);
+        expect(split.parts.some((p) => p.includes(prices.phone)), `${interest}/${locale} phone whole`).toBe(true);
+        expect(split.parts.some((p) => p.includes("CHRISTMAS50")), `${interest}/${locale} CHRISTMAS50 whole`).toBe(true);
+        expect(split.parts.some((p) => p.includes("CHRISTMAS60")), `${interest}/${locale} CHRISTMAS60 whole`).toBe(true);
+      }
+    }
+  });
+
+  it("omits labels on single-part GSM-7 and Unicode messages", () => {
+    const shortGsm = "Hi Sam, check bookfront.ca/demos Call 403-713-1007. Reply STOP to opt out.";
+    const resGsm = splitInfoText(shortGsm);
+    expect(resGsm).toEqual({ encoding: "gsm7", partLimit: 160, parts: [shortGsm] });
+    expect(resGsm.parts[0]).not.toMatch(/^\(1\/1\)/);
+
+    const shortUnicode = "Hi Sam 👋 see bookfront.ca/demos Reply STOP to opt out.";
+    const resUni = splitInfoText(shortUnicode);
+    expect(resUni).toEqual({ encoding: "ucs2", partLimit: 70, parts: [shortUnicode] });
+    expect(resUni.parts[0]).not.toMatch(/^\(1\/1\)/);
+  });
+
+  it("splits Unicode messages at <=70 UTF-16 units incl. labels, keeps STOP whole in the last part, and never splits codes/links/phones", () => {
+    const unicodeMsg =
+      "Hi 👋 it's Kimmi from Bookfront. Custom website + booking with CHRISTMAS50 at bookfront.ca/pricing or call (403) 713-1007 Reply STOP to opt out.";
+    const split = splitInfoText(unicodeMsg);
+    expect(split.encoding).toBe("ucs2");
+    expect(split.partLimit).toBe(INFO_TEXT_UCS2_PART_LIMIT);
+    expect(split.parts.length).toBeGreaterThan(1);
+    split.parts.forEach((part, idx) => {
+      expect(part.startsWith(`(${idx + 1}/${split.parts.length}) `)).toBe(true);
+      expect(part.length, part).toBeLessThanOrEqual(70);
+    });
+    expect(split.parts[split.parts.length - 1]).toContain("Reply STOP to opt out.");
+    expect(split.parts.some((p) => p.includes("CHRISTMAS50"))).toBe(true);
+    expect(split.parts.some((p) => p.includes("bookfront.ca/pricing"))).toBe(true);
+    expect(split.parts.some((p) => p.includes("(403) 713-1007"))).toBe(true);
   });
 });

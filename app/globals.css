@@ -5844,6 +5844,47 @@ ul.onb-problems {
   color: var(--error);
   font-weight: 600;
 }
+.leads-text-parts {
+  display: grid;
+  gap: 0.3rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--frost-edge);
+}
+.leads-text-parts-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--chrome);
+}
+.leads-text-parts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.leads-text-part {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--frost-edge);
+  background: var(--surface);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.leads-text-part-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ice);
+}
+.leads-text-part-count {
+  flex: none;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--chrome);
+}
 .leads-text-preview-note {
   margin: 0;
   font-size: 0.78rem;
