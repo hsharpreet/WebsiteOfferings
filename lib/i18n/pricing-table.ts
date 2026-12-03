@@ -52,6 +52,9 @@ export interface PricingTableCopy {
   customBody: string;
   contact: string;
   callUs: string;
+  seeEverything: string;
+  hideDetails: string;
+  includedExtraLabel: string;
 }
 
 const en: PricingTableCopy = {
@@ -110,6 +113,9 @@ const en: PricingTableCopy = {
   customBody: "Need something else? Premium AI voice, custom agents, animations, a hero video… Tell us and we'll quote it.",
   contact: "Contact us",
   callUs: "Talk to us:",
+  seeEverything: "See everything included",
+  hideDetails: "Hide full details",
+  includedExtraLabel: "Also included",
 };
 
 const fr: PricingTableCopy = {
@@ -168,6 +174,9 @@ const fr: PricingTableCopy = {
   customBody: "Besoin d'autre chose? Voix IA Premium, agents sur mesure, animations, vidéo d'accueil… Dites-le-nous et nous vous ferons un prix.",
   contact: "Nous joindre",
   callUs: "Parlez-nous au :",
+  seeEverything: "Voir tout ce qui est inclus",
+  hideDetails: "Masquer les détails",
+  includedExtraLabel: "Aussi inclus",
 };
 
 const es: PricingTableCopy = {
@@ -226,6 +235,9 @@ const es: PricingTableCopy = {
   customBody: "¿Necesita algo más? Voz IA Premium, agentes a medida, animaciones, video de portada… Cuéntenos y le daremos un precio.",
   contact: "Contáctenos",
   callUs: "Hable con nosotros al:",
+  seeEverything: "Ver todo lo incluido",
+  hideDetails: "Ocultar detalles",
+  includedExtraLabel: "También incluido",
 };
 
 export const pricingTableCopy: Record<Locale, PricingTableCopy> = { en, fr, es };

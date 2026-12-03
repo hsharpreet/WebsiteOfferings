@@ -142,15 +142,22 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     expect(viewSrc).not.toContain("withOrder");
     expect(viewSrc).not.toContain("priorityLaunch");
     expect(viewSrc).not.toContain("managedDomainLaunch");
-    expect(viewSrc).toContain("$(PRICING.priorityFee)");
-    expect(viewSrc).toContain("r.extras.fromPrice($(EXTRAS.logoDesign))");
-    expect(viewSrc).toContain("r.extras.fromPrice(`${$(EXTRAS.managedDomainMonthly)}${mo}`)");
-    // Custom requests band sits AFTER optional extras, not glued under packs.
-    expect(viewSrc.indexOf("<CustomRequestsBand")).toBeGreaterThan(viewSrc.indexOf("<ExtrasGroup"));
+    expect(viewSrc).toContain('href="/pricing/details"');
+    expect(viewSrc).toContain("<CustomRequestsBand");
     // Terms · Refund policy links sit at the bottom of /pricing.
     const bottomBlock = viewSrc.slice(viewSrc.lastIndexOf("<FlowBlock>"));
     expect(bottomBlock).toContain('href="/terms"');
     expect(bottomBlock).toContain('href="/refund"');
+
+    // Optional extras & flat add-on packs live on /pricing/details (WEB-118 / r99).
+    const detailsSrc = read("components/portal/PricingDetailsView.tsx");
+    expect(detailsSrc).not.toContain("priorityLaunch");
+    expect(detailsSrc).not.toContain("managedDomainLaunch");
+    expect(detailsSrc).not.toMatch(/launchPrice\(\s*PACKS/);
+    expect(detailsSrc).toContain("$(PRICING.priorityFee)");
+    expect(detailsSrc).toContain("r.extras.fromPrice($(EXTRAS.logoDesign))");
+    expect(detailsSrc).toContain("r.extras.fromPrice(`${$(EXTRAS.managedDomainMonthly)}${mo}`)");
+    expect(detailsSrc).toContain('href="/pricing"');
   });
 
   it("formats priority build flat ($249) and custom logo 'from $49' in EN, FR and ES", () => {

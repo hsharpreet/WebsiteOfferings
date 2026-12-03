@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useLocale } from "@/lib/i18n/context";
 import { pagesCopy } from "@/lib/i18n/pages";
 import { pricingTableCopy } from "@/lib/i18n/pricing-table";
@@ -57,14 +58,33 @@ export function CustomRequestsBand({ locale }: { locale?: Locale }) {
  * Used on /pricing and on the "Pricing table" tab of /leads. Every number comes from lib/pricing.
  * The simultaneous-calls claim is written here and nowhere else.
  */
-export function PricingTable({ locale, withCustom = false, now }: { locale?: Locale; withCustom?: boolean; now?: number }) {
+export function PricingTable({
+  locale,
+  withCustom = false,
+  compact = false,
+  now,
+}: {
+  locale?: Locale;
+  withCustom?: boolean;
+  compact?: boolean;
+  now?: number;
+}) {
   const ctx = useLocale().locale;
   const lang = locale ?? ctx;
   const at = useOfferNow(now);
   const c = pricingTableCopy[lang];
+  const pPricing = pagesCopy[lang].pricing;
   const $ = pagesCopy[lang].price;
   const promoOn = christmasPromoVisible(at);
   const ends = longDate(new Date(CHRISTMAS_ENDS_MS - 1), DATE_LOCALE[lang]);
+  const [expanded, setExpanded] = useState<Record<PlanKey, boolean>>({
+    basic: false,
+    booking: false,
+    ai: false,
+  });
+
+  const togglePlan = (key: PlanKey) =>
+    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const plans = [
     { key: "basic" as const, setup: PRICING.basicSetupRegular, monthly: PRICING.basicMonthlyRegular, href: "/request?plan=basic" },
@@ -145,7 +165,7 @@ export function PricingTable({ locale, withCustom = false, now }: { locale?: Loc
         </div>
       )}
 
-      <div className="pt-grid">
+      <div className={compact ? "pt-grid pt-grid-compact" : "pt-grid"}>
         {plans.map((plan, i) => {
           const v = values(plan.key);
           const rows: [string, string | null][] = [
@@ -156,11 +176,53 @@ export function PricingTable({ locale, withCustom = false, now }: { locale?: Loc
             [c.rows.extraTexts, v.extraTexts],
             [c.rows.extraMinutes, v.extraMinutes],
           ];
+          const basicBullets = pPricing.basicPoints("");
+          const keyPoints: string[] =
+            plan.key === "basic"
+              ? [
+                  basicBullets[0],
+                  basicBullets[1],
+                  basicBullets[3],
+                  `${c.rows.edits}: ${v.edits}`,
+                ]
+              : plan.key === "booking"
+                ? [
+                    pPricing.websitePoints[0],
+                    pPricing.websitePoints[1],
+                    `${c.rows.texts}: ${v.texts}`,
+                    `${c.rows.edits}: ${v.edits}`,
+                  ]
+                : [
+                    `${c.rows.minutes}: ${v.minutes}`,
+                    `${c.rows.texts}: ${v.texts}`,
+                    `${c.rows.calls}: ${v.calls}`,
+                    pPricing.aiNumber,
+                  ];
+          const foldedRows: [string, string | null][] =
+            plan.key === "basic"
+              ? rows.slice(1)
+              : plan.key === "booking"
+                ? [
+                    [c.includedExtraLabel, pPricing.websitePoints[3]],
+                    [c.rows.extraTexts, v.extraTexts],
+                    [c.rows.minutes, v.minutes],
+                    [c.rows.calls, v.calls],
+                    [c.rows.extraMinutes, v.extraMinutes],
+                  ]
+                : [
+                    [c.includedExtraLabel, pPricing.aiModel],
+                    [c.rows.extraTexts, v.extraTexts],
+                    [c.rows.extraMinutes, v.extraMinutes],
+                    [c.rows.edits, v.edits],
+                  ];
+          const isOpen = expanded[plan.key];
+          const panelId = `plan-${plan.key}-details`;
+
           return (
             <article
               key={plan.key}
               id={`plan-${plan.key}`}
-              className="pane pt-col"
+              className={compact ? "pane pt-col pt-col-compact" : "pane pt-col"}
               data-plan={plan.key}
             >
               <div className="pt-head">
@@ -177,16 +239,56 @@ export function PricingTable({ locale, withCustom = false, now }: { locale?: Loc
                 <p className="pt-label">{c.rows.monthly}</p>
                 {price(plan.monthly, c.perMonth)}
               </div>
-              {rows.map(([label, value]) => (
-                <div className="pt-row" key={label}>
-                  <p className="pt-label">{label}</p>
-                  {value ? (
-                    <p className="pt-val">{value}</p>
-                  ) : (
-                    <p className="pt-val is-no"><span aria-hidden>✗</span><span className="sr-only">{c.notIncluded}</span></p>
-                  )}
-                </div>
-              ))}
+
+              {compact ? (
+                <>
+                  <ul className="pt-key-list">
+                    {keyPoints.map((point) => (
+                      <li key={point} className="pt-key-item">
+                        <span className="pt-key-check" aria-hidden>✓</span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="pt-more">
+                    <button
+                      type="button"
+                      className={`pt-more-toggle${isOpen ? " is-open" : ""}`}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => togglePlan(plan.key)}
+                    >
+                      <span>{isOpen ? c.hideDetails : c.seeEverything}</span>
+                      <span className="pt-more-chev" aria-hidden>▾</span>
+                    </button>
+                    {isOpen && (
+                      <div id={panelId} className="pt-more-panel">
+                        {foldedRows.map(([label, value]) => (
+                          <div className="pt-row pt-row-compact" key={label}>
+                            <p className="pt-label">{label}</p>
+                            {value ? (
+                              <p className="pt-val">{value}</p>
+                            ) : (
+                              <p className="pt-val is-no"><span aria-hidden>✗</span><span className="sr-only">{c.notIncluded}</span></p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                rows.map(([label, value]) => (
+                  <div className="pt-row" key={label}>
+                    <p className="pt-label">{label}</p>
+                    {value ? (
+                      <p className="pt-val">{value}</p>
+                    ) : (
+                      <p className="pt-val is-no"><span aria-hidden>✗</span><span className="sr-only">{c.notIncluded}</span></p>
+                    )}
+                  </div>
+                ))
+              )}
               <Link href={plan.href} className="btn btn-primary w-full">{c.plans[i].cta}</Link>
             </article>
           );

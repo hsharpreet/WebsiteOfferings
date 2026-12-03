@@ -16,6 +16,7 @@ export const CANONICAL_ORIGIN = "https://bookfront.ca";
 export const PUBLIC_PATHS = [
   "/",
   "/pricing",
+  "/pricing/details",
   "/services",
   "/ai-receptionist",
   "/what-you-get",
@@ -173,6 +174,11 @@ function pageCopy(path: PublicPath): PageCopy {
       return {
         title: "Pricing — Bookfront",
         description: `Canadian-dollar prices for Alberta barbers, salons and appointment businesses: a custom website, online booking, and a Custom AI Receptionist. Setup fee, then a monthly fee. ${CANCEL.days}-day full refund.`,
+      };
+    case "/pricing/details":
+      return {
+        title: "Add-on packs & how pricing works — Bookfront",
+        description: `Full Bookfront plan comparison, flat-price text and AI minute packs, optional extras, year-by-year pricing rules and ${CANCEL.days}-day refund details in CAD.`,
       };
     case "/services":
       return {
