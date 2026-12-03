@@ -744,13 +744,13 @@ describe("top search across all lists", () => {
         (container.querySelector(".leads-card .leads-head") as HTMLButtonElement).click();
       });
       act(() => {
-        (container.querySelector(".leads-text-toggle") as HTMLButtonElement).click();
+        (container.querySelector('[data-action="toggle-sms"]') as HTMLButtonElement).click();
       });
-      const checkbox = container.querySelector('.leads-text-yes input[type="checkbox"]') as HTMLInputElement;
+      const checkbox = container.querySelector('[data-action="text-yes"]') as HTMLInputElement;
       act(() => {
         checkbox.click();
       });
-      const sendBtn = container.querySelector(".leads-text-btn") as HTMLButtonElement;
+      const sendBtn = container.querySelector('[data-action="text-info"]') as HTMLButtonElement;
       await act(async () => {
         sendBtn.click();
         await Promise.resolve();
@@ -760,7 +760,7 @@ describe("top search across all lists", () => {
           await Promise.resolve();
         });
       }
-      seenOffMessages[locale] = container.querySelector('.leads-text-box [role="alert"]')?.textContent ?? "";
+      seenOffMessages[locale] = container.querySelector('[data-sms-box] [role="alert"]')?.textContent ?? "";
 
       act(() => {
         root.unmount();
