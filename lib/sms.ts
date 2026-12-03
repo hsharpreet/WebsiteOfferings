@@ -66,10 +66,11 @@ const VOIPMS_URL = "https://voip.ms/api/v1/rest.php";
 /** VoIP.ms accepts at most 160 characters per sendSMS call. */
 const VOIPMS_MAX = 160;
 /**
- * VoIP.ms API timeout (25 s). Measured 6–30 s under load; wait longer instead of aborting early,
- * and never auto-retry a send because a timed-out request may still have sent the text.
+ * VoIP.ms API timeout (35 s). Measured 6–30 s under load (21–30 s from server and laptop);
+ * wait longer instead of aborting early, and never auto-retry a send because a timed-out
+ * request may still have sent the text.
  */
-export const VOIPMS_TIMEOUT_MS = 25_000;
+export const VOIPMS_TIMEOUT_MS = 35_000;
 
 function isTimeoutError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;

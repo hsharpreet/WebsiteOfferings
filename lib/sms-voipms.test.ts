@@ -45,15 +45,15 @@ describe("sendSmsVoipms", () => {
     expect((await sendSmsVoipms("403-555-0199", "hi")).error).toBe("unreachable");
   });
 
-  it("uses the 25 s VOIPMS_TIMEOUT_MS constant on VoIP.ms requests", async () => {
-    expect(VOIPMS_TIMEOUT_MS).toBe(25_000);
+  it("uses the 35 s VOIPMS_TIMEOUT_MS constant on VoIP.ms requests", async () => {
+    expect(VOIPMS_TIMEOUT_MS).toBe(35_000);
     const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
     const fetchMock = vi.fn().mockResolvedValue(ok({ status: "success", sms: 987 }));
     vi.stubGlobal("fetch", fetchMock);
     try {
       const r = await sendSmsVoipms("403-555-0199", "hi");
       expect(r).toEqual({ ok: true, sid: "987" });
-      expect(timeoutSpy).toHaveBeenCalledWith(25_000);
+      expect(timeoutSpy).toHaveBeenCalledWith(35_000);
     } finally {
       timeoutSpy.mockRestore();
     }
