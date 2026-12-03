@@ -3,6 +3,8 @@ import { dbCount, dbSelect, dbUpdate, isDbConfigured } from "@/lib/db";
 import { isLeadsCookieValid, LEADS_COOKIE, leadsEnabled } from "@/lib/leads/auth";
 import {
   DEFAULT_INFO_TEXT_INTEREST,
+  INFO_TEXT_MAX_CHARS,
+  INFO_TEXT_MAX_SEGMENTS,
   MAX_INFO_TEXT_NUMBERS,
   NOT_SMS_MESSAGE,
   SMS_TIMEOUT_MESSAGE,
@@ -21,11 +23,13 @@ import {
   leadInfoMessage,
   leadsTextInfoEnabled,
   normaliseLeadPhone,
+  validateCustomInfoText,
   voipmsCannotText,
   voipmsTimedOut,
   type InfoTextInterest,
   type InfoTextLocale,
   type InfoTextRecipientResult,
+  type InfoTextSegmentCount,
 } from "@/lib/leads/text-info";
 import { infoTextTooSoon } from "@/lib/leads/text-info-time";
 import { readLeadsTextInfoSwitch } from "@/lib/leads/text-info-switch";
@@ -39,7 +43,7 @@ import { smsSegments } from "@/lib/booking/texts";
  * Sends the sales text from the VoIP.ms number after a verbal yes.
  * Same password cookie as /api/leads. Off unless LEADS_TEXT_INFO_ENABLED=1, VOIPMS_* is set,
  * AND the admin portal switch (app_settings.leads_text_info_on) is On.
- * Body: { id, consent: true, to?: string[], locale?: "en"|"fr"|"es", interest?: "website"|"booking"|"ai"|"all", caller?: string, notes?: string }
+ * Body: { id, consent: true, to?: string[], locale?: "en"|"fr"|"es", interest?: "website"|"booking"|"ai"|"all", caller?: string, notes?: string, message?: string }
  */
 
 const off = () => NextResponse.json({ error: "not_configured" }, { status: 501 });
@@ -90,6 +94,52 @@ export async function POST(req: NextRequest) {
     explicitTargets = trimmed;
   }
 
+  const locale: InfoTextLocale = isInfoLocale(body.locale) ? body.locale : "en";
+  const standardMessage = leadInfoMessage(locale, infoTextPrices(demoLink(), pricingLink()), interest, body.caller);
+
+  let message = standardMessage;
+  let wasEdited = false;
+  let stopAppended = false;
+  let messageSegments: InfoTextSegmentCount;
+
+  if (body.message !== undefined) {
+    if (typeof body.message !== "string") {
+      return NextResponse.json({ error: "bad_message" }, { status: 400, headers: noStore });
+    }
+    const checked = validateCustomInfoText(body.message, locale);
+    if (!checked.ok) {
+      if (checked.error === "message_too_long") {
+        return NextResponse.json(
+          { error: "message_too_long", maxChars: INFO_TEXT_MAX_CHARS, chars: checked.chars },
+          { status: 400, headers: noStore },
+        );
+      }
+      if (checked.error === "message_too_many_segments") {
+        return NextResponse.json(
+          {
+            error: "message_too_many_segments",
+            maxSegments: INFO_TEXT_MAX_SEGMENTS,
+            segments: checked.segments.segments,
+            encoding: checked.segments.encoding,
+          },
+          { status: 400, headers: noStore },
+        );
+      }
+      return NextResponse.json({ error: "bad_message" }, { status: 400, headers: noStore });
+    }
+    message = checked.text;
+    wasEdited = checked.text !== standardMessage;
+    stopAppended = checked.stopAppended;
+    messageSegments = checked.segments;
+  } else {
+    messageSegments = smsSegments(standardMessage);
+    const maxSegments = infoTextMaxSegments(interest);
+    if (messageSegments.encoding !== "gsm7" || messageSegments.segments > maxSegments) {
+      console.error("[leads] text-info message is too long", locale, interest, messageSegments);
+      return NextResponse.json({ error: "text_failed" }, { status: 500, headers: noStore });
+    }
+  }
+
   // Env flag, VoIP.ms keys, and admin switch are checked before any lead read or send, so "off" never texts and never writes.
   if (!leadsTextInfoEnabled() || !isVoipmsConfigured()) {
     return NextResponse.json({ error: "texts_off", message: TEXTS_OFF_MESSAGE }, { status: 503, headers: noStore });
@@ -121,15 +171,6 @@ export async function POST(req: NextRequest) {
       { error: "too_soon", sentAt: lead.info_text_sent_at, message: "Already sent in the last 24 hours." },
       { status: 409, headers: noStore },
     );
-  }
-
-  const locale: InfoTextLocale = isInfoLocale(body.locale) ? body.locale : "en";
-  const message = leadInfoMessage(locale, infoTextPrices(demoLink(), pricingLink()), interest, body.caller);
-  const segments = smsSegments(message);
-  const maxSegments = infoTextMaxSegments(interest);
-  if (segments.encoding !== "gsm7" || segments.segments > maxSegments) {
-    console.error("[leads] text-info message is too long", locale, interest, segments);
-    return NextResponse.json({ error: "text_failed" }, { status: 500, headers: noStore });
   }
 
   const results: InfoTextRecipientResult[] = [];
@@ -200,7 +241,18 @@ export async function POST(req: NextRequest) {
   const note = consentNote(caller);
   const base = typeof body.notes === "string" ? body.notes : lead.notes;
   const sentNumbers = sentResults.map((r) => r.to);
-  const notes = appendInfoTextNote(base, infoTextNoteLine(at, locale, caller, interest, sentNumbers));
+  if (wasEdited) {
+    console.info("[leads] text-info edited", id, interest, locale, {
+      chars: message.length,
+      segments: messageSegments.segments,
+      encoding: messageSegments.encoding,
+      stopAppended,
+    });
+  }
+  const notes = appendInfoTextNote(
+    base,
+    infoTextNoteLine(at, locale, caller, interest, sentNumbers, wasEdited ? message : undefined),
+  );
   const updated = await dbUpdate<Lead>("call_list", `id=eq.${id}&select=${LEAD_COLUMNS}`, {
     consent_text_at: at,
     consent_note: note,
@@ -217,6 +269,8 @@ export async function POST(req: NextRequest) {
       lead: updated[0] ?? { ...lead, consent_text_at: at, consent_note: note, info_text_sent_at: at, notes, updated_at: at },
       sid,
       results,
+      edited: wasEdited,
+      sentMessage: message,
     },
     { headers: noStore },
   );

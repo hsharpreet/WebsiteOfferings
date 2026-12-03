@@ -1,5 +1,9 @@
 import type { LeadListBucket, LeadListFilter } from "@/lib/leads/list-filter";
-import type { InfoTextInterest, InfoTextRecipientStatus } from "@/lib/leads/text-info";
+import {
+  INFO_TEXT_MAX_CHARS,
+  type InfoTextInterest,
+  type InfoTextRecipientStatus,
+} from "@/lib/leads/text-info";
 import type { Locale } from "@/lib/i18n/types";
 
 /** Words for the /leads call-list chips and the note shown when a save moves a card. */
@@ -28,7 +32,17 @@ export interface LeadsListCopy {
   textResultStatus: Record<InfoTextRecipientStatus, string>;
   textInterest: string;
   textInterests: Record<InfoTextInterest, string>;
-  textPreviewMeta: (chars: number, segments: number) => string;
+  textMessageLabel: string;
+  textEdit: string;
+  textDoneEditing: string;
+  textReset: string;
+  textEditedBadge: string;
+  textClickToEdit: string;
+  textStopAutoNote: string;
+  textEmpty: string;
+  textTooLong: (chars: number, maxChars: number) => string;
+  textTooManySegments: (segments: number, maxSegments: number, encoding: "gsm7" | "ucs2") => string;
+  textPreviewMeta: (chars: number, segments: number, encoding?: "gsm7" | "ucs2") => string;
   textSend: string;
   textSending: string;
   textSent: (when: string) => string;
@@ -87,7 +101,19 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
       ai: "AI receptionist",
       all: "All",
     },
-    textPreviewMeta: (chars, segments) => `${chars} chars · ${segments} ${segments === 1 ? "segment" : "segments"}`,
+    textMessageLabel: "Message to send",
+    textEdit: "Edit",
+    textDoneEditing: "Done",
+    textReset: "Reset to standard text",
+    textEditedBadge: "Edited",
+    textClickToEdit: "Click to edit",
+    textStopAutoNote: "The opt-out line will be added automatically when sent.",
+    textEmpty: "Message cannot be empty.",
+    textTooLong: (chars, maxChars) => `${chars}/${maxChars} chars — shorten to ${maxChars} characters or fewer.`,
+    textTooManySegments: (segments, maxSegments, encoding) =>
+      `${segments} segments (${encoding === "ucs2" ? "Unicode" : "GSM-7"}) — max is ${maxSegments} segments.`,
+    textPreviewMeta: (chars, segments, encoding) =>
+      `${chars}/${INFO_TEXT_MAX_CHARS} chars · ${segments} ${segments === 1 ? "segment" : "segments"}${encoding ? ` (${encoding === "ucs2" ? "Unicode" : "GSM-7"})` : ""}`,
     textSend: "Text them the info",
     textSending: "Sending…",
     textSent: (when) => `Sent ✓ ${when}`,
@@ -142,7 +168,19 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
       ai: "Réceptionniste IA",
       all: "Tout",
     },
-    textPreviewMeta: (chars, segments) => `${chars} car. · ${segments} ${segments === 1 ? "segment" : "segments"}`,
+    textMessageLabel: "Message à envoyer",
+    textEdit: "Modifier",
+    textDoneEditing: "Terminer",
+    textReset: "Rétablir le texte standard",
+    textEditedBadge: "Modifié",
+    textClickToEdit: "Cliquer pour modifier",
+    textStopAutoNote: "La mention STOP sera ajoutée automatiquement à l'envoi.",
+    textEmpty: "Le message ne peut pas être vide.",
+    textTooLong: (chars, maxChars) => `${chars}/${maxChars} car. — raccourcissez à ${maxChars} caractères ou moins.`,
+    textTooManySegments: (segments, maxSegments, encoding) =>
+      `${segments} segments (${encoding === "ucs2" ? "Unicode" : "GSM-7"}) — maximum ${maxSegments} segments.`,
+    textPreviewMeta: (chars, segments, encoding) =>
+      `${chars}/${INFO_TEXT_MAX_CHARS} car. · ${segments} ${segments === 1 ? "segment" : "segments"}${encoding ? ` (${encoding === "ucs2" ? "Unicode" : "GSM-7"})` : ""}`,
     textSend: "Leur texter l'info",
     textSending: "Envoi…",
     textSent: (when) => `Envoyé ✓ ${when}`,
@@ -202,7 +240,19 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
       ai: "Recepcionista IA",
       all: "Todo",
     },
-    textPreviewMeta: (chars, segments) => `${chars} car. · ${segments} ${segments === 1 ? "segmento" : "segmentos"}`,
+    textMessageLabel: "Mensaje a enviar",
+    textEdit: "Editar",
+    textDoneEditing: "Listo",
+    textReset: "Restablecer texto estándar",
+    textEditedBadge: "Editado",
+    textClickToEdit: "Haz clic para editar",
+    textStopAutoNote: "La línea STOP se añadirá automáticamente al enviar.",
+    textEmpty: "El mensaje no puede estar vacío.",
+    textTooLong: (chars, maxChars) => `${chars}/${maxChars} car. — acorte a ${maxChars} caracteres o menos.`,
+    textTooManySegments: (segments, maxSegments, encoding) =>
+      `${segments} segmentos (${encoding === "ucs2" ? "Unicode" : "GSM-7"}) — máximo ${maxSegments} segmentos.`,
+    textPreviewMeta: (chars, segments, encoding) =>
+      `${chars}/${INFO_TEXT_MAX_CHARS} car. · ${segments} ${segments === 1 ? "segmento" : "segmentos"}${encoding ? ` (${encoding === "ucs2" ? "Unicode" : "GSM-7"})` : ""}`,
     textSend: "Enviarles la info por texto",
     textSending: "Enviando…",
     textSent: (when) => `Enviado ✓ ${when}`,

@@ -40,7 +40,7 @@ function lead(over: Partial<Lead> & { id: string; name: string; status: LeadStat
 }
 
 let rows: Lead[] = [];
-let textPosts: { id?: string; consent?: boolean; to?: string[]; locale?: string; interest?: string; caller?: string }[] = [];
+let textPosts: { id?: string; consent?: boolean; to?: string[]; locale?: string; interest?: string; caller?: string; message?: string }[] = [];
 let textFail: { status: number; body: unknown } | null = null;
 let textSuccessResults: { to: string; display: string; status: string; sid?: string; error?: string }[] | null = null;
 let textGate: Promise<void> | null = null;
@@ -64,7 +64,7 @@ beforeEach(() => {
       return json({ available: true, paused: false, count: 0, updatedAt: null, updatedBy: null });
     }
     if (path.includes("/api/leads/text-info")) {
-      const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; to?: string[]; locale?: string; interest?: string; caller?: string };
+      const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; to?: string[]; locale?: string; interest?: string; caller?: string; message?: string };
       textPosts.push(body);
       if (textGate) await textGate;
       if (textFail) return json(textFail.body, textFail.status);
@@ -701,6 +701,111 @@ describe("text them the info", () => {
     expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("Can't get texts");
     expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("(587) 555-0144");
     expect(card.querySelector("[data-role=send-results]")?.textContent).toContain("Sent ✓");
+  });
+
+  it("shows the message frozen by default, unlocks on click or Edit, updates live GSM-7/Unicode counts, resets cleanly, and sends edited copy", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    await shown();
+    const card = openFirstCard();
+    openSmsBox(card);
+
+    // Frozen by default: read-only preview block present, no editable textarea yet.
+    const frozen = card.querySelector("[data-role=text-preview]") as HTMLElement;
+    expect(frozen).toBeTruthy();
+    expect(frozen.getAttribute("data-state")).toBe("frozen");
+    expect(card.querySelector("[data-field=text-message]")).toBeNull();
+    expect(card.querySelector("[data-action=edit-text]")?.textContent).toBe("Edit");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("GSM-7");
+
+    // Click directly on the frozen text -> unlocks into editable textarea + Reset button.
+    act(() => {
+      frozen.click();
+    });
+    const editor = card.querySelector("[data-field=text-message]") as HTMLTextAreaElement;
+    expect(editor).toBeTruthy();
+    expect(card.querySelector("[data-role=text-preview]")).toBeNull();
+    expect(card.querySelector("[data-action=reset-text]")?.textContent).toBe("Reset to standard text");
+
+    // Typing a Unicode emoji switches live counter to Unicode; removing STOP shows auto-append note.
+    setTextarea(editor, "Hi Sam 👋 check bookfront.ca/demos");
+    expect(card.querySelector("[data-role=text-edited-badge]")?.textContent).toBe("Edited");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("Unicode");
+    expect(card.querySelector("[data-role=text-stop-note]")?.textContent).toContain("opt-out line");
+
+    // Exceeding 4 Unicode segments disables Send and shows an error.
+    act(() => {
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+    setTextarea(editor, `Hi 👋 ${"a".repeat(250)} Reply STOP to opt out.`);
+    expect(card.querySelector("[data-role=text-message-error]")?.textContent).toContain("max is 4 segments");
+    expect(textButton(card).disabled).toBe(true);
+
+    // Reset to standard text restores standard copy and returns to frozen state.
+    act(() => {
+      (card.querySelector("[data-action=reset-text]") as HTMLButtonElement).click();
+    });
+    expect(card.querySelector("[data-field=text-message]")).toBeNull();
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Hi, it's Kimmi from Bookfront.");
+    expect(card.querySelector("[data-role=text-edited-badge]")).toBeNull();
+    expect(textButton(card).disabled).toBe(false);
+
+    // Click Edit button, customize text, and send -> posts edited message.
+    act(() => {
+      (card.querySelector("[data-action=edit-text]") as HTMLButtonElement).click();
+    });
+    const editor2 = card.querySelector("[data-field=text-message]") as HTMLTextAreaElement;
+    setTextarea(editor2, "Hi Sam, great chatting! See bookfront.ca/demos Reply STOP to opt out.");
+    await act(async () => {
+      textButton(card).click();
+    });
+    for (let i = 0; i < 8; i += 1) {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+    expect(textPosts[0]?.message).toBe("Hi Sam, great chatting! See bookfront.ca/demos Reply STOP to opt out.");
+  });
+
+  it("omits message when unedited and localizes Edit/Reset labels in FR and ES", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
+    const seen: Record<string, string> = {};
+    for (const locale of ["fr", "es"] as const) {
+      localStorage.setItem("bookfront_locale", locale);
+      await shown();
+      const card = openFirstCard();
+      openSmsBox(card);
+      const editLabel = card.querySelector("[data-action=edit-text]")?.textContent ?? "";
+      act(() => {
+        (card.querySelector("[data-action=edit-text]") as HTMLButtonElement).click();
+      });
+      const resetLabel = card.querySelector("[data-action=reset-text]")?.textContent ?? "";
+      const doneLabel = card.querySelector("[data-action=done-edit-text]")?.textContent ?? "";
+      seen[locale] = `${editLabel} | ${resetLabel} | ${doneLabel}`;
+      act(() => {
+        root.unmount();
+      });
+      root = createRoot(container);
+    }
+    expect(seen.fr).toBe("Modifier | Rétablir le texte standard | Terminer");
+    expect(seen.es).toBe("Editar | Restablecer texto estándar | Listo");
+
+    // Unedited send omits `message` so server uses standard text.
+    localStorage.setItem("bookfront_locale", "en");
+    await shown();
+    const card = openFirstCard();
+    openSmsBox(card);
+    act(() => {
+      (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+    });
+    await act(async () => {
+      textButton(card).click();
+    });
+    for (let i = 0; i < 8; i += 1) {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+    expect(textPosts[0]).not.toHaveProperty("message");
   });
 });
 

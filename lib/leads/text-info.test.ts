@@ -7,6 +7,7 @@ import {
   DEFAULT_CALLER_NAME,
   DEFAULT_INFO_TEXT_INTEREST,
   INFO_TEXT_INTERESTS,
+  INFO_TEXT_MAX_CHARS,
   INFO_TEXT_MAX_SEGMENTS,
   INFO_TEXT_SINGLE_MAX_SEGMENTS,
   MAX_INFO_TEXT_NUMBERS,
@@ -15,12 +16,15 @@ import {
   TEXTS_OFF_MESSAGE,
   appendInfoTextNote,
   consentNote,
+  ensureInfoTextOptOut,
   formatLeadPhone,
   formatPromoEnds,
+  hasInfoTextOptOut,
   infoTextCaller,
   infoTextDemoLink,
   infoTextMaxSegments,
   infoTextNoteLine,
+  infoTextOptOutLine,
   infoTextPrices,
   infoTextPricingLink,
   infoTextSegments,
@@ -29,6 +33,7 @@ import {
   leadsTextInfoEnabled,
   normaliseLeadPhone,
   parseLeadPhones,
+  validateCustomInfoText,
   voipmsCannotText,
   voipmsTimedOut,
   type InfoTextInterest,
@@ -334,5 +339,90 @@ describe("lead info text", () => {
   it("supports every interest value cleanly", () => {
     const interests: InfoTextInterest[] = ["website", "booking", "ai", "all"];
     expect(interests).toEqual([...INFO_TEXT_INTERESTS]);
+  });
+
+  it("enforces STOP opt-out line and 1–600 char / 4-segment (GSM-7 & Unicode) limits on edited messages", () => {
+    expect(INFO_TEXT_MAX_CHARS).toBe(600);
+    expect(infoTextOptOutLine("en")).toBe("Reply STOP to opt out.");
+    expect(infoTextOptOutLine("fr")).toBe("Repondez STOP pour vous desabonner.");
+    expect(infoTextOptOutLine("es")).toBe("Responda STOP para cancelar.");
+
+    // Standard messages already pass STOP detection across every interest & locale.
+    const prices = infoTextPrices(LINK, PRICING_LINK);
+    for (const interest of INFO_TEXT_INTERESTS) {
+      for (const locale of ["en", "fr", "es"] as InfoTextLocale[]) {
+        const standard = leadInfoMessage(locale, prices, interest);
+        expect(hasInfoTextOptOut(standard), `${interest}/${locale}`).toBe(true);
+        expect(ensureInfoTextOptOut(standard, locale)).toEqual({ text: standard, appended: false });
+      }
+    }
+
+    // Unrelated "stop by" does NOT satisfy opt-out; localized STOP line is appended cleanly.
+    expect(hasInfoTextOptOut("Hi Sam, stop by bookfront.ca/demos")).toBe(false);
+    expect(ensureInfoTextOptOut("Hi Sam, stop by bookfront.ca/demos", "en")).toEqual({
+      text: "Hi Sam, stop by bookfront.ca/demos Reply STOP to opt out.",
+      appended: true,
+    });
+    expect(ensureInfoTextOptOut("Bonjour Sam, voir bookfront.ca/demos", "fr")).toEqual({
+      text: "Bonjour Sam, voir bookfront.ca/demos Repondez STOP pour vous desabonner.",
+      appended: true,
+    });
+    expect(ensureInfoTextOptOut("Hola Sam, mira bookfront.ca/demos", "es")).toEqual({
+      text: "Hola Sam, mira bookfront.ca/demos Responda STOP para cancelar.",
+      appended: true,
+    });
+
+    // Empty / whitespace rejected.
+    expect(validateCustomInfoText("   \n\t ", "en")).toMatchObject({ ok: false, error: "bad_message" });
+
+    // Valid edited GSM-7 text within 600 chars & 4 segments passes.
+    const validGsm = validateCustomInfoText("  Hi Sam, great speaking with you! bookfront.ca/demos  ", "en");
+    expect(validGsm).toMatchObject({
+      ok: true,
+      text: "Hi Sam, great speaking with you! bookfront.ca/demos Reply STOP to opt out.",
+      stopAppended: true,
+      segments: { encoding: "gsm7", segments: 1 },
+    });
+
+    // Over 600 chars rejected (even when STOP appended pushes it over 600).
+    const tooLong = validateCustomInfoText("a".repeat(590), "en");
+    expect(tooLong).toMatchObject({ ok: false, error: "message_too_long", stopAppended: true });
+
+    // Exactly 600 GSM-7 chars (with STOP included) fits 4 segments and passes.
+    const exact600Body = `${"a".repeat(577)} Reply STOP to opt out.`;
+    expect(exact600Body.length).toBe(600);
+    expect(validateCustomInfoText(exact600Body, "en")).toMatchObject({
+      ok: true,
+      chars: 600,
+      segments: { encoding: "gsm7", segments: 4 },
+      stopAppended: false,
+    });
+
+    // Unicode (UCS-2): 4 segments max = 268 UTF-16 code units; <= 268 passes, > 268 fails with message_too_many_segments.
+    const validUnicode = validateCustomInfoText("Hi Sam 👋 check bookfront.ca/demos Reply STOP to opt out.", "en");
+    expect(validUnicode).toMatchObject({
+      ok: true,
+      segments: { encoding: "ucs2", segments: 1 },
+      stopAppended: false,
+    });
+    const tooManyUnicode = validateCustomInfoText(`Hi 👋 ${"a".repeat(250)} Reply STOP to opt out.`, "en");
+    expect(tooManyUnicode).toMatchObject({
+      ok: false,
+      error: "message_too_many_segments",
+      segments: { encoding: "ucs2", segments: 5 },
+    });
+
+    // Note line records (edited) and exact sent copy when edited, unchanged when unedited.
+    const editedNote = infoTextNoteLine(
+      "2026-12-03T18:00:00.000Z",
+      "en",
+      "Kimmi",
+      "website",
+      ["+14035550199"],
+      "Hi Sam,\nbookfront.ca/demos Reply STOP to opt out.",
+    );
+    expect(editedNote).toBe(
+      "2026-12-03T18:00:00.000Z Info text sent (edited): website to (403) 555-0199 (verbal yes, Kimmi) [en]. Text: Hi Sam, bookfront.ca/demos Reply STOP to opt out.",
+    );
   });
 });

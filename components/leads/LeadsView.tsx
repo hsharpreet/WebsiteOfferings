@@ -9,6 +9,8 @@ import {
   DEFAULT_CALLER_NAME,
   DEFAULT_INFO_TEXT_INTEREST,
   INFO_TEXT_INTERESTS,
+  INFO_TEXT_MAX_CHARS,
+  INFO_TEXT_MAX_SEGMENTS,
   MAX_INFO_TEXT_NUMBERS,
   infoTextDemoLink,
   infoTextPrices,
@@ -16,6 +18,7 @@ import {
   infoTextSegments,
   leadInfoMessage,
   parseLeadPhones,
+  validateCustomInfoText,
   type InfoTextInterest,
   type InfoTextLocale,
   type InfoTextRecipientResult,
@@ -250,7 +253,11 @@ function Login({ onDone }: { onDone: () => void }) {
 export { DEFAULT_CALLER_NAME } from "@/lib/leads/text-info";
 const CALLER_KEY = "bookfront_leads_caller";
 
-function textErrorLine(code: string, copy: LeadsListCopy): string {
+function textErrorLine(
+  code: string,
+  copy: LeadsListCopy,
+  detail?: { chars?: number; segments?: number; encoding?: "gsm7" | "ucs2" },
+): string {
   if (code === "texts_off") return copy.textOff;
   if (code === "not_sms") return copy.textLandline;
   if (code === "sms_timeout") return copy.textTimeout;
@@ -258,6 +265,15 @@ function textErrorLine(code: string, copy: LeadsListCopy): string {
   if (code === "no_call") return copy.textNoCall;
   if (code === "too_soon") return copy.textTooSoon;
   if (code === "too_many_numbers") return copy.textTooManyNumbers(MAX_INFO_TEXT_NUMBERS);
+  if (code === "bad_message") return copy.textEmpty;
+  if (code === "message_too_long") return copy.textTooLong(detail?.chars ?? INFO_TEXT_MAX_CHARS + 1, INFO_TEXT_MAX_CHARS);
+  if (code === "message_too_many_segments") {
+    return copy.textTooManySegments(
+      detail?.segments ?? INFO_TEXT_MAX_SEGMENTS + 1,
+      INFO_TEXT_MAX_SEGMENTS,
+      detail?.encoding ?? "gsm7",
+    );
+  }
   return copy.textFailed;
 }
 
@@ -270,6 +286,9 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
   const [interest, setInterest] = useState<InfoTextInterest>(DEFAULT_INFO_TEXT_INTEREST);
   const [textLocale, setTextLocale] = useState<InfoTextLocale>(locale);
   const [callerName, setCallerName] = useState(DEFAULT_CALLER_NAME);
+  const [editingText, setEditingText] = useState(false);
+  const [customMessage, setCustomMessage] = useState<string | null>(null);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
   const [sending, setSending] = useState(false);
   const sendingRef = useRef(false);
   const [error, setError] = useState("");
@@ -277,13 +296,53 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
   const tooSoon = infoTextTooSoon(lead.info_text_sent_at);
   const parsedPhones = useMemo(() => parseLeadPhones(toInput, MAX_INFO_TEXT_NUMBERS), [toInput]);
   const hasValidPhones = parsedPhones.valid.length > 0 && parsedPhones.invalid.length === 0 && !parsedPhones.tooMany;
-  const canSend = saidYes && hasValidPhones && !tooSoon && !sending && lead.status !== "do_not_call";
 
-  const previewText = useMemo(
+  const standardText = useMemo(
     () => leadInfoMessage(textLocale, infoTextPrices(infoTextDemoLink(), infoTextPricingLink()), interest, callerName),
     [textLocale, interest, callerName],
   );
-  const previewMeta = useMemo(() => infoTextSegments(previewText), [previewText]);
+  const activeText = customMessage ?? standardText;
+  const isEdited = customMessage !== null && customMessage.trim() !== standardText;
+  const customCheck = useMemo(
+    () => (customMessage !== null ? validateCustomInfoText(customMessage, textLocale) : null),
+    [customMessage, textLocale],
+  );
+  const standardSegments = useMemo(() => infoTextSegments(standardText), [standardText]);
+  const displayChars = customCheck ? customCheck.chars : standardText.length;
+  const displaySegments = customCheck ? customCheck.segments : standardSegments;
+  const messageValid = customCheck ? customCheck.ok : true;
+  const messageError = customCheck && !customCheck.ok
+    ? customCheck.error === "bad_message"
+      ? copy.textEmpty
+      : customCheck.error === "message_too_long"
+        ? copy.textTooLong(customCheck.chars, INFO_TEXT_MAX_CHARS)
+        : copy.textTooManySegments(customCheck.segments.segments, INFO_TEXT_MAX_SEGMENTS, customCheck.segments.encoding)
+    : "";
+
+  const canSend = saidYes && hasValidPhones && messageValid && !tooSoon && !sending && lead.status !== "do_not_call";
+
+  const startEditing = () => {
+    setEditingText(true);
+    setError("");
+  };
+
+  const stopEditing = () => {
+    setEditingText(false);
+    if (customMessage !== null && customMessage.trim() === standardText) {
+      setCustomMessage(null);
+    }
+  };
+
+  const resetToStandard = () => {
+    setCustomMessage(null);
+    setEditingText(false);
+    setError("");
+  };
+
+  useEffect(() => {
+    if (!editingText) return;
+    editorRef.current?.focus();
+  }, [editingText]);
 
   useEffect(() => {
     try {
@@ -303,33 +362,46 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
     setError("");
     setSendResults([]);
     try {
+      const payload: Record<string, unknown> = {
+        id: lead.id,
+        consent: true,
+        to: parsedPhones.valid.map((p) => p.e164),
+        locale: textLocale,
+        interest,
+        caller: callerName,
+        notes,
+      };
+      if (isEdited && customMessage !== null) {
+        payload.message = customMessage;
+      }
       const res = await fetch("/api/leads/text-info", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: lead.id,
-          consent: true,
-          to: parsedPhones.valid.map((p) => p.e164),
-          locale: textLocale,
-          interest,
-          caller: callerName,
-          notes,
-        }),
+        body: JSON.stringify(payload),
       });
       const body = (await res.json().catch(() => ({}))) as {
         error?: string;
+        chars?: number;
+        segments?: number;
+        encoding?: "gsm7" | "ucs2";
         lead?: Lead;
         results?: InfoTextRecipientResult[];
+        sentMessage?: string;
+        edited?: boolean;
       };
       if (Array.isArray(body.results)) setSendResults(body.results);
       if (!res.ok || !body.lead) {
         const errorCode = body.error || (res.status === 504 ? "sms_timeout" : "");
-        setError(textErrorLine(errorCode, copy));
+        setError(textErrorLine(errorCode, copy, body));
         return;
       }
       onNotes(body.lead.notes);
       onSaved(body.lead);
       setSaidYes(false);
+      setEditingText(false);
+      if (body.edited && typeof body.sentMessage === "string") {
+        setCustomMessage(body.sentMessage);
+      }
     } catch {
       setError(copy.textFailed);
     } finally {
@@ -417,11 +489,112 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
               </ul>
             )}
           </div>
-          <div className="leads-text-preview" aria-live="polite">
-            <p className="leads-text-preview-body" data-role="text-preview">{previewText}</p>
-            <p className="leads-text-preview-meta" data-role="text-segments">
-              {copy.textPreviewMeta(previewMeta.units, previewMeta.segments)}
+          <div className={`leads-text-preview${editingText ? " is-editing" : " is-frozen"}${isEdited ? " is-edited" : ""}`}>
+            <div className="leads-text-preview-head">
+              <span className="leads-text-preview-title">
+                <span className="intake-label">{copy.textMessageLabel}</span>
+                {isEdited && (
+                  <span className="leads-text-edited-pill" data-role="text-edited-badge">
+                    {copy.textEditedBadge}
+                  </span>
+                )}
+              </span>
+              <span className="leads-text-preview-actions">
+                {editingText ? (
+                  <>
+                    <button
+                      type="button"
+                      className="leads-text-action"
+                      data-action="reset-text"
+                      onClick={resetToStandard}
+                    >
+                      {copy.textReset}
+                    </button>
+                    <button
+                      type="button"
+                      className="leads-text-action is-primary"
+                      data-action="done-edit-text"
+                      onClick={stopEditing}
+                    >
+                      {copy.textDoneEditing}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {isEdited && (
+                      <button
+                        type="button"
+                        className="leads-text-action"
+                        data-action="reset-text"
+                        onClick={resetToStandard}
+                      >
+                        {copy.textReset}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="leads-text-action"
+                      data-action="edit-text"
+                      onClick={startEditing}
+                    >
+                      {copy.textEdit}
+                    </button>
+                  </>
+                )}
+              </span>
+            </div>
+            {editingText ? (
+              <textarea
+                ref={editorRef}
+                className="intake-input leads-text-editor"
+                data-field="text-message"
+                data-state="editing"
+                aria-label={copy.textMessageLabel}
+                aria-invalid={!messageValid}
+                rows={6}
+                value={activeText}
+                onChange={(e) => {
+                  setCustomMessage(e.target.value);
+                  setError("");
+                }}
+              />
+            ) : (
+              <p
+                className="leads-text-preview-body"
+                data-role="text-preview"
+                data-state="frozen"
+                role="button"
+                tabIndex={0}
+                title={copy.textClickToEdit}
+                aria-label={`${copy.textMessageLabel} — ${copy.textClickToEdit}`}
+                onClick={startEditing}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    startEditing();
+                  }
+                }}
+              >
+                {activeText}
+              </p>
+            )}
+            <p
+              className={`leads-text-preview-meta${!messageValid ? " is-over" : ""}`}
+              data-role="text-segments"
+              aria-live="polite"
+            >
+              {copy.textPreviewMeta(displayChars, displaySegments.segments, displaySegments.encoding)}
             </p>
+            {customCheck?.stopAppended && customCheck.ok && (
+              <p className="leads-text-preview-note" data-role="text-stop-note">
+                {copy.textStopAutoNote}
+              </p>
+            )}
+            {messageError && (
+              <p className="leads-text-preview-error" data-role="text-message-error" role="alert">
+                {messageError}
+              </p>
+            )}
           </div>
           <div className="leads-text-tools">
             <label className="intake-field">

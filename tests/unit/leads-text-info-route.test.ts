@@ -453,4 +453,131 @@ describe("POST /api/leads/text-info", () => {
     expect(three.status).toBe(200);
     expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(3);
   });
+
+  it("sends edited message as-is when STOP line is present, logs edit, and records edited text in lead notes", async () => {
+    const infoSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    try {
+      const custom = "  Hi Sam, great chatting! Here is our site: bookfront.ca/demos Reply STOP to opt out.  ";
+      const res = await POST(
+        request({
+          id: ID,
+          consent: true,
+          locale: "en",
+          interest: "website",
+          caller: "Kimmi",
+          notes: "Spoke to Sam.",
+          message: custom,
+        }),
+      );
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { edited: boolean; sentMessage: string; results: { status: string }[] };
+      expect(body.edited).toBe(true);
+      expect(body.sentMessage).toBe("Hi Sam, great chatting! Here is our site: bookfront.ca/demos Reply STOP to opt out.");
+      expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(1);
+      expect(mocks.sendSmsVoipms.mock.calls[0][1]).toBe(body.sentMessage);
+
+      expect(infoSpy).toHaveBeenCalledWith(
+        "[leads] text-info edited",
+        ID,
+        "website",
+        "en",
+        expect.objectContaining({ encoding: "gsm7", segments: 1, stopAppended: false }),
+      );
+
+      const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
+      expect(patch.notes).toContain("Spoke to Sam.");
+      expect(patch.notes).toContain("Info text sent (edited): website to (403) 555-0199 (verbal yes, Kimmi) [en].");
+      expect(patch.notes).toContain("Text: Hi Sam, great chatting! Here is our site: bookfront.ca/demos Reply STOP to opt out.");
+    } finally {
+      infoSpy.mockRestore();
+    }
+  });
+
+  it("appends the localized STOP opt-out line server-side if an edited message removed it", async () => {
+    const cases = [
+      { locale: "en", draft: "Hi Sam, check out bookfront.ca/demos", expectedEnd: "Reply STOP to opt out." },
+      { locale: "fr", draft: "Bonjour Sam, voici bookfront.ca/demos", expectedEnd: "Repondez STOP pour vous desabonner." },
+      { locale: "es", draft: "Hola Sam, mira bookfront.ca/demos", expectedEnd: "Responda STOP para cancelar." },
+    ] as const;
+
+    for (const c of cases) {
+      mocks.sendSmsVoipms.mockClear();
+      mocks.dbUpdate.mockClear();
+      const res = await POST(
+        request({
+          id: ID,
+          consent: true,
+          locale: c.locale,
+          caller: "Kimmi",
+          message: c.draft,
+        }),
+      );
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { edited: boolean; sentMessage: string };
+      expect(body.edited).toBe(true);
+      expect(body.sentMessage).toBe(`${c.draft} ${c.expectedEnd}`);
+      expect(mocks.sendSmsVoipms.mock.calls[0][1]).toBe(`${c.draft} ${c.expectedEnd}`);
+    }
+  });
+
+  it("rejects empty, >600 char, and >4 segment edited messages with 400 without touching the DB or sending", async () => {
+    const empty = await POST(request({ id: ID, consent: true, message: "   " }));
+    expect(empty.status).toBe(400);
+    expect(await empty.json()).toEqual({ error: "bad_message" });
+
+    const nonString = await POST(request({ id: ID, consent: true, message: 12345 }));
+    expect(nonString.status).toBe(400);
+    expect(await nonString.json()).toEqual({ error: "bad_message" });
+
+    const tooLong = await POST(request({ id: ID, consent: true, message: `${"a".repeat(590)} Reply STOP to opt out.` }));
+    expect(tooLong.status).toBe(400);
+    expect(await tooLong.json()).toMatchObject({ error: "message_too_long", maxChars: 600 });
+
+    const tooLongAfterStop = await POST(request({ id: ID, consent: true, message: "a".repeat(585) }));
+    expect(tooLongAfterStop.status).toBe(400);
+    expect(await tooLongAfterStop.json()).toMatchObject({ error: "message_too_long", maxChars: 600 });
+
+    // Unicode message <= 600 chars but 5 UCS-2 segments (> 4) is rejected.
+    const tooManyUnicodeSegs = await POST(
+      request({ id: ID, consent: true, message: `Hi 👋 ${"a".repeat(250)} Reply STOP to opt out.` }),
+    );
+    expect(tooManyUnicodeSegs.status).toBe(400);
+    expect(await tooManyUnicodeSegs.json()).toMatchObject({
+      error: "message_too_many_segments",
+      maxSegments: 4,
+      encoding: "ucs2",
+    });
+
+    expect(mocks.dbSelect).not.toHaveBeenCalled();
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+    expect(mocks.dbUpdate).not.toHaveBeenCalled();
+  });
+
+  it("keeps every existing guard active when sending an edited message", async () => {
+    const custom = "Hi Sam, check bookfront.ca/demos Reply STOP to opt out.";
+
+    // Admin switch off blocks edited message too.
+    textInfoSwitchRow = [{ value: false, updated_at: "2026-12-03T18:00:00.000Z", updated_by: "admin portal" }];
+    const blockedSwitch = await POST(request({ id: ID, consent: true, message: custom }));
+    expect(blockedSwitch.status).toBe(503);
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+
+    // Restore switch; do-not-call still blocks edited message.
+    textInfoSwitchRow = [{ value: true, updated_at: "2026-12-03T18:00:00.000Z", updated_by: "admin portal" }];
+    mocks.dbSelect.mockImplementation(async (table: string) =>
+      table === "app_settings" ? textInfoSwitchRow : [lead({ status: "do_not_call" })],
+    );
+    const blockedDnc = await POST(request({ id: ID, consent: true, message: custom }));
+    expect(blockedDnc.status).toBe(409);
+    expect((await blockedDnc.json()).error).toBe("no_call");
+
+    // 24-hour lock still blocks edited message.
+    mocks.dbSelect.mockImplementation(async (table: string) =>
+      table === "app_settings" ? textInfoSwitchRow : [lead({ info_text_sent_at: new Date().toISOString() })],
+    );
+    const blocked24h = await POST(request({ id: ID, consent: true, message: custom }));
+    expect(blocked24h.status).toBe(409);
+    expect((await blocked24h.json()).error).toBe("too_soon");
+    expect(mocks.sendSmsVoipms).not.toHaveBeenCalled();
+  });
 });

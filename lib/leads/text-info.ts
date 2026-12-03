@@ -14,6 +14,8 @@ export const DEFAULT_CALLER_NAME = "Kimmi";
 export const INFO_TEXT_MAX_SEGMENTS = 4;
 /** 2 concatenated GSM-7 segments (306 septets) hard cap for single-plan tailored texts. */
 export const INFO_TEXT_SINGLE_MAX_SEGMENTS = 2;
+/** Maximum characters allowed for an edited info text (after trimming and STOP enforcement). */
+export const INFO_TEXT_MAX_CHARS = 600;
 /** Maximum recipients allowed in a single "Send SMS" click on /leads. */
 export const MAX_INFO_TEXT_NUMBERS = 3;
 
@@ -476,8 +478,92 @@ export function infoTextNoteLine(
   caller: string,
   interest: InfoTextInterest = DEFAULT_INFO_TEXT_INTEREST,
   recipients: string[] = [],
+  editedText?: string,
 ): string {
   const cleaned = cleanCaller(caller);
   const numbers = recipients.length > 0 ? ` to ${recipients.map(formatLeadPhone).join(", ")}` : "";
+  if (editedText !== undefined) {
+    const oneLine = editedText.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+    return `${atIso} Info text sent (edited): ${interest}${numbers} (verbal yes, ${cleaned}) [${locale}]. Text: ${oneLine}`;
+  }
   return `${atIso} Info text sent: ${interest}${numbers} (verbal yes, ${cleaned}) [${locale}].`;
+}
+
+/** Standard localized opt-out line enforced on every outgoing info text. */
+export function infoTextOptOutLine(locale: InfoTextLocale): string {
+  if (locale === "fr") return "Repondez STOP pour vous desabonner.";
+  if (locale === "es") return "Responda STOP para cancelar.";
+  return "Reply STOP to opt out.";
+}
+
+/**
+ * True when the message already contains a clear STOP opt-out instruction (EN/FR/ES).
+ * Requires an opt-out verb or opt-out phrase alongside STOP so unrelated words like
+ * "stop by" do not bypass opt-out enforcement.
+ */
+export function hasInfoTextOptOut(body: string): boolean {
+  const normalized = body.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return (
+    /\b(?:reply|text|send|repondez|responda|envoyer|envie)\s+stop\b/i.test(normalized) ||
+    /\bstop\b.{0,24}\b(?:opt[\s-]*out|unsub(?:scribe)?|desabonner|cancelar)\b/i.test(normalized)
+  );
+}
+
+/**
+ * Ensures an info text carries a STOP opt-out line.
+ * Trims surrounding whitespace; appends the localized opt-out line if missing.
+ */
+export function ensureInfoTextOptOut(body: string, locale: InfoTextLocale): { text: string; appended: boolean } {
+  const trimmed = body.trim();
+  if (!trimmed) return { text: "", appended: false };
+  if (hasInfoTextOptOut(trimmed)) return { text: trimmed, appended: false };
+  return { text: `${trimmed} ${infoTextOptOutLine(locale)}`, appended: true };
+}
+
+export type CustomInfoTextError = "bad_message" | "message_too_long" | "message_too_many_segments";
+
+export type ValidateCustomInfoTextResult =
+  | {
+      ok: true;
+      text: string;
+      chars: number;
+      segments: InfoTextSegmentCount;
+      stopAppended: boolean;
+    }
+  | {
+      ok: false;
+      error: CustomInfoTextError;
+      chars: number;
+      segments: InfoTextSegmentCount;
+      stopAppended: boolean;
+    };
+
+/**
+ * Validates an edited info text: trimmed, 1–600 chars, max 4 SMS segments (GSM-7 or Unicode),
+ * with the localized STOP opt-out line guaranteed on the final text.
+ */
+export function validateCustomInfoText(
+  raw: string,
+  locale: InfoTextLocale,
+): ValidateCustomInfoTextResult {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return {
+      ok: false,
+      error: "bad_message",
+      chars: 0,
+      segments: { encoding: "gsm7", units: 0, segments: 0 },
+      stopAppended: false,
+    };
+  }
+  const { text, appended } = ensureInfoTextOptOut(trimmed, locale);
+  const chars = text.length;
+  const segments = infoTextSegments(text);
+  if (chars > INFO_TEXT_MAX_CHARS) {
+    return { ok: false, error: "message_too_long", chars, segments, stopAppended: appended };
+  }
+  if (segments.segments > INFO_TEXT_MAX_SEGMENTS) {
+    return { ok: false, error: "message_too_many_segments", chars, segments, stopAppended: appended };
+  }
+  return { ok: true, text, chars, segments, stopAppended: appended };
 }
