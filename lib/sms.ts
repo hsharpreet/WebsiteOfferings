@@ -65,6 +65,23 @@ export async function sendSms(to: string, body: string, fromOverride?: string): 
 const VOIPMS_URL = "https://voip.ms/api/v1/rest.php";
 /** VoIP.ms accepts at most 160 characters per sendSMS call. */
 const VOIPMS_MAX = 160;
+/**
+ * VoIP.ms API timeout (25 s). Measured 6–30 s under load; wait longer instead of aborting early,
+ * and never auto-retry a send because a timed-out request may still have sent the text.
+ */
+export const VOIPMS_TIMEOUT_MS = 25_000;
+
+function isTimeoutError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { name?: unknown; code?: unknown; cause?: { name?: unknown; code?: unknown } };
+  return (
+    e.name === "TimeoutError" ||
+    e.name === "AbortError" ||
+    e.code === "ETIMEDOUT" ||
+    e.cause?.name === "TimeoutError" ||
+    e.cause?.code === "ETIMEDOUT"
+  );
+}
 
 export function isVoipmsConfigured(): boolean {
   return Boolean(process.env.VOIPMS_API_USER && process.env.VOIPMS_API_PASSWORD && process.env.VOIPMS_DID);
@@ -103,7 +120,11 @@ export async function sendSmsVoipms(to: string, body: string): Promise<SmsResult
       form.set("did", did);
       form.set("dst", e164.slice(2));
       form.set("message", message);
-      const res = await fetch(VOIPMS_URL, { method: "POST", body: form, signal: AbortSignal.timeout(8000) });
+      const res = await fetch(VOIPMS_URL, {
+        method: "POST",
+        body: form,
+        signal: AbortSignal.timeout(VOIPMS_TIMEOUT_MS),
+      });
       const text = await res.text();
       let json: { status?: string; sms?: number | string };
       try {
@@ -118,6 +139,10 @@ export async function sendSmsVoipms(to: string, body: string): Promise<SmsResult
       }
       ids.push(String(json.sms ?? ""));
     } catch (err) {
+      if (isTimeoutError(err)) {
+        console.error("[sms] voipms timeout", err);
+        return { ok: false, error: "sms_timeout" };
+      }
       console.error("[sms] voipms unreachable", err);
       return { ok: false, error: "unreachable" };
     }

@@ -8,11 +8,11 @@
 - The UI then labels the number "Can't get texts" (`sms_failed`) — wrong: the number is fine, the service was slow.
 
 ## Fix
-1. VoIP.ms send/getIP timeout 8 s → **25 s** (one constant). **No automatic retry** (a timed-out request may still have sent the text → no doubles).
+1. VoIP.ms send/getIP timeout 8 s → **35 s** (HQ update: VoIP.ms measured up to 30 s from the laptop too; credentials OK) (one constant). **No automatic retry** (a timed-out request may still have sent the text → no doubles).
 2. A timeout/unreachable result is its own code (e.g. `sms_timeout`), **not** `sms_failed`/landline. `/leads` shows (EN/FR/ES): "The texting service didn't answer in time. The text may still arrive. Wait a minute before trying again." The number keeps no "Can't get texts" tag.
 3. Don't set the 24-hour "already sent" lock on a timeout (so the owner can retry), but do log it.
 4. While waiting, the Send button shows "Sending…" and is disabled (no double clicks).
-5. Tests for: 25 s timeout constant, timeout → `sms_timeout` (not can't-text), no retry, no 24 h lock on timeout, real `sms_failed` still tags the number.
+5. Tests for: 35 s timeout constant, timeout → `sms_timeout` (not can't-text), no retry, no 24 h lock on timeout, real `sms_failed` still tags the number.
 
 ## Rules
 No deploy, no real texts. Lint, typecheck, tests, build. `## Result` here, STATUS, WEB-120 to Review.

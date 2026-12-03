@@ -17,7 +17,7 @@ export const INFO_TEXT_SINGLE_MAX_SEGMENTS = 2;
 /** Maximum recipients allowed in a single "Send SMS" click on /leads. */
 export const MAX_INFO_TEXT_NUMBERS = 3;
 
-export type InfoTextRecipientStatus = "sent" | "sms_failed" | "bad_number" | "opted_out";
+export type InfoTextRecipientStatus = "sent" | "sms_failed" | "sms_timeout" | "bad_number" | "opted_out";
 
 export interface InfoTextRecipientResult {
   /** Normalized E.164 when valid, otherwise the trimmed raw entry. */
@@ -103,9 +103,13 @@ export type InfoTextLocale = "en" | "fr" | "es";
 
 export const TEXTS_OFF_MESSAGE = "Texts are off. The owner can turn them on in the Admin portal.";
 export const NOT_SMS_MESSAGE = "This number can't get texts. Try email.";
+export const SMS_TIMEOUT_MESSAGE =
+  "The texting service didn't answer in time. The text may still arrive. Wait a minute before trying again.";
 
 /** VoIP.ms has no landline code. `sms_failed` means the number was not delivered an SMS. */
 const NOT_SMS = new Set(["sms_failed", "landline", "not_sms_capable", "sms_not_supported", "invalid_destination"]);
+/** Slow or unreachable VoIP.ms response — never label the number as unable to receive texts. */
+const TIMEOUT_ERRORS = new Set(["sms_timeout", "timeout", "unreachable"]);
 
 /** GSM 03.38 7-bit tables for client-safe SMS segment counting (matches lib/booking/texts.ts). */
 const GSM7_BASIC = new Set(
@@ -433,6 +437,12 @@ export function voipmsCannotText(error: string | undefined): boolean {
   if (!error) return false;
   const code = error.trim().toLowerCase();
   return NOT_SMS.has(code) || code.includes("landline");
+}
+
+export function voipmsTimedOut(error: string | undefined): boolean {
+  if (!error) return false;
+  const code = error.trim().toLowerCase();
+  return TIMEOUT_ERRORS.has(code) || code.includes("timeout");
 }
 
 export function cleanCaller(raw: unknown): string {
