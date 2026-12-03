@@ -5735,6 +5735,7 @@ ul.onb-problems {
   font-size: 0.84rem;
 }
 .leads-send-result.is-sent { color: var(--deal); font-weight: 600; }
+.leads-send-result.is-sms_timeout { color: var(--chrome); font-weight: 600; }
 .leads-send-result.is-sms_failed,
 .leads-send-result.is-bad_number,
 .leads-send-result.is-opted_out { color: var(--error); font-weight: 600; }

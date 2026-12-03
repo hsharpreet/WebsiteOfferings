@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { providerForType, sendDemoSms, sendSmsVoipms, splitForSms } from "@/lib/sms";
+import { VOIPMS_TIMEOUT_MS, providerForType, sendDemoSms, sendSmsVoipms, splitForSms } from "@/lib/sms";
 
 const ok = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -43,6 +43,30 @@ describe("sendSmsVoipms", () => {
   it("reports an unreachable API", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
     expect((await sendSmsVoipms("403-555-0199", "hi")).error).toBe("unreachable");
+  });
+
+  it("uses the 25 s VOIPMS_TIMEOUT_MS constant on VoIP.ms requests", async () => {
+    expect(VOIPMS_TIMEOUT_MS).toBe(25_000);
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    const fetchMock = vi.fn().mockResolvedValue(ok({ status: "success", sms: 987 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const r = await sendSmsVoipms("403-555-0199", "hi");
+      expect(r).toEqual({ ok: true, sid: "987" });
+      expect(timeoutSpy).toHaveBeenCalledWith(25_000);
+    } finally {
+      timeoutSpy.mockRestore();
+    }
+  });
+
+  it("returns sms_timeout on TimeoutError and never retries automatically", async () => {
+    const err = new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    const fetchMock = vi.fn().mockRejectedValue(err);
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await sendSmsVoipms("403-555-0199", "word ".repeat(50));
+    expect(r).toEqual({ ok: false, error: "sms_timeout" });
+    // Stops immediately on timeout without retrying the timed-out chunk or sending further chunks.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("refuses bad numbers and missing config without calling the API", async () => {

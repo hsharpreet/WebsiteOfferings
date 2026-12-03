@@ -5,6 +5,7 @@ import {
   DEFAULT_INFO_TEXT_INTEREST,
   MAX_INFO_TEXT_NUMBERS,
   NOT_SMS_MESSAGE,
+  SMS_TIMEOUT_MESSAGE,
   TEXTS_OFF_MESSAGE,
   appendInfoTextNote,
   cleanCaller,
@@ -21,6 +22,7 @@ import {
   leadsTextInfoEnabled,
   normaliseLeadPhone,
   voipmsCannotText,
+  voipmsTimedOut,
   type InfoTextInterest,
   type InfoTextLocale,
   type InfoTextRecipientResult,
@@ -159,6 +161,9 @@ export async function POST(req: NextRequest) {
     const sent = await sendSmsVoipms(e164, message);
     if (sent.ok) {
       results.push({ to: e164, display, status: "sent", sid: sent.sid });
+    } else if (voipmsTimedOut(sent.error)) {
+      console.warn("[leads] text-info timeout", id, interest, locale, sent.error, `***${e164.slice(-4)}`);
+      results.push({ to: e164, display, status: "sms_timeout", error: "sms_timeout" });
     } else {
       results.push({ to: e164, display, status: "sms_failed", error: sent.error });
     }
@@ -172,6 +177,13 @@ export async function POST(req: NextRequest) {
     const nonBad = results.filter((r) => r.status !== "bad_number");
     if (nonBad.length > 0 && nonBad.every((r) => r.status === "opted_out")) {
       return NextResponse.json({ error: "opted_out", results }, { status: 409, headers: noStore });
+    }
+    const timedOut = results.filter((r) => r.status === "sms_timeout");
+    if (timedOut.length > 0) {
+      return NextResponse.json(
+        { error: "sms_timeout", message: SMS_TIMEOUT_MESSAGE, results },
+        { status: 504, headers: noStore },
+      );
     }
     const failed = results.filter((r) => r.status === "sms_failed");
     if (failed.length > 0 && failed.every((r) => voipmsCannotText(r.error))) {

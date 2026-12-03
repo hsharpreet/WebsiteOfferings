@@ -36,6 +36,7 @@ export interface LeadsListCopy {
   textYourName: string;
   textOff: string;
   textLandline: string;
+  textTimeout: string;
   textFailed: string;
   textOptedOut: string;
   textNoCall: string;
@@ -75,6 +76,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     textResultStatus: {
       sent: "Sent ✓",
       sms_failed: "Can't get texts",
+      sms_timeout: "Timed out — may still arrive",
       bad_number: "Invalid number",
       opted_out: "Opted out",
     },
@@ -93,6 +95,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     textYourName: "Your name",
     textOff: "Texts are off. The owner can turn them on in the Admin portal.",
     textLandline: "This number can't get texts. Try email.",
+    textTimeout: "The texting service didn't answer in time. The text may still arrive. Wait a minute before trying again.",
     textFailed: "The text was not sent. Try again.",
     textOptedOut: "This number has opted out of texts.",
     textNoCall: "This lead is marked do not call.",
@@ -128,6 +131,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     textResultStatus: {
       sent: "Envoyé ✓",
       sms_failed: "Ne peut pas recevoir de textos",
+      sms_timeout: "Délai dépassé — peut encore arriver",
       bad_number: "Numéro invalide",
       opted_out: "Désabonné",
     },
@@ -146,6 +150,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     textYourName: "Votre nom",
     textOff: "Les textos sont désactivés. Le propriétaire peut les activer dans le portail Admin.",
     textLandline: "Ce numéro ne peut pas recevoir de textos. Essayez le courriel.",
+    textTimeout: "Le service de textos n'a pas répondu à temps. Le texto peut encore arriver. Attendez une minute avant de réessayer.",
     textFailed: "Le texto n'a pas été envoyé. Réessayez.",
     textOptedOut: "Ce numéro s'est désabonné des textos.",
     textNoCall: "Ce prospect est marqué ne plus appeler.",
@@ -186,6 +191,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     textResultStatus: {
       sent: "Enviado ✓",
       sms_failed: "No puede recibir textos",
+      sms_timeout: "Sin respuesta a tiempo — aún puede llegar",
       bad_number: "Número inválido",
       opted_out: "Dado de baja",
     },
@@ -204,6 +210,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     textYourName: "Su nombre",
     textOff: "Los textos están desactivados. El propietario puede activarlos en el portal de administración.",
     textLandline: "Este número no puede recibir textos. Pruebe el correo.",
+    textTimeout: "El servicio de textos no respondió a tiempo. El texto aún puede llegar. Espere un minuto antes de intentarlo de nuevo.",
     textFailed: "El texto no se envió. Inténtelo de nuevo.",
     textOptedOut: "Este número se dio de baja de los textos.",
     textNoCall: "Este prospecto está marcado como no llamar.",

@@ -43,6 +43,7 @@ let rows: Lead[] = [];
 let textPosts: { id?: string; consent?: boolean; to?: string[]; locale?: string; interest?: string; caller?: string }[] = [];
 let textFail: { status: number; body: unknown } | null = null;
 let textSuccessResults: { to: string; display: string; status: string; sid?: string; error?: string }[] | null = null;
+let textGate: Promise<void> | null = null;
 let container: HTMLDivElement;
 let root: Root;
 
@@ -55,6 +56,7 @@ beforeEach(() => {
   textPosts = [];
   textFail = null;
   textSuccessResults = null;
+  textGate = null;
   localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const path = String(url);
@@ -64,6 +66,7 @@ beforeEach(() => {
     if (path.includes("/api/leads/text-info")) {
       const body = JSON.parse(String(init?.body ?? "{}")) as { id?: string; consent?: boolean; to?: string[]; locale?: string; interest?: string; caller?: string };
       textPosts.push(body);
+      if (textGate) await textGate;
       if (textFail) return json(textFail.body, textFail.status);
       const current = rows.find((row) => row.id === body.id);
       const saved = {
@@ -519,7 +522,14 @@ describe("text them the info", () => {
   });
 
   it("shows the landline sentence and does not show Sent", async () => {
-    textFail = { status: 422, body: { error: "not_sms", message: "This number can't get texts. Try email." } };
+    textFail = {
+      status: 422,
+      body: {
+        error: "not_sms",
+        message: "This number can't get texts. Try email.",
+        results: [{ to: "+14035550100", display: "(403) 555-0100", status: "sms_failed", error: "sms_failed" }],
+      },
+    };
     rows = [lead({ id: "ada", name: "Ada Cuts", status: "new" })];
     await shown();
     const card = openFirstCard();
@@ -536,7 +546,83 @@ describe("text them the info", () => {
       });
     }
     expect(card.textContent).toContain("This number can't get texts. Try email.");
+    expect(card.querySelector("[data-result-status=sms_failed]")?.textContent).toContain("Can't get texts");
     expect(card.textContent).not.toContain("Sent ✓");
+  });
+
+  it("shows honest timeout copy in EN/FR/ES without a Can't get texts tag, keeps retry unlocked, and disables Sending… while waiting", async () => {
+    const expectedByLocale = {
+      en: {
+        msg: "The texting service didn't answer in time. The text may still arrive. Wait a minute before trying again.",
+        cantText: "Can't get texts",
+        sending: "Sending…",
+      },
+      fr: {
+        msg: "Le service de textos n'a pas répondu à temps. Le texto peut encore arriver. Attendez une minute avant de réessayer.",
+        cantText: "Ne peut pas recevoir de textos",
+        sending: "Envoi…",
+      },
+      es: {
+        msg: "El servicio de textos no respondió a tiempo. El texto aún puede llegar. Espere un minuto antes de intentarlo de nuevo.",
+        cantText: "No puede recibir textos",
+        sending: "Enviando…",
+      },
+    } as const;
+
+    for (const locale of ["en", "fr", "es"] as const) {
+      textPosts = [];
+      let release!: () => void;
+      textGate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      textFail = {
+        status: 504,
+        body: {
+          error: "sms_timeout",
+          results: [{ to: "+15145622150", display: "(514) 562-2150", status: "sms_timeout", error: "sms_timeout" }],
+        },
+      };
+      rows = [lead({ id: "ada", name: "Ada Cuts", status: "new", phone: "(514) 562-2150" })];
+      localStorage.setItem("bookfront_locale", locale);
+      await shown();
+      const card = openFirstCard();
+      openSmsBox(card);
+      act(() => {
+        (card.querySelector("[data-action=text-yes]") as HTMLInputElement).click();
+      });
+
+      // Click twice rapidly while request is in flight: button shows Sending…, is disabled, and sends only once.
+      act(() => {
+        textButton(card).click();
+        textButton(card).click();
+      });
+      expect(textButton(card).textContent).toBe(expectedByLocale[locale].sending);
+      expect(textButton(card).disabled).toBe(true);
+      expect(textPosts).toHaveLength(1);
+
+      await act(async () => {
+        release();
+        await Promise.resolve();
+      });
+      for (let i = 0; i < 8; i += 1) {
+        await act(async () => {
+          await Promise.resolve();
+        });
+      }
+
+      expect(card.textContent).toContain(expectedByLocale[locale].msg);
+      expect(card.textContent).not.toContain(expectedByLocale[locale].cantText);
+      expect(card.querySelector("[data-result-status=sms_failed]")).toBeNull();
+      expect(card.querySelector("[data-result-status=sms_timeout]")?.textContent).toContain("(514) 562-2150");
+      expect(card.textContent).not.toContain("Sent ✓");
+      // No 24-hour lock: button is enabled again so the owner can retry after waiting.
+      expect(textButton(card).disabled).toBe(false);
+
+      act(() => {
+        root.unmount();
+      });
+      root = createRoot(container);
+    }
   });
 
   it("names the header, checkbox, interest choices, and button in FR and ES", async () => {

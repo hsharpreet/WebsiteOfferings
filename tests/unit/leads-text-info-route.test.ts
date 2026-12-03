@@ -34,7 +34,7 @@ vi.mock("@/lib/sms", async () => {
 });
 
 import { POST } from "@/app/api/leads/text-info/route";
-import { NOT_SMS_MESSAGE, TEXTS_OFF_MESSAGE } from "@/lib/leads/text-info";
+import { NOT_SMS_MESSAGE, SMS_TIMEOUT_MESSAGE, TEXTS_OFF_MESSAGE } from "@/lib/leads/text-info";
 import { cookieForPassword, LEADS_COOKIE } from "@/lib/leads/auth";
 import { CANCEL, CHRISTMAS_CAP, money, PRICING } from "@/lib/pricing";
 
@@ -186,6 +186,45 @@ describe("POST /api/leads/text-info", () => {
       results: [{ to: "+14035550199", display: "(403) 555-0199", status: "sms_failed", error: "sms_failed" }],
     });
     expect(mocks.dbUpdate).not.toHaveBeenCalled();
+  });
+
+  it("returns sms_timeout (not not_sms/sms_failed), logs it, never retries, and leaves the 24h lock unset on timeout or unreachable", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      for (const providerError of ["sms_timeout", "unreachable"] as const) {
+        mocks.sendSmsVoipms.mockClear();
+        mocks.dbUpdate.mockClear();
+        warnSpy.mockClear();
+        mocks.sendSmsVoipms.mockResolvedValue({ ok: false, error: providerError });
+
+        const res = await POST(request({ id: ID, consent: true, to: ["(514) 562-2150"] }));
+        expect(res.status).toBe(504);
+        expect(await res.json()).toEqual({
+          error: "sms_timeout",
+          message: SMS_TIMEOUT_MESSAGE,
+          results: [{ to: "+15145622150", display: "(514) 562-2150", status: "sms_timeout", error: "sms_timeout" }],
+        });
+        expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(1);
+        expect(mocks.dbUpdate).not.toHaveBeenCalled();
+        expect(warnSpy).toHaveBeenCalledWith(
+          "[leads] text-info timeout",
+          ID,
+          "all",
+          "en",
+          providerError,
+          "***2150",
+        );
+      }
+
+      // Because no 24-hour lock was set on timeout, a manual retry works cleanly.
+      mocks.sendSmsVoipms.mockReset();
+      mocks.sendSmsVoipms.mockResolvedValue({ ok: true, sid: "retry-1" });
+      const retry = await POST(request({ id: ID, consent: true, to: ["(514) 562-2150"] }));
+      expect(retry.status).toBe(200);
+      expect(mocks.dbUpdate).toHaveBeenCalledTimes(1);
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 
   it("sends from VoIP.ms to default lead number with caller name and constants from lib/pricing.ts", async () => {

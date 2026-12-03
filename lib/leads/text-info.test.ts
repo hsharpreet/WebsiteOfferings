@@ -11,6 +11,7 @@ import {
   INFO_TEXT_SINGLE_MAX_SEGMENTS,
   MAX_INFO_TEXT_NUMBERS,
   NOT_SMS_MESSAGE,
+  SMS_TIMEOUT_MESSAGE,
   TEXTS_OFF_MESSAGE,
   appendInfoTextNote,
   consentNote,
@@ -29,6 +30,7 @@ import {
   normaliseLeadPhone,
   parseLeadPhones,
   voipmsCannotText,
+  voipmsTimedOut,
   type InfoTextInterest,
   type InfoTextLocale,
   type InfoTextPrices,
@@ -298,13 +300,29 @@ describe("lead info text", () => {
     expect(four.totalEntries).toBe(4);
   });
 
-  it("treats a VoIP.ms delivery failure as a number that cannot take texts", () => {
+  it("treats a VoIP.ms delivery failure as a number that cannot take texts, but never a timeout", () => {
     expect(voipmsCannotText("sms_failed")).toBe(true);
     expect(voipmsCannotText("landline")).toBe(true);
+    expect(voipmsCannotText("sms_timeout")).toBe(false);
+    expect(voipmsCannotText("unreachable")).toBe(false);
     expect(voipmsCannotText("invalid_credentials")).toBe(false);
     expect(voipmsCannotText("invalid_dst")).toBe(false);
+
+    expect(voipmsTimedOut("sms_timeout")).toBe(true);
+    expect(voipmsTimedOut("unreachable")).toBe(true);
+    expect(voipmsTimedOut("timeout")).toBe(true);
+    expect(voipmsTimedOut("sms_failed")).toBe(false);
+    expect(voipmsTimedOut("landline")).toBe(false);
+
     expect(NOT_SMS_MESSAGE).toBe(leadsListCopy.en.textLandline);
+    expect(SMS_TIMEOUT_MESSAGE).toBe(leadsListCopy.en.textTimeout);
     expect(TEXTS_OFF_MESSAGE).toBe(leadsListCopy.en.textOff);
+    for (const locale of ["en", "fr", "es"] as const) {
+      expect(leadsListCopy[locale].textTimeout.length).toBeGreaterThan(20);
+      expect(leadsListCopy[locale].textResultStatus.sms_timeout).not.toBe(
+        leadsListCopy[locale].textResultStatus.sms_failed,
+      );
+    }
   });
 
   it("stays off unless the flag is exactly 1", () => {

@@ -253,6 +253,7 @@ const CALLER_KEY = "bookfront_leads_caller";
 function textErrorLine(code: string, copy: LeadsListCopy): string {
   if (code === "texts_off") return copy.textOff;
   if (code === "not_sms") return copy.textLandline;
+  if (code === "sms_timeout") return copy.textTimeout;
   if (code === "opted_out") return copy.textOptedOut;
   if (code === "no_call") return copy.textNoCall;
   if (code === "too_soon") return copy.textTooSoon;
@@ -270,6 +271,7 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
   const [textLocale, setTextLocale] = useState<InfoTextLocale>(locale);
   const [callerName, setCallerName] = useState(DEFAULT_CALLER_NAME);
   const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
   const [error, setError] = useState("");
   const [sendResults, setSendResults] = useState<InfoTextRecipientResult[]>([]);
   const tooSoon = infoTextTooSoon(lead.info_text_sent_at);
@@ -295,7 +297,8 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
   }, []);
 
   const send = async () => {
-    if (!canSend) return;
+    if (!canSend || sendingRef.current) return;
+    sendingRef.current = true;
     setSending(true);
     setError("");
     setSendResults([]);
@@ -320,16 +323,17 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
       };
       if (Array.isArray(body.results)) setSendResults(body.results);
       if (!res.ok || !body.lead) {
-        setError(textErrorLine(body.error ?? "", copy));
-        setSending(false);
+        const errorCode = body.error || (res.status === 504 ? "sms_timeout" : "");
+        setError(textErrorLine(errorCode, copy));
         return;
       }
       onNotes(body.lead.notes);
       onSaved(body.lead);
       setSaidYes(false);
-      setSending(false);
     } catch {
       setError(copy.textFailed);
+    } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   };
@@ -444,7 +448,14 @@ function TextInfoBox({ lead, notes, onNotes, onSaved }: { lead: Lead; notes: str
               />
             </label>
           </div>
-          <button type="button" className="btn btn-primary" data-action="text-info" disabled={!canSend} onClick={send}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            data-action="text-info"
+            disabled={!canSend}
+            aria-busy={sending}
+            onClick={send}
+          >
             {sending ? copy.textSending : copy.textSend}
           </button>
           {sentLabel && (
