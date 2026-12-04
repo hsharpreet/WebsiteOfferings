@@ -1,0 +1,17 @@
+# Bookfront daily media (owner Tg 1301, 2026-12-04)
+Every day: **1 short vertical video + 2 images** about promotions, products or services. "Nothing fancy... smaller videos, something that can be generated quick." HQ picks engines by credits/time left (free/local first, then 1min.ai credits; no new subscriptions).
+
+## Formats
+- Video: follow `docs/media/AD-RULES.md` (9:16, 1080×1920), but daily clips may be **10–20 s**. Captions burned in. Voice optional (1min.ai ElevenLabs or PC voice once r50 picks one); music optional.
+- Images: one **1080×1350** (feed post) + one **1080×1920** (story). Bookfront colours (night navy, pole red), logo, "bookfront.ca", one call to action. Big text, ≤ 12 words.
+- Text must be true and match `lib/pricing.ts` (Christmas codes CHRISTMAS50 / CHRISTMAS60, first 100 businesses, 7-day refund, prices). AI line takes 2 calls at once.
+- Each set gets a caption file (EN, plus FR line) with 3–5 hashtags.
+
+## Topic rotation (14 days, then repeat with fresh angles)
+1 Christmas deal (60% off year) · 2 Online booking 24/7 · 3 AI receptionist answers missed calls · 4 Text reminders cut no-shows · 5 Custom website from $20/mo · 6 7-day full refund · 7 Demo sites (bookfront.ca/demos) · 8 Salons/barbers · 9 Chiro/physio/clinics · 10 Trades & home services · 11 Restaurants & cafes · 12 Rescheduling and cancelling by text · 13 French & Spanish sites · 14 "Set up in days, not weeks"
+
+## Output
+`media/daily/YYYY-MM-DD/` → `video.mp4`, `post-1080x1350.png`, `story-1080x1920.png`, `caption.txt`, `notes.md` (engine, credits/time used, topic). Log the day in `docs/media/DAILY-LOG.md` (date · topic · engine · credits).
+
+## Done means
+ffprobe 1080×1920 and 10–20 s; images open at the exact sizes; texts checked against pricing; nothing in the video safe zones. HQ reviews before the owner sees it. Nothing is posted anywhere — the owner posts.
