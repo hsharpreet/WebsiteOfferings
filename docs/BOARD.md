@@ -57,6 +57,7 @@ kanban-plugin: basic
 
 ## Review
 
+- [ ] WEB-129 [media] Bookfront daily media, day 3 (6 Dec), topic 3 "AI receptionist" — built 2026-12-04 (M3, Claude). `media/daily/2026-12-06/` (19.2 s video with Sarah voiceover, post, story, English caption, notes). 34,920 1min.ai credits. HQ listens before the owner posts; release `WEB-125` first (live AI page still says "Always on") — request: docs/requests/2026-12-04-1220-m3-daily-media-day3-claude.md
 - [ ] WEB-127 3rd-caller forwarding ON + live test on the (855) line (D-026 = A, owner Tg 1360) — prepared 2026-12-03 (r107, Claude): runbook `docs/runbooks/third-caller-test.md`, 4 tests. **Not applied and not tested live**: HQ runs it with the owner present; needs the owner's mobile — request: docs/requests/2026-12-04-0420-r107-third-caller-forward-plan-claude.md
 - [ ] WEB-128 unslop UI review of bookfront.ca (review only, owner Tg 1360) — done 2026-12-03 (r106, Claude). Verdict: polish, keep ink/brass and fonts; top 10 fixes and a proposal mock. No app code changed. Owner picks fixes in D-027. Report: docs/reviews/2026-12-04-unslop.md — request: docs/requests/2026-12-04-0415-r106-unslop-review-claude.md
 

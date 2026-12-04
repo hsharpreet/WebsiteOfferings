@@ -82,10 +82,12 @@ node scripts/media/daily-set.mjs --topic 2 --date 2026-12-05
   "topic": 3,
   "slug": "ai-receptionist",
   "hook": "How many calls did you miss this week?",
-  "hookSub": "Your hands were busy.",
+  "hookSub": "The AI answers while you’re busy.",
+  "voice": "How many calls did you miss this week? Our AI answers during hours you choose, two calls at once.",
   "beats": [
-    { "shot": "ai", "caption": "It books, reschedules, cancels" },
-    { "shot": "pricing", "caption": "Takes {calls} calls at once" }
+    { "shot": "ai", "caption": "Answers during hours you choose" },
+    { "shot": "pricing", "caption": "Takes {calls} calls at once" },
+    { "shot": "booking", "caption": "It books, reschedules, cancels" }
   ],
   "offer": { "big": "{aiFrom}/mo", "line": "AI receptionist with phone bookings, year paid up front" },
   "details": ["{off}% off setup and year one", "{texts} texts a month", "Code {code}"],
