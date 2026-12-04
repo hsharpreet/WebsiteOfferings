@@ -53,3 +53,4 @@ Ideas that are out of MVP scope. One line each: date - idea - who raised it.
 - 2026-11-20 · Priority delivery is still $249 ($99.60 with CHRISTMAS), the only price with cents. Round to $250 if Harry agrees · Harry
 - 2026-11-20 · **Meta Pixel + conversions on bookfront.ca:** built as WEB-078 (2026-11-26). Browser pixel only, behind a separate marketing choice. Server Conversions API is WEB-082, not built · lead
 - 2026-11-20 · **Meta lead form -> Google Sheet / call list:** n8n pulls new Instant Form leads into "Bookfront sign-ups" or `/leads`, so Harry calls them the same day · lead
+- 2026-12-03 · **Stuck backup-mode watchdog (before the first AI shop):** if a `call_ended` is lost, Retell's number fallback stays on and nothing turns it off (the 3-hour stale rule does not). Add a scheduled check that turns it off when a line is under its cap (`docs/runbooks/third-caller-test.md`) · lead

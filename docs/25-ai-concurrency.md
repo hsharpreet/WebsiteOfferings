@@ -70,6 +70,8 @@ A softer hour: 20 shops with one call each still fit in the free 20. Check the R
 
 ## What HQ does before the cap of 2 is live
 
+Live test on the (855) line with a temporary row (WEB-127): `docs/runbooks/third-caller-test.md`.
+
 The 15:51 UTC deploy already includes the WEB-062 code. Do not treat this section as "nothing is on the server".
 
 1. Run migration `0008` on Supabase if it is not applied yet, then `0010` so new rows default to 2. `0010` does not change rows that already exist. Deploy WEB-069 only after `0008` is applied.
