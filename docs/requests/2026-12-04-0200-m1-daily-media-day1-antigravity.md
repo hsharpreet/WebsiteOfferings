@@ -7,3 +7,7 @@
 3. Write the next 6 days' text lines (topics 2–7) into `docs/media/daily-queue.md` so later days are quick.
 ## Checks
 ffprobe output, image sizes, prices checked against `lib/pricing.ts`, screenshot frames at 0 s / mid / end into `notes.md`. Lint/typecheck if you touch TS. `## Result` with file paths. No posting, no deploy.
+
+## Owner addition (Tg 1305, 01:46 UTC) — PRIORITY for the video
+"Let's prioritise the first video showcasing something about our website that is catchy, a phrase, or maybe starts with a question. The one we put for ad was also good because we need people to be curious so they listen to the problem or the question first and then look at the solution."
+- Video structure: **hook question / problem (0–3 s) → real bookfront.ca screens as the solution → offer → end card.** Example hooks: "Still taking bookings by phone at 9 pm?" · "How many clients did you miss this week?" Use the existing ad in `media/ad-vertical/` as the reference for tone.

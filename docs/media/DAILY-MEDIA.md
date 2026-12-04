@@ -1,6 +1,9 @@
 # Bookfront daily media (owner Tg 1301, 2026-12-04)
 Every day: **1 short vertical video + 2 images** about promotions, products or services. "Nothing fancy... smaller videos, something that can be generated quick." HQ picks engines by credits/time left (free/local first, then 1min.ai credits; no new subscriptions).
 
+## Every video: hook first (owner Tg 1305)
+Open with a question or catchy problem line (0–3 s), then show the solution on real bookfront.ca screens, then the offer and end card. People should be curious before they see the answer.
+
 ## Formats
 - Video: follow `docs/media/AD-RULES.md` (9:16, 1080×1920), but daily clips may be **10–20 s**. Captions burned in. Voice optional (1min.ai ElevenLabs or PC voice once r50 picks one); music optional.
 - Images: one **1080×1350** (feed post) + one **1080×1920** (story). Bookfront colours (night navy, pole red), logo, "bookfront.ca", one call to action. Big text, ≤ 12 words.
