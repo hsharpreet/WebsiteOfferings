@@ -27,6 +27,13 @@ Format (agents copy this exactly):
 
 - **2026-12-01 (owner Tg 915):** Turning chair (WEB-101) approved for live. Admin password: HQ generates it (done, given via a private Notion page). Demo library: build one template per shop type, not one demo a day (HQ recommendation, owner asked).
 
+### D-027 Which fixes from the unslop UI review should we build? (card WEB-128)
+- Asked: 2026-12-03 by lead
+- Context: The review of bookfront.ca says polish, not redesign. Keep ink, brass and the fonts. Report and mock: docs/reviews/2026-12-04-unslop.md.
+- Options: A) Quick fixes 1 to 4 (cookie banner, small wrong details, quiet borders, one-row phone header) · B) A plus 5 to 9, including muting the raspberry colour in the light theme · C) B plus the new Home hero (fix 10) · D) Nothing for now
+- Recommendation: A now, because it is small and fixes the first phone screen; then decide on the colour after seeing it.
+- Answer:
+
 ## Decided
 
 ### D-026 Is "the extra caller is forwarded to your own phone" true today? (card WEB-125)

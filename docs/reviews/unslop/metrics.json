@@ -1,0 +1,1776 @@
+{
+ "home-390-light": {
+  "height": 6751,
+  "overflowX": 0,
+  "theme": "rgb(246, 240, 230)",
+  "sizes": {
+   "13.32px": 2,
+   "22.5px": 1,
+   "15.12px": 3,
+   "14.4px": 2,
+   "15.75px": 4,
+   "31.98px": 2,
+   "19.8px": 4,
+   "18.9px": 6,
+   "16.56px": 7,
+   "15.3px": 9,
+   "18px": 10,
+   "13.68px": 12,
+   "27px": 3,
+   "18.36px": 10,
+   "16.2px": 13,
+   "17.1px": 12,
+   "21.6px": 1,
+   "15.84px": 5,
+   "23.85px": 4,
+   "14.76px": 2,
+   "15.48px": 2,
+   "16.992px": 2,
+   "30.6px": 1,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 33,
+   "600": 27,
+   "650": 7,
+   "700": 47,
+   "800": 4
+  },
+  "families": {
+   "\"Onest Variable\"": 106,
+   "\"Unbounded Variable\"": 12
+  },
+  "radii": {
+   "50%": 15,
+   "999px": 16,
+   "24px": 3,
+   "12.6px": 1,
+   "1px": 3,
+   "99px": 17,
+   "20px": 3,
+   "12px": 4,
+   "2px": 2,
+   "16px": 3,
+   "14px": 2,
+   "6px": 2
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-marquee-item \"Barbershops\"",
+   "span.portal-marquee-item \"Hair salons\"",
+   "span.portal-marquee-item \"Nail studios\"",
+   "span.portal-marquee-item \"Dental offices\"",
+   "span.portal-marquee-item \"Auto detailers\"",
+   "span.portal-marquee-item \"Any service business\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "span.home-journey-line linear-gradient(rgb(157, 52, 89), rgb(157, 52, 89))"
+  ],
+  "glow": [
+   "div.pane.glass-strong.home-hero rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.home-videos-frame rgba(0, 0, 0, 0.45) 0px 18px 60px 0px",
+   "div.pane.glass-strong.home-price rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "div.portal-marquee-track portal-marquee",
+   "span. portal-eq"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 31.98px/700 ls=-0.6396px \"We handle the tech. You run the business.\"",
+   "H2 27px/700 ls=-0.27px \"Real websites, ready to try\"",
+   "H2 27px/700 ls=-0.27px \"What your shop gets\"",
+   "H3 21.6px/700 ls=normal \"Your customer's experience\"",
+   "H2 27px/700 ls=-0.27px \"How it works\"",
+   "H3 19.8px/700 ls=normal \"See an example\"",
+   "H3 19.8px/700 ls=normal \"Choose what you need\"",
+   "H3 19.8px/700 ls=normal \"We build it\"",
+   "H2 30.6px/700 ls=-0.612px \"Ready to get started?\""
+  ],
+  "buttons": [
+   "136x21 r=0px \"CHRISTMAS50 / 60 ›\"",
+   "267x32 r=0px \"Bookfront\"",
+   "92x40 r=999px \"☰ Menu\"",
+   "117x38 r=999px \"Language\"",
+   "75x38 r=999px \"Dark\"",
+   "158x43 r=999px \"Start my order\"",
+   "192x52 r=999px \"Start my order →\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "173x44 r=999px \"Essential only\"",
+   "173x44 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "pricing-390-light": {
+  "height": 5099,
+  "overflowX": 0,
+  "theme": "rgb(246, 240, 230)",
+  "sizes": {
+   "13.32px": 2,
+   "22.5px": 2,
+   "15.12px": 9,
+   "14.4px": 2,
+   "15.75px": 4,
+   "21.96px": 1,
+   "18.9px": 8,
+   "24px": 1,
+   "17.1px": 7,
+   "14.994px": 7,
+   "15.84px": 4,
+   "21.996px": 3,
+   "15.3px": 14,
+   "17.64px": 12,
+   "26.64px": 6,
+   "14.04px": 12,
+   "16.2px": 32,
+   "16.992px": 5,
+   "18px": 1,
+   "16.56px": 3,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 53,
+   "500": 1,
+   "600": 29,
+   "650": 8,
+   "700": 14,
+   "800": 31
+  },
+  "families": {
+   "\"Onest Variable\"": 129,
+   "\"Unbounded Variable\"": 7
+  },
+  "radii": {
+   "50%": 4,
+   "999px": 13,
+   "24px": 5,
+   "14px": 1,
+   "6px": 2,
+   "10px": 3,
+   "16px": 1
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "p.pt-label \"One-time setup\"",
+   "p.pt-label \"Monthly fee\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-flow rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 21.96px/700 ls=-0.4392px \"Clear prices, no surprises\"",
+   "H2 24px/400 ls=normal \"Compare plans\"",
+   "H3 21.996px/400 ls=normal \"Custom Website\"",
+   "H3 21.996px/400 ls=normal \"Custom Website + Booking\"",
+   "H3 21.996px/400 ls=normal \"Custom AI Receptionist\"",
+   "H2 22.5px/400 ls=normal \"Custom requests\""
+  ],
+  "buttons": [
+   "136x21 r=0px \"CHRISTMAS50 / 60 ›\"",
+   "267x32 r=0px \"Bookfront\"",
+   "92x40 r=999px \"☰ Menu\"",
+   "117x38 r=999px \"Language\"",
+   "75x38 r=999px \"Dark\"",
+   "158x43 r=999px \"Start my order\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "173x44 r=999px \"Essential only\"",
+   "173x44 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "ai-receptionist-390-light": {
+  "height": 5928,
+  "overflowX": 0,
+  "theme": "rgb(246, 240, 230)",
+  "sizes": {
+   "13.32px": 2,
+   "22.5px": 1,
+   "15.12px": 3,
+   "14.4px": 2,
+   "15.75px": 7,
+   "21.96px": 1,
+   "18.9px": 1,
+   "14.76px": 1,
+   "16.992px": 5,
+   "23.4px": 6,
+   "17.1px": 20,
+   "14.994px": 5,
+   "16.56px": 25,
+   "18px": 10,
+   "12.96px": 3,
+   "25.2px": 3,
+   "15.3px": 4,
+   "15.48px": 2,
+   "16.74px": 9,
+   "16.2px": 7,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 50,
+   "600": 14,
+   "650": 8,
+   "700": 29,
+   "800": 17
+  },
+  "families": {
+   "\"Onest Variable\"": 107,
+   "\"Unbounded Variable\"": 11
+  },
+  "radii": {
+   "50%": 4,
+   "999px": 12,
+   "24px": 6,
+   "12px": 9
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-compare-topic \"When it answers\"",
+   "span.portal-compare-topic \"Busy times\"",
+   "span.portal-compare-topic \"Sick days and holidays\"",
+   "span.portal-compare-topic \"Languages\"",
+   "span.portal-compare-topic \"Unusual requests\"",
+   "p.portal-tier-tag \"Included\"",
+   "p.portal-tier-tag \"Custom pricing\"",
+   "p.portal-tier-tag \"Let's talk\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-flow rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 21.96px/700 ls=-0.4392px \"Custom AI Receptionist\"",
+   "H2 23.4px/700 ls=normal \"A front-desk hire, or a Custom AI Receptionist\"",
+   "H2 23.4px/700 ls=normal \"What it costs\"",
+   "H2 23.4px/700 ls=normal \"What's included\"",
+   "H2 23.4px/700 ls=normal \"Which AI answers your calls\"",
+   "H3 25.2px/400 ls=normal \"Standard\"",
+   "H3 25.2px/400 ls=normal \"Premium\"",
+   "H3 25.2px/400 ls=normal \"Custom\"",
+   "H2 23.4px/700 ls=normal \"Questions\"",
+   "H2 23.4px/700 ls=normal \"What we need from you\""
+  ],
+  "buttons": [
+   "136x21 r=0px \"CHRISTMAS50 / 60 ›\"",
+   "267x32 r=0px \"Bookfront\"",
+   "92x40 r=999px \"☰ Menu\"",
+   "117x38 r=999px \"Language\"",
+   "75x38 r=999px \"Dark\"",
+   "158x43 r=999px \"Start my order\"",
+   "294x48 r=999px \"Get the Custom AI Receptionist\"",
+   "193x48 r=999px \"Add it to a website\"",
+   "115x20 r=0px \"(855) 772-2650\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "173x44 r=999px \"Essential only\"",
+   "173x44 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "demos-390-light": {
+  "height": 8659,
+  "overflowX": 0,
+  "theme": "rgb(246, 240, 230)",
+  "sizes": {
+   "13.32px": 2,
+   "22.5px": 1,
+   "15.12px": 3,
+   "14.4px": 3,
+   "15.75px": 4,
+   "21.96px": 1,
+   "18.9px": 4,
+   "13.5px": 5,
+   "24.3px": 4,
+   "17.1px": 15,
+   "12.96px": 11,
+   "23.4px": 10,
+   "14.76px": 10,
+   "16.2px": 22,
+   "15.3px": 16,
+   "16.56px": 6,
+   "14.04px": 2,
+   "16.992px": 2
+  },
+  "weights": {
+   "400": 47,
+   "600": 19,
+   "650": 5,
+   "700": 40,
+   "800": 10
+  },
+  "families": {
+   "\"Onest Variable\"": 107,
+   "\"Unbounded Variable\"": 14
+  },
+  "radii": {
+   "50%": 7,
+   "999px": 24,
+   "24px": 18,
+   "18px": 1,
+   "7.2px": 1
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.demo-product-tag \"Product 1 · Website\"",
+   "div.portal-demo-badge \"Pet supply shop\"",
+   "span.demo-product-tag \"Product 2 · Website + Booking\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Massage studio\"",
+   "span.demo-product-tag \"Product 3 · Custom AI Receptionist\"",
+   "span.portal-live-demo-badge \"● Custom AI Receptionist\"",
+   "span.portal-live-demo-badge \"● Live demo\"",
+   "span.demo-product-tag \"Custom design add-on\"",
+   "div.portal-demo-badge.portal-demo-badge-brass \"Scroll film · Custom on request\"",
+   "div.portal-demo-badge \"Barbershop\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Dental office\"",
+   "div.portal-demo-badge.portal-demo-badge-rose \"Nail studio\"",
+   "div.portal-demo-badge.portal-demo-badge-orange \"Auto detailing\"",
+   "div.portal-demo-badge.portal-demo-badge-brass \"Townhomes\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Chiropractic\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Physiotherapy\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-page-intro-pane rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "section.demo-product.demo-product-website rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "a.pane.portal-demo-tile rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "section.demo-product.demo-product-booking rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "aside.demo-product.demo-product-ai.demo-ai-sticky rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "a.pane.portal-live-demo.demo-aside-card rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "section.demo-product.demo-product-anim rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.pane.portal-demo-steps rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 21.96px/700 ls=-0.4392px \"See real examples\"",
+   "H2 24.3px/700 ls=normal \"Custom Website\"",
+   "H2 24.3px/700 ls=normal \"Custom Website + Booking\"",
+   "H2 24.3px/700 ls=normal \"Booking texts and the Custom AI Receptionist\"",
+   "H3 18.9px/400 ls=normal \"Hear it answer a call.\"",
+   "H3 18.9px/400 ls=normal \"Book a real call. Get the real texts.\"",
+   "H2 24.3px/700 ls=normal \"Animated Custom Website\"",
+   "H2 18.9px/700 ls=normal \"How to try one\""
+  ],
+  "buttons": [
+   "136x21 r=0px \"CHRISTMAS50 / 60 ›\"",
+   "267x32 r=0px \"Bookfront\"",
+   "92x40 r=999px \"☰ Menu\"",
+   "117x38 r=999px \"Language\"",
+   "75x38 r=999px \"Dark\"",
+   "158x43 r=999px \"Start my order\"",
+   "316x466 r=24px \"Pet supply shopPaws & Pantry P\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "173x44 r=999px \"Essential only\"",
+   "173x44 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "home-390-dark": {
+  "height": 6751,
+  "overflowX": 0,
+  "theme": "rgb(20, 17, 14)",
+  "sizes": {
+   "13.32px": 2,
+   "22.5px": 1,
+   "15.12px": 3,
+   "14.4px": 2,
+   "15.75px": 4,
+   "31.98px": 2,
+   "19.8px": 4,
+   "18.9px": 6,
+   "16.56px": 7,
+   "15.3px": 9,
+   "18px": 10,
+   "13.68px": 12,
+   "27px": 3,
+   "18.36px": 10,
+   "16.2px": 13,
+   "17.1px": 12,
+   "21.6px": 1,
+   "15.84px": 5,
+   "23.85px": 4,
+   "14.76px": 2,
+   "15.48px": 2,
+   "16.992px": 2,
+   "30.6px": 1,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 33,
+   "600": 27,
+   "650": 7,
+   "700": 47,
+   "800": 4
+  },
+  "families": {
+   "\"Onest Variable\"": 106,
+   "\"Unbounded Variable\"": 12
+  },
+  "radii": {
+   "50%": 15,
+   "999px": 16,
+   "24px": 3,
+   "12.6px": 1,
+   "1px": 3,
+   "99px": 17,
+   "20px": 3,
+   "12px": 4,
+   "2px": 2,
+   "16px": 3,
+   "14px": 2,
+   "6px": 2
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-marquee-item \"Barbershops\"",
+   "span.portal-marquee-item \"Hair salons\"",
+   "span.portal-marquee-item \"Nail studios\"",
+   "span.portal-marquee-item \"Dental offices\"",
+   "span.portal-marquee-item \"Auto detailers\"",
+   "span.portal-marquee-item \"Any service business\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(196, 162, 101) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(232, 213, 176) 0%, rgba(0, 0, 0, 0) 65%)",
+   "span.home-journey-line linear-gradient(rgb(196, 162, 101), rgb(232, 213, 176))"
+  ],
+  "glow": [
+   "div.pane.glass-strong.home-hero rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.home-videos-frame rgba(0, 0, 0, 0.45) 0px 18px 60px 0px",
+   "div.pane.glass-strong.home-price rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "div.portal-marquee-track portal-marquee",
+   "span. portal-eq"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 31.98px/700 ls=-0.6396px \"We handle the tech. You run the business.\"",
+   "H2 27px/700 ls=-0.27px \"Real websites, ready to try\"",
+   "H2 27px/700 ls=-0.27px \"What your shop gets\"",
+   "H3 21.6px/700 ls=normal \"Your customer's experience\"",
+   "H2 27px/700 ls=-0.27px \"How it works\"",
+   "H3 19.8px/700 ls=normal \"See an example\"",
+   "H3 19.8px/700 ls=normal \"Choose what you need\"",
+   "H3 19.8px/700 ls=normal \"We build it\"",
+   "H2 30.6px/700 ls=-0.612px \"Ready to get started?\""
+  ],
+  "buttons": [
+   "136x21 r=0px \"CHRISTMAS50 / 60 ›\"",
+   "267x32 r=0px \"Bookfront\"",
+   "92x40 r=999px \"☰ Menu\"",
+   "117x38 r=999px \"Language\"",
+   "78x38 r=999px \"Light\"",
+   "155x43 r=999px \"Start my order\"",
+   "192x52 r=999px \"Start my order →\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "173x44 r=999px \"Essential only\"",
+   "173x44 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "pricing-390-dark": {
+  "height": 5099,
+  "overflowX": 0,
+  "theme": "rgb(20, 17, 14)",
+  "sizes": {
+   "13.32px": 2,
+   "22.5px": 2,
+   "15.12px": 9,
+   "14.4px": 2,
+   "15.75px": 4,
+   "21.96px": 1,
+   "18.9px": 8,
+   "24px": 1,
+   "17.1px": 7,
+   "14.994px": 7,
+   "15.84px": 4,
+   "21.996px": 3,
+   "15.3px": 14,
+   "17.64px": 12,
+   "26.64px": 6,
+   "14.04px": 12,
+   "16.2px": 32,
+   "16.992px": 5,
+   "18px": 1,
+   "16.56px": 3,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 53,
+   "500": 1,
+   "600": 29,
+   "650": 8,
+   "700": 14,
+   "800": 31
+  },
+  "families": {
+   "\"Onest Variable\"": 129,
+   "\"Unbounded Variable\"": 7
+  },
+  "radii": {
+   "50%": 4,
+   "999px": 13,
+   "24px": 5,
+   "14px": 1,
+   "6px": 2,
+   "10px": 3,
+   "16px": 1
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "p.pt-label \"One-time setup\"",
+   "p.pt-label \"Monthly fee\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(196, 162, 101) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(232, 213, 176) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-flow rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 21.96px/700 ls=-0.4392px \"Clear prices, no surprises\"",
+   "H2 24px/400 ls=normal \"Compare plans\"",
+   "H3 21.996px/400 ls=normal \"Custom Website\"",
+   "H3 21.996px/400 ls=normal \"Custom Website + Booking\"",
+   "H3 21.996px/400 ls=normal \"Custom AI Receptionist\"",
+   "H2 22.5px/400 ls=normal \"Custom requests\""
+  ],
+  "buttons": [
+   "136x21 r=0px \"CHRISTMAS50 / 60 ›\"",
+   "267x32 r=0px \"Bookfront\"",
+   "92x40 r=999px \"☰ Menu\"",
+   "117x38 r=999px \"Language\"",
+   "78x38 r=999px \"Light\"",
+   "155x43 r=999px \"Start my order\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "173x44 r=999px \"Essential only\"",
+   "173x44 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "ai-receptionist-390-dark": {
+  "height": 5928,
+  "overflowX": 0,
+  "theme": "rgb(20, 17, 14)",
+  "sizes": {
+   "13.32px": 2,
+   "22.5px": 1,
+   "15.12px": 3,
+   "14.4px": 2,
+   "15.75px": 7,
+   "21.96px": 1,
+   "18.9px": 1,
+   "14.76px": 1,
+   "16.992px": 5,
+   "23.4px": 6,
+   "17.1px": 20,
+   "14.994px": 5,
+   "16.56px": 25,
+   "18px": 10,
+   "12.96px": 3,
+   "25.2px": 3,
+   "15.3px": 4,
+   "15.48px": 2,
+   "16.74px": 9,
+   "16.2px": 7,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 50,
+   "600": 14,
+   "650": 8,
+   "700": 29,
+   "800": 17
+  },
+  "families": {
+   "\"Onest Variable\"": 107,
+   "\"Unbounded Variable\"": 11
+  },
+  "radii": {
+   "50%": 4,
+   "999px": 12,
+   "24px": 6,
+   "12px": 9
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-compare-topic \"When it answers\"",
+   "span.portal-compare-topic \"Busy times\"",
+   "span.portal-compare-topic \"Sick days and holidays\"",
+   "span.portal-compare-topic \"Languages\"",
+   "span.portal-compare-topic \"Unusual requests\"",
+   "p.portal-tier-tag \"Included\"",
+   "p.portal-tier-tag \"Custom pricing\"",
+   "p.portal-tier-tag \"Let's talk\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(196, 162, 101) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(232, 213, 176) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-flow rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 21.96px/700 ls=-0.4392px \"Custom AI Receptionist\"",
+   "H2 23.4px/700 ls=normal \"A front-desk hire, or a Custom AI Receptionist\"",
+   "H2 23.4px/700 ls=normal \"What it costs\"",
+   "H2 23.4px/700 ls=normal \"What's included\"",
+   "H2 23.4px/700 ls=normal \"Which AI answers your calls\"",
+   "H3 25.2px/400 ls=normal \"Standard\"",
+   "H3 25.2px/400 ls=normal \"Premium\"",
+   "H3 25.2px/400 ls=normal \"Custom\"",
+   "H2 23.4px/700 ls=normal \"Questions\"",
+   "H2 23.4px/700 ls=normal \"What we need from you\""
+  ],
+  "buttons": [
+   "136x21 r=0px \"CHRISTMAS50 / 60 ›\"",
+   "267x32 r=0px \"Bookfront\"",
+   "92x40 r=999px \"☰ Menu\"",
+   "117x38 r=999px \"Language\"",
+   "78x38 r=999px \"Light\"",
+   "155x43 r=999px \"Start my order\"",
+   "294x48 r=999px \"Get the Custom AI Receptionist\"",
+   "193x48 r=999px \"Add it to a website\"",
+   "115x20 r=0px \"(855) 772-2650\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "173x44 r=999px \"Essential only\"",
+   "173x44 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "demos-390-dark": {
+  "height": 8659,
+  "overflowX": 0,
+  "theme": "rgb(20, 17, 14)",
+  "sizes": {
+   "13.32px": 2,
+   "22.5px": 1,
+   "15.12px": 3,
+   "14.4px": 3,
+   "15.75px": 4,
+   "21.96px": 1,
+   "18.9px": 4,
+   "13.5px": 5,
+   "24.3px": 4,
+   "17.1px": 15,
+   "12.96px": 11,
+   "23.4px": 10,
+   "14.76px": 10,
+   "16.2px": 22,
+   "15.3px": 16,
+   "16.56px": 6,
+   "14.04px": 2,
+   "16.992px": 2
+  },
+  "weights": {
+   "400": 47,
+   "600": 19,
+   "650": 5,
+   "700": 40,
+   "800": 10
+  },
+  "families": {
+   "\"Onest Variable\"": 107,
+   "\"Unbounded Variable\"": 14
+  },
+  "radii": {
+   "50%": 7,
+   "999px": 24,
+   "24px": 18,
+   "18px": 1,
+   "7.2px": 1
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.demo-product-tag \"Product 1 · Website\"",
+   "div.portal-demo-badge \"Pet supply shop\"",
+   "span.demo-product-tag \"Product 2 · Website + Booking\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Massage studio\"",
+   "span.demo-product-tag \"Product 3 · Custom AI Receptionist\"",
+   "span.portal-live-demo-badge \"● Custom AI Receptionist\"",
+   "span.portal-live-demo-badge \"● Live demo\"",
+   "span.demo-product-tag \"Custom design add-on\"",
+   "div.portal-demo-badge.portal-demo-badge-brass \"Scroll film · Custom on request\"",
+   "div.portal-demo-badge \"Barbershop\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Dental office\"",
+   "div.portal-demo-badge.portal-demo-badge-rose \"Nail studio\"",
+   "div.portal-demo-badge.portal-demo-badge-orange \"Auto detailing\"",
+   "div.portal-demo-badge.portal-demo-badge-brass \"Townhomes\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Chiropractic\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Physiotherapy\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(196, 162, 101) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(232, 213, 176) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-page-intro-pane rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "section.demo-product.demo-product-website rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "a.pane.portal-demo-tile rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "section.demo-product.demo-product-booking rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "aside.demo-product.demo-product-ai.demo-ai-sticky rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "a.pane.portal-live-demo.demo-aside-card rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "section.demo-product.demo-product-anim rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.pane.portal-demo-steps rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 21.96px/700 ls=-0.4392px \"See real examples\"",
+   "H2 24.3px/700 ls=normal \"Custom Website\"",
+   "H2 24.3px/700 ls=normal \"Custom Website + Booking\"",
+   "H2 24.3px/700 ls=normal \"Booking texts and the Custom AI Receptionist\"",
+   "H3 18.9px/400 ls=normal \"Hear it answer a call.\"",
+   "H3 18.9px/400 ls=normal \"Book a real call. Get the real texts.\"",
+   "H2 24.3px/700 ls=normal \"Animated Custom Website\"",
+   "H2 18.9px/700 ls=normal \"How to try one\""
+  ],
+  "buttons": [
+   "136x21 r=0px \"CHRISTMAS50 / 60 ›\"",
+   "267x32 r=0px \"Bookfront\"",
+   "92x40 r=999px \"☰ Menu\"",
+   "117x38 r=999px \"Language\"",
+   "78x38 r=999px \"Light\"",
+   "155x43 r=999px \"Start my order\"",
+   "316x466 r=24px \"Pet supply shopPaws & Pantry P\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "173x44 r=999px \"Essential only\"",
+   "173x44 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "home-1440-light": {
+  "height": 4109,
+  "overflowX": 0,
+  "theme": "rgb(246, 240, 230)",
+  "sizes": {
+   "15.12px": 6,
+   "22.5px": 1,
+   "15.48px": 8,
+   "12.96px": 1,
+   "14.994px": 2,
+   "15.75px": 4,
+   "58.5px": 2,
+   "19.8px": 4,
+   "18.9px": 6,
+   "16.56px": 7,
+   "15.3px": 9,
+   "18px": 10,
+   "13.68px": 12,
+   "38.7px": 3,
+   "18.36px": 10,
+   "16.2px": 13,
+   "17.1px": 12,
+   "27px": 1,
+   "15.84px": 5,
+   "35.1px": 4,
+   "14.76px": 2,
+   "16.992px": 2,
+   "45px": 1,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 36,
+   "600": 34,
+   "650": 7,
+   "700": 44,
+   "800": 5
+  },
+  "families": {
+   "\"Onest Variable\"": 114,
+   "\"Unbounded Variable\"": 12
+  },
+  "radii": {
+   "50%": 15,
+   "999px": 21,
+   "24px": 3,
+   "12.6px": 1,
+   "1px": 3,
+   "99px": 17,
+   "20px": 3,
+   "12px": 4,
+   "2px": 2,
+   "16px": 3,
+   "14px": 2,
+   "6px": 2
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-menu-contact-kicker \"Free 15-min call\"",
+   "span.portal-marquee-item \"Barbershops\"",
+   "span.portal-marquee-item \"Hair salons\"",
+   "span.portal-marquee-item \"Nail studios\"",
+   "span.portal-marquee-item \"Dental offices\"",
+   "span.portal-marquee-item \"Auto detailers\"",
+   "span.portal-marquee-item \"Any service business\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "span.home-journey-line linear-gradient(rgb(157, 52, 89), rgb(157, 52, 89))"
+  ],
+  "glow": [
+   "div.pane.glass-strong.home-hero rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.home-videos-frame rgba(0, 0, 0, 0.45) 0px 18px 60px 0px",
+   "div.pane.glass-strong.home-price rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "span.portal-menu-contact-kicker contact-kicker",
+   "div.portal-marquee-track portal-marquee",
+   "span. portal-eq"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 58.5px/700 ls=-1.17px \"We handle the tech. You run the business.\"",
+   "H2 38.7px/700 ls=-0.387px \"Real websites, ready to try\"",
+   "H2 38.7px/700 ls=-0.387px \"What your shop gets\"",
+   "H3 27px/700 ls=normal \"Your customer's experience\"",
+   "H2 38.7px/700 ls=-0.387px \"How it works\"",
+   "H3 19.8px/700 ls=normal \"See an example\"",
+   "H3 19.8px/700 ls=normal \"Choose what you need\"",
+   "H3 19.8px/700 ls=normal \"We build it\"",
+   "H2 45px/700 ls=-0.9px \"Ready to get started?\""
+  ],
+  "buttons": [
+   "81x23 r=0px \"Offer terms\"",
+   "199x32 r=0px \"Bookfront\"",
+   "61x40 r=999px \"Home\"",
+   "81x40 r=999px \"Services\"",
+   "190x40 r=999px \"Custom AI Receptionist\"",
+   "69x40 r=999px \"Pricing\"",
+   "68x40 r=999px \"Demos\"",
+   "162x42 r=999px \"Free 15-min callContact us\"",
+   "122x40 r=999px \"Language\"",
+   "78x40 r=999px \"Dark\"",
+   "147x42 r=999px \"Start my order\"",
+   "219x52 r=999px \"Start my order →\"",
+   "276x45 r=999px \"Turn sound on\"",
+   "300x62 r=999px \"Now playing: The Custom AI Rec\"",
+   "234x44 r=999px \"Websites for every trade\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "189x50 r=999px \"Essential only\"",
+   "189x50 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "pricing-1440-light": {
+  "height": 2501,
+  "overflowX": 0,
+  "theme": "rgb(246, 240, 230)",
+  "sizes": {
+   "15.12px": 12,
+   "22.5px": 2,
+   "15.48px": 6,
+   "12.96px": 1,
+   "14.994px": 9,
+   "15.75px": 4,
+   "35.64px": 1,
+   "18.9px": 8,
+   "30px": 1,
+   "17.1px": 7,
+   "15.84px": 4,
+   "21.996px": 3,
+   "15.3px": 14,
+   "17.64px": 12,
+   "26.64px": 6,
+   "14.04px": 12,
+   "16.2px": 32,
+   "16.992px": 5,
+   "18px": 1,
+   "16.56px": 3,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 56,
+   "500": 1,
+   "600": 36,
+   "650": 8,
+   "700": 11,
+   "800": 32
+  },
+  "families": {
+   "\"Onest Variable\"": 137,
+   "\"Unbounded Variable\"": 7
+  },
+  "radii": {
+   "50%": 4,
+   "999px": 18,
+   "24px": 5,
+   "14px": 1,
+   "6px": 2,
+   "10px": 3,
+   "16px": 1
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-menu-contact-kicker \"Free 15-min call\"",
+   "p.pt-label \"One-time setup\"",
+   "p.pt-label \"Monthly fee\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-flow rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "span.portal-menu-contact-kicker contact-kicker"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 35.64px/700 ls=-0.7128px \"Clear prices, no surprises\"",
+   "H2 30px/400 ls=normal \"Compare plans\"",
+   "H3 21.996px/400 ls=normal \"Custom Website\"",
+   "H3 21.996px/400 ls=normal \"Custom Website + Booking\"",
+   "H3 21.996px/400 ls=normal \"Custom AI Receptionist\"",
+   "H2 22.5px/400 ls=normal \"Custom requests\""
+  ],
+  "buttons": [
+   "81x23 r=0px \"Offer terms\"",
+   "199x32 r=0px \"Bookfront\"",
+   "61x40 r=999px \"Home\"",
+   "81x40 r=999px \"Services\"",
+   "190x40 r=999px \"Custom AI Receptionist\"",
+   "69x40 r=999px \"Pricing\"",
+   "68x40 r=999px \"Demos\"",
+   "162x42 r=999px \"Free 15-min callContact us\"",
+   "122x40 r=999px \"Language\"",
+   "78x40 r=999px \"Dark\"",
+   "147x42 r=999px \"Start my order\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "189x50 r=999px \"Essential only\"",
+   "189x50 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "ai-receptionist-1440-light": {
+  "height": 3523,
+  "overflowX": 0,
+  "theme": "rgb(246, 240, 230)",
+  "sizes": {
+   "15.12px": 6,
+   "22.5px": 1,
+   "15.48px": 8,
+   "12.96px": 4,
+   "14.994px": 7,
+   "15.75px": 7,
+   "35.64px": 1,
+   "18.9px": 1,
+   "14.76px": 1,
+   "16.992px": 5,
+   "29.7px": 6,
+   "17.1px": 20,
+   "16.56px": 25,
+   "18px": 10,
+   "25.2px": 3,
+   "15.3px": 4,
+   "16.74px": 9,
+   "16.2px": 7,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 53,
+   "600": 21,
+   "650": 8,
+   "700": 26,
+   "800": 18
+  },
+  "families": {
+   "\"Onest Variable\"": 115,
+   "\"Unbounded Variable\"": 11
+  },
+  "radii": {
+   "50%": 4,
+   "999px": 17,
+   "24px": 6,
+   "12px": 9
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-menu-contact-kicker \"Free 15-min call\"",
+   "span.portal-compare-topic \"When it answers\"",
+   "span.portal-compare-topic \"Busy times\"",
+   "span.portal-compare-topic \"Sick days and holidays\"",
+   "span.portal-compare-topic \"Languages\"",
+   "span.portal-compare-topic \"Unusual requests\"",
+   "p.portal-tier-tag \"Included\"",
+   "p.portal-tier-tag \"Custom pricing\"",
+   "p.portal-tier-tag \"Let's talk\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-flow rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "span.portal-menu-contact-kicker contact-kicker"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 35.64px/700 ls=-0.7128px \"Custom AI Receptionist\"",
+   "H2 29.7px/700 ls=normal \"A front-desk hire, or a Custom AI Receptionist\"",
+   "H2 29.7px/700 ls=normal \"What it costs\"",
+   "H2 29.7px/700 ls=normal \"What's included\"",
+   "H2 29.7px/700 ls=normal \"Which AI answers your calls\"",
+   "H3 25.2px/400 ls=normal \"Standard\"",
+   "H3 25.2px/400 ls=normal \"Premium\"",
+   "H3 25.2px/400 ls=normal \"Custom\"",
+   "H2 29.7px/700 ls=normal \"Questions\"",
+   "H2 29.7px/700 ls=normal \"What we need from you\""
+  ],
+  "buttons": [
+   "81x23 r=0px \"Offer terms\"",
+   "199x32 r=0px \"Bookfront\"",
+   "61x40 r=999px \"Home\"",
+   "81x40 r=999px \"Services\"",
+   "190x40 r=999px \"Custom AI Receptionist\"",
+   "69x40 r=999px \"Pricing\"",
+   "68x40 r=999px \"Demos\"",
+   "162x42 r=999px \"Free 15-min callContact us\"",
+   "122x40 r=999px \"Language\"",
+   "78x40 r=999px \"Dark\"",
+   "147x42 r=999px \"Start my order\"",
+   "303x48 r=999px \"Get the Custom AI Receptionist\"",
+   "202x48 r=999px \"Add it to a website\"",
+   "115x20 r=0px \"(855) 772-2650\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "189x50 r=999px \"Essential only\"",
+   "189x50 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "demos-1440-light": {
+  "height": 3185,
+  "overflowX": 0,
+  "theme": "rgb(246, 240, 230)",
+  "sizes": {
+   "15.12px": 6,
+   "22.5px": 1,
+   "15.48px": 6,
+   "12.96px": 12,
+   "14.994px": 2,
+   "15.75px": 4,
+   "35.64px": 1,
+   "18.9px": 2,
+   "13.5px": 5,
+   "24.3px": 4,
+   "17.1px": 15,
+   "20.7px": 10,
+   "14.76px": 10,
+   "16.2px": 22,
+   "15.3px": 16,
+   "16.56px": 6,
+   "14.04px": 2,
+   "20.16px": 2,
+   "16.992px": 2,
+   "14.4px": 1
+  },
+  "weights": {
+   "400": 50,
+   "600": 26,
+   "650": 5,
+   "700": 37,
+   "800": 11
+  },
+  "families": {
+   "\"Onest Variable\"": 115,
+   "\"Unbounded Variable\"": 14
+  },
+  "radii": {
+   "50%": 7,
+   "999px": 29,
+   "24px": 18,
+   "18px": 1,
+   "7.2px": 1
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-menu-contact-kicker \"Free 15-min call\"",
+   "span.demo-product-tag \"Product 1 · Website\"",
+   "div.portal-demo-badge \"Pet supply shop\"",
+   "span.demo-product-tag \"Product 2 · Website + Booking\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Massage studio\"",
+   "span.demo-product-tag \"Product 3 · Custom AI Receptionist\"",
+   "span.portal-live-demo-badge \"● Custom AI Receptionist\"",
+   "span.portal-live-demo-badge \"● Live demo\"",
+   "span.demo-product-tag \"Custom design add-on\"",
+   "div.portal-demo-badge.portal-demo-badge-brass \"Scroll film · Custom on request\"",
+   "div.portal-demo-badge \"Barbershop\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Dental office\"",
+   "div.portal-demo-badge.portal-demo-badge-rose \"Nail studio\"",
+   "div.portal-demo-badge.portal-demo-badge-orange \"Auto detailing\"",
+   "div.portal-demo-badge.portal-demo-badge-brass \"Townhomes\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Chiropractic\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Physiotherapy\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(157, 52, 89) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-page-intro-pane rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "section.demo-product.demo-product-website rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "a.pane.portal-demo-tile rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "section.demo-product.demo-product-booking rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "aside.demo-product.demo-product-ai.demo-ai-sticky rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "a.pane.portal-live-demo.demo-aside-card rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "section.demo-product.demo-product-anim rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.pane.portal-demo-steps rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset, rgba(20, 16, 12, 0.28) 0px 18px 40px -28px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "span.portal-menu-contact-kicker contact-kicker"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 35.64px/700 ls=-0.7128px \"See real examples\"",
+   "H2 24.3px/700 ls=normal \"Custom Website\"",
+   "H2 24.3px/700 ls=normal \"Custom Website + Booking\"",
+   "H2 24.3px/700 ls=normal \"Booking texts and the Custom AI Receptionist\"",
+   "H3 20.16px/400 ls=normal \"Hear it answer a call.\"",
+   "H3 20.16px/400 ls=normal \"Book a real call. Get the real texts.\"",
+   "H2 24.3px/700 ls=normal \"Animated Custom Website\"",
+   "H2 18.9px/700 ls=normal \"How to try one\""
+  ],
+  "buttons": [
+   "81x23 r=0px \"Offer terms\"",
+   "199x32 r=0px \"Bookfront\"",
+   "61x40 r=999px \"Home\"",
+   "81x40 r=999px \"Services\"",
+   "190x40 r=999px \"Custom AI Receptionist\"",
+   "69x40 r=999px \"Pricing\"",
+   "68x40 r=999px \"Demos\"",
+   "162x42 r=999px \"Free 15-min callContact us\"",
+   "122x40 r=999px \"Language\"",
+   "78x40 r=999px \"Dark\"",
+   "147x42 r=999px \"Start my order\"",
+   "445x435 r=24px \"Pet supply shopPaws & Pantry P\"",
+   "445x410 r=24px \"Massage studioStillwater Massa\"",
+   "281x341 r=24px \"● Custom AI ReceptionistHear i\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "189x50 r=999px \"Essential only\"",
+   "189x50 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "home-1440-dark": {
+  "height": 4109,
+  "overflowX": 0,
+  "theme": "rgb(20, 17, 14)",
+  "sizes": {
+   "15.12px": 6,
+   "22.5px": 1,
+   "15.48px": 8,
+   "12.96px": 1,
+   "14.994px": 2,
+   "15.75px": 4,
+   "58.5px": 2,
+   "19.8px": 4,
+   "18.9px": 6,
+   "16.56px": 7,
+   "15.3px": 9,
+   "18px": 10,
+   "13.68px": 12,
+   "38.7px": 3,
+   "18.36px": 10,
+   "16.2px": 13,
+   "17.1px": 12,
+   "27px": 1,
+   "15.84px": 5,
+   "35.1px": 4,
+   "14.76px": 2,
+   "16.992px": 2,
+   "45px": 1,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 36,
+   "600": 34,
+   "650": 7,
+   "700": 44,
+   "800": 5
+  },
+  "families": {
+   "\"Onest Variable\"": 114,
+   "\"Unbounded Variable\"": 12
+  },
+  "radii": {
+   "50%": 15,
+   "999px": 21,
+   "24px": 3,
+   "12.6px": 1,
+   "1px": 3,
+   "99px": 17,
+   "20px": 3,
+   "12px": 4,
+   "2px": 2,
+   "16px": 3,
+   "14px": 2,
+   "6px": 2
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-menu-contact-kicker \"Free 15-min call\"",
+   "span.portal-marquee-item \"Barbershops\"",
+   "span.portal-marquee-item \"Hair salons\"",
+   "span.portal-marquee-item \"Nail studios\"",
+   "span.portal-marquee-item \"Dental offices\"",
+   "span.portal-marquee-item \"Auto detailers\"",
+   "span.portal-marquee-item \"Any service business\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(196, 162, 101) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(232, 213, 176) 0%, rgba(0, 0, 0, 0) 65%)",
+   "span.home-journey-line linear-gradient(rgb(196, 162, 101), rgb(232, 213, 176))"
+  ],
+  "glow": [
+   "div.pane.glass-strong.home-hero rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.home-videos-frame rgba(0, 0, 0, 0.45) 0px 18px 60px 0px",
+   "div.pane.glass-strong.home-price rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "span.portal-menu-contact-kicker contact-kicker",
+   "div.portal-marquee-track portal-marquee",
+   "span. portal-eq"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 58.5px/700 ls=-1.17px \"We handle the tech. You run the business.\"",
+   "H2 38.7px/700 ls=-0.387px \"Real websites, ready to try\"",
+   "H2 38.7px/700 ls=-0.387px \"What your shop gets\"",
+   "H3 27px/700 ls=normal \"Your customer's experience\"",
+   "H2 38.7px/700 ls=-0.387px \"How it works\"",
+   "H3 19.8px/700 ls=normal \"See an example\"",
+   "H3 19.8px/700 ls=normal \"Choose what you need\"",
+   "H3 19.8px/700 ls=normal \"We build it\"",
+   "H2 45px/700 ls=-0.9px \"Ready to get started?\""
+  ],
+  "buttons": [
+   "81x23 r=0px \"Offer terms\"",
+   "199x32 r=0px \"Bookfront\"",
+   "61x40 r=999px \"Home\"",
+   "81x40 r=999px \"Services\"",
+   "190x40 r=999px \"Custom AI Receptionist\"",
+   "69x40 r=999px \"Pricing\"",
+   "68x40 r=999px \"Demos\"",
+   "162x42 r=999px \"Free 15-min callContact us\"",
+   "122x40 r=999px \"Language\"",
+   "81x40 r=999px \"Light\"",
+   "147x42 r=999px \"Start my order\"",
+   "219x52 r=999px \"Start my order →\"",
+   "276x45 r=999px \"Turn sound on\"",
+   "300x62 r=999px \"Now playing: The Custom AI Rec\"",
+   "234x44 r=999px \"Websites for every trade\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "189x50 r=999px \"Essential only\"",
+   "189x50 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "pricing-1440-dark": {
+  "height": 2501,
+  "overflowX": 0,
+  "theme": "rgb(20, 17, 14)",
+  "sizes": {
+   "15.12px": 12,
+   "22.5px": 2,
+   "15.48px": 6,
+   "12.96px": 1,
+   "14.994px": 9,
+   "15.75px": 4,
+   "35.64px": 1,
+   "18.9px": 8,
+   "30px": 1,
+   "17.1px": 7,
+   "15.84px": 4,
+   "21.996px": 3,
+   "15.3px": 14,
+   "17.64px": 12,
+   "26.64px": 6,
+   "14.04px": 12,
+   "16.2px": 32,
+   "16.992px": 5,
+   "18px": 1,
+   "16.56px": 3,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 56,
+   "500": 1,
+   "600": 36,
+   "650": 8,
+   "700": 11,
+   "800": 32
+  },
+  "families": {
+   "\"Onest Variable\"": 137,
+   "\"Unbounded Variable\"": 7
+  },
+  "radii": {
+   "50%": 4,
+   "999px": 18,
+   "24px": 5,
+   "14px": 1,
+   "6px": 2,
+   "10px": 3,
+   "16px": 1
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-menu-contact-kicker \"Free 15-min call\"",
+   "p.pt-label \"One-time setup\"",
+   "p.pt-label \"Monthly fee\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(196, 162, 101) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(232, 213, 176) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-flow rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "span.portal-menu-contact-kicker contact-kicker"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 35.64px/700 ls=-0.7128px \"Clear prices, no surprises\"",
+   "H2 30px/400 ls=normal \"Compare plans\"",
+   "H3 21.996px/400 ls=normal \"Custom Website\"",
+   "H3 21.996px/400 ls=normal \"Custom Website + Booking\"",
+   "H3 21.996px/400 ls=normal \"Custom AI Receptionist\"",
+   "H2 22.5px/400 ls=normal \"Custom requests\""
+  ],
+  "buttons": [
+   "81x23 r=0px \"Offer terms\"",
+   "199x32 r=0px \"Bookfront\"",
+   "61x40 r=999px \"Home\"",
+   "81x40 r=999px \"Services\"",
+   "190x40 r=999px \"Custom AI Receptionist\"",
+   "69x40 r=999px \"Pricing\"",
+   "68x40 r=999px \"Demos\"",
+   "162x42 r=999px \"Free 15-min callContact us\"",
+   "122x40 r=999px \"Language\"",
+   "81x40 r=999px \"Light\"",
+   "147x42 r=999px \"Start my order\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "189x50 r=999px \"Essential only\"",
+   "189x50 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "ai-receptionist-1440-dark": {
+  "height": 3523,
+  "overflowX": 0,
+  "theme": "rgb(20, 17, 14)",
+  "sizes": {
+   "15.12px": 6,
+   "22.5px": 1,
+   "15.48px": 8,
+   "12.96px": 4,
+   "14.994px": 7,
+   "15.75px": 7,
+   "35.64px": 1,
+   "18.9px": 1,
+   "14.76px": 1,
+   "16.992px": 5,
+   "29.7px": 6,
+   "17.1px": 20,
+   "16.56px": 25,
+   "18px": 10,
+   "25.2px": 3,
+   "15.3px": 4,
+   "16.74px": 9,
+   "16.2px": 7,
+   "13.5px": 1
+  },
+  "weights": {
+   "400": 53,
+   "600": 21,
+   "650": 8,
+   "700": 26,
+   "800": 18
+  },
+  "families": {
+   "\"Onest Variable\"": 115,
+   "\"Unbounded Variable\"": 11
+  },
+  "radii": {
+   "50%": 4,
+   "999px": 17,
+   "24px": 6,
+   "12px": 9
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-menu-contact-kicker \"Free 15-min call\"",
+   "span.portal-compare-topic \"When it answers\"",
+   "span.portal-compare-topic \"Busy times\"",
+   "span.portal-compare-topic \"Sick days and holidays\"",
+   "span.portal-compare-topic \"Languages\"",
+   "span.portal-compare-topic \"Unusual requests\"",
+   "p.portal-tier-tag \"Included\"",
+   "p.portal-tier-tag \"Custom pricing\"",
+   "p.portal-tier-tag \"Let's talk\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(196, 162, 101) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(232, 213, 176) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-flow rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "span.portal-menu-contact-kicker contact-kicker"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 35.64px/700 ls=-0.7128px \"Custom AI Receptionist\"",
+   "H2 29.7px/700 ls=normal \"A front-desk hire, or a Custom AI Receptionist\"",
+   "H2 29.7px/700 ls=normal \"What it costs\"",
+   "H2 29.7px/700 ls=normal \"What's included\"",
+   "H2 29.7px/700 ls=normal \"Which AI answers your calls\"",
+   "H3 25.2px/400 ls=normal \"Standard\"",
+   "H3 25.2px/400 ls=normal \"Premium\"",
+   "H3 25.2px/400 ls=normal \"Custom\"",
+   "H2 29.7px/700 ls=normal \"Questions\"",
+   "H2 29.7px/700 ls=normal \"What we need from you\""
+  ],
+  "buttons": [
+   "81x23 r=0px \"Offer terms\"",
+   "199x32 r=0px \"Bookfront\"",
+   "61x40 r=999px \"Home\"",
+   "81x40 r=999px \"Services\"",
+   "190x40 r=999px \"Custom AI Receptionist\"",
+   "69x40 r=999px \"Pricing\"",
+   "68x40 r=999px \"Demos\"",
+   "162x42 r=999px \"Free 15-min callContact us\"",
+   "122x40 r=999px \"Language\"",
+   "81x40 r=999px \"Light\"",
+   "147x42 r=999px \"Start my order\"",
+   "303x48 r=999px \"Get the Custom AI Receptionist\"",
+   "202x48 r=999px \"Add it to a website\"",
+   "115x20 r=0px \"(855) 772-2650\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "189x50 r=999px \"Essential only\"",
+   "189x50 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ },
+ "demos-1440-dark": {
+  "height": 3185,
+  "overflowX": 0,
+  "theme": "rgb(20, 17, 14)",
+  "sizes": {
+   "15.12px": 6,
+   "22.5px": 1,
+   "15.48px": 6,
+   "12.96px": 12,
+   "14.994px": 2,
+   "15.75px": 4,
+   "35.64px": 1,
+   "18.9px": 2,
+   "13.5px": 5,
+   "24.3px": 4,
+   "17.1px": 15,
+   "20.7px": 10,
+   "14.76px": 10,
+   "16.2px": 22,
+   "15.3px": 16,
+   "16.56px": 6,
+   "14.04px": 2,
+   "20.16px": 2,
+   "16.992px": 2,
+   "14.4px": 1
+  },
+  "weights": {
+   "400": 50,
+   "600": 26,
+   "650": 5,
+   "700": 37,
+   "800": 11
+  },
+  "families": {
+   "\"Onest Variable\"": 115,
+   "\"Unbounded Variable\"": 14
+  },
+  "radii": {
+   "50%": 7,
+   "999px": 29,
+   "24px": 18,
+   "18px": 1,
+   "7.2px": 1
+  },
+  "upperTracked": [
+   "span.portal-offer-off \"50%–60% off\"",
+   "a.display.text-xl.text-ice \"Bookfront\"",
+   "span.portal-menu-contact-kicker \"Free 15-min call\"",
+   "span.demo-product-tag \"Product 1 · Website\"",
+   "div.portal-demo-badge \"Pet supply shop\"",
+   "span.demo-product-tag \"Product 2 · Website + Booking\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Massage studio\"",
+   "span.demo-product-tag \"Product 3 · Custom AI Receptionist\"",
+   "span.portal-live-demo-badge \"● Custom AI Receptionist\"",
+   "span.portal-live-demo-badge \"● Live demo\"",
+   "span.demo-product-tag \"Custom design add-on\"",
+   "div.portal-demo-badge.portal-demo-badge-brass \"Scroll film · Custom on request\"",
+   "div.portal-demo-badge \"Barbershop\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Dental office\"",
+   "div.portal-demo-badge.portal-demo-badge-rose \"Nail studio\"",
+   "div.portal-demo-badge.portal-demo-badge-orange \"Auto detailing\"",
+   "div.portal-demo-badge.portal-demo-badge-brass \"Townhomes\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Chiropractic\"",
+   "div.portal-demo-badge.portal-demo-badge-teal \"Physiotherapy\""
+  ],
+  "gradientText": [],
+  "gradientBg": [
+   "div.glow.glow-red radial-gradient(circle, rgb(196, 162, 101) 0%, rgba(0, 0, 0, 0) 65%)",
+   "div.glow.glow-blue radial-gradient(circle, rgb(232, 213, 176) 0%, rgba(0, 0, 0, 0) 65%)"
+  ],
+  "glow": [
+   "div.pane.portal-page-intro-pane rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "section.demo-product.demo-product-website rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "a.pane.portal-demo-tile rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "section.demo-product.demo-product-booking rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "aside.demo-product.demo-product-ai.demo-ai-sticky rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "a.pane.portal-live-demo.demo-aside-card rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "section.demo-product.demo-product-anim rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.pane.portal-demo-steps rgba(232, 213, 176, 0.18) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.72) 0px 24px 60px -30px",
+   "div.consent rgba(0, 0, 0, 0.2) 0px -12px 40px 0px"
+  ],
+  "infinite": [
+   "div.portal-field-mosaic portal-field-drift",
+   "div.glow.glow-red drift-a",
+   "div.glow.glow-blue drift-b",
+   "span.portal-menu-contact-kicker contact-kicker"
+  ],
+  "transitionAll": 0,
+  "tiny": [],
+  "italic": [],
+  "emoji": [
+   "p.text-chrome.text-sm \"A Canadian business · © 2026 Bookfront, \""
+  ],
+  "headings": [
+   "H1 35.64px/700 ls=-0.7128px \"See real examples\"",
+   "H2 24.3px/700 ls=normal \"Custom Website\"",
+   "H2 24.3px/700 ls=normal \"Custom Website + Booking\"",
+   "H2 24.3px/700 ls=normal \"Booking texts and the Custom AI Receptionist\"",
+   "H3 20.16px/400 ls=normal \"Hear it answer a call.\"",
+   "H3 20.16px/400 ls=normal \"Book a real call. Get the real texts.\"",
+   "H2 24.3px/700 ls=normal \"Animated Custom Website\"",
+   "H2 18.9px/700 ls=normal \"How to try one\""
+  ],
+  "buttons": [
+   "81x23 r=0px \"Offer terms\"",
+   "199x32 r=0px \"Bookfront\"",
+   "61x40 r=999px \"Home\"",
+   "81x40 r=999px \"Services\"",
+   "190x40 r=999px \"Custom AI Receptionist\"",
+   "69x40 r=999px \"Pricing\"",
+   "68x40 r=999px \"Demos\"",
+   "162x42 r=999px \"Free 15-min callContact us\"",
+   "122x40 r=999px \"Language\"",
+   "81x40 r=999px \"Light\"",
+   "147x42 r=999px \"Start my order\"",
+   "445x435 r=24px \"Pet supply shopPaws & Pantry P\"",
+   "445x410 r=24px \"Massage studioStillwater Massa\"",
+   "281x341 r=24px \"● Custom AI ReceptionistHear i\"",
+   "100x20 r=0px \"Privacy policy\"",
+   "189x50 r=999px \"Essential only\"",
+   "189x50 r=999px \"Accept all\"",
+   "76x36 r=0px \"Choose\""
+  ]
+ }
+}

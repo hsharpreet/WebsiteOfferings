@@ -58,6 +58,8 @@ kanban-plugin: basic
 
 ## Review
 
+- [ ] WEB-128 unslop UI review of bookfront.ca (review only, owner Tg 1360) — done 2026-12-03 (r106, Claude). Verdict: polish, keep ink/brass and fonts; top 10 fixes and a proposal mock. No app code changed. Owner picks fixes in D-027. Report: docs/reviews/2026-12-04-unslop.md — request: docs/requests/2026-12-04-0415-r106-unslop-review-claude.md
+
 - [ ] WEB-125 Make every AI receptionist claim true, EN/FR/ES (D-025 = A, owner Tg 1341) — built 2026-12-03 (run 105, Claude). AI page, Home line, info texts and media rules now say hours the shop chooses and 2 calls at once; no "never miss", "every call", "always on" or "24x7". Lint, tsc, 951 tests, build green. Phone-width look not done. Not deployed. Open: D-026 (call forwarding) — request: docs/requests/2026-12-04-0345-r105-true-ai-claims-claude.md
 
 - [ ] WEB-124 [media] Bookfront daily media, day 1 (owner Tg 1301 + 1305) — built 2026-12-03 (M1, Claude). `scripts/media/daily-set.mjs` + `docs/media/daily-queue.md` (topics 1–7) + `docs/media/DAILY-LOG.md`; day 1 in `media/daily/2026-12-04/` (19.2 s video, post, story, caption, notes). Local tools only, 0 paid credits. QA defects fixed after the report (docs/test-reports/2026-12-04-m1-daily-media.md). HQ reviews with sound; the owner posts — request: docs/requests/2026-12-04-0200-m1-daily-media-day1-antigravity.md

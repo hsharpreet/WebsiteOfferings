@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROPOSAL: Bookfront home, first screen (unslop review, not live)</title>
+<!-- Proposal only. Method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+<style>
+@font-face{font-family:"Unbounded Variable";src:url("../../../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2") format("woff2");font-weight:200 900}
+@font-face{font-family:"Onest Variable";src:url("../../../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2") format("woff2");font-weight:100 900}
+:root{--bg:#f6f0e6;--card:#fffcf7;--raised:#efe7da;--ink:#14110e;--ink2:#51483f;--muted:#6f6458;--line:rgba(20,17,14,.10);--brass:#d8b678;--brass-soft:#f3e7cd;--display:"Unbounded Variable","Arial Black",sans-serif;--body:"Onest Variable",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#14110e;--card:#1c1814;--raised:#26211b;--ink:#f6f0e6;--ink2:#cbbba6;--muted:#a09280;--line:rgba(246,240,230,.10);--brass:#c4a265;--brass-soft:#352c1c}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/24px var(--body);min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+.flag{background:#14110e;color:#f6f0e6;font-size:13px;line-height:20px;padding:8px 16px;text-align:center}
+.flag u{text-underline-offset:3px;margin-left:8px}
+nav{display:flex;align-items:center;gap:24px;height:64px;padding:0 32px;border-bottom:1px solid var(--line)}
+.logo{font:700 17px/1 var(--display);letter-spacing:.04em;margin-right:auto}
+nav .l{color:var(--ink2);font-size:15px;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 20px;border-radius:10px;font-weight:600;font-size:16px;background:var(--brass);color:#14110e;white-space:nowrap}
+.btn.small{height:36px;padding:0 16px;font-size:14px}
+.btn.two{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.menu{display:none}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center;max-width:1216px;width:100%;margin:0 auto;padding:48px 32px}
+h1{font:500 52px/1.08 var(--display);letter-spacing:-.025em;text-wrap:balance}
+.sub{font-size:19px;line-height:30px;color:var(--ink2);max-width:32rem;margin-top:24px}
+.actions{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.trust{font-size:14px;color:var(--muted);margin-top:20px}
+/* the one bright element: the shop's day book */
+.book{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 48px -24px rgba(20,17,14,.22);overflow:hidden;font-variant-numeric:tabular-nums}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.head b{font:500 15px/24px var(--display)}.head span{white-space:nowrap}
+.head span{font-size:13px;color:var(--muted)}
+.call{display:flex;gap:12px;align-items:center;margin:16px 16px 8px;padding:12px 16px;border-radius:10px;background:#14110e;color:#f6f0e6}
+.call svg{flex:none;color:#d8b678}
+.call p{font-size:14px;line-height:20px}
+.call small{display:block;color:#cbbba6;font-size:13px}
+.row{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:0 16px;min-height:56px;align-items:stretch}
+.t{font-size:13px;color:var(--muted);padding-top:18px;text-align:right}
+.slot{border-top:1px solid var(--line);padding:8px 0;display:flex;align-items:center}
+.appt{width:100%;padding:8px 16px;border-radius:8px;background:var(--raised);display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.appt span{color:var(--muted)}
+.new .appt{background:var(--brass-soft);box-shadow:inset 4px 0 0 var(--brass);padding-block:12px}
+.new .appt em{font-style:normal;color:var(--ink2);display:block;font-size:13px}
+.sms{margin:12px 16px 16px 92px;border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:12px 16px;font-size:14px;line-height:20px}
+.foot{padding:12px 24px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.cookie{display:flex;align-items:center;gap:16px;justify-content:center;padding:12px 24px;border-top:1px solid var(--line);background:var(--card);font-size:13px;color:var(--ink2)}
+.cookie .b{display:flex;gap:8px}
+@media (max-width:860px){
+ nav{height:56px;padding:0 16px;gap:8px}
+ nav .l,nav .hide{display:none}
+ .menu{display:inline-flex}
+ .long{display:none}
+ main{grid-template-columns:1fr;gap:32px;padding:32px 16px}
+ h1{font-size:31px;line-height:1.15}
+ .sub{font-size:17px;line-height:27px;margin-top:16px}
+ .actions{margin-top:24px;flex-direction:column}
+ .cookie{position:fixed;left:0;right:0;bottom:0;flex-direction:column;gap:8px;padding:12px 16px}
+ .cookie .b{width:100%}
+ .cookie .b a{flex:1}
+ .sms{margin-left:16px}
+ body{padding-bottom:128px}
+}
+</style>
+</head>
+<body>
+<div class="flag">50% or 60% off until December 31<u>See codes</u></div>
+<nav>
+  <a class="logo">BOOKFRONT</a>
+  <a class="l">Services</a><a class="l">Custom AI Receptionist</a><a class="l">Pricing</a><a class="l">Demos</a><a class="l">Contact us</a>
+  <a class="btn small hide">Start my order</a>
+  <a class="btn two small menu">Menu</a>
+</nav>
+<main>
+  <section>
+    <h1>Websites and booking for local shops</h1>
+    <p class="sub">We build it and look after it. Add a Custom AI Receptionist that answers on the hours you choose while you are with a client</p>
+    <div class="actions"><a class="btn">Start my order</a><a class="btn two">Try a demo barbershop</a></div>
+    <p class="trust">Live in 5 to 10 business days · 7-day full refund · Canadian business</p>
+  </section>
+  <section class="book" aria-label="Example day at a demo barbershop">
+    <div class="head"><b>Northline Barber Co.</b><span>Sat, Dec 12</span></div>
+    <div class="call">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.800 19.800 0 0 1-8.6-3.1 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.1 4.2 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.700a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.3-1.300a2 2 0 0 1 2.100-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.800 2z"/></svg>
+      <p>New client calling while Marcus is mid-haircut<small>Answered by the Custom AI Receptionist</small></p>
+    </div>
+    <div class="row"><div class="t">1:00</div><div class="slot"><div class="appt">Haircut · Daniel R.<span>Marcus</span></div></div></div>
+    <div class="row new"><div class="t">2:00</div><div class="slot"><div class="appt"><div>Haircut · booked on that call<em>New client</em></div><span>Marcus</span></div></div></div>
+    <div class="row"><div class="t">3:00</div><div class="slot"><div class="appt">Beard trim · Aman S.<span>Marcus</span></div></div></div>
+    <div class="sms">Booked: haircut with Marcus<br>Sat Dec 12, 2:00 pm · Northline Barber Co.</div>
+    <div class="foot">Example from a demo shop. The Custom AI Receptionist is a separate plan</div>
+  </section>
+</main>
+<div class="cookie"><span>May we use analytics and ad cookies?<span class="long"> Google Analytics and the Meta Pixel measure our ads.</span> <u>Privacy policy</u></span><div class="b"><a class="btn two small">Essential only</a><a class="btn two small">Accept all</a></div></div>
+</body>
+</html>
