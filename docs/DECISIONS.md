@@ -16,13 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-026 Is "the extra caller is forwarded to your own phone" true today? (card WEB-125)
-- Asked: 2026-12-03 by lead
-- Context: The AI page (EN/FR/ES) says a call beyond the 2 at once waits a few seconds and is forwarded to the shop's phone. `docs/25-ai-concurrency.md` says Retell only does this once `AI_CONCURRENCY_APPLY_RETELL=1` and the setup steps are done; the repo records the flag as off. The live server was not checked.
-- Options: A) HQ turns forwarding on and tests a third call before the first AI shop goes live, wording stays · B) Take the forwarding promise off the page until it is tested
-- Recommendation: A, because there is no paying AI shop yet and the promise is useful. If it cannot be tested before the next release, B.
-- Answer:
-
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
 - Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.
@@ -35,6 +28,13 @@ Format (agents copy this exactly):
 - **2026-12-01 (owner Tg 915):** Turning chair (WEB-101) approved for live. Admin password: HQ generates it (done, given via a private Notion page). Demo library: build one template per shop type, not one demo a day (HQ recommendation, owner asked).
 
 ## Decided
+
+### D-026 Is "the extra caller is forwarded to your own phone" true today? (card WEB-125)
+- Asked: 2026-12-03 by lead
+- Context: The AI page (EN/FR/ES) says a call beyond the 2 at once waits a few seconds and is forwarded to the shop's phone. `docs/25-ai-concurrency.md` says Retell only does this once `AI_CONCURRENCY_APPLY_RETELL=1` and the setup steps are done; the repo records the flag as off. The live server was not checked.
+- Options: A) HQ turns forwarding on and tests a third call before the first AI shop goes live, wording stays · B) Take the forwarding promise off the page until it is tested
+- Recommendation: A, because there is no paying AI shop yet and the promise is useful. If it cannot be tested before the next release, B.
+- Answer: A. "D-026 I'll go with your recommendation ... we would need to turn it on so that the numbers or the customers aren't lost. We can try and test with our number for Bookfront AI receptionist." Minutes: "The AI agent would not stop when it goes beyond the usage limit because the agreement would be that they would buy the packs unless they clearly state that they just want to use up to the limit." → FAQ wording "your calls keep being answered" stays. Owner, Telegram 1360, 2026-12-04.
 
 ### D-025 Soften the "never miss a call" and "answers every call" lines on the site? (card WEB-124)
 - Asked: 2026-12-03 by lead
