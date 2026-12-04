@@ -16,6 +16,13 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-025 Soften the "never miss a call" and "answers every call" lines on the site? (card WEB-124)
+- Asked: 2026-12-03 by lead
+- Context: The live AI Receptionist page says "Never miss a call again" and "Always on", and Home says it "answers every call". The line takes 2 calls at once, and the ad rules say not to claim these. Daily media crops those lines out.
+- Options: A) Reword to match the real limit (for example "Answers while you are busy, 2 calls at once") · B) Keep the site as it is
+- Recommendation: A, because ads send people to these pages and a discount or service claim has to be true.
+- Answer:
+
 
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
