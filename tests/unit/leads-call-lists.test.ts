@@ -485,9 +485,9 @@ describe("text them the info", () => {
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Hi, it's Kimmi from Bookfront.");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("bookfront.ca/pricing");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).not.toContain("1) Custom website:");
-    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("4 texts");
-    expect(card.querySelectorAll("[data-role=text-parts] [data-part]")).toHaveLength(4);
-    expect(card.querySelector("[data-role=text-parts] [data-part='1']")?.textContent).toContain("(1/4)");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("3 texts");
+    expect(card.querySelectorAll("[data-role=text-parts] [data-part]")).toHaveLength(3);
+    expect(card.querySelector("[data-role=text-parts] [data-part='1']")?.textContent).toContain("(1/3)");
 
     setControl(nameInput, "Harpreet");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Hi, it's Harpreet from Bookfront.");
@@ -497,18 +497,19 @@ describe("text them the info", () => {
     });
     expect(webChip.getAttribute("aria-pressed")).toBe("true");
     expect(allChip.getAttribute("aria-pressed")).toBe("false");
-    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("custom website");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Custom website");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("from $20/mo");
-    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("3 texts");
-    expect(card.querySelectorAll("[data-role=text-parts] [data-part]")).toHaveLength(3);
-    expect(card.querySelector("[data-role=text-parts] [data-part='3']")?.textContent).toContain("Reply STOP to opt out.");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("2 texts");
+    expect(card.querySelectorAll("[data-role=text-parts] [data-part]")).toHaveLength(2);
+    expect(card.querySelector("[data-role=text-parts] [data-part='2']")?.textContent).toContain("Reply STOP to opt out.");
 
     act(() => {
       aiChip.click();
     });
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("AI receptionist");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("from $180/mo");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).not.toContain("$20");
-    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("3 texts");
+    expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("2 texts");
 
     act(() => {
       webChip.click();

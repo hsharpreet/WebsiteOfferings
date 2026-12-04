@@ -6,10 +6,12 @@ import { leadsListCopy } from "@/lib/i18n/leads-list";
 import {
   DEFAULT_CALLER_NAME,
   DEFAULT_INFO_TEXT_INTEREST,
+  INFO_TEXT_ALL_MAX_PARTS,
   INFO_TEXT_GSM7_PART_LIMIT,
   INFO_TEXT_INTERESTS,
   INFO_TEXT_MAX_CHARS,
   INFO_TEXT_MAX_SEGMENTS,
+  INFO_TEXT_SINGLE_MAX_PARTS,
   INFO_TEXT_SINGLE_MAX_SEGMENTS,
   INFO_TEXT_UCS2_PART_LIMIT,
   MAX_INFO_TEXT_NUMBERS,
@@ -24,6 +26,7 @@ import {
   hasInfoTextOptOut,
   infoTextCaller,
   infoTextDemoLink,
+  infoTextMaxParts,
   infoTextMaxSegments,
   infoTextNoteLine,
   infoTextOptOutLine,
@@ -51,17 +54,32 @@ import { splitForSms } from "@/lib/sms";
 const LINK = "bookfront.ca/demos";
 const PRICING_LINK = "bookfront.ca/pricing";
 
-const APPROVED_TEXT_A_EN =
+const OWNER_APPROVED_EN_ALL_START =
+  "Hi, it's Kimmi from Bookfront. We build custom websites, online booking with text confirmations, and an AI receptionist that answers and books calls 24x7.";
+
+const LEGACY_435_CHAR_SAMPLE =
   "Hi, it's Kimmi from Bookfront. We build a custom website, online booking with text confirmations, and an AI receptionist that answers and books calls for you 24x7. Christmas deal for the first 100 businesses: CHRISTMAS60 = 60% off, websites from $20/mo (year prepaid), or CHRISTMAS50 = 50% off monthly, cancel anytime. 7-day full refund. Pricing: bookfront.ca/pricing Demos: bookfront.ca/demos Call 403-713-1007. Reply STOP to opt out.";
 
 describe("lead info text", () => {
-  it("matches approved wording A for EN all with default caller Kimmi", () => {
+  it("uses owner-approved Option B start for EN all and splits into 3 clean labeled texts", () => {
     const prices = infoTextPrices(LINK, PRICING_LINK);
     const body = leadInfoMessage("en", prices, "all");
-    expect(body).toBe(APPROVED_TEXT_A_EN);
-    expect(body.length).toBe(435);
+    expect(body.startsWith(OWNER_APPROVED_EN_ALL_START)).toBe(true);
     const seg = smsSegments(body);
-    expect(seg).toEqual({ encoding: "gsm7", units: 435, segments: 3 });
+    expect(seg.encoding).toBe("gsm7");
+    expect(seg.segments).toBe(3);
+
+    const split = splitInfoText(body);
+    expect(split.encoding).toBe("gsm7");
+    expect(split.partLimit).toBe(INFO_TEXT_GSM7_PART_LIMIT);
+    expect(split.parts).toEqual([
+      `(1/3) ${OWNER_APPROVED_EN_ALL_START}`,
+      "(2/3) Christmas deal, first 100 businesses: websites from $20/mo. CHRISTMAS60: 60% off year prepaid. CHRISTMAS50: 50% off monthly, cancel anytime.",
+      "(3/3) 7-day full refund. Pricing: bookfront.ca/pricing Demos: bookfront.ca/demos Call 403-713-1007. Reply STOP to opt out.",
+    ]);
+    for (const part of split.parts) {
+      expect(infoTextPartUnits(part, "gsm7")).toBeLessThanOrEqual(160);
+    }
   });
 
   it("uses caller name dynamically (default Kimmi) and folds accents to plain GSM-7", () => {
@@ -102,6 +120,8 @@ describe("lead info text", () => {
     expect(prices.websiteMonthly).toBe(money(PRICING.basicMonthlyMonthlyPromo));
     expect(prices.websiteSetup).toBe(money(PRICING.basicSetupMonthlyPromo));
     expect(prices.websiteMonthlyPrepaid).toBe(money(PRICING.basicMonthlyLaunch));
+    expect(prices.bookingMonthlyPrepaid).toBe(money(PRICING.monthlyLaunch));
+    expect(prices.aiMonthlyPrepaid).toBe(money(launchPrice(AI_TILE.monthly, 60)));
     expect(prices.bookingMonthly).toBe(money(PRICING.monthlyMonthlyPromo));
     expect(prices.bookingSetup).toBe(money(PRICING.setupMonthlyPromo));
     expect(prices.aiMonthly).toBe(money(launchPrice(AI_TILE.monthly, 50)));
@@ -130,6 +150,8 @@ describe("lead info text", () => {
       websiteMonthly: "$17",
       websiteSetup: "$333",
       websiteMonthlyPrepaid: "$13",
+      bookingMonthlyPrepaid: "$47",
+      aiMonthlyPrepaid: "$173",
       bookingMonthly: "$9",
       bookingSetup: "$8",
       aiMonthly: "$7",
@@ -168,6 +190,7 @@ describe("lead info text", () => {
     const customWeb = leadInfoMessage("en", customPrices, "website", "Ada");
     expect(customWeb).toContain("Ada");
     expect(customWeb).toContain("from $13/mo");
+    expect(customWeb).toContain("first 77 businesses");
     expect(customWeb).toContain("TEST60");
     expect(customWeb).toContain("TEST50");
     expect(customWeb).toContain("59%");
@@ -178,19 +201,24 @@ describe("lead info text", () => {
     expect(customWeb).not.toContain(money(PRICING.basicMonthlyLaunch));
 
     const customBooking = leadInfoMessage("en", customPrices, "booking", "Ada");
-    expect(customBooking).toContain("from $13/mo");
+    expect(customBooking).toContain("from $47/mo");
+    expect(customBooking).not.toContain("$13");
+    expect(customBooking).toContain("first 77 businesses");
     expect(customBooking).toContain("9-day full refund");
     expect(customBooking).toContain("example.ca/pricing");
 
     const customAi = leadInfoMessage("en", customPrices, "ai", "Ada");
+    expect(customAi).toContain("from $173/mo");
     expect(customAi).not.toContain("$13");
+    expect(customAi).not.toContain("$47");
+    expect(customAi).toContain("first 77 businesses");
     expect(customAi).toContain("TEST60");
     expect(customAi).toContain("TEST50");
     expect(customAi).toContain("9-day full refund");
     expect(customAi).toContain("example.ca/pricing");
   });
 
-  it("keeps every interest x locale within its GSM-7 segment cap, plain ASCII, no price list, and from $20/mo only where expected", () => {
+  it("keeps every interest x locale within its GSM-7 segment cap, plain ASCII, no price list, and the right per-plan from price", () => {
     const prices = infoTextPrices(LINK, PRICING_LINK);
     expect(DEFAULT_INFO_TEXT_INTEREST).toBe("all");
     expect(isInfoInterest("website")).toBe(true);
@@ -228,19 +256,26 @@ describe("lead info text", () => {
         expect(body).toContain(prices.prepaidCode);
         expect(body).toContain(String(prices.prepaidOffPercent));
         expect(body).toContain(String(prices.offPercent));
+        expect(body).toContain(String(prices.promoCap));
         expect(body).toContain(String(prices.cancelDays));
         expect(body).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
 
-        if (interest === "ai") {
-          expect(body, `ai/${locale} should omit website starting price`).not.toContain(prices.websiteMonthlyPrepaid);
+        if (interest === "website") {
+          expect(body, `website/${locale} should include website from price`).toContain(prices.websiteMonthlyPrepaid);
+          expect(body).not.toContain(prices.bookingMonthlyPrepaid);
+          expect(body).not.toContain(prices.aiMonthlyPrepaid);
+        } else if (interest === "booking") {
+          expect(body, `booking/${locale} should include booking from price`).toContain(prices.bookingMonthlyPrepaid);
+          expect(body).not.toContain(prices.websiteMonthlyPrepaid);
+          expect(body).not.toContain(prices.aiMonthlyPrepaid);
+        } else if (interest === "ai") {
+          expect(body, `ai/${locale} should include AI from price`).toContain(prices.aiMonthlyPrepaid);
+          expect(body).not.toContain(prices.websiteMonthlyPrepaid);
+          expect(body).not.toContain(prices.bookingMonthlyPrepaid);
           expect(body).toContain("24x7");
         } else {
-          expect(body, `${interest}/${locale} should include starting price`).toContain(prices.websiteMonthlyPrepaid);
-        }
-
-        if (interest === "all") {
+          expect(body, `all/${locale} should include website from price`).toContain(prices.websiteMonthlyPrepaid);
           expect(body).toContain(LINK);
-          expect(body).toContain(String(prices.promoCap));
           expect(body).toContain("24x7");
         }
       }
@@ -430,12 +465,10 @@ describe("lead info text", () => {
     );
   });
 
-  it("splits the exact owner sample cleanly at sentence boundaries with (k/n) labels, each <=160, and STOP whole in the last part", () => {
-    const split = splitInfoText(APPROVED_TEXT_A_EN);
+  it("splits a longer custom multi-sentence SMS cleanly at sentence boundaries with (k/n) labels, each <=160, and STOP whole in the last part", () => {
+    const split = splitInfoText(LEGACY_435_CHAR_SAMPLE);
     expect(split.encoding).toBe("gsm7");
     expect(split.partLimit).toBe(INFO_TEXT_GSM7_PART_LIMIT);
-    // Sentences 1+2 alone are 163 chars (+ 6-char label = 169 > 160), so clean sentence splitting produces 4 parts
-    // with zero mid-sentence cuts (never splits "...for you" / "24x7.").
     expect(split.parts).toEqual([
       "(1/4) Hi, it's Kimmi from Bookfront.",
       "(2/4) We build a custom website, online booking with text confirmations, and an AI receptionist that answers and books calls for you 24x7.",
@@ -449,24 +482,31 @@ describe("lead info text", () => {
     expect(split.parts[split.parts.length - 1]).toContain("Reply STOP to opt out.");
   });
 
-  it("splits single-interest EN/FR/ES texts into 3 clean labeled parts and keeps every standard text within <=160 GSM-7 with STOP in last part", () => {
+  it("splits all 12 EN/FR/ES templates within target part counts (<=2 single-interest, <=3 all), GSM-7 <=160 per part, and STOP whole in last part", () => {
     const prices = infoTextPrices(LINK, PRICING_LINK);
+    expect(INFO_TEXT_SINGLE_MAX_PARTS).toBe(2);
+    expect(INFO_TEXT_ALL_MAX_PARTS).toBe(3);
+
     for (const interest of INFO_TEXT_INTERESTS) {
+      const maxParts = infoTextMaxParts(interest);
+      expect(maxParts).toBe(interest === "all" ? 3 : 2);
+
       for (const locale of ["en", "fr", "es"] as InfoTextLocale[]) {
         const body = leadInfoMessage(locale, prices, interest);
         const split = splitInfoText(body);
         expect(split.encoding, `${interest}/${locale}`).toBe("gsm7");
-        expect(split.parts.length, `${interest}/${locale}`).toBeGreaterThan(1);
-        if (interest !== "all") {
-          expect(split.parts.length, `${interest}/${locale}`).toBe(3);
-        }
+        expect(split.parts.length, `${interest}/${locale}`).toBeLessThanOrEqual(maxParts);
+        expect(split.parts.length, `${interest}/${locale}`).toBe(maxParts);
         split.parts.forEach((part, idx) => {
           expect(part.startsWith(`(${idx + 1}/${split.parts.length}) `), `${interest}/${locale} part ${idx + 1}`).toBe(true);
           expect(infoTextPartUnits(part, "gsm7"), `${interest}/${locale} part ${idx + 1}`).toBeLessThanOrEqual(160);
+          expect(part, `${interest}/${locale} part ${idx + 1} plain ASCII`).toMatch(/^[\x20-\x7e]+$/);
         });
         const joined = split.parts.map((p) => p.replace(/^\(\d+\/\d+\)\s+/, "")).join(" ");
         expect(joined, `${interest}/${locale} preserves words`).toBe(body);
         expect(hasInfoTextOptOut(split.parts[split.parts.length - 1]), `${interest}/${locale} STOP in last part`).toBe(true);
+        // STOP line must be whole in the last part (and never split across earlier parts).
+        expect(split.parts.slice(0, -1).some((p) => /\bSTOP\b/i.test(p)), `${interest}/${locale} STOP only in last part`).toBe(false);
         // Never splits inside links, phone number, or promo codes.
         expect(split.parts.some((p) => p.includes(PRICING_LINK)), `${interest}/${locale} pricing link whole`).toBe(true);
         expect(split.parts.some((p) => p.includes(prices.phone)), `${interest}/${locale} phone whole`).toBe(true);

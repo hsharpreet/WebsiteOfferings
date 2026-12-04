@@ -1,8 +1,8 @@
 /**
- * The sales text a caller sends after a verbal yes (WEB-110, r97 wording A).
+ * The sales text a caller sends after a verbal yes (WEB-110, r104 shorter wordings).
  * Prices, promo codes, cap, refund days, and phone come from lib/pricing.ts.
- * Single-interest texts stay within 2 GSM-7 segments in EN/FR/ES (306 septets);
- * "all" stays within 4 GSM-7 segments (612 septets).
+ * After splitInfoText() with (k/N) labels, single-interest texts fit in <=2 standalone GSM-7 texts
+ * (and <=2 concatenated GSM-7 segments), and "all" fits in <=3 standalone GSM-7 texts (<=3 segments).
  * French and Spanish use plain GSM-7 without accented letters.
  */
 import { AI_TILE, CANCEL, CHRISTMAS_CAP, EXTRAS, PRICING, PROMO_CODES, launchPrice, money } from "@/lib/pricing";
@@ -10,10 +10,14 @@ import { AI_TILE, CANCEL, CHRISTMAS_CAP, EXTRAS, PRICING, PROMO_CODES, launchPri
 /** Default caller name for the /leads SMS field and outgoing greeting. */
 export const DEFAULT_CALLER_NAME = "Kimmi";
 
-/** 4 concatenated GSM-7 segments (153 septets each after the first) for the full "all" text. */
+/** 4 concatenated GSM-7 segments (153 septets each after the first) max for edited texts. */
 export const INFO_TEXT_MAX_SEGMENTS = 4;
 /** 2 concatenated GSM-7 segments (306 septets) hard cap for single-plan tailored texts. */
 export const INFO_TEXT_SINGLE_MAX_SEGMENTS = 2;
+/** Target standalone split part count (with "(k/N) " labels) for "all" templates. */
+export const INFO_TEXT_ALL_MAX_PARTS = 3;
+/** Target standalone split part count (with "(k/N) " labels) for single-interest templates. */
+export const INFO_TEXT_SINGLE_MAX_PARTS = 2;
 /** Maximum characters allowed for an edited info text (after trimming and STOP enforcement). */
 export const INFO_TEXT_MAX_CHARS = 600;
 /** Maximum recipients allowed in a single "Send SMS" click on /leads. */
@@ -423,6 +427,10 @@ export function infoTextMaxSegments(interest: InfoTextInterest): number {
   return interest === "all" ? INFO_TEXT_MAX_SEGMENTS : INFO_TEXT_SINGLE_MAX_SEGMENTS;
 }
 
+export function infoTextMaxParts(interest: InfoTextInterest): number {
+  return interest === "all" ? INFO_TEXT_ALL_MAX_PARTS : INFO_TEXT_SINGLE_MAX_PARTS;
+}
+
 export function isInfoInterest(value: unknown): value is InfoTextInterest {
   return value === "website" || value === "booking" || value === "ai" || value === "all";
 }
@@ -447,6 +455,10 @@ export interface InfoTextPrices {
   setup: string;
   /** CHRISTMAS60 basic monthly (year prepaid starting price), from PRICING.basicMonthlyLaunch. */
   websiteMonthlyPrepaid: string;
+  /** CHRISTMAS60 booking monthly (year prepaid starting price), from PRICING.monthlyLaunch. */
+  bookingMonthlyPrepaid: string;
+  /** CHRISTMAS60 AI receptionist monthly (year prepaid starting price), from launchPrice(AI_TILE.monthly, 60). */
+  aiMonthlyPrepaid: string;
   /** 50% monthly discount (CHRISTMAS50). */
   offPercent: number;
   /** 60% prepaid-year discount (CHRISTMAS60). */
@@ -492,6 +504,8 @@ export function infoTextPrices(link: string = infoTextDemoLink(), pricingLink?: 
     monthly: websiteMonthly,
     setup: websiteSetup,
     websiteMonthlyPrepaid: money(PRICING.basicMonthlyLaunch),
+    bookingMonthlyPrepaid: money(PRICING.monthlyLaunch),
+    aiMonthlyPrepaid: money(launchPrice(AI_TILE.monthly, 60)),
     offPercent: PRICING.monthlyOffPercent,
     prepaidOffPercent: PRICING.prepaidOffPercent,
     monthlyCode: PROMO_CODES.monthly,
@@ -577,23 +591,24 @@ export function infoTextCaller(raw?: unknown): string {
   return ascii || DEFAULT_CALLER_NAME;
 }
 
-function singleInterestServiceLine(
+function singleInterestPlanLine(
   locale: InfoTextLocale,
   interest: Exclude<InfoTextInterest, "all">,
+  prices: InfoTextPrices,
 ): string {
   if (interest === "website") {
-    if (locale === "fr") return "Site web sur mesure pour votre entreprise.";
-    if (locale === "es") return "Sitio web a medida para su negocio.";
-    return "We build a custom website for your business.";
+    if (locale === "fr") return `Site web sur mesure des ${prices.websiteMonthlyPrepaid}/mois.`;
+    if (locale === "es") return `Sitio web a medida desde ${prices.websiteMonthlyPrepaid}/mes.`;
+    return `Custom website for your business, from ${prices.websiteMonthlyPrepaid}/mo.`;
   }
   if (interest === "booking") {
-    if (locale === "fr") return "Site web, reservation en ligne et textos de confirmation.";
-    if (locale === "es") return "Sitio web con reservas en linea y textos de confirmacion.";
-    return "We build a custom website with online booking and text confirmations.";
+    if (locale === "fr") return `Site web, reservation en ligne et textos des ${prices.bookingMonthlyPrepaid}/mois.`;
+    if (locale === "es") return `Sitio web, reservas en linea y textos de confirmacion desde ${prices.bookingMonthlyPrepaid}/mes.`;
+    return `Custom website, online booking & text confirmations from ${prices.bookingMonthlyPrepaid}/mo.`;
   }
-  if (locale === "fr") return "Receptionniste IA qui repond et reserve vos appels 24x7.";
-  if (locale === "es") return "Recepcionista IA que contesta y agenda llamadas 24x7.";
-  return "We build an AI receptionist that answers and books calls for you 24x7.";
+  if (locale === "fr") return `Receptionniste IA: repond et reserve 24x7 des ${prices.aiMonthlyPrepaid}/mois.`;
+  if (locale === "es") return `Recepcionista IA que contesta y agenda llamadas 24x7, desde ${prices.aiMonthlyPrepaid}/mes.`;
+  return `AI receptionist that answers and books calls 24x7, from ${prices.aiMonthlyPrepaid}/mo.`;
 }
 
 export function leadInfoMessage(
@@ -606,44 +621,52 @@ export function leadInfoMessage(
   const name = infoTextCaller(caller);
 
   if (interest !== "all") {
-    const service = singleInterestServiceLine(locale, interest);
-    const showFrom = interest === "website" || interest === "booking";
+    const planLine = singleInterestPlanLine(locale, interest, p);
     if (locale === "fr") {
-      const codes = showFrom
-        ? `${p.prepaidCode} = ${p.prepaidOffPercent}% rabais, des ${p.websiteMonthlyPrepaid}/mois (an prepaye), ou ${p.monthlyCode} = ${p.offPercent}% mensuel, annulez en tout temps.`
-        : `${p.prepaidCode} = ${p.prepaidOffPercent}% rabais (an prepaye), ou ${p.monthlyCode} = ${p.offPercent}% mensuel, annulez en tout temps.`;
+      const capLine =
+        interest === "website"
+          ? `Offre de Noel, ${p.promoCap} premieres entreprises.`
+          : `${p.promoCap} premieres entreprises.`;
       return [
         `Bonjour, c'est ${name} de Bookfront.`,
-        service,
-        codes,
-        `Remboursement complet ${p.cancelDays} jours.`,
-        `Tarifs: ${p.pricingLink}`,
+        planLine,
+        capLine,
+        `Remboursement total ${p.cancelDays} jours.`,
+        `${p.prepaidCode}: ${p.prepaidOffPercent}% rabais, an prepaye.`,
+        `${p.monthlyCode}: ${p.offPercent}% mensuel, annulez en tout temps.`,
+        p.pricingLink,
         `Tel ${p.phone}.`,
-        "Repondez STOP.",
+        "Repondez STOP pour arreter.",
       ].join(" ");
     }
     if (locale === "es") {
-      const codes = showFrom
-        ? `${p.prepaidCode} = ${p.prepaidOffPercent}% menos, desde ${p.websiteMonthlyPrepaid}/mes (pago anual), o ${p.monthlyCode} = ${p.offPercent}% mensual, cancele cuando quiera.`
-        : `${p.prepaidCode} = ${p.prepaidOffPercent}% menos (pago anual), o ${p.monthlyCode} = ${p.offPercent}% mensual, cancele cuando quiera.`;
+      const capLine =
+        interest === "website"
+          ? `Oferta de Navidad, primeros ${p.promoCap} negocios.`
+          : `Primeros ${p.promoCap} negocios.`;
       return [
         `Hola, soy ${name} de Bookfront.`,
-        service,
-        codes,
+        planLine,
+        capLine,
         `Reembolso total ${p.cancelDays} dias.`,
-        `Precios: ${p.pricingLink}`,
-        `Llame ${p.phone}.`,
-        "Responda STOP.",
+        `${p.prepaidCode}: ${p.prepaidOffPercent}% menos, pago anual.`,
+        `${p.monthlyCode}: ${p.offPercent}% mensual, cancele cuando quiera.`,
+        p.pricingLink,
+        `Tel ${p.phone}.`,
+        "Responda STOP para cancelar.",
       ].join(" ");
     }
-    const codes = showFrom
-      ? `${p.prepaidCode} = ${p.prepaidOffPercent}% off, from ${p.websiteMonthlyPrepaid}/mo (year prepaid), or ${p.monthlyCode} = ${p.offPercent}% off monthly, cancel anytime.`
-      : `${p.prepaidCode} = ${p.prepaidOffPercent}% off (year prepaid), or ${p.monthlyCode} = ${p.offPercent}% off monthly, cancel anytime.`;
+    const capLine =
+      interest === "website"
+        ? `Christmas deal, first ${p.promoCap} businesses.`
+        : `Christmas: first ${p.promoCap} businesses.`;
     return [
       `Hi, it's ${name} from Bookfront.`,
-      service,
-      codes,
+      planLine,
+      capLine,
       `${p.cancelDays}-day full refund.`,
+      `${p.prepaidCode}: ${p.prepaidOffPercent}% off year prepaid.`,
+      `${p.monthlyCode}: ${p.offPercent}% off monthly, cancel anytime.`,
       `Pricing: ${p.pricingLink}`,
       `Call ${p.phone}.`,
       "Reply STOP to opt out.",
@@ -653,8 +676,10 @@ export function leadInfoMessage(
   if (locale === "fr") {
     return [
       `Bonjour, c'est ${name} de Bookfront.`,
-      "Nous creons un site web sur mesure, la reservation en ligne avec textos de confirmation, et une receptionniste IA qui repond et reserve vos appels 24x7.",
-      `Offre de Noel pour les ${p.promoCap} premieres entreprises: ${p.prepaidCode} = ${p.prepaidOffPercent}% de rabais, sites des ${p.websiteMonthlyPrepaid}/mois (an prepaye), ou ${p.monthlyCode} = ${p.offPercent}% de rabais mensuel, annulez en tout temps.`,
+      "Sites web sur mesure, reservation en ligne avec textos et receptionniste IA qui repond et reserve 24x7.",
+      `Offre de Noel, ${p.promoCap} premieres entreprises: sites des ${p.websiteMonthlyPrepaid}/mois.`,
+      `${p.prepaidCode}: ${p.prepaidOffPercent}% de rabais (an prepaye).`,
+      `${p.monthlyCode}: ${p.offPercent}% mensuel, annulez en tout temps.`,
       `Remboursement complet ${p.cancelDays} jours.`,
       `Tarifs: ${p.pricingLink}`,
       `Demos: ${p.link}`,
@@ -665,8 +690,10 @@ export function leadInfoMessage(
   if (locale === "es") {
     return [
       `Hola, soy ${name} de Bookfront.`,
-      "Creamos un sitio web a medida, reservas en linea con textos de confirmacion y una recepcionista IA que contesta y agenda llamadas por usted 24x7.",
-      `Oferta de Navidad para los primeros ${p.promoCap} negocios: ${p.prepaidCode} = ${p.prepaidOffPercent}% menos, sitios desde ${p.websiteMonthlyPrepaid}/mes (pago anual), o ${p.monthlyCode} = ${p.offPercent}% menos mensual, cancele cuando quiera.`,
+      "Creamos sitios web a medida, reservas en linea con textos y recepcionista IA que contesta y agenda llamadas 24x7.",
+      `Oferta de Navidad, primeros ${p.promoCap} negocios: sitios desde ${p.websiteMonthlyPrepaid}/mes.`,
+      `${p.prepaidCode}: ${p.prepaidOffPercent}% menos (pago anual).`,
+      `${p.monthlyCode}: ${p.offPercent}% mensual, cancele cuando quiera.`,
       `Reembolso total ${p.cancelDays} dias.`,
       `Precios: ${p.pricingLink}`,
       `Demos: ${p.link}`,
@@ -676,8 +703,10 @@ export function leadInfoMessage(
   }
   return [
     `Hi, it's ${name} from Bookfront.`,
-    "We build a custom website, online booking with text confirmations, and an AI receptionist that answers and books calls for you 24x7.",
-    `Christmas deal for the first ${p.promoCap} businesses: ${p.prepaidCode} = ${p.prepaidOffPercent}% off, websites from ${p.websiteMonthlyPrepaid}/mo (year prepaid), or ${p.monthlyCode} = ${p.offPercent}% off monthly, cancel anytime.`,
+    "We build custom websites, online booking with text confirmations, and an AI receptionist that answers and books calls 24x7.",
+    `Christmas deal, first ${p.promoCap} businesses: websites from ${p.websiteMonthlyPrepaid}/mo.`,
+    `${p.prepaidCode}: ${p.prepaidOffPercent}% off year prepaid.`,
+    `${p.monthlyCode}: ${p.offPercent}% off monthly, cancel anytime.`,
     `${p.cancelDays}-day full refund.`,
     `Pricing: ${p.pricingLink}`,
     `Demos: ${p.link}`,

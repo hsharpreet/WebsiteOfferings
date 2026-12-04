@@ -42,7 +42,7 @@ import {
   splitInfoText,
 } from "@/lib/leads/text-info";
 import { cookieForPassword, LEADS_COOKIE } from "@/lib/leads/auth";
-import { CANCEL, CHRISTMAS_CAP, money, PRICING } from "@/lib/pricing";
+import { AI_TILE, CANCEL, CHRISTMAS_CAP, launchPrice, money, PRICING } from "@/lib/pricing";
 
 const PASSWORD = "leads-test-password";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -196,7 +196,7 @@ describe("POST /api/leads/text-info", () => {
           status: "sms_failed",
           error: "sms_failed",
           partsSent: 0,
-          partsTotal: 4,
+          partsTotal: 3,
           failedPart: 1,
         },
       ],
@@ -219,7 +219,7 @@ describe("POST /api/leads/text-info", () => {
         expect(await res.json()).toEqual({
           error: "sms_timeout",
           message: SMS_TIMEOUT_MESSAGE,
-          partsTotal: 4,
+          partsTotal: 3,
           failedPart: 1,
           results: [
             {
@@ -228,7 +228,7 @@ describe("POST /api/leads/text-info", () => {
               status: "sms_timeout",
               error: "sms_timeout",
               partsSent: 0,
-              partsTotal: 4,
+              partsTotal: 3,
               failedPart: 1,
             },
           ],
@@ -241,7 +241,7 @@ describe("POST /api/leads/text-info", () => {
           "all",
           "en",
           providerError,
-          "part 1/4",
+          "part 1/3",
           "***2150",
         );
       }
@@ -267,23 +267,23 @@ describe("POST /api/leads/text-info", () => {
       results: { to: string; status: string; partsSent?: number; partsTotal?: number }[];
     };
     expect(body.parts).toEqual(splitInfoText(body.sentMessage).parts);
-    expect(body.parts).toHaveLength(4);
+    expect(body.parts).toHaveLength(3);
     expect(body.results).toEqual([
       {
         to: "+14035550199",
         display: "(403) 555-0199",
         status: "sent",
-        sid: "55,55,55,55",
-        partsSent: 4,
-        partsTotal: 4,
+        sid: "55,55,55",
+        partsSent: 3,
+        partsTotal: 3,
       },
     ]);
-    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(4);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(3);
     const sentParts = mocks.sendSmsVoipms.mock.calls.map((c) => c[1] as string);
     expect(mocks.sendSmsVoipms.mock.calls.every((c) => c[0] === "+14035550199")).toBe(true);
     expect(sentParts).toEqual(body.parts);
     sentParts.forEach((part, idx) => {
-      expect(part.startsWith(`(${idx + 1}/4) `)).toBe(true);
+      expect(part.startsWith(`(${idx + 1}/3) `)).toBe(true);
       expect(infoTextPartUnits(part, "gsm7")).toBeLessThanOrEqual(160);
     });
     expect(sentParts[sentParts.length - 1]).toContain("Reply STOP to opt out.");
@@ -328,12 +328,11 @@ describe("POST /api/leads/text-info", () => {
     expect(mocks.dbUpdate).not.toHaveBeenCalled();
   });
 
-  it("sends a <=2-segment tailored EN text per interest split into 3 clean labeled parts and records it on the notes line", async () => {
-    const fromPrice = `from ${money(PRICING.basicMonthlyLaunch)}/mo`;
+  it("sends a <=2-segment tailored EN text per interest split into 2 clean labeled parts with the right from-price and records it on the notes line", async () => {
     const cases = [
-      { interest: "website", hasFromPrice: true, phrase: "custom website" },
-      { interest: "booking", hasFromPrice: true, phrase: "online booking and text confirmations" },
-      { interest: "ai", hasFromPrice: false, phrase: "AI receptionist" },
+      { interest: "website", fromPrice: `from ${money(PRICING.basicMonthlyLaunch)}/mo`, phrase: "Custom website" },
+      { interest: "booking", fromPrice: `from ${money(PRICING.monthlyLaunch)}/mo`, phrase: "online booking & text confirmations" },
+      { interest: "ai", fromPrice: `from ${money(launchPrice(AI_TILE.monthly, 60))}/mo`, phrase: "AI receptionist" },
     ] as const;
 
     for (const c of cases) {
@@ -346,20 +345,17 @@ describe("POST /api/leads/text-info", () => {
       const seg = smsSegments(message);
       expect(seg.encoding).toBe("gsm7");
       expect(seg.segments, `${c.interest}: ${message}`).toBeLessThanOrEqual(2);
-      expect(body.parts).toHaveLength(3);
-      expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(3);
+      expect(body.parts).toHaveLength(2);
+      expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(2);
       body.parts.forEach((part, idx) => {
-        expect(part.startsWith(`(${idx + 1}/3) `)).toBe(true);
+        expect(part.startsWith(`(${idx + 1}/2) `)).toBe(true);
         expect(infoTextPartUnits(part, "gsm7")).toBeLessThanOrEqual(160);
       });
-      expect(body.parts[2]).toContain("Reply STOP to opt out.");
+      expect(body.parts[1]).toContain("Reply STOP to opt out.");
       expect(message).toContain("Hi, it's Ada from Bookfront.");
       expect(message).toContain(c.phrase);
-      if (c.hasFromPrice) {
-        expect(message).toContain(fromPrice);
-      } else {
-        expect(message).not.toContain(money(PRICING.basicMonthlyLaunch));
-      }
+      expect(message).toContain(c.fromPrice);
+      expect(message).toContain(`first ${CHRISTMAS_CAP} businesses`);
       expect(message).toContain("CHRISTMAS60");
       expect(message).toContain("CHRISTMAS50");
       expect(message).toContain(`${CANCEL.days}-day full refund`);
@@ -392,7 +388,7 @@ describe("POST /api/leads/text-info", () => {
       request({ id: ID, consent: true, to: ["(587) 555-0144"], interest: "website", caller: "Kimmi" }),
     );
     expect(res.status).toBe(200);
-    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(3);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(2);
     expect(mocks.sendSmsVoipms.mock.calls.every((c) => c[0] === "+15875550144")).toBe(true);
     const body = (await res.json()) as { results: { to: string; status: string }[] };
     expect(body.results).toEqual([
@@ -400,9 +396,9 @@ describe("POST /api/leads/text-info", () => {
         to: "+15875550144",
         display: "(587) 555-0144",
         status: "sent",
-        sid: "55,55,55",
-        partsSent: 3,
-        partsTotal: 3,
+        sid: "55,55",
+        partsSent: 2,
+        partsTotal: 2,
       },
     ]);
     const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
@@ -422,20 +418,18 @@ describe("POST /api/leads/text-info", () => {
       }),
     );
     expect(res.status).toBe(200);
-    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(6);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(4);
     expect(mocks.sendSmsVoipms.mock.calls.map((c) => c[0])).toEqual([
       "+14035550199",
       "+14035550199",
-      "+14035550199",
-      "+15875550144",
       "+15875550144",
       "+15875550144",
     ]);
     const body = (await res.json()) as { sid: string; results: { to: string; status: string }[] };
-    expect(body.sid).toBe("s1,s2,s3,s4,s5,s6");
+    expect(body.sid).toBe("s1,s2,s3,s4");
     expect(body.results).toEqual([
-      { to: "+14035550199", display: "(403) 555-0199", status: "sent", sid: "s1,s2,s3", partsSent: 3, partsTotal: 3 },
-      { to: "+15875550144", display: "(587) 555-0144", status: "sent", sid: "s4,s5,s6", partsSent: 3, partsTotal: 3 },
+      { to: "+14035550199", display: "(403) 555-0199", status: "sent", sid: "s1,s2", partsSent: 2, partsTotal: 2 },
+      { to: "+15875550144", display: "(587) 555-0144", status: "sent", sid: "s3,s4", partsSent: 2, partsTotal: 2 },
     ]);
     const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
     expect(patch.notes).toContain("Info text sent: booking to (403) 555-0199, (587) 555-0144 (verbal yes, Kimmi)");
@@ -455,10 +449,10 @@ describe("POST /api/leads/text-info", () => {
     expect(mixed.status).toBe(200);
     const body = (await mixed.json()) as { results: { to: string; status: string }[] };
     expect(body.results).toEqual([
-      { to: "+14035550199", display: "(403) 555-0199", status: "sent", sid: "55,55,55,55", partsSent: 4, partsTotal: 4 },
+      { to: "+14035550199", display: "(403) 555-0199", status: "sent", sid: "55,55,55", partsSent: 3, partsTotal: 3 },
       { to: "not-a-phone", display: "not-a-phone", status: "bad_number" },
     ]);
-    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(4);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(3);
     expect(mocks.dbUpdate).toHaveBeenCalledTimes(1);
   });
 
@@ -470,12 +464,12 @@ describe("POST /api/leads/text-info", () => {
       request({ id: ID, consent: true, to: ["403-555-0199", "587-555-0144"], caller: "Kimmi" }),
     );
     expect(res.status).toBe(200);
-    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(4);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(3);
     expect(mocks.sendSmsVoipms.mock.calls.every((c) => c[0] === "+15875550144")).toBe(true);
     const body = (await res.json()) as { results: { to: string; status: string }[] };
     expect(body.results).toEqual([
       { to: "+14035550199", display: "(403) 555-0199", status: "opted_out" },
-      { to: "+15875550144", display: "(587) 555-0144", status: "sent", sid: "55,55,55,55", partsSent: 4, partsTotal: 4 },
+      { to: "+15875550144", display: "(587) 555-0144", status: "sent", sid: "55,55,55", partsSent: 3, partsTotal: 3 },
     ]);
     const patch = mocks.dbUpdate.mock.calls[0][2] as { notes: string };
     expect(patch.notes).toContain("Info text sent: all to (587) 555-0144 (verbal yes, Kimmi)");
@@ -486,8 +480,7 @@ describe("POST /api/leads/text-info", () => {
     mocks.sendSmsVoipms
       .mockResolvedValueOnce({ ok: false, error: "sms_failed" })
       .mockResolvedValueOnce({ ok: true, sid: "ok-1" })
-      .mockResolvedValueOnce({ ok: true, sid: "ok-2" })
-      .mockResolvedValueOnce({ ok: true, sid: "ok-3" });
+      .mockResolvedValueOnce({ ok: true, sid: "ok-2" });
     const res = await POST(
       request({ id: ID, consent: true, to: ["403-555-0199", "587-555-0144"], interest: "ai", caller: "Kimmi" }),
     );
@@ -500,16 +493,16 @@ describe("POST /api/leads/text-info", () => {
         status: "sms_failed",
         error: "sms_failed",
         partsSent: 0,
-        partsTotal: 3,
+        partsTotal: 2,
         failedPart: 1,
       },
       {
         to: "+15875550144",
         display: "(587) 555-0144",
         status: "sent",
-        sid: "ok-1,ok-2,ok-3",
-        partsSent: 3,
-        partsTotal: 3,
+        sid: "ok-1,ok-2",
+        partsSent: 2,
+        partsTotal: 2,
       },
     ]);
     expect(mocks.dbUpdate).toHaveBeenCalledTimes(1);
@@ -540,19 +533,19 @@ describe("POST /api/leads/text-info", () => {
       }),
     );
     expect(three.status).toBe(200);
-    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(12);
+    expect(mocks.sendSmsVoipms).toHaveBeenCalledTimes(9);
   });
 
   it("stops remaining parts for a number on mid-way failure or timeout, reports failedPart, never auto-retries, and leaves 24h lock unset", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
-      // Mid-way provider failure on part 2 of 3 (website text): part 1 sent, part 2 fails, part 3 never called.
+      // Mid-way provider failure on part 2 of 3 ("all" text): part 1 sent, part 2 fails, part 3 never called.
       mocks.sendSmsVoipms
         .mockResolvedValueOnce({ ok: true, sid: "p1" })
         .mockResolvedValueOnce({ ok: false, error: "sms_failed" });
 
       const failedMid = await POST(
-        request({ id: ID, consent: true, interest: "website", caller: "Kimmi" }),
+        request({ id: ID, consent: true, interest: "all", caller: "Kimmi" }),
       );
       expect(failedMid.status).toBe(502);
       expect(await failedMid.json()).toEqual({
@@ -582,7 +575,7 @@ describe("POST /api/leads/text-info", () => {
         .mockResolvedValueOnce({ ok: false, error: "sms_timeout" });
 
       const timedOutMid = await POST(
-        request({ id: ID, consent: true, interest: "website", caller: "Kimmi" }),
+        request({ id: ID, consent: true, interest: "all", caller: "Kimmi" }),
       );
       expect(timedOutMid.status).toBe(504);
       expect(await timedOutMid.json()).toEqual({
