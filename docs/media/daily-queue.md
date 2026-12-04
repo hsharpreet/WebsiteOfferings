@@ -57,6 +57,7 @@ node scripts/media/daily-set.mjs --topic 2 --date 2026-12-05
   "slug": "online-booking",
   "hook": "Do clients try to book after you close?",
   "hookSub": "Online booking stays open.",
+  "voice": "Do clients try to book after you close? Online booking stays open. Pick a time, day or night.",
   "beats": [
     { "shot": "shop", "caption": "Your own booking website" },
     { "shot": "booking", "caption": "Pick a time, day or night" },

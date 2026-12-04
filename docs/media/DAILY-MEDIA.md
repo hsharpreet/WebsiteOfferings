@@ -21,7 +21,7 @@ Ads, posts, texts and the site must make the **same true claims**. AI receptioni
 `media/daily/YYYY-MM-DD/` → `video.mp4`, `post-1080x1350.png`, `story-1080x1920.png`, `caption.txt`, `notes.md` (engine, credits/time used, topic). Log the day in `docs/media/DAILY-LOG.md` (date · topic · engine · credits).
 
 ## Build a day
-`node scripts/media/daily-set.mjs --topic <n> --date YYYY-MM-DD` with text from `daily-queue.md` (`--check` tests every queued topic without making video). Topics 8–14 still need their text lines.
+`node scripts/media/daily-set.mjs --topic <n> --date YYYY-MM-DD` with text from `daily-queue.md` (`--check` tests every queued topic without making video). A `voice.mp3` already in the day's folder is mixed over the ducked music; keep its text in the topic's `voice` field (20 words at most). Topics 8–14 still need their text lines.
 
 ## Done means
 ffprobe 1080×1920 and 10–20 s; images open at the exact sizes; texts checked against pricing; nothing in the video safe zones. HQ reviews before the owner sees it. Nothing is posted anywhere — the owner posts.

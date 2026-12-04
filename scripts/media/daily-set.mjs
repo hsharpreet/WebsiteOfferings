@@ -23,6 +23,8 @@ const LOG = path.join(ROOT, "docs/media/DAILY-LOG.md");
 const MUSIC = path.join(ROOT, "media/ad-vertical/assets/music/track.mp3");
 const MUSIC_CREDIT = "Music: Sascha Ende (ende.app), CC BY 4.0.";
 const FPS = 30;
+/** Seconds into the video where the voiceover (`voice.mp3` in the day's folder, if any) starts. */
+const VOICE_START = 0.2;
 /** Video safe zones from AD-RULES.md: top, bottom and right edge kept free (left mirrors right). */
 const SAFE = { left: 130, top: 250, right: 1080 - 140, bottom: 1920 - 400 };
 
@@ -109,6 +111,7 @@ function loadTopic(number, date) {
   if (usesPromo && Date.parse(`${date}T12:00:00-07:00`) >= P.CHRISTMAS_ENDS_MS) {
     throw new Error(`Topic ${number} uses the Christmas offer, which has ended by ${date}`);
   }
+  if (topic.voice && topic.voice.split(/\s+/).length > 20) throw new Error("Voice line has more than 20 words");
   for (const kind of ["post", "story"]) {
     const words = topic[kind].headline.split(/\s+/).length;
     if (words > 12) throw new Error(`${kind} headline has ${words} words (12 at most)`);
@@ -346,18 +349,35 @@ async function openVideo(browser, topic, shotDir) {
   return { page, duration };
 }
 
-async function renderVideo(browser, topic, shotDir, out) {
+/** Music alone, or music ducked under the voiceover (sidechain keyed by the voice) and mixed with it. */
+function audioArgs(voice, duration) {
+  const fades = `afade=t=in:d=0.2,afade=t=out:st=${duration - 1.2}:d=1.2`;
+  if (!voice) return ["-i", MUSIC, "-map", "0:v", "-map", "1:a", "-af", `volume=0.7,${fades}`];
+  const stereo = "aresample=48000,aformat=channel_layouts=stereo";
+  const delay = Math.round(VOICE_START * 1000);
+  const graph = [
+    `[2:a]loudnorm=I=-15:TP=-1.5:LRA=11,${stereo},adelay=${delay}|${delay},apad,asplit=2[key][say]`,
+    `[1:a]${stereo},volume=0.55[music]`,
+    "[music][key]sidechaincompress=threshold=0.02:ratio=10:attack=20:release=450[duck]",
+    `[duck][say]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=false,${fades}[a]`,
+  ].join(";");
+  return ["-i", MUSIC, "-i", voice, "-filter_complex", graph, "-map", "0:v", "-map", "[a]"];
+}
+
+const seconds = (file) =>
+  Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }));
+
+async function renderVideo(browser, topic, shotDir, out, voice) {
   const { page, duration } = await openVideo(browser, topic, shotDir);
+  if (voice && VOICE_START + seconds(voice) > duration) throw new Error(`Voiceover is longer than the ${duration}s video`);
   const ffmpeg = spawn(
     "ffmpeg",
     [
       "-y", "-loglevel", "error",
       "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
-      "-i", MUSIC,
-      "-map", "0:v", "-map", "1:a",
+      ...audioArgs(voice, duration),
       "-vf", "scale=in_range=full:out_range=tv,format=yuv420p",
       "-c:v", "libx264", "-preset", "medium", "-crf", "21",
-      "-af", `volume=0.7,afade=t=in:d=0.2,afade=t=out:st=${duration - 1.2}:d=1.2`,
       "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
       "-t", String(duration), "-movflags", "+faststart", out,
     ],
@@ -435,10 +455,13 @@ async function main() {
   mkdirSync(frameDir, { recursive: true });
   const video = path.join(out, "video.mp4");
   const browser = await launch();
+  const voiceFile = path.join(out, "voice.mp3");
+  const voice = existsSync(voiceFile) ? voiceFile : undefined;
+  const voiceNote = voice ? `Voice: \`voice.mp3\` (${seconds(voice).toFixed(1)} s, from ${VOICE_START} s), music ducked under it: "${topic.voice ?? ""}"` : "Voice: none.";
   let duration;
   try {
     await buildImages(browser, topic, shotDir, out, process.argv.includes("--reuse-shots"));
-    duration = await renderVideo(browser, topic, shotDir, video);
+    duration = await renderVideo(browser, topic, shotDir, video, voice);
   } finally {
     await browser.close();
   }
@@ -450,7 +473,8 @@ async function main() {
 
   writeFileSync(
     path.join(out, "caption.txt"),
-    `${topic.captionEn}\n\nFR : ${topic.captionFr}\n\n${topic.hashtags}\n\n${MUSIC_CREDIT}\n`,
+    // English only (owner Tg 1341): the queue's captionFr is not written out.
+    `${topic.captionEn}\n\n${topic.hashtags}\n\n${MUSIC_CREDIT}\n`,
   );
   const images = ["post-1080x1350.png", "story-1080x1920.png"].map(
     (f) => `- \`${f}\`: ${pngSize(path.join(out, f))}, ${statSync(path.join(out, f)).size} bytes`,
@@ -459,9 +483,10 @@ async function main() {
     path.join(out, "notes.md"),
     `# Daily media ${date}: topic ${number} (${topic.slug})
 
-- Engine: local only (\`scripts/media/daily-set.mjs\`: Playwright HTML-to-image + ffmpeg). Paid credits: 0.
+- Engine: local only (\`scripts/media/daily-set.mjs\`: Playwright HTML-to-image + ffmpeg). Paid credits for the build: 0 (a voiceover is generated separately).
 - Render time: ${Math.round((Date.now() - started) / 1000)} s.
-- Colours and logo: \`media/brand-kit/\` (ink, paper, brass). Voice: none. ${MUSIC_CREDIT}
+- Colours and logo: \`media/brand-kit/\` (ink, paper, brass). ${MUSIC_CREDIT}
+- ${voiceNote}
 - Screens: live ${SITE} at 390 px, dark (\`screens/\`).
 - Safe zones: checked by the script on every video scene and the story (top 250, bottom 400, sides 130/140 px).
 
