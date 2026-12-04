@@ -16,14 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-025 Soften the "never miss a call" and "answers every call" lines on the site? (card WEB-124)
-- Asked: 2026-12-03 by lead
-- Context: The live AI Receptionist page says "Never miss a call again" and "Always on", and Home says it "answers every call". The line takes 2 calls at once, and the ad rules say not to claim these. Daily media crops those lines out.
-- Options: A) Reword to match the real limit (for example "Answers while you are busy, 2 calls at once") · B) Keep the site as it is
-- Recommendation: A, because ads send people to these pages and a discount or service claim has to be true.
-- Answer:
-
-
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
 - Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.
@@ -36,6 +28,13 @@ Format (agents copy this exactly):
 - **2026-12-01 (owner Tg 915):** Turning chair (WEB-101) approved for live. Admin password: HQ generates it (done, given via a private Notion page). Demo library: build one template per shop type, not one demo a day (HQ recommendation, owner asked).
 
 ## Decided
+
+### D-025 Soften the "never miss a call" and "answers every call" lines on the site? (card WEB-124)
+- Asked: 2026-12-03 by lead
+- Context: The live AI Receptionist page says "Never miss a call again" and "Always on", and Home says it "answers every call". The line takes 2 calls at once, and the ad rules say not to claim these. Daily media crops those lines out.
+- Options: A) Reword to match the real limit (for example "Answers while you are busy, 2 calls at once") · B) Keep the site as it is
+- Recommendation: A, because ads send people to these pages and a discount or service claim has to be true.
+- Answer: A. "We have to say same things in the ad as we have on the website, which means I'm going to go with your recommendation to reword to match the real limits. Always." Owner, Telegram 1341, 2026-12-04. Standing rule: ads and site must make the same, true claims.
 
 ### D-024 Offer the Christmas discount on monthly, cancel-anytime payments too? (card WEB-016)
 - Asked: 2026-12-02 by HQ
