@@ -13,6 +13,13 @@ Paste these into every video brief, whichever AI makes it.
 - Music: upbeat, royalty-free, under the voice. Note it in the Result if none was available.
 
 ## Content
+- **Same true claims everywhere (D-025, owner Tg 1341, standing rule).** Ads, posts, texts and the site must
+  make the same claims, and each must be true. For the AI receptionist: **2 calls at once** per line, answers
+  **during the hours the shop chooses**, with the plan's minutes (`lib/pricing.ts`). Never say "never miss a
+  call", "answers every call", "always on", "24/7" / "24x7" or "unlimited calls". A change to a claim goes to
+  the site and the ads together.
+- Older renders that say "5 calls at once" or "up to 20 calls at once" (`media/ad-vertical`,
+  `media/bookfront-ai-demo`) must not be posted without a re-render.
 - Real bookfront.ca screenshots, logo and colours (night navy, pole red). No other brands' look.
 - **Claims must be true.** A shop's AI line takes **2 calls at once** (not 5, and not 20) unless the owner confirms
   otherwise. Booking, rescheduling, cancelling, text confirmations and reminders: yes.

@@ -74,7 +74,7 @@ node scripts/media/daily-set.mjs --topic 2 --date 2026-12-05
 }
 ```
 
-## 3. AI receptionist answers missed calls (2026-12-06)
+## 3. AI receptionist answers while you're busy (2026-12-06)
 
 ```json
 {
@@ -92,8 +92,8 @@ node scripts/media/daily-set.mjs --topic 2 --date 2026-12-05
   "cta": "Hear how it works",
   "post": { "headline": "Busy with a client? Let the AI answer", "sub": "From {aiFrom}/mo, year paid up front", "pill": "{calls} calls at once", "shot": "ai", "cta": "See the AI receptionist" },
   "story": { "headline": "How many calls did you miss this week?", "sub": "AI receptionist from {aiFrom}/mo, year paid up front", "pill": "Code {code}", "shot": "ai", "cta": "See the AI receptionist" },
-  "captionEn": "How many calls did you miss this week? The Bookfront AI receptionist answers and books, reschedules and cancels, with text confirmations. It takes {calls} calls at once. From {aiFrom}/mo with {code} (year paid up front, {aiToday} today with setup), regular {aiMonthly}/mo after. First {cap} businesses, ends {ends}. Minute limits apply. bookfront.ca",
-  "captionFr": "Combien d’appels avez-vous manqués cette semaine? Notre réceptionniste IA répond et réserve, jusqu’à {calls} appels à la fois. À partir de {aiFromFr} par mois avec le code {code}, année payée d’avance ({aiToday} aujourd’hui avec l’installation), puis {aiMonthlyFr} par mois. {cap} premières entreprises, jusqu’au {endsFr}. bookfront.ca",
+  "captionEn": "How many calls did you miss this week? The Bookfront AI receptionist answers during the hours you choose and books, reschedules and cancels, with text confirmations. It takes {calls} calls at once. From {aiFrom}/mo with {code} (year paid up front, {aiToday} today with setup), regular {aiMonthly}/mo after. First {cap} businesses, ends {ends}. Minute limits apply. bookfront.ca",
+  "captionFr": "Combien d’appels avez-vous manqués cette semaine? Notre réceptionniste IA répond et réserve aux heures que vous choisissez, jusqu’à {calls} appels à la fois. À partir de {aiFromFr} par mois avec le code {code}, année payée d’avance ({aiToday} aujourd’hui avec l’installation), puis {aiMonthlyFr} par mois. {cap} premières entreprises, jusqu’au {endsFr}. bookfront.ca",
   "hashtags": "#Bookfront #AIReceptionist #SmallBusiness #Alberta"
 }
 ```

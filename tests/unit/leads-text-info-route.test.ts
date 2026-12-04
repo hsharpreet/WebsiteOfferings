@@ -291,7 +291,8 @@ describe("POST /api/leads/text-info", () => {
     expect(message).toContain("Hi, it's Ada from Bookfront.");
     expect(message).not.toContain("Kimmi");
     expect(message).not.toContain("1)");
-    expect(message).toContain("24x7");
+    expect(message).toContain("hours you set");
+    expect(message).not.toContain("24x7");
     expect(message).toContain(`first ${CHRISTMAS_CAP} businesses`);
     expect(message).toContain(`from ${money(PRICING.basicMonthlyLaunch)}/mo`);
     expect(message).toContain("CHRISTMAS60");

@@ -177,7 +177,7 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     expect(PRICING.contactPhoneDisplay).toBe("403-713-1007");
   });
 
-  it("writes the 'calls at once' claim in the pricing table copy only", () => {
+  it("takes the 'calls at once' number from lib/pricing everywhere, never typed by hand", () => {
     expect(pricingTableCopy.en.calls(AI_RECEPTIONIST.simultaneousCalls)).toBe("2 calls at once");
     expect(pricingTableCopy.fr.calls(AI_RECEPTIONIST.simultaneousCalls)).toBe("2 appels à la fois");
     expect(pricingTableCopy.es.calls(AI_RECEPTIONIST.simultaneousCalls)).toBe("2 llamadas a la vez");
@@ -191,7 +191,8 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     // lib/i18n/pricing-table.ts uses a template (${n}), so a numeric literal should appear nowhere.
     expect(hits).toEqual([]);
     expect(readFileSync(join(ROOT, "lib/i18n/pricing-table.ts"), "utf8")).toContain("${n} calls at once");
-    // Public copy passes the number only through the pricing table. The private /leads script does too (WEB-068).
+    // Public copy takes the number from the pricing table, the AI page and the Home line (D-025).
+    // The private /leads script does too (WEB-068).
     const users = ["app", "components", "lib"]
       .flatMap((d) => walk(join(ROOT, d)))
       .filter((f) => readFileSync(f, "utf8").includes("simultaneousCalls"))
@@ -200,6 +201,8 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     expect(users).toEqual([
       "components/portal/PricingTable.tsx",
       "lib/ai-concurrency/constants.ts",
+      "lib/i18n/pages.ts",
+      "lib/i18n/portal.ts",
       "lib/leads/offer.ts",
       "lib/pricing.ts",
     ]);

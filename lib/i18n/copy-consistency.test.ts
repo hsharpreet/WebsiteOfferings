@@ -7,7 +7,7 @@ import { pricingTableCopy } from "@/lib/i18n/pricing-table";
 import { portalCopy } from "@/lib/i18n/portal";
 import { supportCopy } from "@/lib/i18n/support";
 import { whatYouGetCopy } from "@/lib/i18n/what-you-get";
-import { EXTRAS, PRICING } from "@/lib/pricing";
+import { AI_RECEPTIONIST, EXTRAS, PRICING } from "@/lib/pricing";
 import { getSite } from "@/lib/site/get-site";
 import type { Locale } from "@/lib/i18n/types";
 
@@ -53,6 +53,35 @@ describe("AI receptionist FAQ: booking texts follow /messaging (opt-in only)", (
   it.each(LOCALES)("%s: no 'by booking they agree' claim remains", (l) => {
     const all = JSON.stringify(pagesCopy[l]);
     expect(all).not.toMatch(/By booking, they agree|En réservant, il accepte|Al reservar, acepta recibir/);
+  });
+});
+
+describe("AI receptionist claims stay within the real limits (D-025)", () => {
+  const OVERSTATED = /never miss|every call\b|always on\b|24\/7|24x7|unlimited calls|plus jamais un appel|chaque appel\b|tous les appels|toujours en marche|perder una llamada|cada llamada\b|todas las llamadas|siempre activa/i;
+
+  /** All copy, with function entries called with sample arguments so their text is checked too. */
+  function text(value: unknown): string[] {
+    if (typeof value === "string") return [value];
+    if (typeof value === "function") {
+      try {
+        return text((value as (...args: unknown[]) => unknown)(7, 100, 100, 12, "x", "y"));
+      } catch {
+        return [];
+      }
+    }
+    if (value && typeof value === "object") return Object.values(value).flatMap(text);
+    return [];
+  }
+
+  it.each(LOCALES)("%s: no absolute claim in the site copy", (l) => {
+    const all = [pagesCopy[l], portalCopy[l], intakeCopy[l], whatYouGetCopy[l]].flatMap(text).join("\n");
+    expect(all).not.toMatch(OVERSTATED);
+  });
+
+  it.each(LOCALES)("%s: the AI page headline and home line say 2 calls at once", (l) => {
+    const two = new RegExp(`${AI_RECEPTIONIST.simultaneousCalls} (calls at once|appels à la fois|llamadas a la vez)`);
+    expect(pagesCopy[l].ai.title).toMatch(two);
+    expect(portalCopy[l].sub).toMatch(two);
   });
 });
 

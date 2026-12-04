@@ -606,9 +606,9 @@ function singleInterestPlanLine(
     if (locale === "es") return `Sitio web, reservas en linea y textos de confirmacion desde ${prices.bookingMonthlyPrepaid}/mes.`;
     return `Custom website, online booking & text confirmations from ${prices.bookingMonthlyPrepaid}/mo.`;
   }
-  if (locale === "fr") return `Receptionniste IA: repond et reserve 24x7 des ${prices.aiMonthlyPrepaid}/mois.`;
-  if (locale === "es") return `Recepcionista IA que contesta y agenda llamadas 24x7, desde ${prices.aiMonthlyPrepaid}/mes.`;
-  return `AI receptionist that answers and books calls 24x7, from ${prices.aiMonthlyPrepaid}/mo.`;
+  if (locale === "fr") return `Receptionniste IA: reserve a vos heures des ${prices.aiMonthlyPrepaid}/mois.`;
+  if (locale === "es") return `Recepcionista IA: contesta y agenda en su horario, desde ${prices.aiMonthlyPrepaid}/mes.`;
+  return `AI receptionist books calls in hours you set, from ${prices.aiMonthlyPrepaid}/mo.`;
 }
 
 export function leadInfoMessage(
@@ -676,7 +676,7 @@ export function leadInfoMessage(
   if (locale === "fr") {
     return [
       `Bonjour, c'est ${name} de Bookfront.`,
-      "Sites web sur mesure, reservation en ligne avec textos et receptionniste IA qui repond et reserve 24x7.",
+      "Sites web sur mesure, reservation en ligne avec textos et receptionniste IA qui repond et reserve a vos heures.",
       `Offre de Noel, ${p.promoCap} premieres entreprises: sites des ${p.websiteMonthlyPrepaid}/mois.`,
       `${p.prepaidCode}: ${p.prepaidOffPercent}% de rabais (an prepaye).`,
       `${p.monthlyCode}: ${p.offPercent}% mensuel, annulez en tout temps.`,
@@ -690,7 +690,7 @@ export function leadInfoMessage(
   if (locale === "es") {
     return [
       `Hola, soy ${name} de Bookfront.`,
-      "Creamos sitios web a medida, reservas en linea con textos y recepcionista IA que contesta y agenda llamadas 24x7.",
+      "Creamos sitios web a medida, reservas en linea con textos y recepcionista IA que contesta y agenda en su horario.",
       `Oferta de Navidad, primeros ${p.promoCap} negocios: sitios desde ${p.websiteMonthlyPrepaid}/mes.`,
       `${p.prepaidCode}: ${p.prepaidOffPercent}% menos (pago anual).`,
       `${p.monthlyCode}: ${p.offPercent}% mensual, cancele cuando quiera.`,
@@ -703,7 +703,7 @@ export function leadInfoMessage(
   }
   return [
     `Hi, it's ${name} from Bookfront.`,
-    "We build custom websites, online booking with text confirmations, and an AI receptionist that answers and books calls 24x7.",
+    "We build custom websites, online booking with text confirmations, and an AI receptionist that books calls in hours you set.",
     `Christmas deal, first ${p.promoCap} businesses: websites from ${p.websiteMonthlyPrepaid}/mo.`,
     `${p.prepaidCode}: ${p.prepaidOffPercent}% off year prepaid.`,
     `${p.monthlyCode}: ${p.offPercent}% off monthly, cancel anytime.`,

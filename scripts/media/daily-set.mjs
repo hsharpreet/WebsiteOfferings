@@ -36,8 +36,7 @@ const SHOTS = {
   nails: { path: "/s/velvet-nails", sample: true },
   // `focus` is where a still image crops the screen: 0 = top, 1 = bottom.
   booking: { path: "/s/northline", press: /book a cut/i, focus: 0.55, sample: true },
-  // Starts below the page intro and barely scrolls: "never miss a call" (above) and "always on"
-  // (further down the table) are claims the ads must not repeat.
+  // Starts below the page intro and barely scrolls, so the screen stays on the "hear it" line.
   ai: { path: "/ai-receptionist", scrollTo: "text=Hear it for yourself", pan: 0.05 },
   pricing: { path: "/pricing" },
 };

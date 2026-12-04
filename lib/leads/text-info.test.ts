@@ -55,7 +55,7 @@ const LINK = "bookfront.ca/demos";
 const PRICING_LINK = "bookfront.ca/pricing";
 
 const OWNER_APPROVED_EN_ALL_START =
-  "Hi, it's Kimmi from Bookfront. We build custom websites, online booking with text confirmations, and an AI receptionist that answers and books calls 24x7.";
+  "Hi, it's Kimmi from Bookfront. We build custom websites, online booking with text confirmations, and an AI receptionist that books calls in hours you set.";
 
 const LEGACY_435_CHAR_SAMPLE =
   "Hi, it's Kimmi from Bookfront. We build a custom website, online booking with text confirmations, and an AI receptionist that answers and books calls for you 24x7. Christmas deal for the first 100 businesses: CHRISTMAS60 = 60% off, websites from $20/mo (year prepaid), or CHRISTMAS50 = 50% off monthly, cancel anytime. 7-day full refund. Pricing: bookfront.ca/pricing Demos: bookfront.ca/demos Call 403-713-1007. Reply STOP to opt out.";
@@ -272,12 +272,13 @@ describe("lead info text", () => {
           expect(body, `ai/${locale} should include AI from price`).toContain(prices.aiMonthlyPrepaid);
           expect(body).not.toContain(prices.websiteMonthlyPrepaid);
           expect(body).not.toContain(prices.bookingMonthlyPrepaid);
-          expect(body).toContain("24x7");
+          expect(body).toMatch(/hours you set|a vos heures|en su horario/);
         } else {
           expect(body, `all/${locale} should include website from price`).toContain(prices.websiteMonthlyPrepaid);
           expect(body).toContain(LINK);
-          expect(body).toContain("24x7");
+          expect(body).toMatch(/hours you set|a vos heures|en su horario/);
         }
+        expect(body, `${interest}/${locale}: no round-the-clock claim (D-025)`).not.toMatch(/24x7|24\/7/);
       }
     }
   });

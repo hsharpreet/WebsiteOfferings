@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/types";
-import { CANCEL, PRICING, PROMO_CODES } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, CANCEL, PRICING, PROMO_CODES } from "@/lib/pricing";
 
 const en = {
   builtIn: "Proudly Canadian",
@@ -30,7 +30,7 @@ const en = {
   addonVaries: "Quoted for your shop",
   headlineA: "We handle the tech.",
   headlineB: "You run the business.",
-  sub: "Your website, online booking, reminder texts and a Custom AI Receptionist that answers every call. We build it all and look after it.",
+  sub: `Your website, online booking, reminder texts and a Custom AI Receptionist that answers on the hours you choose, ${AI.simultaneousCalls} calls at once. We build it all and look after it.`,
   cta: "Start my order →",
   ctaSecondary: "See live demos",
   trades: ["Barbershops", "Hair salons", "Nail studios", "Dental offices", "Auto detailers", "Any service business"],
@@ -142,7 +142,7 @@ const fr: typeof en = {
   addonVaries: "Prix selon le commerce",
   headlineA: "On s’occupe de la techno.",
   headlineB: "Vous gérez votre commerce.",
-  sub: "Votre site, la prise de rendez-vous, les textos de rappel et une Réceptionniste IA personnalisée qui répond à chaque appel. On bâtit tout et on s’en occupe.",
+  sub: `Votre site, la prise de rendez-vous, les textos de rappel et une Réceptionniste IA personnalisée qui répond aux heures que vous choisissez, ${AI.simultaneousCalls} appels à la fois. On bâtit tout et on s’en occupe.`,
   cta: "Commander →",
   ctaSecondary: "Voir les démos",
   trades: ["Barbiers", "Salons de coiffure", "Studios d'ongles", "Cabinets dentaires", "Esthétique auto", "Tout commerce de services"],
@@ -254,7 +254,7 @@ const es: typeof en = {
   addonVaries: "Precio según el negocio",
   headlineA: "Nosotros nos ocupamos de la tecnología.",
   headlineB: "Usted dirige su negocio.",
-  sub: "Su sitio, las citas en línea, los recordatorios y una Recepcionista IA personalizada que contesta cada llamada. Lo armamos todo y lo cuidamos.",
+  sub: `Su sitio, las citas en línea, los recordatorios y una Recepcionista IA personalizada que contesta en el horario que usted elija, ${AI.simultaneousCalls} llamadas a la vez. Lo armamos todo y lo cuidamos.`,
   cta: "Hacer mi pedido →",
   ctaSecondary: "Ver las demos",
   trades: ["Barberías", "Salones", "Estudios de uñas", "Consultorios dentales", "Detailing de autos", "Cualquier negocio de servicios"],
