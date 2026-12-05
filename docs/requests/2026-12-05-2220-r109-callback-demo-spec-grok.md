@@ -17,3 +17,12 @@
 
 ## Report back
 `## Result`: the spec path, a 5-line summary, the cost, and any question for the owner.
+
+## Result
+
+- Spec: `docs/specs/WEB-132-callback-demo.md`. Card WEB-132 stays in Backlog. Twelve build steps are on the card line. None are started.
+- A missed or short call (under 45 seconds) to (855) 772-2650 makes the AI call that number back once, say it is Bookfront's automated assistant, and offer to book. No second try. Only the owner's phone until a lawyer says otherwise.
+- The trigger is Retell's `call_ended` on `POST /api/retell/events`, then `POST /v2/create-phone-call` from the 855. A Twilio status callback will not fire: this number is on an Elastic SIP trunk, and the trunk API has no status-callback field (checked 5 December 2026). The published sales agent is not edited. Outbound may need SIP termination, which is a later owner-present step.
+- Cost to us: about C$0.18 a connected minute (Retell US$0.11 with our own line + Twilio US$0.0140, Bank of Canada 1.4213 on 4 December 2026). A short test month on your phone is about C$4. A heavy shop at 80 minutes would be about C$14. No new number and no price on the site.
+- Checked by reading the repo (events route, agent record, trunk runbook) and the Retell, Twilio, CRTC, and Bank of Canada pages on 5 December 2026. `npm run lint` and `npx tsc --noEmit` passed. `npm test`: 1043 passed. Nothing was applied to Retell, Twilio, or the servers.
+- Question: are you happy to hear it on your own phone first, with every other number left off until a lawyer clears the script? The 45-second cut-off (a real conversation does not get a second call) is the default unless you want a different one.
