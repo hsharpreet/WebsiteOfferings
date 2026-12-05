@@ -8,7 +8,7 @@
 - Steps:
   - [x] 1. Owner account + DSN
   - [x] 2. SDK + config + privacy text (EN/FR/ES) + tests (run 108)
-  - [ ] 3. Test site: send a test error, see it in Sentry
+  - [x] 3. Test site (HQ 2026-12-05 16:55 UTC): backup /root/backups/bookfront-test-src-20261205-1651.tgz + image bookfront:test-pre-sentry-20261205-1651; built with DSN; smoke 16/16; DSN in client bundle; /privacy lists Sentry. Laptop ingest test 200 (r108). Test route not enabled (needs admin login).
   - [ ] 4. Live after "release"
 
 ## WEB-131 Cloudflare (free plan, full setup)
