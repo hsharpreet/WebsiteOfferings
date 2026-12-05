@@ -14,6 +14,9 @@ RUN pnpm install --frozen-lockfile
 # --- build ---
 FROM base AS build
 ENV NEXT_TELEMETRY_DISABLED=1
+# Sentry (WEB-130): public DSN, built into the browser code. Empty (the default) = Sentry off.
+ARG NEXT_PUBLIC_SENTRY_DSN=""
+ENV NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build

@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import { embedHeaderRules } from "./lib/booking/embed-frames";
 
@@ -72,4 +73,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Sentry's build wrapper (WEB-130). Errors only for now: no source-map upload (it needs an auth token),
+ * no build telemetry. The static preview export is left unwrapped.
+ */
+export default previewExport
+  ? nextConfig
+  : withSentryConfig(nextConfig, { silent: true, telemetry: false, sourcemaps: { disable: true } });

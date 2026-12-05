@@ -127,9 +127,9 @@ describe("Run 53 legal gaps: Privacy officer, Privacy address, and Terms (EN/FR/
   });
 
   it("Terms include 18+/business, copyright notice-and-notice, data processing (60 days), and bumped date in EN/FR/ES", () => {
-    expect(legalCopy.en.updated).toBe("Updated 27 November 2026");
-    expect(legalCopy.fr.updated).toBe("Mis à jour le 27 novembre 2026");
-    expect(legalCopy.es.updated).toBe("Actualizado el 27 de noviembre de 2026");
+    expect(legalCopy.en.updated).toBe("Updated 5 December 2026");
+    expect(legalCopy.fr.updated).toBe("Mis à jour le 5 décembre 2026");
+    expect(legalCopy.es.updated).toBe("Actualizado el 5 de diciembre de 2026");
 
     const enTerms = legalCopy.en.terms.map((s) => s.p).join("\n");
     expect(enTerms).toContain("You must be 18 or older and order for a business.");

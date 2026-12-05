@@ -15,7 +15,11 @@
 
 services:
   bookfront:
-    build: .
+    build:
+      context: .
+      args:
+        # Read from .env at build time. Unset = Sentry off (WEB-130).
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
     image: bookfront:latest
     container_name: bookfront
     restart: unless-stopped

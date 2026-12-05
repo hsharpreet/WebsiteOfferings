@@ -77,7 +77,7 @@ export interface LegalDocCopy {
 const en: LegalDocCopy = {
   privacyTitle: "Privacy",
   termsTitle: "Terms",
-  updated: "Updated 27 November 2026",
+  updated: "Updated 5 December 2026",
   back: "Back to Bookfront",
   offerTitle: "Christmas offer terms",
   offer: [
@@ -160,7 +160,7 @@ const en: LegalDocCopy = {
     },
     {
       h: "Where your information is stored",
-      p: "In the United States. Bookfront is a Canadian company, but the tools we use keep information on servers in the United States: Hostinger hosts the website (Massachusetts), Supabase hosts the database (Oregon), and Stripe, Resend, Twilio, Google, Meta, Retell and Cal.com are United States companies. While your information is there, the laws of the United States apply to it, and courts and authorities there may be able to see it. We remain responsible for it under Canadian privacy law wherever it is kept. Questions: hello@bookfront.ca.",
+      p: "In the United States. Bookfront is a Canadian company, but the tools we use keep information on servers in the United States: Hostinger hosts the website (Massachusetts), Supabase hosts the database (Oregon), and Stripe, Resend, Twilio, Google, Meta, Retell and Cal.com are United States companies. Sentry, also a United States company, receives error reports when something on the site breaks and keeps them in the United States; we remove email addresses, phone numbers and form contents from those reports before they are sent. While your information is there, the laws of the United States apply to it, and courts and authorities there may be able to see it. We remain responsible for it under Canadian privacy law wherever it is kept. Questions: hello@bookfront.ca.",
     },
     {
       h: "How long we keep it",
@@ -250,7 +250,7 @@ const en: LegalDocCopy = {
 const fr: LegalDocCopy = {
   privacyTitle: "Confidentialité",
   termsTitle: "Conditions",
-  updated: "Mis à jour le 27 novembre 2026",
+  updated: "Mis à jour le 5 décembre 2026",
   back: "Retour à Bookfront",
   offerTitle: "Conditions de l'offre des Fêtes",
   offer: [
@@ -333,7 +333,7 @@ const fr: LegalDocCopy = {
     },
     {
       h: "Où vos renseignements sont conservés",
-      p: "Aux États-Unis. Bookfront est une entreprise canadienne, mais les outils que nous utilisons conservent les renseignements sur des serveurs aux États-Unis : Hostinger héberge le site web (Massachusetts), Supabase héberge la base de données (Oregon), et Stripe, Resend, Twilio, Google, Meta, Retell et Cal.com sont des entreprises américaines. Pendant que vos renseignements s'y trouvent, les lois des États-Unis s'y appliquent, et les tribunaux et les autorités de ce pays pourraient y avoir accès. Nous en demeurons responsables selon les lois canadiennes sur la vie privée, peu importe où ils sont conservés. Questions : hello@bookfront.ca.",
+      p: "Aux États-Unis. Bookfront est une entreprise canadienne, mais les outils que nous utilisons conservent les renseignements sur des serveurs aux États-Unis : Hostinger héberge le site web (Massachusetts), Supabase héberge la base de données (Oregon), et Stripe, Resend, Twilio, Google, Meta, Retell et Cal.com sont des entreprises américaines. Sentry, aussi une entreprise américaine, reçoit des rapports d'erreur quand quelque chose brise sur le site et les conserve aux États-Unis; nous retirons les adresses courriel, les numéros de téléphone et le contenu des formulaires de ces rapports avant leur envoi. Pendant que vos renseignements s'y trouvent, les lois des États-Unis s'y appliquent, et les tribunaux et les autorités de ce pays pourraient y avoir accès. Nous en demeurons responsables selon les lois canadiennes sur la vie privée, peu importe où ils sont conservés. Questions : hello@bookfront.ca.",
     },
     {
       h: "Combien de temps",
@@ -423,7 +423,7 @@ const fr: LegalDocCopy = {
 const es: LegalDocCopy = {
   privacyTitle: "Privacidad",
   termsTitle: "Condiciones",
-  updated: "Actualizado el 27 de noviembre de 2026",
+  updated: "Actualizado el 5 de diciembre de 2026",
   back: "Volver a Bookfront",
   offerTitle: "Condiciones de la oferta de Navidad",
   offer: [
@@ -506,7 +506,7 @@ const es: LegalDocCopy = {
     },
     {
       h: "Dónde se guarda su información",
-      p: "En Estados Unidos. Bookfront es una empresa canadiense, pero las herramientas que usamos guardan la información en servidores en Estados Unidos: Hostinger aloja el sitio web (Massachusetts), Supabase aloja la base de datos (Oregón), y Stripe, Resend, Twilio, Google, Meta, Retell y Cal.com son empresas de Estados Unidos. Mientras su información está allí, se le aplican las leyes de Estados Unidos, y los tribunales y las autoridades de ese país podrían verla. Seguimos siendo responsables de ella según las leyes canadienses de privacidad, sin importar dónde se guarde. Preguntas: hello@bookfront.ca.",
+      p: "En Estados Unidos. Bookfront es una empresa canadiense, pero las herramientas que usamos guardan la información en servidores en Estados Unidos: Hostinger aloja el sitio web (Massachusetts), Supabase aloja la base de datos (Oregón), y Stripe, Resend, Twilio, Google, Meta, Retell y Cal.com son empresas de Estados Unidos. Sentry, también una empresa de Estados Unidos, recibe informes de errores cuando algo falla en el sitio y los guarda en Estados Unidos; quitamos las direcciones de correo, los números de teléfono y el contenido de los formularios de esos informes antes de enviarlos. Mientras su información está allí, se le aplican las leyes de Estados Unidos, y los tribunales y las autoridades de ese país podrían verla. Seguimos siendo responsables de ella según las leyes canadienses de privacidad, sin importar dónde se guarde. Preguntas: hello@bookfront.ca.",
     },
     {
       h: "Cuánto tiempo",
