@@ -6,8 +6,8 @@
 - Build: `@sentry/nextjs` via the official setup (`instrumentation-client.ts` + server/edge config), DSN from env `NEXT_PUBLIC_SENTRY_DSN` (add to `.env.example`). Errors only at first (tracesSampleRate 0.1, no session replay: privacy page stays true). Scrub emails/phones (`beforeSend`). Update the Privacy page "Where your information is stored" with Sentry (EN/FR/ES).
 - Test site first, then live with the owner's "release".
 - Steps:
-  - [ ] 1. Owner account + DSN
-  - [ ] 2. SDK + config + privacy text (EN/FR/ES) + tests
+  - [x] 1. Owner account + DSN
+  - [x] 2. SDK + config + privacy text (EN/FR/ES) + tests (run 108)
   - [ ] 3. Test site: send a test error, see it in Sentry
   - [ ] 4. Live after "release"
 
