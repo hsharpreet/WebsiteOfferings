@@ -20,6 +20,6 @@ Baseline DNS today (WHC, 2026-12-05): NS parking1/2.whc.ca · A @ 72.61.11.37 ·
 - Steps:
   - [ ] 1. Owner account + scan (no nameserver change)
   - [ ] 2. HQ record check
-  - [ ] 3. Owner changes nameservers at WHC (HQ watches; up to 72 h)
-  - [ ] 4. Check site, test site, mail in/out, Resend, Twilio pages
+  - [x] 3. Owner changes nameservers at WHC (live on Google DNS by 17:17 UTC 2026-12-05)
+  - [x] 4. Check (HQ 17:17 UTC): site, www, test site 200 on 72.61.11.37; LE cert valid to 24 Jan 2027; Zoho MX, send CNAME, DMARC, Resend DKIM resolve via 8.8.8.8
   - [ ] 5. Traefik DNS challenge, then proxy on + Full (strict) + basic WAF (needs owner OK: live change)
