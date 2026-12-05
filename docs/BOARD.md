@@ -52,6 +52,8 @@ kanban-plugin: basic
 - [ ] WEB-018 Calendar feed (one-way iCal) — ADR 0010. iCal generator + tests in progress; feed route (token-signed, personal data, no cache) is the next slice. spec: docs/specs/WEB-018-calendar-feed.md
 
 ## Waiting on You
+- [ ] WEB-130 Sentry error alerts (free) — owner makes the account + sends the DSN — spec: docs/specs/WEB-130-131-sentry-cloudflare.md
+- [ ] WEB-131 Cloudflare in front of bookfront.ca (free, DNS-only first) — owner makes the account + adds the domain, no nameserver change yet — spec: docs/specs/WEB-130-131-sentry-cloudflare.md
 
 - [ ] WEB-096 [idea] Booking only plan for a shop that already has a website — research 2026-11-30 (run 77). One price: $500 setup + $80/mo (CHRISTMAS $200 + $32, $584 today; year 2 prepaid $56). Same 500 texts and same extra staff as Website + Booking. Do not build and do not change `/pricing` until D-021 is answered, and not until WEB-089 can save a booking. Note: docs/research/2026-11-30-booking-only-pricing.md
 
