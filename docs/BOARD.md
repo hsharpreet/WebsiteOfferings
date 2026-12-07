@@ -13,6 +13,7 @@ kanban-plugin: basic
 > Waiting on You → Review → Done.
 
 ## Backlog
+- [ ] WEB-135 [low] Spanish catch-up for all texts changed since 7 Dec (only in idle slots with spare quota; owner 7 Dec)
 - [ ] WEB-132 [idea] Call-back add-on: the AI phones back a missed caller once (Retell + Twilio, about C$0.18/min). First a working demo on Bookfront's own (855) line so the owner can try it; lawyer check of the script before selling (CRTC) — owner D-004 = D, Tg 1541 — spec: docs/specs/WEB-132-callback-demo.md (research: BookfrontRedesign/docs/research/2026-12-05-squirrels-ai-receptionist-study.md). Steps, none started: (1) read-only check of the 855, (2) decision tests, (3) idempotency key, (4) draft the attempts table, do not apply it, (5) flag-off events route, (6) mocked outbound call, (7) test site with the flag off, (8) owner says yes, then apply the table, (9) owner present: separate call-back agent and trunk termination if needed, (10) owner present: allow-list is the owner's phone only, flag on, (11) owner calls the 855, hangs up, waits for one call back, then the flag goes off, (12) real cents on the card, lawyer before any other number. Do not build until this card is Ready.
 - [ ] WEB-133 [idea] WhatsApp add-on: AI answers and books on WhatsApp (Meta business number, template approval, separate CASL consent) — owner D-004 = D, Tg 1541 — spec: BookfrontRedesign/docs/research/2026-12-05-squirrels-ai-receptionist-study.md
 
@@ -43,6 +44,7 @@ kanban-plugin: basic
 
 
 ## Ready
+- [ ] WEB-134 New look: carry the demo 3 redesign into the real site, EN + FR, test site first (owner "both", 7 Dec) — request: docs/requests/2026-12-07-1700-r110-redesign-demo3-into-site-antigravity.md
 
 
 ## In Progress
@@ -65,7 +67,7 @@ kanban-plugin: basic
 - [ ] WEB-127 3rd-caller forwarding ON + live test on the (855) line (D-026 = A, owner Tg 1360) — prepared 2026-12-03 (r107, Claude): runbook `docs/runbooks/third-caller-test.md`, 4 tests. **Not applied and not tested live**: HQ runs it with the owner present; needs the owner's mobile — request: docs/requests/2026-12-04-0420-r107-third-caller-forward-plan-claude.md
 - [ ] WEB-128 unslop UI review of bookfront.ca (review only, owner Tg 1360) — done 2026-12-03 (r106, Claude). Verdict: polish, keep ink/brass and fonts; top 10 fixes and a proposal mock. No app code changed. Owner picks fixes in D-027. Report: docs/reviews/2026-12-04-unslop.md — request: docs/requests/2026-12-04-0415-r106-unslop-review-claude.md
 
-- [ ] WEB-125 Make every AI receptionist claim true, EN/FR/ES (D-025 = A, owner Tg 1341) — built 2026-12-03 (run 105, Claude). AI page, Home line, info texts and media rules now say hours the shop chooses and 2 calls at once; no "never miss", "every call", "always on" or "24x7". Lint, tsc, 951 tests, build green. Phone-width look not done. Not deployed. Open: D-026 (call forwarding) — request: docs/requests/2026-12-04-0345-r105-true-ai-claims-claude.md
+- [x] WEB-125 Make every AI receptionist claim true, EN/FR/ES (D-025 = A, owner Tg 1341) — built 2026-12-03 (run 105, Claude). AI page, Home line, info texts and media rules now say hours the shop chooses and 2 calls at once; no "never miss", "every call", "always on" or "24x7". Lint, tsc, 951 tests, build green. Phone-width look not done. Not deployed. Open: D-026 (call forwarding) — request: docs/requests/2026-12-04-0345-r105-true-ai-claims-claude.md — LIVE 2026-12-07 17:12 UTC (owner "both", terminal)
 
 - [ ] WEB-124 [media] Bookfront daily media, day 1 (owner Tg 1301 + 1305) — built 2026-12-03 (M1, Claude). `scripts/media/daily-set.mjs` + `docs/media/daily-queue.md` (topics 1–7) + `docs/media/DAILY-LOG.md`; day 1 in `media/daily/2026-12-04/` (19.2 s video, post, story, caption, notes). Local tools only, 0 paid credits. QA defects fixed after the report (docs/test-reports/2026-12-04-m1-daily-media.md). HQ reviews with sound; the owner posts — request: docs/requests/2026-12-04-0200-m1-daily-media-day1-antigravity.md
 - [ ] WEB-126 [media] Bookfront daily media, day 2 (5 Dec), topic 2 "Online booking 24/7" — built 2026-12-03 (M2, Claude). `media/daily/2026-12-05/` (19.2 s video with Brian voiceover over ducked music, post, story, English caption, notes); `daily-set.mjs` now mixes `voice.mp3` and writes English-only captions. 33,480 1min.ai credits. HQ listens before the owner posts — request: docs/requests/2026-12-04-0355-m2-daily-media-day2-claude.md
