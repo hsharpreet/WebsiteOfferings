@@ -17,13 +17,13 @@ const lastSecond = COUPON_ENDS_MS - 1000;
 const jan1 = COUPON_ENDS_MS;
 
 describe("WEB-030 promo hides after the end", () => {
-  it("hides the offer banner after 31 Dec 2026 23:59:59 Edmonton and shows both codes on that second", () => {
+  it("hides the offer banner after 31 Dec 2026 23:59:59 Edmonton and shows the demo-4 wording on that second", () => {
     const open = renderToStaticMarkup(createElement(OfferBar, { now: lastSecond }));
     const shut = renderToStaticMarkup(createElement(OfferBar, { now: jan1 }));
     expect(open).toContain("CHRISTMAS50");
-    expect(open).toContain("CHRISTMAS60");
-    expect(open).toContain("portal-offer");
-    expect(open).toContain("Launch prices end December 31. Prices go up on January 1, 2027.");
+    expect(open).toContain("50% off setup and 12 months");
+    expect(open).toContain("See codes");
+    expect(open).toContain("ah-offer");
     expect(shut).toBe("");
   });
 

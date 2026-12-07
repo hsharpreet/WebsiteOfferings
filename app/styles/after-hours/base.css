@@ -1,0 +1,574 @@
+/* After hours (demo 3): a shop street at night. Whatever is lit is where to look.
+   Scoped under `.ah` so the tenant-site and old portal themes stay untouched.
+   Token names are prefixed `--ah-` to avoid clobbering the glass theme's `--night`, `--paper`, etc. */
+
+.ah {
+  --ah-night: #0e1214;
+  --ah-night-2: #171d20;
+  --ah-night-3: #222a2f;
+  --ah-paper: #f6f1e8;
+  --ah-paper-2: #ebe4d6;
+  --ah-amber: #f0a202;
+  --ah-amber-deep: #7a5000;
+  --ah-on-night-soft: #bdb7ab;
+  --ah-on-paper-soft: #4c5255;
+  --ah-edge-night: #6e7a81;
+  --ah-rule-night: #333d43;
+  --ah-rule-paper: #d3cab8;
+
+  --ah-gutter: clamp(20px, 5vw, 96px);
+  --ah-sans: var(--font-ah-sans, "Segoe UI"), system-ui, sans-serif;
+  --ah-mono: var(--font-ah-mono, ui-monospace), "Cascadia Mono", Consolas, monospace;
+
+  /* Six text sizes. */
+  --ah-t-small: 0.875rem;
+  --ah-t-body: 1.0625rem;
+  --ah-t-lead: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+  --ah-t-h3: clamp(1.5rem, 1.3rem + 0.8vw, 2.125rem);
+  --ah-t-h2: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem);
+  --ah-t-h1: clamp(3.25rem, 1.2rem + 7.2vw, 8rem);
+
+  --ah-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ah-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+  font-family: var(--ah-sans);
+  font-size: var(--ah-t-body);
+  line-height: 1.5;
+  color: var(--ah-paper);
+  background: var(--ah-night);
+  color-scheme: dark;
+}
+
+/* ---------------- base ---------------- */
+.ah h1,
+.ah h2,
+.ah h3 {
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.ah a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.ah a:hover {
+  text-decoration-thickness: 2px;
+}
+.ah :focus-visible {
+  outline: 3px solid var(--ah-amber);
+  outline-offset: 3px;
+}
+.ah ::selection {
+  background: var(--ah-amber);
+  color: var(--ah-night);
+}
+
+/* ---------------- layout helpers ---------------- */
+.ah-wrap {
+  width: 100%;
+  max-width: calc(1560px + 2 * var(--ah-gutter));
+  margin-inline: auto;
+  padding-inline: var(--ah-gutter);
+}
+.ah-band {
+  padding-block: clamp(64px, 8vw, 128px);
+}
+.ah-grid12 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+@media (min-width: 960px) {
+  .ah-grid12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 56px);
+  }
+}
+.ah-night {
+  background: var(--ah-night);
+  color: var(--ah-paper);
+}
+.ah-day {
+  background: var(--ah-paper);
+  color: var(--ah-night);
+}
+.ah-soft {
+  color: var(--ah-on-night-soft);
+}
+.ah-day .ah-soft {
+  color: var(--ah-on-paper-soft);
+}
+.ah-small {
+  font-size: var(--ah-t-small);
+}
+.ah-lead {
+  font-size: var(--ah-t-lead);
+  line-height: 1.4;
+}
+.ah-mono {
+  font-family: var(--ah-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- buttons ---------------- */
+.ah-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 28px;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  font-size: var(--ah-t-body);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  isolation: isolate;
+  transition: transform 160ms var(--ah-ease-out);
+}
+.ah-btn:hover {
+  text-decoration: none;
+}
+.ah-btn::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 12px 24px -6px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) {
+    .ah-btn:hover,
+    .ah-menu-btn:hover {
+      transform: translateY(-2px);
+    }
+    .ah-btn:hover::after {
+      opacity: 1;
+    }
+  }
+  .ah-btn:active,
+  .ah-btn:hover:active,
+  .ah-menu-btn:active {
+    transform: scale(0.98);
+  }
+}
+.ah-btn-amber {
+  background: var(--ah-amber);
+  color: var(--ah-night);
+}
+.ah-btn-amber:hover {
+  background: #ffb41f;
+}
+.ah-btn-night {
+  background: var(--ah-night);
+  color: var(--ah-paper);
+}
+.ah-btn-line {
+  border-color: currentColor;
+  background: transparent;
+}
+.ah-btn-small {
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+/* ---------------- header ---------------- */
+.ah .portal-top {
+  position: static;
+}
+/* Above demo shops the Bookfront chrome scrolls away with the "this is a demo" strip. */
+.ah-flow .ah-top {
+  position: relative;
+  top: auto;
+}
+.ah-top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--ah-rule-night);
+  background: var(--ah-night);
+}
+.ah-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 68px;
+}
+.ah-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 1.4375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  transform-origin: left center;
+}
+.ah-brand svg {
+  flex: none;
+}
+@media (max-width: 359px) {
+  .ah-top-row {
+    gap: 8px;
+  }
+  .ah-brand {
+    gap: 7px;
+    font-size: 1.1875rem;
+  }
+  .ah-top-row .ah-btn-small,
+  .ah-top-row .ah-menu-btn {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+}
+.ah-nav {
+  display: none;
+}
+.ah-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+.ah-nav-link:hover,
+.ah-nav-link[aria-expanded="true"],
+.ah-nav-link[data-current="true"],
+.ah-nav-link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--ah-amber);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.5em;
+}
+.ah-caret {
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border: solid var(--ah-amber);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 180ms var(--ah-ease-out);
+}
+.ah-nav-link[aria-expanded="true"] .ah-caret {
+  transform: translateY(4px) rotate(225deg);
+}
+
+.ah-drop {
+  position: relative;
+}
+.ah-drop-wrap {
+  position: absolute;
+  top: 100%;
+  left: -18px;
+  z-index: 2;
+  width: 300px;
+  padding-top: 12px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: 48px top;
+  transition:
+    opacity 140ms var(--ah-ease-out),
+    transform 140ms var(--ah-ease-out),
+    visibility 0s linear 140ms;
+}
+.ah-drop[data-open="true"] .ah-drop-wrap {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 180ms var(--ah-ease-out),
+    transform 180ms var(--ah-ease-out);
+}
+.ah-drop-panel {
+  display: grid;
+  padding: 8px;
+  background: var(--ah-night-2);
+  border-top: 3px solid var(--ah-amber);
+  border-radius: 0 0 3px 3px;
+  box-shadow: 0 22px 44px rgb(0 0 0 / 0.5);
+  list-style: none;
+  margin: 0;
+}
+.ah-drop-item {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 3px;
+  text-decoration: none;
+}
+.ah-drop-item span {
+  font-size: var(--ah-t-small);
+  color: var(--ah-on-night-soft);
+}
+.ah-drop-item b {
+  font-weight: 600;
+}
+.ah-drop-item:hover,
+.ah-drop-item:focus-visible {
+  background: var(--ah-night-3);
+  text-decoration: none;
+}
+.ah-drop-item[aria-current="page"] b {
+  color: var(--ah-amber);
+}
+
+.ah-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ah-cta-long {
+  display: none;
+}
+.ah-menu-btn {
+  min-height: 44px;
+  min-width: 76px;
+  padding: 8px 14px;
+  border: 1px solid var(--ah-edge-night);
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: var(--ah-t-small);
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Phone menu: the whole screen under the header. */
+.ah-menu {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: calc(100dvh - 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ah-night);
+  padding: 4px var(--ah-gutter) 32px;
+  animation: ah-menu-in 180ms var(--ah-ease-out) both;
+  list-style: none;
+  margin: 0;
+}
+.ah-menu-item {
+  animation: ah-item-in 300ms var(--ah-ease-out) both;
+  animation-delay: calc(40ms + var(--i, 0) * 35ms);
+}
+.ah-menu-head {
+  padding: 18px 0 2px;
+  font-family: var(--ah-mono);
+  font-size: var(--ah-t-small);
+  color: var(--ah-amber);
+}
+.ah-menu-link {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  font-size: var(--ah-t-h3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  border-bottom: 1px solid var(--ah-rule-night);
+  text-decoration: none;
+}
+.ah-menu-link[aria-current="page"] {
+  color: var(--ah-amber);
+}
+.ah-menu-top {
+  margin-top: 18px;
+}
+.ah-menu-end {
+  display: grid;
+  gap: 12px;
+  padding-top: 24px;
+}
+@keyframes ah-menu-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ah-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (min-width: 640px) {
+  .ah-cta-long {
+    display: inline;
+  }
+  .ah-cta-short {
+    display: none;
+  }
+}
+@media (min-width: 1100px) {
+  .ah-nav {
+    display: flex;
+    gap: clamp(28px, 3.4vw, 56px);
+  }
+  .ah-menu-btn,
+  .ah-menu {
+    display: none;
+  }
+}
+
+/* ---------------- language switch, night-styled ---------------- */
+.ah .lang-menu-btn {
+  background: transparent;
+  border-color: var(--ah-edge-night);
+  color: var(--ah-paper);
+  border-radius: 3px;
+}
+.ah .lang-menu-btn:hover {
+  background: var(--ah-night-3);
+}
+.ah .lang-menu-list {
+  background: var(--ah-night-2);
+  border-color: var(--ah-rule-night);
+  border-radius: 3px;
+  border-top: 3px solid var(--ah-amber);
+}
+.ah .lang-menu-list button {
+  color: var(--ah-paper);
+  border-radius: 3px;
+}
+.ah .lang-menu-list button:hover {
+  background: var(--ah-night-3);
+}
+.ah .lang-menu-list button[aria-selected="true"] {
+  background: var(--ah-night-3);
+  color: var(--ah-amber);
+}
+
+/* ---------------- offer line ---------------- */
+.ah-offer {
+  background: var(--ah-night);
+  border-bottom: 1px solid var(--ah-rule-night);
+}
+.ah-offer-line {
+  border-left: 6px solid var(--ah-amber);
+  padding: 8px 0 8px 16px;
+  font-family: var(--ah-mono);
+  font-size: var(--ah-t-small);
+  margin: 0;
+}
+.ah-offer-line a {
+  text-decoration: none;
+}
+.ah-offer-line a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--ah-amber);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+.ah-offer-desktop {
+  display: none;
+}
+.ah-offer-phone {
+  display: inline;
+}
+@media (min-width: 720px) {
+  .ah-offer-desktop {
+    display: inline;
+  }
+  .ah-offer-phone {
+    display: none;
+  }
+}
+
+/* ---------------- footer ---------------- */
+.ah-foot {
+  border-top: 1px solid var(--ah-rule-night);
+  padding-block: 24px 96px;
+  font-size: var(--ah-t-small);
+  color: var(--ah-on-night-soft);
+  background: var(--ah-night);
+}
+.ah-foot a {
+  color: var(--ah-paper);
+}
+.ah-foot nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ah-ai-disclosure {
+  border-bottom: 1px solid var(--ah-rule-night);
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+.ah-foot-grid {
+  display: grid;
+  gap: 24px 40px;
+}
+.ah-foot-grid p {
+  margin: 0;
+}
+.ah-foot-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ah-foot-note {
+  max-width: 60ch;
+}
+.ah-foot-flag {
+  display: inline-block;
+  vertical-align: -2px;
+}
+@media (min-width: 820px) {
+  .ah-foot-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+  }
+}
+
+/* ---------------- cookie (ConsentBanner restyle) ---------------- */
+.ah-cookie {
+  position: fixed;
+  z-index: 60;
+  inset: auto 0 0;
+  background: var(--ah-paper);
+  color: var(--ah-night);
+  border-top: 4px solid var(--ah-amber);
+  padding: 12px 16px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.ah-cookie :focus-visible {
+  outline-color: var(--ah-night);
+}
+@media (min-width: 760px) {
+  .ah-cookie {
+    inset: auto 20px 20px auto;
+    max-width: 430px;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+  }
+}
+
+/* ---------------- reduced motion ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ah *,
+  .ah *::before,
+  .ah *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

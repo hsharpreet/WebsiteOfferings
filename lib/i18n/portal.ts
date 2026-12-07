@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/types";
-import { AI_RECEPTIONIST as AI, CANCEL, PRICING, PROMO_CODES } from "@/lib/pricing";
+import { AI_RECEPTIONIST as AI, CANCEL, CHRISTMAS_CAP, PRICING, PROMO_CODES } from "@/lib/pricing";
 
 const en = {
   builtIn: "Proudly Canadian",
@@ -8,6 +8,8 @@ const en = {
   offerPricesRise: "Launch prices end December 31. Prices go up on January 1, 2027.",
   offerTerms: "Offer terms",
   offerShort: `${PROMO_CODES.monthly} / ${PRICING.prepaidOffPercent} ›`,
+  offerDesk: `${PROMO_CODES.monthly}: ${PRICING.monthlyOffPercent}% off setup and ${PRICING.promoMonths} months, to Dec 31 or the first ${CHRISTMAS_CAP.toLocaleString("en-CA")} businesses. See codes`,
+  offerPhone: `Christmas: ${PRICING.monthlyOffPercent}% off with a code. See terms`,
   phoneDisplay: PRICING.phoneDisplay.replace(" ", "\u00a0"),
   phoneHref: PRICING.phoneHref,
   seeDemo: "See a demo",
@@ -107,6 +109,7 @@ const en = {
   aiLineLabel: "Call our AI receptionist:",
   email: PRICING.email,
   footerCanada: "A Canadian business",
+  aiDisclosure: "Our AI receptionist always tells callers it is an automated assistant.",
   footerNote: "Most of a first draft is produced with AI tools we do not own. A person reviews it. The request form does not take a payment. We email a contract and a Stripe link.",
   privacy: "Privacy",
   terms: "Terms",
@@ -120,6 +123,8 @@ const fr: typeof en = {
   offerPricesRise: "Les prix de lancement prennent fin le 31 décembre. Les prix augmentent le 1er janvier 2027.",
   offerTerms: "Conditions de l'offre",
   offerShort: `${PROMO_CODES.monthly} / ${PRICING.prepaidOffPercent} ›`,
+  offerDesk: `${PROMO_CODES.monthly} : ${PRICING.monthlyOffPercent} % de rabais sur la mise en place et ${PRICING.promoMonths} mois, jusqu'au 31 décembre ou les ${CHRISTMAS_CAP.toLocaleString("fr-CA")} premières entreprises. Voir les codes`,
+  offerPhone: `Noël : ${PRICING.monthlyOffPercent} % de rabais avec un code. Voir les conditions`,
   phoneDisplay: PRICING.phoneDisplay.replace(" ", "\u00a0"),
   phoneHref: PRICING.phoneHref,
   seeDemo: "Voir une démo",
@@ -219,6 +224,7 @@ const fr: typeof en = {
   aiLineLabel: "Appelez notre réceptionniste IA :",
   email: PRICING.email,
   footerCanada: "Une entreprise canadienne",
+  aiDisclosure: "Notre réceptionniste IA dit toujours aux appelants qu'elle est une assistante automatisée.",
   footerNote: "La première version est en grande partie produite avec des outils d'IA qui ne nous appartiennent pas. Une personne la relit. Le formulaire ne prend pas de paiement. Nous envoyons un contrat et un lien Stripe.",
   privacy: "Confidentialité",
   terms: "Conditions",
@@ -232,6 +238,8 @@ const es: typeof en = {
   offerPricesRise: "Los precios de lanzamiento terminan el 31 de diciembre. Los precios suben el 1 de enero de 2027.",
   offerTerms: "Condiciones de la oferta",
   offerShort: `${PROMO_CODES.monthly} / ${PRICING.prepaidOffPercent} ›`,
+  offerDesk: `${PROMO_CODES.monthly}: ${PRICING.monthlyOffPercent}% off setup and ${PRICING.promoMonths} months, to Dec 31 or the first ${CHRISTMAS_CAP.toLocaleString("en-CA")} businesses. See codes`,
+  offerPhone: `Christmas: ${PRICING.monthlyOffPercent}% off with a code. See terms`,
   phoneDisplay: PRICING.phoneDisplay.replace(" ", "\u00a0"),
   phoneHref: PRICING.phoneHref,
   seeDemo: "Ver una demo",
@@ -331,6 +339,7 @@ const es: typeof en = {
   aiLineLabel: "Llame a nuestra recepcionista IA:",
   email: PRICING.email,
   footerCanada: "Un negocio canadiense",
+  aiDisclosure: "Our AI receptionist always tells callers it is an automated assistant.",
   footerNote: "La mayor parte del primer borrador se produce con herramientas de IA que no son nuestras. Una persona lo revisa. El formulario no cobra. Enviamos un contrato y un enlace de Stripe.",
   privacy: "Privacidad",
   terms: "Condiciones",

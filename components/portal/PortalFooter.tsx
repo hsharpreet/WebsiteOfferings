@@ -8,33 +8,44 @@ import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 /** Stripe's no-code Customer Portal login link (manage card, invoices, cancel). Hidden until set. */
 const PORTAL_URL = process.env.NEXT_PUBLIC_STRIPE_PORTAL_URL ?? "";
 
-/** Shared footer: who runs Bookfront, legal links (standard place for them), billing portal. */
+/** Shared footer, re-skinned to demo 3: who runs Bookfront, legal links, AI disclosure. */
 export function PortalFooter() {
   const t = usePortalCopy();
   const p = usePagesCopy();
 
   return (
-    <footer className="portal-footer">
-      <nav className="portal-footer-links" aria-label="Footer">
-        <Link href="/support">{p.footer.support}</Link>
-        <Link href="/privacy">{t.privacy}</Link>
-        <Link href="/terms">{t.terms}</Link>
-        <Link href="/what-you-get">{p.footer.whatYouGet}</Link>
-        <Link href="/refund">{p.footer.refund}</Link>
-        <Link href="/offer">{p.footer.offer}</Link>
-        <Link href="/messaging">{p.footer.messaging}</Link>
-        {PORTAL_URL && (
-          <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer">
-            {p.footer.manage}
-          </a>
-        )}
-      </nav>
-      <p className="text-chrome text-sm">
-        <CanadaFlag className="portal-flag-inline" /> {t.footerCanada} · {t.rights}
-      </p>
-      <p className="text-chrome text-sm mt-1">{p.footer.operatedBy}</p>
-      <MailingAddress className="text-chrome text-sm mt-1" />
-      <p className="text-chrome/80 text-xs mt-3 mx-auto max-w-xl">{p.footer.note}</p>
+    <footer className="ah-foot">
+      <div className="ah-wrap">
+        <p className="ah-small ah-ai-disclosure">{t.aiDisclosure}</p>
+        <div className="ah-foot-grid">
+          <div>
+            <p>{p.footer.operatedBy}</p>
+            <MailingAddress />
+            <p>
+              <CanadaFlag className="ah-foot-flag" /> {t.footerCanada} · {t.rights}
+            </p>
+          </div>
+          <nav aria-label="Footer">
+            <ul className="ah-foot-links">
+              <li><Link href="/support">{p.footer.support}</Link></li>
+              <li><Link href="/privacy">{t.privacy}</Link></li>
+              <li><Link href="/terms">{t.terms}</Link></li>
+              <li><Link href="/what-you-get">{p.footer.whatYouGet}</Link></li>
+              <li><Link href="/refund">{p.footer.refund}</Link></li>
+              <li><Link href="/offer">{p.footer.offer}</Link></li>
+              <li><Link href="/messaging">{p.footer.messaging}</Link></li>
+              {PORTAL_URL && (
+                <li>
+                  <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer">
+                    {p.footer.manage}
+                  </a>
+                </li>
+              )}
+            </ul>
+          </nav>
+          <p className="ah-foot-note">{p.footer.note}</p>
+        </div>
+      </div>
     </footer>
   );
 }

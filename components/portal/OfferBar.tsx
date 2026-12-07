@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { CanadaFlag } from "@/components/i18n/CanadaFlag";
 import { usePortalCopy } from "@/lib/i18n/context";
 import { christmasPromoVisible } from "@/lib/pricing";
 import { useOfferNow } from "@/components/portal/use-offer-now";
@@ -13,16 +12,17 @@ export function OfferBar({ now }: { now?: number }) {
   if (!christmasPromoVisible(at)) return null;
 
   return (
-    <div className="portal-offer">
-      <span className="portal-offer-brand">
-        <CanadaFlag />
-        <span className="portal-offer-brand-text">{t.builtIn}</span>
-      </span>
-      <span className="portal-offer-off">{t.offerKicker}</span>
-      <span className="portal-offer-line">{t.offerLine}</span>
-      <span className="portal-offer-rise">{t.offerPricesRise}</span>
-      <Link href="/offer" className="portal-offer-terms">{t.offerTerms}</Link>
-      <Link href="/offer" className="portal-offer-short">{t.offerShort}</Link>
+    <div className="ah-offer">
+      <div className="ah-wrap">
+        <p className="ah-offer-line">
+          <Link href="/pricing#codes" className="ah-offer-desktop">
+            {t.offerDesk}
+          </Link>
+          <Link href="/offer" className="ah-offer-phone">
+            {t.offerPhone}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

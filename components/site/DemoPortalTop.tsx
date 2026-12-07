@@ -16,7 +16,7 @@ export const DEMO_TOP_ID = "bookfront-demo-top";
 export function DemoPortalTop({ partial }: { partial: boolean }) {
   const chrome = useSiteChrome();
   return (
-    <div id={DEMO_TOP_ID} className="bookfront-chrome bookfront-portal relative z-40">
+    <div id={DEMO_TOP_ID} className="bookfront-chrome bookfront-portal relative z-40 ah ah-flow">
       <OfferBar />
       <PortalNav />
       <div className="demo-banner demo-banner-inline">

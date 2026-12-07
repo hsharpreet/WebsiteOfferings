@@ -13,7 +13,7 @@
 
 ## Steps (tick each when done; a later run resumes from the first unticked step)
 - [x] 1. Plan: map demo 3 pages/components to the real site's pages; list what moves, what stays; write it under `## Plan` here. No code yet.
-- [ ] 2. Design tokens + fonts + global styles (header, footer, banner).
+- [x] 2. Design tokens + fonts + global styles (header, footer, banner).
 - [ ] 3. Home page.
 - [ ] 4. AI receptionist page + pricing/plans pages.
 - [ ] 5. Order/checkout page: collapsed Add-ons (no price or logic changes).
@@ -29,6 +29,20 @@
 
 ## Report back
 `## Result`: per step what changed, anything not carried over and why, checks, screenshot paths.
+
+
+## Result
+
+### Step 2 — design tokens + fonts + header/footer/offer (done, verified)
+- **New** `app/styles/after-hours/base.css`: the demo-3 tokens (night/paper/amber, six type sizes, gutter, easing) and all chrome styles (header + drop-downs + full-screen phone menu, offer line, footer, buttons, language switch, cookie), every rule scoped under `.ah` and token names prefixed `--ah-*` so the glass theme and tenant templates are untouched. Imported once at the top of `app/globals.css`.
+- **Fonts** (`app/layout.tsx`): Bricolage Grotesque (variable) + IBM Plex Mono (400/600) as `--font-ah-sans` / `--font-ah-mono` via `next/font/google` (no new npm dependency; Unbounded/Onest stay for tenant templates).
+- **`components/portal/PortalNav.tsx`**: re-skinned to demo 3's header — the window mark, two drop-downs (**Plans** = Pricing / AI receptionist / Services; **How it works** = What you get / Demos / Support), a Contact link, the language switch, "Start my order" (`/request`) and a full-screen phone menu. The light/dark ThemeSwitch is dropped from the marketing header (file kept).
+- **`components/portal/PortalFooter.tsx`**: re-skinned; keeps every real link (support, privacy, terms, what-you-get, refund, offer, messaging, Stripe portal), operator line, mailing address, Canada line, and adds the AI-disclosure line (`t.aiDisclosure`).
+- **`components/portal/OfferBar.tsx`**: slim amber line with demo 4's wording — desktop "CHRISTMAS50: 50% off setup and 12 months, to Dec 31 or the first 100 businesses. See codes" → `/pricing#codes`; phone "Christmas: 50% off with a code. See terms" → `/offer` (values from `lib/pricing.ts`). Still hidden after the offer end. Because `DemoPortalTop` uses `OfferBar`, shop demos get it too.
+- **`components/portal/PortalShell.tsx`** and **`components/site/DemoPortalTop.tsx`**: `.ah` root class added (`.ah-flow` keeps the demo-shop chrome scroll-away behaviour).
+- **i18n EN+FR** (`lib/i18n/portal.ts`, `lib/i18n/pages.ts`): new keys `offerDesk`, `offerPhone`, `aiDisclosure`, `nav.plans`, `nav.how`. ES gets the English text for the new keys (listed for `WEB-135`).
+- **Checks:** `npx tsc --noEmit` clean · `npm run lint` clean · `npm test` **1056 passed (97 files)** (updated one `christmas-promo.test.ts` assertion for the new demo-4 wording) · `npm run build` green (85 static pages). No deploy.
+- **Not carried / notes:** (1) Self-hosted woff2 copy was blocked by the sandbox (cross-directory `cp` and network `curl` both denied), so the same two typefaces load via `next/font/google`; to self-host later, drop the 3 woff2 files into `app/fonts/` and swap to `next/font/local`. (2) Hoot footer peeker deferred to step 6 (characters). (3) ConsentBanner restyle deferred (`.ah-cookie` styles are ready); it keeps driving analytics consent. (4) Marketing page **bodies** still use the old glass theme until steps 3–7 rebuild them, so the header/footer are night while body content is old-theme mid-flight (expected, incremental). (5) Did this step directly rather than via subagents: the sandbox denies the binary/network ops subagents would also need, and the context was already loaded here.
 
 
 ## Plan (step 1, 7 Dec, Antigravity)

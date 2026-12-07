@@ -23,7 +23,7 @@ export function PortalShell({
   showRequest?: boolean;
 }) {
   return (
-    <div className={demoShop ? "bookfront-portal theme-barber demo-shop-scope min-h-screen" : "bookfront-portal contents"}>
+    <div className={demoShop ? "bookfront-portal theme-barber demo-shop-scope min-h-screen ah" : "bookfront-portal contents ah"}>
       <ShopField />
       <Stars />
       <div className="backdrop backdrop-clear" aria-hidden>
