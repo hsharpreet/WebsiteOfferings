@@ -439,7 +439,7 @@
 .ah .lang-menu-list {
   background: var(--ah-night-2);
   border-color: var(--ah-rule-night);
-  border-radius: 3px;
+  border-radius: 0 0 3px 3px;
   border-top: 3px solid var(--ah-amber);
 }
 .ah .lang-menu-list button {
