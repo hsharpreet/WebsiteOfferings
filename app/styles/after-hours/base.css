@@ -48,6 +48,28 @@
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
+.ah h1 {
+  font-size: var(--ah-t-h1);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.ah h2 {
+  font-size: var(--ah-t-h2);
+}
+.ah h3 {
+  font-size: var(--ah-t-h3);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+.ah p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.ah img,
+.ah svg {
+  display: block;
+  max-width: 100%;
+}
 .ah a {
   color: inherit;
   text-decoration: underline;

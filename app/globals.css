@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/after-hours/base.css";
+@import "./styles/after-hours/home.css";
 
 /* ------------------------------------------------------------------
    Bookfront light (Option C: Warm paper & brass) and dark (Option B:

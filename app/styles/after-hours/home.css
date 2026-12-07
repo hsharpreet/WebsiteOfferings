@@ -1,0 +1,421 @@
+/* After hours (demo 3): home page sections. Scoped under `.ah` and prefixed `--ah-*` / `.ah-*`
+   so the glass theme and tenant templates stay untouched. Complements base.css (chrome + tokens). */
+
+/* ---------------- text links ---------------- */
+.ah-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* ---------------- the lit window (shared by hero + showcase) ---------------- */
+.ah-window {
+  position: relative;
+  background: var(--ah-night-3);
+  padding: clamp(6px, 0.8vw, 12px);
+  border-radius: 3px;
+}
+.ah-window > .ah-glass {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--ah-paper);
+}
+.ah-window > .ah-glass img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1280 / 770;
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 639px) {
+  .ah-hero .ah-window > .ah-glass img {
+    aspect-ratio: 390 / 520;
+  }
+}
+.ah-sill {
+  height: clamp(8px, 1vw, 14px);
+  margin-inline: calc(-1 * clamp(4px, 0.8vw, 14px));
+  background: var(--ah-edge-night);
+}
+/* Light on the pavement: a flat wedge that widens as it falls. */
+.ah-spill {
+  height: clamp(36px, 5vw, 76px);
+  margin-inline: calc(-1 * clamp(10px, 2.4vw, 44px));
+  background: linear-gradient(
+    color-mix(in srgb, var(--ah-amber) 42%, transparent),
+    color-mix(in srgb, var(--ah-amber) 6%, transparent)
+  );
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+}
+.ah-day .ah-window {
+  background: var(--ah-night);
+}
+.ah-day .ah-sill {
+  background: var(--ah-night-3);
+}
+.ah-day .ah-spill {
+  background: linear-gradient(color-mix(in srgb, var(--ah-night) 16%, transparent), transparent);
+}
+
+/* ---------------- hero ---------------- */
+.ah-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding-top: clamp(24px, 4vw, 56px);
+  overflow: hidden;
+}
+.ah-hero-words {
+  padding-inline: var(--ah-gutter);
+  align-self: center;
+}
+.ah-hero h1 {
+  font-size: clamp(2.75rem, 1rem + 8.4vw, 5rem);
+}
+.ah-hero h1 span + span {
+  display: block;
+}
+.ah-hero-show {
+  position: relative;
+  padding: 34px var(--ah-gutter) 24px;
+}
+.ah-sign {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--ah-gutter) + 8px);
+  top: 22px;
+  width: clamp(96px, 9vw, 150px);
+  transform-origin: 50% -18px;
+  background: var(--ah-amber);
+  color: var(--ah-night);
+  border-radius: 3px;
+  padding: 8px 10px 10px;
+  text-align: center;
+  font-weight: 800;
+  font-size: var(--ah-t-lead);
+  line-height: 1.1;
+  animation: ah-swing 600ms ease-in-out 1 both;
+}
+.ah-sign::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 100%;
+  height: 22px;
+  background: var(--ah-paper);
+  clip-path: polygon(0 100%, 49% 0, 51% 0, 100% 100%, 97% 100%, 50% 10%, 3% 100%);
+}
+/* The window's light comes on: a dark pane over the picture flickers away. */
+.ah-switch-on > .ah-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ah-night);
+  opacity: 0;
+  pointer-events: none;
+  animation: ah-lights 600ms ease-out 1 backwards;
+}
+@keyframes ah-lights {
+  0% { opacity: 0.65; }
+  35% { opacity: 0.12; }
+  50% { opacity: 0.42; }
+  100% { opacity: 0; }
+}
+@keyframes ah-swing {
+  0% { transform: rotate(9deg); }
+  30% { transform: rotate(-5deg); }
+  55% { transform: rotate(3deg); }
+  78% { transform: rotate(-1.4deg); }
+  100% { transform: rotate(0); }
+}
+@media (min-width: 960px) {
+  .ah-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0;
+    min-height: min(760px, calc(100svh - 69px));
+    padding-top: 56px;
+  }
+  .ah-hero-words {
+    padding-right: 32px;
+    padding-bottom: 56px;
+    padding-left: max(var(--ah-gutter), calc((100vw - 1560px) / 2));
+  }
+  .ah-hero h1 {
+    font-size: clamp(3.25rem, 5.1vw, 6.5rem);
+  }
+  .ah-hero h1 span + span {
+    margin-top: 0.12em;
+  }
+  .ah-hero-show {
+    align-self: end;
+    padding: 40px 0 0 24px;
+  }
+  /* The window runs off the right edge of the screen. */
+  .ah-hero-show .ah-window {
+    border-radius: 3px 0 0 0;
+    padding-right: 0;
+  }
+  .ah-hero-show .ah-sill {
+    margin-right: 0;
+  }
+  .ah-hero-show .ah-spill {
+    margin-right: 0;
+    clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .ah-sign {
+    right: 8%;
+    top: 14px;
+  }
+}
+
+.ah-pricetag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+.ah-pricetag strong {
+  font-size: var(--ah-t-h3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* ---------------- plans: the marked one has its light on ---------------- */
+.ah-peek-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ah-peek-head h2 {
+  padding-bottom: 32px;
+}
+.ah-plans {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 820px) {
+  .ah-plans-2 {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: stretch;
+  }
+}
+.ah-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(24px, 3vw, 48px);
+  background: var(--ah-night-2);
+  border-radius: 3px;
+}
+.ah-plan.lit {
+  background: var(--ah-paper);
+  color: var(--ah-night);
+  border-top: 10px solid var(--ah-amber);
+  border-radius: 0;
+}
+.ah-plan .ah-soft {
+  color: var(--ah-on-night-soft);
+}
+.ah-plan.lit .ah-soft {
+  color: var(--ah-on-paper-soft);
+}
+.ah-mark {
+  align-self: flex-start;
+  background: var(--ah-amber);
+  color: var(--ah-night);
+  padding: 4px 10px;
+  font-weight: 600;
+  font-size: var(--ah-t-small);
+  border-radius: 2px;
+}
+.ah-bigprice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.ah-bigprice b {
+  font-size: var(--ah-t-h2);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.ah-list {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ah-list li {
+  padding: 11px 0;
+  border-top: 1px solid var(--ah-rule-night);
+}
+.ah-plan.lit .ah-list li {
+  border-top-color: var(--ah-rule-paper);
+}
+.ah-plan .ah-btn {
+  margin-top: auto;
+}
+
+/* ---------------- sample call transcript: till paper, set in mono ---------------- */
+.ah-slip {
+  font-family: var(--ah-mono);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  background: var(--ah-night-2);
+  border-radius: 3px;
+  padding: clamp(18px, 2.4vw, 36px);
+  color: var(--ah-paper);
+}
+.ah-slip ol {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ah-turn {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+  gap: 8px;
+}
+.ah-turn b {
+  font-weight: 600;
+}
+.ah-turn-ai b {
+  color: var(--ah-amber);
+}
+.ah-turn-caller {
+  color: var(--ah-on-night-soft);
+}
+
+/* ---------------- three steps ---------------- */
+.ah-steps {
+  display: grid;
+  gap: 0;
+  counter-reset: ah-step;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ah-steps li {
+  counter-increment: ah-step;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 22px 0;
+  border-top: 1px solid var(--ah-rule-night);
+}
+.ah-steps li::before {
+  content: counter(ah-step);
+  font-family: var(--ah-mono);
+  font-weight: 600;
+  color: var(--ah-amber);
+}
+@media (min-width: 820px) {
+  .ah-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .ah-steps li {
+    border-top-width: 3px;
+  }
+}
+
+/* ---------------- amber close ---------------- */
+.ah-amberband {
+  background: var(--ah-amber);
+  color: var(--ah-night);
+}
+.ah-amberband .ah-soft {
+  color: var(--ah-night);
+}
+
+/* ---------------- the two-code offer band (kept from the real home) ---------------- */
+.ah-offer-band {
+  background: var(--ah-paper);
+  color: var(--ah-night);
+}
+.ah-offer-teaser {
+  font-size: var(--ah-t-h3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.ah-offer-grid {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 820px) {
+  .ah-offer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ah-offer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(20px, 2.6vw, 36px);
+  background: var(--ah-night);
+  color: var(--ah-paper);
+  border-radius: 3px;
+  border-top: 8px solid var(--ah-amber);
+}
+.ah-offer-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ah-offer-code {
+  font-family: var(--ah-mono);
+  font-weight: 600;
+  font-size: var(--ah-t-lead);
+  color: var(--ah-amber);
+}
+.ah-offer-badge {
+  background: var(--ah-amber);
+  color: var(--ah-night);
+  padding: 4px 10px;
+  font-weight: 600;
+  font-size: var(--ah-t-small);
+  border-radius: 2px;
+}
+.ah-offer-card-body {
+  color: var(--ah-on-night-soft);
+}
+.ah-offer-card .ah-soft {
+  color: var(--ah-on-night-soft);
+}
+.ah-offer-note {
+  font-size: var(--ah-t-small);
+  color: var(--ah-on-paper-soft);
+}
+.ah-offer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ah-offer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--ah-rule-paper);
+  border-radius: 3px;
+  font-size: var(--ah-t-small);
+  font-weight: 600;
+}
+
+/* ---------------- lamp placeholder (cursor light is wired in step 6) ---------------- */
+.ah-lamp {
+  display: none;
+}
