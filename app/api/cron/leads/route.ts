@@ -1,11 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { leadsDailyCount, readLeadsDailyPause } from "@/lib/leads/daily-pause";
+import { readLeadsDailyCount, readLeadsDailyPause } from "@/lib/leads/daily-pause";
 import { findLeads, recheckWrongLabels, refreshLeads } from "@/lib/leads/run";
 
 /**
  * Adds the day's new businesses to the call list. Called once a day by the server's crontab
- * with `Authorization: Bearer $CRON_SECRET`. City and size come from LEADS_CITY and LEADS_DAILY.
+ * with `Authorization: Bearer $CRON_SECRET`. City comes from LEADS_CITY; the size comes from
+ * app_settings.leads_daily_count (set from the HQ dashboard), falling back to LEADS_DAILY (default 30).
  * `?refresh=N` instead checks again up to N businesses whose report is from an older version.
  * Both paths stop first when the /leads switch has paused the job (WEB-066). A missing
  * app_settings table is not a pause: the job runs as before the migration.
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
     }
   }
   try {
-    return NextResponse.json(await findLeads({ city: process.env.LEADS_CITY || "Calgary, AB", type: "all", count: leadsDailyCount() }));
+    return NextResponse.json(await findLeads({ city: process.env.LEADS_CITY || "Calgary, AB", type: "all", count: (await readLeadsDailyCount()).count }));
   } catch (err) {
     console.error("[cron] leads failed", err);
     return NextResponse.json({ error: "failed", detail: String((err as Error).message).slice(0, 200) }, { status: 500 });

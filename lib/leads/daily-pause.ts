@@ -10,6 +10,11 @@ import { DbError, dbInsert, dbSelect, dbUpdate, isDbConfigured } from "@/lib/db"
 
 export const LEADS_DAILY_KEY = "leads_daily_paused";
 
+/** app_settings key holding how many businesses one weekday run adds (r111, WEB-136). */
+export const LEADS_DAILY_COUNT_KEY = "leads_daily_count";
+export const LEADS_DAILY_COUNT_MIN = 1;
+export const LEADS_DAILY_COUNT_MAX = 50;
+
 /** The shared /leads password does not name a person. This is what we store in updated_by. */
 export const LEADS_DAILY_ACTOR = "leads dashboard";
 
@@ -32,6 +37,13 @@ interface SettingsRow {
 /** Same clamp the cron used before the switch existed. */
 export function leadsDailyCount(): number {
   return Math.max(1, Math.min(50, Number(process.env.LEADS_DAILY) || 30));
+}
+
+/** Clamps a stored count to 1–50; a non-finite value falls back to the env default (30). */
+export function clampLeadsCount(value: unknown): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return leadsDailyCount();
+  return Math.max(LEADS_DAILY_COUNT_MIN, Math.min(LEADS_DAILY_COUNT_MAX, Math.trunc(n)));
 }
 
 function unavailable(): LeadsDailyState {
@@ -94,6 +106,63 @@ export async function setLeadsDailyPause(
     return fromRow(row);
   } catch (err) {
     if (isMissingSettingsTable(err)) return unavailable();
+    throw err;
+  }
+}
+
+/** How many businesses one weekday run adds, from app_settings.leads_daily_count (else env default). */
+export interface LeadsDailyCountState {
+  /** False when Supabase is off or the table does not exist yet. */
+  available: boolean;
+  count: number;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+const COUNT_SELECT = "key=eq.leads_daily_count&select=value,updated_at,updated_by";
+
+function countUnavailable(count: number): LeadsDailyCountState {
+  return { available: false, count, updatedAt: null, updatedBy: null };
+}
+
+export async function readLeadsDailyCount(): Promise<LeadsDailyCountState> {
+  if (!isDbConfigured()) return countUnavailable(leadsDailyCount());
+  try {
+    const rows = await dbSelect<SettingsRow>("app_settings", COUNT_SELECT);
+    const row = rows[0];
+    return {
+      available: true,
+      count: row && row.value != null ? clampLeadsCount(row.value) : leadsDailyCount(),
+      updatedAt: row?.updated_at ?? null,
+      updatedBy: row?.updated_by ?? null,
+    };
+  } catch (err) {
+    if (isMissingSettingsTable(err)) return countUnavailable(leadsDailyCount());
+    throw err;
+  }
+}
+
+/** Writes the count. Returns available: false when the table is not there yet. */
+export async function setLeadsDailyCount(
+  count: number,
+  updatedBy: string = LEADS_DAILY_ACTOR,
+): Promise<LeadsDailyCountState> {
+  const clamped = clampLeadsCount(count);
+  if (!isDbConfigured()) return countUnavailable(clamped);
+  const now = new Date().toISOString();
+  const patch = { value: clamped, updated_at: now, updated_by: updatedBy };
+  try {
+    const rows = await dbUpdate<SettingsRow>("app_settings", COUNT_SELECT, patch);
+    const row =
+      rows[0] ?? (await dbInsert<SettingsRow>("app_settings", { key: LEADS_DAILY_COUNT_KEY, ...patch }));
+    return {
+      available: true,
+      count: row && row.value != null ? clampLeadsCount(row.value) : clamped,
+      updatedAt: row?.updated_at ?? now,
+      updatedBy: row?.updated_by ?? updatedBy,
+    };
+  } catch (err) {
+    if (isMissingSettingsTable(err)) return countUnavailable(clamped);
     throw err;
   }
 }

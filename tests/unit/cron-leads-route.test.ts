@@ -9,12 +9,15 @@ const mocks = vi.hoisted(() => ({
   readLeadsDailyPause: vi.fn(async (): Promise<LeadsDailyState> => ({
     available: true, paused: false, count: 30, updatedAt: null, updatedBy: null,
   })),
+  readLeadsDailyCount: vi.fn(async () => ({
+    available: true, count: 30, updatedAt: null, updatedBy: null,
+  })),
 }));
 
 vi.mock("@/lib/leads/run", () => ({ findLeads: mocks.findLeads, refreshLeads: mocks.refreshLeads }));
 vi.mock("@/lib/leads/daily-pause", () => ({
   readLeadsDailyPause: mocks.readLeadsDailyPause,
-  leadsDailyCount: () => Math.max(1, Math.min(50, Number(process.env.LEADS_DAILY) || 30)),
+  readLeadsDailyCount: mocks.readLeadsDailyCount,
 }));
 
 import { POST } from "@/app/api/cron/leads/route";
@@ -37,6 +40,10 @@ beforeEach(() => {
   mocks.readLeadsDailyPause.mockReset();
   mocks.readLeadsDailyPause.mockResolvedValue({
     available: true, paused: false, count: 30, updatedAt: null, updatedBy: null,
+  });
+  mocks.readLeadsDailyCount.mockReset();
+  mocks.readLeadsDailyCount.mockResolvedValue({
+    available: true, count: 30, updatedAt: null, updatedBy: null,
   });
 });
 

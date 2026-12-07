@@ -45,7 +45,6 @@ kanban-plugin: basic
 
 ## Ready
 - [ ] WEB-137 Better-fit leads: storefront, size and busy signals, drop home-based solo businesses (owner 7 Dec) — request: docs/requests/2026-12-07-1750-r112-better-fit-leads-antigravity.md
-- [ ] WEB-136 Bookfront switches controllable from HQ Settings (API for HQ) (owner 7 Dec) — request: docs/requests/2026-12-07-1745-r111-hq-settings-api-antigravity.md
 - [ ] WEB-134 New look: carry the demo 3 redesign into the real site, EN + FR, test site first (owner "both", 7 Dec) — request: docs/requests/2026-12-07-1700-r110-redesign-demo3-into-site-antigravity.md
 
 
@@ -63,6 +62,7 @@ kanban-plugin: basic
 - [ ] WEB-096 [idea] Booking only plan for a shop that already has a website — research 2026-11-30 (run 77). One price: $500 setup + $80/mo (CHRISTMAS $200 + $32, $584 today; year 2 prepaid $56). Same 500 texts and same extra staff as Website + Booking. Do not build and do not change `/pricing` until D-021 is answered, and not until WEB-089 can save a booking. Note: docs/research/2026-11-30-booking-only-pricing.md
 
 ## Review
+- [ ] WEB-136 Bookfront switches controllable from HQ Settings (API for HQ) (owner 7 Dec) — built 2026-12-07 (r111, Claude): `GET/POST /api/hq/settings` behind `HQ_SETTINGS_SECRET` (404 when unset, constant-time, rate-limited, no-store) reads/flips the text-info + daily-scraping switches plus the weekday count (`app_settings.leads_daily_count`, cron uses it). Lint, typecheck, 1056 tests, build green. Not deployed; HQ deploys to TEST. — request: docs/requests/2026-12-07-1745-r111-hq-settings-api-antigravity.md
 - [x] WEB-130 Sentry error alerts (free). Code built 2026-12-05 (run 108, unattended): errors only, personal data removed, privacy text EN/FR/ES; 1043 tests, lint, typecheck, build green. Test-site deploy NOT done (server access denied in that run): HQ follows the steps in the request Result. Live only after "release" — spec: docs/specs/WEB-130-131-sentry-cloudflare.md · request: docs/requests/2026-12-05-1640-r108-sentry-claude.md — LIVE 2026-12-07 17:22 UTC (owner "Release Sentry")
 
 - [ ] WEB-129 [media] Bookfront daily media, day 3 (6 Dec), topic 3 "AI receptionist" — built 2026-12-04 (M3, Claude). `media/daily/2026-12-06/` (19.2 s video with Sarah voiceover, post, story, English caption, notes). 34,920 1min.ai credits. HQ listens before the owner posts; release `WEB-125` first (live AI page still says "Always on") — request: docs/requests/2026-12-04-1220-m3-daily-media-day3-claude.md
