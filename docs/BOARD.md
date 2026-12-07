@@ -44,6 +44,8 @@ kanban-plugin: basic
 
 
 ## Ready
+- [ ] WEB-137 Better-fit leads: storefront, size and busy signals, drop home-based solo businesses (owner 7 Dec) — request: docs/requests/2026-12-07-1750-r112-better-fit-leads-antigravity.md
+- [ ] WEB-136 Bookfront switches controllable from HQ Settings (API for HQ) (owner 7 Dec) — request: docs/requests/2026-12-07-1745-r111-hq-settings-api-antigravity.md
 - [ ] WEB-134 New look: carry the demo 3 redesign into the real site, EN + FR, test site first (owner "both", 7 Dec) — request: docs/requests/2026-12-07-1700-r110-redesign-demo3-into-site-antigravity.md
 
 
