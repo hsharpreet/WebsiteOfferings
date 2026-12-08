@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyseSite, copyrightYear, leadScore, openingLine, visibleText } from "@/lib/leads/analyse";
+import { analyseSite, copyrightYear, leadScore, openingLine, staffSignalFromText, visibleText } from "@/lib/leads/analyse";
 import { planQueries } from "@/lib/leads/run";
 
 const now = new Date("2026-11-14T18:00:00Z");
@@ -75,6 +75,20 @@ describe("helpers", () => {
 
   it("strips scripts and tags from the text", () => {
     expect(visibleText("<p>Hello</p><script>var x = 1;</script><b>there</b>")).toBe("Hello there");
+  });
+
+  it("sees a team or several chairs as a size signal", () => {
+    expect(staffSignalFromText("Meet our team of four stylists.")).toBe(true);
+    expect(staffSignalFromText("We have 3 barbers and 2 chairs.")).toBe(true);
+    expect(staffSignalFromText("several treatment rooms")).toBe(true);
+    expect(staffSignalFromText("One chair, one barber, by appointment.")).toBe(false);
+    expect(staffSignalFromText("")).toBe(false);
+  });
+
+  it("reports staffNamed on a page that names a team", () => {
+    const html = `<html><head><title>Team</title></head><body>Our team of 4 stylists is ready. ${"We do hair. ".repeat(30)}</body></html>`;
+    expect(analyseSite({ url: "https://team.ca", status: 200, html }, biz, now).staffNamed).toBe(true);
+    expect(analyseSite({ url: "https://solo.ca", status: 200, html: "<html><body>One chair barbershop.</body></html>" }, biz, now).staffNamed).toBe(false);
   });
 
   it("scores an established shop with no website far above a chain with a modern one", () => {

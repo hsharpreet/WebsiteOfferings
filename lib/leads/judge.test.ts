@@ -14,6 +14,7 @@ const report: SiteReport = {
   onePage: true,
   phoneOnSite: true,
   addressOnSite: false,
+  staffNamed: false,
   pointers: [],
 };
 

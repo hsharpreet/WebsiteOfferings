@@ -21,6 +21,9 @@ export interface LeadsListCopy {
   searchEmpty: string;
   searchShowAll: (count: number) => string;
   summary: (newToday: number, toCall: number, due: number) => string;
+  /** Label for the 0–100 fit score (WEB-137) and the heading above its reasons. */
+  fit: string;
+  fitHeading: string;
   /** After the call: verbal yes, then one info text. */
   textBoxTitle: string;
   textYes: string;
@@ -84,6 +87,8 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
     searchShowAll: (count) => `Show all ${count} matches`,
     summary: (newToday, toCall, due) =>
       `${newToday} new today · ${toCall} to call · ${due} follow-up${due === 1 ? "" : "s"} due`,
+    fit: "Fit",
+    fitHeading: "Why this business",
     textBoxTitle: "Send SMS",
     textYes: "They said yes to a text",
     textSendTo: "Send to",
@@ -210,6 +215,8 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
       const suivi = due === 1 ? "suivi à faire" : "suivis à faire";
       return `${newToday} ${nouveau} aujourd'hui · ${toCall} à appeler · ${due} ${suivi}`;
     },
+    fit: "Potentiel",
+    fitHeading: "Pourquoi cette entreprise",
   },
   es: {
     filters: {
@@ -286,5 +293,7 @@ export const leadsListCopy: Record<Locale, LeadsListCopy> = {
       const seg = due === 1 ? "seguimiento pendiente" : "seguimientos pendientes";
       return `${newToday} ${nuevo} hoy · ${toCall} por llamar · ${due} ${seg}`;
     },
+    fit: "Potencial",
+    fitHeading: "Por qué este negocio",
   },
 };

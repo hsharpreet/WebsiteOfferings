@@ -29,3 +29,24 @@ A **fit score 0–100** per business; the weekday job adds only the top N (the d
 
 ## Rules
 - No live deploy. Call-list text in EN + FR (Spanish later, WEB-135). No paid tools beyond the existing Places/Claude usage; keep the daily cost the same or lower.
+
+## Result
+
+**Built (all 5 steps).** Fit model as named constants, wired into the weekday job, shown on `/leads`, unit-tested; dry-run script committed with an illustrative sample (the live run needs the server's `GOOGLE_PLACES_API_KEY`).
+
+Files changed:
+- `lib/leads/fit.ts` (new) — `leadFit()` (0–100), `placesDrop()`, `hasStreetNumber`, `summarizeOpeningHours`, `recentReviewCount`, `categoryTier`, `isKnownBrand`, `KNOWN_BRANDS`. Every threshold is a named constant at the top (`FIT_MIN=60`, `FIT_BASE=30`, drop mins, point values, category tiers).
+- `lib/leads/analyse.ts` — `staffNamed` added to `SiteReport` (from new `staffSignalFromText`: "our team", "3 stylists/barbers/…", "several chairs/rooms/bays").
+- `lib/leads/run.ts` — Places field mask + `Place` now carry `pureServiceAreaBusiness`, `regularOpeningHours`, `photos`, `primaryType`, `reviews`; `toFitPlace()`; `placesDrop()` runs in the search loop **before** any website fetch or Claude call; survivors are scored with `leadFit`, filtered to `fit >= FIT_MIN`, sorted best-first, top N saved; fit stored in `site_report.fit`. `LEAD_TYPES` reordered best-first (dental, physio, chiro, medspa, vet, auto, salon, barbershop, tattoo, … massage/lashbrow/pets/home last).
+- `lib/leads/types.ts` — `site_report.fit` + `site_report.staffNamed` (no migration: `site_report` is already JSON).
+- `components/leads/LeadsView.tsx` — fit badge in the header, "Why this business" reasons block, and To call / All now sort best-fit first.
+- `lib/i18n/leads-list.ts` — `fit` / `fitHeading` labels EN/FR/ES.
+- `app/globals.css` — `.leads-fit` / `.leads-fit-block`.
+- `lib/leads/fit.test.ts` (new) + `lib/leads/analyse.test.ts` (+4) + `lib/leads/judge.test.ts` (fixture fix) — unit tests for every drop rule, tier, and the scoring bands.
+- `scripts/leads-fit-dry-run.mjs` (new) + `docs/reports/2026-12-07-lead-fit-dry-run.md` (new).
+
+**Cost (step 1 note):** `pureServiceAreaBusiness`, `regularOpeningHours`, `primaryType`, `businessStatus`, `userRatingCount` are Basic/Standard Places fields (no tier change). `photos` (count) and `reviews` (recent dates) are Advanced-category fields, so the Text Search call moves from the Basic to the Advanced SKU (a few dollars/month at our ~8–20 calls/day). That is more than offset: the Places-only drop now skips the website fetch + Claude call for every home-based/tiny/chain result, which is the dominant cost, so the daily total stays the same or lower.
+
+**How it was checked:** `npm run lint` clean, `npx tsc --noEmit` clean, `npm test` **1083 passed (100 files)**, `npm run build` green. `node scripts/leads-fit-dry-run.mjs` runs and, with no key on this machine, exits with a clear "key is only on the server" message (so HQ can run it there unchanged).
+
+**What's left:** HQ runs the dry run on the VPS (or with a local key) and pastes the real top-20 table into the report; no deploy (HQ deploys). No decision is open — the fit rules are constants the owner can adjust after seeing the dry run.

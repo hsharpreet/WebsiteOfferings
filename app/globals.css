@@ -5560,6 +5560,9 @@ ul.onb-problems {
 .leads-site { color: var(--ice); font-size: 0.9rem; }
 .leads-head-side { flex: none; display: grid; gap: 0.3rem; justify-items: end; }
 .leads-score { font-family: var(--font-display); font-size: 1.1rem; }
+.leads-fit { font-family: var(--font-display); font-size: 0.85rem; color: var(--deal); white-space: nowrap; }
+.leads-fit-block { display: grid; gap: 0.35rem; }
+.leads-fit-block .leads-quote { border-left-color: var(--deal); }
 .leads-status { font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--frost-edge); white-space: nowrap; }
 .leads-status.is-interested, .leads-status.is-customer { border-color: var(--deal); color: var(--deal); }
 .leads-status.is-call_back { border-color: var(--accent); color: var(--accent); }

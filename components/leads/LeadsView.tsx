@@ -764,6 +764,11 @@ function LeadCard({
         </span>
         <span className="leads-head-side">
           <span className="leads-score" title="How good a fit, 0 to 100">{lead.score}</span>
+          {report.fit && (
+            <span className="leads-fit" title={report.fit.reasons.join(", ")}>
+              {copy.fit} {report.fit.value}
+            </span>
+          )}
           {listBucket && (
             <span className={`leads-list-tag is-${listBucket}`} data-role="lead-list-tag">
               {copy.filters[listBucket]}
@@ -788,6 +793,13 @@ function LeadCard({
             )}
           </div>
           <p className="leads-sub">{lead.address || "No address available"}</p>
+
+          {report.fit && (
+            <div className="leads-fit-block">
+              <h3 className="leads-h">{copy.fitHeading}</h3>
+              <p className="leads-quote"><strong>{copy.fit} {report.fit.value}/100.</strong> {report.fit.reasons.join(", ")}</p>
+            </div>
+          )}
 
           <div className="leads-result">
             <h3 className="leads-h">After the call</h3>
@@ -972,7 +984,12 @@ export function LeadsView() {
 
   const shown = useMemo(() => {
     const list = leads.filter((l) => matches(l, filter) && (offer === "any" || l.site_report?.offer === offer));
-    return sortForFilter(list, filter);
+    const sorted = sortForFilter(list, filter);
+    // The caller works through To call best-first: fit (WEB-137) then the older lead score.
+    if (filter === "to_call" || filter === "all") {
+      return [...sorted].sort((a, b) => (b.site_report?.fit?.value ?? -1) - (a.site_report?.fit?.value ?? -1) || b.score - a.score);
+    }
+    return sorted;
   }, [leads, filter, offer]);
 
   const visibleSearchResults = showAllSearch ? searchResults : searchResults.slice(0, SEARCH_RESULT_LIMIT);

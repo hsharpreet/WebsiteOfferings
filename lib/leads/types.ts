@@ -27,6 +27,9 @@ export interface Lead {
     onePage?: boolean;
     phoneOnSite?: boolean;
     addressOnSite?: boolean;
+    staffNamed?: boolean;
+    /** Fit score from lib/leads/fit.ts (0–100; 0 = dropped). Only on rows found after WEB-137. */
+    fit?: { value: number; reasons: string[] };
     checkedAt?: string;
     /** The website refused our automatic check, so the yes/no facts are unknown. */
     unchecked?: boolean;

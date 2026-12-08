@@ -11,6 +11,7 @@ import { fetchSite } from "@/lib/leads/fetch-site";
 import { LEAD_COLUMNS, type Lead } from "@/lib/leads/types";
 import { judgeSite } from "@/lib/leads/judge";
 import { callScript, leadScores, recommendOffer } from "@/lib/leads/offer";
+import { FIT_MIN, isKnownBrand, leadFit, placesDrop, type FitPlaceInput } from "@/lib/leads/fit";
 
 // Node gives each address of a website only a quarter of a second before trying the next one. From
 // this server that made working websites look dead ("could not be opened"). Two seconds fixes it.
@@ -68,15 +69,21 @@ export async function assess(listing: Listing, now: Date = new Date()) {
   };
 }
 
+/** Ordered best-first: call-heavy, higher-ticket trades first; often-solo trades last (WEB-137). */
 export const LEAD_TYPES: Record<string, string[]> = {
-  barbershop: ["barber shop", "barbershop"],
-  salon: ["hair salon", "beauty salon"],
-  nails: ["nail salon"],
-  spa: ["day spa", "massage therapist", "lash and brow studio"],
   dental: ["dental clinic"],
-  auto: ["auto detailing", "auto repair shop"],
-  wellness: ["physiotherapy clinic", "chiropractor"],
+  physio: ["physiotherapy clinic"],
+  chiro: ["chiropractor"],
+  medspa: ["medical spa"],
+  vet: ["veterinary clinic"],
+  auto: ["auto repair shop", "auto detailing"],
+  salon: ["hair salon", "beauty salon"],
+  barbershop: ["barber shop", "barbershop"],
   tattoo: ["tattoo shop"],
+  nails: ["nail salon"],
+  spa: ["day spa"],
+  massage: ["massage therapist"],
+  lashbrow: ["lash and brow studio"],
   pets: ["dog groomer"],
   home: ["cleaning service", "landscaping company"],
 };
@@ -87,7 +94,8 @@ const AREAS = ["", "NE", "NW", "SE", "SW", "downtown", "north", "south"];
 const MAX_SEARCHES = 8;
 const FIELD_MASK = [
   "places.id", "places.displayName", "places.formattedAddress", "places.nationalPhoneNumber", "places.websiteUri",
-  "places.rating", "places.userRatingCount", "places.googleMapsUri", "places.businessStatus", "nextPageToken",
+  "places.rating", "places.userRatingCount", "places.googleMapsUri", "places.businessStatus", "places.pureServiceAreaBusiness",
+  "places.regularOpeningHours", "places.photos", "places.primaryType", "places.reviews", "nextPageToken",
 ].join(",");
 
 interface Place {
@@ -100,6 +108,29 @@ interface Place {
   userRatingCount?: number;
   googleMapsUri?: string;
   businessStatus?: string;
+  pureServiceAreaBusiness?: boolean;
+  regularOpeningHours?: { periods?: FitPlaceInput["openingPeriods"] };
+  photos?: { name?: string }[];
+  primaryType?: string;
+  reviews?: { publishTime?: string }[];
+}
+
+/** The Places facts the fit model reads, taken from one search result. */
+function toFitPlace(p: Place, category: string): FitPlaceInput {
+  return {
+    name: p.displayName?.text ?? "",
+    category,
+    address: p.formattedAddress ?? "",
+    pureServiceAreaBusiness: p.pureServiceAreaBusiness,
+    businessStatus: p.businessStatus,
+    openingPeriods: p.regularOpeningHours?.periods ?? null,
+    rating: typeof p.rating === "number" ? p.rating : null,
+    reviewCount: typeof p.userRatingCount === "number" ? p.userRatingCount : null,
+    photoCount: p.photos?.length ?? 0,
+    primaryType: p.primaryType,
+    reviews: p.reviews ?? null,
+    knownBrand: isKnownBrand(p.displayName?.text ?? ""),
+  };
 }
 
 async function searchPlaces(textQuery: string, pageToken?: string): Promise<{ places: Place[]; next?: string }> {
@@ -206,7 +237,7 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
 
   /** At most this many from one search, so one day's list covers several kinds of business. */
   const perQuery = Math.max(4, Math.ceil(count / 5));
-  const fresh: { place: Place; category: string }[] = [];
+  const fresh: { place: Place; category: string; fit: FitPlaceInput }[] = [];
   const seen = new Set<string>();
   const used: string[] = [];
   let searched = 0;
@@ -227,7 +258,11 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
         let taken = 0;
         for (const p of candidates) {
           if (have.has(p.id) || fresh.length >= count || taken >= perQuery) continue;
-          fresh.push({ place: p, category: query.split(" in ")[0] });
+          const category = query.split(" in ")[0];
+          const fit = toFitPlace(p, category);
+          // Drop home-based, tiny, low-rated or chain businesses before any website fetch or Claude call.
+          if (placesDrop(fit)) continue;
+          fresh.push({ place: p, category, fit });
           taken++;
         }
       }
@@ -236,12 +271,19 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
     } while (token && fresh.length < count && searched < MAX_SEARCHES);
   }
 
-  const rows = await pool(fresh, 6, async ({ place, category }) => {
+  const rows = await pool(fresh, 6, async ({ place, category, fit }) => {
     const phone = place.nationalPhoneNumber ?? "";
     const rating = typeof place.rating === "number" ? place.rating : null;
     const reviews = typeof place.userRatingCount === "number" ? place.userRatingCount : null;
     const name = place.displayName?.text ?? "";
     const assessed = await assess({ name, category, phone, website: place.websiteUri ?? "", rating, reviews }, now);
+    const report = assessed.site_report;
+    // The full fit adds the website facts: no website of its own is a drop unless the shop is big,
+    // and a multi-staff page is a strong size signal.
+    const fitResult = leadFit(fit, {
+      verdict: assessed.site_verdict,
+      staffNamed: report.staffNamed === true,
+    }, now);
     return {
       place_id: place.id,
       name,
@@ -254,17 +296,26 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
       rating,
       review_count: reviews,
       ...assessed,
+      site_report: { ...report, fit: { value: fitResult.fit, reasons: fitResult.reasons } },
       batch_date: batch,
+      __fit: fitResult.fit,
     };
   });
 
+  const kept = rows
+    .filter((r) => r.__fit >= FIT_MIN)
+    .sort((a, b) => b.__fit - a.__fit)
+    .slice(0, count);
+
   let added = 0;
-  for (const row of rows) {
+  for (const entry of kept) {
+    const row = { ...entry } as Record<string, unknown>;
+    delete row.__fit; // fit is stored inside site_report, not as its own column
     try {
       await dbInsertIgnore("call_list", row, "place_id");
       added++;
     } catch (err) {
-      console.error("[leads] not saved", row.name, err);
+      console.error("[leads] not saved", entry.name, err);
     }
   }
   return { added, searched, queries: [...new Set(used)] };

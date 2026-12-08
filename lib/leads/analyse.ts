@@ -34,6 +34,8 @@ export interface SiteReport {
   onePage: boolean;
   phoneOnSite: boolean;
   addressOnSite: boolean;
+  /** 3+ staff / "our team" / several chairs, rooms, bays or practitioners, read from the page text. */
+  staffNamed: boolean;
   /** True when the website refused our automatic check, so nothing about it is known. */
   unchecked?: boolean;
   /** Things the caller can say, most useful first. */
@@ -100,6 +102,20 @@ export function visibleText(html: string): string {
     .trim();
 }
 
+/**
+ * True when the page text names 3+ staff (or a team), or several chairs/rooms/bays/practitioners —
+ * a size signal that this is a multi-person operation, not a one-person basement business.
+ * Name counting is unreliable, so this reads the words around the count instead.
+ */
+export function staffSignalFromText(text: string): boolean {
+  if (!text) return false;
+  if (/\bour team\b|\bteam of\s+\d+|\bwe are a team\b|\bmeet our team\b/i.test(text)) return true;
+  const several = "(?:[3-9]|1[0-9]|2[0-9]|several|multiple|many)";
+  if (new RegExp(`\\b${several}\\s+(?:barbers?|stylists?|dentists?|doctors?|therapists?|practitioners?|technicians?|hygienists?|nurses?|artists?|estheticians?|aestheticians?|specialists?|team members?)\\b`, "i").test(text)) return true;
+  if (new RegExp(`\\b${several}\\s+(?:chairs?|rooms?|bays?|suites?|stations?|treatment rooms?)\\b`, "i").test(text)) return true;
+  return false;
+}
+
 /** The latest year written after a copyright mark, e.g. "© 2012-2017 Fade Co" gives 2017. */
 export function copyrightYear(html: string, thisYear: number): number | null {
   const years: number[] = [];
@@ -140,6 +156,7 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
     onePage: false,
     phoneOnSite: false,
     addressOnSite: false,
+    staffNamed: false,
     pointers: [],
   };
 
@@ -296,7 +313,7 @@ export function analyseSite(site: SiteFetch, business: { phone: string }, now: D
     : verdict === "basic" ? `Simple website${made}${onlineBooking ? "" : ", no online booking"}${onePage ? ", one page" : ""}`
     : `Modern website${made}${onlineBooking ? ", with online booking" : ""}`;
 
-  return { verdict, summary, platform, estimatedYear, https, mobileFriendly, onlineBooking, onePage, phoneOnSite, addressOnSite, pointers: pointers.slice(0, 7) };
+  return { verdict, summary, platform, estimatedYear, https, mobileFriendly, onlineBooking, onePage, phoneOnSite, addressOnSite, staffNamed: staffSignalFromText(text), pointers: pointers.slice(0, 7) };
 }
 
 /**
