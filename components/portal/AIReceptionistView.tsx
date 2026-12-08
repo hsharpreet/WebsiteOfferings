@@ -38,7 +38,7 @@ export function AIReceptionistView() {
       <section className="ah-band-tight ah-night" aria-labelledby="ah-ai-title">
         <div className="ah-wrap ah-ai-hero">
           <div className="ah-ai-hero-words">
-            <h1 id="ah-ai-title">{a.heroTitle}</h1>
+            <h1 id="ah-ai-title" className="portal-page-title">{a.heroTitle}</h1>
             <p className="ah-lead">{a.heroLead(AI.simultaneousCalls)}</p>
             <p className="ah-pricetag">
               <strong>{a.setupThen(p.price(AI_TILE.setup), p.price(AI_TILE.monthly))}</strong>

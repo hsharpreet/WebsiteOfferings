@@ -84,6 +84,27 @@ describe("r114: inner page headings share one class", () => {
   });
 });
 
+describe("r114b: AI heading and intro box", () => {
+  it("/ai-receptionist hero h1 uses the inner-page heading size, not the home display size", () => {
+    const view = read("components/portal/AIReceptionistView.tsx");
+    expect(view).toMatch(/<h1 id="ah-ai-title" className="portal-page-title">/);
+  });
+
+  it("the PageIntro pane has no panel, and the override beats the global .pane background", () => {
+    const m = pagesCss.match(/\.ah \.portal-page-intro-pane,\s*\.backdrop-clear ~ main \.portal-page-intro \.portal-page-intro-pane\s*\{([^}]*)\}/);
+    expect(m).not.toBeNull();
+    const r = m![1];
+    expect(r).toMatch(/background:\s*transparent/);
+    expect(r).toMatch(/border:\s*0/);
+    expect(r).toMatch(/box-shadow:\s*none/);
+    expect(r).toMatch(/padding:\s*0/);
+  });
+
+  it("About and Demos intros go through PageIntro", () => {
+    for (const f of ["AboutView", "DemosView"]) expect(read(`components/portal/${f}.tsx`)).toContain("PageIntro");
+  });
+});
+
 describe("r114: replay timer (autoplay + 5 s loop)", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());

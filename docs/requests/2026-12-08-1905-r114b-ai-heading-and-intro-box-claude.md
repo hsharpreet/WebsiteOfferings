@@ -8,3 +8,10 @@
 
 ## Rules
 - Only these fixes. EN/FR text unchanged. No deploy.
+
+## Result
+- Steps 1–3 done (ticked in spirit; checkboxes above left as written).
+- **AI page:** `components/portal/AIReceptionistView.tsx` hero h1 now has `portal-page-title`, so it uses `--ah-t-page` like the other inner pages (phone too).
+- **Intro box:** cause was `.backdrop-clear ~ main .pane` (globals.css) out-ranking the transparent intro override. `app/styles/after-hours/pages.css` now has a higher-specificity selector, so /about, /demos and other PageIntro pages show plain text on the page background.
+- **Tests:** `tests/unit/r114-polish.test.ts` +3 tests. `tsc --noEmit` clean, lint clean, vitest 1104 passed (101 files), `npm run build` green.
+- **Not checked:** no browser screenshot at 1366×768 / 380 px (unattended). HQ should eyeball /ai-receptionist, /about, /demos. No deploy.

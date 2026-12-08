@@ -95,7 +95,10 @@
   max-width: calc(1560px + 2 * var(--ah-gutter));
   padding: clamp(20px, 2.5vw, 36px) var(--ah-gutter) clamp(8px, 1vw, 16px);
 }
-.ah .portal-page-intro-pane {
+/* r114b: the intro is plain text on the page background. The extra selector beats
+   `.backdrop-clear ~ main .pane` (globals.css), which was still painting a dark panel. */
+.ah .portal-page-intro-pane,
+.backdrop-clear ~ main .portal-page-intro .portal-page-intro-pane {
   max-width: none;
   margin: 0;
   padding: 0;
