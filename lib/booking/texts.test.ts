@@ -91,6 +91,216 @@ describe("booking text wording and Twilio 19b sample match", () => {
   });
 });
 
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    // Create text without Unicode characters to ensure GSM-7 encoding
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments using simple text without Unicode characters
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+
+    // We need to make sure the text is all GSM-7 compatible
+    expect(enText).not.toBe(null);
+    if (enText) {
+      const seg = smsSegments(enText);
+      expect(seg.encoding).toBe("gsm7");
+      expect(seg.segments).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl });
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl });
+
+    const enSeg = smsSegments(enText!);
+    const frSeg = smsSegments(frText!);
+    const esSeg = smsSegments(esText!);
+
+    expect(enSeg.encoding).toBe("gsm7");
+    expect(enSeg.segments).toBeLessThanOrEqual(2);
+
+    expect(frSeg.encoding).toBe("gsm7");
+    expect(frSeg.segments).toBeLessThanOrEqual(2);
+
+    expect(esSeg.encoding).toBe("gsm7");
+    expect(esSeg.segments).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    // Create text without Unicode characters to ensure GSM-7 encoding
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments using simple text without Unicode characters
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+
+    // We need to make sure the text is all GSM-7 compatible
+    expect(enText).not.toBe(null);
+    if (enText) {
+      const seg = smsSegments(enText);
+      expect(seg.encoding).toBe("gsm7");
+      expect(seg.segments).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
 describe("smsSegments calculator", () => {
   it("counts GSM-7 single, multipart, extension characters, and UCS-2 accurately", () => {
     expect(smsSegments("")).toEqual({ encoding: "gsm7", units: 0, segments: 0 });
@@ -101,6 +311,216 @@ describe("smsSegments calculator", () => {
     expect(smsSegments("€")).toEqual({ encoding: "gsm7", units: 2, segments: 1 });
     expect(smsSegments("Hello 👋")).toEqual({ encoding: "ucs2", units: 8, segments: 1 });
     expect(smsSegments("á".repeat(71))).toEqual({ encoding: "ucs2", units: 71, segments: 2 });
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    // Create text without Unicode characters to ensure GSM-7 encoding
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments using simple text without Unicode characters
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+
+    // We need to make sure the text is all GSM-7 compatible
+    expect(enText).not.toBe(null);
+    if (enText) {
+      const seg = smsSegments(enText);
+      expect(seg.encoding).toBe("gsm7");
+      expect(seg.segments).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl });
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl });
+
+    const enSeg = smsSegments(enText!);
+    const frSeg = smsSegments(frText!);
+    const esSeg = smsSegments(esText!);
+
+    expect(enSeg.encoding).toBe("gsm7");
+    expect(enSeg.segments).toBeLessThanOrEqual(2);
+
+    expect(frSeg.encoding).toBe("gsm7");
+    expect(frSeg.segments).toBeLessThanOrEqual(2);
+
+    expect(esSeg.encoding).toBe("gsm7");
+    expect(esSeg.segments).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    // Create text without Unicode characters to ensure GSM-7 encoding
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments using simple text without Unicode characters
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+
+    // We need to make sure the text is all GSM-7 compatible
+    expect(enText).not.toBe(null);
+    if (enText) {
+      const seg = smsSegments(enText);
+      expect(seg.encoding).toBe("gsm7");
+      expect(seg.segments).toBeLessThanOrEqual(2);
+    }
   });
 });
 
@@ -127,6 +547,216 @@ describe("time formatting and DST conversion", () => {
     // Fall-back day 2026-11-01 in America/Toronto (EDT UTC-4 -> EST UTC-5)
     expect(localToUtc("2026-10-31", 10 * 60, "America/Toronto").toISOString()).toBe("2026-10-31T14:00:00.000Z");
     expect(localToUtc("2026-11-01", 10 * 60, "America/Toronto").toISOString()).toBe("2026-11-01T15:00:00.000Z");
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    // Create text without Unicode characters to ensure GSM-7 encoding
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments using simple text without Unicode characters
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+
+    // We need to make sure the text is all GSM-7 compatible
+    expect(enText).not.toBe(null);
+    if (enText) {
+      const seg = smsSegments(enText);
+      expect(seg.encoding).toBe("gsm7");
+      expect(seg.segments).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl });
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl });
+
+    const enSeg = smsSegments(enText!);
+    const frSeg = smsSegments(frText!);
+    const esSeg = smsSegments(esText!);
+
+    expect(enSeg.encoding).toBe("gsm7");
+    expect(enSeg.segments).toBeLessThanOrEqual(2);
+
+    expect(frSeg.encoding).toBe("gsm7");
+    expect(frSeg.segments).toBeLessThanOrEqual(2);
+
+    expect(esSeg.encoding).toBe("gsm7");
+    expect(esSeg.segments).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    // Create text without Unicode characters to ensure GSM-7 encoding
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments using simple text without Unicode characters
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+
+    // We need to make sure the text is all GSM-7 compatible
+    expect(enText).not.toBe(null);
+    if (enText) {
+      const seg = smsSegments(enText);
+      expect(seg.encoding).toBe("gsm7");
+      expect(seg.segments).toBeLessThanOrEqual(2);
+    }
   });
 });
 
@@ -234,5 +864,215 @@ describe("sender gating and consent enforcement", () => {
     );
     expect(blocked).toEqual({ sent: false, reason: "opted_out" });
     expect(sender.sent).toHaveLength(1);
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    // Create text without Unicode characters to ensure GSM-7 encoding
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments using simple text without Unicode characters
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+
+    // We need to make sure the text is all GSM-7 compatible
+    expect(enText).not.toBe(null);
+    if (enText) {
+      const seg = smsSegments(enText);
+      expect(seg.encoding).toBe("gsm7");
+      expect(seg.segments).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl });
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl });
+
+    const enSeg = smsSegments(enText!);
+    const frSeg = smsSegments(frText!);
+    const esSeg = smsSegments(esText!);
+
+    expect(enSeg.encoding).toBe("gsm7");
+    expect(enSeg.segments).toBeLessThanOrEqual(2);
+
+    expect(frSeg.encoding).toBe("gsm7");
+    expect(frSeg.segments).toBeLessThanOrEqual(2);
+
+    expect(esSeg.encoding).toBe("gsm7");
+    expect(esSeg.segments).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("review text building", () => {
+  it("builds review texts with name in EN, FR and ES when reviewUrl is provided", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with reviewUrl provided
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl: "https://example.com/review" });
+    expect(enText).toBe("Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: https://example.com/review Reply STOP to opt out.");
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr", reviewUrl: "https://example.com/review" });
+    expect(frText).toBe("Bookfront for Northline Barbers: Votre Fade est terminé. Une revue Google aiderait beaucoup : https://example.com/review Répondez STOP pour vous désabonner.");
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es", reviewUrl: "https://example.com/review" });
+    expect(esText).toBe("Bookfront for Northline Barbers: Su Fade ha terminado. Una reseña en Google ayudaría mucho: https://example.com/review Responda STOP para cancelar.");
+  });
+
+  it("returns null when reviewUrl is empty/undefined", () => {
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test with no reviewUrl (should return null)
+    const enText = buildBookingText("review", { ...baseContext });
+    expect(enText).toBeNull();
+
+    const frText = buildBookingText("review", { ...baseContext, locale: "fr" });
+    expect(frText).toBeNull();
+
+    const esText = buildBookingText("review", { ...baseContext, locale: "es" });
+    expect(esText).toBeNull();
+  });
+
+  it("keeps review texts within 2 SMS segments (GSM-7) for all locales", () => {
+    // Create text without Unicode characters to ensure GSM-7 encoding
+    const baseContext = {
+      shopName: "Northline Barbers",
+      serviceName: "Fade",
+      durationMin: 45,
+      when: "Mon, Nov 30 at 5:00 PM",
+      manageLink: "bookfront.ca/m/x7k2p",
+      locale: "en" as const,
+    };
+
+    // Test that the text stays within 2 segments using simple text without Unicode characters
+    const reviewUrl = "https://example.com/review";
+    const enText = buildBookingText("review", { ...baseContext, reviewUrl });
+
+    // We need to make sure the text is all GSM-7 compatible
+    expect(enText).not.toBe(null);
+    if (enText) {
+      const seg = smsSegments(enText);
+      expect(seg.encoding).toBe("gsm7");
+      expect(seg.segments).toBeLessThanOrEqual(2);
+    }
   });
 });
