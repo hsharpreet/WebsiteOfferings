@@ -196,6 +196,19 @@
   background: var(--ah-night);
   color: var(--ah-paper);
 }
+/* `.ah a { color: inherit }` outranks the single-class button colours, so the dark button
+   on the amber band showed dark text on dark (r114). Re-assert the colours at link strength. */
+.ah a.ah-btn-night {
+  color: var(--ah-paper);
+}
+.ah a.ah-btn-amber {
+  color: var(--ah-night);
+}
+.ah-amberband a.ah-btn-night {
+  background: var(--ah-night);
+  color: var(--ah-paper);
+  border-color: var(--ah-night);
+}
 .ah-btn-line {
   border-color: currentColor;
   background: transparent;
@@ -207,10 +220,21 @@
 }
 
 /* ---------------- header ---------------- */
+/* The wrapper sticks, so the offer line and the header stay on top together (r113). */
 .ah .portal-top {
-  position: static;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.ah .portal-top .ah-top {
+  position: relative;
+  top: auto;
 }
 /* Above demo shops the Bookfront chrome scrolls away with the "this is a demo" strip. */
+.ah-flow .portal-top,
+.ah .portal-top.bookfront-chrome {
+  position: relative;
+}
 .ah-flow .ah-top {
   position: relative;
   top: auto;
@@ -491,11 +515,16 @@
 
 /* ---------------- offer line ---------------- */
 .ah-offer {
-  background: var(--ah-night);
-  border-bottom: 1px solid var(--ah-rule-night);
+  background: var(--ah-amber);
+  color: var(--ah-night);
+  border-bottom: 1px solid rgba(14, 18, 20, 0.25);
+}
+.ah-offer-line a {
+  color: var(--ah-night);
+  font-weight: 600;
 }
 .ah-offer-line {
-  border-left: 6px solid var(--ah-amber);
+  border-left: 6px solid var(--ah-night);
   padding: 8px 0 8px 16px;
   font-family: var(--ah-mono);
   font-size: var(--ah-t-small);
@@ -506,7 +535,7 @@
 }
 .ah-offer-line a:hover {
   text-decoration: underline;
-  text-decoration-color: var(--ah-amber);
+  text-decoration-color: var(--ah-night);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.22em;
 }

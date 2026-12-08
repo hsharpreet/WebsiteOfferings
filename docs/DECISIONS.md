@@ -16,6 +16,13 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-028 Build the "please leave a review" text after the visit? (card WEB-134, r114)
+- Asked: 2026-12-08 by lead
+- Context: The new "How the texts work" demo on /messaging shows a review-request text after the visit, as the owner asked. No such text exists in lib/booking/texts.ts and nothing sends it today, so the demo labels it "planned, not sent yet". It would also need a review link and consent wording checked for the booking number.
+- Options: A) Build it (new template + scheduler + review link) · B) Keep it as a planned demo only · C) Remove it from the demo until it is built
+- Recommendation: A after release, because the owner wants it; until then B is honest.
+- Answer:
+
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
 - Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.

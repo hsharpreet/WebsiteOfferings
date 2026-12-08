@@ -70,6 +70,109 @@
   display: none;
 }
 
+/* r114: inner-page headings (every page except home and the AI page, which keep the big type).
+   One shared size, about 60% of the old 4.5rem: left-aligned, full content width, so the first
+   lines and the next section show without scrolling on a 1366x768 laptop. Used by PageIntro,
+   FlowIntro (portal-page-title), LegalDoc and /messaging (inner-title). */
+.ah {
+  --ah-t-page: clamp(1.625rem, 1.15rem + 1.3vw, 2.625rem);
+  --ah-t-sub: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
+}
+.ah h1.portal-page-title,
+.ah h1.inner-title {
+  font-family: var(--ah-sans);
+  font-size: var(--ah-t-page);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ah-paper);
+  text-align: left;
+  max-width: none;
+  margin: 0 0 0.6rem;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.ah .portal-page-intro {
+  max-width: calc(1560px + 2 * var(--ah-gutter));
+  padding: clamp(20px, 2.5vw, 36px) var(--ah-gutter) clamp(8px, 1vw, 16px);
+}
+.ah .portal-page-intro-pane {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.ah .portal-page-lead {
+  max-width: 62ch;
+  margin: 0;
+  font-size: var(--ah-t-lead);
+  line-height: 1.4;
+  color: var(--ah-on-night-soft);
+}
+.ah .portal-flow-intro {
+  text-align: left;
+}
+.ah .portal-flow-intro .portal-page-lead {
+  margin-inline: 0;
+}
+.ah .portal-flow-intro .portal-hero-actions {
+  justify-content: flex-start;
+}
+/* Wider content: the legal pages and /messaging use the whole page width instead of a 740px column. */
+.ah .legal-wrap {
+  max-width: calc(1560px + 2 * var(--ah-gutter));
+  padding: clamp(20px, 2.5vw, 36px) var(--ah-gutter) 4rem;
+}
+.ah .legal-wrap .legal-section p,
+.ah .legal-wrap .legal-section li {
+  max-width: 80ch;
+}
+/* Section headings on inner pages: smaller than the home bands. */
+.ah .portal-section h2,
+.ah .portal-flow h2,
+.ah .legal-wrap h2,
+.ah .intake-wrap h2,
+.ah .support-card h2 {
+  font-size: var(--ah-t-sub);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+.ah .legal-section h2 {
+  font-size: 1.125rem;
+}
+.ah .legal-wrap:has(+ .ah-night) {
+  padding-bottom: 1.25rem;
+}
+.ah .legal-wrap-cont {
+  padding-top: 2rem;
+}
+.ah .ah-texts h2 {
+  font-size: var(--ah-t-sub);
+  line-height: 1.15;
+}
+/* /demos product cards: the headings stay inside their boxes. */
+.ah .demo-product,
+.ah .demo-product-head {
+  min-width: 0;
+}
+.ah .demo-product h2.demo-group-title,
+.ah .demo-group-title {
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+  line-height: 1.18;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.ah .demo-product p,
+.ah .demo-product li {
+  overflow-wrap: break-word;
+}
+
 /* Sharp corners and the after-hours type on the shared button/select primitives. */
 .ah .btn {
   border-radius: 3px;

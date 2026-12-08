@@ -208,17 +208,83 @@
   border-top: 1px solid var(--ah-rule-night);
   padding-top: 16px;
 }
-.ah-slip-play .ah-turn {
-  animation: ah-line-in 0.45s ease-out both;
-  animation-delay: calc(var(--i) * 1.15s);
+/* Replay: every line keeps its space (no jumping); lines fade in as they are "said". */
+.ah-slip-live .ah-turn {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.45s ease-out,
+    transform 0.45s ease-out;
 }
-@keyframes ah-line-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+.ah-slip-live .ah-turn.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------------- "How the texts work": phone-style bubbles, same night slip ---------------- */
+.ah-texts {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 960px) {
+  .ah-texts {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: clamp(24px, 3vw, 56px);
   }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+}
+.ah-texts-words > * + * {
+  margin-top: 1rem;
+}
+.ah-msgs {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--ah-sans);
+}
+.ah-msg {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.ah-msg-label {
+  font-family: var(--ah-mono);
+  font-size: var(--ah-t-small);
+  color: var(--ah-amber);
+}
+.ah-msg-bubble {
+  margin: 0;
+  max-width: 46ch;
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--ah-night-3);
+  color: var(--ah-paper);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ah-msg-note {
+  font-size: var(--ah-t-small);
+  color: var(--ah-on-night-soft);
+}
+.ah-slip-live .ah-msg {
+  opacity: 0.18;
+  transform: translateY(8px);
+  transition:
+    opacity 0.45s ease-out,
+    transform 0.45s ease-out;
+}
+.ah-slip-live .ah-msg.is-on {
+  opacity: 1;
+  transform: none;
+}
+.ah-msg-bubble {
+  transition: box-shadow 0.3s ease-out;
+}
+.ah-msg.is-now .ah-msg-bubble {
+  box-shadow:
+    inset 3px 0 0 var(--ah-amber),
+    0 0 0 1px var(--ah-amber);
 }

@@ -32,6 +32,11 @@ export function PricingView() {
             <Link href="/pricing/details" className="home-link pt-details-link">
               {r.detailsLink} →
             </Link>
+            <p className="pt-details-teaser">
+              <Link href="/messaging#how-texts-work" className="home-link">
+                {p.ai.textsReplay.seeLink} →
+              </Link>
+            </p>
           </div>
         </FlowBlock>
 

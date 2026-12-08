@@ -14,6 +14,7 @@ import { SmsLegalLine } from "@/components/booking/SmsLegalLine";
 import { LegalLine } from "@/components/legal/LegalLine";
 import { MailingAddress } from "@/components/legal/MailingAddress";
 import { BookingOptInShotAuto, MessagingNumbers } from "@/components/legal/MessagingNumbers";
+import { TextsReplay } from "@/components/after-hours/TextsReplay";
 import { PortalShell } from "@/components/portal/PortalShell";
 import {
   BOOKFRONT_HELP_REPLY,
@@ -43,8 +44,12 @@ export default function MessagingPage() {
     <PortalShell>
       <div className="legal-wrap">
         <p className="portal-eyebrow">Updated 27 November 2026</p>
-        <h1 className="display text-3xl text-ice mb-6">Messaging terms</h1>
+        <h1 className="display portal-page-title">Messaging terms</h1>
+      </div>
 
+      <TextsReplay />
+
+      <div className="legal-wrap legal-wrap-cont">
         <MessagingNumbers accountNumber={PRICING.phoneDisplay} bookingNumber={BOOKING_SMS_NUMBER} />
 
         <section className="legal-section" id="account-texts">

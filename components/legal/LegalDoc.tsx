@@ -13,7 +13,7 @@ export function LegalDoc({ kind }: { kind: "privacy" | "terms" | "refund" | "off
     <PortalShell>
       <div className="legal-wrap">
         <p className="portal-eyebrow">{t.updated}</p>
-        <h1 className="display text-3xl text-ice mb-6">{title}</h1>
+        <h1 className="display portal-page-title">{title}</h1>
         {sections.map((section) => (
           <section key={section.h} className="legal-section">
             <h2>{section.h}</h2>

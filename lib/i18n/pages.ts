@@ -106,8 +106,8 @@ const en = {
       { title: "We build it", body: "Tell us about your business. We build it, set it up and look after it.", href: "/request", cta: "Get started" },
     ],
     after: {
-      heroTitleA: "Lock the door.",
-      heroTitleB: "Leave the window lit.",
+      heroTitleA: "Bookings",
+      heroTitleB: "while you sleep.",
       heroLead: "Web design for local shops: custom websites, with online booking if you want it.",
       sign: "Closed",
       fromSetup: (setup: string, monthly: string) => `From ${setup} setup + ${monthly}/mo`,
@@ -292,7 +292,7 @@ const en = {
       { q: "What if it can't help a caller?", a: "It says so, takes a message and sends it to you right away." },
     ],
     // demo 3 "After hours" AI page (WEB-134 step 4)
-    heroTitle: "You cut. It talks.",
+    heroTitle: "Humans need rest. Agents don't.",
     heroLead: (calls: number) => `An AI receptionist that takes up to ${calls} calls at once, during the hours you choose.`,
     setupThen: (setup: string, monthly: string) => `${setup} setup, then ${monthly}/mo`,
     cadNote: "CAD, before GST",
@@ -315,6 +315,21 @@ const en = {
     ],
     sampleTextLabel: "Text to Sam, sample:",
     sampleText: "Northline Barber Co.: haircut booked for Friday at 2:00 with Marcus.",
+    pause: "Pause",
+    // r114: "How the texts work" (messaging page, linked from the AI and pricing pages)
+    textsReplay: {
+      title: "How the texts work",
+      lead: "Clients who opt in get four short texts from Bookfront for your shop: a confirmation, a reminder the day before, a reminder two hours before, and a thank-you with a review link. They can reply STOP anytime.",
+      caption: "Sample texts, written by us. Northline is a demo shop.",
+      pause: "Pause",
+      replay: "Replay",
+      steps: ["Right after booking", "The day before", "Two hours before", "After the visit"],
+      reviewBody: (shop: string, link: string) =>
+        `Bookfront for ${shop}: Hope you enjoyed your visit at ${shop}. Would you leave us a review? ${link} Reply STOP to opt out.`,
+      reviewNote: "Review request: planned, not sent yet.",
+      reduced: "Motion is reduced on your device, so all four texts are shown at once.",
+      seeLink: "See how the texts work",
+    },
     whenItHelpsTitle: "When it helps",
     whenItHelps: [
       "The phone rings while you are with a client.",
@@ -637,8 +652,8 @@ const fr: PagesCopy = {
       { title: "Nous le bâtissons", body: "Parlez-nous de votre commerce. Nous le bâtissons, l'installons et nous en occupons.", href: "/request", cta: "Commencer" },
     ],
     after: {
-      heroTitleA: "Fermez la porte.",
-      heroTitleB: "Laissez la fenêtre allumée.",
+      heroTitleA: "Des réservations",
+      heroTitleB: "pendant que vous dormez.",
       heroLead: "Conception web pour les commerces de quartier : des sites sur mesure, avec la réservation en ligne si vous la voulez.",
       sign: "Fermé",
       fromSetup: (setup, monthly) => `À partir de ${setup} de mise en place + ${monthly}/mois`,
@@ -823,7 +838,7 @@ const fr: PagesCopy = {
       { q: "Et si elle ne peut pas aider un appelant?", a: "Elle le dit, prend un message et vous l'envoie tout de suite." },
     ],
     // demo 3 « After hours », page IA (WEB-134, étape 4)
-    heroTitle: "Vous coupez. Elle répond.",
+    heroTitle: "Les humains se reposent. Les agents, jamais.",
     heroLead: (calls: number) => `Une réceptionniste IA qui prend jusqu'à ${calls} appels à la fois, pendant les heures que vous choisissez.`,
     setupThen: (setup: string, monthly: string) => `${setup} de mise en place, puis ${monthly}/mois`,
     cadNote: "CAD, avant la TPS",
@@ -846,6 +861,20 @@ const fr: PagesCopy = {
     ],
     sampleTextLabel: "Texto à Sam, exemple :",
     sampleText: "Northline Barber Co. : coupe réservée pour vendredi à 14 h avec Marcus.",
+    pause: "Pause",
+    textsReplay: {
+      title: "Comment fonctionnent les textos",
+      lead: "Les clients qui y consentent reçoivent quatre courts textos de Bookfront pour votre boutique : une confirmation, un rappel la veille, un rappel deux heures avant, puis un merci avec un lien pour laisser un avis. Ils peuvent répondre STOP en tout temps.",
+      caption: "Exemples de textos, écrits par nous. Northline est une boutique démo.",
+      pause: "Pause",
+      replay: "Rejouer",
+      steps: ["Tout de suite après la réservation", "La veille", "Deux heures avant", "Après la visite"],
+      reviewBody: (shop: string, link: string) =>
+        `Bookfront for ${shop}: J'espère que votre visite chez ${shop} vous a plu. Pourriez-vous nous laisser un avis? ${link} Répondez STOP pour vous désabonner.`,
+      reviewNote: "Demande d'avis : prévue, pas encore envoyée.",
+      reduced: "Le mouvement est réduit sur votre appareil, alors les quatre textos sont affichés en même temps.",
+      seeLink: "Voir comment fonctionnent les textos",
+    },
     whenItHelpsTitle: "Quand ça aide",
     whenItHelps: [
       "Le téléphone sonne pendant que vous êtes avec un client.",
@@ -1166,8 +1195,8 @@ const es: PagesCopy = {
       { title: "Nosotros lo hacemos", body: "Cuéntenos de su negocio. Lo hacemos, lo configuramos y lo cuidamos.", href: "/request", cta: "Empezar" },
     ],
     after: {
-      heroTitleA: "Lock the door.",
-      heroTitleB: "Leave the window lit.",
+      heroTitleA: "Bookings",
+      heroTitleB: "while you sleep.",
       heroLead: "Web design for local shops: custom websites, with online booking if you want it.",
       sign: "Closed",
       fromSetup: (setup: string, monthly: string) => `From ${setup} setup + ${monthly}/mo`,
@@ -1352,7 +1381,7 @@ const es: PagesCopy = {
       { q: "¿Y si no puede ayudar a alguien?", a: "Lo dice, toma un mensaje y se lo envía de inmediato." },
     ],
     // demo 3 "After hours" AI page (WEB-134 step 4). Spanish is out of scope (WEB-135): English text for now.
-    heroTitle: "You cut. It talks.",
+    heroTitle: "Humans need rest. Agents don't.",
     heroLead: (calls: number) => `An AI receptionist that takes up to ${calls} calls at once, during the hours you choose.`,
     setupThen: (setup: string, monthly: string) => `${setup} setup, then ${monthly}/mo`,
     cadNote: "CAD, before GST",
@@ -1375,6 +1404,21 @@ const es: PagesCopy = {
     ],
     sampleTextLabel: "Text to Sam, sample:",
     sampleText: "Northline Barber Co.: haircut booked for Friday at 2:00 with Marcus.",
+    pause: "Pause",
+    // r114: "How the texts work" (messaging page, linked from the AI and pricing pages)
+    textsReplay: {
+      title: "How the texts work",
+      lead: "Clients who opt in get four short texts from Bookfront for your shop: a confirmation, a reminder the day before, a reminder two hours before, and a thank-you with a review link. They can reply STOP anytime.",
+      caption: "Sample texts, written by us. Northline is a demo shop.",
+      pause: "Pause",
+      replay: "Replay",
+      steps: ["Right after booking", "The day before", "Two hours before", "After the visit"],
+      reviewBody: (shop: string, link: string) =>
+        `Bookfront for ${shop}: Hope you enjoyed your visit at ${shop}. Would you leave us a review? ${link} Reply STOP to opt out.`,
+      reviewNote: "Review request: planned, not sent yet.",
+      reduced: "Motion is reduced on your device, so all four texts are shown at once.",
+      seeLink: "See how the texts work",
+    },
     whenItHelpsTitle: "When it helps",
     whenItHelps: [
       "The phone rings while you are with a client.",

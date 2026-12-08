@@ -41,9 +41,9 @@
 .ah .portal-section.portal-flow-wrap:has(.pt) .portal-page-title {
   font-family: var(--ah-sans);
   color: var(--ah-paper);
-  font-size: clamp(2.5rem, 1rem + 5vw, 4.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font-size: var(--ah-t-page);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 .ah .portal-section.portal-flow-wrap:has(.pt) .portal-page-lead {
   color: var(--ah-on-night-soft);
