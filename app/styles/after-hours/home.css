@@ -22,15 +22,23 @@
   overflow: hidden;
   background: var(--ah-paper);
 }
-.ah-window > .ah-glass img {
+.ah-window > .ah-glass img,
+.ah-window > .ah-glass .ah-shot {
   width: 100%;
   height: auto;
   aspect-ratio: 1280 / 770;
   object-fit: cover;
   object-position: center;
 }
+/* SVG art is drawn as a background so no <img> is needed (and it stays cheap). */
+.ah-window > .ah-glass .ah-shot {
+  display: block;
+  background-size: cover;
+  background-position: center;
+}
 @media (max-width: 639px) {
-  .ah-hero .ah-window > .ah-glass img {
+  .ah-hero .ah-window > .ah-glass img,
+  .ah-hero .ah-window > .ah-glass .ah-shot {
     aspect-ratio: 390 / 520;
   }
 }
@@ -80,6 +88,9 @@
 .ah-hero-show {
   position: relative;
   padding: 34px var(--ah-gutter) 24px;
+}
+.ah-hero-show figcaption {
+  margin-top: 8px;
 }
 .ah-sign {
   position: absolute;
@@ -418,4 +429,90 @@
 /* ---------------- lamp placeholder (cursor light is wired in step 6) ---------------- */
 .ah-lamp {
   display: none;
+}
+
+/* ---------------- hero words spacing ---------------- */
+.ah-hero-words > * + * {
+  margin-top: 1.25rem;
+}
+
+/* ---------------- AI receptionist band (inside the plans section) ---------------- */
+.ah-ai-band {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  background: var(--ah-night-2);
+  border-left: 10px solid var(--ah-amber);
+  border-radius: 3px;
+  padding: clamp(24px, 3vw, 40px);
+  margin-top: 24px;
+}
+.ah-ai-band .ah-slip {
+  padding: 0;
+  background: transparent;
+}
+.ah-ai-band .ah-ai-lead {
+  margin: 0;
+}
+@media (min-width: 960px) {
+  .ah-ai-band {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto;
+  }
+}
+
+/* ---------------- plans section footer ---------------- */
+.ah-plans-foot {
+  margin-top: 24px;
+}
+
+/* ---------------- showcase (day section) ---------------- */
+.ah-lean-room {
+  overflow-x: clip;
+}
+.ah-showcase-window {
+  margin-top: 28px;
+}
+.ah-showcase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  margin-top: 36px;
+}
+.ah-showcase-note {
+  margin-top: 16px;
+}
+@media (min-width: 960px) {
+  .ah-showcase-head .ah-showcase-title {
+    grid-column: span 7;
+  }
+  .ah-showcase-head .ah-showcase-lead {
+    grid-column: span 4;
+  }
+}
+
+/* ---------------- three steps footer ---------------- */
+.ah-steps-foot {
+  margin-top: 20px;
+}
+
+/* ---------------- amber close ---------------- */
+.ah-close-grid {
+  align-items: end;
+}
+.ah-close-actions {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.ah-close-refund {
+  font-weight: 600;
+}
+@media (min-width: 960px) {
+  .ah-close-grid .ah-close-title {
+    grid-column: span 7;
+  }
+  .ah-close-grid .ah-close-actions {
+    grid-column: span 5;
+  }
 }

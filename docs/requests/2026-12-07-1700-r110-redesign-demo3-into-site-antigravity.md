@@ -14,7 +14,7 @@
 ## Steps (tick each when done; a later run resumes from the first unticked step)
 - [x] 1. Plan: map demo 3 pages/components to the real site's pages; list what moves, what stays; write it under `## Plan` here. No code yet.
 - [x] 2. Design tokens + fonts + global styles (header, footer, banner).
-- [ ] 3. Home page.
+- [x] 3. Home page.
 - [ ] 4. AI receptionist page + pricing/plans pages.
 - [ ] 5. Order/checkout page: collapsed Add-ons (no price or logic changes).
 - [ ] 6. Characters + cursor light + motion (respect reduced motion).
@@ -32,6 +32,14 @@
 
 
 ## Result
+
+### Step 3 — Home page (done, verified)
+- **`components/portal/HomeView.tsx`**: rebuilt in demo 3's section order — (1) night hero ("Lock the door. / Leave the window lit.") with the "Closed" sign + lit window (Paws & Pantry SVG) and the 7-day-refund / 5–10-day trust line under the button; (2) night "Pick your window." plans with the two plan cards (regular prices, `Our pick for appointments` on booking) and the AI sample-call band ("up to 2 calls at once, during hours you choose" from `lib/pricing` — true-AI wording kept); (3) the two-code Christmas offer band (kept from the real home: `Websites from $X/mo` + CHRISTMAS50/CHRISTMAS60 cards, auto-hidden after `COUPON_ENDS_MS`); (4) day-lit showcase (Stillwater Massage) with the "sign says closed" copy; (5) three steps; (6) amber close ("Get your light on." + "Talk to a person" → Harry's line). Main button goes to `/request` everywhere; the "What's not included" link goes to `/pricing`, "How it works" to `/what-you-get`. The glass-theme mobile bar and HomeVideos are dropped (demo 3 has neither).
+- **`app/styles/after-hours/home.css`**: added the section styles used above (hero-word spacing, `.ah-ai-band`, `.ah-plans-foot`, `.ah-lean-room`, `.ah-showcase-*`, `.ah-steps-foot`, `.ah-close-grid/-actions/-refund`) and made `.ah-glass` render the SVG art as a `background-image` span (`.ah-shot`) so no `<img>`/`next/image` warning. All opaque (night/day/paper/amber) sections fully cover the glass-theme backdrop/photo-wall/stars/grain behind `<main>`, so no shell change was needed.
+- **i18n (`lib/i18n/pages.ts`)**: added `home.after.setupOnce` in EN/FR, and the whole missing ES `home.after` object with English text (this fixed the pre-existing `tsc` error from the night-shift commit that added `after` to EN/FR but not ES).
+- **Tests:** updated `lib/i18n/pricing-table.test.ts` allow-list (HomeView now reads `AI_RECEPTIONIST.simultaneousCalls`).
+- **Checks:** `npx tsc --noEmit` clean · `npm run lint` 0/0 · `npm test` **1056 passed (97 files)** · `npm run build` green (85 static pages). No deploy.
+- **Not carried / notes:** (1) Cursor light, characters and scroll reveal are still step 6 — `data-lamp` attributes and the `<Lamp />` placeholder are in place so that step only wires the JS. (2) The demo 3 hero phone shot and the showcase phone shot are skipped (no phone screenshot assets in this repo and copying from `../BookfrontRedesign` is sandbox-blocked); the lit window with the SVG art stands in. (3) The demo 3 hero pricetag ("From $500 setup + $50/mo") is **not** carried — the "Websites from $X/mo" teaser stays in the offer band per the pricing rule. (4) Visual screenshots (380/1440 px) could not be taken: the browser/Playwright tools need a permission approval this unattended session cannot grant, and port 3000 is already occupied by an existing server — deferred to step 9 / HQ.
 
 ### Step 2 — design tokens + fonts + header/footer/offer (done, verified)
 - **New** `app/styles/after-hours/base.css`: the demo-3 tokens (night/paper/amber, six type sizes, gutter, easing) and all chrome styles (header + drop-downs + full-screen phone menu, offer line, footer, buttons, language switch, cookie), every rule scoped under `.ah` and token names prefixed `--ah-*` so the glass theme and tenant templates are untouched. Imported once at the top of `app/globals.css`.

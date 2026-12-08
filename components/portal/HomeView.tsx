@@ -1,227 +1,265 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Lamp } from "@/components/after-hours/Lamp";
 import { AddonIcon } from "@/components/portal/AddonIcon";
-import { HomeVideos } from "@/components/portal/HomeVideos";
-import { JourneyTimeline } from "@/components/portal/JourneyTimeline";
 import { PortalShell } from "@/components/portal/PortalShell";
-import { PriceCount, Reveal, TradeMarquee } from "@/components/portal/StageMotion";
 import { useOfferNow } from "@/components/portal/use-offer-now";
-import { useLocale, usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
+import { useLocale, usePagesCopy } from "@/lib/i18n/context";
 import type { Locale } from "@/lib/i18n/types";
-import { CHRISTMAS_ENDS_MS, christmasPromoVisible, longDate, PRICING, PROMO_CODES } from "@/lib/pricing";
+import {
+  AI_RECEPTIONIST,
+  AI_TILE,
+  CHRISTMAS_ENDS_MS,
+  christmasPromoVisible,
+  longDate,
+  PRICING,
+  PROMO_CODES,
+} from "@/lib/pricing";
 
 const DATE_LOCALE: Record<Locale, string> = { en: "en-CA", fr: "fr-CA", es: "es-CA" };
 
-/** Three trades for the proof row: the demo page has all of them. */
-const PROOF = [
-  { href: "/s/northline", photo: "/portal/barber.jpg" },
-  { href: "/s/velvet-nails", photo: "/portal/nails.jpg" },
-  { href: "/s/brentwood-dental", photo: "/portal/clinic.jpg" },
-];
-
 /**
- * Home, in five sections (WEB-033): hero with the call video, proof, what your shop gets
- * (features beside the customer's journey), a slim price teaser, and how it works with the close.
- * Every number comes from lib/pricing; the full prices and fine print live on /pricing.
+ * Home, re-skinned to demo 3's "After hours" look (WEB-134): the hero window, "Pick your
+ * window" plans with the AI sample call, the two-code Christmas offer, the day-lit showcase,
+ * three steps and the amber close. Every number comes from lib/pricing; the full prices and
+ * fine print stay on /pricing. The main button still goes to /request.
  */
 export function HomeView({ now }: { now?: number }) {
   const { locale } = useLocale();
-  const t = usePortalCopy();
   const p = usePagesCopy();
   const h = p.home;
+  const a = h.after;
   const at = useOfferNow(now);
   const promoOn = christmasPromoVisible(at);
-  const fromMonthly = `${p.price(PRICING.basicMonthlyMonthlyPromo)}`;
-  const fromPrepaid = `${p.price(PRICING.basicMonthlyLaunch)}`;
-  const regular = `${p.price(PRICING.basicMonthlyRegular)}`;
+
+  const fromMonthly = p.price(PRICING.basicMonthlyMonthlyPromo);
+  const fromPrepaid = p.price(PRICING.basicMonthlyLaunch);
+  const regular = p.price(PRICING.basicMonthlyRegular);
   const from = promoOn ? fromMonthly : regular;
   const ends = longDate(new Date(CHRISTMAS_ENDS_MS - 1), DATE_LOCALE[locale]);
 
-  // The phone bar appears once the hero's button has scrolled away, so the two never stack.
-  const heroCta = useRef<HTMLAnchorElement>(null);
-  const [showBar, setShowBar] = useState(false);
-  useEffect(() => {
-    const el = heroCta.current;
-    if (!el) return;
-    const watcher = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0));
-    watcher.observe(el);
-    return () => watcher.disconnect();
-  }, []);
+  const plans = [
+    {
+      key: "basic",
+      name: p.pricing.basicTitle,
+      monthly: PRICING.basicMonthlyRegular,
+      setup: PRICING.basicSetupRegular,
+      marked: false,
+      items: a.basicItems,
+      choose: a.chooseBasic,
+    },
+    {
+      key: "booking",
+      name: p.pricing.websiteTitle,
+      monthly: PRICING.monthlyRegular,
+      setup: PRICING.setupRegular,
+      marked: true,
+      items: a.bookingItems,
+      choose: a.chooseBooking,
+    },
+  ];
 
   return (
     <PortalShell>
-      {/* 1. Hero: the promise and the call video together */}
-      <section className="home-sec home-hero-sec">
-        <div className="pane glass-strong home-hero">
-          <div className="home-hero-copy home-stagger">
-            <h1 className="display portal-headline">
-              <span className="home-stagger-line">{t.headlineA}</span>{" "}
-              <span className="home-stagger-line home-headline-accent">{t.headlineB}</span>
-            </h1>
-            <p className="portal-subheadline">{t.sub}</p>
-            <div className="home-hero-actions">
-              <Link ref={heroCta} href="/request" className="btn btn-primary portal-cta">{t.cta}</Link>
-            </div>
-            <p className="home-trust">{h.trust(PRICING.standardDaysMin, PRICING.standardDaysMax)}</p>
+      {/* 1. Hero: the lit window */}
+      <section className="ah-hero ah-night" aria-labelledby="ah-hero-title" data-lamp>
+        <Lamp />
+        <div className="ah-hero-words">
+          <h1 id="ah-hero-title">
+            <span>{a.heroTitleA}</span> <span>{a.heroTitleB}</span>
+          </h1>
+          <p className="ah-lead">{a.heroLead}</p>
+          <Link href="/request" className="ah-btn ah-btn-amber">
+            {a.heroCta}
+          </Link>
+          <p className="ah-soft ah-small">{h.trust(PRICING.standardDaysMin, PRICING.standardDaysMax)}</p>
+        </div>
+        <figure className="ah-hero-show">
+          <p className="ah-sign" aria-hidden="true">
+            {a.sign}
+          </p>
+          <div className="ah-window ah-switch-on">
+            <Link className="ah-glass" href="/s/paws-pantry" aria-label={a.demoCaption("Paws & Pantry")}>
+              <span className="ah-shot" aria-hidden="true" style={{ backgroundImage: "url(/portal/paws-pantry.svg)" }} />
+            </Link>
           </div>
-          <HomeVideos />
+          <div className="ah-sill" />
+          <div className="ah-spill" />
+          <figcaption className="ah-soft ah-small">{a.demoCaption("Paws & Pantry")}</figcaption>
+        </figure>
+      </section>
+
+      {/* 2. Plans: pick your window, with the AI receptionist sample call */}
+      <section className="ah-band ah-night" aria-labelledby="ah-plans-title" data-lamp>
+        <Lamp />
+        <div className="ah-wrap">
+          <div className="ah-peek-head">
+            <h2 id="ah-plans-title">{a.plansTitle}</h2>
+          </div>
+
+          <div className="ah-plans ah-plans-2">
+            {plans.map((plan) => (
+              <article key={plan.key} className={`ah-plan${plan.marked ? " lit" : ""}`}>
+                {plan.marked && <p className="ah-mark">{a.ourPick}</p>}
+                <h3>{plan.name}</h3>
+                <p className="ah-bigprice">
+                  <b>
+                    {p.price(plan.monthly)}
+                    {p.perMonth}
+                  </b>
+                  <span className="ah-soft">{a.setupOnce(p.price(plan.setup))}</span>
+                </p>
+                <ul className="ah-list">
+                  {plan.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <Link href="/request" className={`ah-btn ${plan.marked ? "ah-btn-night" : "ah-btn-line"}`}>
+                  {plan.choose}
+                </Link>
+              </article>
+            ))}
+          </div>
+
+          <div className="ah-ai-band">
+            <div className="ah-slip">
+              <p className="ah-soft ah-small">{a.sampleCall}</p>
+              <ol>
+                <li className="ah-turn ah-turn-ai">
+                  <b>AI</b>
+                  <span>{a.sampleAi}</span>
+                </li>
+                <li className="ah-turn ah-turn-caller">
+                  <b>Caller</b>
+                  <span>{a.sampleCaller}</span>
+                </li>
+              </ol>
+            </div>
+            <p className="ah-lead ah-ai-lead">
+              {a.aiLead(AI_RECEPTIONIST.simultaneousCalls, p.price(AI_TILE.setup), p.price(AI_TILE.monthly))}
+            </p>
+            <Link href="/ai-receptionist" className="ah-btn ah-btn-line">
+              {a.meetIt}
+            </Link>
+          </div>
+
+          <div className="ah-plans-foot">
+            <Link href="/pricing" className="ah-link">
+              {a.notIncluded}
+            </Link>
+          </div>
         </div>
       </section>
 
-      <div className="home-trust-strip">
-        <TradeMarquee />
-      </div>
-
-      {/* 2. Proof: three real demo sites */}
-      <section className="home-sec">
-        <div className="home-head">
-          <h2 className="home-title">{h.proofTitle}</h2>
-          <p className="home-lead">{h.proofLead}</p>
-        </div>
-        <ul className="home-proof">
-          {t.demos
-            .filter((d) => PROOF.some((x) => x.href === d.href))
-            .map((d, i) => (
-              <li key={d.href}>
-                <Reveal delay={i * 0.08}>
-                  <Link href={d.href} className="home-proof-card">
-                    <span className="home-proof-photo" style={{ backgroundImage: `url(${PROOF.find((x) => x.href === d.href)?.photo})` }} aria-hidden />
-                    <span className="home-proof-meta">
-                      <span className="home-proof-name">{d.name}</span>
-                      <span className="home-proof-trade">{d.badge}</span>
-                    </span>
-                  </Link>
-                </Reveal>
+      {/* 3. The two-code Christmas offer (kept from the real home) */}
+      <section className="ah-band ah-offer-band" aria-label={h.offer.sectionLabel}>
+        <div className="ah-wrap">
+          <p className="ah-offer-teaser">{h.offer.teaser(from)}</p>
+          {promoOn && (
+            <div className="ah-offer-grid">
+              <div className="ah-offer-card">
+                <div className="ah-offer-card-head">
+                  <strong className="ah-offer-code">{PROMO_CODES.monthly}</strong>
+                  <span className="ah-offer-badge">{h.offer.monthlyBadge(PRICING.monthlyOffPercent)}</span>
+                </div>
+                <p className="ah-offer-card-body">{h.offer.monthlyBody(fromMonthly, regular)}</p>
+              </div>
+              <div className="ah-offer-card">
+                <div className="ah-offer-card-head">
+                  <strong className="ah-offer-code">{PROMO_CODES.prepaid}</strong>
+                  <span className="ah-offer-badge">{h.offer.prepaidBadge(PRICING.prepaidOffPercent)}</span>
+                </div>
+                <p className="ah-offer-card-body">{h.offer.prepaidBody(fromPrepaid, regular)}</p>
+              </div>
+            </div>
+          )}
+          <p className="ah-offer-note">{promoOn ? h.offer.teaserNote(regular, ends) : h.offer.teaserNoteRegular(regular)}</p>
+          <ul className="ah-offer-chips">
+            {h.offer.perks.map((b) => (
+              <li key={b.title} className="ah-offer-chip">
+                <AddonIcon kind={b.kind} /> {b.title}
               </li>
             ))}
-        </ul>
-        <p className="home-more">
-          <Link href="/demos" className="home-link">{h.proofCta} →</Link>
-        </p>
-      </section>
-
-      {/* 3. What your shop gets: features beside the customer's journey */}
-      <section className="home-sec">
-        <div className="home-gets">
-          <div className="home-features">
-            <h2 className="home-title">{h.getsTitle}</h2>
-            <p className="home-lead">{h.getsLead}</p>
-            <ul className="home-feature-list">
-              {h.highlights.map((f) => (
-                <li key={f.title}>
-                  <Link href={f.href} className="home-feature">
-                    <AddonIcon kind={f.kind} />
-                    <span>
-                      <span className="home-feature-title">{f.title}</span>
-                      <span className="home-feature-body">{f.body}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <p className="home-more home-more-start">
-              <Link href="/services" className="home-link">{h.seeServices} →</Link>
-            </p>
-          </div>
-          <JourneyTimeline />
+          </ul>
+          <Link href="/pricing" className="ah-link">
+            {h.offer.cta} →
+          </Link>
         </div>
       </section>
 
-      {/* 4. Christmas offer & price teaser (both codes named clearly on the homepage) */}
-      <section className="home-sec" aria-label={h.offer.sectionLabel}>
-        <div className="pane glass-strong home-price">
-          <div className="home-price-copy">
-            <p className="home-price-line">
-              {h.offer.teaser(from).split(from).map((part, i, all) => (
-                <span key={i}>
-                  {part}
-                  {i < all.length - 1 && (
-                    promoOn
-                      ? <PriceCount from={PRICING.basicMonthlyRegular} to={PRICING.basicMonthlyMonthlyPromo} format={p.price} />
-                      : <span className="home-price-count">{regular}</span>
-                  )}
-                </span>
-              ))}
-            </p>
-            {promoOn && (
-              <div className="home-offer-codes" role="list" aria-label={h.offer.codesHeading}>
-                <div className="home-offer-card" role="listitem">
-                  <div className="home-offer-card-head">
-                    <strong className="pt-promo-code">{PROMO_CODES.monthly}</strong>
-                    <span className="home-offer-badge">{h.offer.monthlyBadge(PRICING.monthlyOffPercent)}</span>
-                  </div>
-                  <p className="home-offer-card-body">{h.offer.monthlyBody(fromMonthly, regular)}</p>
-                </div>
-                <div className="home-offer-card" role="listitem">
-                  <div className="home-offer-card-head">
-                    <strong className="pt-promo-code">{PROMO_CODES.prepaid}</strong>
-                    <span className="home-offer-badge">{h.offer.prepaidBadge(PRICING.prepaidOffPercent)}</span>
-                  </div>
-                  <p className="home-offer-card-body">{h.offer.prepaidBody(fromPrepaid, regular)}</p>
-                </div>
-              </div>
-            )}
-            <p className="home-price-note">{promoOn ? h.offer.teaserNote(regular, ends) : h.offer.teaserNoteRegular(regular)}</p>
-            <ul className="home-chips">
-              {h.offer.perks.map((b) => (
-                <li key={b.title} className="home-chip">
-                  <AddonIcon kind={b.kind} />
-                  {b.title}
-                </li>
-              ))}
-            </ul>
+      {/* 4. Showcase: the booking page that stays open after hours */}
+      <section className="ah-band ah-day ah-lean-room" aria-labelledby="ah-showcase-title" data-lamp>
+        <Lamp />
+        <div className="ah-wrap">
+          <div className="ah-grid12 ah-showcase-head">
+            <h2 id="ah-showcase-title" className="ah-showcase-title">
+              {a.showcaseTitle}
+            </h2>
+            <p className="ah-lead ah-showcase-lead">{a.showcaseLead}</p>
           </div>
-          <div className="home-price-actions">
-            <Link href="/request" className="btn btn-primary">{t.cta}</Link>
-            <Link href="/pricing" className="home-link">{h.offer.cta} →</Link>
+          <div className="ah-showcase-window">
+            <div className="ah-window">
+              <Link className="ah-glass" href="/s/stillwater" aria-label={a.demoCaption("Stillwater Massage Studio")}>
+                <span className="ah-shot" aria-hidden="true" style={{ backgroundImage: "url(/portal/stillwater.svg)" }} />
+              </Link>
+            </div>
+            <div className="ah-sill" />
+            <div className="ah-spill" />
           </div>
+          <div className="ah-showcase-actions">
+            <Link href="/s/stillwater" className="ah-btn ah-btn-night">
+              {a.tryDemo}
+            </Link>
+            <Link href="/demos" className="ah-link">
+              {a.seeDemos}
+            </Link>
+          </div>
+          <p className="ah-soft ah-small ah-showcase-note">{a.sampleNote}</p>
         </div>
       </section>
 
-      {/* 5. How it works, then the close */}
-      <section className="home-sec">
-        <div className="home-head">
-          <h2 className="home-title">{h.pathTitle}</h2>
-        </div>
-        <ol className="home-steps">
-          {h.path.map((step, i) => (
-            <li key={step.href} className="home-step">
-              <span className="home-step-num" aria-hidden>{i + 1}</span>
-              <h3 className="home-step-title">{step.title}</h3>
-              <p className="home-step-body">{step.body}</p>
-              <Link href={step.href} className="home-link">{step.cta} →</Link>
+      {/* 5. Three steps */}
+      <section className="ah-band ah-night" aria-labelledby="ah-steps-title">
+        <div className="ah-wrap">
+          <h2 id="ah-steps-title">{a.stepsTitle}</h2>
+          <ol className="ah-steps">
+            <li>
+              <h3>{a.stepPick}</h3>
             </li>
-          ))}
-        </ol>
-        <Reveal y={0} className="home-close">
-          <h2 className="display home-close-title">{t.ctaTitleA} {t.ctaTitleB}</h2>
-          <p className="home-close-body">{t.ctaBody}</p>
-          <div className="home-close-actions">
-            <Link href="/request" className="btn btn-primary portal-cta">{t.ctaButton}</Link>
-            <a href={PRICING.bookCallHref} target="_blank" rel="noopener noreferrer" className="btn btn-glass portal-cta-secondary">{h.bookCall}</a>
+            <li>
+              <h3>{a.stepTell}</h3>
+            </li>
+            <li>
+              <h3>{a.stepPay}</h3>
+            </li>
+          </ol>
+          <div className="ah-steps-foot">
+            <Link href="/what-you-get" className="ah-link">
+              {a.howItWorks}
+            </Link>
           </div>
-          <p className="home-close-contact">
-            {t.questions}{" "}
-            {PRICING.aiLineLive && (
-              <>
-                {t.aiLineLabel} <a href={t.phoneHref}>{t.phoneDisplay}</a>
-                {" · "}
-              </>
-            )}
-            <a href={`mailto:${t.email}`}>{t.email}</a>
-          </p>
-        </Reveal>
+        </div>
       </section>
 
-      {/* Phone only: one sticky call to action once the hero button is gone */}
-      <div className={`home-mobilebar${showBar ? " is-on" : ""}`} aria-hidden={!showBar}>
-        <Link href="/request" className="btn btn-primary" tabIndex={showBar ? undefined : -1}>
-          {h.mobileBar(from)}
-        </Link>
-        <p className="home-mobilebar-sub">{h.mobileBarSub(regular)}</p>
-      </div>
+      {/* 6. Close: the amber band */}
+      <section className="ah-band ah-amberband" aria-labelledby="ah-close-title">
+        <div className="ah-wrap ah-grid12 ah-close-grid">
+          <h2 id="ah-close-title" className="ah-close-title">
+            {a.closeTitle}
+          </h2>
+          <div className="ah-close-actions">
+            <Link href="/request" className="ah-btn ah-btn-night">
+              {a.heroCta}
+            </Link>
+            <p className="ah-close-refund">{a.closeRefund}</p>
+            <p>
+              {a.talkToPerson("")}
+              <a href={PRICING.contactPhoneHref}>{PRICING.contactPhoneDisplay}</a>
+            </p>
+          </div>
+        </div>
+      </section>
     </PortalShell>
   );
 }
