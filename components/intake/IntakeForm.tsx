@@ -895,6 +895,22 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
     </p>
   );
 
+  // Short names of the add-ons chosen, for the collapsed "Add-ons" summary (WEB-134 step 5).
+  const extras: string[] = [
+    ...(wantsAI ? [t.addAiShort] : []),
+    ...(site === "website" && team > 0 ? [t.teamShort(team)] : []),
+    ...(priority ? [t.priorityShort] : []),
+    ...(managedDomain ? [t.domainShort] : []),
+    ...(data.extraLanguageRequested ? [t.langShort] : []),
+  ];
+  const footNote = (
+    <p className="cfg-row-foot">
+      {t.textsNote(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, $(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize, SMS_ALLOWANCE.oneTextChars)}{" "}
+      {wantsAI && <>{t.overage(AI.extraPackMinutes, $(AI.extraPackPrice))}{" "}</>}
+      {t.carrierShort}
+    </p>
+  );
+
   return (
     <div className="cfg-layout">
       <div className="cfg-main" aria-busy={loading || undefined}>
@@ -929,17 +945,17 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
                 barLabel={t.tileBarLabel(t.aiTileName)}
                 {...tilePrice(AI_TILE.setup, AI_TILE.monthly)} />
             </div>
-            <p className="cfg-row-foot">
-              {t.textsNote(SMS_ALLOWANCE.included, SMS_ALLOWANCE.perMember, $(SMS_ALLOWANCE.blockPrice), SMS_ALLOWANCE.blockSize, SMS_ALLOWANCE.oneTextChars)}{" "}
-              {wantsAI && <>{t.overage(AI.extraPackMinutes, $(AI.extraPackPrice))}{" "}</>}
-              {t.carrierShort}
-            </p>
+            {data.plan === "ai_only" && footNote}
 
             {data.plan === "ai_only" && aiCustomNote}
 
             {wantsWebsite && (
-              <section className="cfg-addons" aria-label={t.addonsTitle}>
-                <h3 className="cfg-row-title">{t.addonsTitle}</h3>
+              <section className="cfg-addons" aria-label={t.addonsFold}>
+                <details className="cfg-addons-fold">
+                  <summary>
+                    <span className="cfg-addons-fold-title">{t.addonsSummary(extras.join(", "))}</span>
+                  </summary>
+                  <div className="cfg-addons-body">
                 <label className={`cfg-check${wantsAI ? " is-on" : ""}`}>
                   <input type="checkbox" checked={wantsAI} onChange={() => set({ site, ai: !wantsAI })} />
                   <span className="cfg-check-text">
@@ -1038,6 +1054,9 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
                     </div>
                   </div>
                 </div>
+                {footNote}
+                  </div>
+                </details>
               </section>
             )}
 

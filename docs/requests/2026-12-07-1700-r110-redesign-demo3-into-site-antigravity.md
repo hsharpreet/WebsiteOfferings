@@ -16,7 +16,7 @@
 - [x] 2. Design tokens + fonts + global styles (header, footer, banner).
 - [x] 3. Home page.
 - [x] 4. AI receptionist page + pricing/plans pages.
-- [ ] 5. Order/checkout page: collapsed Add-ons (no price or logic changes).
+- [x] 5. Order/checkout page: collapsed Add-ons (no price or logic changes).
 - [ ] 6. Characters + cursor light + motion (respect reduced motion).
 - [ ] 7. Shop demos banner; other marketing pages (about, services, what-you-get, support…).
 - [ ] 8. French for every changed text.
@@ -32,6 +32,14 @@
 
 
 ## Result
+
+### Step 5 — Order/checkout page: collapsed Add-ons (done, verified)
+- **`components/intake/IntakeForm.tsx` (StepPlan):** the `cfg-addons` section on `/request` is now one collapsed **`<details className="cfg-addons-fold">` "Add-ons"** fold, **closed by default** with no `open` attribute, exactly like demo 3's `Fold` on `StepPlan`. The `<summary>` shows a count + names when anything is chosen — `Add-ons (2): AI receptionist, priority build` — and plain `Add-ons` otherwise, via new `t.addonsSummary(extras.join(", "))`. All five add-ons still live inside the fold as unchanged checkboxes/stepper (AI receptionist, extra team members, priority build, `.ca` domain, another language) plus the `aiCustomNote`. **No price, state or checkout logic changed** — the checkboxes still call the same `set()`/`patch()`, and the payload/Stripe path is untouched.
+- **Packs/seat notes moved inside:** the `cfg-row-foot` footnote (`textsNote`, AI minutes `overage`, `carrierShort`) is now inside the fold for website plans; for `ai_only` (no add-ons section) it still renders where it always did, so no text is lost.
+- **`app/globals.css`:** added `.cfg-addons-fold` / `.cfg-addons-fold-title` / `.cfg-addons-body` styles (glass-theme `--frost-edge`/`--surface-subtle`/`--ice` tokens, rounded border, `+`/`−` chevron via `::after`, `summary` marker removed), matching the existing `cfg-*` look so the fold reads as part of the current form rather than the after-hours night theme.
+- **i18n (`lib/i18n/intake.ts`):** added `s2.addonsFold`, `s2.addonsSummary(list)`, `s2.addAiShort`, `s2.priorityShort`, `s2.domainShort`, `s2.langShort`, `s2.teamShort(n)` in **EN and FR** (the owner's two languages). ES gets the English text (listed for `WEB-135`).
+- **Checks:** `npx tsc --noEmit` clean · `npm run lint` clean · `npm test` **1056 passed (97 files)** · `npm run build` green (85 static pages). No deploy.
+- **Not carried / notes:** (1) demo 3's full 3-step `/order` flow and `/build` configurator are **not** carried — the real `/request` form + Stripe checkout stay, per the plan. (2) The "Special instructions or requests" box stays as its own separate `.cfg-custom` section below the fold (unchanged), rather than being merged inside like demo 3, to keep the change minimal. (3) Visual screenshots (380/1440 px) still deferred to step 9 / HQ (browser tools need an approval this unattended session cannot grant).
 
 ### Step 4 — AI receptionist page + pricing/plans pages (done, verified)
 - **`components/portal/AIReceptionistView.tsx`** rebuilt in demo 3's layout: (1) hero "You cut. It talks." with the pricetag (`AI_TILE.setup`/`monthly` from `lib/pricing`), the "Not included: …" line, the "Call it now" button (gated by `PRICING.aiLineLive`) and the written sample call; (2) "When it helps" (3 bullets) + "Three steps" (5–10 business days from `lib/pricing`); (3) "What it does" on the paper band with the big "2 calls at once" stat and the disclosure line ("Always tells callers it is an automated assistant"); (4) "Add it to a website" (bundle totals = `BUNDLE_SETUP.bookingAi`/`basicAi` + `AI.bundleMonthly`, 10% off) beside six folds (Questions, What we need from you, Standard/Premium/Custom, Next to a front-desk hire, Minutes and packs, When it's ready). All true-AI wording kept (`AI.simultaneousCalls`, hours you choose).
