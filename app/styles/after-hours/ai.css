@@ -1,0 +1,224 @@
+/* After hours (demo 3): the Custom AI Receptionist page. Scoped under `.ah`, prefixed `--ah-*` / `.ah-*`.
+   Complements base.css (tokens + chrome) and home.css (shared window/list/slip/steps). */
+
+.ah-band-tight {
+  padding-block: clamp(40px, 5vw, 72px);
+}
+
+/* ---------------- hero: words beside the sample call ---------------- */
+.ah-ai-hero {
+  display: grid;
+  gap: 40px;
+}
+.ah-ai-hero-words > * + * {
+  margin-top: 1.25rem;
+}
+@media (min-width: 960px) {
+  .ah-ai-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(24px, 3vw, 56px);
+  }
+}
+
+/* ---------------- "when it helps" / three steps (night) ---------------- */
+.ah-when-list {
+  margin: 1.5rem 0 0;
+}
+.ah-three-title {
+  margin-top: 3rem;
+}
+.ah-ai-steps {
+  display: grid;
+  gap: 0;
+  counter-reset: ah-aistep;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ah-ai-steps li {
+  counter-increment: ah-aistep;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0 18px;
+  padding: 22px 0;
+  border-top: 1px solid var(--ah-rule-night);
+}
+.ah-ai-steps li::before {
+  content: counter(ah-aistep);
+  grid-row: 1;
+  font-family: var(--ah-mono);
+  font-weight: 600;
+  color: var(--ah-amber);
+}
+.ah-ai-steps h3 {
+  margin: 0;
+}
+.ah-ai-steps p {
+  margin: 4px 0 0;
+}
+@media (min-width: 820px) {
+  .ah-ai-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .ah-ai-steps li {
+    border-top-width: 3px;
+  }
+}
+
+/* ---------------- what it does (paper) ---------------- */
+@media (min-width: 960px) {
+  .ah-ai-does-left {
+    grid-column: span 5;
+  }
+  .ah-ai-does-right {
+    grid-column: 7 / span 6;
+  }
+}
+.ah-ai-does-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  margin: 0;
+}
+.ah-ai-does-num {
+  font-size: clamp(8rem, 18vw, 17rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+.ah-ai-does-label {
+  font-size: var(--ah-t-h3);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+/* ---------------- add it to a website + folds ---------------- */
+@media (min-width: 960px) {
+  .ah-ai-split-left {
+    grid-column: span 5;
+  }
+  .ah-ai-split-right {
+    grid-column: 7 / span 6;
+  }
+}
+.ah-ai-split-left > * + * {
+  margin-top: 1.25rem;
+}
+.ah-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 1.75rem;
+}
+
+/* ---------------- fold-outs ---------------- */
+.ah-fold {
+  border-top: 1px solid var(--ah-rule-night);
+}
+.ah-fold:last-of-type {
+  border-bottom: 1px solid var(--ah-rule-night);
+}
+.ah-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding-block: 12px;
+  font-size: var(--ah-t-lead);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.ah-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.ah-fold > summary::after {
+  content: "+";
+  flex: none;
+  font-family: var(--ah-mono);
+  font-size: var(--ah-t-h3);
+  font-weight: 400;
+  line-height: 1;
+}
+.ah-fold[open] > summary::after {
+  content: "\2212";
+}
+.ah-fold-body {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 28px;
+}
+.ah-fold-body ul {
+  display: grid;
+  gap: 8px;
+  max-width: 75ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ah-fold-body li {
+  padding-left: 18px;
+  position: relative;
+}
+.ah-fold-body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 8px;
+  height: 2px;
+  background: currentColor;
+}
+.ah-fold-dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.ah-fold-dl dt {
+  font-weight: 600;
+  margin: 8px 0 0;
+}
+.ah-fold-dl dd {
+  max-width: 70ch;
+  margin: 0;
+}
+
+/* ---------------- sample call transcript extras ---------------- */
+.ah-slip-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--ah-rule-night);
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+.ah-slip-cap .ah-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: var(--ah-t-small);
+}
+.ah-slip-text {
+  margin-top: 16px;
+  border-top: 1px solid var(--ah-rule-night);
+  padding-top: 16px;
+}
+.ah-slip-play .ah-turn {
+  animation: ah-line-in 0.45s ease-out both;
+  animation-delay: calc(var(--i) * 1.15s);
+}
+@keyframes ah-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

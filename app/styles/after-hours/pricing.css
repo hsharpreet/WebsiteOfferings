@@ -1,0 +1,264 @@
+/* After hours (demo 3): re-skin of /pricing and /pricing/details. The markup and every number stay
+   untouched (lib/pricing + the existing PricingTable); these rules only change the look under `.ah`.
+   Scoped to the pages that actually contain the pricing table so /leads and the old glass pages are
+   left alone until their own step. */
+
+.ah [id] {
+  scroll-margin-top: 90px;
+}
+
+/* ---- the Flow pane drops away so the page reads as bands ---- */
+.ah.bookfront-portal .portal-section.portal-flow-wrap:has(.pt) {
+  max-width: none;
+  padding: 0;
+  background: var(--ah-night);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) > .portal-flow {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow::before {
+  display: none;
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow-block {
+  padding: clamp(40px, 5vw, 72px) var(--ah-gutter);
+  max-width: calc(1560px + 2 * var(--ah-gutter));
+  margin-inline: auto;
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow-block + .portal-flow-block {
+  border-top: 1px solid var(--ah-rule-night);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow-intro {
+  text-align: left;
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow-intro .portal-page-lead {
+  margin-inline: 0;
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-page-title {
+  font-family: var(--ah-sans);
+  color: var(--ah-paper);
+  font-size: clamp(2.5rem, 1rem + 5vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-page-lead {
+  color: var(--ah-on-night-soft);
+  font-size: var(--ah-t-lead);
+  line-height: 1.4;
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow-title {
+  font-family: var(--ah-sans);
+  color: var(--ah-paper);
+  font-size: var(--ah-t-h3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow-lead {
+  color: var(--ah-on-night-soft);
+}
+
+/* ---- plan tiles: the marked one reads like demo 3's lit card ---- */
+.ah .pt-col {
+  background: var(--ah-night-2);
+  border: 0;
+  border-radius: 3px;
+  box-shadow: none;
+  color: var(--ah-paper);
+  gap: 20px;
+  padding: clamp(24px, 3vw, 48px);
+}
+.ah .pt-col::before {
+  display: none;
+}
+.ah .pt-name {
+  font-family: var(--ah-sans);
+  color: var(--ah-paper);
+  font-size: var(--ah-t-h3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+.ah .pt-sub,
+.ah .pt-best {
+  color: var(--ah-on-night-soft);
+}
+.ah .pt-best strong {
+  color: var(--ah-amber);
+}
+.ah .pt-row {
+  border-top-color: var(--ah-rule-night);
+}
+.ah .pt-label {
+  color: var(--ah-on-night-soft);
+}
+.ah .pt-val {
+  color: var(--ah-paper);
+}
+.ah .pt-val.is-no {
+  color: var(--ah-on-night-soft);
+}
+.ah .pt-was {
+  color: var(--ah-on-night-soft);
+}
+.ah .pt-now {
+  color: var(--ah-amber);
+}
+.ah .pt-now-alt {
+  color: var(--ah-paper);
+}
+.ah .pt-tag {
+  color: var(--ah-on-night-soft);
+}
+.ah .pt-key-list {
+  border-top-color: var(--ah-rule-night);
+}
+.ah .pt-key-item {
+  color: var(--ah-paper);
+}
+.ah .pt-key-check {
+  color: var(--ah-amber);
+}
+.ah .pt-more-toggle {
+  background: var(--ah-night-3);
+  border: 1px solid var(--ah-rule-night);
+  border-radius: 3px;
+  color: var(--ah-paper);
+}
+.ah .pt-more-toggle:hover {
+  border-color: var(--ah-amber);
+  background: var(--ah-night-3);
+}
+.ah .pt-more-panel {
+  background: var(--ah-night-3);
+  border-color: var(--ah-rule-night);
+  border-radius: 3px;
+}
+.ah .pt-more-chev {
+  color: var(--ah-on-night-soft);
+}
+.ah .pt-fine {
+  color: var(--ah-on-night-soft);
+}
+.ah .pt-lock {
+  background: var(--ah-night-2);
+  border: 1px solid var(--ah-amber);
+  border-radius: 3px;
+  color: var(--ah-paper);
+}
+.ah .pt-lock strong {
+  color: var(--ah-amber);
+}
+.ah .pt-title {
+  font-family: var(--ah-sans);
+  color: var(--ah-paper);
+  font-size: var(--ah-t-h3);
+}
+.ah .pt-lead {
+  color: var(--ah-on-night-soft);
+}
+.ah .pt-cad {
+  color: var(--ah-paper);
+  border-color: var(--ah-rule-night);
+}
+
+/* ---- the two codes band: a paper "day" band (anchor #codes) ---- */
+.ah .pt-promo {
+  background: var(--ah-paper);
+  color: var(--ah-night);
+  border: 0;
+  border-radius: 3px;
+  border-top: 8px solid var(--ah-amber);
+  padding: clamp(20px, 3vw, 36px);
+}
+.ah .pt-promo-item {
+  color: var(--ah-night);
+}
+.ah .pt-promo-code {
+  color: var(--ah-night);
+  border-color: var(--ah-night);
+}
+.ah .pt-promo-rise {
+  color: var(--ah-on-paper-soft);
+}
+
+/* ---- custom requests band + details banner ---- */
+.ah .pt-custom-band {
+  background: var(--ah-night-2);
+  border: 0;
+  border-radius: 3px;
+}
+.ah .pt-box-title {
+  font-family: var(--ah-sans);
+  color: var(--ah-paper);
+}
+.ah .pt-details-teaser {
+  color: var(--ah-on-night-soft);
+}
+.ah .pt-details-link,
+.ah .pt-details-back {
+  color: var(--ah-paper);
+}
+
+/* ---- buttons inside the pricing pages ---- */
+.ah .pt .btn,
+.ah .pt-custom-band .btn,
+.ah .pt-details-banner .btn {
+  border-radius: 3px;
+}
+.ah .pt .btn-primary,
+.ah .pt-custom-band .btn-primary {
+  background: var(--ah-amber);
+  color: var(--ah-night);
+  border-color: transparent;
+}
+.ah .pt .btn-glass,
+.ah .pt-custom-band .btn-glass {
+  background: transparent;
+  color: var(--ah-paper);
+  border: 2px solid var(--ah-rule-night);
+}
+
+/* ---- /pricing/details supporting blocks ---- */
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-extras-group,
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow-sub {
+  color: var(--ah-paper);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-extras th {
+  color: var(--ah-paper);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-extras td,
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-extras-sub {
+  color: var(--ah-on-night-soft);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-extras tr {
+  border-color: var(--ah-rule-night);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-guarantee {
+  background: var(--ah-night-2);
+  border-color: var(--ah-rule-night);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-guarantee .portal-flow-title {
+  color: var(--ah-paper);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-guarantee p {
+  color: var(--ah-on-night-soft);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-faq-item {
+  border-color: var(--ah-rule-night);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-faq-item summary {
+  color: var(--ah-paper);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-faq-item p {
+  color: var(--ah-on-night-soft);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) .portal-fineprint {
+  color: var(--ah-on-night-soft);
+}
+.ah .portal-section.portal-flow-wrap:has(.pt) a {
+  color: var(--ah-paper);
+}

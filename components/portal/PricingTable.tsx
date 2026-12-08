@@ -148,7 +148,7 @@ export function PricingTable({
       </div>
 
       {promoOn && (
-        <div className="pt-promo" role="note">
+        <div id="codes" className="pt-promo" role="note">
           <ul className="pt-promo-list">
             <li className="pt-promo-item" data-promo-line={PROMO_CODES.monthly}>
               {c.promoPrefix}

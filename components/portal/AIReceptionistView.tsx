@@ -1,123 +1,185 @@
 "use client";
 
 import Link from "next/link";
-import { CompareTable } from "@/components/portal/CompareTable";
-import { Flow, FlowBlock, FlowIntro, PortalShell } from "@/components/portal/PortalShell";
+import { Fold } from "@/components/after-hours/Fold";
+import { Lamp } from "@/components/after-hours/Lamp";
+import { SampleCall } from "@/components/after-hours/SampleCall";
+import { PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy } from "@/lib/i18n/context";
-import { AI_RECEPTIONIST as AI, CANCEL, PRICING } from "@/lib/pricing";
+import {
+  AI_RECEPTIONIST as AI,
+  AI_TILE,
+  BUNDLE_SETUP,
+  CANCEL,
+  PACKS,
+  PRICING,
+} from "@/lib/pricing";
 
 /**
- * The Custom AI Receptionist, for a reader who isn't technical. Prices live on /pricing
- * (this page only points there). One continuous panel.
+ * The Custom AI Receptionist, rebuilt in demo 3's "After hours" layout (WEB-134): the hero with
+ * the sample call, "When it helps" + "Three steps" on night, "What it does" on paper, then "Add it
+ * to a website" beside the folds. Every number comes from lib/pricing; the true-AI wording
+ * (hours you choose, calls at once) is kept.
  */
 export function AIReceptionistView() {
   const p = usePagesCopy();
   const a = p.ai;
   const r = p.pricing;
+
+  // The AI monthly fee is 10% off with a website (ADR 0021); totals come from lib/pricing.
+  const bookingMonthly = PRICING.monthlyRegular + AI.bundleMonthly;
+  const basicMonthly = PRICING.basicMonthlyRegular + AI.bundleMonthly;
+
   const faq = [a.faqOver(AI.extraPackMinutes), ...a.faq(CANCEL.days, CANCEL.freeMinutes, CANCEL.freeTexts)];
 
   return (
     <PortalShell>
-      <Flow>
-        <FlowIntro title={a.name} lead={`${a.title}. ${a.lead}`}>
-          <p className="portal-flow-price-note">{a.fromNote}</p>
-          <div className="portal-hero-actions">
-            <Link href="/request?plan=ai" className="btn btn-primary">{a.ctaAlone}</Link>
-            <Link href="/request" className="btn btn-glass">{a.ctaWithSite}</Link>
-          </div>
-          {PRICING.aiLineLive && (
-            <p className="text-chrome text-sm mt-4">
-              {a.tryIt} <a href={PRICING.phoneHref} className="text-ice underline"><span className="nowrap">{PRICING.phoneDisplay}</span></a>
+      {/* 1. Hero: the written sample call */}
+      <section className="ah-band-tight ah-night" aria-labelledby="ah-ai-title">
+        <div className="ah-wrap ah-ai-hero">
+          <div className="ah-ai-hero-words">
+            <h1 id="ah-ai-title">{a.heroTitle}</h1>
+            <p className="ah-lead">{a.heroLead(AI.simultaneousCalls)}</p>
+            <p className="ah-pricetag">
+              <strong>{a.setupThen(p.price(AI_TILE.setup), p.price(AI_TILE.monthly))}</strong>
+              <span className="ah-soft ah-small">{a.cadNote}</span>
             </p>
-          )}
-        </FlowIntro>
+            <p className="ah-soft ah-small">{a.notIncluded(AI.baseMinutes)}</p>
+            {PRICING.aiLineLive && (
+              <a href={PRICING.phoneHref} className="ah-btn ah-btn-amber">
+                {a.callItNow} {PRICING.phoneDisplay}
+              </a>
+            )}
+            <p className="ah-soft ah-small">{a.callNote}</p>
+          </div>
+          <div className="ah-ai-hero-show">
+            <SampleCall />
+          </div>
+        </div>
+      </section>
 
-        <FlowBlock title={a.compareTitle} lead={a.compareLead}>
-          <CompareTable
-            themTitle={a.compareThem}
-            usTitle={a.compareUs}
-            rows={a.compare}
-          />
-        </FlowBlock>
+      {/* 2. When it helps + three steps */}
+      <section className="ah-band ah-night" aria-label={`${a.whenItHelpsTitle}, ${a.threeStepsTitle}`}>
+        <div className="ah-wrap">
+          <h2>{a.whenItHelpsTitle}</h2>
+          <ul className="ah-list ah-lead ah-when-list">
+            {a.whenItHelps.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <h2 className="ah-three-title">{a.threeStepsTitle}</h2>
+          <ol className="ah-ai-steps">
+            {a.threeSteps(PRICING.standardDaysMin, PRICING.standardDaysMax).map((step) => (
+              <li key={step.title}>
+                <h3>{step.title}</h3>
+                <p className="ah-soft">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-        <FlowBlock>
-          <div className="portal-two-up">
-            <div>
-              <h2 className="portal-flow-title">{a.costTitle}</h2>
-              <div className="pane portal-plan-card mt-4">
-                <ul className="portal-list portal-list-yes">
-                  <li>{a.costBody}</li>
-                  <li>{r.deliveryAI(PRICING.standardDaysMin, PRICING.standardDaysMax)}</li>
-                </ul>
-                <Link href="/pricing" className="btn btn-glass w-full mt-4">{a.seePricing}</Link>
-              </div>
-            </div>
-            <div>
-              <h2 className="portal-flow-title">{a.includedTitle}</h2>
-              <p className="text-chrome mt-3">{a.includedLead(AI.baseMinutes, AI.bonusMinutes)}</p>
-              <ul className="portal-list portal-list-yes mt-4">
-                {a.included(AI.baseMinutes, AI.bonusMinutes).map((item) => <li key={item}>{item}</li>)}
-              </ul>
-              <p className="text-chrome text-sm mt-4">{r.carrierNote}</p>
+      {/* 3. What it does (paper) */}
+      <section className="ah-band ah-day" aria-labelledby="ah-does-title" data-lamp>
+        <Lamp />
+        <div className="ah-wrap ah-grid12">
+          <div className="ah-ai-does-left">
+            <h2 id="ah-does-title">{a.doesTitle}</h2>
+            <ul className="ah-list ah-lead ah-when-list">
+              {a.doesShort.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="ah-ai-does-right">
+            <p className="ah-ai-does-stat">
+              <span className="ah-ai-does-num">{AI.simultaneousCalls}</span>
+              <span className="ah-ai-does-label">{a.callsAtOnce}</span>
+            </p>
+            <ul className="ah-list ah-when-list">
+              <li>{a.doesMinutes(AI.baseMinutes, AI.includedCalls, AI.christmasMinutes)}</li>
+              <li>{a.doesTexts(AI_TILE.texts)}</li>
+              <li>{a.doesNumber}</li>
+              <li>{a.doesLanguages}</li>
+              <li>{a.doesTrained}</li>
+              <li>{a.doesDisclosure}</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Add it to a website + the folds */}
+      <section className="ah-band ah-night" aria-labelledby="ah-add-title">
+        <div className="ah-wrap ah-grid12 ah-ai-split">
+          <div className="ah-ai-split-left">
+            <h2 id="ah-add-title">{a.addToSiteTitle}</h2>
+            <p className="ah-lead">{a.addToSiteLead(AI.bundleOffPercent)}</p>
+            <ul className="ah-list ah-when-list">
+              <li>{a.addToSiteBooking(p.price(BUNDLE_SETUP.bookingAi), p.price(bookingMonthly))}</li>
+              <li>{a.addToSiteBasic(p.price(BUNDLE_SETUP.basicAi), p.price(basicMonthly))}</li>
+            </ul>
+            <div className="ah-ai-actions">
+              <Link href="/request?plan=ai" className="ah-btn ah-btn-amber">
+                {a.orderAi}
+              </Link>
+              <Link href="/request" className="ah-btn ah-btn-line">
+                {a.buildWebsite}
+              </Link>
             </div>
           </div>
-        </FlowBlock>
-
-        <FlowBlock title={a.tiersTitle} lead={a.tiersLead}>
-          <div className="portal-tiers">
-            <div className="pane portal-tier portal-tier-featured">
-              <p className="portal-tier-tag">{a.standardTag}</p>
-              <h3 className="portal-tier-name">{a.standardName}</h3>
-              <p className="portal-tier-model">{a.standardModel}</p>
-              <p className="portal-tier-body">{a.standardBody}</p>
-            </div>
-            <div className="pane portal-tier">
-              <p className="portal-tier-tag">{a.premiumTag}</p>
-              <h3 className="portal-tier-name">{a.premiumName}</h3>
-              <p className="portal-tier-model">{a.premiumModel}</p>
-              <p className="portal-tier-body">{a.premiumBody}</p>
-              <p className="portal-tier-meta">{a.tierPremiumExtra}</p>
-            </div>
-            <div className="pane portal-tier">
-              <p className="portal-tier-tag">{a.customTag}</p>
-              <h3 className="portal-tier-name">{a.customName}</h3>
-              <p className="portal-tier-body">{a.customBody}</p>
-              <p className="portal-tier-meta">
-                <Link href="/about#contact" className="text-ice underline">{p.footer.contact} →</Link>
-              </p>
-            </div>
-          </div>
-        </FlowBlock>
-
-        <FlowBlock>
-          <div className="portal-two-up">
-            <div>
-              <h2 className="portal-flow-title">{a.faqTitle}</h2>
-              <div className="portal-faq mt-4">
+          <div className="ah-ai-split-right">
+            <Fold title={a.faqTitle}>
+              <dl className="ah-fold-dl">
                 {faq.map((item) => (
-                  <details key={item.q} className="portal-faq-item">
-                    <summary>{item.q}</summary>
-                    <p>{item.a}</p>
-                  </details>
+                  <div key={item.q}>
+                    <dt>{item.q}</dt>
+                    <dd>{item.a}</dd>
+                  </div>
                 ))}
-              </div>
-            </div>
-            <div>
-              <h2 className="portal-flow-title">{a.needsTitle}</h2>
-              <ul className="portal-list portal-list-dot mt-4">
-                {a.needs.map((item) => <li key={item}>{item}</li>)}
+              </dl>
+            </Fold>
+            <Fold title={a.needsTitle}>
+              <ul>
+                {a.needs.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
               </ul>
-            </div>
+            </Fold>
+            <Fold title={a.foldTiers}>
+              <dl className="ah-fold-dl">
+                <div>
+                  <dt>
+                    {a.standardName} <span className="ah-soft">({a.standardTag})</span>
+                  </dt>
+                  <dd>{a.standardBody}</dd>
+                </div>
+                <div>
+                  <dt>{a.premiumName}</dt>
+                  <dd>
+                    {a.premiumBody} {a.tierPremiumExtra}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{a.customName}</dt>
+                  <dd>{a.customBody}</dd>
+                </div>
+              </dl>
+            </Fold>
+            <Fold title={a.foldWage}>
+              <p>{a.foldWageBody(p.price(AI.typicalWageMonthly))}</p>
+              <p>{a.foldWageBody2(p.price(AI_TILE.monthly))}</p>
+            </Fold>
+            <Fold title={a.foldPacks}>
+              <p>{a.foldPacksBody(80, PACKS.minutes.size, p.price(PACKS.minutes.price))}</p>
+              <p>{a.foldPacksTexts(p.price(PACKS.texts.price), PACKS.texts.size)}</p>
+            </Fold>
+            <Fold title={a.foldReady}>
+              <p>{r.deliveryAI(PRICING.standardDaysMin, PRICING.standardDaysMax)}</p>
+              <p>{r.carrierNote}</p>
+            </Fold>
           </div>
-        </FlowBlock>
-
-        <FlowBlock>
-          <div className="portal-hero-actions justify-center">
-            <Link href="/request?plan=ai" className="btn btn-primary">{a.ctaAlone}</Link>
-            <Link href="/pricing" className="btn btn-glass">{p.nav.pricing}</Link>
-          </div>
-        </FlowBlock>
-      </Flow>
+        </div>
+      </section>
     </PortalShell>
   );
 }

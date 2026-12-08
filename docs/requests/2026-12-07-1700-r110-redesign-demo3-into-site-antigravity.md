@@ -15,7 +15,7 @@
 - [x] 1. Plan: map demo 3 pages/components to the real site's pages; list what moves, what stays; write it under `## Plan` here. No code yet.
 - [x] 2. Design tokens + fonts + global styles (header, footer, banner).
 - [x] 3. Home page.
-- [ ] 4. AI receptionist page + pricing/plans pages.
+- [x] 4. AI receptionist page + pricing/plans pages.
 - [ ] 5. Order/checkout page: collapsed Add-ons (no price or logic changes).
 - [ ] 6. Characters + cursor light + motion (respect reduced motion).
 - [ ] 7. Shop demos banner; other marketing pages (about, services, what-you-get, support…).
@@ -32,6 +32,16 @@
 
 
 ## Result
+
+### Step 4 — AI receptionist page + pricing/plans pages (done, verified)
+- **`components/portal/AIReceptionistView.tsx`** rebuilt in demo 3's layout: (1) hero "You cut. It talks." with the pricetag (`AI_TILE.setup`/`monthly` from `lib/pricing`), the "Not included: …" line, the "Call it now" button (gated by `PRICING.aiLineLive`) and the written sample call; (2) "When it helps" (3 bullets) + "Three steps" (5–10 business days from `lib/pricing`); (3) "What it does" on the paper band with the big "2 calls at once" stat and the disclosure line ("Always tells callers it is an automated assistant"); (4) "Add it to a website" (bundle totals = `BUNDLE_SETUP.bookingAi`/`basicAi` + `AI.bundleMonthly`, 10% off) beside six folds (Questions, What we need from you, Standard/Premium/Custom, Next to a front-desk hire, Minutes and packs, When it's ready). All true-AI wording kept (`AI.simultaneousCalls`, hours you choose).
+- **New `components/after-hours/SampleCall.tsx`** (port of demo 3's transcript: EN/FR turns + "Text to Sam" confirmation, replay line-by-line, reduced-motion note) and **`components/after-hours/Fold.tsx`** (fold-out). Both `aria`-safe.
+- **`app/styles/after-hours/ai.css`**: new `.ah-*` styles for the AI page (`.ah-band-tight`, hero split, `.ah-ai-steps`, the stat block, `.ah-fold*`, `.ah-slip-cap/play/text`), all scoped under `.ah`.
+- **Pricing re-skin (no markup/number change):** new **`app/styles/after-hours/pricing.css`** restyles `/pricing` + `/pricing/details` under `.ah` to demo 3's night look — the Flow glass pane drops away, plan tiles become `night-2` cards, the promo banner becomes the paper "day" codes band, and all `pt-*`/`portal-extras`/`portal-guarantee`/`portal-faq` text/borders/buttons map to the `--ah-*` tokens. Added `id="codes"` to the promo band in `components/portal/PricingTable.tsx` (the offer-bar "See codes" link target) and `.ah [id] { scroll-margin-top: 90px }`. Imported `ai.css` + `pricing.css` in `app/globals.css`.
+- **i18n (`lib/i18n/pages.ts`):** added ~28 `ai.*` keys in EN and FR (hero, sample call, When it helps, Three steps, What-it-does detail list, Add-to-site, the six fold titles/bodies); ES gets the English text (listed for `WEB-135`).
+- **Tests:** added `components/portal/AIReceptionistView.tsx` to the `simultaneousCalls` user allow-list in `lib/i18n/pricing-table.test.ts`; removed a literal "up to 2 calls at once" from the component's JSDoc so the no-hardcoded-number check stays clean.
+- **Checks:** `npx tsc --noEmit` clean · `npm run lint` 0/0 · `npm test` **1056 passed (97 files)** · `npm run build` green (85 static pages). No deploy.
+- **Not carried / notes:** (1) demo 3's `Steps`/`Rows`/`Fold` are reimplemented as `.ah-*` CSS rather than copied verbatim, so they sit on the repo's `--ah-*` tokens (same values). (2) The pricing page keeps the existing `PricingTable` markup/copy (the `#codes` band is the current two-code promo banner, not a new `Rows` table) so every number and the pricing tests stay unchanged — a faithful look, not a DOM rewrite. (3) Cursor light, characters and scroll reveal are still step 6; `<Lamp />` placeholders are in place on the AI "What it does" band. (4) Visual screenshots (380/1440 px) deferred to step 9 / HQ (browser tools need an approval this unattended session cannot grant).
 
 ### Step 3 — Home page (done, verified)
 - **`components/portal/HomeView.tsx`**: rebuilt in demo 3's section order — (1) night hero ("Lock the door. / Leave the window lit.") with the "Closed" sign + lit window (Paws & Pantry SVG) and the 7-day-refund / 5–10-day trust line under the button; (2) night "Pick your window." plans with the two plan cards (regular prices, `Our pick for appointments` on booking) and the AI sample-call band ("up to 2 calls at once, during hours you choose" from `lib/pricing` — true-AI wording kept); (3) the two-code Christmas offer band (kept from the real home: `Websites from $X/mo` + CHRISTMAS50/CHRISTMAS60 cards, auto-hidden after `COUPON_ENDS_MS`); (4) day-lit showcase (Stillwater Massage) with the "sign says closed" copy; (5) three steps; (6) amber close ("Get your light on." + "Talk to a person" → Harry's line). Main button goes to `/request` everywhere; the "What's not included" link goes to `/pricing`, "How it works" to `/what-you-get`. The glass-theme mobile bar and HomeVideos are dropped (demo 3 has neither).

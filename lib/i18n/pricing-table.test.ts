@@ -199,6 +199,7 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
       .map(rel)
       .sort();
     expect(users).toEqual([
+      "components/portal/AIReceptionistView.tsx",
       "components/portal/HomeView.tsx",
       "components/portal/PricingTable.tsx",
       "lib/ai-concurrency/constants.ts",
