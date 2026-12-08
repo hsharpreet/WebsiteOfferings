@@ -44,6 +44,7 @@
 
 ### Step 9 — Checks (automated part done; e2e smoke + screenshots deferred)
 - **Run this session:** `npx tsc --noEmit` clean · `npm run lint` clean · `npm test` **1056 passed (97 files)** · `npm run build` green (85 static pages + Proxy).
+- **Final pass 2026-12-07 (this session):** re-ran all four in this session — still green (`tsc --noEmit` clean, `lint` clean, **1056 passed (97 files)**, `build` green). Card `WEB-134` moved to Review; the e2e smoke + 380/1440 px screenshots stay with HQ.
 - **Not run this session:** the e2e smoke (`npm run smoke` → Playwright, needs `BASE_URL`) and the 380/1440 px screenshots of home, AI page, order page and one shop demo. The browser launch, `curl`/network to `localhost:3000`, and the Playwright MCP tools all require a permission approval this unattended session cannot grant (and port 3000 is occupied by a pre-existing server). **HQ: run `npm run smoke` and capture those four screenshots at 380/1440 px before review.**
 
 ### Step 6 — Characters (Sol/Pip/Hoot) + cursor light + motion (done, verified)
