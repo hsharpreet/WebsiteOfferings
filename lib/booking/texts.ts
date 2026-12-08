@@ -14,7 +14,7 @@ import { localToUtc } from "@/lib/time/local";
  * - Twilio sending stays DISABLED while `BOOKING_SMS_NUMBER` is empty or `BOOKING_TEXTS_ENABLED !== "1"`.
  */
 
-export const BOOKING_TEXT_KINDS = ["confirmation", "change", "cancel", "reminder_24h", "reminder_2h", "review"] as const;
+export const BOOKING_TEXT_KINDS = ["confirmation", "change", "cancel", "reminder_24h", "reminder_2h"] as const;
 export type BookingTextKind = (typeof BOOKING_TEXT_KINDS)[number];
 
 export interface BookingTextContext {
@@ -28,8 +28,6 @@ export interface BookingTextContext {
   locale: Locale;
   /** Whether the appointment is already confirmed (omits "Reply C to confirm" on 24 h reminder). */
   confirmed?: boolean;
-  /** Google review URL for review text. If empty, the builder returns null (no text). */
-  reviewUrl?: string;
 }
 
 /** Display link shown inside texts (no https://, matching docs/19b: `bookfront.ca/m/x7k2p`). */
@@ -101,16 +99,6 @@ export function buildBookingText(kind: BookingTextKind, ctx: BookingTextContext)
           : `${head} Rappel : votre ${serviceName} est demain, ${when}. Modifier ou annuler : ${manageLink} Répondez C pour confirmer. Répondez STOP pour vous désabonner.`;
       case "reminder_2h":
         return `${head} Rappel : votre ${serviceName} est dans 2 heures (${when}). Modifier ou annuler : ${manageLink} Répondez STOP pour vous désabonner.`;
-      case "review":
-        // For review texts, if no URL is provided, we don't send any text (but must return a string)
-        // In practice, this would be handled by the calling code that checks reviewUrl before calling
-        if (!ctx.reviewUrl) {
-          // Return an empty string or placeholder - but since we have to return a string,
-          // let's return a valid empty string that won't cause problems
-          return "";
-        }
-        // In French, the review text format: "Bookfront for <Shop>: Votre [service] est terminé. Une revue Google aiderait beaucoup : [link] Répondez STOP pour vous désabonner."
-        return `${head} Votre ${serviceName} est terminé. Une revue Google aiderait beaucoup : ${ctx.reviewUrl} Répondez STOP pour vous désabonner.`;
     }
   }
 
@@ -128,13 +116,6 @@ export function buildBookingText(kind: BookingTextKind, ctx: BookingTextContext)
           : `${head} Recordatorio: su ${serviceName} es mañana, ${when}. Cambiar o cancelar: ${manageLink} Responda C para confirmar. Responda STOP para cancelar.`;
       case "reminder_2h":
         return `${head} Recordatorio: su ${serviceName} es en 2 horas (${when}). Cambiar o cancelar: ${manageLink} Responda STOP para cancelar.`;
-      case "review":
-        // For review texts, if no URL is provided, we don't send any text (but must return a string)
-        if (!ctx.reviewUrl) {
-          return "";
-        }
-        // In Spanish, the review text format: "Bookfront for <Shop>: Su [service] ha terminado. Una reseña en Google ayudaría mucho: [link] Responda STOP para cancelar."
-        return `${head} Su ${serviceName} ha terminado. Una reseña en Google ayudaría mucho: ${ctx.reviewUrl} Responda STOP para cancelar.`;
     }
   }
 
@@ -151,13 +132,6 @@ export function buildBookingText(kind: BookingTextKind, ctx: BookingTextContext)
         : `${head} Reminder: your ${serviceName} is tomorrow, ${when}. Change or cancel: ${manageLink} Reply C to confirm. Reply STOP to opt out.`;
     case "reminder_2h":
       return `${head} Reminder: your ${serviceName} is in 2 hours (${when}). Change or cancel: ${manageLink} Reply STOP to opt out.`;
-    case "review":
-      // For review texts, if no URL is provided, we don't send any text (but must return a string)
-      if (!ctx.reviewUrl) {
-        return "";
-      }
-      // The format is: "Bookfront for <Shop>: Hope your visit went well! A quick Google review helps a lot: [link] Reply STOP to opt out."
-      return `${head} Hope your visit went well! A quick Google review helps a lot: ${ctx.reviewUrl} Reply STOP to opt out.`;
   }
 }
 
