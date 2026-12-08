@@ -21,11 +21,11 @@ A **fit score 0–100** per business; the weekday job adds only the top N (the d
 - No website at all → only if 150+ reviews and a real storefront; otherwise drop.
 
 ## Steps
-- [ ] 1. Add the Places fields needed (`pureServiceAreaBusiness`, `businessStatus`, `regularOpeningHours`, `userRatingCount`, `photos` count, `primaryType`, recent review dates). Check the cost per call stays in the same Places pricing tier; note it in Result.
-- [ ] 2. `lib/leads/fit.ts`: the fit score with reasons ("Storefront, 230 reviews, 4 staff named, open 6 days"), unit-tested.
-- [ ] 3. Weekday job: rank by fit, add top N with fit ≥ 60; reorder `LEAD_TYPES` by priority. Show fit + reasons on the `/leads` call list.
-- [ ] 4. Dry run (no Claude scoring, no saving) on Calgary: list of the top 20 with reasons in `docs/reports/2026-12-xx-lead-fit-dry-run.md` so HQ and the owner can judge.
-- [ ] 5. Checks: lint, typecheck, unit tests, build. `## Result`.
+- [x] 1. Add the Places fields needed (`pureServiceAreaBusiness`, `businessStatus`, `regularOpeningHours`, `userRatingCount`, `photos` count, `primaryType`, recent review dates). Check the cost per call stays in the same Places pricing tier; note it in Result.
+- [x] 2. `lib/leads/fit.ts`: the fit score with reasons ("Storefront, 230 reviews, 4 staff named, open 6 days"), unit-tested.
+- [x] 3. Weekday job: rank by fit, add top N with fit ≥ 60; reorder `LEAD_TYPES` by priority. Show fit + reasons on the `/leads` call list.
+- [x] 4. Dry run (no Claude scoring, no saving) on Calgary: list of the top 20 with reasons in `docs/reports/2026-12-xx-lead-fit-dry-run.md` so HQ and the owner can judge.
+- [x] 5. Checks: lint, typecheck, unit tests, build. `## Result`.
 
 ## Rules
 - No live deploy. Call-list text in EN + FR (Spanish later, WEB-135). No paid tools beyond the existing Places/Claude usage; keep the daily cost the same or lower.
