@@ -16,13 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-028 Build the "please leave a review" text after the visit? (card WEB-134, r114)
-- Asked: 2026-12-08 by lead
-- Context: The new "How the texts work" demo on /messaging shows a review-request text after the visit, as the owner asked. No such text exists in lib/booking/texts.ts and nothing sends it today, so the demo labels it "planned, not sent yet". It would also need a review link and consent wording checked for the booking number.
-- Options: A) Build it (new template + scheduler + review link) · B) Keep it as a planned demo only · C) Remove it from the demo until it is built
-- Recommendation: A after release, because the owner wants it; until then B is honest.
-- Answer:
-
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
 - Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.
@@ -42,6 +35,13 @@ Format (agents copy this exactly):
 - Answer:
 
 ## Decided
+
+### D-028 Build the "please leave a review" text after the visit? (card WEB-134, r114)
+- Asked: 2026-12-08 by lead
+- Context: The new "How the texts work" demo on /messaging shows a review-request text after the visit, as the owner asked. No such text exists in lib/booking/texts.ts and nothing sends it today, so the demo labels it "planned, not sent yet". It would also need a review link and consent wording checked for the booking number.
+- Options: A) Build it (new template + scheduler + review link) · B) Keep it as a planned demo only · C) Remove it from the demo until it is built
+- Recommendation: A after release, because the owner wants it; until then B is honest.
+- Answer: A (owner via Telegram, 2026-12-08): "We would like to build a template message that we can send out to the customer. If we know their name we will write it, otherwise we'll say: Hope your appointment was good. Here is a link to review the business and don't forget to leave us a review and let us know if you have any suggestions... We don't need the messages to be pretty large or informatic, it's just that the link to Google Business matters." Card WEB-138.
 
 ### D-026 Is "the extra caller is forwarded to your own phone" true today? (card WEB-125)
 - Asked: 2026-12-03 by lead

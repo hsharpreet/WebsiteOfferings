@@ -44,6 +44,7 @@ kanban-plugin: basic
 
 
 ## Ready
+- [ ] WEB-138 After-visit review text: short template (name if known) with the shop's Google review link; per-shop review link setting; sent after the visit to opted-in clients. D-028 = A (owner 2026-12-08). Needs WEB-089 step 4 (real bookings) to send. — spec: docs/specs/WEB-138-review-text.md
 
 
 ## In Progress
