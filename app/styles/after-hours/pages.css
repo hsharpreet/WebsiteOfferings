@@ -59,8 +59,11 @@
 .ah .glow {
   display: none;
 }
+/* r110b: the old fixed glass backdrop (position: fixed; z-index: 0) painted over every
+   static block — the offer bar and the footer. Demo 3 has no backdrop, so drop it here.
+   The `.ah` root (min-h-screen) paints the night background instead. */
 .ah .backdrop {
-  background: var(--ah-night);
+  display: none;
 }
 /* No top sheen on the night panes. */
 .ah .pane::before {
