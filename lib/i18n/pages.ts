@@ -42,6 +42,7 @@ const en = {
     menu: "Menu",
     close: "Close",
     getStarted: "Start my order",
+    getStartedShort: "Build",
   },
   footer: {
     operatedBy: "Bookfront is operated by Tru Agentic AI Inc. · BN 759274830 · hello@bookfront.ca",
@@ -572,6 +573,7 @@ const fr: PagesCopy = {
     menu: "Menu",
     close: "Fermer",
     getStarted: "Commander",
+    getStartedShort: "Créer",
   },
   footer: {
     operatedBy: "Bookfront est exploité par Tru Agentic AI Inc. · NE 759274830 · hello@bookfront.ca",
@@ -1100,6 +1102,7 @@ const es: PagesCopy = {
     menu: "Menú",
     close: "Cerrar",
     getStarted: "Hacer mi pedido",
+    getStartedShort: "Build",
   },
   footer: {
     operatedBy: "Bookfront es operado por Tru Agentic AI Inc. · BN 759274830 · hello@bookfront.ca",

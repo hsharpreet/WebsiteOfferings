@@ -185,11 +185,13 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
         </nav>
 
         <div className="ah-top-actions">
-          <LanguageSwitch />
+          <div className="ah-top-lang">
+            <LanguageSwitch />
+          </div>
           {showRequest && (
             <Link href="/request" className="ah-btn ah-btn-amber ah-btn-small" onClick={() => setMenuOpen(false)}>
               <span className="ah-cta-long">{p.nav.getStarted}</span>
-              <span className="ah-cta-short">{p.nav.getStarted}</span>
+              <span className="ah-cta-short">{p.nav.getStartedShort}</span>
             </Link>
           )}
           <button
@@ -207,6 +209,12 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
       {menuOpen && (
         <nav id="ah-menu" className="ah-menu" aria-label="Main">
           <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            {item(
+              <div className="ah-menu-lang">
+                <LanguageSwitch />
+              </div>,
+              "lang",
+            )}
             {groups.flatMap((group) => [
               item(<p className="ah-menu-head">{group.label}</p>, group.id),
               ...group.pages.map((page) =>
