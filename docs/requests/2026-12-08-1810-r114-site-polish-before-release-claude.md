@@ -1,6 +1,6 @@
 # r114 New look: polish before release (owner review of the test site)
 - From: owner via Telegram, 2026-12-08 17:39 and 17:48 UTC (Tg 1800, 1808). Builds on WEB-134 (new look, on test). Includes r113 (failed twice on PC Qwen, nothing changed).
-- Engine: Claude (Opus 5.5, medium) after the weekly reset Thu 10 Dec 05:00Z, unless the owner says DeepSeek.
+- Engine: Claude now (owner Tg 1811: "Go ahead and make those changes yourself if qwen is breaking down").
 
 Owner's words (Tg 1808, as dictated):
 > Bookings while you sleep sounds good. But would it be able to cover the space that's gonna be left behind by existing text?
