@@ -17,7 +17,7 @@
 - [x] 3. Home page.
 - [x] 4. AI receptionist page + pricing/plans pages.
 - [x] 5. Order/checkout page: collapsed Add-ons (no price or logic changes).
-- [ ] 6. Characters + cursor light + motion (respect reduced motion).
+- [x] 6. Characters + cursor light + motion (respect reduced motion).
 - [ ] 7. Shop demos banner; other marketing pages (about, services, what-you-get, support…).
 - [ ] 8. French for every changed text.
 - [ ] 9. Checks: lint, typecheck, unit tests, build, e2e smoke; screenshots at 380 px and 1440 px of home, AI page, order page, one shop demo. Write `## Result` before anything long.
@@ -32,6 +32,15 @@
 
 
 ## Result
+
+### Step 6 — Characters (Sol/Pip/Hoot) + cursor light + motion (done, verified)
+- **New `lib/motion/{math,pointer,reveal,lean}.ts`** (ported from demo 3): `math` = `clamp`/`pull`/`tilt`; `pointer` = the adaptive cursor light + card tilt + magnetic buttons (moves the `.ah-lamp` disc, mouse-like pointers only, one rAF per move, off on touch/reduced-motion); `reveal` = scroll fade/rise for `[data-reveal]`/`[data-peek]` (IntersectionObserver; only elements still below the fold are ever hidden); `lean` = hero/showcase screen lean + phone drift for `[data-lean]`/`[data-drift]`. All three guard against a missing `window.matchMedia` (jsdom) and return no-ops, so server/jsdmo tests stay green.
+- **New `components/after-hours/Motion.tsx`** (client; runs the three effects on route change, returns `null`) mounted once inside `PortalShell`, so it runs only on marketing pages — never on tenant shop templates, admin or leads.
+- **New `components/after-hours/Characters.tsx` + `Peeker.tsx`**: the three SVG characters (Sol / Pip / Hoot) with idle bob/blink/wave/lantern-glow/tick-pop, class names prefixed `ah-ch-*` / `ah-peeker`, `aria-hidden` + `focusable="false"` (decorative, takes no clicks).
+- **New `app/styles/after-hours/motion.css`** (imported in `globals.css`): the lamp disc (warm glow on night, soft dark shadow on `.ah-day`), scroll-reveal `[data-rv]` states, tilt/lean transforms, the peeker box + `.ah-peek-head`/`.ah-peek-row`/`.ah-foot-edge`, the `ah-ch-*` keyframes, and a reduced-motion/print block (characters stand still, reveal forced visible). Removed the old `.ah-lamp` placeholder from `home.css`.
+- **Wired into pages:** `HomeView` — hero window `data-lean="hero"` + magnetic hero CTA, **Sol** on the plans heading, plan cards `data-tilt="3.5"` + `data-reveal` + `data-lamp` (the unmarked card gets its own `<Lamp/>`), AI sample band `data-reveal`, **Pip** on the showcase band, showcase window `data-lean="mid"` + `data-reveal`, three steps / amber close `data-reveal` + magnetic close CTA. `AIReceptionistView` — `data-reveal` on "When it helps" / "Three steps" / "What it does" / "Add it" blocks. `PortalFooter` — **Hoot** on a `.ah-foot-edge` above the disclosure line.
+- **Checks:** `npx tsc --noEmit` clean · `npm run lint` clean · `npm test` **1056 passed (97 files)** · `npm run build` green. No deploy.
+- **Not carried / notes:** (1) The showcase phone "drift" shot is skipped (no phone screenshot assets in this repo, already noted in step 3). (2) Tilt/lamp on the `/pricing` plan tiles is **not** added — the pricing re-skin keeps the existing `PricingTable` markup untouched; tilt/magnetic/lamps live on Home only. (3) Visual screenshots (380/1440 px) still deferred to step 9 / HQ.
 
 ### Step 5 — Order/checkout page: collapsed Add-ons (done, verified)
 - **`components/intake/IntakeForm.tsx` (StepPlan):** the `cfg-addons` section on `/request` is now one collapsed **`<details className="cfg-addons-fold">` "Add-ons"** fold, **closed by default** with no `open` attribute, exactly like demo 3's `Fold` on `StepPlan`. The `<summary>` shows a count + names when anything is chosen — `Add-ons (2): AI receptionist, priority build` — and plain `Add-ons` otherwise, via new `t.addonsSummary(extras.join(", "))`. All five add-ons still live inside the fold as unchanged checkboxes/stepper (AI receptionist, extra team members, priority build, `.ca` domain, another language) plus the `aiCustomNote`. **No price, state or checkout logic changed** — the checkboxes still call the same `set()`/`patch()`, and the payload/Stripe path is untouched.
