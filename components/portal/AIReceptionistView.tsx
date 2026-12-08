@@ -61,16 +61,16 @@ export function AIReceptionistView() {
       {/* 2. When it helps + three steps */}
       <section className="ah-band ah-night" aria-label={`${a.whenItHelpsTitle}, ${a.threeStepsTitle}`}>
         <div className="ah-wrap">
-          <h2>{a.whenItHelpsTitle}</h2>
-          <ul className="ah-list ah-lead ah-when-list">
+          <h2 data-reveal>{a.whenItHelpsTitle}</h2>
+          <ul className="ah-list ah-lead ah-when-list" data-reveal>
             {a.whenItHelps.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-          <h2 className="ah-three-title">{a.threeStepsTitle}</h2>
+          <h2 className="ah-three-title" data-reveal>{a.threeStepsTitle}</h2>
           <ol className="ah-ai-steps">
             {a.threeSteps(PRICING.standardDaysMin, PRICING.standardDaysMax).map((step) => (
-              <li key={step.title}>
+              <li key={step.title} data-reveal>
                 <h3>{step.title}</h3>
                 <p className="ah-soft">{step.body}</p>
               </li>
@@ -83,7 +83,7 @@ export function AIReceptionistView() {
       <section className="ah-band ah-day" aria-labelledby="ah-does-title" data-lamp>
         <Lamp />
         <div className="ah-wrap ah-grid12">
-          <div className="ah-ai-does-left">
+          <div className="ah-ai-does-left" data-reveal>
             <h2 id="ah-does-title">{a.doesTitle}</h2>
             <ul className="ah-list ah-lead ah-when-list">
               {a.doesShort.map((item) => (
@@ -91,7 +91,7 @@ export function AIReceptionistView() {
               ))}
             </ul>
           </div>
-          <div className="ah-ai-does-right">
+          <div className="ah-ai-does-right" data-reveal>
             <p className="ah-ai-does-stat">
               <span className="ah-ai-does-num">{AI.simultaneousCalls}</span>
               <span className="ah-ai-does-label">{a.callsAtOnce}</span>
@@ -111,7 +111,7 @@ export function AIReceptionistView() {
       {/* 4. Add it to a website + the folds */}
       <section className="ah-band ah-night" aria-labelledby="ah-add-title">
         <div className="ah-wrap ah-grid12 ah-ai-split">
-          <div className="ah-ai-split-left">
+          <div className="ah-ai-split-left" data-reveal>
             <h2 id="ah-add-title">{a.addToSiteTitle}</h2>
             <p className="ah-lead">{a.addToSiteLead(AI.bundleOffPercent)}</p>
             <ul className="ah-list ah-when-list">
@@ -127,7 +127,7 @@ export function AIReceptionistView() {
               </Link>
             </div>
           </div>
-          <div className="ah-ai-split-right">
+          <div className="ah-ai-split-right" data-reveal>
             <Fold title={a.faqTitle}>
               <dl className="ah-fold-dl">
                 {faq.map((item) => (

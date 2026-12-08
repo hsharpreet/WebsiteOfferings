@@ -426,11 +426,6 @@
   font-weight: 600;
 }
 
-/* ---------------- lamp placeholder (cursor light is wired in step 6) ---------------- */
-.ah-lamp {
-  display: none;
-}
-
 /* ---------------- hero words spacing ---------------- */
 .ah-hero-words > * + * {
   margin-top: 1.25rem;

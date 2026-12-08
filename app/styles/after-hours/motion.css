@@ -1,0 +1,229 @@
+/* After hours (demo 3): the moving parts — the adaptive cursor light, scroll reveal,
+   the showcase lean, and the three characters (Sol, Pip, Hoot). Scoped under `.ah` and
+   prefixed `--ah-*` / `.ah-*` / `.ah-ch-*` so the glass theme and tenant templates stay
+   untouched. Everything here respects reduced motion (see the last block). */
+
+/* ---------------- cursor light ---------------- */
+.ah [data-lamp] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.ah .ah-lamp {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ah .ah-lamp {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    width: 640px;
+    height: 640px;
+    margin: -320px 0 0 -320px;
+    background: radial-gradient(closest-side, rgb(240 162 2 / 0.17), rgb(240 162 2 / 0.07) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+  }
+  .ah [data-lamp][data-on] > .ah-lamp {
+    opacity: 1;
+  }
+  /* On a light section the same disc is a soft dark shadow instead of a glow. */
+  .ah [data-lamp].ah-day > .ah-lamp {
+    background: radial-gradient(closest-side, rgb(14 18 20 / 0.16), rgb(14 18 20 / 0.06) 55%, transparent);
+  }
+}
+
+/* ---------------- scroll reveal ---------------- */
+.ah [data-rv="wait"] {
+  opacity: 0;
+  translate: 0 14px;
+}
+.ah [data-rv="wait"]:focus-within {
+  opacity: 1;
+  translate: none;
+}
+.ah [data-rv="in"] {
+  transition:
+    opacity 380ms var(--ah-ease-out) var(--rv-delay, 0ms),
+    translate 380ms var(--ah-ease-out) var(--rv-delay, 0ms);
+}
+
+/* ---------------- tilt & lean (transforms are written by script) ---------------- */
+.ah [data-tilt] {
+  transition:
+    transform 220ms var(--ah-ease-out),
+    scale 160ms var(--ah-ease-out);
+}
+.ah [data-lean="hero"] {
+  transform-origin: 50% 100%;
+}
+
+/* ---------------- peeker: a figure behind a card edge ---------------- */
+.ah .ah-peeker {
+  display: block;
+  flex: none;
+  width: 72px;
+  height: 88px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.ah .ah-peeker .ah-ch {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: translateY(10%) rotate(-4deg);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.28));
+}
+.ah .ah-peeker[data-pk="wait"] .ah-ch {
+  transform: translateY(105%) rotate(9deg);
+}
+.ah .ah-peeker[data-pk="in"] .ah-ch {
+  transition: transform 700ms var(--ah-ease-spring) 180ms;
+}
+@media (min-width: 760px) {
+  .ah .ah-peeker {
+    width: 128px;
+    height: 156px;
+  }
+}
+/* A heading with a figure standing on the edge of whatever comes next. */
+.ah .ah-peek-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ah .ah-peek-head h2 {
+  padding-bottom: 32px;
+}
+.ah .ah-peek-head .ah-peeker {
+  margin-right: clamp(0px, 3vw, 56px);
+}
+/* A figure standing in the free space under a sentence (showcase). */
+.ah .ah-peek-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 12px;
+}
+@media (min-width: 960px) {
+  .ah .ah-peek-row {
+    padding-right: 6vw;
+  }
+}
+/* The footer's edge, with Hoot waving goodbye. */
+.ah .ah-foot-edge {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 40px;
+  border-bottom: 3px solid var(--ah-rule-night);
+}
+
+/* ---------------- characters' idle life ---------------- */
+.ah .ah-ch g {
+  transform-box: fill-box;
+}
+.ah .ah-ch-bob {
+  transform-origin: 50% 100%;
+  animation: ah-ch-bob 3.2s ease-in-out infinite;
+}
+.ah .ah-ch-blink {
+  transform-origin: 50% 50%;
+  animation: ah-ch-blink 4.6s infinite;
+}
+.ah .ah-ch-lids {
+  transform-origin: 50% 0%;
+  transform: scaleY(0);
+  animation: ah-ch-lids 6s infinite;
+}
+.ah .ah-ch-look {
+  animation: ah-ch-look 7s ease-in-out infinite;
+}
+.ah .ah-ch-wave {
+  transform-origin: 0% 100%;
+  animation: ah-ch-wave 2.6s ease-in-out infinite;
+}
+.ah .ah-ch-wing {
+  transform-origin: 20% 80%;
+  animation-duration: 3.4s;
+}
+.ah .ah-ch-tap {
+  transform-origin: 100% 0%;
+  animation: ah-ch-tap 1.8s ease-in-out infinite;
+}
+.ah .ah-ch-lantern {
+  transform-origin: 100% 0%;
+  animation: ah-ch-swing 3.2s ease-in-out infinite;
+}
+.ah .ah-ch-glow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ah-ch-glow 2.4s ease-in-out infinite;
+}
+.ah .ah-ch-pop {
+  transform-origin: 50% 50%;
+  animation: ah-ch-pop 3.6s var(--ah-ease-spring) infinite;
+}
+@keyframes ah-ch-bob {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-5px) scale(1.01, 0.99); }
+}
+@keyframes ah-ch-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.1); }
+}
+@keyframes ah-ch-lids {
+  0%, 84%, 100% { transform: scaleY(0); }
+  89%, 92% { transform: scaleY(1); }
+}
+@keyframes ah-ch-look {
+  0%, 30%, 100% { transform: translateX(0); }
+  40%, 55% { transform: translateX(-5px); }
+  65%, 80% { transform: translateX(5px); }
+}
+@keyframes ah-ch-wave {
+  0%, 40%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(-14deg); }
+  20% { transform: rotate(8deg); }
+}
+@keyframes ah-ch-tap {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes ah-ch-swing {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes ah-ch-glow {
+  0%, 100% { opacity: 0.75; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes ah-ch-pop {
+  0%, 8% { transform: scale(0); opacity: 0; }
+  20%, 78% { transform: scale(1); opacity: 1; }
+  90%, 100% { transform: scale(0.6) translateY(-8px); opacity: 0; }
+}
+
+/* ---------------- less motion, or paper: everything is simply in its place ---------------- */
+@media (prefers-reduced-motion: reduce), print {
+  .ah [data-rv] {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  .ah .ah-peeker .ah-ch {
+    transform: translateY(10%) rotate(-4deg) !important;
+  }
+  /* Characters stand still; the confirmation tick stays shown. */
+  .ah .ah-ch g,
+  .ah .ah-ch .ah-ch-glow {
+    animation: none !important;
+  }
+  .ah .ah-ch-lids {
+    transform: scaleY(0) !important;
+  }
+}

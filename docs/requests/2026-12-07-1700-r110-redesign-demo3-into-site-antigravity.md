@@ -18,8 +18,8 @@
 - [x] 4. AI receptionist page + pricing/plans pages.
 - [x] 5. Order/checkout page: collapsed Add-ons (no price or logic changes).
 - [x] 6. Characters + cursor light + motion (respect reduced motion).
-- [ ] 7. Shop demos banner; other marketing pages (about, services, what-you-get, support…).
-- [ ] 8. French for every changed text.
+- [x] 7. Shop demos banner; other marketing pages (about, services, what-you-get, support…).
+- [x] 8. French for every changed text.
 - [ ] 9. Checks: lint, typecheck, unit tests, build, e2e smoke; screenshots at 380 px and 1440 px of home, AI page, order page, one shop demo. Write `## Result` before anything long.
 
 ## Rules
@@ -32,6 +32,19 @@
 
 
 ## Result
+
+### Step 7 — Shop-demo banner + remaining marketing pages (done, verified)
+- **Shop-demo banner: already done in step 2** — `DemoPortalTop` renders `OfferBar` (`.ah-offer` night styling, demo-4 wording) above every `/s/...` demo and `/demo-shop`, so the Paws & Pantry (and all) demo strips now show the new slim amber line. No further change needed this step; verified in code.
+- **New `app/styles/after-hours/pages.css`** (imported in `globals.css`): rather than rebuilding each remaining page, it **remaps the glass-theme custom properties under `.ah`** to the after-hours palette — `--ice`→paper, `--chrome`→soft, `--frost`/`--surface*`→`--ah-night-2`, `--frost-edge`→rule, `--accent`/`--link`/`--lamp`/`--focus-ring`/`--deal`→amber, `--accent-fill`→amber + `--on-accent`→night, `--radius-pane`/`--radius-row`→3px, `--font-display`/`--font-body`→Bricolage. It also **hides the glass decorations** (`.portal-field` photo wall, `.portal-stars`, `.grain`, `.glow`), sets `.backdrop` to night, turns off the `.pane::before` sheen, squares `.btn` corners, and fixes the `.intake-select` chevron colour. This re-themes **about, services, what-you-get, support, demos, pricing/details, messaging, onboarding, legal, request and request/success** to the night/paper/amber look in one shot — no markup, copy or logic change.
+- **Checks:** `npx tsc --noEmit` clean · `npm run lint` clean · `npm test` **1056 passed (97 files)** · `npm run build` green. No deploy.
+- **Not carried / notes:** (1) demo 3 has no direct equivalents for services/support/messaging/onboarding/legal, so those keep their existing layout + copy and are only re-coloured. (2) The demo-site mock cards (`.ss-*`, `.demo-simple-mock`) keep their hard-coded white backgrounds (they show demo previews). (3) Visual verification + any per-page polish (e.g. `/demos` tile spacing, `/about` hero) deferred to HQ (step 9).
+
+### Step 8 — French for every changed text (done, verified)
+- Audited EN+FR for every string changed in this job: `portal.ts` (`offerDesk`/`offerPhone`/`aiDisclosure`, `nav.plans`/`nav.how`), `pages.ts` (`home.after.*`, `ai.*`), `intake.ts` (`addonsFold`/`addonsSummary`/`addAiShort`/`priorityShort`/`domainShort`/`langShort`/`teamShort`). Every new key has genuine French (spot-checked: « Forfaits », « Comment ça marche », « Fermez la porte. », « Vous coupez. Elle répond. », « Options », « Réceptionniste IA »). ES keeps existing text / English fallback per the owner (Spanish is out of scope → `WEB-135`). Key parity is enforced by the typed `Record<Locale, T>` i18n modules and `tsc`. Steps 6–7 added no customer copy (characters are `aria-hidden` SVGs; step 7 is CSS-only).
+
+### Step 9 — Checks (automated part done; e2e smoke + screenshots deferred)
+- **Run this session:** `npx tsc --noEmit` clean · `npm run lint` clean · `npm test` **1056 passed (97 files)** · `npm run build` green (85 static pages + Proxy).
+- **Not run this session:** the e2e smoke (`npm run smoke` → Playwright, needs `BASE_URL`) and the 380/1440 px screenshots of home, AI page, order page and one shop demo. The browser launch, `curl`/network to `localhost:3000`, and the Playwright MCP tools all require a permission approval this unattended session cannot grant (and port 3000 is occupied by a pre-existing server). **HQ: run `npm run smoke` and capture those four screenshots at 380/1440 px before review.**
 
 ### Step 6 — Characters (Sol/Pip/Hoot) + cursor light + motion (done, verified)
 - **New `lib/motion/{math,pointer,reveal,lean}.ts`** (ported from demo 3): `math` = `clamp`/`pull`/`tilt`; `pointer` = the adaptive cursor light + card tilt + magnetic buttons (moves the `.ah-lamp` disc, mouse-like pointers only, one rAF per move, off on touch/reduced-motion); `reveal` = scroll fade/rise for `[data-reveal]`/`[data-peek]` (IntersectionObserver; only elements still below the fold are ever hidden); `lean` = hero/showcase screen lean + phone drift for `[data-lean]`/`[data-drift]`. All three guard against a missing `window.matchMedia` (jsdom) and return no-ops, so server/jsdmo tests stay green.

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Peeker } from "@/components/after-hours/Peeker";
 import { CanadaFlag } from "@/components/i18n/CanadaFlag";
 import { MailingAddress } from "@/components/legal/MailingAddress";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
@@ -16,6 +17,9 @@ export function PortalFooter() {
   return (
     <footer className="ah-foot">
       <div className="ah-wrap">
+        <div className="ah-foot-edge">
+          <Peeker slot="footer" />
+        </div>
         <p className="ah-small ah-ai-disclosure">{t.aiDisclosure}</p>
         <div className="ah-foot-grid">
           <div>

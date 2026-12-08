@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Lamp } from "@/components/after-hours/Lamp";
+import { Peeker } from "@/components/after-hours/Peeker";
 import { AddonIcon } from "@/components/portal/AddonIcon";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { useOfferNow } from "@/components/portal/use-offer-now";
@@ -70,7 +71,7 @@ export function HomeView({ now }: { now?: number }) {
             <span>{a.heroTitleA}</span> <span>{a.heroTitleB}</span>
           </h1>
           <p className="ah-lead">{a.heroLead}</p>
-          <Link href="/request" className="ah-btn ah-btn-amber">
+          <Link href="/request" className="ah-btn ah-btn-amber" data-magnetic>
             {a.heroCta}
           </Link>
           <p className="ah-soft ah-small">{h.trust(PRICING.standardDaysMin, PRICING.standardDaysMax)}</p>
@@ -79,7 +80,7 @@ export function HomeView({ now }: { now?: number }) {
           <p className="ah-sign" aria-hidden="true">
             {a.sign}
           </p>
-          <div className="ah-window ah-switch-on">
+          <div className="ah-window ah-switch-on" data-lean="hero">
             <Link className="ah-glass" href="/s/paws-pantry" aria-label={a.demoCaption("Paws & Pantry")}>
               <span className="ah-shot" aria-hidden="true" style={{ backgroundImage: "url(/portal/paws-pantry.svg)" }} />
             </Link>
@@ -96,11 +97,19 @@ export function HomeView({ now }: { now?: number }) {
         <div className="ah-wrap">
           <div className="ah-peek-head">
             <h2 id="ah-plans-title">{a.plansTitle}</h2>
+            <Peeker slot="plans" />
           </div>
 
           <div className="ah-plans ah-plans-2">
             {plans.map((plan) => (
-              <article key={plan.key} className={`ah-plan${plan.marked ? " lit" : ""}`}>
+              <article
+                key={plan.key}
+                className={`ah-plan${plan.marked ? " lit" : ""}`}
+                data-tilt="3.5"
+                data-reveal
+                data-lamp={plan.marked ? undefined : true}
+              >
+                {!plan.marked && <Lamp />}
                 {plan.marked && <p className="ah-mark">{a.ourPick}</p>}
                 <h3>{plan.name}</h3>
                 <p className="ah-bigprice">
@@ -122,7 +131,7 @@ export function HomeView({ now }: { now?: number }) {
             ))}
           </div>
 
-          <div className="ah-ai-band">
+          <div className="ah-ai-band" data-reveal>
             <div className="ah-slip">
               <p className="ah-soft ah-small">{a.sampleCall}</p>
               <ol>
@@ -192,14 +201,17 @@ export function HomeView({ now }: { now?: number }) {
       <section className="ah-band ah-day ah-lean-room" aria-labelledby="ah-showcase-title" data-lamp>
         <Lamp />
         <div className="ah-wrap">
-          <div className="ah-grid12 ah-showcase-head">
+          <div className="ah-grid12 ah-showcase-head" data-reveal>
             <h2 id="ah-showcase-title" className="ah-showcase-title">
               {a.showcaseTitle}
             </h2>
             <p className="ah-lead ah-showcase-lead">{a.showcaseLead}</p>
           </div>
-          <div className="ah-showcase-window">
-            <div className="ah-window">
+          <div className="ah-peek-row">
+            <Peeker slot="showcase" />
+          </div>
+          <div className="ah-showcase-window" data-reveal>
+            <div className="ah-window" data-lean="mid">
               <Link className="ah-glass" href="/s/stillwater" aria-label={a.demoCaption("Stillwater Massage Studio")}>
                 <span className="ah-shot" aria-hidden="true" style={{ backgroundImage: "url(/portal/stillwater.svg)" }} />
               </Link>
@@ -222,15 +234,15 @@ export function HomeView({ now }: { now?: number }) {
       {/* 5. Three steps */}
       <section className="ah-band ah-night" aria-labelledby="ah-steps-title">
         <div className="ah-wrap">
-          <h2 id="ah-steps-title">{a.stepsTitle}</h2>
+          <h2 id="ah-steps-title" data-reveal>{a.stepsTitle}</h2>
           <ol className="ah-steps">
-            <li>
+            <li data-reveal>
               <h3>{a.stepPick}</h3>
             </li>
-            <li>
+            <li data-reveal>
               <h3>{a.stepTell}</h3>
             </li>
-            <li>
+            <li data-reveal>
               <h3>{a.stepPay}</h3>
             </li>
           </ol>
@@ -245,11 +257,11 @@ export function HomeView({ now }: { now?: number }) {
       {/* 6. Close: the amber band */}
       <section className="ah-band ah-amberband" aria-labelledby="ah-close-title">
         <div className="ah-wrap ah-grid12 ah-close-grid">
-          <h2 id="ah-close-title" className="ah-close-title">
+          <h2 id="ah-close-title" className="ah-close-title" data-reveal>
             {a.closeTitle}
           </h2>
-          <div className="ah-close-actions">
-            <Link href="/request" className="ah-btn ah-btn-night">
+          <div className="ah-close-actions" data-reveal>
+            <Link href="/request" className="ah-btn ah-btn-night" data-magnetic>
               {a.heroCta}
             </Link>
             <p className="ah-close-refund">{a.closeRefund}</p>

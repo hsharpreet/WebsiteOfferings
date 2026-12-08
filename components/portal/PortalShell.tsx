@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Motion } from "@/components/after-hours/Motion";
 import { OfferBar } from "@/components/portal/OfferBar";
 import { PortalFooter } from "@/components/portal/PortalFooter";
 import { PortalNav } from "@/components/portal/PortalNav";
@@ -45,6 +46,9 @@ export function PortalShell({
       <div className={demoShop ? "bookfront-chrome relative z-10" : "contents"}>
         <PortalFooter />
       </div>
+
+      {/* Cursor light, scroll reveal and the showcase lean (data-* attributes in the pages). */}
+      <Motion />
     </div>
   );
 }

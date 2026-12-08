@@ -1,0 +1,77 @@
+/* After hours (demo 3): re-theme the remaining marketing pages that still used the glass theme
+   (about, services, what-you-get, support, demos, pricing/details, messaging, onboarding, legal,
+   request and request/success). Rather than rebuilding each page, the glass-theme custom
+   properties are remapped under `.ah` to the after-hours tokens, and the glass decorations
+   (photo wall, stars, colour glows, grain) are hidden so the body reads as a clean night. */
+
+/* Remap the glass-theme tokens to the after-hours palette. */
+.ah {
+  --night: var(--ah-night);
+  --night-deep: var(--ah-night);
+  --surface: var(--ah-night-2);
+  --surface-subtle: var(--ah-night-2);
+  --surface-hover: var(--ah-night-3);
+
+  --ice: var(--ah-paper);
+  --chrome: var(--ah-on-night-soft);
+  --accent: var(--ah-amber);
+  --accent-soft: rgb(240 162 2 / 0.12);
+  --pole-red: var(--ah-amber);
+  --pole-red-strong: var(--ah-amber-deep);
+  --pole-blue: var(--ah-amber);
+  --lamp: var(--ah-amber);
+  --link: var(--ah-amber);
+  --focus-ring: var(--ah-amber);
+
+  --accent-fill: var(--ah-amber);
+  --on-accent: var(--ah-night);
+  --btn-primary-edge: var(--ah-night);
+
+  --frost: var(--ah-night-2);
+  --frost-strong: var(--ah-night-2);
+  --frost-edge: var(--ah-rule-night);
+  --frost-highlight: rgb(240 162 2 / 0.08);
+  --pane-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.72);
+
+  --pane-hero-bg: var(--ah-night-2);
+  --backdrop-mid: var(--ah-night-3);
+  --field-scrim: rgb(14 18 20 / 0.96);
+  --nav-bg: rgb(14 18 20 / 0.95);
+
+  --deal: var(--ah-amber);
+  --deal-bg: rgb(240 162 2 / 0.1);
+  --deal-edge: rgb(240 162 2 / 0.5);
+  --error: #ff8a95;
+  --badge-bg: var(--ah-amber);
+  --badge-fg: var(--ah-night);
+
+  --radius-pane: 3px;
+  --radius-row: 3px;
+
+  --font-display: var(--ah-sans);
+  --font-body: var(--ah-sans);
+}
+
+/* The glass decorations belong to the old theme; after hours is a clean night. */
+.ah .portal-field,
+.ah .portal-stars,
+.ah .grain,
+.ah .glow {
+  display: none;
+}
+.ah .backdrop {
+  background: var(--ah-night);
+}
+/* No top sheen on the night panes. */
+.ah .pane::before {
+  display: none;
+}
+
+/* Sharp corners and the after-hours type on the shared button/select primitives. */
+.ah .btn {
+  border-radius: 3px;
+}
+/* The intake select chevron is drawn in the old wine; make it readable on night. */
+.ah .intake-select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%23F0A202' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>");
+}
