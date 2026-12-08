@@ -108,10 +108,20 @@ describe("categoryTier", () => {
 });
 
 describe("isKnownBrand", () => {
-  it("matches known chains by name", () => {
+  it("matches known chains by name, case-insensitively", () => {
     expect(isKnownBrand("Supercuts Marlborough")).toBe(true);
     expect(isKnownBrand("Kal Tire South")).toBe(true);
+    expect(isKnownBrand("lifemark physiotherapy castleridge")).toBe(true);
+    expect(isKnownBrand("pt Health — Calgary")).toBe(true);
+    expect(isKnownBrand("Physiomed")).toBe(true);
+    expect(isKnownBrand("Kinesio Sport & Spine")).toBe(true);
+    expect(isKnownBrand("Pure Dental Health")).toBe(true);
+    expect(isKnownBrand("Midas Auto Service")).toBe(true);
+    expect(isKnownBrand("Banfield Pet Hospital")).toBe(true);
+    expect(isKnownBrand("VCA Canada Animal Hospital")).toBe(true);
     expect(isKnownBrand("Ridgeway Dental")).toBe(false);
+    expect(isKnownBrand("Kinesiology & Sports Clinic")).toBe(false);
+    expect(isKnownBrand("Apex Automotive")).toBe(false);
   });
 });
 
@@ -134,7 +144,7 @@ describe("placesDrop", () => {
 describe("leadFit", () => {
   it("scores a busy, storefront, multi-staff clinic high, with reasons", () => {
     const r = leadFit(base, busySite, now);
-    expect(r.fit).toBe(98);
+    expect(r.fit).toBe(79);
     expect(r.reasons.join(" ")).toContain("Storefront");
     expect(r.reasons.join(" ")).toContain("230 reviews");
     expect(r.reasons.join(" ")).toContain("staff or team named");
@@ -181,8 +191,54 @@ describe("leadFit", () => {
     expect(massage.reasons.join(" ")).toContain("lower-priority category");
   });
 
-  it("clamps at 100", () => {
+  it("ignores the photo count (Google caps it at 10)", () => {
+    const manyPhotos = leadFit(base, busySite, now);
+    const noPhotos = leadFit({ ...base, photoCount: 0 }, busySite, now);
+    expect(noPhotos.fit).toBe(manyPhotos.fit);
+    expect(noPhotos.reasons.join(" ")).not.toContain("photos");
+  });
+
+  it("keeps even a near-chain business at or below 100", () => {
     const maxed = leadFit({ ...base, reviewCount: 800, rating: 5.0 }, busySite, now);
     expect(maxed.fit).toBeLessThanOrEqual(100);
+    expect(maxed.fit).toBe(91);
+  });
+});
+
+describe("score spread (r112b)", () => {
+  const openDays = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ open: { day: i, hour: 9, minute: 0 }, close: { day: i, hour: 17, minute: 0 } }));
+  const recentReviews = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ publishTime: new Date(now.getTime() - i * 86_400_000).toISOString() }));
+
+  it("spreads the top of the list from the floor to near 100", () => {
+    const top = leadFit(
+      { ...base, reviewCount: 750, rating: 5.0, reviews: recentReviews(5), openingPeriods: openDays(7) },
+      { verdict: "modern", staffNamed: true },
+      now,
+    );
+    const mid = leadFit(
+      { ...base, reviewCount: 200, reviews: recentReviews(2), openingPeriods: openDays(6) },
+      { verdict: "modern", staffNamed: false },
+      now,
+    );
+    expect(top.fit).toBeGreaterThan(90);
+    expect(mid.fit).toBeGreaterThanOrEqual(FIT_MIN);
+    expect(mid.fit).toBeLessThanOrEqual(70);
+    expect(top.fit - mid.fit).toBeGreaterThanOrEqual(25);
+  });
+
+  it("weighs review count on a log scale from 40 to 800", () => {
+    const at40 = leadFit(
+      { ...base, reviewCount: 40, reviews: [], openingPeriods: openDays(6) },
+      { verdict: "modern", staffNamed: false },
+      now,
+    );
+    const at800 = leadFit(
+      { ...base, reviewCount: 800, reviews: [], openingPeriods: openDays(6) },
+      { verdict: "modern", staffNamed: false },
+      now,
+    );
+    expect(at800.fit).toBeGreaterThan(at40.fit + 20);
   });
 });

@@ -77,12 +77,26 @@ describe("helpers", () => {
     expect(visibleText("<p>Hello</p><script>var x = 1;</script><b>there</b>")).toBe("Hello there");
   });
 
-  it("sees a team or several chairs as a size signal", () => {
+  it("sees an explicit size signal: a team count, N staff or several chairs", () => {
     expect(staffSignalFromText("Meet our team of four stylists.")).toBe(true);
     expect(staffSignalFromText("We have 3 barbers and 2 chairs.")).toBe(true);
+    expect(staffSignalFromText("5 physiotherapists on staff.")).toBe(true);
     expect(staffSignalFromText("several treatment rooms")).toBe(true);
     expect(staffSignalFromText("One chair, one barber, by appointment.")).toBe(false);
     expect(staffSignalFromText("")).toBe(false);
+  });
+
+  it("counts 3+ distinct staff first names as a size signal", () => {
+    expect(staffSignalFromText("Meet Sarah, Mike and Priya.")).toBe(true);
+    expect(staffSignalFromText("Sarah, Mike and Priya are our stylists.")).toBe(true);
+    expect(staffSignalFromText("Sarah and Mike cut hair.")).toBe(false);
+    expect(staffSignalFromText("Cuts, Colours and Waxing on offer.")).toBe(false);
+  });
+
+  it("does not read a bare team mention as staff", () => {
+    expect(staffSignalFromText("the team was nice")).toBe(false);
+    expect(staffSignalFromText("Our team is ready to help.")).toBe(false);
+    expect(staffSignalFromText("Meet our team")).toBe(false);
   });
 
   it("reports staffNamed on a page that names a team", () => {

@@ -102,18 +102,70 @@ export function visibleText(html: string): string {
     .trim();
 }
 
+/** A number of three or more, as digits or a word, for the "N stylists" and "team of N" patterns. */
+const COUNT = String.raw`(?:[3-9]|[1-9]\d|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)`;
+
+/** Words that are never a staff first name: services, places, months, days and common page words. */
+const NAME_STOPWORDS = new Set([
+  "the", "a", "an", "and", "or", "of", "to", "for", "with", "our", "your", "their", "his", "her",
+  "we", "you", "they", "he", "she", "it", "is", "are", "was", "were", "be", "been", "this", "that",
+  "these", "those", "here", "there", "all", "every", "each", "some", "any", "more", "most", "new",
+  "now", "today", "free", "get", "book", "call", "contact", "visit", "welcome", "about", "services",
+  "hours", "location", "home", "menu", "shop", "open", "closed", "online", "appointment", "team",
+  "staff", "meet", "name", "names", "dr", "mr", "ms", "mrs", "st",
+  "stylists", "barbers", "dentists", "doctors", "therapists", "physiotherapists", "physios",
+  "practitioners", "technicians", "hygienists", "nurses", "artists", "specialists", "estheticians",
+  "aestheticians", "receptionists", "chiropractors", "veterinarians", "groomers", "physician",
+  "physicians", "surgeon", "surgeons", "hygienist", "dentist", "doctor", "nurse", "therapist",
+  "chiropractor", "veterinarian",
+  "hair", "haircuts", "cuts", "colours", "colors", "waxing", "massage", "facials", "manicures",
+  "pedicures", "nails", "nail", "dental", "cleaning", "whitening", "fillings", "crowns", "implants",
+  "braces", "physiotherapy", "acupuncture", "chiropractic", "barbering", "tattoo", "tattoos",
+  "piercing", "piercings", "grooming", "spa", "salon", "clinic", "centre", "center", "studio",
+  "shop", "lab", "labs",
+  "calgary", "edmonton", "alberta", "canada", "toronto", "vancouver", "winnipeg", "saskatoon",
+  "regina", "montreal", "ottawa", "red", "deer", "lethbridge", "medicine", "hat", "airdrie",
+  "okotoks", "cochrane", "strathmore", "chestermere", "brooks", "camrose", "banff", "canmore",
+  "fort", "mcmurray", "grande", "prairie", "north", "south", "east", "west", "avenue", "road",
+  "street", "blvd", "boulevard",
+  "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+  "january", "february", "march", "april", "may", "june", "july", "august", "september",
+  "october", "november", "december",
+]);
+
+/** Distinct first names that sit in one comma/"and" run, e.g. "Sarah, Mike and Priya" → 3. */
+function distinctStaffFirstNames(text: string): number {
+  const re = /[A-Z][a-z]+/g;
+  const names = new Set<string>();
+  let lastEnd = -1;
+  let group: string[] = [];
+  const flush = () => {
+    for (const w of group) {
+      const lc = w.toLowerCase();
+      if (!NAME_STOPWORDS.has(lc)) names.add(lc);
+    }
+    group = [];
+  };
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (lastEnd >= 0 && !/^[,\s&]*(?:and\s+)?$/i.test(text.slice(lastEnd, m.index))) flush();
+    group.push(m[0]);
+    lastEnd = m.index + m[0].length;
+  }
+  flush();
+  return names.size;
+}
+
 /**
- * True when the page text names 3+ staff (or a team), or several chairs/rooms/bays/practitioners —
- * a size signal that this is a multi-person operation, not a one-person basement business.
- * Name counting is unreliable, so this reads the words around the count instead.
+ * True only when the text shows a multi-person operation: an explicit count ("our team of 4",
+ * "3 stylists", "several chairs") or a roster of 3+ distinct staff first names. A bare "our team"
+ * or "the team was nice" is not enough.
  */
 export function staffSignalFromText(text: string): boolean {
   if (!text) return false;
-  if (/\bour team\b|\bteam of\s+\d+|\bwe are a team\b|\bmeet our team\b/i.test(text)) return true;
-  const several = "(?:[3-9]|1[0-9]|2[0-9]|several|multiple|many)";
-  if (new RegExp(`\\b${several}\\s+(?:barbers?|stylists?|dentists?|doctors?|therapists?|practitioners?|technicians?|hygienists?|nurses?|artists?|estheticians?|aestheticians?|specialists?|team members?)\\b`, "i").test(text)) return true;
-  if (new RegExp(`\\b${several}\\s+(?:chairs?|rooms?|bays?|suites?|stations?|treatment rooms?)\\b`, "i").test(text)) return true;
-  return false;
+  if (new RegExp(`\\bteam\\s+of\\s+${COUNT}\\b`, "i").test(text)) return true;
+  if (new RegExp(`\\b${COUNT}\\s+(?:barbers?|stylists?|dentists?|doctors?|therapists?|physiotherapists?|physios?|practitioners?|technicians?|hygienists?|nurses?|artists?|estheticians?|aestheticians?|specialists?|team members?)\\b`, "i").test(text)) return true;
+  if (new RegExp(`\\b(?:several|${COUNT})\\s+(?:chairs?|rooms?|bays?|suites?|stations?|treatment rooms?)\\b`, "i").test(text)) return true;
+  return distinctStaffFirstNames(text) >= 3;
 }
 
 /** The latest year written after a copyright mark, e.g. "© 2012-2017 Fade Co" gives 2017. */

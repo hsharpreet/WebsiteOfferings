@@ -23,31 +23,27 @@ export const FIT_DROP_CHAIN_REVIEWS = 800;
 export const FIT_NO_WEBSITE_MIN_REVIEWS = 150;
 
 // ── Points. A storefront that passed every drop rule starts at FIT_BASE. ────────────────────────
-export const FIT_BASE = 30;
+// The ceiling is exactly 100: base 26 + review 28 (at the chain threshold) + rating 4 + recent 8 +
+// staff 12 + hours 10 + category 12. A mid, no-staff storefront lands near the FIT_MIN floor.
+export const FIT_BASE = 26;
 export const FIT_RATING_HIGH_AT = 4.5;
+/** Review-count points are log-scaled: FIT_REVIEW_LOG_BASE reviews → 0, FIT_DROP_CHAIN_REVIEWS → FIT_REVIEW_MAX. */
+export const FIT_REVIEW_LOG_BASE = 40;
+export const FIT_REVIEW_MAX = 28;
 export const FIT_PTS = {
   ratingHigh: 4,
-  recentReviews: 10,
-  recentReviewsMin: 2,
+  /** Points per recent review, counted up to recentMaxReviews of them. */
+  recentPerReview: 2,
+  recentMaxReviews: 4,
   recentReviewsDays: 90,
   staff: 12,
-  hoursLongDays: 10,
-  hoursLongDaysMin: 6,
-  hoursLong: 6,
+  hoursSevenDays: 10,
+  hoursSixDays: 5,
+  hoursLong: 4,
   hoursLongWeeklyMin: 45,
-  photos: 6,
-  photosMin: 10,
   categoryHigh: 12,
   categoryLow: -8,
 } as const;
-
-/** Review-count bands, best first. A business must already have FIT_DROP_MIN_REVIEWS to be here. */
-export const FIT_REVIEW_POINTS: readonly { min: number; points: number }[] = [
-  { min: 401, points: 18 },
-  { min: 200, points: 14 },
-  { min: 80, points: 8 },
-  { min: 40, points: 2 },
-];
 
 // ── Category tiers. Call-heavy, higher-ticket trades first; solo trades last. ──────────────────
 /** Higher priority: phone-heavy or multi-chair trades. Matched against the search term and primaryType. */
@@ -61,6 +57,14 @@ export const KNOWN_BRANDS: readonly RegExp[] = [
   /supercuts/i,
   /great clips/i,
   /first choice haircutters/i,
+  /lifemark/i,
+  /\bpt\s*health/i,
+  /physiomed/i,
+  /\bkinesio\b/i,
+  /\bpure\s*dental/i,
+  /\bmidas\b/i,
+  /\bbanfield\b/i,
+  /\bvca\b/i,
   /mr\.?\s*lube/i,
   /jiffy lube/i,
   /kal tire/i,
@@ -102,6 +106,7 @@ export interface FitPlaceInput {
   openingPeriods?: OpeningPeriod[] | null;
   rating?: number | null;
   reviewCount?: number | null;
+  /** Not scored: Google returns at most 10 photos for every business, so this says nothing (r112b). */
   photoCount?: number | null;
   primaryType?: string | null;
   /** Review objects from Places; only `publishTime` is read, for the recent-review signal. */
@@ -183,9 +188,12 @@ export function categoryTier(category: string, primaryType?: string | null): Cat
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
+/** Log-scale review points: FIT_REVIEW_LOG_BASE reviews → 0, FIT_DROP_CHAIN_REVIEWS → FIT_REVIEW_MAX. */
 function reviewPoints(n: number): number {
-  for (const band of FIT_REVIEW_POINTS) if (n >= band.min) return band.points;
-  return 0;
+  if (n < FIT_REVIEW_LOG_BASE) return 0;
+  return Math.round(
+    (FIT_REVIEW_MAX * Math.log(n / FIT_REVIEW_LOG_BASE)) / Math.log(FIT_DROP_CHAIN_REVIEWS / FIT_REVIEW_LOG_BASE),
+  );
 }
 
 // ── Scoring ──────────────────────────────────────────────────────────────────────────────────────
@@ -236,8 +244,9 @@ export function leadFit(p: FitPlaceInput, site?: FitSiteInput, now: Date = new D
     reasons.push(`${rating.toFixed(1)}★ rating`);
   }
 
-  if (recent >= FIT_PTS.recentReviewsMin) {
-    score += FIT_PTS.recentReviews;
+  const recentPts = Math.min(recent, FIT_PTS.recentMaxReviews) * FIT_PTS.recentPerReview;
+  if (recentPts > 0) {
+    score += recentPts;
     reasons.push(`${recent} review${recent === 1 ? "" : "s"} in the last ${FIT_PTS.recentReviewsDays} days`);
   }
 
@@ -246,20 +255,19 @@ export function leadFit(p: FitPlaceInput, site?: FitSiteInput, now: Date = new D
     reasons.push("staff or team named");
   }
 
-  if (hours && hours.openDays >= FIT_PTS.hoursLongDaysMin) {
-    score += FIT_PTS.hoursLongDays;
-    reasons.push(`open ${hours.openDays} days`);
-  } else if (hours && hours.weeklyHours >= FIT_PTS.hoursLongWeeklyMin) {
-    score += FIT_PTS.hoursLong;
-    reasons.push(`open ${Math.round(hours.weeklyHours)} hours a week`);
-  } else if (hours) {
-    reasons.push(`open ${hours.openDays} days`);
-  }
-
-  const photos = p.photoCount ?? 0;
-  if (photos >= FIT_PTS.photosMin) {
-    score += FIT_PTS.photos;
-    reasons.push(`${photos} photos`);
+  if (hours) {
+    if (hours.openDays >= 7) {
+      score += FIT_PTS.hoursSevenDays;
+      reasons.push("open 7 days");
+    } else if (hours.openDays >= 6) {
+      score += FIT_PTS.hoursSixDays;
+      reasons.push("open 6 days");
+    } else if (hours.weeklyHours >= FIT_PTS.hoursLongWeeklyMin) {
+      score += FIT_PTS.hoursLong;
+      reasons.push(`open ${Math.round(hours.weeklyHours)} hours a week`);
+    } else {
+      reasons.push(`open ${hours.openDays} days`);
+    }
   }
 
   const tier = categoryTier(p.category, p.primaryType);
