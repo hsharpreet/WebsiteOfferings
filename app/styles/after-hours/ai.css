@@ -284,7 +284,5 @@
   transition: box-shadow 0.3s ease-out;
 }
 .ah-msg.is-now .ah-msg-bubble {
-  box-shadow:
-    inset 3px 0 0 var(--ah-amber),
-    0 0 0 1px var(--ah-amber);
+  box-shadow: 0 0 0 2px var(--ah-amber);
 }
