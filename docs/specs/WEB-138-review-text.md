@@ -13,7 +13,7 @@
 - `/messaging` replay: replace the "planned, not sent yet" sample with the real template output.
 
 ## Steps
-- [ ] 1. Template + tests (name / no name, EN/FR, length, STOP line).
+- [x] 1. Template + tests (name / no name, EN/FR, length, STOP line).
 - [ ] 2. `googleReviewUrl` in the site type + admin field + validation + tests.
 - [ ] 3. Scheduler hook in the reminders run (once per booking, after end time, opted-in, not cancelled) + tests.
 - [ ] 4. Replay on /messaging uses the real template; remove "planned" label. Checks: tsc, lint, vitest, build.

@@ -44,10 +44,10 @@ kanban-plugin: basic
 
 
 ## Ready
-- [ ] WEB-138 After-visit review text: short template (name if known) with the shop's Google review link; per-shop review link setting; sent after the visit to opted-in clients. D-028 = A (owner 2026-12-08). Needs WEB-089 step 4 (real bookings) to send. — spec: docs/specs/WEB-138-review-text.md
 
 
 ## In Progress
+- [ ] WEB-138 After-visit review text: short template (name if known) with the shop's Google review link; per-shop review link setting; sent after the visit to opted-in clients. D-028 = A (owner 2026-12-08). Step 1 of 4 (template) done 2026-12-09. Needs WEB-089 step 4 (real bookings) to send. — spec: docs/specs/WEB-138-review-text.md
 
 
 - [ ] WEB-137 Better-fit leads: storefront, size and busy signals, drop home-based solo businesses (owner 7 Dec) — request: docs/requests/2026-12-07-1750-r112-better-fit-leads-antigravity.md — built 8 Dec (deepseek): 1083 tests; real Calgary dry run in docs/reports/2026-12-07-lead-fit-dry-run.md. r112b tuning done 8 Dec (deepseek, 1088 tests): more chains in KNOWN_BRANDS, photos point removed, tighter staff signal, log-scaled review/spread scores — request: docs/requests/2026-12-08-0150-r112b-fit-tuning-deepseek.md; owner to judge the list. **LIVE 2026-12-09** (deploy-live-20261209-1816).

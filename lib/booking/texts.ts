@@ -17,6 +17,21 @@ import { localToUtc } from "@/lib/time/local";
 export const BOOKING_TEXT_KINDS = ["confirmation", "change", "cancel", "reminder_24h", "reminder_2h"] as const;
 export type BookingTextKind = (typeof BOOKING_TEXT_KINDS)[number];
 
+/**
+ * After-visit review text (WEB-138). Kept out of `BOOKING_TEXT_KINDS`: those are appointment texts
+ * that always carry a manage link and always build; this one needs a review link and may be skipped.
+ */
+export type ReviewTextKind = "review";
+
+export interface ReviewTextContext {
+  shopName: string;
+  locale: Locale;
+  /** The shop's Google "write a review" link. Empty or missing means no review text. */
+  reviewUrl?: string;
+  /** Customer's first name, if known. */
+  firstName?: string;
+}
+
 export interface BookingTextContext {
   shopName: string;
   serviceName: string;
@@ -76,12 +91,35 @@ export function formatBookingWhen(date: string, startMin: number, timeZone: stri
   return `${day} at ${h12}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
+/** `null` when the shop has no review link. ES mirrors EN for now. */
+function buildReviewText({ shopName, locale, reviewUrl, firstName }: ReviewTextContext): string | null {
+  const link = reviewUrl?.trim();
+  if (!link) return null;
+  const head = `Bookfront for ${shopName}:`;
+  const name = firstName?.trim();
+
+  if (locale === "fr") {
+    const opening = name ? `Bonjour ${name}, on espère` : "On espère";
+    return `${head} ${opening} que votre visite s'est bien passée! Un petit avis Google nous aide beaucoup : ${link} Répondez STOP pour vous désabonner.`;
+  }
+
+  const opening = name ? `Hi ${name}, hope` : "Hope";
+  return `${head} ${opening} your visit went well! A quick Google review helps a lot: ${link} Reply STOP to opt out.`;
+}
+
 /**
  * Build one booking text.
  * English confirmation, 24 h reminder and cancel match the samples in `docs/19b-twilio-booking-number.md`
  * and `BOOKING_SMS_SAMPLES` in `lib/booking/sms-consent.ts`.
  */
-export function buildBookingText(kind: BookingTextKind, ctx: BookingTextContext): string {
+export function buildBookingText(kind: BookingTextKind, ctx: BookingTextContext): string;
+export function buildBookingText(kind: ReviewTextKind, ctx: ReviewTextContext): string | null;
+export function buildBookingText(
+  kind: BookingTextKind | ReviewTextKind,
+  input: BookingTextContext | ReviewTextContext,
+): string | null {
+  if (kind === "review") return buildReviewText(input as ReviewTextContext);
+  const ctx = input as BookingTextContext;
   const head = `Bookfront for ${ctx.shopName}:`;
   const { serviceName, durationMin, when, manageLink, locale, confirmed } = ctx;
 

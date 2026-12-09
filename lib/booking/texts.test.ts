@@ -91,6 +91,58 @@ describe("booking text wording and Twilio 19b sample match", () => {
   });
 });
 
+describe("after-visit review text (WEB-138)", () => {
+  const reviewUrl = "https://g.page/r/CdEfGhIjKlMnEBM/review";
+  const base = { shopName: "Northline Barbers", reviewUrl };
+
+  it("greets the customer by first name when known (EN and FR)", () => {
+    expect(buildBookingText("review", { ...base, locale: "en", firstName: "Sam" })).toBe(
+      `Bookfront for Northline Barbers: Hi Sam, hope your visit went well! A quick Google review helps a lot: ${reviewUrl} Reply STOP to opt out.`,
+    );
+    expect(buildBookingText("review", { ...base, locale: "fr", firstName: "Sam" })).toBe(
+      `Bookfront for Northline Barbers: Bonjour Sam, on espère que votre visite s'est bien passée! Un petit avis Google nous aide beaucoup : ${reviewUrl} Répondez STOP pour vous désabonner.`,
+    );
+  });
+
+  it("drops the greeting when the name is missing or blank (EN and FR)", () => {
+    for (const firstName of [undefined, "", "   "]) {
+      expect(buildBookingText("review", { ...base, locale: "en", firstName })).toBe(
+        `Bookfront for Northline Barbers: Hope your visit went well! A quick Google review helps a lot: ${reviewUrl} Reply STOP to opt out.`,
+      );
+      expect(buildBookingText("review", { ...base, locale: "fr", firstName })).toBe(
+        `Bookfront for Northline Barbers: On espère que votre visite s'est bien passée! Un petit avis Google nous aide beaucoup : ${reviewUrl} Répondez STOP pour vous désabonner.`,
+      );
+    }
+  });
+
+  it("builds no text without a review link", () => {
+    for (const locale of LOCALES) {
+      for (const url of [undefined, "", "   "]) {
+        expect(buildBookingText("review", { ...base, locale, reviewUrl: url, firstName: "Sam" })).toBeNull();
+      }
+    }
+  });
+
+  it("mirrors English for ES", () => {
+    expect(buildBookingText("review", { ...base, locale: "es", firstName: "Sam" })).toBe(
+      buildBookingText("review", { ...base, locale: "en", firstName: "Sam" }),
+    );
+  });
+
+  it("ends with the STOP line and fits in 2 GSM-7 segments", () => {
+    for (const locale of LOCALES) {
+      for (const firstName of ["Sam", undefined]) {
+        const body = buildBookingText("review", { ...base, locale, firstName }) ?? "";
+        expect(body).toMatch(locale === "fr" ? /Répondez STOP pour vous désabonner\.$/ : /Reply STOP to opt out\.$/);
+        const seg = smsSegments(body);
+        expect(seg.encoding, body).toBe("gsm7");
+        expect(seg.segments, body).toBeGreaterThan(0);
+        expect(seg.segments, body).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+});
+
 describe("smsSegments calculator", () => {
   it("counts GSM-7 single, multipart, extension characters, and UCS-2 accurately", () => {
     expect(smsSegments("")).toEqual({ encoding: "gsm7", units: 0, segments: 0 });

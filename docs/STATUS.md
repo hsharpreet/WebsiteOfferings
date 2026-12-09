@@ -1,6 +1,10 @@
 # Status
 
-**Next step:** `WEB-140` (Review) · check the home hero (flipping sign, dog) by eye at 1440, 1366 and 390 px, then deploy to TEST.
+**Next step:** WEB-138 · step 2: `googleReviewUrl` in the site type + admin field + validation + tests (`docs/specs/WEB-138-review-text.md`).
+
+**Run 122 (2026-12-09, unattended, Claude): J1, WEB-138 step 1.** `buildBookingText("review", …)` added in `lib/booking/texts.ts` (EN + FR, ES mirrors EN; `null` without a review link). Nothing sends it yet. tsc, lint, vitest (1120) pass. No deploy. Request: `docs/requests/2026-12-09-1930-j1-web138-review-template-claude.md`.
+
+**Earlier next step:** `WEB-140` (Review) · check the home hero (flipping sign, dog) by eye at 1440, 1366 and 390 px, then deploy to TEST.
 
 **Run 121 (2026-12-09, unattended, Claude): r115b re-check.** No code changes. tsc, lint, vitest (1115) pass. Screenshot check was blocked by permissions, so `WEB-140` still needs a look by eye.
 
