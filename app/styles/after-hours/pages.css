@@ -75,8 +75,14 @@
    lines and the next section show without scrolling on a 1366x768 laptop. Used by PageIntro,
    FlowIntro (portal-page-title), LegalDoc and /messaging (inner-title). */
 .ah {
-  --ah-t-page: clamp(1.625rem, 1.15rem + 1.3vw, 2.625rem);
-  --ah-t-sub: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
+  /* r115a: lighter scale. h1 30px phone to 44px desktop; section h2 about 28px; card titles 18 to 22px. */
+  --ah-t-page: clamp(1.875rem, 1.3rem + 1.6vw, 2.75rem);
+  --ah-t-sub: clamp(1.375rem, 1.2rem + 0.5vw, 1.75rem);
+  --ah-t-card: clamp(1.125rem, 1.05rem + 0.3vw, 1.375rem);
+  --ah-t-lead-inner: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --ah-t-body-inner: 1.0625rem;
+  --ah-section-y: clamp(56px, 2.5rem + 4vw, 96px);
+  --ah-grid-gap: clamp(24px, 2.6vw, 40px);
 }
 .ah h1.portal-page-title,
 .ah h1.inner-title {
@@ -112,8 +118,8 @@
 .ah .portal-page-lead {
   max-width: 62ch;
   margin: 0;
-  font-size: var(--ah-t-lead);
-  line-height: 1.4;
+  font-size: var(--ah-t-lead-inner);
+  line-height: 1.55;
   color: var(--ah-on-night-soft);
 }
 .ah .portal-flow-intro {
@@ -174,6 +180,126 @@
 .ah .demo-product p,
 .ah .demo-product li {
   overflow-wrap: break-word;
+}
+
+/* r115a: sleek, spacious inner pages. Content takes the header's inner width (same edges as the logo
+   and "Start my order"), no boxed 1120px pane, left-aligned. /pricing keeps its own :has(.pt) rules
+   (higher specificity), /request uses .intake-wrap and the home page uses .home-sec: all untouched. */
+.ah.bookfront-portal .portal-section.portal-spread:not(.ds-duo),
+.ah.bookfront-portal .portal-section.demo-page,
+.ah.bookfront-portal .portal-section.portal-flow-wrap {
+  max-width: calc(1560px + 2 * var(--ah-gutter));
+  padding: var(--ah-section-y) var(--ah-gutter);
+}
+.ah.bookfront-portal .portal-section.portal-flow-wrap {
+  padding-block: 0;
+}
+.ah .portal-section.portal-flow-wrap > .portal-flow,
+.ah .portal-included-wrap.portal-about-body {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+  padding-inline: 0;
+}
+.ah .portal-section.portal-flow-wrap .portal-flow::before {
+  display: none;
+}
+.ah .portal-section.portal-flow-wrap .portal-flow-block {
+  padding: var(--ah-section-y) 0;
+}
+.ah .portal-section.portal-flow-wrap .portal-flow-block + .portal-flow-block {
+  border-top: 1px solid var(--ah-rule-night);
+}
+.ah .portal-section.portal-flow-wrap:not(:has(.pt)) .portal-flow-intro {
+  padding-block: clamp(28px, 3vw, 48px);
+}
+/* Type: h2 about 28px, card titles 18 to 22px (one or two lines), body 17px at 1.6. */
+.ah main:not(:has(.pt)) .portal-section .section-title,
+.ah main:not(:has(.pt)) .portal-flow-title {
+  font-family: var(--ah-sans);
+  font-size: var(--ah-t-sub);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+  text-wrap: balance;
+}
+.ah main:not(:has(.pt)) .portal-list-pane .section-title,
+.ah main:not(:has(.pt)) .portal-form .section-title,
+.ah main:not(:has(.pt)) .portal-tile-title,
+.ah main:not(:has(.pt)) .wyg-card-title,
+.ah main:not(:has(.pt)) .wyg-step-title,
+.ah main:not(:has(.pt)) .portal-flow-sub {
+  font-family: var(--ah-sans);
+  font-size: var(--ah-t-card);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.ah main:not(:has(.pt)) .section-lead,
+.ah main:not(:has(.pt)) .portal-flow-lead,
+.ah main:not(:has(.pt)) .portal-tile-body,
+.ah main:not(:has(.pt)) .portal-list-pane p,
+.ah main:not(:has(.pt)) .portal-list-pane li,
+.ah main:not(:has(.pt)) .wyg-card p,
+.ah main:not(:has(.pt)) .wyg-card li,
+.ah main:not(:has(.pt)) .wyg-step p,
+.ah main:not(:has(.pt)) .support-card p,
+.ah main:not(:has(.pt)) .support-card li {
+  font-size: var(--ah-t-body-inner);
+  line-height: 1.6;
+  color: var(--ah-on-night-soft);
+}
+.ah main:not(:has(.pt)) .portal-spread .section-lead,
+.ah main:not(:has(.pt)) .portal-flow-lead {
+  max-width: 62ch;
+}
+/* Feature grids: 3 columns from 1100px, 2 from 720px, 1 below; roomy gaps. */
+.ah main:not(:has(.pt)) .portal-tile-grid,
+.ah main:not(:has(.pt)) .portal-flow .portal-tile-grid,
+.ah main:not(:has(.pt)) .wyg-plans,
+.ah main:not(:has(.pt)) .portal-spread .portal-two-up {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ah-grid-gap);
+}
+@media (min-width: 720px) {
+  .ah main:not(:has(.pt)) .portal-tile-grid,
+  .ah main:not(:has(.pt)) .portal-flow .portal-tile-grid,
+  .ah main:not(:has(.pt)) .wyg-plans,
+  .ah main:not(:has(.pt)) .portal-spread .portal-two-up {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .ah main:not(:has(.pt)) .portal-tile-grid,
+  .ah main:not(:has(.pt)) .portal-flow .portal-tile-grid,
+  .ah main:not(:has(.pt)) .wyg-plans,
+  .ah main:not(:has(.pt)) .portal-spread .portal-two-up.portal-three-up {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.ah main:not(:has(.pt)) .portal-flow .portal-tile {
+  grid-template-columns: 2.375rem minmax(0, 1fr);
+  column-gap: 1rem;
+}
+.ah main:not(:has(.pt)) .portal-flow .portal-tile > .portal-tile-icon {
+  width: 2.375rem;
+  height: 2.375rem;
+  align-self: start;
+}
+/* Chips and pills: smaller and left-aligned. */
+.ah main:not(:has(.pt)) .portal-custom-points {
+  justify-content: flex-start;
+  gap: 0.625rem;
+}
+.ah main:not(:has(.pt)) .portal-custom-points li {
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.3rem 0.8rem;
 }
 
 /* Sharp corners and the after-hours type on the shared button/select primitives. */

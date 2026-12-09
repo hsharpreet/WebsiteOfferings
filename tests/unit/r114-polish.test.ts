@@ -51,7 +51,7 @@ describe("r114: inner page headings share one class", () => {
     const r = rule(pagesCss, ".ah h1.portal-page-title,\n.ah h1.inner-title");
     expect(r).toMatch(/font-size:\s*var\(--ah-t-page\)/);
     expect(r).toMatch(/text-align:\s*left/);
-    expect(pagesCss).toMatch(/--ah-t-page:\s*clamp\(1\.625rem/);
+    expect(pagesCss).toMatch(/--ah-t-page:\s*clamp\(1\.875rem/);
     // the pricing override uses the same variable instead of its own 4.5rem
     expect(pricingCss).not.toMatch(/font-size:\s*clamp\(2\.5rem, 1rem \+ 5vw, 4\.5rem\)/);
     expect(pricingCss).toMatch(/portal-page-title[^}]*font-size:\s*var\(--ah-t-page\)/);
@@ -102,6 +102,35 @@ describe("r114b: AI heading and intro box", () => {
 
   it("About and Demos intros go through PageIntro", () => {
     for (const f of ["AboutView", "DemosView"]) expect(read(`components/portal/${f}.tsx`)).toContain("PageIntro");
+  });
+});
+
+describe("r115a: sleek, spacious inner pages", () => {
+  it("defines the lighter type scale and spacing variables", () => {
+    expect(pagesCss).toMatch(/--ah-t-card:\s*clamp\(1\.125rem/);
+    expect(pagesCss).toMatch(/--ah-t-lead-inner:\s*clamp\(1\.0625rem/);
+    expect(pagesCss).toMatch(/--ah-section-y:\s*clamp\(56px[^;]*96px\)/);
+    expect(pagesCss).toMatch(/--ah-grid-gap:\s*clamp\(24px[^;]*40px\)/);
+  });
+
+  it("inner sections use the header's inner width, not the 1120px pane", () => {
+    const r = rule(
+      pagesCss,
+      ".ah.bookfront-portal .portal-section.portal-spread:not(.ds-duo),\n.ah.bookfront-portal .portal-section.demo-page,\n.ah.bookfront-portal .portal-section.portal-flow-wrap",
+    );
+    expect(r).toMatch(/max-width:\s*calc\(1560px \+ 2 \* var\(--ah-gutter\)\)/);
+    expect(r).toMatch(/var\(--ah-gutter\)/);
+  });
+
+  it("feature grids go 1, 2 (720px), 3 (1100px) columns and never touch /pricing", () => {
+    expect(pagesCss).toMatch(/@media \(min-width: 720px\)/);
+    expect(pagesCss).toMatch(/@media \(min-width: 1100px\)/);
+    expect(pagesCss).toContain("main:not(:has(.pt)) .portal-tile-grid");
+  });
+
+  it("card titles use the card size and body is 17px at 1.6", () => {
+    expect(pagesCss).toMatch(/\.portal-tile-title[^{]*\{[^}]*font-size:\s*var\(--ah-t-card\)/);
+    expect(pagesCss).toMatch(/font-size:\s*var\(--ah-t-body-inner\);\s*line-height:\s*1\.6/);
   });
 });
 

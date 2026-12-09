@@ -6,10 +6,20 @@
 - Do NOT change: home page (`/`), `/pricing` layout, `/request` (order window), prices, text content, EN/FR wording.
 
 ## Steps
-- [ ] 1. Shared inner-page layout: content width = the header's inner width (same left/right edges as the logo and "Start my order"), no centred boxed pane/background card around page intros or sections; left-aligned. Apply via the shared wrapper/classes used by /services, /what-you-get, /about (Contact us), /support, /demos, /ai-receptionist, /messaging, /offer, legal pages.
-- [ ] 2. Lighter type scale for inner pages (CSS variables in `app/styles/after-hours/`): h1 ≈ 40–44px desktop / 30px phone; section h2 ≈ 28px; card/feature titles ≈ 20–22px (one or two lines, never 3+); lead text ≈ 19–20px; body 16–17px, line-height 1.6; muted colour for secondary text. Chips/pills smaller (14px) and left-aligned.
-- [ ] 3. More space: section padding ~96px desktop / 56px phone; grid gaps 32–40px; feature grids 3 columns ≥1100px, 2 ≥720px, 1 below; icons 36–40px aligned with the title.
-- [ ] 4. Tests: update/extend unit tests that assert classes/variables (e.g. `tests/unit/r114-polish.test.ts`) so they match. `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build`. Tick steps; `## Result` with before/after sizes.
+- [x] 1. Shared inner-page layout: content width = the header's inner width (same left/right edges as the logo and "Start my order"), no centred boxed pane/background card around page intros or sections; left-aligned. Apply via the shared wrapper/classes used by /services, /what-you-get, /about (Contact us), /support, /demos, /ai-receptionist, /messaging, /offer, legal pages.
+- [x] 2. Lighter type scale for inner pages (CSS variables in `app/styles/after-hours/`): h1 ≈ 40–44px desktop / 30px phone; section h2 ≈ 28px; card/feature titles ≈ 20–22px (one or two lines, never 3+); lead text ≈ 19–20px; body 16–17px, line-height 1.6; muted colour for secondary text. Chips/pills smaller (14px) and left-aligned.
+- [x] 3. More space: section padding ~96px desktop / 56px phone; grid gaps 32–40px; feature grids 3 columns ≥1100px, 2 ≥720px, 1 below; icons 36–40px aligned with the title.
+- [x] 4. Tests: update/extend unit tests that assert classes/variables (e.g. `tests/unit/r114-polish.test.ts`) so they match. `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build`. Tick steps; `## Result` with before/after sizes.
 
 ## Rules
 - Keep it to CSS + the shared layout components; no copy changes. EN+FR unaffected. No deploy. Budget: stop and write Result if you near the $2 cap; unticked steps continue next run.
+
+## Result
+All 4 steps done in CSS only (`app/styles/after-hours/pages.css`, plus `tests/unit/r114-polish.test.ts`). No copy, EN/FR, price or component changes. No deploy.
+
+- Width: /services, /what-you-get, /about, /support, /demos sections now `max-width: calc(1560px + 2*gutter)` with the header gutter, so edges match the logo and "Start my order". The boxed flow panel and the About body pane are flattened (transparent, no border/shadow); blocks separated by thin rules like /pricing.
+- Type, before → after (1440 px): h1 ~37px → 44px (phone 26 → 30px); section h2 up to 26px → 28px (`.section-title` was up to 41px); card/tile/step titles 17px or up to 41px (`.section-title` in cards) → 22px, balanced; lead up to 23px → 20px; body 14–15px → 17px at 1.6; chips 13.6px → 14px, left-aligned.
+- Space: section padding 96px desktop / 56px phone; grid gap 24–40px; grids 1 / 2 (720px) / 3 (1100px) columns; tile icons 38px aligned to the title.
+- Safety: type and grid rules are prefixed `.ah main:not(:has(.pt))` so /pricing is unchanged; /request (`.intake-wrap`), home (`.home-sec`) and demo-shop (`.ds-duo`, `.ds-appt-wrap`) are not matched. Note: `--ah-t-page` (shared h1 size) rose slightly, so the /pricing and /ai-receptionist h1 also grow from ~37px to ~44px max; owner can say if /pricing should keep the old size.
+- Checks: `tsc --noEmit` clean, `npm run lint` clean, `vitest run` 1108 passed (101 files), `npm run build` green.
+- Left: no browser screenshots (no Playwright run), so the visual result is unverified at 1440/1366/390 px. Legal pages, /offer and /messaging got only the shared h1 change (they already used a wide layout). Notion: Build Updates Log entry added; Live Status page not refreshed.
