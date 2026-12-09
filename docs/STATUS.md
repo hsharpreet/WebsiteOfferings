@@ -2,6 +2,8 @@
 
 **Next step:** `WEB-140` (Review) · check the home hero (flipping sign, dog) by eye at 1440, 1366 and 390 px, then deploy to TEST.
 
+**Run 121 (2026-12-09, unattended, Claude): r115b re-check.** No code changes. tsc, lint, vitest (1115) pass. Screenshot check was blocked by permissions, so `WEB-140` still needs a look by eye.
+
 **Run 120 (2026-12-09, unattended, Claude): r115b home hero.** The shop sign flips Closed/Open (Ouvert/Fermé) every 4 s, and an SVG dog walks in, eats from the DOG bowl, wags and leaves (14 s loop, pauses off-screen, still with reduced motion). tsc, lint, vitest (1115), build pass. Not seen in a browser. No deploy. Request: `docs/requests/2026-12-09-1835-r115b-hero-sign-and-dog-claude.md`.
 
 **Earlier next step:** `WEB-139` (Review) · check r115a by eye at 1440, 1366 and 390 px on test: /services, /what-you-get, /about, /support, /demos, and /pricing (should look as before).

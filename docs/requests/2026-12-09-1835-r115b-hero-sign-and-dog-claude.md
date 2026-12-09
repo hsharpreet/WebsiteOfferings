@@ -28,3 +28,9 @@ Built (`WEB-140`, Review). Step 2 stays unticked only because nobody has seen it
 **Not checked:** the look and motion at 1440, 1366 and 390 px. Browser tools need approval, which this session can't give. (A local server start on port 3115 also failed: the port was already in use.)
 
 **Left:** check by eye at those three widths, then deploy to TEST. No deploy done.
+
+## Result: second run (2026-12-09, unattended, Claude)
+- No code changes; the work above was already in place.
+- Re-checked: `npx tsc --noEmit`, `npm run lint`, `npx vitest run` (1115 passed). Build not re-run.
+- Tried a Playwright screenshot script at 1440, 1366 and 390 px; it was auto-denied (needs approval). The local server started for it was stopped.
+- Left: look at the hero at those three widths (`npm run dev`), then deploy to TEST. `WEB-140` stays in Review.
