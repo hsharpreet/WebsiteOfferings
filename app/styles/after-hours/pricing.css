@@ -12,6 +12,9 @@
   max-width: none;
   padding: 0;
   background: var(--ah-night);
+  /* r115a leaves /pricing alone: it keeps the heading sizes it had before the inner-page rescale. */
+  --ah-t-page: clamp(1.625rem, 1.15rem + 1.3vw, 2.625rem);
+  --ah-t-sub: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
 }
 .ah .portal-section.portal-flow-wrap:has(.pt) > .portal-flow {
   background: transparent;

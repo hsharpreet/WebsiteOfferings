@@ -116,10 +116,17 @@ describe("r115a: sleek, spacious inner pages", () => {
   it("inner sections use the header's inner width, not the 1120px pane", () => {
     const r = rule(
       pagesCss,
-      ".ah.bookfront-portal .portal-section.portal-spread:not(.ds-duo),\n.ah.bookfront-portal .portal-section.demo-page,\n.ah.bookfront-portal .portal-section.portal-flow-wrap",
+      ".ah.bookfront-portal .portal-section.portal-spread:not(.ds-duo),\n.ah.bookfront-portal .portal-section.demo-page,\n.ah.bookfront-portal .portal-section.portal-flow-wrap:not(:has(.pt))",
     );
     expect(r).toMatch(/max-width:\s*calc\(1560px \+ 2 \* var\(--ah-gutter\)\)/);
     expect(r).toMatch(/var\(--ah-gutter\)/);
+  });
+
+  it("/pricing keeps its earlier heading sizes and skips the new wrapper rules", () => {
+    const r = rule(pricingCss, ".ah.bookfront-portal .portal-section.portal-flow-wrap:has(.pt)");
+    expect(r).toMatch(/--ah-t-page:\s*clamp\(1\.625rem/);
+    expect(r).toMatch(/--ah-t-sub:\s*clamp\(1\.25rem/);
+    expect(pagesCss).not.toMatch(/portal-flow-wrap (> )?\.portal-flow/);
   });
 
   it("feature grids go 1, 2 (720px), 3 (1100px) columns and never touch /pricing", () => {

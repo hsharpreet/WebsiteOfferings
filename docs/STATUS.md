@@ -1,6 +1,10 @@
 # Status
 
-**Next step:** `WEB-134` (Review) · r114 polish is built but never seen in a browser: HQ checks home, /demos, /about, /support, /ai-receptionist, /messaging at 1440, 1366 and 390 px on test (sticky header over the amber offer line, hero line breaks, demos card headings), then deploys to TEST only.
+**Next step:** `WEB-139` (Review) · check r115a by eye at 1440, 1366 and 390 px on test: /services, /what-you-get, /about, /support, /demos, and /pricing (should look as before).
+
+**Run 119 (2026-12-09, unattended, Claude): r115a follow-up.** The request had already been built in run 118. Fixed style leaks into /pricing: its h1/h2 keep their earlier sizes (`pricing.css`) and the new wrapper rules now skip it (`pages.css`). `vitest` 1109 passed, lint, tsc, build green. Browser check blocked (Playwright tools need approval). No deploy.
+
+**Earlier next step:** `WEB-134` (Review) · r114 polish is built but never seen in a browser: HQ checks home, /demos, /about, /support, /ai-receptionist, /messaging at 1440, 1366 and 390 px on test (sticky header over the amber offer line, hero line breaks, demos card headings), then deploys to TEST only.
 
 **Run 118 (2026-12-09, unattended, Claude): r115a sleek, spacious inner pages.** CSS only, in `app/styles/after-hours/pages.css`: /services, /what-you-get, /about (Contact), /support, /demos now use the header's inner width (no 1120px pane, no boxed flow panel), lighter type (h1 30→44px, h2 22→28px, card titles 18→22px, lead 17→20px, body 17px/1.6), 96px/56px section padding, 24–40px grid gaps, 3/2/1 columns at 1100/720px, small left-aligned chips. Home, /pricing, /request untouched (rules guarded by `main:not(:has(.pt))`, higher-specificity pricing rules kept). Legal/offer/messaging get the type scale via the shared h1 only. +4 tests. tsc, lint, vitest (1108), build green. **Not seen in a browser** (Playwright/server not run); HQ please check 1440/1366/390 px. No deploy. Notion: Build Updates Log entry added; Live Status not refreshed. Request: `docs/requests/2026-12-09-1830-r115a-sleek-inner-pages-claude.md`.
 

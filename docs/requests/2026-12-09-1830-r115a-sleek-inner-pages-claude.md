@@ -23,3 +23,10 @@ All 4 steps done in CSS only (`app/styles/after-hours/pages.css`, plus `tests/un
 - Safety: type and grid rules are prefixed `.ah main:not(:has(.pt))` so /pricing is unchanged; /request (`.intake-wrap`), home (`.home-sec`) and demo-shop (`.ds-duo`, `.ds-appt-wrap`) are not matched. Note: `--ah-t-page` (shared h1 size) rose slightly, so the /pricing and /ai-receptionist h1 also grow from ~37px to ~44px max; owner can say if /pricing should keep the old size.
 - Checks: `tsc --noEmit` clean, `npm run lint` clean, `vitest run` 1108 passed (101 files), `npm run build` green.
 - Left: no browser screenshots (no Playwright run), so the visual result is unverified at 1440/1366/390 px. Legal pages, /offer and /messaging got only the shared h1 change (they already used a wide layout). Notion: Build Updates Log entry added; Live Status page not refreshed.
+
+## Result (run 119, follow-up)
+The work above was already in place, so this run checked it and fixed what it found.
+- Fixed: /pricing was picking up some of the new styles. It keeps its earlier h1 and h2 sizes again (`app/styles/after-hours/pricing.css`), and the new wrapper rules skip it (`pages.css`). This replaces the "/pricing h1 also grows" note above.
+- Test added in `tests/unit/r114-polish.test.ts`; board card WEB-139 added to Review.
+- Checks: `vitest run` 1109 passed (101 files), `npm run lint`, `npx tsc --noEmit`, `npm run build` all passed.
+- Left: visual check at 1440 / 1366 / 390 px (the Playwright tools needed approval, so nothing was viewed). Legal pages, /offer and /messaging body text and spacing were not rescaled. No deploy.

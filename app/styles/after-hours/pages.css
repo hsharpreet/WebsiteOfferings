@@ -187,14 +187,14 @@
    (higher specificity), /request uses .intake-wrap and the home page uses .home-sec: all untouched. */
 .ah.bookfront-portal .portal-section.portal-spread:not(.ds-duo),
 .ah.bookfront-portal .portal-section.demo-page,
-.ah.bookfront-portal .portal-section.portal-flow-wrap {
+.ah.bookfront-portal .portal-section.portal-flow-wrap:not(:has(.pt)) {
   max-width: calc(1560px + 2 * var(--ah-gutter));
   padding: var(--ah-section-y) var(--ah-gutter);
 }
-.ah.bookfront-portal .portal-section.portal-flow-wrap {
+.ah.bookfront-portal .portal-section.portal-flow-wrap:not(:has(.pt)) {
   padding-block: 0;
 }
-.ah .portal-section.portal-flow-wrap > .portal-flow,
+.ah .portal-section.portal-flow-wrap:not(:has(.pt)) > .portal-flow,
 .ah .portal-included-wrap.portal-about-body {
   background: transparent;
   border: 0;
@@ -204,13 +204,13 @@
   overflow: visible;
   padding-inline: 0;
 }
-.ah .portal-section.portal-flow-wrap .portal-flow::before {
+.ah .portal-section.portal-flow-wrap:not(:has(.pt)) .portal-flow::before {
   display: none;
 }
-.ah .portal-section.portal-flow-wrap .portal-flow-block {
+.ah .portal-section.portal-flow-wrap:not(:has(.pt)) .portal-flow-block {
   padding: var(--ah-section-y) 0;
 }
-.ah .portal-section.portal-flow-wrap .portal-flow-block + .portal-flow-block {
+.ah .portal-section.portal-flow-wrap:not(:has(.pt)) .portal-flow-block + .portal-flow-block {
   border-top: 1px solid var(--ah-rule-night);
 }
 .ah .portal-section.portal-flow-wrap:not(:has(.pt)) .portal-flow-intro {
