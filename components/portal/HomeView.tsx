@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { HeroDog } from "@/components/after-hours/HeroDog";
+import { HeroSign } from "@/components/after-hours/HeroSign";
 import { Lamp } from "@/components/after-hours/Lamp";
 import { Peeker } from "@/components/after-hours/Peeker";
 import { AddonIcon } from "@/components/portal/AddonIcon";
@@ -77,12 +79,11 @@ export function HomeView({ now }: { now?: number }) {
           <p className="ah-soft ah-small">{h.trust(PRICING.standardDaysMin, PRICING.standardDaysMax)}</p>
         </div>
         <figure className="ah-hero-show">
-          <p className="ah-sign" aria-hidden="true">
-            {a.sign}
-          </p>
+          <HeroSign closed={a.sign} open={a.signOpen} />
           <div className="ah-window ah-switch-on" data-lean="hero">
             <Link className="ah-glass" href="/s/paws-pantry" aria-label={a.demoCaption("Paws & Pantry")}>
               <span className="ah-shot" aria-hidden="true" style={{ backgroundImage: "url(/portal/paws-pantry.svg)" }} />
+              <HeroDog />
             </Link>
           </div>
           <div className="ah-sill" />

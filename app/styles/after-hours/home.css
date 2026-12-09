@@ -41,6 +41,10 @@
   .ah-hero .ah-window > .ah-glass .ah-shot {
     aspect-ratio: 390 / 520;
   }
+  /* Phones crop the sides: keep the right of the picture, where the bowl and dog are. */
+  .ah-hero .ah-window > .ah-glass .ah-shot {
+    background-position: right center;
+  }
 }
 .ah-sill {
   height: clamp(8px, 1vw, 14px);
@@ -99,10 +103,8 @@
   top: 22px;
   width: clamp(96px, 9vw, 150px);
   transform-origin: 50% -18px;
-  background: var(--ah-amber);
+  perspective: 600px;
   color: var(--ah-night);
-  border-radius: 3px;
-  padding: 8px 10px 10px;
   text-align: center;
   font-weight: 800;
   font-size: var(--ah-t-lead);
@@ -119,6 +121,125 @@
   background: var(--ah-paper);
   clip-path: polygon(0 100%, 49% 0, 51% 0, 100% 100%, 97% 100%, 50% 10%, 3% 100%);
 }
+/* Two-sided card: "Closed" in front, "Open" behind. Both share one cell, so the size holds. */
+.ah-sign-card {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 500ms ease-out;
+}
+.ah-sign-card[data-open="true"] {
+  transform: rotateY(180deg);
+}
+.ah-sign-face {
+  grid-area: 1 / 1;
+  background: var(--ah-amber);
+  border-radius: 3px;
+  padding: 8px 10px 10px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.ah-sign-back {
+  transform: rotateY(180deg);
+}
+
+/* ---------------- the shop dog (r115b) ----------------
+   One 14 s loop: walk in 0-21%, eat 21-43%, wag 43-57%, walk off 57-82%, gone until 100%.
+   Transforms and opacity only. */
+.ah-window > .ah-glass .ah-dog {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ah-dog-sitting {
+  display: none;
+}
+.ah-dog-walker {
+  animation: ah-dog-walk 14s linear infinite both;
+}
+.ah-dog-leg-a {
+  animation: ah-dog-step-a 14s ease-in-out infinite;
+}
+.ah-dog-leg-b {
+  animation: ah-dog-step-b 14s ease-in-out infinite;
+}
+.ah-dog-head {
+  animation: ah-dog-eat 14s ease-in-out infinite;
+}
+.ah-dog-tail {
+  animation: ah-dog-wag 14s ease-in-out infinite;
+}
+.ah-kibble-1 {
+  animation: ah-kibble-1 14s linear infinite;
+}
+.ah-kibble-2 {
+  animation: ah-kibble-2 14s linear infinite;
+}
+.ah-kibble-3 {
+  animation: ah-kibble-3 14s linear infinite;
+}
+.ah-dog[data-paused="true"] * {
+  animation-play-state: paused;
+}
+@keyframes ah-dog-walk {
+  0% { transform: translate(200px, 0); }
+  21%, 57% { transform: translate(0, 0); }
+  62% { transform: translate(-60px, 24px); }
+  82%, 100% { transform: translate(-860px, 24px); }
+}
+@keyframes ah-dog-step-a {
+  0%, 7%, 14%, 21%, 57%, 64%, 71%, 78%, 85%, 100% { transform: rotate(0); }
+  3.5%, 17.5%, 60.5%, 74.5% { transform: rotate(22deg); }
+  10.5%, 67.5%, 81.5% { transform: rotate(-22deg); }
+}
+@keyframes ah-dog-step-b {
+  0%, 7%, 14%, 21%, 57%, 64%, 71%, 78%, 85%, 100% { transform: rotate(0); }
+  3.5%, 17.5%, 60.5%, 74.5% { transform: rotate(-22deg); }
+  10.5%, 67.5%, 81.5% { transform: rotate(22deg); }
+}
+@keyframes ah-dog-eat {
+  0%, 21%, 44%, 100% { transform: rotate(0); }
+  24%, 30%, 36%, 42% { transform: rotate(-28deg); }
+  27%, 33%, 39% { transform: rotate(-16deg); }
+}
+@keyframes ah-dog-wag {
+  0%, 43%, 57%, 100% { transform: rotate(0); }
+  45%, 49%, 53% { transform: rotate(28deg); }
+  47%, 51%, 55% { transform: rotate(-18deg); }
+}
+/* One piece goes per bite; all are back once the dog has left. */
+@keyframes ah-kibble-1 {
+  0%, 26.9% { opacity: 1; }
+  27%, 90% { opacity: 0; }
+  95%, 100% { opacity: 1; }
+}
+@keyframes ah-kibble-2 {
+  0%, 32.9% { opacity: 1; }
+  33%, 90% { opacity: 0; }
+  95%, 100% { opacity: 1; }
+}
+@keyframes ah-kibble-3 {
+  0%, 38.9% { opacity: 1; }
+  39%, 90% { opacity: 0; }
+  95%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ah-sign-card {
+    transition: none;
+    transform: none;
+  }
+  .ah-dog-walker {
+    display: none;
+  }
+  .ah-dog-sitting {
+    display: inline;
+  }
+  .ah-dog * {
+    animation: none;
+  }
+}
+
 /* The window's light comes on: a dark pane over the picture flickers away. */
 .ah-switch-on > .ah-glass::after {
   content: "";

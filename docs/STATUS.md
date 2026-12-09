@@ -1,6 +1,10 @@
 # Status
 
-**Next step:** `WEB-139` (Review) · check r115a by eye at 1440, 1366 and 390 px on test: /services, /what-you-get, /about, /support, /demos, and /pricing (should look as before).
+**Next step:** `WEB-140` (Review) · check the home hero (flipping sign, dog) by eye at 1440, 1366 and 390 px, then deploy to TEST.
+
+**Run 120 (2026-12-09, unattended, Claude): r115b home hero.** The shop sign flips Closed/Open (Ouvert/Fermé) every 4 s, and an SVG dog walks in, eats from the DOG bowl, wags and leaves (14 s loop, pauses off-screen, still with reduced motion). tsc, lint, vitest (1115), build pass. Not seen in a browser. No deploy. Request: `docs/requests/2026-12-09-1835-r115b-hero-sign-and-dog-claude.md`.
+
+**Earlier next step:** `WEB-139` (Review) · check r115a by eye at 1440, 1366 and 390 px on test: /services, /what-you-get, /about, /support, /demos, and /pricing (should look as before).
 
 **Run 119 (2026-12-09, unattended, Claude): r115a follow-up.** The request had already been built in run 118. Fixed style leaks into /pricing: its h1/h2 keep their earlier sizes (`pricing.css`) and the new wrapper rules now skip it (`pages.css`). `vitest` 1109 passed, lint, tsc, build green. Browser check blocked (Playwright tools need approval). No deploy.
 
