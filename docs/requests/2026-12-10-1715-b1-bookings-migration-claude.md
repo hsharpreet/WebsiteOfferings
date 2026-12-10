@@ -1,0 +1,10 @@
+# B1 · WEB-089 step 4a: bookings table migration (SQL only, not applied)
+- From: owner via Telegram 2026-12-10 (Tg 1892): "Let's go ahead and apply all of the points 1 to 4" — point 4 = the bookings database step, so booking texts (888) and the review text can really send. Spec: `docs/specs/WEB-089-inhouse-booking.md` step 4. Small job (owner pacing: $2 cap, one job per hour).
+- Context: `lib/booking/save.ts` defines `BookingRecord` and `BookingRepo` (shop by `slug`, `staffId`/`serviceId` strings from the JSON site config, `token`, `key`, status booked/confirmed/cancelled, `remindersSent`). The old `appointments` table in `0001_init.sql` uses tenant/staff uuids and does not fit the JSON-site model. 0013 is the reserved number.
+
+## Steps
+- [ ] 1. Write `supabase/migrations/0013_inhouse_booking.sql`: table `bookings` matching `BookingRecord` (slug text, staff_id text, service_id text, date, start/end as `tstzrange` or start_min/end_min + date with a generated `during` range in UTC, buffer included, client name/phone (E.164)/email, text-consent flag + consent time, token unique, idempotency `key` unique per slug, status check, reminders_sent text[], created/updated/confirmed/cancelled timestamps). Double booking impossible: `exclude using gist (slug with =, staff_id with =, during with &&) where (status <> 'cancelled')` (needs `btree_gist`). RLS on, no anon/authenticated policies (server uses the service role only). Indexes for token, (slug, date), phone. Idempotent (`if not exists`).
+- [ ] 2. Add `tests/unit/migration-0013.test.ts` that reads the SQL and asserts: RLS enabled, exclusion constraint present, unique token, no policy granting anon. Write `docs/runbooks/apply-0013.md`: exact apply command for HQ (`psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f ...`), a pre-check query, a rollback (`drop table bookings` only if empty), and the two-insert double-booking check SQL. `npx tsc --noEmit`, `npm run lint`, `npx vitest run`. Tick; `## Result`.
+
+## Rules
+- Do NOT apply the migration or connect to any database. No deploy. Only the migration, the test, the runbook and this file. Stop and write Result if near the $2 cap.
