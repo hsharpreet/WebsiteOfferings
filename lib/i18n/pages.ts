@@ -325,9 +325,6 @@ const en = {
       pause: "Pause",
       replay: "Replay",
       steps: ["Right after booking", "The day before", "Two hours before", "After the visit"],
-      reviewBody: (shop: string, link: string) =>
-        `Bookfront for ${shop}: Hope you enjoyed your visit at ${shop}. Would you leave us a review? ${link} Reply STOP to opt out.`,
-      reviewNote: "Review request: planned, not sent yet.",
       reduced: "Motion is reduced on your device, so all four texts are shown at once.",
       seeLink: "See how the texts work",
     },
@@ -871,9 +868,6 @@ const fr: PagesCopy = {
       pause: "Pause",
       replay: "Rejouer",
       steps: ["Tout de suite après la réservation", "La veille", "Deux heures avant", "Après la visite"],
-      reviewBody: (shop: string, link: string) =>
-        `Bookfront for ${shop}: J'espère que votre visite chez ${shop} vous a plu. Pourriez-vous nous laisser un avis? ${link} Répondez STOP pour vous désabonner.`,
-      reviewNote: "Demande d'avis : prévue, pas encore envoyée.",
       reduced: "Le mouvement est réduit sur votre appareil, alors les quatre textos sont affichés en même temps.",
       seeLink: "Voir comment fonctionnent les textos",
     },
@@ -1416,9 +1410,6 @@ const es: PagesCopy = {
       pause: "Pause",
       replay: "Replay",
       steps: ["Right after booking", "The day before", "Two hours before", "After the visit"],
-      reviewBody: (shop: string, link: string) =>
-        `Bookfront for ${shop}: Hope you enjoyed your visit at ${shop}. Would you leave us a review? ${link} Reply STOP to opt out.`,
-      reviewNote: "Review request: planned, not sent yet.",
       reduced: "Motion is reduced on your device, so all four texts are shown at once.",
       seeLink: "See how the texts work",
     },

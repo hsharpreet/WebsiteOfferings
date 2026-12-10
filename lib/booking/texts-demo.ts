@@ -2,15 +2,15 @@ import { buildBookingText, formatBookingWhen } from "@/lib/booking/texts";
 import type { Locale } from "@/lib/i18n/types";
 
 /**
- * The four sample texts shown in "How the texts work" (r114). The first three are produced by
- * the same `buildBookingText` the real sender uses, so the demo can never drift from what a
- * customer gets. The review request has no template in lib/booking/texts.ts yet: it is demo-only
- * wording, flagged in the UI as "not sent yet".
+ * The four sample texts shown in "How the texts work" (r114). All four are produced by the same
+ * `buildBookingText` the real sender uses, so the demo can never drift from the real wording.
+ * The review link is made up, in the shape of a Google "write a review" link.
  */
 export const TEXTS_DEMO = {
   shopName: "Northline Barber Co.",
+  firstName: "Sam",
   link: "bookfront.ca/m/x7k2p",
-  reviewLink: "bookfront.ca/r/x7k2p",
+  reviewLink: "https://g.page/r/northline-demo/review",
   date: "2026-12-12",
   startMin: 14 * 60,
   timeZone: "America/Edmonton",
@@ -23,10 +23,7 @@ export interface DemoText {
   body: string;
 }
 
-export function demoTexts(
-  locale: Locale,
-  reviewBody: (shop: string, link: string) => string,
-): DemoText[] {
+export function demoTexts(locale: Locale): DemoText[] {
   const ctx = {
     shopName: TEXTS_DEMO.shopName,
     serviceName: SERVICE[locale],
@@ -40,6 +37,15 @@ export function demoTexts(
     { kind: "confirmation", body: buildBookingText("confirmation", ctx) },
     { kind: "reminder_24h", body: buildBookingText("reminder_24h", ctx) },
     { kind: "reminder_2h", body: buildBookingText("reminder_2h", ctx) },
-    { kind: "review", body: reviewBody(TEXTS_DEMO.shopName, TEXTS_DEMO.reviewLink) },
+    {
+      kind: "review",
+      // Never null here: the demo always has a review link.
+      body: buildBookingText("review", {
+        shopName: TEXTS_DEMO.shopName,
+        firstName: TEXTS_DEMO.firstName,
+        reviewUrl: TEXTS_DEMO.reviewLink,
+        locale,
+      })!,
+    },
   ];
 }

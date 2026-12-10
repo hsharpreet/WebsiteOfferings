@@ -7,12 +7,12 @@ import { useLocale, usePagesCopy } from "@/lib/i18n/context";
 /**
  * "How the texts work": the four texts a client gets, shown as phone bubbles that appear one by
  * one (same night slip as the AI receptionist transcript). Autoplays in view, loops after 5 s,
- * static list with reduced motion. The wording of the first three comes from lib/booking/texts.ts.
+ * static list with reduced motion. The wording comes from lib/booking/texts.ts.
  */
 export function TextsReplay({ id = "how-texts-work" }: { id?: string }) {
   const { locale } = useLocale();
   const t = usePagesCopy().ai.textsReplay;
-  const texts = demoTexts(locale, t.reviewBody);
+  const texts = demoTexts(locale);
   const { ref, shown, armed, playing, reduced, toggle } = useAutoReplay(texts.length, { stepMs: 2200 });
 
   return (
@@ -40,7 +40,6 @@ export function TextsReplay({ id = "how-texts-work" }: { id?: string }) {
               >
                 <span className="ah-msg-label">{t.steps[i]}</span>
                 <p className="ah-msg-bubble">{m.body}</p>
-                {m.kind === "review" && <span className="ah-msg-note">{t.reviewNote}</span>}
               </li>
             ))}
           </ol>

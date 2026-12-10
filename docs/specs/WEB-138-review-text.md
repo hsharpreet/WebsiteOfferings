@@ -16,7 +16,7 @@
 - [x] 1. Template + tests (name / no name, EN/FR, length, STOP line).
 - [x] 2. `googleReviewUrl` in the site type + validation + tests (set via `intake.json`; no admin edit form exists yet, so no form field).
 - [ ] 3. Scheduler hook in the reminders run (once per booking, after end time, opted-in, not cancelled) + tests.
-- [ ] 4. Replay on /messaging uses the real template; remove "planned" label. Checks: tsc, lint, vitest, build.
+- [x] 4. Replay on /messaging uses the real template; remove "planned" label. Checks: tsc, lint, vitest, build.
 
 ## Depends on
 - WEB-089 step 4 (bookings saved in the database) before anything is actually sent in production.

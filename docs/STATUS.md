@@ -2,6 +2,8 @@
 
 **Next step:** WEB-089 · step 4b: HQ applies 0013 (`docs/runbooks/apply-0013.md`), then build the Supabase repository (`lib/booking/repo-supabase.ts`). After that, WEB-138 · step 3 (review text scheduler).
 
+**Run 127 (2026-12-10, unattended, Claude): J3, WEB-138 step 4.** The `/messaging` replay now shows the real review text (EN + FR) with a demo `g.page` link; the "planned, not sent yet" label is gone. Sending (step 3) is still not built, so check that before a production deploy. tsc, lint, vitest (1142), build pass. No deploy. Request: `docs/requests/2026-12-09-1940-j3-messaging-replay-real-review-claude.md`.
+
 **Run 126 (2026-12-10, unattended, Claude): R1, WEB-127 runbook re-check.** Verdict: ready to test, no code change first. `docs/runbooks/third-caller-test.md` updated (new one-phone forward check 1.0, owner's call script, rollback). Forwarding on the Twilio SIP number is unverified until the live calls. Docs only; vitest (1141), lint, tsc pass. Request: `docs/requests/2026-12-10-1805-r1-recheck-third-caller-runbook-claude.md`.
 
 **Run 125 (2026-12-10, unattended, Claude): B1, WEB-089 step 4a.** Wrote `supabase/migrations/0013_inhouse_booking.sql` (`bookings` table, overlap constraint, RLS with no policies), `tests/unit/migration-0013.test.ts` and `docs/runbooks/apply-0013.md`. **Not applied**, and the SQL has not been run against any Postgres. tsc, lint, vitest (1141) pass. No deploy. Request: `docs/requests/2026-12-10-1715-b1-bookings-migration-claude.md`.

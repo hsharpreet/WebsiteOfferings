@@ -265,10 +265,6 @@
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.ah-msg-note {
-  font-size: var(--ah-t-small);
-  color: var(--ah-on-night-soft);
-}
 .ah-slip-live .ah-msg {
   opacity: 0.18;
   transform: translateY(8px);

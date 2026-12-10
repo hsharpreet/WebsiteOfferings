@@ -185,8 +185,7 @@ describe("r114: replay timer (autoplay + 5 s loop)", () => {
 });
 
 describe("r114: How the texts work", () => {
-  const review = pagesCopy.en.ai.textsReplay.reviewBody;
-  const ctx = (locale: "en" | "fr" | "es") => demoTexts(locale, pagesCopy[locale].ai.textsReplay.reviewBody);
+  const ctx = (locale: "en" | "fr" | "es") => demoTexts(locale);
 
   it("the first three texts are exactly what lib/booking/texts.ts sends", () => {
     const t = ctx("en");
@@ -200,12 +199,27 @@ describe("r114: How the texts work", () => {
     expect(t[2].body).toContain("in 2 hours");
   });
 
-  it("the review text names the shop and carries a link and STOP", () => {
-    const body = review("Northline Barber Co.", "bookfront.ca/r/x7k2p");
-    expect(body).toMatch(/Hope you enjoyed your visit at Northline Barber Co\./);
-    expect(body).toContain("review");
-    expect(body).toContain("bookfront.ca/r/x7k2p");
-    expect(body).toContain("STOP");
+  it("the review text is exactly the real template, in EN and FR", () => {
+    for (const locale of ["en", "fr"] as const) {
+      const body = ctx(locale)[3].body;
+      expect(body).toBe(
+        buildBookingText("review", {
+          shopName: "Northline Barber Co.",
+          firstName: "Sam",
+          reviewUrl: "https://g.page/r/northline-demo/review",
+          locale,
+        }),
+      );
+      expect(body).toContain("https://g.page/r/northline-demo/review");
+      expect(body).toContain("STOP");
+    }
+    expect(ctx("en")[3].body).toContain("Hi Sam, hope your visit went well!");
+    expect(ctx("fr")[3].body).toContain("Bonjour Sam");
+  });
+
+  it("no 'planned, not sent yet' label is left", () => {
+    expect(read("components/after-hours/TextsReplay.tsx")).not.toContain("reviewNote");
+    expect(read("lib/i18n/pages.ts")).not.toMatch(/planned, not sent yet|pas encore envoyée/);
   });
 
   it("EN, FR and ES all have the keys, four step labels and the new headings", () => {
