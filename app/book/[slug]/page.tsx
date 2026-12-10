@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { EmbedBooking } from "@/components/booking/EmbedBooking";
+import { readShopBusy } from "@/lib/booking/get-repo";
 import { getSite, listAllSlugs } from "@/lib/site/get-site";
+import type { TenantSite } from "@/lib/site/types";
 
 /**
  * Embeddable booking page (WEB-089). A shop's own site shows it in an iframe; /embed.js (step 3)
@@ -20,13 +23,19 @@ export async function generateMetadata({ params }: PageProps<"/book/[slug]">): P
   return { title: `${site.name} | Book online`, robots: { index: false, follow: false } };
 }
 
+/** Read on every request: availability is never cached. */
+async function LiveBooking({ site }: { site: TenantSite }) {
+  await connection();
+  return <EmbedBooking site={site} busy={await readShopBusy(site)} />;
+}
+
 export default async function BookPage({ params }: PageProps<"/book/[slug]">) {
   const { slug } = await params;
   const site = await getSite(slug);
   if (!site) notFound();
   return (
     <Suspense fallback={null}>
-      <EmbedBooking site={site} />
+      <LiveBooking site={site} />
     </Suspense>
   );
 }

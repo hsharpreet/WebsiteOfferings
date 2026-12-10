@@ -1,20 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { bookingSaveEnabled, getDevBookingRepo, saveBooking } from "@/lib/booking/save";
+import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
+import { saveBooking } from "@/lib/booking/save";
 import { createTwilioBookingSender, getDevSmsStore, sendBookingText } from "@/lib/booking/texts";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { getSite } from "@/lib/site/get-site";
 
 /**
  * POST /api/book (WEB-089 step 2b + step 5 text hook). Off unless BOOKING_SAVE_ENABLED=true;
- * while off it answers 503 "disabled" and the page keeps its "opens soon" notice. The real
- * database repository arrives in step 4 (owner applies the migration); until then the flag must
- * stay off in production, so the stand-in below is the shared dev in-memory repo.
+ * while off it answers 503 "disabled" and the page keeps its "opens soon" notice. Saves to the
+ * `bookings` table (migration 0013); a production build without Supabase env also answers 503.
  * Confirmation texts stay disabled while `BOOKING_SMS_NUMBER` is empty or `BOOKING_TEXTS_ENABLED !== "1"`.
  */
 export async function POST(req: NextRequest) {
-  if (!bookingSaveEnabled()) return NextResponse.json({ error: "disabled" }, { status: 503 });
-  // No real repository until step 4: a production build must never pretend to save into memory.
-  if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "disabled" }, { status: 503 });
+  if (!bookingRepoAvailable()) return NextResponse.json({ error: "disabled" }, { status: 503 });
   if (!allowRequest(`book:${clientIp(req.headers)}`, 10, 60 * 60 * 1000)) {
     return NextResponse.json({ error: "too_many" }, { status: 429 });
   }
@@ -35,7 +33,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await saveBooking({ repo: getDevBookingRepo(), getSite }, body);
+    const result = await saveBooking({ repo: getBookingRepo(), getSite }, body);
     if (result.ok) {
       const b = result.booking;
       if (!result.duplicate) {

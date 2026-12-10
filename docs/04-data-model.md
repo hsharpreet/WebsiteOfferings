@@ -43,6 +43,10 @@ ALTER TABLE appointments ADD CONSTRAINT no_overlap
 
 ## Allowed service-role call sites (adding one needs an ADR)
 
+ADR 0030 (2026-12-10; `bookings`, migration 0013, RLS on, no policies), through `lib/booking/get-repo.ts`:
+`app/api/book`, `app/api/m/[token]`, `app/m/[token]`, `app/book/[slug]` (busy times only) and
+`app/api/cron/reminders`.
+
 ADR 0017 (2026-11-14), all through `lib/db.ts`, on the tables of migration 0003 (`signups`,
 `onboarding_details`, `demo_bookings`, `sms_log`; RLS on, no policies): `app/api/stripe/webhook`,
 `app/api/onboarding`, `app/api/demo-shop/*`, `app/d/[token]` (reads one booking by its token) and

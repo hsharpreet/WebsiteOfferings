@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ManageBooking } from "@/components/booking/ManageBooking";
 import { getManageView } from "@/lib/booking/manage";
-import { getDevBookingRepo } from "@/lib/booking/save";
+import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
 import { MANAGE_COPY } from "@/lib/i18n/manage";
 import type { Locale } from "@/lib/i18n/types";
 import { getSite } from "@/lib/site/get-site";
@@ -47,11 +47,11 @@ async function ManageInner({
   await connection();
   const [{ token }, query] = await Promise.all([params, searchParams]);
   const lang = parseLang(query.lang);
-  // In production builds before step 4 (DB repository), the in-memory repo is never exposed.
-  if (process.env.NODE_ENV === "production") {
+  // A production build never exposes the in-memory repo: it needs the flag and the database.
+  if (process.env.NODE_ENV === "production" && !bookingRepoAvailable()) {
     return <NotFoundCard locale={lang ?? "en"} />;
   }
-  const data = await getManageView({ repo: getDevBookingRepo(), getSite }, token);
+  const data = await getManageView({ repo: getBookingRepo(), getSite }, token);
   if (!data) return <NotFoundCard locale={lang ?? "en"} />;
   return <ManageBooking initial={data} initialLang={lang} />;
 }

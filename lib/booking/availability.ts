@@ -25,6 +25,13 @@ export function bookingToBusy(b: { startMin: Minutes; durationMin: number; buffe
   return { start: b.startMin, end: b.startMin + b.durationMin + b.bufferMin };
 }
 
+/** Joins two busy maps (staff id to intervals). */
+export function mergeBusy(a: Record<string, Interval[]>, b: Record<string, Interval[]>): Record<string, Interval[]> {
+  const out: Record<string, Interval[]> = { ...a };
+  for (const [id, list] of Object.entries(b)) out[id] = [...(out[id] ?? []), ...list];
+  return out;
+}
+
 export interface AvailabilityDay {
   date: string;
   slots: StaffSlot[];

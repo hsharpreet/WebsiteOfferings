@@ -187,6 +187,18 @@ export async function moveBooking(
     }
   }
 
+  // A retry for the time already held: nothing changes, so no second "change" text.
+  const sameStaff = requestedStaff === booking.staffId || requestedStaff === "any";
+  if (sameStaff && date === booking.date && startMinutes === booking.startMin) {
+    return {
+      ok: true,
+      booking,
+      texted: false,
+      staffName: site.staff.find((m) => m.id === booking.staffId)?.name ?? "",
+      when: whenAllLocales(booking.date, booking.startMin, site.timezone),
+    };
+  }
+
   const local = localNow(site.timezone, now);
   if (date < local.date || date > addDays(local.date, DEFAULT_DAYS_AHEAD - 1)) {
     return { ok: false, error: "slot_taken" };

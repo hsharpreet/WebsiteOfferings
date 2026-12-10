@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { availabilityDays } from "@/lib/booking/availability";
+import { availabilityDays, mergeBusy } from "@/lib/booking/availability";
+import type { BusyByDate } from "@/lib/booking/get-repo";
 import { CHIP_BASE, CHIP_OFF, CHIP_ON, CHIP_PICKED, DAY_OFF } from "@/lib/booking/chip-classes";
 import { buildSmsConsent, bookingSmsConsentText, type BookingPayload } from "@/lib/booking/sms-consent";
 import { SmsLegalLine } from "@/components/booking/SmsLegalLine";
@@ -30,7 +31,16 @@ export const SMS_OPTIN_BOX_CLASS =
   "checked:bg-[url('data:image/svg+xml;utf8,<svg_xmlns=%27http://www.w3.org/2000/svg%27_viewBox=%270_0_16_16%27><path_d=%27M3.5_8.5l3_3_6-7%27_stroke=%27white%27_stroke-width=%272.2%27_fill=%27none%27_stroke-linecap=%27round%27_stroke-linejoin=%27round%27/></svg>')] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
 
-export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: (payload: BookingPayload) => void }) {
+export function EmbedBooking({
+  site,
+  busy,
+  onSubmit,
+}: {
+  site: TenantSite;
+  /** Booked time per date and staff id, read on the server. */
+  busy?: BusyByDate;
+  onSubmit?: (payload: BookingPayload) => void;
+}) {
   const params = useSearchParams();
   const langParam = params.get("lang");
   const locale: Locale = langParam === "fr" || langParam === "es" ? langParam : "en";
@@ -103,8 +113,8 @@ export function EmbedBooking({ site, onSubmit }: { site: TenantSite; onSubmit?: 
           staffId: effectiveStaff,
           today: now.date,
           nowMinutes: now.minutes,
-          // Real bookings are read from the database in step 3; until then only demo shops show busy time.
-          busyFor: (d) => (site.isDemo ? demoBusy(site, d) : {}),
+          // Real bookings, plus the made-up busy time on demo shops.
+          busyFor: (d) => mergeBusy(site.isDemo ? demoBusy(site, d) : {}, busy?.[d] ?? {}),
         })
       : [];
 

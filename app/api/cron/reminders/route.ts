@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { reminderShopFromEnv } from "@/lib/booking/reminder-shop";
 import { runBookingReminders } from "@/lib/booking/reminders";
-import { bookingSaveEnabled, getDevBookingRepo } from "@/lib/booking/save";
+import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
 import { bookingTextsEnabled, createTwilioBookingSender, getDevSmsStore } from "@/lib/booking/texts";
 import { runReminders } from "@/lib/demo-shop/service";
 import { getSite } from "@/lib/site/get-site";
@@ -11,7 +11,8 @@ import { getSite } from "@/lib/site/get-site";
  * Sends the reminder texts that are due. Called every five minutes by the server's crontab with
  * `Authorization: Bearer $CRON_SECRET`. Without the secret set, the route is off.
  * In-house booking reminders (WEB-089 step 5) stay off behind `BOOKING_TEXTS_ENABLED=1`,
- * `BOOKING_SAVE_ENABLED=true`, non-empty `BOOKING_SMS_NUMBER`, and non-production until step 4.
+ * `BOOKING_SAVE_ENABLED=true` and non-empty `BOOKING_SMS_NUMBER`. `reminders_sent` on the booking
+ * row stops a reminder being sent twice.
  * Client-shop reminders (WEB-085 step 18) use the same shop name and sender env var as the
  * Cal.com webhook. A shop with no sender is skipped and never falls back to Bookfront's 855.
  * Demo-shop reminders are unchanged.
@@ -26,9 +27,9 @@ export async function POST(req: NextRequest) {
   }
   try {
     const demo = await runReminders();
-    if (bookingTextsEnabled() && bookingSaveEnabled() && process.env.NODE_ENV !== "production") {
+    if (bookingTextsEnabled() && bookingRepoAvailable()) {
       const booking = await runBookingReminders({
-        repo: getDevBookingRepo(),
+        repo: getBookingRepo(),
         smsStore: getDevSmsStore(),
         sender: createTwilioBookingSender(),
         getSite,

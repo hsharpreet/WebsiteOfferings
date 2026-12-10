@@ -1,34 +1,30 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cancelBooking, getManageView, moveBooking } from "@/lib/booking/manage";
-import { bookingSaveEnabled, getDevBookingRepo } from "@/lib/booking/save";
+import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
 import { createTwilioBookingSender, getDevSmsStore } from "@/lib/booking/texts";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { getSite } from "@/lib/site/get-site";
 
 /**
  * `/api/m/[token]` (WEB-089 step 5): view availability, move (re-checked with `resolveSlot`),
- * or cancel an in-house booking. Uses the shared in-memory repository until step 4 supplies Postgres.
- * Flag-gated behind `BOOKING_SAVE_ENABLED=true` and stays 503 in production until step 4.
+ * or cancel an in-house booking.
+ * Flag-gated behind `BOOKING_SAVE_ENABLED=true`; a production build without Supabase env is also 503.
  * Outbound texts go through the Twilio booking sender, which stays disabled while
  * `BOOKING_SMS_NUMBER` is empty or `BOOKING_TEXTS_ENABLED !== "1"`.
  */
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
-function isDisabled(): boolean {
-  return !bookingSaveEnabled() || process.env.NODE_ENV === "production";
-}
-
 export async function GET(_req: NextRequest, context: { params: Promise<{ token: string }> }) {
-  if (isDisabled()) return NextResponse.json({ error: "disabled" }, { status: 503, headers: NO_STORE });
+  if (!bookingRepoAvailable()) return NextResponse.json({ error: "disabled" }, { status: 503, headers: NO_STORE });
   const { token } = await context.params;
-  const view = await getManageView({ repo: getDevBookingRepo(), getSite }, token);
+  const view = await getManageView({ repo: getBookingRepo(), getSite }, token);
   if (!view) return NextResponse.json({ error: "not_found" }, { status: 404, headers: NO_STORE });
   return NextResponse.json(view, { headers: NO_STORE });
 }
 
 export async function POST(req: NextRequest, context: { params: Promise<{ token: string }> }) {
-  if (isDisabled()) return NextResponse.json({ error: "disabled" }, { status: 503, headers: NO_STORE });
+  if (!bookingRepoAvailable()) return NextResponse.json({ error: "disabled" }, { status: 503, headers: NO_STORE });
   if (!allowRequest(`manage:${clientIp(req.headers)}`, 20, 60 * 60 * 1000)) {
     return NextResponse.json({ error: "too_many" }, { status: 429, headers: NO_STORE });
   }
@@ -42,7 +38,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ token:
 
   const { token } = await context.params;
   const deps = {
-    repo: getDevBookingRepo(),
+    repo: getBookingRepo(),
     smsStore: getDevSmsStore(),
     sender: createTwilioBookingSender(),
     getSite,

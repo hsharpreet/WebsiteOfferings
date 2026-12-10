@@ -19,8 +19,9 @@ describe("POST /api/book", () => {
     expect(await res.json()).toEqual({ error: "disabled" });
   });
 
-  it("stays off in a production build even with the flag on (no real repository until step 4)", async () => {
+  it("stays off in a production build with the flag on but no Supabase env", async () => {
     vi.stubEnv("BOOKING_SAVE_ENABLED", "true");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     vi.stubEnv("NODE_ENV", "production");
     const res = await POST(req({ slug: "royal-fades" }));
     expect(res.status).toBe(503);

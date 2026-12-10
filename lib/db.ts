@@ -4,6 +4,7 @@
  * /api/demo-shop/*, /api/cron/reminders (see supabase/migrations/0003), short links and VoIP.ms
  * (0006), /api/retell/inbound plus /api/retell/events (0008, ADR 0025), and `app_settings`
  * from /api/cron/leads plus /api/leads/daily (0009), and /api/leads/text-info (0014).
+ * `bookings` (0013, ADR 0030): the booking routes, through lib/booking/get-repo.ts.
  * Throws DbError on a failed request so callers can decide what a database outage means.
  */
 export class DbError extends Error {
