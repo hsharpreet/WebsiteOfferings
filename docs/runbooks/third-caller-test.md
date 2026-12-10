@@ -1,8 +1,14 @@
 # Runbook: 3rd-caller forwarding test on the Bookfront (855) line
 
 Card WEB-127, D-026 = A. **HQ runs this on the live server with the owner present.** Written
-2026-12-03 from the code and Retell's docs (read the same day). Nothing here has been run.
-Background: `docs/25-ai-concurrency.md`.
+2026-12-03, re-checked against Retell's docs and our code on 2026-12-10. No write step here has been
+run. Background: `docs/25-ai-concurrency.md`.
+
+**Verdict (2026-12-10): ready to test, no code change needed first.** Retell's
+[Update Phone Number](https://docs.retellai.com/api-references/update-phone-number) still takes
+`PATCH /update-phone-number/{number}` with the flat fields our code sends (`fallback_number`,
+`inbound_fallback_enabled`), plus `inbound_webhook_url`. Only live calls can prove that the forward
+works on this Twilio SIP number, so section 1.0 checks that first with one phone.
 
 | Item | Value |
 |---|---|
@@ -12,20 +18,70 @@ Background: `docs/25-ai-concurrency.md`.
 | Phones needed | 3 callers, plus the owner's mobile. The owner's mobile must not be one of the callers |
 | Time | About 30 minutes, at a quiet hour. Real callers are affected while this is on |
 
+## What the owner does
+
+Have ready: your mobile (it receives the forwarded calls, so it does **not** call in) and 3 other
+phones with 3 people. A 4th caller is optional. Allow about 30 minutes at a quiet hour. Give HQ your
+mobile number privately.
+
+| When HQ says | Who | Should hear |
+|---|---|---|
+| "Quick check" (1.0) | Phone 1 calls (855) 772-2650 | Ringing, then **your mobile rings**. Answer, say hello, hang up. No AI |
+| "Single call" (section 2) | Phone 1 calls, talks 20 s, hangs up | The normal AI greeting |
+| "Go caller 1" | Phone 1 calls and keeps talking | The AI |
+| "Go caller 2" (after 1 hears the AI) | Phone 2 calls and keeps talking | The AI |
+| "Go caller 3" (after 2 hears the AI) | Phone 3 calls | Ringing, then **your mobile rings** and you talk to each other. No AI |
+| "Go caller 4" (optional; first end your call with 3) | Phone 4 calls, while 1 and 2 are still on | Same as phone 3 |
+| "3 and 1 hang up", then 10 s later "1 call again" | Phones 3 and 1, then 1 | Phone 1 gets the AI again |
+| "Everyone hang up" | All | Done |
+
+Tell HQ what each phone heard, how long it rang, and which caller ID your mobile showed.
+
 ## Read first: what could go wrong
 
-1. **The forward may not work on this number.** It is imported over SIP from Twilio. Retell's docs do
-   not say that fallback works on imported numbers, or what the Twilio trunk needs (outbound
-   termination, SIP REFER). Only the call test answers this. **Do not change the number's Messaging
-   settings in Twilio.**
+1. **The forward may not work on this number.** It is a `custom` number (imported over SIP from
+   Twilio). Retell's docs state no restriction on fallback for custom numbers, but do not say how the
+   forwarded leg is placed or what the Twilio trunk needs (outbound termination, SIP REFER).
+   **Unverified** until 1.0. **Do not change the number's Messaging settings in Twilio.**
 2. **Call 2 might be forwarded too.** Backup mode is turned on while call 2 is still waiting on our
-   webhook. Retell's docs do not say whether that call is affected.
+   webhook. Retell's docs do not say whether that call is affected. **Unverified** until section 3.
 3. **Backup mode can stick on.** Only a `call_ended` event turns it off. If that event is lost, every
    caller goes to the owner's mobile, so no new AI call can end and clear it. The 3-hour stale rule
    does **not** turn it off. See section 4.
 4. `AI_CONCURRENCY_APPLY_RETELL=1` applies to **every** row in `ai_lines`, not only this one.
 
+**Why not Retell's own limit?** Its concurrency limit is per workspace (20 by default), not per
+number or agent ([concurrency](https://docs.retellai.com/deploy/concurrency)), so it cannot mean "2
+calls for one shop". The inbound webhook works on imported numbers and can reject a call, but cannot
+transfer it ([inbound webhook](https://docs.retellai.com/features/inbound-call-webhook)). Our number
+switch stays the smallest option.
+
 ## 0. Pre-checks (change nothing)
+
+**Already seen by HQ, 2026-12-10 18:00 UTC (read-only):**
+
+| Check | Result |
+|---|---|
+| `phone_number_type` | `custom` |
+| `inbound_agents` | `[{agent_id: <the agent above>, agent_version: "latest_published", weight}]` |
+| `inbound_webhook_url`, `fallback_number`, `inbound_fallback_enabled` | Not in the response. Read as unset (the docs do not say unset fields are omitted), so rollback empties them |
+| Agent | Version 20, draft `is_published: false` (calls use the latest published version; do not publish). No `webhook_url` shown |
+| Supabase | `ai_lines` and `ai_live_calls` exist, both empty |
+| `AI_CONCURRENCY_APPLY_RETELL` | Not set on live |
+
+The old `inbound_agent_id` field was retired
+([notice](https://docs.retellai.com/deprecation-notice/2026/03-31_phone_number_agent_fields));
+`inbound_agents` replaces it. Our code does not use either.
+
+Still to check on the day: the **account** webhook (dashboard), and that both routes are live:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://bookfront.ca/api/retell/inbound -d '{}'
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://bookfront.ca/api/retell/events -d '{}'
+```
+
+Expected `401` twice (unsigned request refused). `404` = the code is not deployed; `501` = no
+`RETELL_API_KEY`. Stop on either.
 
 On the VPS. This loads the key without printing it:
 
@@ -37,9 +93,9 @@ curl -s https://api.retellai.com/get-agent/agent_fd22fd061d8e5870533ec8f934 -H "
 docker exec bookfront printenv AI_CONCURRENCY_APPLY_RETELL || echo "flag not set"
 ```
 
-Write down, outside the repo, the number's current `inbound_webhook_url`, `fallback_number`,
-`inbound_fallback_enabled` and inbound agent fields, plus the agent's `webhook_url` and the
-account webhook (Retell dashboard, system settings, Webhooks tab). Rollback needs them.
+Write down, outside the repo, the number's current `inbound_agents` (and `inbound_webhook_url`,
+`fallback_number`, `inbound_fallback_enabled` if they now appear), plus the agent's `webhook_url` and
+the account webhook (Retell dashboard, system settings, Webhooks tab). Rollback needs them.
 
 In the Supabase SQL editor:
 
@@ -63,6 +119,30 @@ select business_name, retell_phone_e164, retell_agent_id, max_concurrent, shop_p
 
 ## 1. Setup, in this order
 
+### 1.0 Forward check with one phone (about 2 minutes)
+
+This tests risk 1 before anything else is set up. While it is on, every caller goes to the owner's
+mobile. Replace `<OWNER_MOBILE>`.
+
+```bash
+cd /opt/bookfront
+KEY=$(grep -E '^RETELL_API_KEY=' .env | cut -d= -f2-)
+URL=https://api.retellai.com/update-phone-number/%2B18557722650
+curl -s -X PATCH $URL -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"fallback_number": "<OWNER_MOBILE>", "inbound_fallback_enabled": true}'
+```
+
+The reply should show both fields. Phone 1 calls: the owner's mobile should ring. Then, **whatever
+happened**, turn it off straight away:
+
+```bash
+curl -s -X PATCH $URL -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"inbound_fallback_enabled": false, "fallback_number": null}'
+```
+
+Call once more: the AI answers. **If the PATCH was refused or the mobile did not ring, stop here.**
+Record the error and the Twilio call log entry. Nothing else needs rolling back.
+
 ### 1.1 Call events webhook (first, so slots can be freed)
 
 Set `https://bookfront.ca/api/retell/events` as the **account** webhook (system settings, Webhooks
@@ -75,7 +155,15 @@ agent webhook, because that edits the agent.
 
 Retell > Phone Numbers > (855) 772-2650 (for an imported number: the **…** menu, Edit Phone Number
 Settings) > Inbound Webhook URL: `https://bookfront.ca/api/retell/inbound` > Save. Leave the agent
-selection as it is.
+selection as it is. (Dashboard labels are from the docs, not seen.) Or by API, with `KEY` and `URL`
+from 1.0:
+
+```bash
+curl -s -X PATCH $URL -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"inbound_webhook_url": "https://bookfront.ca/api/retell/inbound"}'
+```
+
+The reply should show the URL and the same `inbound_agents` as before.
 
 With no row yet, the route answers an empty `call_inbound`, so the line behaves as before.
 
@@ -149,6 +237,7 @@ call after about 30 s) and stay on until step 4.
 | 1 | 0 s | Phone 1 calls | AI answers. Row 1 = `accept`, open |
 | 2 | about 8 s, after phone 1 hears the AI | Phone 2 calls | **AI answers.** Row 2 = `accept`, open. Reaching 2 turns backup mode on |
 | 3 | about 18 s, after phone 2 hears the AI | Phone 3 calls | Rings, then **the owner's mobile rings** and the owner answers. Phone 3 does not hear the AI |
+| 3b (optional) | owner has ended the call with 3; 1 and 2 still up | Phone 4 calls | Same as phone 3 |
 | 4 | after 3 is confirmed | Phones 3, then 1 hang up. Wait 10 s. Phone 1 calls again | AI answers (one slot was freed) |
 | 5 | end | Everyone hangs up | All rows have `ended_at` |
 
@@ -217,16 +306,35 @@ mode off.
      -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
      -d '{"inbound_fallback_enabled": false, "fallback_number": null}'
    ```
-3. Restore the number's previous Inbound Webhook URL (blank if there was none).
+3. Restore the number's previous Inbound Webhook URL (blank if there was none, as on 2026-12-10).
+   By API: the 1.2 command with `{"inbound_webhook_url": null}` (**unverified** that null is
+   accepted; if refused, clear the field in the dashboard).
 4. Restore the previous account webhook (blank if there was none).
 5. Flag off: `sed -i 's/^AI_CONCURRENCY_APPLY_RETELL=.*/AI_CONCURRENCY_APPLY_RETELL=/' .env`, then
    `docker compose up -d --no-build --force-recreate`.
 6. Save the output of the section 2 query as evidence, then run the removal SQL in 1.3.
-7. Call the (855) once: AI answers. `get-phone-number` shows `inbound_fallback_enabled: false`.
+7. Call the (855) once: AI answers. `get-phone-number` shows `inbound_fallback_enabled` false or
+   absent, and no `fallback_number`.
 
 **If the test passed** and the owner wants forwarding left ready for the first AI shop: do steps 1–3
 and 6–7, and keep the flag and the events webhook. If the owner instead wants the (855) itself to
 keep forwarding, that is a new choice: skip the clean-up only on their say-so, knowing risk 3.
+
+## If it fails: what next (not built)
+
+**1.0 passes but phone 2 is forwarded** (risk 2). Code change, in small steps:
+
+1. In `lib/ai-concurrency/handle.ts`, stop turning backup mode on inside the inbound webhook; turn it
+   on from the `call_started` event of the call that fills the last slot.
+2. Update `lib/ai-concurrency/concurrency.test.ts`, `tests/unit/retell-855-test-row.test.ts` and
+   `tests/unit/retell-concurrency-route.test.ts`.
+3. Deploy, then repeat section 3.
+
+**1.0 fails** (no forward on this SIP number): first check in Twilio, without changing anything, that
+the trunk allows transfers (SIP REFER and PSTN transfer,
+[custom telephony](https://docs.retellai.com/deploy/custom-telephony)). The other route is a small
+transfer-only agent picked with `override_agent_id` for the 3rd call. That is a new agent, uses AI
+minutes and also needs transfer to work, so ask the owner first.
 
 ## 6. Record
 

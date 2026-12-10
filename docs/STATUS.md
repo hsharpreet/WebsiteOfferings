@@ -2,6 +2,8 @@
 
 **Next step:** WEB-089 · step 4b: HQ applies 0013 (`docs/runbooks/apply-0013.md`), then build the Supabase repository (`lib/booking/repo-supabase.ts`). After that, WEB-138 · step 3 (review text scheduler).
 
+**Run 126 (2026-12-10, unattended, Claude): R1, WEB-127 runbook re-check.** Verdict: ready to test, no code change first. `docs/runbooks/third-caller-test.md` updated (new one-phone forward check 1.0, owner's call script, rollback). Forwarding on the Twilio SIP number is unverified until the live calls. Docs only; vitest (1141), lint, tsc pass. Request: `docs/requests/2026-12-10-1805-r1-recheck-third-caller-runbook-claude.md`.
+
 **Run 125 (2026-12-10, unattended, Claude): B1, WEB-089 step 4a.** Wrote `supabase/migrations/0013_inhouse_booking.sql` (`bookings` table, overlap constraint, RLS with no policies), `tests/unit/migration-0013.test.ts` and `docs/runbooks/apply-0013.md`. **Not applied**, and the SQL has not been run against any Postgres. tsc, lint, vitest (1141) pass. No deploy. Request: `docs/requests/2026-12-10-1715-b1-bookings-migration-claude.md`.
 
 **Run 124 (2026-12-10, unattended, Grok): competitor scan.** Refreshed `docs/research/competitors.md` and wrote `docs/research/2026-12-10-scan.md`. New rows: GlossGenius, theCut, Mangomint. Canada anchors: Vagaro $35 + $15/calendar and MySite $30; Square Free $0 / Plus C$35; UENI Canada about CAD $11.99/mo + $267 setup. Five `[idea]` cards at the top of Backlog (WEB-141 to WEB-145). No app code, no price change, no deploy.
