@@ -108,7 +108,8 @@ describe("r114b: AI heading and intro box", () => {
 describe("r115a: sleek, spacious inner pages", () => {
   it("defines the lighter type scale and spacing variables", () => {
     expect(pagesCss).toMatch(/--ah-t-card:\s*clamp\(1\.125rem/);
-    expect(pagesCss).toMatch(/--ah-t-lead-inner:\s*clamp\(1\.0625rem/);
+    // root is 18px: 17px phone to 19.5px desktop
+    expect(pagesCss).toMatch(/--ah-t-lead-inner:\s*clamp\(0\.9444rem[^;]*1\.0833rem\)/);
     expect(pagesCss).toMatch(/--ah-section-y:\s*clamp\(56px[^;]*96px\)/);
     expect(pagesCss).toMatch(/--ah-grid-gap:\s*clamp\(24px[^;]*40px\)/);
   });
@@ -135,7 +136,9 @@ describe("r115a: sleek, spacious inner pages", () => {
     expect(pagesCss).toContain("main:not(:has(.pt)) .portal-tile-grid");
   });
 
-  it("card titles use the card size and body is 17px at 1.6", () => {
+  it("card titles use the card size and body is 16.5px at 1.6", () => {
+    expect(pagesCss).toMatch(/--ah-t-body-inner:\s*0\.9167rem/);
+    expect(pagesCss).toMatch(/\.portal-flow-lead \{\s*font-size:\s*var\(--ah-t-lead-inner\)/);
     expect(pagesCss).toMatch(/\.portal-tile-title[^{]*\{[^}]*font-size:\s*var\(--ah-t-card\)/);
     expect(pagesCss).toMatch(/font-size:\s*var\(--ah-t-body-inner\);\s*line-height:\s*1\.6/);
   });

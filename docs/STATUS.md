@@ -2,6 +2,8 @@
 
 **Next step:** WEB-089 · step 4d: HQ confirms 0013 is applied (`docs/runbooks/apply-0013.md`), sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once. Then step 4e (store STOP opt-outs in the database) before booking texts go on. After that, WEB-138 · step 3.
 
+**Run 130 (2026-12-10, unattended, Claude): J4, WEB-139 follow-up.** Inner-page intro and section lead text is now about 19px on desktop and 17px on phone (was about 22px); card text 16.5px. Home, /pricing and /request unchanged. tsc, lint, vitest (1165), build pass. Not seen in a browser. No deploy. Request: `docs/requests/2026-12-09-1945-j4-inner-intro-text-lighter-claude.md`.
+
 **Run 129 (2026-12-10, unattended, Claude): B3, WEB-089 step 4c.** Booking routes, `/m/<token>` and `/book/<shop>` busy times now use the Supabase repo when `BOOKING_SAVE_ENABLED=true` and Supabase env is set (`lib/booking/get-repo.ts`, ADR 0030). tsc, lint, vitest (1165), build pass. Not run against a real database. Security review still due. No deploy. Request: `docs/requests/2026-12-10-1725-b3-bookings-wire-routes-claude.md`.
 
 **Run 128 (2026-12-10, unattended, Claude): B2, WEB-089 step 4b.** Built the Supabase booking repository with mocked tests; a double tap now returns the first booking. Not used by any route yet and never run against a real database. tsc, lint, vitest (1160) pass. No deploy. Request: `docs/requests/2026-12-10-1720-b2-bookings-supabase-repo-claude.md`.
