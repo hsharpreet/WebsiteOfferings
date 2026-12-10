@@ -191,6 +191,7 @@ export function buildClient(intake: ClientIntake): BuiltClient {
     ...(intake.bookingUrl ? { bookingUrl: intake.bookingUrl } : {}),
     ...(intake.phoneE164 ? { phoneE164: intake.phoneE164 } : {}),
     ...(intake.smsSenderName ? { smsSenderName: intake.smsSenderName } : {}),
+    ...(intake.googleReviewUrl ? { googleReviewUrl: intake.googleReviewUrl } : {}),
     // `indexable` is left unset on purpose: a new site is a noindex preview until Harry flips it at go-live.
   };
 

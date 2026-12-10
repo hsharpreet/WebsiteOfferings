@@ -8,6 +8,7 @@
 
 import { cleanOnboarding, onboardingProblems, type OnboardingDetails } from "@/lib/onboarding-details";
 import { isPaletteId, type PaletteId } from "./palettes";
+import { cleanGoogleReviewUrl } from "./review-url";
 
 export type Plan = "website" | "booking" | "ai";
 const PLANS = new Set<Plan>(["website", "booking", "ai"]);
@@ -65,6 +66,8 @@ export interface ClientIntake extends OnboardingDetails {
   bookingUrl: string;
   /** Name shown as the sender of booking texts. */
   smsSenderName: string;
+  /** Google review link (https), or "" for no after-visit review text. */
+  googleReviewUrl: string;
   /** Written yes to texting their clients from a number in the shop's name. */
   smsConsent: boolean;
   /** Google Calendar to sync to, or "" for our calendar view. */
@@ -200,6 +203,7 @@ export function parseIntake(raw: unknown): ParsedIntake {
     reviews: cleanReviews(o.reviews),
     bookingUrl: url(o.bookingUrl),
     smsSenderName: text(o.smsSenderName, 30),
+    googleReviewUrl: cleanGoogleReviewUrl(o.googleReviewUrl),
     smsConsent: bool(o.smsConsent, false),
     calendarEmail: EMAIL.test(calendarEmail) ? calendarEmail : "",
     aiForwardNumber: toE164(forward) ? forward : "",
@@ -212,6 +216,9 @@ export function parseIntake(raw: unknown): ParsedIntake {
   if (intake.slug === "") problems.push("Add a business name so a web address can be made.");
   if (intake.phoneE164 === "") problems.push("Add the public phone number customers call.");
   if (intake.palette === "" && intake.brandColour === "") problems.push("Pick a colour combo or give a brand colour.");
+  if (text(o.googleReviewUrl, 1) !== "" && intake.googleReviewUrl === "") {
+    problems.push("Fix the Google review link: it must be a full https:// address.");
+  }
   if (plan !== "website") {
     if (intake.bookingUrl === "") problems.push("Add the Cal.com booking link for this client.");
     if (!intake.smsConsent) problems.push("Get a yes to texting clients from a number in the shop's name.");

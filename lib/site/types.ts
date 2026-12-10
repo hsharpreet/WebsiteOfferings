@@ -83,6 +83,8 @@ export interface TenantSite {
   signatureScene?: "scroll_film";
   /** Name shown as the sender of booking texts. The number itself stays in server config. */
   smsSenderName?: string;
+  /** The shop's Google "write a review" link (https). Absent = no after-visit review text. */
+  googleReviewUrl?: string;
 }
 
 /** Colours and a few words for the simple template. */

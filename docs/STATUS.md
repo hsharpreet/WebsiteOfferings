@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** WEB-138 · step 2: `googleReviewUrl` in the site type + admin field + validation + tests (`docs/specs/WEB-138-review-text.md`).
+**Next step:** WEB-138 · step 3: scheduler hook in the reminders run, once per booking after end time, opted-in, not cancelled (`docs/specs/WEB-138-review-text.md`).
+
+**Run 123 (2026-12-10, unattended, Claude): J2, WEB-138 step 2.** Optional `googleReviewUrl` on `TenantSite` and `intake.json`, validated in `lib/site/review-url.ts` (https only, trimmed; empty = no review text; a bad link is listed as an intake problem). No per-shop edit form exists, so no EN/FR form field. No migration. tsc, lint, vitest (1136) pass. No deploy. Request: `docs/requests/2026-12-09-1935-j2-web138-review-link-setting-claude.md`.
 
 **Run 122 (2026-12-09, unattended, Claude): J1, WEB-138 step 1.** `buildBookingText("review", …)` added in `lib/booking/texts.ts` (EN + FR, ES mirrors EN; `null` without a review link). Nothing sends it yet. tsc, lint, vitest (1120) pass. No deploy. Request: `docs/requests/2026-12-09-1930-j1-web138-review-template-claude.md`.
 
