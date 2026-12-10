@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** WEB-089 · step 4b: HQ applies 0013 (`docs/runbooks/apply-0013.md`), then build the Supabase repository (`lib/booking/repo-supabase.ts`). After that, WEB-138 · step 3 (review text scheduler).
+**Next step:** WEB-089 · step 4c (B3): wire the routes to `createSupabaseRepo` (`lib/booking/repo-supabase.ts`); HQ applies 0013 (`docs/runbooks/apply-0013.md`) before any live use. After that, WEB-138 · step 3 (review text scheduler).
+
+**Run 128 (2026-12-10, unattended, Claude): B2, WEB-089 step 4b.** Built the Supabase booking repository with mocked tests; a double tap now returns the first booking. Not used by any route yet and never run against a real database. tsc, lint, vitest (1160) pass. No deploy. Request: `docs/requests/2026-12-10-1720-b2-bookings-supabase-repo-claude.md`.
 
 **Run 127 (2026-12-10, unattended, Claude): J3, WEB-138 step 4.** The `/messaging` replay now shows the real review text (EN + FR) with a demo `g.page` link; the "planned, not sent yet" label is gone. Sending (step 3) is still not built, so check that before a production deploy. tsc, lint, vitest (1142), build pass. No deploy. Request: `docs/requests/2026-12-09-1940-j3-messaging-replay-real-review-claude.md`.
 

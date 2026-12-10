@@ -51,7 +51,8 @@ export interface BookingRecord {
   updatedAt?: string;
 }
 
-export type InsertResult = { ok: true; booking: BookingRecord } | { ok: false; reason: "conflict" };
+/** `duplicate`: the same idempotency key was saved first (a double tap), so `booking` is that earlier row. */
+export type InsertResult = { ok: true; booking: BookingRecord; duplicate?: boolean } | { ok: false; reason: "conflict" };
 
 export interface BookingRepo {
   /** Busy time per staff id for one shop and date (start/end only, buffer included). Cancelled rows are ignored. */
@@ -202,7 +203,7 @@ export async function saveBooking(deps: SaveDeps, input: unknown): Promise<SaveR
   };
   const result = await deps.repo.insert(record);
   if (!result.ok) return { ok: false, error: "slot_taken" };
-  return { ok: true, booking: result.booking, duplicate: false };
+  return { ok: true, booking: result.booking, duplicate: result.duplicate ?? false };
 }
 
 /**
