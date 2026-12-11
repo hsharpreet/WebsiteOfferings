@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { handleBookingInbound } from "@/lib/booking/inbound";
-import { getDevBookingRepo } from "@/lib/booking/save";
-import { bookingTextsEnabled, getDevSmsStore } from "@/lib/booking/texts";
+import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
+import { getSmsStore, smsStoreAvailable } from "@/lib/booking/sms-store";
+import { bookingTextsEnabled } from "@/lib/booking/texts";
 import { getSite } from "@/lib/site/get-site";
 import { validTwilioSignature } from "@/lib/twilio-inbound";
 
@@ -10,7 +11,8 @@ import { validTwilioSignature } from "@/lib/twilio-inbound";
  * Separate from `/api/sms/twilio` (which belongs exclusively to the live 855 sign-up number).
  *
  * Flag-gated: returns 503 "disabled" while `BOOKING_SMS_NUMBER` is empty or `BOOKING_TEXTS_ENABLED !== "1"`.
- * Also stays 503 in production builds until step 4 supplies the database repository.
+ * In production it also needs the database (STOP/START store, migration 0015, and the bookings
+ * repository), else 503. A failed read or write answers 503 too, so Twilio logs it.
  * Every enabled request must carry a valid `X-Twilio-Signature` HMAC signed with `TWILIO_AUTH_TOKEN`.
  */
 const xml = (inner: string) =>
@@ -22,7 +24,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export async function POST(req: NextRequest) {
   // Optional test override for the number comes strictly from env/code; default BOOKING_SMS_NUMBER is empty -> off.
-  if (!bookingTextsEnabled() || process.env.NODE_ENV === "production") {
+  const production = process.env.NODE_ENV === "production";
+  if (!bookingTextsEnabled() || !smsStoreAvailable() || (production && !bookingRepoAvailable())) {
     return NextResponse.json({ error: "disabled" }, { status: 503 });
   }
 
@@ -45,16 +48,16 @@ export async function POST(req: NextRequest) {
   try {
     const outcome = await handleBookingInbound(
       {
-        repo: getDevBookingRepo(),
-        smsStore: getDevSmsStore(),
+        repo: getBookingRepo(),
+        smsStore: getSmsStore(),
         getSite,
         appUrl,
       },
-      { from, body },
+      { from, body, to: params.To },
     );
     return xml(outcome.reply ? `<Message>${esc(outcome.reply)}</Message>` : "");
   } catch (err) {
     console.error("[booking-sms-inbound] failed", err);
-    return xml("");
+    return NextResponse.json({ error: "unavailable" }, { status: 503 });
   }
 }

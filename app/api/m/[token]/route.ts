@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cancelBooking, getManageView, moveBooking } from "@/lib/booking/manage";
 import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
-import { createTwilioBookingSender, getDevSmsStore } from "@/lib/booking/texts";
+import { getSmsStore } from "@/lib/booking/sms-store";
+import { createTwilioBookingSender } from "@/lib/booking/texts";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { getSite } from "@/lib/site/get-site";
 
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ token:
   const { token } = await context.params;
   const deps = {
     repo: getBookingRepo(),
-    smsStore: getDevSmsStore(),
+    smsStore: getSmsStore(),
     sender: createTwilioBookingSender(),
     getSite,
   };

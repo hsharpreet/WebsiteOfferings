@@ -23,8 +23,9 @@ import { localToUtc } from "@/lib/time/local";
  * Inbound SMS replies on the shared Bookfront booking-texts number (WEB-089 step 5).
  *
  * Rules (docs/specs/WEB-089-inhouse-booking.md & docs/19b-twilio-booking-number.md):
- * - STOP records a global opt-out for ALL Bookfront shop texts and replies with `BOOKING_SMS_STOP_REPLY`.
- * - START removes the global opt-out and replies with `BOOKING_SMS_START_REPLY`.
+ * - STOP records an opt-out for the line texted (on the shared number: ALL Bookfront shop texts)
+ *   and replies with `BOOKING_SMS_STOP_REPLY`.
+ * - START removes that opt-out and replies with `BOOKING_SMS_START_REPLY`.
  * - HELP replies with `BOOKING_SMS_HELP_REPLY`.
  * - "C" confirms the phone's next upcoming appointment. If the phone has upcoming appointments at
  *   two (or more) distinct shops, asks "Reply 1 for <Shop 1> ..., 2 for <Shop 2> ..." and saves
@@ -105,7 +106,8 @@ async function resolveUpcoming(
 
 export async function handleBookingInbound(
   deps: InboundDeps,
-  input: { from: string; body: string },
+  /** `to` is the line the client texted; omitted means the shared booking number. */
+  input: { from: string; body: string; to?: string },
 ): Promise<InboundOutcome> {
   const phone = normalisePhone(input.from);
   if (!phone) return { kind: "ignored", reply: null };
@@ -114,13 +116,13 @@ export async function handleBookingInbound(
   const action = classifyBookingInbound(input.body);
 
   if (action.kind === "stop") {
-    await deps.smsStore.setOptOut(phone, true, now.toISOString());
+    await deps.smsStore.setOptOut(phone, true, now.toISOString(), input.to);
     await deps.smsStore.clearPendingConfirm(phone);
     return { kind: "stop", reply: BOOKING_SMS_STOP_REPLY };
   }
 
   if (action.kind === "start") {
-    await deps.smsStore.setOptOut(phone, false, now.toISOString());
+    await deps.smsStore.setOptOut(phone, false, now.toISOString(), input.to);
     return { kind: "start", reply: BOOKING_SMS_START_REPLY };
   }
 
@@ -128,8 +130,8 @@ export async function handleBookingInbound(
     return { kind: "help", reply: BOOKING_SMS_HELP_REPLY };
   }
 
-  // Respect global opt-out: do not send shop-related texts to someone who replied STOP.
-  if (await deps.smsStore.isOptedOut(phone)) {
+  // Respect the opt-out: do not send shop-related texts to someone who replied STOP.
+  if (await deps.smsStore.isOptedOut(phone, input.to)) {
     return { kind: "ignored", reply: null };
   }
 

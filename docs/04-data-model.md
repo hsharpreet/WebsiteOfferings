@@ -43,6 +43,9 @@ ALTER TABLE appointments ADD CONSTRAINT no_overlap
 
 ## Allowed service-role call sites (adding one needs an ADR)
 
+ADR 0031 (2026-12-10; `booking_sms_optouts`, `booking_sms_pending`, migration 0015, RLS on, no policies),
+through `lib/booking/sms-store.ts`: `app/api/sms/booking`, `app/api/book`, `app/api/m/[token]`, `app/api/cron/reminders`.
+
 ADR 0030 (2026-12-10; `bookings`, migration 0013, RLS on, no policies), through `lib/booking/get-repo.ts`:
 `app/api/book`, `app/api/m/[token]`, `app/m/[token]`, `app/book/[slug]` (busy times only) and
 `app/api/cron/reminders`.

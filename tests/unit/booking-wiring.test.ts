@@ -12,6 +12,11 @@ const h = vi.hoisted(() => ({ repo: null as unknown, sender: null as unknown }))
 
 // The "database" repository is an in-memory stand-in and the sender is fake: no network.
 vi.mock("@/lib/booking/repo-supabase", () => ({ createSupabaseRepo: () => h.repo }));
+vi.mock("@/lib/booking/sms-store", async () => {
+  const { createMemorySmsStore } = await import("@/lib/booking/texts");
+  const store = createMemorySmsStore();
+  return { getSmsStore: () => store, smsStoreAvailable: () => true };
+});
 vi.mock("@/lib/booking/texts", async (load) => ({
   ...(await load<typeof import("@/lib/booking/texts")>()),
   createTwilioBookingSender: () => h.sender,

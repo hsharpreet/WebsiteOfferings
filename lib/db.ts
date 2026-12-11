@@ -5,6 +5,7 @@
  * (0006), /api/retell/inbound plus /api/retell/events (0008, ADR 0025), and `app_settings`
  * from /api/cron/leads plus /api/leads/daily (0009), and /api/leads/text-info (0014).
  * `bookings` (0013, ADR 0030): the booking routes, through lib/booking/get-repo.ts.
+ * `booking_sms_optouts` and `booking_sms_pending` (0015): through lib/booking/sms-store.ts.
  * Throws DbError on a failed request so callers can decide what a database outage means.
  */
 export class DbError extends Error {
@@ -69,6 +70,11 @@ export async function dbInsertIgnoreCreated(table: string, row: Row, onConflict:
     "resolution=ignore-duplicates,return=representation",
   );
   return Array.isArray(rows) && rows.length > 0;
+}
+
+/** Insert, or overwrite the row with the same `onConflict` column. */
+export async function dbUpsert(table: string, row: Row, onConflict: string): Promise<void> {
+  await request("POST", `${table}?on_conflict=${onConflict}`, row, "resolution=merge-duplicates,return=minimal");
 }
 
 export function dbUpdate<T = Row>(table: string, query: string, patch: Row): Promise<T[]> {

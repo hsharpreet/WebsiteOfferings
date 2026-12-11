@@ -154,14 +154,24 @@ describe("after-visit review text (WEB-138 step 3)", () => {
     expect([...noConsent.sender.sent, ...stopped.sender.sent, ...noLink.sender.sent]).toHaveLength(0);
   });
 
-  it("waits through quiet hours and sends at 9 a.m. shop time", async () => {
+  it("waits through quiet hours and sends at 8 a.m. shop time", async () => {
     // Starts 7:00 PM, due 9:45 PM (Alberta is UTC-6).
     const { sender, run } = await setup({ startMin: h(19) });
     await run(new Date("2026-12-01T03:45:00.000Z")); // 9:45 PM
-    await run(new Date("2026-12-01T14:59:00.000Z")); // 8:59 AM
+    await run(new Date("2026-12-01T13:59:00.000Z")); // 7:59 AM
     expect(sender.sent).toHaveLength(0);
-    await run(new Date("2026-12-01T15:00:00.000Z")); // 9:00 AM
+    await run(new Date("2026-12-01T14:00:00.000Z")); // 8:00 AM
     expect(sender.sent).toHaveLength(1);
+  });
+
+  it("stops at 8 p.m. shop time", async () => {
+    // Starts 5:00 PM, due 7:45 PM.
+    const late = await setup({ startMin: h(17) });
+    await late.run(new Date("2026-12-01T02:00:00.000Z")); // 8:00 PM
+    expect(late.sender.sent).toHaveLength(0);
+    const inTime = await setup({ startMin: h(17) });
+    await inTime.run(new Date("2026-12-01T01:59:00.000Z")); // 7:59 PM
+    expect(inTime.sender.sent).toHaveLength(1);
   });
 
   it("gives up once it is more than 24 hours late", async () => {

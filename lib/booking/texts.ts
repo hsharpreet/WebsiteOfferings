@@ -393,28 +393,37 @@ export interface PendingConfirmChoice {
 }
 
 export interface BookingSmsStore {
-  /** Global opt-out for ALL Bookfront shop booking texts (STOP covers every shop). */
-  isOptedOut(phone: string): Promise<boolean>;
-  setOptOut(phone: string, optedOut: boolean, at: string): Promise<void>;
+  /**
+   * Opt-outs are keyed on sending line + client phone. `line` omitted means the shared booking
+   * number, and a STOP there covers every line.
+   */
+  isOptedOut(phone: string, line?: string): Promise<boolean>;
+  setOptOut(phone: string, optedOut: boolean, at: string, line?: string): Promise<void>;
   getPendingConfirm(phone: string): Promise<PendingConfirmChoice | null>;
   setPendingConfirm(choice: PendingConfirmChoice): Promise<void>;
   clearPendingConfirm(phone: string): Promise<void>;
 }
 
-/** In-memory SMS state store for tests and dev (replaced by DB tables in step 4+). */
+/** The line half of an opt-out key: a shop's own number, else the shared booking number. */
+export function bookingLine(from?: string): string {
+  return (from && normalisePhone(from)) || normalisePhone(BOOKING_SMS_NUMBER) || BOOKING_SMS_NUMBER;
+}
+
+/** In-memory SMS state store for tests and dev. Production uses lib/booking/sms-store.ts. */
 export function createMemorySmsStore(): BookingSmsStore & {
   optedOutPhones: () => string[];
 } {
   const optOuts = new Map<string, string>();
   const pending = new Map<string, PendingConfirmChoice>();
+  const key = (phone: string, line?: string) => `${bookingLine(line)} ${phone}`;
   return {
-    optedOutPhones: () => Array.from(optOuts.keys()),
-    async isOptedOut(phone) {
-      return optOuts.has(phone);
+    optedOutPhones: () => Array.from(optOuts.keys(), (k) => k.split(" ").pop() as string),
+    async isOptedOut(phone, line) {
+      return optOuts.has(key(phone, line)) || optOuts.has(key(phone));
     },
-    async setOptOut(phone, optedOut, at) {
-      if (optedOut) optOuts.set(phone, at);
-      else optOuts.delete(phone);
+    async setOptOut(phone, optedOut, at, line) {
+      if (optedOut) optOuts.set(key(phone, line), at);
+      else optOuts.delete(key(phone, line));
     },
     async getPendingConfirm(phone) {
       const hit = pending.get(phone);
@@ -447,7 +456,7 @@ export function resetDevSmsStore(): void {
 // ── Consent-gated send helper ────────────────────────────────────────
 export type SendBookingTextOutcome =
   | { sent: true; body: string; result: SmsResult }
-  | { sent: false; reason: "no_consent" | "opted_out" | "send_failed"; body?: string; result?: SmsResult };
+  | { sent: false; reason: "no_consent" | "opted_out" | "optout_unknown" | "send_failed"; body?: string; result?: SmsResult };
 
 export async function sendBookingText(
   deps: {
@@ -468,8 +477,14 @@ export async function sendBookingText(
   if (!args.booking.smsConsent?.given) {
     return { sent: false, reason: "no_consent" };
   }
-  if (await deps.smsStore.isOptedOut(args.booking.phone)) {
-    return { sent: false, reason: "opted_out" };
+  try {
+    if (await deps.smsStore.isOptedOut(args.booking.phone, args.from)) {
+      return { sent: false, reason: "opted_out" };
+    }
+  } catch (err) {
+    // Cannot tell whether they replied STOP, so send nothing. The booking itself still stands.
+    console.error("[booking-sms] opt-out check failed", err);
+    return { sent: false, reason: "optout_unknown" };
   }
   const locale: Locale =
     args.booking.smsConsent.locale === "fr" || args.booking.smsConsent.locale === "es"

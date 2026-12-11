@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
 import { saveBooking } from "@/lib/booking/save";
-import { createTwilioBookingSender, getDevSmsStore, sendBookingText } from "@/lib/booking/texts";
+import { getSmsStore } from "@/lib/booking/sms-store";
+import { createTwilioBookingSender, sendBookingText } from "@/lib/booking/texts";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { getSite } from "@/lib/site/get-site";
 
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
         if (site) {
           const serviceName = site.services.find((s) => s.id === b.serviceId)?.name ?? "Appointment";
           await sendBookingText(
-            { sender: createTwilioBookingSender(), smsStore: getDevSmsStore() },
+            { sender: createTwilioBookingSender(), smsStore: getSmsStore() },
             { booking: b, kind: "confirmation", shopName: site.name, serviceName, timeZone: site.timezone },
           );
         }

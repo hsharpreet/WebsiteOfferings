@@ -22,7 +22,7 @@ import { localNow, localToUtc } from "@/lib/time/local";
  *   is sent while both are marked handled.
  *
  * The same sweep sends the after-visit review text (WEB-138): once, from 2 h after the
- * appointment ends, only between 9 a.m. and 9 p.m. shop time, and never more than 24 h late.
+ * appointment ends, only between 8 a.m. and 8 p.m. shop time (D-029), and never more than 24 h late.
  */
 
 /** "review" is timed from the end of the visit, so it is not one of the before-start reminders. */
@@ -118,8 +118,8 @@ export function pickDueReminders(candidates: readonly ReminderCandidate[], now: 
 
 export const REVIEW_DELAY_HOURS = 2;
 export const REVIEW_GIVE_UP_HOURS = 24;
-/** Shop-local minutes: review texts go from 9:00 a.m. up to, not including, 9:00 p.m. */
-export const REVIEW_SEND_WINDOW = { from: 9 * 60, to: 21 * 60 };
+/** Shop-local minutes: review texts go from 8:00 a.m. up to, not including, 8:00 p.m. */
+export const REVIEW_SEND_WINDOW = { from: 8 * 60, to: 20 * 60 };
 
 /**
  * Bookings whose review text should go out at `now`. One that falls in quiet hours is simply
@@ -160,12 +160,15 @@ export async function runBookingReminders(
   },
   now: Date = new Date(),
 ): Promise<{ checked: number; marked: number; sent: number; skippedNoSender: number }> {
+  const dispatchFor = (site: TenantSite): ReminderDispatch =>
+    deps.resolveShop ? deps.resolveShop(site) : { shopName: site.name, from: null, ownSender: false };
   const active = await deps.repo.listActive();
   const candidates: ReminderCandidate[] = [];
   for (const booking of active) {
     const site = await deps.getSite(booking.slug);
     if (!site) continue;
-    const optedOut = await deps.smsStore.isOptedOut(booking.phone);
+    // Checked against the line this shop sends from. A failed read stops the sweep: nothing is sent.
+    const optedOut = await deps.smsStore.isOptedOut(booking.phone, dispatchFor(site).from ?? undefined);
     candidates.push({ booking, site, optedOut });
   }
 
@@ -173,8 +176,6 @@ export async function runBookingReminders(
   let marked = 0;
   let sent = 0;
   let skippedNoSender = 0;
-  const dispatchFor = (site: TenantSite): ReminderDispatch =>
-    deps.resolveShop ? deps.resolveShop(site) : { shopName: site.name, from: null, ownSender: false };
 
   for (const item of due) {
     const dispatch = dispatchFor(item.site);
