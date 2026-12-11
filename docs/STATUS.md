@@ -2,6 +2,8 @@
 
 **Next step:** WEB-089 · step 4d: HQ sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once (the spec says 0013 is applied). Before booking texts go on: apply 0015 (`docs/runbooks/apply-0015.md`). WEB-147 spec is written and stays in Backlog until the owner moves it to Ready (`docs/specs/WEB-147-monthly-client-report.md`).
 
+**Run 138 (2026-12-11, unattended, Claude): S1, security review of booking, STOP replies and lead emails.** 1 HIGH: the move-booking path can be looped to text any phone without limit, so fix it before `BOOKING_TEXTS_ENABLED=1` goes on in production (card WEB-150, Backlog). 4 medium, 5 low. Lead emails are On by default once deployed with 0016. Report: `docs/reviews/2026-12-11-security-booking-email.md`. No code changed; vitest (1206) and lint pass. No deploy.
+
 **Run 137 (2026-12-11, unattended, Claude): Q1, WEB-149.** Fixed the home page React error #418 with reduced motion (`Stars.tsx`) and the date-dependent booking test (the 1 failure in run 136). tsc, lint, vitest (1206), build pass. Not checked in a browser (Playwright was blocked). No deploy. Request: `docs/requests/2026-12-11-0310-q1-home-reduced-motion-hydration-claude.md`.
 
 **Run 136 (2026-12-11, unattended, Claude): E2, WEB-146 wording.** The lead email now makes only the true AI claim (hours you choose, 2 calls at once). tsc, lint, build pass; vitest 1204 pass, **1 fails** in `tests/unit/booking-wiring.test.ts` (double tap not reported as duplicate; that test does not use the email, cause not checked; look before WEB-089 step 4d). No deploy. Request: `docs/requests/2026-12-11-0530-e2-lead-email-true-claims-claude.md`.
