@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { GET as manageGet, POST as managePost } from "@/app/api/m/[token]/route";
 import { cancelBooking, getManageView, moveBooking } from "@/lib/booking/manage";
 import { createMemoryRepo, getDevBookingRepo, resetDevBookingRepo, saveBooking } from "@/lib/booking/save";
+import { resetCapLedger } from "@/lib/booking/sms-cap";
 import { buildSmsConsent } from "@/lib/booking/sms-consent";
 import { createFakeSmsSender, createMemorySmsStore, resetDevSmsStore } from "@/lib/booking/texts";
 import { isEmbedPath } from "@/lib/embed-path";
@@ -42,9 +43,35 @@ afterEach(() => {
   vi.unstubAllEnvs();
   resetDevBookingRepo();
   resetDevSmsStore();
+  resetCapLedger();
 });
 
 describe("manage booking logic (view, move with resolveSlot, cancel)", () => {
+  it("refuses the 4th move in 24 h and leaves the booking and phone alone", async () => {
+    const repo = createMemoryRepo();
+    const sender = createFakeSmsSender({ now: () => NOW });
+    await saveBooking(
+      { repo, getSite: getTestSite, now: () => NOW, newToken: () => "tokcap", newId: () => "idcap" },
+      {
+        slug: site.slug,
+        serviceId: "fade",
+        staffId: "a",
+        date: TUE,
+        startMinutes: h(14),
+        name: "Sam Singh",
+        phone: "+14034550199",
+        smsConsent: buildSmsConsent(true, "en", NOW),
+      },
+    );
+    const deps = { repo, smsStore: createMemorySmsStore(), sender, getSite: getTestSite, now: () => NOW };
+    const move = (startMinutes: number) => moveBooking(deps, { token: "tokcap", date: TUE, startMinutes });
+
+    for (const start of [h(10), h(11), h(12)]) expect((await move(start)).ok).toBe(true);
+    expect(await move(h(13))).toEqual({ ok: false, error: "too_many" });
+    expect((await repo.findByToken("tokcap"))?.startMin).toBe(h(12));
+    expect(sender.sent).toHaveLength(3);
+  });
+
   it("loads the booking view without leaking personal data and allows shifting into an adjacent slot", async () => {
     const repo = createMemoryRepo();
     const smsStore = createMemorySmsStore();

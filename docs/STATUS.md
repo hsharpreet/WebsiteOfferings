@@ -2,6 +2,8 @@
 
 **Next step:** WEB-089 · step 4d: HQ sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once (the spec says 0013 is applied). Before booking texts go on: apply 0015 (`docs/runbooks/apply-0015.md`). WEB-147 spec is written and stays in Backlog until the owner moves it to Ready (`docs/specs/WEB-147-monthly-client-report.md`).
 
+**Run 139 (2026-12-11, unattended, Claude): F1, WEB-150.** Fixed H1, M1 and L3 from the review: 3 moves per booking and 6 texts per phone number per 24 h (counts kept in `app_settings`, no new migration), only a plain first name in review texts, non-object body gets a 400. tsc, lint, vitest (1227), build pass. Not run against a real database or Twilio; no separate qa-tester or security pass (budget). M2–M4 and other lows are WEB-151. No deploy. Request: `docs/requests/2026-12-11-1010-f1-booking-text-abuse-claude.md`.
+
 **Run 138 (2026-12-11, unattended, Claude): S1, security review of booking, STOP replies and lead emails.** 1 HIGH: the move-booking path can be looped to text any phone without limit, so fix it before `BOOKING_TEXTS_ENABLED=1` goes on in production (card WEB-150, Backlog). 4 medium, 5 low. Lead emails are On by default once deployed with 0016. Report: `docs/reviews/2026-12-11-security-booking-email.md`. No code changed; vitest (1206) and lint pass. No deploy.
 
 **Run 137 (2026-12-11, unattended, Claude): Q1, WEB-149.** Fixed the home page React error #418 with reduced motion (`Stars.tsx`) and the date-dependent booking test (the 1 failure in run 136). tsc, lint, vitest (1206), build pass. Not checked in a browser (Playwright was blocked). No deploy. Request: `docs/requests/2026-12-11-0310-q1-home-reduced-motion-hydration-claude.md`.

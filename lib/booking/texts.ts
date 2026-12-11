@@ -91,12 +91,16 @@ export function formatBookingWhen(date: string, startMin: number, timeZone: stri
   return `${day} at ${h12}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
+const FIRST_NAME_RE = /^[\p{L}'’-]{1,30}$/u;
+
 /** `null` when the shop has no review link. ES mirrors EN for now. */
 function buildReviewText({ shopName, locale, reviewUrl, firstName }: ReviewTextContext): string | null {
   const link = reviewUrl?.trim();
   if (!link) return null;
   const head = `Bookfront for ${shopName}:`;
-  const name = firstName?.trim();
+  // The name was typed by whoever booked: anything but a plain name (a link, say) is left out.
+  const typed = firstName?.trim().normalize("NFC") ?? "";
+  const name = FIRST_NAME_RE.test(typed) ? typed : "";
 
   if (locale === "fr") {
     const opening = name ? `Bonjour ${name}, on espère` : "On espère";

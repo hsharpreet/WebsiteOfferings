@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "@/app/api/book/route";
+import { POST as managePost } from "@/app/api/m/[token]/route";
 
 const req = (body: unknown, ip = "9.9.9.9") =>
   new NextRequest("http://localhost/api/book", {
@@ -10,6 +11,15 @@ const req = (body: unknown, ip = "9.9.9.9") =>
   });
 
 afterEach(() => vi.unstubAllEnvs());
+
+describe("a JSON body that is not an object", () => {
+  it.each([[null], [5], ["text"], [[1]]])("is a 400 on /api/book and /api/m/[token]: %j", async (body) => {
+    vi.stubEnv("BOOKING_SAVE_ENABLED", "true");
+    expect((await POST(req(body, "3.3.3.3"))).status).toBe(400);
+    const res = await managePost(req(body, "3.3.3.4"), { params: Promise.resolve({ token: "abc" }) });
+    expect(res.status).toBe(400);
+  });
+});
 
 describe("POST /api/book", () => {
   it("is off by default: 503 disabled, nothing saved", async () => {

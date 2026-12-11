@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cancelBooking, getManageView, moveBooking } from "@/lib/booking/manage";
 import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
+import { createBookingSender } from "@/lib/booking/sms-cap";
 import { getSmsStore } from "@/lib/booking/sms-store";
-import { createTwilioBookingSender } from "@/lib/booking/texts";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { getSite } from "@/lib/site/get-site";
 
@@ -36,12 +36,15 @@ export async function POST(req: NextRequest, context: { params: Promise<{ token:
   } catch {
     return NextResponse.json({ error: "bad_request" }, { status: 400, headers: NO_STORE });
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "bad_request" }, { status: 400, headers: NO_STORE });
+  }
 
   const { token } = await context.params;
   const deps = {
     repo: getBookingRepo(),
     smsStore: getSmsStore(),
-    sender: createTwilioBookingSender(),
+    sender: createBookingSender(),
     getSite,
   };
 
@@ -67,7 +70,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ token:
         { headers: NO_STORE },
       );
     }
-    const status = res.error === "not_found" ? 404 : res.error === "invalid" ? 400 : 409;
+    const status =
+      res.error === "not_found" ? 404 : res.error === "invalid" ? 400 : res.error === "too_many" ? 429 : 409;
     return NextResponse.json({ error: res.error }, { status, headers: NO_STORE });
   }
 

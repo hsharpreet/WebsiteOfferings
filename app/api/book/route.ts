@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
 import { saveBooking } from "@/lib/booking/save";
+import { createBookingSender } from "@/lib/booking/sms-cap";
 import { getSmsStore } from "@/lib/booking/sms-store";
-import { createTwilioBookingSender, sendBookingText } from "@/lib/booking/texts";
+import { sendBookingText } from "@/lib/booking/texts";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { getSite } from "@/lib/site/get-site";
 
@@ -24,6 +25,9 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  }
   // A hidden field people never see; scripts that fill every field are dropped quietly.
   if (typeof body.website === "string" && body.website !== "") return NextResponse.json({ ok: true });
 
@@ -42,7 +46,7 @@ export async function POST(req: NextRequest) {
         if (site) {
           const serviceName = site.services.find((s) => s.id === b.serviceId)?.name ?? "Appointment";
           await sendBookingText(
-            { sender: createTwilioBookingSender(), smsStore: getSmsStore() },
+            { sender: createBookingSender(), smsStore: getSmsStore() },
             { booking: b, kind: "confirmation", shopName: site.name, serviceName, timeZone: site.timezone },
           );
         }

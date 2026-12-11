@@ -3,8 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { reminderShopFromEnv } from "@/lib/booking/reminder-shop";
 import { runBookingReminders } from "@/lib/booking/reminders";
 import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
+import { createBookingSender } from "@/lib/booking/sms-cap";
 import { getSmsStore } from "@/lib/booking/sms-store";
-import { bookingTextsEnabled, createTwilioBookingSender } from "@/lib/booking/texts";
+import { bookingTextsEnabled } from "@/lib/booking/texts";
 import { runReminders } from "@/lib/demo-shop/service";
 import { getSite } from "@/lib/site/get-site";
 
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
       const booking = await runBookingReminders({
         repo: getBookingRepo(),
         smsStore: getSmsStore(),
-        sender: createTwilioBookingSender(),
+        sender: createBookingSender(),
         getSite,
         resolveShop: (site) => reminderShopFromEnv(site),
       });

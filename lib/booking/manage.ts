@@ -6,6 +6,7 @@ import {
   type AvailabilityDay,
 } from "@/lib/booking/availability";
 import type { BookingRecord, BookingRepo, BookingStatus } from "@/lib/booking/save";
+import { claimMove, type CapLedger } from "@/lib/booking/sms-cap";
 import {
   formatBookingWhen,
   sendBookingText,
@@ -29,6 +30,8 @@ export interface ManageDeps {
   getSite: (slug: string) => Promise<TenantSite | null>;
   now?: () => Date;
   appUrl?: string;
+  /** Counts moves per booking. Defaults to the shared ledger. */
+  caps?: CapLedger;
 }
 
 export interface ManageViewData {
@@ -57,7 +60,7 @@ export interface ManageViewData {
 
 export type MoveResult =
   | { ok: true; booking: BookingRecord; texted: boolean; staffName: string; when: Record<Locale, string> }
-  | { ok: false; error: "not_found" | "closed" | "invalid" | "slot_taken" };
+  | { ok: false; error: "not_found" | "closed" | "invalid" | "slot_taken" | "too_many" };
 
 export type CancelResult =
   | { ok: true; booking: BookingRecord; alreadyCancelled: boolean; texted: boolean }
@@ -215,6 +218,9 @@ export async function moveBooking(
     notBefore: date === local.date ? local.minutes + DEFAULT_LEAD_MIN : 0,
   });
   if (!chosen) return { ok: false, error: "slot_taken" };
+
+  // Each move sends a text, so one booking only moves a few times a day.
+  if (!(await claimMove(booking.token, now, deps.caps))) return { ok: false, error: "too_many" };
 
   const saved = await deps.repo.reschedule(booking.id, {
     date,
