@@ -12,6 +12,7 @@ import {
   leadInfoEmail,
   type LeadEmailInterest,
 } from "@/lib/leads/info-email";
+import { leadEmailTemplateForSend } from "@/lib/leads/lead-email-template-store";
 import { readLeadEmailsSwitch } from "@/lib/leads/lead-email-switch";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 
@@ -150,7 +151,7 @@ async function checkAndSend(
     throw err;
   }
 
-  const message = leadInfoEmail(lead.name, interests);
+  const message = leadInfoEmail(lead.name, interests, await leadEmailTemplateForSend());
   const ok = await sendEmail({
     to: [email],
     bcc: [LEAD_EMAIL_ADDRESS],

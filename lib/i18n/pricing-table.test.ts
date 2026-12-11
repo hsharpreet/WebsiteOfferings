@@ -205,7 +205,7 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
       "lib/ai-concurrency/constants.ts",
       "lib/i18n/pages.ts",
       "lib/i18n/portal.ts",
-      "lib/leads/info-email.ts",
+      "lib/leads/lead-email-template.ts",
       "lib/leads/offer.ts",
       "lib/pricing.ts",
     ]);

@@ -4,6 +4,8 @@ import { HQ_ACTOR, HQ_RESPONSE_HEADERS, hqSettingsEnabled, isHqSecretValid } fro
 import { leadsTextInfoEnabled } from "@/lib/leads/text-info";
 import { readLeadsTextInfoSwitch, setLeadsTextInfoSwitch } from "@/lib/leads/text-info-switch";
 import { readLeadEmailsSwitch, setLeadEmailsSwitch } from "@/lib/leads/lead-email-switch";
+import { validateLeadEmailTemplate } from "@/lib/leads/lead-email-template";
+import { readLeadEmailTemplate, setLeadEmailTemplate } from "@/lib/leads/lead-email-template-store";
 import {
   LEADS_DAILY_COUNT_MAX,
   LEADS_DAILY_COUNT_MIN,
@@ -17,8 +19,11 @@ import {
  * HQ dashboard Settings → Bookfront API (r111, WEB-136).
  * Reads and flips the switches (info texts, daily leads, lead emails) and the weekday count:
  *   GET  /api/hq/settings -> { textInfo: {on, locked, updatedAt, updatedBy}, leadsDaily: {on, count, updatedAt, updatedBy},
- *                              leadEmails: {on, locked, updatedAt, updatedBy} }
- *   POST /api/hq/settings -> { textInfo?: boolean, leadsDaily?: boolean, leadsCount?: 1–50, leadEmails?: boolean }
+ *                              leadEmails: {on, locked, updatedAt, updatedBy},
+ *                              leadEmailTemplate: {fields, updatedAt, updatedBy, isDefault} }
+ *   POST /api/hq/settings -> { textInfo?: boolean, leadsDaily?: boolean, leadsCount?: 1–50, leadEmails?: boolean,
+ *                              leadEmailTemplate?: {all 7 fields}, leadEmailTemplateReset?: true }
+ *   Bad template -> 400 { error: "bad_template", message, field }.
  * Auth is `Authorization: Bearer <HQ_SETTINGS_SECRET>`; the endpoint is 404 when that env var is
  * unset. Constant-time compare, per-IP rate limit, Cache-Control: no-store. /admin and /leads keep
  * their own switches working (both read the same app_settings rows).
@@ -48,11 +53,12 @@ function latestUpdate(
 }
 
 async function readSettings() {
-  const [text, pause, count, emails] = await Promise.all([
+  const [text, pause, count, emails, template] = await Promise.all([
     readLeadsTextInfoSwitch(),
     readLeadsDailyPause(),
     readLeadsDailyCount(),
     readLeadEmailsSwitch(),
+    readLeadEmailTemplate(),
   ]);
   const latest = latestUpdate(pause.updatedAt, pause.updatedBy, count.updatedAt, count.updatedBy);
   return {
@@ -73,6 +79,12 @@ async function readSettings() {
       locked: false,
       updatedAt: emails.updatedAt,
       updatedBy: emails.updatedBy,
+    },
+    leadEmailTemplate: {
+      fields: template.fields,
+      updatedAt: template.updatedAt,
+      updatedBy: template.updatedBy,
+      isDefault: template.isDefault,
     },
   };
 }
@@ -115,7 +127,24 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  const reset = body.leadEmailTemplateReset === true;
+  if (has("leadEmailTemplateReset") && !reset) return badRequest();
+  if (reset && has("leadEmailTemplate")) return badRequest();
+  const template = has("leadEmailTemplate") ? validateLeadEmailTemplate(body.leadEmailTemplate) : null;
+  if (template && !template.ok) {
+    return NextResponse.json(
+      { error: "bad_template", message: template.error, field: template.field },
+      { status: 400, headers: HQ_RESPONSE_HEADERS },
+    );
+  }
+
   try {
+    if (reset || template) {
+      const state = await setLeadEmailTemplate(template?.ok ? template.fields : null, HQ_ACTOR);
+      if (!state.available) {
+        return NextResponse.json({ error: "unavailable" }, { status: 503, headers: HQ_RESPONSE_HEADERS });
+      }
+    }
     if (has("textInfo")) {
       if (!leadsTextInfoEnabled()) {
         return NextResponse.json(

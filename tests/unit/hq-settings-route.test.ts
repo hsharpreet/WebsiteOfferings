@@ -190,6 +190,7 @@ describe("GET/POST /api/hq/settings (r111)", () => {
       textInfo: { on: true, locked: false, updatedAt: "2026-12-07T18:00:00.000Z", updatedBy: "admin portal" },
       leadsDaily: { on: false, count: 12, updatedAt: "2026-12-07T19:30:00.000Z", updatedBy: "HQ dashboard" },
       leadEmails: { on: true, locked: false, updatedAt: null, updatedBy: null },
+      leadEmailTemplate: { fields: expect.any(Object), updatedAt: null, updatedBy: null, isDefault: true },
     });
 
     const raw = await GET(makeReq("GET", { auth: `Bearer ${SECRET}` })).then((r) => r.text());

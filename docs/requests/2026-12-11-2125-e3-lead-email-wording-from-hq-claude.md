@@ -7,3 +7,17 @@
 
 ## Rules
 - No deploy, no migration (app_settings exists). Stop and write Result if near the $2 cap.
+
+## Result
+Both steps done (built as WEB-153).
+
+**Changed:** new `lib/leads/lead-email-template.ts` (defaults = the old wording, validation, `{business}` fill), `lib/leads/lead-email-template-store.ts` (app_settings read/write, falls back to defaults), `lib/leads/info-email.ts` (takes the template), `app/api/leads/email/route.ts` (reads it on every send), `app/api/hq/settings/route.ts` (GET/POST), tests `tests/unit/lead-email-template.test.ts` and `hq-settings-route.test.ts`, allowlist in `lib/i18n/pricing-table.test.ts`.
+
+**JSON shape for the HQ dashboard job** (Bearer `HQ_SETTINGS_SECRET`):
+- `GET /api/hq/settings` adds `leadEmailTemplate: { fields: { subjectWebsite, subjectAi, subjectBoth, intro, websiteBlock, aiBlock, closing }, updatedAt, updatedBy, isDefault }`.
+- `POST { leadEmailTemplate: { all 7 fields } }` saves; `POST { leadEmailTemplateReset: true }` goes back to the default. Both return the full settings.
+- Bad input: `400 { error: "bad_template", message, field }`. Limits: subjects 120 chars and one line, other fields 600, plain text (no `<` `>`), only `{business}`; banned: day or night, 24/7, 24x7, always on, every call, never miss.
+- `intro` and `closing` may hold line breaks. Fixed in code: prices line, contact line, unsubscribe line, address footer.
+
+**Checked:** tsc, lint, vitest (1263 pass), build. Mocks only; no real database or email send.
+**Left:** the edit screen (pencil icon) in the HQ dashboard; qa-tester pass.

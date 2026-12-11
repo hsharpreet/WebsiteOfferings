@@ -4,7 +4,8 @@
  * email that is sent are both built here. Our name and mailing address are added underneath
  * automatically (appendEmailFooter in lib/email.ts). Safe to import in client components.
  */
-import { AI_RECEPTIONIST, CANCEL, PRICING } from "@/lib/pricing";
+import { CANCEL, PRICING } from "@/lib/pricing";
+import { DEFAULT_LEAD_EMAIL_TEMPLATE, fillBusiness, type LeadEmailTemplateFields } from "@/lib/leads/lead-email-template";
 
 export const LEAD_EMAIL_INTERESTS = ["website", "ai"] as const;
 export type LeadEmailInterest = (typeof LEAD_EMAIL_INTERESTS)[number];
@@ -20,23 +21,8 @@ export const LEAD_EMAILS_OFF_MESSAGE = "Emails are turned off in the HQ dashboar
 
 // ---- Wording ---------------------------------------------------------------
 
-const SUBJECT: Record<"website" | "ai" | "both", string> = {
-  website: "A website and online booking for",
-  ai: "An AI receptionist for",
-  both: "A website and AI receptionist for",
-};
-
-const PARTS: Record<LeadEmailInterest, string> = {
-  website: [
-    "Website or booking system",
-    "We build your website for you, with online booking if you take appointments. You fill in one short form and we do the rest.",
-    "See examples: https://bookfront.ca/demos",
-  ].join("\n"),
-  ai: [
-    "Custom AI receptionist",
-    `It answers your phone in the hours you choose, handles common questions and books appointments, ${AI_RECEPTIONIST.simultaneousCalls} calls at once.`,
-  ].join("\n"),
-};
+// The editable parts (subject, intro, the two blocks, closing) live in lead-email-template.ts and
+// can be changed from HQ Control; the defaults there are used when nothing is saved.
 
 const UNSUBSCRIBE_LINE = "Not interested? Reply STOP or unsubscribe and we won't email again.";
 
@@ -56,20 +42,24 @@ export function cleanLeadEmail(value: unknown): string | null {
   return /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[a-z]{2,}$/.test(email) ? email : null;
 }
 
-export function leadInfoEmail(businessName: string, interests: LeadEmailInterest[]): { subject: string; text: string } {
+export function leadInfoEmail(
+  businessName: string,
+  interests: LeadEmailInterest[],
+  template: LeadEmailTemplateFields = DEFAULT_LEAD_EMAIL_TEMPLATE,
+): { subject: string; text: string } {
   const name = businessName.replace(/\s+/g, " ").trim().slice(0, 100) || "your business";
   const kind = interests.length > 1 ? "both" : (interests[0] ?? "website");
+  const subjectField = { website: template.subjectWebsite, ai: template.subjectAi, both: template.subjectBoth }[kind];
+  const blocks: Record<LeadEmailInterest, string> = { website: template.websiteBlock, ai: template.aiBlock };
   const text = [
-    "Hi,",
-    `We called ${name} and were given this email address, so here is the information. Could you pass it on to the owner?`,
-    "Bookfront helps small businesses in Alberta get found and booked.",
-    ...interests.map((interest) => PARTS[interest]),
+    fillBusiness(template.intro, name),
+    ...interests.map((interest) => fillBusiness(blocks[interest], name)),
     `Prices: https://bookfront.ca/pricing\nFull refund within ${CANCEL.days} days (conditions on that page).`,
     `Questions? Reply to this email or call ${PRICING.contactPhoneDisplay}.`,
-    "Thank you,\nThe Bookfront team",
+    fillBusiness(template.closing, name),
     UNSUBSCRIBE_LINE,
   ].join("\n\n");
-  return { subject: `${SUBJECT[kind]} ${name}`, text };
+  return { subject: fillBusiness(subjectField, name), text };
 }
 
 /** "Emailed 10 Dec · Website + AI", dated in Alberta time. */
