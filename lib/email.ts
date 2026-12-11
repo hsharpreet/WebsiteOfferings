@@ -10,6 +10,9 @@ export interface OutgoingEmail {
   subject: string;
   text: string;
   replyTo?: string;
+  /** Overrides EMAIL_FROM for this message. */
+  from?: string;
+  bcc?: string[];
   /** Files to attach (Resend takes base64 content). */
   attachments?: { filename: string; content: string }[];
 }
@@ -38,8 +41,9 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.EMAIL_FROM || "Bookfront <onboarding@resend.dev>",
+        from: email.from || process.env.EMAIL_FROM || "Bookfront <onboarding@resend.dev>",
         to: email.to,
+        ...(email.bcc?.length ? { bcc: email.bcc } : {}),
         subject: email.subject,
         text: appendEmailFooter(email.text),
         ...(email.replyTo ? { reply_to: email.replyTo } : {}),

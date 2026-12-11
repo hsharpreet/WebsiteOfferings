@@ -3,6 +3,7 @@ import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { HQ_ACTOR, HQ_RESPONSE_HEADERS, hqSettingsEnabled, isHqSecretValid } from "@/lib/hq/auth";
 import { leadsTextInfoEnabled } from "@/lib/leads/text-info";
 import { readLeadsTextInfoSwitch, setLeadsTextInfoSwitch } from "@/lib/leads/text-info-switch";
+import { readLeadEmailsSwitch, setLeadEmailsSwitch } from "@/lib/leads/lead-email-switch";
 import {
   LEADS_DAILY_COUNT_MAX,
   LEADS_DAILY_COUNT_MIN,
@@ -14,9 +15,10 @@ import {
 
 /**
  * HQ dashboard Settings → Bookfront API (r111, WEB-136).
- * Reads and flips the two existing switches, plus the weekday count, from the HQ dashboard:
- *   GET  /api/hq/settings -> { textInfo: {on, locked, updatedAt, updatedBy}, leadsDaily: {on, count, updatedAt, updatedBy} }
- *   POST /api/hq/settings -> { textInfo?: boolean, leadsDaily?: boolean, leadsCount?: 1–50 }
+ * Reads and flips the switches (info texts, daily leads, lead emails) and the weekday count:
+ *   GET  /api/hq/settings -> { textInfo: {on, locked, updatedAt, updatedBy}, leadsDaily: {on, count, updatedAt, updatedBy},
+ *                              leadEmails: {on, locked, updatedAt, updatedBy} }
+ *   POST /api/hq/settings -> { textInfo?: boolean, leadsDaily?: boolean, leadsCount?: 1–50, leadEmails?: boolean }
  * Auth is `Authorization: Bearer <HQ_SETTINGS_SECRET>`; the endpoint is 404 when that env var is
  * unset. Constant-time compare, per-IP rate limit, Cache-Control: no-store. /admin and /leads keep
  * their own switches working (both read the same app_settings rows).
@@ -46,10 +48,11 @@ function latestUpdate(
 }
 
 async function readSettings() {
-  const [text, pause, count] = await Promise.all([
+  const [text, pause, count, emails] = await Promise.all([
     readLeadsTextInfoSwitch(),
     readLeadsDailyPause(),
     readLeadsDailyCount(),
+    readLeadEmailsSwitch(),
   ]);
   const latest = latestUpdate(pause.updatedAt, pause.updatedBy, count.updatedAt, count.updatedBy);
   return {
@@ -64,6 +67,12 @@ async function readSettings() {
       count: count.count,
       updatedAt: latest.updatedAt,
       updatedBy: latest.updatedBy,
+    },
+    leadEmails: {
+      on: emails.enabled,
+      locked: false,
+      updatedAt: emails.updatedAt,
+      updatedBy: emails.updatedBy,
     },
   };
 }
@@ -95,6 +104,7 @@ export async function POST(req: NextRequest) {
   // Validate everything up front so a bad request never causes a partial write.
   if (has("textInfo") && typeof body.textInfo !== "boolean") return badRequest();
   if (has("leadsDaily") && typeof body.leadsDaily !== "boolean") return badRequest();
+  if (has("leadEmails") && typeof body.leadEmails !== "boolean") return badRequest();
   if (has("leadsCount")) {
     const n = body.leadsCount;
     if (typeof n !== "number" || !Number.isInteger(n) || n < LEADS_DAILY_COUNT_MIN || n > LEADS_DAILY_COUNT_MAX) {
@@ -126,6 +136,12 @@ export async function POST(req: NextRequest) {
     }
     if (has("leadsCount")) {
       const state = await setLeadsDailyCount(body.leadsCount as number, HQ_ACTOR);
+      if (!state.available) {
+        return NextResponse.json({ error: "unavailable" }, { status: 503, headers: HQ_RESPONSE_HEADERS });
+      }
+    }
+    if (has("leadEmails")) {
+      const state = await setLeadEmailsSwitch(body.leadEmails as boolean, HQ_ACTOR);
       if (!state.available) {
         return NextResponse.json({ error: "unavailable" }, { status: 503, headers: HQ_RESPONSE_HEADERS });
       }

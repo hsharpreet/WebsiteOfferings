@@ -9,6 +9,13 @@ const mocks = vi.hoisted(() => ({
   setLeadsDailyPause: vi.fn(),
   readLeadsDailyCount: vi.fn(),
   setLeadsDailyCount: vi.fn(),
+  readLeadEmailsSwitch: vi.fn(),
+  setLeadEmailsSwitch: vi.fn(),
+}));
+
+vi.mock("@/lib/leads/lead-email-switch", () => ({
+  readLeadEmailsSwitch: mocks.readLeadEmailsSwitch,
+  setLeadEmailsSwitch: mocks.setLeadEmailsSwitch,
 }));
 
 vi.mock("@/lib/leads/text-info", () => ({
@@ -73,6 +80,12 @@ function makeReq(method: "GET" | "POST", opts: { auth?: string; body?: unknown }
 
 beforeEach(() => {
   process.env.HQ_SETTINGS_SECRET = SECRET;
+  let emails = { available: true, enabled: true, updatedAt: null as string | null, updatedBy: null as string | null };
+  mocks.readLeadEmailsSwitch.mockReset().mockImplementation(async () => emails);
+  mocks.setLeadEmailsSwitch.mockReset().mockImplementation(async (enabled: boolean, updatedBy: string) => {
+    emails = { available: true, enabled, updatedAt: "2026-12-07T20:00:00.000Z", updatedBy };
+    return emails;
+  });
   delete process.env.LEADS_TEXT_INFO_ENABLED;
 
   textInfoState = {
@@ -176,6 +189,7 @@ describe("GET/POST /api/hq/settings (r111)", () => {
     expect(await res.json()).toEqual({
       textInfo: { on: true, locked: false, updatedAt: "2026-12-07T18:00:00.000Z", updatedBy: "admin portal" },
       leadsDaily: { on: false, count: 12, updatedAt: "2026-12-07T19:30:00.000Z", updatedBy: "HQ dashboard" },
+      leadEmails: { on: true, locked: false, updatedAt: null, updatedBy: null },
     });
 
     const raw = await GET(makeReq("GET", { auth: `Bearer ${SECRET}` })).then((r) => r.text());
@@ -223,6 +237,17 @@ describe("GET/POST /api/hq/settings (r111)", () => {
     expect(res.status).toBe(200);
     expect(mocks.setLeadsDailyCount).toHaveBeenCalledWith(25, "HQ dashboard");
     expect((await res.json()).leadsDaily).toMatchObject({ count: 25, updatedBy: "HQ dashboard" });
+  });
+
+  it("turns leadEmails off with the HQ actor and refuses a non-boolean", async () => {
+    const res = await POST(makeReq("POST", { auth: `Bearer ${SECRET}`, body: { leadEmails: false } }));
+    expect(res.status).toBe(200);
+    expect(mocks.setLeadEmailsSwitch).toHaveBeenCalledWith(false, "HQ dashboard");
+    expect((await res.json()).leadEmails).toMatchObject({ on: false, updatedBy: "HQ dashboard" });
+
+    const bad = await POST(makeReq("POST", { auth: `Bearer ${SECRET}`, body: { leadEmails: "no" } }));
+    expect(bad.status).toBe(400);
+    expect(mocks.setLeadEmailsSwitch).toHaveBeenCalledTimes(1);
   });
 
   it("rejects non-boolean textInfo and leadsDaily with 400", async () => {

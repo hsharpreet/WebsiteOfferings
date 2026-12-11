@@ -32,6 +32,7 @@ import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer
 import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
 import { PricingTable } from "@/components/portal/PricingTable";
+import { LeadEmailBox, LeadEmailedTag, LeadEmailProvider } from "@/components/leads/LeadEmail";
 import { AI_RECEPTIONIST as AI, AI_TILE, BUNDLE_SETUP, CANCEL, CHRISTMAS_CAP, CHRISTMAS_PREPAID_MONTHS, CUSTOM_PRICING_TEXT, EXTRAS, FIRST_MONTH, INTERNAL_PLANS, MONTHLY_PROMO, PLAN_NAMES, PREPAID_YEAR, PRICING, PROMO_CODES, SMS_ALLOWANCE, TEAM_MEMBERS, launchPrice, longDate, money, oneMonthAfter } from "@/lib/pricing";
 
 /**
@@ -760,6 +761,7 @@ function LeadCard({
             {lead.category} · {lead.rating !== null ? `${lead.rating.toFixed(1)}★ (${lead.review_count ?? 0} reviews)` : "no reviews yet"}
           </span>
           <span className="leads-site">{lead.site_summary}</span>
+          <LeadEmailedTag leadId={lead.id} />
           {report.offer && <span className={`leads-offer is-${report.offer}`}>{OFFER_LABEL[report.offer]}</span>}
         </span>
         <span className="leads-head-side">
@@ -825,6 +827,7 @@ function LeadCard({
               <textarea className="intake-input" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </label>
             <TextInfoBox lead={lead} notes={notes} onNotes={setNotes} onSaved={onSaved} />
+            <LeadEmailBox lead={lead} />
           </div>
 
           {report.scores && (
@@ -1036,6 +1039,7 @@ export function LeadsView() {
   if (auth === "out") return <main className="leads-wrap"><Login onDone={load} /></main>;
 
   return (
+    <LeadEmailProvider>
     <main className="leads-wrap">
       <header className="leads-top">
         <div className="admin-head-row">
@@ -1146,5 +1150,6 @@ export function LeadsView() {
         </>
       )}
     </main>
+    </LeadEmailProvider>
   );
 }
