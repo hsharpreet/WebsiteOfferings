@@ -28,6 +28,9 @@ let repo: ReturnType<typeof createMemoryRepo>;
 let sender: ReturnType<typeof createFakeSmsSender>;
 
 beforeEach(() => {
+  // A fixed clock: Fri 11 Dec 2026, when the next two tries (Sun, Mon) are both closed days.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-11T10:00:00-07:00"));
   repo = createMemoryRepo();
   sender = createFakeSmsSender();
   h.repo = repo;
@@ -38,7 +41,10 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
   vi.stubEnv("CRON_SECRET", "s3cret");
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 /** Books noon on the first day in the next week or so that the shop accepts. */
 async function bookNoon(ip: string, key: string) {
@@ -52,7 +58,8 @@ async function bookNoon(ip: string, key: string) {
       date: addDays(today, d),
       startMinutes: 12 * 60,
       name: "Test Person",
-      phone: "403-455-0142",
+      // One number per day tried: a closed day's 409 still counts against the per-phone limit.
+      phone: `403-455-01${40 + d}`,
       email: "",
       smsConsent: { given: true, version: "v1", at: new Date().toISOString(), locale: "en" },
       idempotencyKey: key,

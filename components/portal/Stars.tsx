@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useReducedMotion } from "motion/react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (cb: () => void) => {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const prefersReduced = () => typeof window.matchMedia === "function" && window.matchMedia(REDUCED).matches;
 
 interface Star {
   x: number;
@@ -14,7 +22,9 @@ interface Star {
 
 export function Stars() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const reduce = useReducedMotion();
+  // The server snapshot (false) is also used while hydrating, so the first client render matches
+  // the server HTML; the real preference applies right after (React #418 otherwise).
+  const reduce = useSyncExternalStore(subscribeReduced, prefersReduced, () => false);
 
   useEffect(() => {
     if (reduce) return;
