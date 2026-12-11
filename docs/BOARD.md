@@ -13,7 +13,8 @@ kanban-plugin: basic
 > Waiting on You → Review → Done.
 
 ## Backlog
-- [ ] WEB-146 [idea] Leads page: enter an email + tick interests (Website/booking · AI receptionist), send an info email from hello@bookfront.ca, and show "Emailed <date> · <interests>" on the lead (owner Tg 1937, 10 Dec). Wording + tracking proposal sent to owner; build after their OK.
+- [ ] WEB-147 [idea] Monthly results report for each client shop: texts sent, unique site visitors, bookings received, AI minutes used, bookings the AI confirmed (owner Tg 1939, 10 Dec). Needs per-shop counters (visits, texts, AI calls); spec first.
+- [ ] WEB-146 Leads page: enter an email + tick interests (Website/booking · AI receptionist), send an info email from hello@bookfront.ca, and show "Emailed <date> · <interests>" on the lead (owner Tg 1937, 10 Dec). Wording + tracking proposal sent to owner; build after their OK.
 - [ ] WEB-141 [idea] "Already on Square" page: the shop keeps Square as the till; we build the site and point the Google, Instagram and Facebook Book buttons at the shop's own page. Do not change `/pricing` or the home page until this card is Ready — research: docs/research/2026-12-10-scan.md
 - [ ] WEB-142 [idea] Colour processing gap on the booking calendar: a colour service blocks the stylist only for the hands-on time, so another client can book during processing. Square hides this until Plus (C$35). Needs WEB-089. Do not build until this card is Ready — research: docs/research/2026-12-10-scan.md
 - [ ] WEB-143 [idea] Chair-renter offer: a site and booking link in the barber's own name, not the shop's Booksy or theCut profile. theCut's free plan charges $10 per new marketplace client. Do not build until this card is Ready — research: docs/research/2026-12-10-scan.md
