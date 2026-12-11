@@ -4,6 +4,8 @@
  * expensive international destinations.
  */
 
+import { scrubText } from "@/lib/observability/scrub";
+
 /** "(403) 555-0199", "403.555.0199", "+1 403 555 0199" -> "+14035550199". Null when not a Canada/US number. */
 export function normalisePhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, "");
@@ -51,12 +53,12 @@ export async function sendSms(to: string, body: string, fromOverride?: string): 
     });
     const json = (await res.json()) as { sid?: string; code?: number; message?: string };
     if (!res.ok) {
-      console.error("[sms] twilio refused", res.status, json.code, json.message);
+      console.error("[sms] twilio refused", res.status, json.code);
       return { ok: false, error: String(json.code ?? res.status) };
     }
     return { ok: true, sid: json.sid };
   } catch (err) {
-    console.error("[sms] twilio unreachable", err);
+    console.error("[sms] twilio unreachable", scrubText(String(err)));
     return { ok: false, error: "unreachable" };
   }
 }
@@ -131,7 +133,7 @@ export async function sendSmsVoipms(to: string, body: string): Promise<SmsResult
       try {
         json = JSON.parse(text) as { status?: string; sms?: number | string };
       } catch {
-        console.error("[sms] voipms non-JSON reply", res.status, text.slice(0, 80).replace(password, "***"));
+        console.error("[sms] voipms non-JSON reply", res.status);
         return { ok: false, error: "bad_reply" };
       }
       if (!res.ok || json.status !== "success") {
@@ -141,10 +143,10 @@ export async function sendSmsVoipms(to: string, body: string): Promise<SmsResult
       ids.push(String(json.sms ?? ""));
     } catch (err) {
       if (isTimeoutError(err)) {
-        console.error("[sms] voipms timeout", err);
+        console.error("[sms] voipms timeout", scrubText(String(err)));
         return { ok: false, error: "sms_timeout" };
       }
-      console.error("[sms] voipms unreachable", err);
+      console.error("[sms] voipms unreachable", scrubText(String(err)));
       return { ok: false, error: "unreachable" };
     }
   }

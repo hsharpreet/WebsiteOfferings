@@ -162,7 +162,9 @@ export async function runBookingReminders(
 ): Promise<{ checked: number; marked: number; sent: number; skippedNoSender: number }> {
   const dispatchFor = (site: TenantSite): ReminderDispatch =>
     deps.resolveShop ? deps.resolveShop(site) : { shopName: site.name, from: null, ownSender: false };
-  const active = await deps.repo.listActive();
+  // Older bookings are past every reminder and review window, so they are not loaded.
+  const fromDate = new Date(now.getTime() - 2 * 86_400_000).toISOString().slice(0, 10);
+  const active = await deps.repo.listActive(fromDate);
   const candidates: ReminderCandidate[] = [];
   for (const booking of active) {
     const site = await deps.getSite(booking.slug);

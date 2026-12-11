@@ -16,8 +16,12 @@ import { getSite } from "@/lib/site/get-site";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
-export async function GET(_req: NextRequest, context: { params: Promise<{ token: string }> }) {
+export async function GET(req: NextRequest, context: { params: Promise<{ token: string }> }) {
   if (!bookingRepoAvailable()) return NextResponse.json({ error: "disabled" }, { status: 503, headers: NO_STORE });
+  // Its own count, so looking at a booking never uses up the tries for moving it.
+  if (!allowRequest(`manage-view:${clientIp(req.headers)}`, 20, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: "too_many" }, { status: 429, headers: NO_STORE });
+  }
   const { token } = await context.params;
   const view = await getManageView({ repo: getBookingRepo(), getSite }, token);
   if (!view) return NextResponse.json({ error: "not_found" }, { status: 404, headers: NO_STORE });

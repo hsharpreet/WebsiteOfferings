@@ -74,6 +74,9 @@ const ERRORS: Record<string, string> = {
   not_ready: "Email is not set up yet.",
   no_call: "This business asked not to be contacted.",
   rate_limited: "Too many emails at once. Wait a minute.",
+  address_no_contact: "This email address belongs to a business that asked not to be contacted.",
+  just_sent: "Just sent. Wait a minute before sending again.",
+  daily_cap: "Daily limit of 100 emails reached. Try again tomorrow.",
 };
 
 export function LeadEmailBox({ lead }: { lead: Lead }) {

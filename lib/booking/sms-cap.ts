@@ -1,7 +1,14 @@
 import { createHash } from "node:crypto";
 import { createTwilioBookingSender, type BookingSmsSender } from "@/lib/booking/texts";
-import { dbSelect, dbUpsert, isDbConfigured } from "@/lib/db";
+import { dbDelete, dbSelect, dbUpsert, isDbConfigured } from "@/lib/db";
 import { normalisePhone } from "@/lib/sms";
+
+/** Deletes stored counts not written for 2 days: they no longer limit anything. */
+export async function pruneCapRows(now: Date = new Date()): Promise<void> {
+  if (!isDbConfigured()) return;
+  const before = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString();
+  await dbDelete("app_settings", `key=like.cap_*&updated_by=eq.sms-cap&updated_at=lt.${before}`);
+}
 
 /**
  * Limits that stop booking texts being used to flood a phone (WEB-150, security review H1). SERVER ONLY.

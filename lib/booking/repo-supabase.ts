@@ -194,7 +194,8 @@ export function createSupabaseRepo({ timezoneFor, db = serverDb }: SupabaseRepoD
 
     findUpcomingByPhone: (phone) => all(`${eq("client_phone", phone)}&${ACTIVE}`),
 
-    listActive: () => all(ACTIVE),
+    listActive: (fromDate) =>
+      all(fromDate ? `${ACTIVE}&booking_date=gte.${encodeURIComponent(fromDate)}` : ACTIVE),
 
     async reschedule(id, patch) {
       try {

@@ -64,8 +64,8 @@ export interface BookingRepo {
   findByToken(token: string): Promise<BookingRecord | null>;
   /** All non-cancelled bookings for this E.164 phone across all shops. */
   findUpcomingByPhone(phone: string): Promise<BookingRecord[]>;
-  /** All non-cancelled bookings across all shops (for reminder scheduling). */
-  listActive(): Promise<BookingRecord[]>;
+  /** Non-cancelled bookings across all shops dated `fromDate` (YYYY-MM-DD) or later (for reminder scheduling). */
+  listActive(fromDate?: string): Promise<BookingRecord[]>;
   /** Moves an appointment while enforcing the same non-overlap rule (excluding itself). Resets remindersSent. */
   reschedule(
     id: string,
@@ -254,9 +254,9 @@ export function createMemoryRepo(): BookingRepo & { all: () => BookingRecord[] }
         .filter((r) => isActive(r) && r.phone === phone)
         .map((r) => ({ ...r, remindersSent: r.remindersSent ? [...r.remindersSent] : [] }));
     },
-    async listActive() {
+    async listActive(fromDate) {
       return rows
-        .filter(isActive)
+        .filter((r) => isActive(r) && (!fromDate || r.date >= fromDate))
         .map((r) => ({ ...r, remindersSent: r.remindersSent ? [...r.remindersSent] : [] }));
     },
     async reschedule(id, patch) {

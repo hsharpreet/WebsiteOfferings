@@ -3,6 +3,7 @@
  * `EMAIL_FROM` must be an address on a domain verified in Resend (bookfront.ca).
  * Returns false instead of throwing, so callers decide what a failed email means.
  */
+import { scrubText } from "@/lib/observability/scrub";
 import { MAILING_ADDRESS, PRICING } from "@/lib/pricing";
 
 export interface OutgoingEmail {
@@ -51,10 +52,14 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
       }),
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) console.error("[email] resend failed", res.status, await res.text());
+    // Status and error name only: Resend's message can quote the recipient's address.
+    if (!res.ok) {
+      const reply = ((await res.json().catch(() => null)) ?? {}) as { name?: unknown };
+      console.error("[email] resend failed", res.status, typeof reply.name === "string" ? scrubText(reply.name) : "");
+    }
     return res.ok;
   } catch (err) {
-    console.error("[email] resend unreachable", err);
+    console.error("[email] resend unreachable", scrubText(String(err)));
     return false;
   }
 }

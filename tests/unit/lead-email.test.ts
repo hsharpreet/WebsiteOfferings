@@ -40,6 +40,11 @@ const ID = "11111111-1111-1111-1111-111111111111";
 let switchRows: unknown[] = [];
 let recent: unknown[] = [];
 let status = "new";
+const OTHER = "22222222-2222-2222-2222-222222222222";
+let history: unknown[] = [];
+let stoppedLead = false;
+let doubleRows: unknown[] = [];
+let todayCount = 0;
 
 const req = (body?: unknown, cookie = "ok") =>
   new NextRequest("http://localhost/api/leads/email", {
@@ -54,9 +59,19 @@ beforeEach(() => {
   switchRows = [];
   recent = [];
   status = "new";
-  mocks.dbSelect.mockReset().mockImplementation(async (table: string) => {
+  history = [];
+  stoppedLead = false;
+  doubleRows = [];
+  todayCount = 0;
+  mocks.dbSelect.mockReset().mockImplementation(async (table: string, query: string) => {
     if (table === "app_settings") return switchRows;
-    if (table === "call_list") return [{ id: ID, name: "Joe's Barbers", status }];
+    if (table === "call_list") {
+      if (query.includes("status=eq.do_not_call")) return stoppedLead ? [{ id: OTHER }] : [];
+      return [{ id: ID, name: "Joe's Barbers", status }];
+    }
+    if (query.includes("select=lead_id&")) return history;
+    if (query.startsWith("lead_id=eq.")) return doubleRows;
+    if (query.startsWith("result=in.")) return Array.from({ length: todayCount }, () => ({}));
     return recent;
   });
   mocks.dbInsert.mockReset().mockResolvedValue({ id: "row-1" });
@@ -161,6 +176,42 @@ describe("/api/leads/email", () => {
     expect((await POST(req(good))).status).toBe(503);
     expect(mocks.fetch).not.toHaveBeenCalled();
     expect(mocks.dbInsert).not.toHaveBeenCalled();
+  });
+
+  it("never emails an address tied to a do-not-call lead, even with confirm", async () => {
+    history = [{ lead_id: OTHER }];
+    stoppedLead = true;
+    for (const confirm of [false, true]) {
+      const res = await POST(req({ ...good, confirm }));
+      expect(res.status).toBe(409);
+      expect((await res.json()).error).toBe("address_no_contact");
+    }
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    stoppedLead = false;
+    expect((await POST(req(good))).status).toBe(200);
+  });
+
+  it("blocks a repeat within 60 seconds, even with confirm", async () => {
+    doubleRows = [{ id: "row-0" }];
+    const res = await POST(req({ ...good, confirm: true }));
+    expect((await res.json()).error).toBe("just_sent");
+    expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+
+  it("sends once when two clicks arrive together", async () => {
+    const both = await Promise.all([POST(req(good)), POST(req(good))]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops at 100 emails a day", async () => {
+    todayCount = 99;
+    expect((await POST(req(good))).status).toBe(200);
+    todayCount = 100;
+    const res = await POST(req({ ...good, confirm: true }));
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toBe("daily_cap");
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("sends nothing before migration 0016 is applied", async () => {

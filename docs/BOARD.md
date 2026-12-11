@@ -13,7 +13,7 @@ kanban-plugin: basic
 > Waiting on You → Review → Done.
 
 ## Backlog
-- [ ] WEB-151 Security fixes, the rest of the 11 Dec review: M2–M4 (calendar spam, email unsubscribe, details in logs) and L1, L2, L4, L5 — spec: docs/reviews/2026-12-11-security-booking-email.md
+- [ ] WEB-151 Security fixes, the rest of the 11 Dec review: M2 (calendar spam) and L1 (rate limits reset; allow only Cloudflare to reach the server) — spec: docs/reviews/2026-12-11-security-booking-email.md
 - [ ] WEB-147 [idea] Monthly results report for each client shop: texts sent, unique site visitors, bookings received, AI minutes used, bookings the AI confirmed (owner Tg 1939, 10 Dec). Needs per-shop counters (visits, texts, AI calls). Spec written 2026-12-11; stays here until Ready — spec: docs/specs/WEB-147-monthly-client-report.md
 - [ ] WEB-141 [idea] "Already on Square" page: the shop keeps Square as the till; we build the site and point the Google, Instagram and Facebook Book buttons at the shop's own page. Do not change `/pricing` or the home page until this card is Ready — research: docs/research/2026-12-10-scan.md
 - [ ] WEB-142 [idea] Colour processing gap on the booking calendar: a colour service blocks the stylist only for the hands-on time, so another client can book during processing. Square hides this until Plus (C$35). Needs WEB-089. Do not build until this card is Ready — research: docs/research/2026-12-10-scan.md
@@ -69,6 +69,7 @@ kanban-plugin: basic
 - [ ] WEB-096 [idea] Booking only plan for a shop that already has a website — research 2026-11-30 (run 77). One price: $500 setup + $80/mo (CHRISTMAS $200 + $32, $584 today; year 2 prepaid $56). Same 500 texts and same extra staff as Website + Booking. Do not build and do not change `/pricing` until D-021 is answered, and not until WEB-089 can save a booking. Note: docs/research/2026-11-30-booking-only-pricing.md
 
 ## Review
+- [ ] WEB-152 Security fixes M3, M4, L2, L4, L5 (no email to a do-not-call address, 100 emails a day, no double send, clean logs, view limit, lighter reminder run) and cleanup of old limit counts. Built, not deployed, no migration. QA and security re-check due — spec: docs/requests/2026-12-11-1015-f2-email-logs-hardening-claude.md
 - [ ] WEB-150 Booking text abuse fixes (H1: 3 moves per booking and 6 texts per phone per 24 h; M1: only a plain first name in review texts; L3: bad request body gets a 400). Built, not deployed, no migration. Security re-check due — spec: docs/requests/2026-12-11-1010-f1-booking-text-abuse-claude.md
 - [ ] WEB-146 Leads page: send an info email from hello@bookfront.ca (two interest ticks, preview, "Emailed 10 Dec · Website + AI", 7-day block, HQ switch `leadEmails`, default On). Built, not deployed; apply migration 0016 first (`docs/runbooks/apply-0016.md`). AI wording fixed to the true claim (E2, 2026-12-11). Security review due — spec: docs/requests/2026-12-11-0040-e1-lead-info-email-claude.md
 - [ ] WEB-149 Home page React error #418 with reduced motion (star background), plus the date-dependent booking test. Fixed 2026-12-11, not deployed; browser check still to do — spec: docs/requests/2026-12-11-0310-q1-home-reduced-motion-hydration-claude.md

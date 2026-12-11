@@ -1,6 +1,7 @@
 import type { BookingRecord } from "@/lib/booking/save";
 import { BOOKING_SMS_NUMBER } from "@/lib/booking/sms-consent";
 import type { Locale } from "@/lib/i18n/types";
+import { scrubText } from "@/lib/observability/scrub";
 import { normalisePhone, type SmsResult } from "@/lib/sms";
 import { localToUtc } from "@/lib/time/local";
 
@@ -367,12 +368,12 @@ export function createTwilioBookingSender(
         });
         const json = (await res.json()) as { sid?: string; code?: number; message?: string };
         if (!res.ok) {
-          console.error("[booking-sms] twilio refused", res.status, json.code, json.message);
+          console.error("[booking-sms] twilio refused", res.status, json.code);
           return { ok: false, error: String(json.code ?? res.status) };
         }
         return { ok: true, sid: json.sid };
       } catch (err) {
-        console.error("[booking-sms] twilio unreachable", err);
+        console.error("[booking-sms] twilio unreachable", scrubText(String(err)));
         return { ok: false, error: "unreachable" };
       }
     },

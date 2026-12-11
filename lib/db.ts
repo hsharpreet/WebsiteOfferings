@@ -10,11 +10,16 @@
  * Throws DbError on a failed request so callers can decide what a database outage means.
  */
 export class DbError extends Error {
+  /** The raw reply. It can quote a whole row (name, phone, email, token), so it is hidden from logs. */
+  declare readonly body: string;
+
   constructor(
     public status: number,
-    public body: string,
+    body: string,
   ) {
-    super(`db ${status}: ${body.slice(0, 300)}`);
+    const code = /"code"\s*:\s*"([A-Za-z0-9_]{1,20})"/.exec(body)?.[1];
+    super(code ? `db ${status} ${code}` : `db ${status}`);
+    Object.defineProperty(this, "body", { value: body, enumerable: false });
   }
 }
 
