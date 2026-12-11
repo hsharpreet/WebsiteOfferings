@@ -282,3 +282,46 @@
 .ah-msg.is-now .ah-msg-bubble {
   box-shadow: 0 0 0 2px var(--ah-amber);
 }
+
+/* ---------------- Home with texts (HOME_TEXTS_LAYOUT=side, request H1) ---------------- */
+/* Phones: words, demo, texts, stacked. */
+.ah-hero-texts {
+  min-width: 0;
+}
+.ah-hero-texts .ah-band-tight {
+  padding-block: 0 40px;
+}
+.ah-hero-texts .ah-texts {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 960px) and (max-width: 1023.98px) {
+  .ah-hero.ah-hero-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* From 1024 px: words across the top, then demo and texts side by side. */
+@media (min-width: 1024px) {
+  .ah-hero.ah-hero-side {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 0;
+    min-height: 0;
+  }
+  .ah-hero.ah-hero-side .ah-hero-words {
+    grid-column: 1 / -1;
+    padding-right: var(--ah-gutter);
+    padding-bottom: 0;
+  }
+  .ah-hero.ah-hero-side .ah-hero-show {
+    align-self: start;
+    padding: 40px 0 24px max(var(--ah-gutter), calc((100vw - 1560px) / 2));
+  }
+  .ah-hero.ah-hero-side .ah-hero-show .ah-window {
+    border-radius: 3px 3px 0 0;
+    padding-right: clamp(6px, 0.8vw, 12px);
+  }
+  .ah-hero-side .ah-hero-texts {
+    padding-top: 40px;
+    padding-right: max(0px, calc((100vw - 1560px) / 2));
+  }
+}

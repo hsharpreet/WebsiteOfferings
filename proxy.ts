@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isIndexable } from "@/lib/seo";
+import { HOME_LAYOUT_PATH, homeTextsLayout } from "@/lib/site/home-layout";
 import { listAllSlugs, listIndexableSlugs } from "@/lib/site/get-site";
 import { extractTenantSubdomain, requestHost, resolveHostRoute, rootDomainFromEnv } from "@/lib/site/host";
 
@@ -18,15 +19,24 @@ export function proxy(request: NextRequest) {
   const knownSlugs = new Set(listAllSlugs());
   const route = resolveHostRoute({ host, pathname: request.nextUrl.pathname, knownSlugs, rootDomain });
 
+  // Home layout (request H1): with HOME_TEXTS_LAYOUT=below|side, "/" shows that variant.
+  const path = request.nextUrl.pathname;
+  const layout = homeTextsLayout(process.env.HOME_TEXTS_LAYOUT);
+  const hidden = path === HOME_LAYOUT_PATH || path.startsWith(`${HOME_LAYOUT_PATH}/`);
+
   let response: NextResponse;
   if (route.kind === "rewrite") {
     const url = request.nextUrl.clone();
     url.pathname = route.pathname;
     response = NextResponse.rewrite(url);
-  } else if (route.kind === "not_found") {
+  } else if (route.kind === "not_found" || hidden) {
     const url = request.nextUrl.clone();
     url.pathname = "/not-found";
     url.search = "";
+    response = NextResponse.rewrite(url);
+  } else if (path === "/" && layout !== "off") {
+    const url = request.nextUrl.clone();
+    url.pathname = `${HOME_LAYOUT_PATH}/${layout}`;
     response = NextResponse.rewrite(url);
   } else {
     response = NextResponse.next();

@@ -9,7 +9,16 @@ import { useLocale, usePagesCopy } from "@/lib/i18n/context";
  * one (same night slip as the AI receptionist transcript). Autoplays in view, loops after 5 s,
  * static list with reduced motion. The wording comes from lib/booking/texts.ts.
  */
-export function TextsReplay({ id = "how-texts-work" }: { id?: string }) {
+export function TextsReplay({
+  id = "how-texts-work",
+  title,
+  lead,
+}: {
+  id?: string;
+  /** Replace the default heading and intro (the home page does). */
+  title?: string;
+  lead?: string;
+}) {
   const { locale } = useLocale();
   const t = usePagesCopy().ai.textsReplay;
   const texts = demoTexts(locale);
@@ -19,8 +28,8 @@ export function TextsReplay({ id = "how-texts-work" }: { id?: string }) {
     <section id={id} className="ah-night ah-band-tight" aria-labelledby={`${id}-title`}>
       <div className="ah-wrap ah-texts">
         <div className="ah-texts-words">
-          <h2 id={`${id}-title`}>{t.title}</h2>
-          <p className="ah-lead">{t.lead}</p>
+          <h2 id={`${id}-title`}>{title ?? t.title}</h2>
+          <p className="ah-lead">{lead ?? t.lead}</p>
         </div>
         <figure className="ah-slip" ref={ref}>
           <figcaption className="ah-slip-cap">

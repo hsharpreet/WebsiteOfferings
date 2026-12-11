@@ -5,6 +5,8 @@ import { HeroDog } from "@/components/after-hours/HeroDog";
 import { HeroSign } from "@/components/after-hours/HeroSign";
 import { Lamp } from "@/components/after-hours/Lamp";
 import { Peeker } from "@/components/after-hours/Peeker";
+import { TextsReplay } from "@/components/after-hours/TextsReplay";
+import type { HomeTextsLayout } from "@/lib/site/home-layout";
 import { AddonIcon } from "@/components/portal/AddonIcon";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { useOfferNow } from "@/components/portal/use-offer-now";
@@ -28,7 +30,7 @@ const DATE_LOCALE: Record<Locale, string> = { en: "en-CA", fr: "fr-CA", es: "es-
  * three steps and the amber close. Every number comes from lib/pricing; the full prices and
  * fine print stay on /pricing. The main button still goes to /request.
  */
-export function HomeView({ now }: { now?: number }) {
+export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayout?: HomeTextsLayout }) {
   const { locale } = useLocale();
   const p = usePagesCopy();
   const h = p.home;
@@ -63,10 +65,17 @@ export function HomeView({ now }: { now?: number }) {
     },
   ];
 
+  const texts =
+    textsLayout === "off" ? null : <TextsReplay id="home-texts" title={h.texts.title} lead={h.texts.lead} />;
+
   return (
     <PortalShell>
       {/* 1. Hero: the lit window */}
-      <section className="ah-hero ah-night" aria-labelledby="ah-hero-title" data-lamp>
+      <section
+        className={`ah-hero ah-night${textsLayout === "side" ? " ah-hero-side" : ""}`}
+        aria-labelledby="ah-hero-title"
+        data-lamp
+      >
         <Lamp />
         <div className="ah-hero-words">
           <h1 id="ah-hero-title">
@@ -90,7 +99,10 @@ export function HomeView({ now }: { now?: number }) {
           <div className="ah-spill" />
           <figcaption className="ah-soft ah-small">{a.demoCaption("Paws & Pantry")}</figcaption>
         </figure>
+        {textsLayout === "side" && <div className="ah-hero-texts">{texts}</div>}
       </section>
+
+      {textsLayout === "below" && texts}
 
       {/* 2. Plans: pick your window, with the AI receptionist sample call */}
       <section className="ah-band ah-night" aria-labelledby="ah-plans-title" data-lamp>

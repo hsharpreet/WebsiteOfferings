@@ -96,6 +96,10 @@ const en = {
     proofTitle: "Real websites, ready to try",
     proofLead: "Open one and book an appointment, just as your clients would.",
     proofCta: "See all demos",
+    texts: {
+      title: "What your clients get",
+      lead: "Clients who opt in get four short texts: a confirmation, two reminders and a thank-you with a review link.",
+    },
     trust: (min: number, max: number) => `Proudly Canadian · website live in ${min} to ${max} business days · ${CANCEL.days}-day full refund`,
     mobileBar: (price: string) => `Start my order · from ${price}/mo, cancel anytime`,
     mobileBarSub: (regular: string) => `Code ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}% off) or ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% off yearly); ${regular}/mo after`,
@@ -640,6 +644,10 @@ const fr: PagesCopy = {
     proofTitle: "De vrais sites, prêts à essayer",
     proofLead: "Ouvrez-en un et prenez rendez-vous, comme le feraient vos clients.",
     proofCta: "Voir toutes les démos",
+    texts: {
+      title: "Ce que vos clients reçoivent",
+      lead: "Les clients qui y consentent reçoivent quatre courts textos : une confirmation, deux rappels et un merci avec un lien pour laisser un avis.",
+    },
     trust: (min: number, max: number) => `Fièrement canadien · site en ligne en ${min} à ${max} jours ouvrables · remboursement complet sur ${CANCEL.days} jours`,
     mobileBar: (price: string) => `Commander · dès ${price}/mois, sans engagement`,
     mobileBarSub: (regular: string) => `Code ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent} %) ou ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent} % à l'année); ${regular}/mois ensuite`,
@@ -1181,6 +1189,10 @@ const es: PagesCopy = {
     proofTitle: "Sitios reales, listos para probar",
     proofLead: "Abra uno y reserve una cita, como lo harían sus clientes.",
     proofCta: "Ver todas las demos",
+    texts: {
+      title: "What your clients get",
+      lead: "Clients who opt in get four short texts: a confirmation, two reminders and a thank-you with a review link.",
+    },
     trust: (min: number, max: number) => `Orgullosamente canadiense · sitio en línea en ${min} a ${max} días hábiles · reembolso completo en ${CANCEL.days} días`,
     mobileBar: (price: string) => `Hacer mi pedido · desde ${price}/mes, cancele cuando quiera`,
     mobileBarSub: (regular: string) => `Código ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}%) o ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% anual); ${regular}/mes después`,
