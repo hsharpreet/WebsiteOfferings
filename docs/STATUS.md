@@ -2,6 +2,8 @@
 
 **Next step:** WEB-089 · step 4d: HQ sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once (the spec says 0013 is applied). Before booking texts go on: apply 0015 (`docs/runbooks/apply-0015.md`). WEB-147 spec is written and stays in Backlog until the owner moves it to Ready (`docs/specs/WEB-147-monthly-client-report.md`).
 
+**Run 136 (2026-12-11, unattended, Claude): E2, WEB-146 wording.** The lead email now makes only the true AI claim (hours you choose, 2 calls at once). tsc, lint, build pass; vitest 1204 pass, **1 fails** in `tests/unit/booking-wiring.test.ts` (double tap not reported as duplicate; that test does not use the email, cause not checked; look before WEB-089 step 4d). No deploy. Request: `docs/requests/2026-12-11-0530-e2-lead-email-true-claims-claude.md`.
+
 **Run 135 (2026-12-11, unattended, Grok): M1, WEB-147 spec.** Docs only. Monthly client email: where each number comes from, what is not stored yet (booking-text log, per-shop visitors, AI-made bookings), EN/FR shape, 8 build steps. Lint, tsc, vitest (1204) pass. No code, no deploy. Request: `docs/requests/2026-12-11-0525-m1-monthly-client-report-spec-grok.md`.
 
 **Run 134 (2026-12-10, unattended, Claude): E1, WEB-146.** `/leads` can email the info to a shop (from hello@bookfront.ca, BCC to it), with preview, 7-day block and HQ switch `leadEmails` (default On). It sends nothing until migration 0016 is applied (`docs/runbooks/apply-0016.md`). tsc, lint, vitest (1204), build pass. No real email, database or deploy; not seen in a browser; no separate qa-tester pass (budget); security review due. The HQ dashboard still needs its own toggle for `leadEmails`. Request: `docs/requests/2026-12-11-0040-e1-lead-info-email-claude.md`.

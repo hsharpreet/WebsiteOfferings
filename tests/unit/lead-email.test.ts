@@ -83,6 +83,16 @@ describe("lead info email template", () => {
     expect(ai).not.toContain("Website or booking system");
   });
 
+  it("claims only what is true about the AI receptionist (WEB-125, D-025)", () => {
+    expect(leadInfoEmail("Joe's Barbers", ["ai"]).text).toContain(
+      "It answers your phone in the hours you choose, handles common questions and books appointments, 2 calls at once.",
+    );
+    for (const interests of [["website"], ["ai"], ["website", "ai"]] as const) {
+      const { subject, text } = leadInfoEmail("Joe's Barbers", [...interests]);
+      expect(`${subject}\n${text}`).not.toMatch(/day or night|24\/7|always on|every call/i);
+    }
+  });
+
   it("accepts one address only", () => {
     expect(cleanLeadEmail(" A@B.ca ")).toBe("a@b.ca");
     for (const bad of ["", "a@b", "a@b.ca, c@d.ca", "Joe <a@b.ca>", 5]) expect(cleanLeadEmail(bad)).toBeNull();

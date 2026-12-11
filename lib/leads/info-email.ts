@@ -4,7 +4,7 @@
  * email that is sent are both built here. Our name and mailing address are added underneath
  * automatically (appendEmailFooter in lib/email.ts). Safe to import in client components.
  */
-import { CANCEL, PRICING } from "@/lib/pricing";
+import { AI_RECEPTIONIST, CANCEL, PRICING } from "@/lib/pricing";
 
 export const LEAD_EMAIL_INTERESTS = ["website", "ai"] as const;
 export type LeadEmailInterest = (typeof LEAD_EMAIL_INTERESTS)[number];
@@ -34,7 +34,7 @@ const PARTS: Record<LeadEmailInterest, string> = {
   ].join("\n"),
   ai: [
     "Custom AI receptionist",
-    "It answers your phone when you can't, answers common questions and books appointments, day or night.",
+    `It answers your phone in the hours you choose, handles common questions and books appointments, ${AI_RECEPTIONIST.simultaneousCalls} calls at once.`,
   ].join("\n"),
 };
 
