@@ -1,13 +1,14 @@
 import { type ReminderDispatch } from "@/lib/booking/reminder-shop";
 import type { BookingRecord, BookingReminderKind, BookingRepo, BookingStatus } from "@/lib/booking/save";
 import {
+  buildBookingText,
   sendBookingText,
   type BookingSmsSender,
   type BookingSmsStore,
   type BookingTextKind,
 } from "@/lib/booking/texts";
 import type { TenantSite } from "@/lib/site/types";
-import { localToUtc } from "@/lib/time/local";
+import { localNow, localToUtc } from "@/lib/time/local";
 
 /**
  * Pure reminder scheduling for in-house bookings (WEB-089 step 5).
@@ -19,10 +20,16 @@ import { localToUtc } from "@/lib/time/local";
  *   someone who just booked never gets an immediate duplicate text.
  * - If both 24 h and 2 h are due at once (e.g. after a cron outage), only the nearest (2 h)
  *   is sent while both are marked handled.
+ *
+ * The same sweep sends the after-visit review text (WEB-138): once, from 2 h after the
+ * appointment ends, only between 9 a.m. and 9 p.m. shop time, and never more than 24 h late.
  */
 
+/** "review" is timed from the end of the visit, so it is not one of the before-start reminders. */
+export type TimedReminderKind = Exclude<BookingReminderKind, "review">;
+
 export const BOOKING_REMINDERS: readonly {
-  kind: BookingReminderKind;
+  kind: TimedReminderKind;
   hoursBefore: number;
   minLeadBeforeReminderMin: number;
 }[] = [
@@ -44,8 +51,8 @@ export interface DueReminderInput {
 }
 
 export interface DueReminderDecision {
-  send: BookingReminderKind | null;
-  mark: BookingReminderKind[];
+  send: TimedReminderKind | null;
+  mark: TimedReminderKind[];
 }
 
 export function dueBookingReminder(input: DueReminderInput, now: Date): DueReminderDecision {
@@ -78,8 +85,8 @@ export interface ScheduledReminder {
   booking: BookingRecord;
   site: TenantSite;
   startsAt: Date;
-  send: BookingReminderKind | null;
-  mark: BookingReminderKind[];
+  send: TimedReminderKind | null;
+  mark: TimedReminderKind[];
 }
 
 /**
@@ -109,13 +116,34 @@ export function pickDueReminders(candidates: readonly ReminderCandidate[], now: 
   return out;
 }
 
-function textKindFor(kind: BookingReminderKind): BookingTextKind {
+export const REVIEW_DELAY_HOURS = 2;
+export const REVIEW_GIVE_UP_HOURS = 24;
+/** Shop-local minutes: review texts go from 9:00 a.m. up to, not including, 9:00 p.m. */
+export const REVIEW_SEND_WINDOW = { from: 9 * 60, to: 21 * 60 };
+
+/**
+ * Bookings whose review text should go out at `now`. One that falls in quiet hours is simply
+ * not picked, so a later run sends it; after the give-up time it is never picked again.
+ */
+export function pickDueReviews(candidates: readonly ReminderCandidate[], now: Date): ReminderCandidate[] {
+  return candidates.filter(({ booking, site, optedOut }) => {
+    if (booking.status === "cancelled" || !booking.smsConsent?.given || optedOut) return false;
+    if (!site.googleReviewUrl?.trim() || booking.remindersSent?.includes("review")) return false;
+    const startsAt = localToUtc(booking.date, booking.startMin, site.timezone).getTime();
+    const dueAt = startsAt + booking.durationMin * MIN_MS + REVIEW_DELAY_HOURS * HOUR_MS;
+    if (now.getTime() < dueAt || now.getTime() > dueAt + REVIEW_GIVE_UP_HOURS * HOUR_MS) return false;
+    const { minutes } = localNow(site.timezone, now);
+    return minutes >= REVIEW_SEND_WINDOW.from && minutes < REVIEW_SEND_WINDOW.to;
+  });
+}
+
+function textKindFor(kind: TimedReminderKind): BookingTextKind {
   return kind === "24h" ? "reminder_24h" : "reminder_2h";
 }
 
 /**
- * Orchestrates one reminder sweep over a BookingRepo, marking reminders before sending
- * (so a crash skips one reminder rather than repeating it).
+ * Orchestrates one sweep (reminders, then review texts) over a BookingRepo, marking before
+ * sending (so a crash skips one text rather than repeating it).
  */
 export async function runBookingReminders(
   deps: {
@@ -145,10 +173,11 @@ export async function runBookingReminders(
   let marked = 0;
   let sent = 0;
   let skippedNoSender = 0;
+  const dispatchFor = (site: TenantSite): ReminderDispatch =>
+    deps.resolveShop ? deps.resolveShop(site) : { shopName: site.name, from: null, ownSender: false };
+
   for (const item of due) {
-    const dispatch: ReminderDispatch = deps.resolveShop
-      ? deps.resolveShop(item.site)
-      : { shopName: item.site.name, from: null, ownSender: false };
+    const dispatch = dispatchFor(item.site);
     // A client shop with no sender is left unmarked so a later run can send once the number exists.
     // Never call the sender: an omitted From would be Bookfront's 855.
     if (dispatch.ownSender && !dispatch.from) {
@@ -172,6 +201,26 @@ export async function runBookingReminders(
       },
     );
     if (outcome.sent) sent += 1;
+  }
+
+  for (const { booking, site } of pickDueReviews(candidates, now)) {
+    const dispatch = dispatchFor(site);
+    if (dispatch.ownSender && !dispatch.from) {
+      skippedNoSender += 1;
+      continue;
+    }
+    const body = buildBookingText("review", {
+      shopName: dispatch.shopName,
+      locale: (booking.smsConsent.given && booking.smsConsent.locale) || "en",
+      reviewUrl: site.googleReviewUrl,
+      firstName: booking.name.trim().split(/\s+/)[0],
+    });
+    if (!body) continue;
+    await deps.repo.markRemindersSent(booking.id, ["review"]);
+    marked += 1;
+    const from = dispatch.ownSender ? (dispatch.from ?? undefined) : undefined;
+    const result = await deps.sender.send(booking.phone, body, from);
+    if (result.ok) sent += 1;
   }
 
   return { checked: candidates.length, marked, sent, skippedNoSender };

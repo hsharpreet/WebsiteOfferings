@@ -16,6 +16,13 @@ Format (agents copy this exactly):
 
 ## Open
 
+### D-029 What hours may the after-visit review text be sent? (card WEB-138)
+- Asked: 2026-12-10 by lead
+- Context: The request said to use the same quiet hours as reminders, but booking reminders have none. The review text is built to send only 9 a.m. to 9 p.m. shop time.
+- Options: A) Keep 9 a.m. to 9 p.m. · B) Different hours (say which) · C) No limit, always 2 hours after the visit
+- Recommendation: A, because nobody gets a review request late at night.
+- Answer:
+
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
 - Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.

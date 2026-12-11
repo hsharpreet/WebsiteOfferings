@@ -17,7 +17,8 @@ export function bookingSaveEnabled(env: Record<string, string | undefined> = pro
 }
 
 export type BookingStatus = "booked" | "confirmed" | "cancelled";
-export type BookingReminderKind = "24h" | "2h";
+/** Texts the cron sends once per booking: two reminders, then the after-visit review text. */
+export type BookingReminderKind = "24h" | "2h" | "review";
 
 export interface BookingRecord {
   id: string;

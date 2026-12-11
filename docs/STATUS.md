@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** WEB-089 · step 4d: HQ confirms 0013 is applied (`docs/runbooks/apply-0013.md`), sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once. Then step 4e (store STOP opt-outs in the database) before booking texts go on. After that, WEB-138 · step 3.
+**Next step:** WEB-089 · step 4d: HQ confirms 0013 is applied (`docs/runbooks/apply-0013.md`), sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once. Then step 4e (store STOP opt-outs in the database) before booking texts go on.
+
+**Run 131 (2026-12-10, unattended, Claude): J5, WEB-138 step 3.** The reminders run now sends the review text once, 2 hours after the visit ends (opted in, not cancelled, shop has a review link, 9 a.m. to 9 p.m. shop time, D-029). No migration needed. tsc, lint, vitest (1171), build pass. Not run against a real database or Twilio; stays off until booking texts are on. No deploy. Request: `docs/requests/2026-12-10-2325-j5-web138-review-scheduler-claude.md`.
 
 **Run 130 (2026-12-10, unattended, Claude): J4, WEB-139 follow-up.** Inner-page intro and section lead text is now about 19px on desktop and 17px on phone (was about 22px); card text 16.5px. Home, /pricing and /request unchanged. tsc, lint, vitest (1165), build pass. Not seen in a browser. No deploy. Request: `docs/requests/2026-12-09-1945-j4-inner-intro-text-lighter-claude.md`.
 

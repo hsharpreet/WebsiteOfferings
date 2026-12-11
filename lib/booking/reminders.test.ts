@@ -87,6 +87,106 @@ describe("dueBookingReminder (pure 24h / 2h rules)", () => {
   });
 });
 
+describe("after-visit review text (WEB-138 step 3)", () => {
+  const link = "https://g.page/r/demo/review";
+  const reviewSite: TenantSite = { ...site, googleReviewUrl: link };
+  // 5:00 PM Alberta start, 45 min visit: ends 5:45 PM, review due 7:45 PM.
+  const dueAt = new Date(start.getTime() + 45 * MIN + 2 * HOUR);
+  const after = (ms: number) => new Date(dueAt.getTime() + ms);
+
+  async function setup(opts: { consent?: boolean; shop?: TenantSite; startMin?: number } = {}) {
+    const repo = createMemoryRepo();
+    const smsStore = createMemorySmsStore();
+    const sender = createFakeSmsSender();
+    const shop = opts.shop ?? reviewSite;
+    await repo.insert({
+      id: "r1",
+      token: "tok-review",
+      slug: shop.slug,
+      serviceId: "fade",
+      staffId: "a",
+      date: "2026-11-30",
+      startMin: opts.startMin ?? h(17),
+      durationMin: 45,
+      bufferMin: 0,
+      name: "Sam Lee",
+      phone: "+14035550123",
+      email: "",
+      smsConsent: opts.consent === false ? { given: false } : buildSmsConsent(true, "en", before(72)),
+      idempotencyKey: null,
+      createdAt: before(72).toISOString(),
+      status: "booked",
+      // Reminders already handled, so only the review text can go out.
+      remindersSent: ["24h", "2h"],
+    });
+    const run = (now: Date) => runBookingReminders({ repo, smsStore, sender, getSite: async () => shop }, now);
+    return { repo, smsStore, sender, run };
+  }
+
+  it("sends once, 2 hours after the appointment ends", async () => {
+    const { repo, sender, run } = await setup();
+    await run(after(-MIN));
+    expect(sender.sent).toHaveLength(0);
+    expect(await run(dueAt)).toMatchObject({ marked: 1, sent: 1 });
+    await run(after(5 * MIN));
+    await run(after(15 * HOUR));
+    expect(sender.sent).toHaveLength(1);
+    expect(sender.sent[0].body).toContain("Hi Sam, hope your visit went well!");
+    expect(sender.sent[0].body).toContain(link);
+    expect((await repo.findByToken("tok-review"))?.remindersSent).toEqual(["24h", "2h", "review"]);
+  });
+
+  it("never sends for a cancelled booking", async () => {
+    const { repo, sender, run } = await setup();
+    await repo.updateStatus("r1", { status: "cancelled", updatedAt: before(1).toISOString() });
+    await run(dueAt);
+    expect(sender.sent).toHaveLength(0);
+  });
+
+  it("never sends without consent, after STOP, or without a review link", async () => {
+    const noConsent = await setup({ consent: false });
+    await noConsent.run(dueAt);
+    const stopped = await setup();
+    await stopped.smsStore.setOptOut("+14035550123", true, before(1).toISOString());
+    await stopped.run(dueAt);
+    const noLink = await setup({ shop: site });
+    await noLink.run(dueAt);
+    expect([...noConsent.sender.sent, ...stopped.sender.sent, ...noLink.sender.sent]).toHaveLength(0);
+  });
+
+  it("waits through quiet hours and sends at 9 a.m. shop time", async () => {
+    // Starts 7:00 PM, due 9:45 PM (Alberta is UTC-6).
+    const { sender, run } = await setup({ startMin: h(19) });
+    await run(new Date("2026-12-01T03:45:00.000Z")); // 9:45 PM
+    await run(new Date("2026-12-01T14:59:00.000Z")); // 8:59 AM
+    expect(sender.sent).toHaveLength(0);
+    await run(new Date("2026-12-01T15:00:00.000Z")); // 9:00 AM
+    expect(sender.sent).toHaveLength(1);
+  });
+
+  it("gives up once it is more than 24 hours late", async () => {
+    const { sender, run } = await setup();
+    await run(after(24 * HOUR + MIN));
+    expect(sender.sent).toHaveLength(0);
+  });
+
+  it("leaves a client shop with no sender unmarked", async () => {
+    const { repo, smsStore, sender } = await setup();
+    const result = await runBookingReminders(
+      {
+        repo,
+        smsStore,
+        sender,
+        getSite: async () => reviewSite,
+        resolveShop: () => ({ shopName: "Northline", from: null, ownSender: true }),
+      },
+      dueAt,
+    );
+    expect(result).toMatchObject({ marked: 0, sent: 0, skippedNoSender: 1 });
+    expect(sender.sent).toHaveLength(0);
+  });
+});
+
 describe("pickDueReminders DST handling and runBookingReminders with fake sender & fake clock", () => {
   it("handles spring-forward DST accurately in America/Edmonton (24h before 10 AM MDT is 9 AM MST)", () => {
     // Appointment: Sun 2026-03-08 10:00 AM MDT = 2026-03-08T16:00:00Z
