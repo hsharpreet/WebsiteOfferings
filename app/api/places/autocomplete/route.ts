@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { allowRequest, clientIp } from "@/lib/rate-limit";
 
 /**
  * Address suggestions for the sign-up form (Google Places Autocomplete, Canada only).
@@ -9,19 +10,6 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 80;
-const hits = new Map<string, { count: number; start: number }>();
-
-function allowed(ip: string): boolean {
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || now - entry.start > WINDOW_MS) {
-    if (hits.size > 5000) hits.clear();
-    hits.set(ip, { count: 1, start: now });
-    return true;
-  }
-  entry.count += 1;
-  return entry.count <= MAX_PER_WINDOW;
-}
 
 interface PlacesResponse {
   suggestions?: { placePrediction?: { text?: { text?: string } } }[];
@@ -33,8 +21,9 @@ export async function GET(req: NextRequest) {
   const token = (req.nextUrl.searchParams.get("session") ?? "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 36);
   if (!key || q.length < 4) return NextResponse.json({ suggestions: [] });
 
-  const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!allowed(ip)) return NextResponse.json({ suggestions: [] }, { status: 429 });
+  if (!allowRequest(`places:${clientIp(req.headers)}`, MAX_PER_WINDOW, WINDOW_MS)) {
+    return NextResponse.json({ suggestions: [] }, { status: 429 });
+  }
 
   try {
     const res = await fetch("https://places.googleapis.com/v1/places:autocomplete", {

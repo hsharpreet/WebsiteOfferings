@@ -58,6 +58,8 @@ export interface TenantSite {
   timezone: string;
   theme: "glass";
   isDemo: boolean;
+  /** True = /api/book saves bookings for this shop on the live site. Absent = TEST host and localhost only. */
+  onlineBooking?: boolean;
   hours: OpeningWindow[];
   /** ISO local dates (YYYY-MM-DD) the shop is closed, e.g. statutory holidays */
   closedDates: string[];

@@ -13,7 +13,7 @@ const call = (body: unknown, fixedIp?: string) =>
   POST(new NextRequest("http://localhost/api/contact", {
     method: "POST",
     body: typeof body === "string" ? body : JSON.stringify(body),
-    headers: { "content-type": "application/json", "cf-connecting-ip": fixedIp ?? `198.51.100.${++ip % 250}` },
+    headers: { "content-type": "application/json", "x-forwarded-for": fixedIp ?? `198.51.100.${++ip % 250}` },
   }));
 
 const good = { name: "Sam", reach: "sam@example.com", topic: "A new website", message: "Hello there", website: "" };

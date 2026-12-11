@@ -6,7 +6,7 @@ import { POST as managePost } from "@/app/api/m/[token]/route";
 const req = (body: unknown, ip = "9.9.9.9") =>
   new NextRequest("http://localhost/api/book", {
     method: "POST",
-    headers: { "content-type": "application/json", "cf-connecting-ip": ip },
+    headers: { "content-type": "application/json", "x-forwarded-for": ip },
     body: JSON.stringify(body),
   });
 

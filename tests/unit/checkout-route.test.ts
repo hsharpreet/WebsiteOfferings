@@ -35,7 +35,7 @@ const call = (body: unknown) =>
   POST(new NextRequest("http://localhost/api/checkout", {
     method: "POST",
     body: JSON.stringify(body),
-    headers: { "content-type": "application/json", "cf-connecting-ip": `203.0.113.${++ip % 250}` },
+    headers: { "content-type": "application/json", "x-forwarded-for": `203.0.113.${++ip % 250}` },
   }));
 
 beforeEach(() => {

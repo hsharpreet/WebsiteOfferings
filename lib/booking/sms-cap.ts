@@ -19,6 +19,8 @@ export async function pruneCapRows(now: Date = new Date()): Promise<void> {
 
 export const MAX_TEXTS_PER_PHONE = 6;
 export const MAX_MOVES_PER_BOOKING = 3;
+export const MAX_NEW_BOOKINGS_PER_SHOP = 20;
+const HOUR_MS = 60 * 60 * 1000;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_KEYS = 5000;
 
@@ -28,8 +30,8 @@ export interface CapStore {
 }
 
 export interface CapLedger {
-  /** Records one use and returns true, or returns false when `max` were used in the last 24 h. */
-  claim(key: string, max: number, now: Date): Promise<boolean>;
+  /** Records one use and returns true, or returns false when `max` were used in the window (default 24 h). */
+  claim(key: string, max: number, now: Date, windowMs?: number): Promise<boolean>;
 }
 
 export function createCapLedger(store: CapStore | null = null): CapLedger {
@@ -37,8 +39,8 @@ export function createCapLedger(store: CapStore | null = null): CapLedger {
   // One claim at a time per key, so two requests cannot both take the last place.
   const queue = new Map<string, Promise<unknown>>();
 
-  async function claimNow(key: string, max: number, now: number): Promise<boolean> {
-    const fresh = (times: number[]) => times.filter((t) => now - t < WINDOW_MS);
+  async function claimNow(key: string, max: number, now: number, windowMs: number): Promise<boolean> {
+    const fresh = (times: number[]) => times.filter((t) => now - t < windowMs);
     let stored: number[] = [];
     if (store) {
       try {
@@ -67,8 +69,8 @@ export function createCapLedger(store: CapStore | null = null): CapLedger {
   }
 
   return {
-    claim(key, max, now) {
-      const run = (queue.get(key) ?? Promise.resolve()).then(() => claimNow(key, max, now.getTime()));
+    claim(key, max, now, windowMs = WINDOW_MS) {
+      const run = (queue.get(key) ?? Promise.resolve()).then(() => claimNow(key, max, now.getTime(), windowMs));
       const tail: Promise<void> = run
         .then(
           () => {},
@@ -117,6 +119,11 @@ const hashed = (value: string) => createHash("sha256").update(value).digest("hex
 
 export function claimMove(token: string, now: Date, ledger: CapLedger = getCapLedger()): Promise<boolean> {
   return ledger.claim(`cap_move:${hashed(token)}`, MAX_MOVES_PER_BOOKING, now);
+}
+
+/** At most `MAX_NEW_BOOKINGS_PER_SHOP` new bookings per shop per hour, so a script cannot fill a calendar (M2). */
+export function claimShopBooking(slug: string, now: Date, ledger: CapLedger = getCapLedger()): Promise<boolean> {
+  return ledger.claim(`cap_book:${hashed(slug)}`, MAX_NEW_BOOKINGS_PER_SHOP, now, HOUR_MS);
 }
 
 /** Wraps a sender so one destination number gets at most `MAX_TEXTS_PER_PHONE` texts in 24 h. */

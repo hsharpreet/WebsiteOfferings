@@ -67,7 +67,7 @@ async function bookNoon(ip: string, key: string) {
     const res = await book(
       new NextRequest("http://localhost/api/book", {
         method: "POST",
-        headers: { "content-type": "application/json", "cf-connecting-ip": ip },
+        headers: { "content-type": "application/json", "x-forwarded-for": ip },
         body: JSON.stringify(body),
       }),
     );

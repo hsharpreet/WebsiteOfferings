@@ -40,7 +40,7 @@ describe("L4: viewing a booking is rate limited", () => {
   it("answers 429 after 20 views in an hour", async () => {
     vi.stubEnv("BOOKING_SAVE_ENABLED", "true");
     const view = () =>
-      GET(new NextRequest("http://localhost/api/m/nope", { headers: { "cf-connecting-ip": "203.0.113.77" } }), {
+      GET(new NextRequest("http://localhost/api/m/nope", { headers: { "x-forwarded-for": "203.0.113.77" } }), {
         params: Promise.resolve({ token: "nope" }),
       });
     for (let i = 0; i < 20; i += 1) expect((await view()).status).not.toBe(429);

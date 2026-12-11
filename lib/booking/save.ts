@@ -84,6 +84,8 @@ export interface SaveDeps {
   now?: () => Date;
   newToken?: () => string;
   newId?: () => string;
+  /** Asked just before a new booking is written; false = this shop has had too many lately. */
+  claimNewBooking?: (slug: string, now: Date) => Promise<boolean>;
 }
 
 export type SaveField = "slug" | "serviceId" | "staffId" | "date" | "startMinutes" | "name" | "phone" | "email" | "smsConsent";
@@ -92,7 +94,8 @@ export type SaveResult =
   | { ok: true; booking: BookingRecord; duplicate: boolean }
   | { ok: false; error: "invalid"; fields: SaveField[] }
   | { ok: false; error: "not_found" }
-  | { ok: false; error: "slot_taken" };
+  | { ok: false; error: "slot_taken" }
+  | { ok: false; error: "too_many" };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -202,6 +205,7 @@ export async function saveBooking(deps: SaveDeps, input: unknown): Promise<SaveR
     status: "booked",
     remindersSent: [],
   };
+  if (deps.claimNewBooking && !(await deps.claimNewBooking(slug, now))) return { ok: false, error: "too_many" };
   const result = await deps.repo.insert(record);
   if (!result.ok) return { ok: false, error: "slot_taken" };
   return { ok: true, booking: result.booking, duplicate: result.duplicate ?? false };

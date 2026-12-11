@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
+import { bookingOpen } from "@/lib/booking/open";
 import { saveBooking } from "@/lib/booking/save";
-import { createBookingSender } from "@/lib/booking/sms-cap";
+import { claimShopBooking, createBookingSender } from "@/lib/booking/sms-cap";
 import { getSmsStore } from "@/lib/booking/sms-store";
 import { sendBookingText } from "@/lib/booking/texts";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
@@ -11,6 +12,8 @@ import { getSite } from "@/lib/site/get-site";
  * POST /api/book (WEB-089 step 2b + step 5 text hook). Off unless BOOKING_SAVE_ENABLED=true;
  * while off it answers 503 "disabled" and the page keeps its "opens soon" notice. Saves to the
  * `bookings` table (migration 0013); a production build without Supabase env also answers 503.
+ * Only shops that have booking switched on are saved (`bookingOpen`); others also get "disabled".
+ * Each shop takes at most 20 new bookings an hour; over that is a 429.
  * Confirmation texts stay disabled while `BOOKING_SMS_NUMBER` is empty or `BOOKING_TEXTS_ENABLED !== "1"`.
  */
 export async function POST(req: NextRequest) {
@@ -31,6 +34,11 @@ export async function POST(req: NextRequest) {
   // A hidden field people never see; scripts that fill every field are dropped quietly.
   if (typeof body.website === "string" && body.website !== "") return NextResponse.json({ ok: true });
 
+  const shop = typeof body.slug === "string" ? await getSite(body.slug.trim().slice(0, 80)) : null;
+  if (shop && !bookingOpen(shop, req.headers.get("host") ?? req.nextUrl.host)) {
+    return NextResponse.json({ error: "disabled" }, { status: 503 });
+  }
+
   // Per-phone limit, so one number cannot be used to fill a shop's calendar.
   const digits = typeof body.phone === "string" ? body.phone.replace(/\D/g, "").slice(-10) : "";
   if (digits && !allowRequest(`book-phone:${digits}`, 3, 60 * 60 * 1000)) {
@@ -38,7 +46,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await saveBooking({ repo: getBookingRepo(), getSite }, body);
+    const result = await saveBooking({ repo: getBookingRepo(), getSite, claimNewBooking: claimShopBooking }, body);
     if (result.ok) {
       const b = result.booking;
       if (!result.duplicate) {
@@ -56,6 +64,7 @@ export async function POST(req: NextRequest) {
     }
     if (result.error === "invalid") return NextResponse.json({ error: "invalid", fields: result.fields }, { status: 400 });
     if (result.error === "not_found") return NextResponse.json({ error: "not_found" }, { status: 404 });
+    if (result.error === "too_many") return NextResponse.json({ error: "too_many" }, { status: 429 });
     return NextResponse.json({ error: "slot_taken" }, { status: 409 });
   } catch (err) {
     console.error("[book] save failed", err);

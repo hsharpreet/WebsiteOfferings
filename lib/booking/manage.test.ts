@@ -290,7 +290,7 @@ describe("/m/<token> privacy & API route", () => {
     const cancelRes = await managePost(
       new NextRequest("http://localhost/api/m/devtok1", {
         method: "POST",
-        headers: { "content-type": "application/json", "cf-connecting-ip": "5.5.5.5" },
+        headers: { "content-type": "application/json", "x-forwarded-for": "5.5.5.5" },
         body: JSON.stringify({ action: "cancel" }),
       }),
       { params: Promise.resolve({ token: "devtok1" }) },
