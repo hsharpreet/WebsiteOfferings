@@ -7,6 +7,7 @@ import { MailingAddress } from "@/components/legal/MailingAddress";
 import { appendEmailFooter, sendEmail } from "@/lib/email";
 import { intakeCopy, payRenewalLine } from "@/lib/i18n/intake";
 import { legalCopy, privacyWhoWeAre } from "@/lib/i18n/legal";
+import { pagesCopy } from "@/lib/i18n/pages";
 import { computeQuote, MAILING_ADDRESS } from "@/lib/pricing";
 
 const SAMPLE_ADDRESS = "100 Main St SW, Suite 200, Calgary, AB T2P 1A1";
@@ -49,9 +50,11 @@ describe("Run 53 legal gaps: MAILING_ADDRESS constant and wiring", () => {
     expect(legalCopy.es.privacy[0].p).toContain(CONFIRMED_ADDRESS);
 
     const email = appendEmailFooter("Hi Jordan.");
-    expect(email).toBe(`Hi Jordan.\n\n--\nBookfront (Tru Agentic AI Inc.)\n${CONFIRMED_ADDRESS}`);
-    expect(email).toContain("D'Edimbourg");
-    expect(email).not.toContain("&#");
+    expect(email).toBe(
+      "Hi Jordan.\n\n--\nBookfront (Tru Agentic AI Inc.) · Contact details: https://bookfront.ca/about#contact",
+    );
+    expect(email).not.toContain("Edimbourg");
+    expect(email).not.toContain(CONFIRMED_ADDRESS);
   });
 
   it("MailingAddress renders nothing when empty and renders the address when set", () => {
@@ -68,21 +71,26 @@ describe("Run 53 legal gaps: MAILING_ADDRESS constant and wiring", () => {
     expect(messagingHtml).toBe(`<p class="mt-3">Mailing address: ${SAMPLE_ADDRESS}</p>`);
   });
 
-  it("wires MailingAddress into PortalFooter and /messaging", () => {
+  it("shows the address only on /about#contact and /messaging, not in the shared footer (R1)", () => {
     const footerSrc = readFileSync(join(process.cwd(), "components/portal/PortalFooter.tsx"), "utf8");
+    const aboutSrc = readFileSync(join(process.cwd(), "components/portal/AboutView.tsx"), "utf8");
     const messagingSrc = readFileSync(join(process.cwd(), "app/messaging/page.tsx"), "utf8");
-    expect(footerSrc).toContain("<MailingAddress");
+    expect(footerSrc).not.toContain("MailingAddress");
+    expect(aboutSrc).toContain("<MailingAddress");
+    expect(aboutSrc.indexOf('id="contact"')).toBeLessThan(aboutSrc.indexOf("<MailingAddress"));
     expect(messagingSrc).toContain("<MailingAddress");
+    expect(pagesCopy.en.about.addressLabel).toBe("Mailing address");
+    expect(pagesCopy.fr.about.addressLabel).toBe("Adresse postale");
   });
 
-  it("appendEmailFooter leaves text untouched when empty and appends the footer when set", () => {
+  it("appendEmailFooter links to the contact details and never prints the street address", () => {
     const body = "Hi Jordan,\n\nThanks for your order.";
-    expect(appendEmailFooter(body, "")).toBe(body);
-    expect(appendEmailFooter(body, "   ")).toBe(body);
-
-    const withFooter = appendEmailFooter(body, SAMPLE_ADDRESS);
-    expect(withFooter).toBe(`${body}\n\n--\nBookfront (Tru Agentic AI Inc.)\n${SAMPLE_ADDRESS}`);
-    expect(appendEmailFooter(`${body}\n\n`, SAMPLE_ADDRESS)).toBe(withFooter);
+    const withFooter = appendEmailFooter(body);
+    expect(withFooter).toBe(
+      `${body}\n\n--\nBookfront (Tru Agentic AI Inc.) · Contact details: https://bookfront.ca/about#contact`,
+    );
+    expect(appendEmailFooter(`${body}\n\n`)).toBe(withFooter);
+    expect(withFooter).not.toContain(MAILING_ADDRESS);
   });
 
   it("sendEmail uses appendEmailFooter on every outgoing email", async () => {
@@ -95,9 +103,8 @@ describe("Run 53 legal gaps: MAILING_ADDRESS constant and wiring", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const payload = JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body)) as { text: string };
     expect(payload.text).toBe(appendEmailFooter("Body text"));
-    expect(payload.text).toContain(CONFIRMED_ADDRESS);
-    expect(payload.text).toContain("D'Edimbourg");
-    expect(payload.text).not.toContain("&#");
+    expect(payload.text).toContain("https://bookfront.ca/about#contact");
+    expect(payload.text).not.toContain("Edimbourg");
   });
 });
 

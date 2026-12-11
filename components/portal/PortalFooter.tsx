@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Peeker } from "@/components/after-hours/Peeker";
 import { CanadaFlag } from "@/components/i18n/CanadaFlag";
-import { MailingAddress } from "@/components/legal/MailingAddress";
 import { usePagesCopy, usePortalCopy } from "@/lib/i18n/context";
 
 /** Stripe's no-code Customer Portal login link (manage card, invoices, cancel). Hidden until set. */
@@ -24,7 +23,6 @@ export function PortalFooter() {
         <div className="ah-foot-grid">
           <div>
             <p>{p.footer.operatedBy}</p>
-            <MailingAddress />
             <p>
               <CanadaFlag className="ah-foot-flag" /> {t.footerCanada} · {t.rights}
             </p>

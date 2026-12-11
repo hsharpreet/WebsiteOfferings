@@ -141,7 +141,9 @@ describe("/api/leads/email", () => {
       bcc: ["hello@bookfront.ca"],
       reply_to: "hello@bookfront.ca",
     });
-    expect(sent.text).toContain("Laval");
+    expect(sent.text).toContain("Contact details: https://bookfront.ca/about#contact");
+    expect(sent.text).not.toContain("Laval");
+    expect(sent.text).not.toContain("Edimbourg");
     expect(mocks.dbInsert).toHaveBeenCalledWith(
       "lead_emails",
       expect.objectContaining({ lead_id: ID, email: "owner@shop.ca", interests: ["website", "ai"], result: "sending" }),

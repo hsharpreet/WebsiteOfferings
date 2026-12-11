@@ -6075,17 +6075,8 @@ ul.onb-problems {
 .leads-scores-num small { font-family: var(--font-body, inherit); font-size: 0.72rem; color: var(--chrome); }
 .leads-two { display: grid; gap: 1rem; }
 .leads-two-main { display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
-.leads-price { display: grid; gap: 0.6rem; align-content: start; padding: 0.85rem; border: 1px solid var(--frost-edge); border-radius: 0.85rem; background: var(--surface-subtle); font-size: 0.84rem; line-height: 1.45; color: var(--ice); }
-.leads-price .leads-h { margin-top: 0; }
-.leads-price-block { display: grid; gap: 0.2rem; }
-.leads-price-block strong { color: var(--ice); font-size: 0.88rem; }
-.leads-price-block p { margin: 0; color: var(--chrome); }
-.leads-price-block .leads-price-now { color: var(--ice); font-weight: 600; }
-.leads-price-block ul { display: grid; gap: 0.2rem; padding-left: 1rem; list-style: disc; color: var(--chrome); }
 @media (min-width: 900px) {
   .leads-wrap { max-width: 72rem; }
-  .leads-two { grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; }
-  .leads-price { position: sticky; top: 1rem; }
 }
 
 /* Pricing page: three plans side by side on a wide screen */

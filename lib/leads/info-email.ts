@@ -1,8 +1,8 @@
 /**
  * The info email a caller sends from /leads (WEB-146).
  * OWNER: to change the wording, edit the text in this file only. The preview on /leads and the
- * email that is sent are both built here. Our name and mailing address are added underneath
- * automatically (appendEmailFooter in lib/email.ts). Safe to import in client components.
+ * email that is sent are both built here. Our name and a link to our contact details are
+ * added underneath automatically (appendEmailFooter in lib/email.ts); no street address is printed. Safe to import in client components.
  */
 import { CANCEL, PRICING } from "@/lib/pricing";
 import { DEFAULT_LEAD_EMAIL_TEMPLATE, fillBusiness, type LeadEmailTemplateFields } from "@/lib/leads/lead-email-template";

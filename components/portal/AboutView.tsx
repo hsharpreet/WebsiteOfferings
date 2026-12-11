@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { MailingAddress } from "@/components/legal/MailingAddress";
 import { PageIntro, PortalShell } from "@/components/portal/PortalShell";
 import { usePagesCopy } from "@/lib/i18n/context";
 import { PRICING } from "@/lib/pricing";
@@ -84,6 +85,7 @@ export function AboutView() {
               <strong>{a.hoursLabel}: </strong>
               {a.hoursValue}
             </p>
+            <MailingAddress prefix={`${a.addressLabel}: `} className="mt-2 text-chrome ah-small" />
             {/* Phone, email and help with a site all live on /support (WEB-033: one home per block). */}
             <p className="mt-4">
               <Link href="/support" className="home-link">{a.allWays} →</Link>

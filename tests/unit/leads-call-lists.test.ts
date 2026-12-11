@@ -1019,3 +1019,20 @@ describe("top search across all lists", () => {
     });
   });
 });
+
+describe("lead details panel (R1)", () => {
+  it("starts with the call script collapsed and shows no price box beside the details", async () => {
+    rows = [lead({ id: "ada", name: "Ada Cuts", status: "new", site_report: { offer: "website" } })];
+    await shown();
+    act(() => {
+      (container.querySelector(".leads-card .leads-head") as HTMLButtonElement).click();
+    });
+
+    const panel = container.querySelector("details.leads-script-panel") as HTMLDetailsElement;
+    expect(panel).not.toBeNull();
+    expect(panel.open).toBe(false);
+    expect(panel.querySelector("summary")?.textContent).toBe("Call script for Ada Cuts");
+    expect(container.querySelector(".leads-price")).toBeNull();
+    expect(container.textContent).not.toContain("say them only if they ask");
+  });
+});

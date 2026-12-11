@@ -4,7 +4,7 @@
  * Returns false instead of throwing, so callers decide what a failed email means.
  */
 import { scrubText } from "@/lib/observability/scrub";
-import { MAILING_ADDRESS, PRICING } from "@/lib/pricing";
+import { PRICING } from "@/lib/pricing";
 
 export interface OutgoingEmail {
   to: string[];
@@ -18,15 +18,17 @@ export interface OutgoingEmail {
   attachments?: { filename: string; content: string }[];
 }
 
+/** Where the mailing address lives instead of in every email (the About page, Contact section). */
+export const CONTACT_DETAILS_URL = "https://bookfront.ca/about#contact";
+
 /**
- * Appends the CASL mailing-address footer to outgoing emails when MAILING_ADDRESS is set.
- * When empty, returns `text` untouched (no trailing blank line).
+ * Appends the sender footer to outgoing emails. The street address is not printed: CASL lets the
+ * mailing address sit on a web page reached by a clear link in the message, so we link to it.
+ * The unsubscribe line is part of each lead email body, not of this footer.
  */
-export function appendEmailFooter(text: string, address: string = MAILING_ADDRESS): string {
-  const trimmed = address.trim();
-  if (!trimmed) return text;
+export function appendEmailFooter(text: string): string {
   const body = text.trimEnd();
-  return `${body}\n\n--\nBookfront (${PRICING.legalName})\n${trimmed}`;
+  return `${body}\n\n--\nBookfront (${PRICING.legalName}) · Contact details: ${CONTACT_DETAILS_URL}`;
 }
 
 /** Who gets internal notifications (new sign-ups, onboarding details, demo bookings). */

@@ -33,7 +33,7 @@ import { PLAYBOOK } from "@/lib/leads/playbook";
 import { LEAD_STATUSES, STATUS_LABEL, type Lead, type LeadStatus } from "@/lib/leads/types";
 import { PricingTable } from "@/components/portal/PricingTable";
 import { LeadEmailBox, LeadEmailedTag, LeadEmailProvider } from "@/components/leads/LeadEmail";
-import { AI_RECEPTIONIST as AI, AI_TILE, BUNDLE_SETUP, CANCEL, CHRISTMAS_CAP, CHRISTMAS_PREPAID_MONTHS, CUSTOM_PRICING_TEXT, EXTRAS, FIRST_MONTH, INTERNAL_PLANS, MONTHLY_PROMO, PLAN_NAMES, PREPAID_YEAR, PRICING, PROMO_CODES, SMS_ALLOWANCE, TEAM_MEMBERS, launchPrice, longDate, money, oneMonthAfter } from "@/lib/pricing";
+import { CHRISTMAS_PREPAID_MONTHS, INTERNAL_PLANS, PROMO_CODES, TEAM_MEMBERS, money } from "@/lib/pricing";
 
 /**
  * Bookfront's private call list. A caller signs in once, works through the businesses (best
@@ -97,87 +97,6 @@ const SCORE_LABELS: ["website" | "newWebsite" | "ai", string][] = [
   ["ai", "Likely to want a Custom AI Receptionist"],
 ];
 
-/** The date of the second payment if they signed up today: the same day next month (ADR 0020). */
-function firstMonthlyDate(): string {
-  return longDate(oneMonthAfter(new Date()));
-}
-
-/**
- * The prices, the same for every business, in the order a caller says them: the regular price,
- * the Christmas price, what is free, then when the card is charged. Numbers come from lib/pricing.
- */
-function PriceBox({ offer }: { offer: "website" | "ai_receptionist" | "both" }) {
-  const web = offer !== "ai_receptionist";
-  const ai = offer !== "website";
-  const m = CHRISTMAS_PREPAID_MONTHS;
-  return (
-    <aside className="leads-price">
-      <h3 className="leads-h">Prices · say them only if they ask</h3>
-      {web && (
-        <div className="leads-price-block">
-          <strong>{PLAN_NAMES.basic} (no appointments)</strong>
-          <p>Regular: setup {money(PRICING.basicSetupRegular)}, then {money(PRICING.basicMonthlyRegular)} a month. Today without a code: {money(FIRST_MONTH.basic)} (setup and first month).</p>
-          <p className="leads-price-now">{PROMO_CODES.monthly} (50% off monthly, cancel anytime): {money(PRICING.basicSetupMonthlyPromo)} setup + {money(PRICING.basicMonthlyMonthlyPromo)}/mo for {m} mo ({money(MONTHLY_PROMO.basic)} today), then {money(PRICING.basicMonthlyRegular)}/mo.</p>
-          <p className="leads-price-now">{PROMO_CODES.prepaid} (60% off prepaid year): {money(PREPAID_YEAR.basic)} today ({money(PRICING.basicSetupLaunch)} setup + {m} × {money(PRICING.basicMonthlyLaunch)}), then {money(PRICING.basicMonthlyRegular)}/mo from month {m + 1}.</p>
-          <p>Animated look: available on request; additional charges may apply.</p>
-          <p>1 small edit a month included; larger or extra changes are {money(EXTRAS.extraRevision)} each.</p>
-        </div>
-      )}
-      {web && (
-        <div className="leads-price-block">
-          <strong>{PLAN_NAMES.booking} (they take appointments)</strong>
-          <p>Regular: setup {money(PRICING.setupRegular)}, then {money(PRICING.monthlyRegular)} a month. Today without a code: {money(FIRST_MONTH.booking)}.</p>
-          <p className="leads-price-now">{PROMO_CODES.monthly} (50% off monthly, cancel anytime): {money(PRICING.setupMonthlyPromo)} setup + {money(PRICING.monthlyMonthlyPromo)}/mo for {m} mo ({money(MONTHLY_PROMO.booking)} today), then {money(PRICING.monthlyRegular)}/mo.</p>
-          <p className="leads-price-now">{PROMO_CODES.prepaid} (60% off prepaid year): {money(PREPAID_YEAR.booking)} today ({money(PRICING.setupLaunch)} + {m} × {money(PRICING.monthlyLaunch)}), then {money(PRICING.monthlyRegular)}/mo from month {m + 1}.</p>
-          <p>Extra team member: +{money(TEAM_MEMBERS.setupFee)} setup and {money(TEAM_MEMBERS.monthly)} a month each (+{money(TEAM_MEMBERS.setupMonthlyPromo)} &amp; {money(TEAM_MEMBERS.monthlyMonthlyPromo)}/mo with {PROMO_CODES.monthly}; +{money(TEAM_MEMBERS.setupLaunch)} + {m} × {money(TEAM_MEMBERS.monthlyLaunch)} with {PROMO_CODES.prepaid}), {TEAM_MEMBERS.textsEach} more texts each.</p>
-          <p>Texts: {SMS_ALLOWANCE.included} a month per business. More: {money(SMS_ALLOWANCE.blockPrice)} per {SMS_ALLOWANCE.blockSize}, on the next bill.</p>
-          <p>Online booking, reminder texts, two changes a month.</p>
-        </div>
-      )}
-      {ai && !web && (
-        <div className="leads-price-block">
-          <strong>{PLAN_NAMES.ai}</strong>
-          <p>Regular: setup {money(AI_TILE.setup)}, then {money(AI_TILE.monthly)} a month. Phone bookings and {AI_TILE.texts} texts are included. {AI.baseMinutes} minutes a month (+{AI.bonusMinutes} bonus with {PROMO_CODES.monthly} or {PROMO_CODES.prepaid}), own toll-free number.</p>
-          <p className="leads-price-now">{PROMO_CODES.monthly} (50% off monthly, cancel anytime): {money(launchPrice(AI_TILE.setup, 50))} setup + {money(launchPrice(AI_TILE.monthly, 50))}/mo for {m} mo ({money(MONTHLY_PROMO.aiAlone)} today), then {money(AI_TILE.monthly)}/mo.</p>
-          <p className="leads-price-now">{PROMO_CODES.prepaid} (60% off prepaid year): {money(PREPAID_YEAR.aiAlone)} today, then {money(AI_TILE.monthly)} a month from month {m + 1}.</p>
-          <p>Premium AI and custom agents: {CUSTOM_PRICING_TEXT.toLowerCase()}. Past the minutes: {AI.extraPackMinutes} for {money(AI.extraPackPrice)} (packs are never discounted).</p>
-        </div>
-      )}
-      {ai && web && (
-        <div className="leads-price-block">
-          <strong>{PLAN_NAMES.ai}, with a website</strong>
-          <p>Quote the website first. Together, setup is {money(BUNDLE_SETUP.basicAi)} with the Custom Website, or {money(BUNDLE_SETUP.bookingAi)} with online booking. The AI part is {money(AI.bundleMonthly)} a month with a website.</p>
-          <p>{AI.baseMinutes} minutes a month (+{AI.bonusMinutes} bonus with {PROMO_CODES.monthly} or {PROMO_CODES.prepaid}). Premium AI and custom agents: {CUSTOM_PRICING_TEXT.toLowerCase()}. Past the minutes: {AI.extraPackMinutes} for {money(AI.extraPackPrice)}.</p>
-        </div>
-      )}
-      <div className="leads-price-block">
-        <strong>Good to know</strong>
-        <ul>
-          {web && <li>Bilingual or multi-language website: available on request.</li>}
-          <li>No contract. Cancel anytime.</li>
-        </ul>
-      </div>
-      <div className="leads-price-block">
-        <strong>When they pay</strong>
-        <ul>
-          <li>No code: setup and the first month today; the monthly fee starts one month later. If they sign up today, that is {firstMonthlyDate()}.</li>
-          <li>{PROMO_CODES.monthly}: 50% off setup and monthly for the first {m} months (billed monthly, cancel anytime); regular monthly from month {m + 1}.</li>
-          <li>{PROMO_CODES.prepaid} (or old {PROMO_CODES.legacyPrepaid}): 60% off setup and {m} months prepaid today; regular monthly from month {m + 1}.</li>
-          <li>Changed their mind? Cancel within {CANCEL.days} days and they get 100% back (less use beyond {CANCEL.freeMinutes} call minutes or {CANCEL.freeTexts} texts). Setup is refunded too. After that they can cancel anytime: monthly stops future charges; prepaid year refunds the unused prepaid time; the setup fee is kept.</li>
-        </ul>
-      </div>
-      <div className="leads-price-block">
-        <strong>Price promise</strong>
-        <ul>
-          <li>Year 1 is 50% off monthly ({PROMO_CODES.monthly}) or 60% off prepaid year ({PROMO_CODES.prepaid}); year 2 is 30% off when you renew the year, then the regular price.</li>
-          <li>The Christmas offer is for the first {CHRISTMAS_CAP.toLocaleString("en-CA")} businesses, until {EXTRAS.promoEnds}. Codes: {PROMO_CODES.monthly} / {PROMO_CODES.prepaid}.</li>
-        </ul>
-      </div>
-      <p className="leads-sub">Prices are in Canadian dollars, before GST. They sign up at <strong>bookfront.ca</strong>. Never take a card number on the phone.</p>
-    </aside>
-  );
-}
-
 /** Open once. A later render must not snap the panel shut while the caller is reading. */
 function openOnce(want: boolean) {
   return (node: HTMLDetailsElement | null) => {
@@ -203,7 +122,7 @@ function CallScriptPanel({ lead }: { lead: Lead }) {
     unchecked: report.unchecked === true || lead.site_verdict === "unchecked",
   });
   return (
-    <details className="leads-script-panel" ref={openOnce(true)}>
+    <details className="leads-script-panel">
       <summary>Call script for {lead.name}</summary>
       {brief.sections.map((section, index) => (
         <ScriptPart key={section.id} section={section} startOpen={index < 2} />
@@ -880,7 +799,6 @@ function LeadCard({
                 These come from an automatic read of their page{report.ai ? " by AI" : ""}. It reads the words, not the pictures, and it can be wrong. Open their website before you say any of it.
               </p>
             </div>
-            {report.offer && <PriceBox offer={report.offer} />}
           </div>
         </div>
       )}
