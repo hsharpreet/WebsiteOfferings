@@ -9,11 +9,14 @@ test.use({ viewport: { width: 380, height: 800 } });
 const rgb = (s: string) => (s.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
 
 test("selected time and day chips are filled with readable text", async ({ page }) => {
-  await page.goto("/book/royal-fades", { waitUntil: "domcontentloaded" });
+  await page.goto("/book/royal-fades", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /fresh fade/i }).click();
   // Staff picker may appear; "Anyone" keeps the flow the same either way.
   const anyone = page.getByRole("button", { name: /^(anyone|cualquiera)$/i });
   if (await anyone.count()) await anyone.first().click();
+
+  // Wait for the times step before clicking a time (EN / FR / ES).
+  await expect(page.getByText(/pick a time|choisissez une heure|elija una hora/i).first()).toBeVisible({ timeout: 15_000 });
 
   const time = page.locator('button[data-selected="false"]', { hasText: /\d:\d\d|\d (am|pm)/i }).first();
   await time.click();
