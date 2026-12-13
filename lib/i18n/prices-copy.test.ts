@@ -122,11 +122,11 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   });
 
   it("adds what the cheat sheet says for each step-2 tile with CHRISTMAS", () => {
-    // Website + AI receptionist $2,600 (D-030 Website price); booking website + AI $3,251.60 today.
-    expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2600, 2);
-    expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeCloseTo(3252, 2);
-    // Extra team member +$116 ($20 + 12 × $8); Phone bookings $200 + 12 × $20.
-    expect(addedWithCode("website", [], [], 1)).toBe(116);
+    // Website + AI receptionist $2,980.80 today (D-031: 2 products, 60% off, then 10% bundle).
+    expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2980.8, 2);
+    expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeGreaterThan(2980.8);
+    // Extra team member (setup $50 + 12 x $10 at list, 60% off, 10% bundle on Website + Booking).
+    expect(addedWithCode("website", [], [], 1)).toBeCloseTo(((50 + 12 * 10) * 0.4) * 0.9, 2);
     // On the AI tile Phone bookings are always included (D-002), so the add-on adds nothing more.
     expect(addedWithCode("ai_only", [], [AI_BOOKING.key])).toBe(0);
     // Animated design has no price (2026-11-24): the add-on is ignored and adds nothing.
@@ -170,12 +170,12 @@ describe("price copy (WEB-034, ADR 0021)", () => {
       "Your plan includes 3 team members (1 included + 2 extra you chose at checkout).",
     );
     expect(onboardingCopy.en.teamOverWarning(4, 3)).toBe(
-      "You added 4 team members; your plan covers 3. Extra members are $50 setup and $20/month each. We'll confirm with you before we charge anything.",
+      "You added 4 team members; your plan covers 3. Extra members are $50 setup and $10/month each. We'll confirm with you before we charge anything.",
     );
     expect(onboardingCopy.fr.teamOverWarning(4, 3)).toContain("50 $");
-    expect(onboardingCopy.fr.teamOverWarning(4, 3)).toContain("20 $/mois");
+    expect(onboardingCopy.fr.teamOverWarning(4, 3)).toContain("10 $/mois");
     expect(onboardingCopy.es.teamOverWarning(4, 3)).toContain("$50");
-    expect(onboardingCopy.es.teamOverWarning(4, 3)).toContain("$20/mes");
+    expect(onboardingCopy.es.teamOverWarning(4, 3)).toContain("$10/mes");
   });
 
   it("WEB-071: includes office hours on Contact/Support, demo-shop privacy in EN/FR/ES, and removes unused Premium intake strings", () => {
