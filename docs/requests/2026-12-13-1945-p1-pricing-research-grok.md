@@ -14,3 +14,8 @@ Sections, each with source links and the date checked; say "not found" rather th
 
 ## Rules
 - Docs only. Do not change code or prices. Cite sources. Keep it under 2 pages.
+
+## Result
+- Wrote `docs/research/2026-12-13-pricing-booking-vs-setmore.md`. Logged D-031 (open) in `docs/DECISIONS.md`. Pointed WEB-096 at it. No code and no price change.
+- Checked by reading the vendor pages on 13 Dec 2026 (Setmore, Square Canada, Fresha, Booksy, Vagaro, GlossGenius, Acuity, Cal.com, Vercel, Cloudflare, Netlify) and by opening the Royal Barber site and its Setmore tab. Fresha's live page came back in Brazilian reais, so Canada CAD is marked not found today. Acuity's dollar amounts did not render. Lint and tests were not run: no code changed.
+- Left: the owner answers D-031. Then, and only then, someone puts the chosen booking monthly fee into `lib/pricing.ts`. Do not do that until WEB-089 can save a booking. A lawyer should read the Terms sentence before it is published.

@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** WEB-089 · step 4d: HQ sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once (the spec says 0013 is applied). Before booking texts go on: apply 0015 (`docs/runbooks/apply-0015.md`). WEB-147 spec is written and stays in Backlog until the owner moves it to Ready (`docs/specs/WEB-147-monthly-client-report.md`).
+**Next step:** WEB-089 · step 4d: HQ sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once (the spec says 0013 is applied). Before booking texts go on: apply 0015 (`docs/runbooks/apply-0015.md`). Owner picks D-031 (booking monthly: $35, $50, or keep $80) before any price change. WEB-147 spec stays in Backlog until Ready.
+
+**Run 145 (2026-12-13, unattended, Grok): P1 pricing study, docs only.** Setmore's published price matches the owner ($0 up to 4 users; Pro $12/user monthly or $5 yearly; 500 SMS). Our $80 booking-only price is high next to that and next to Square Plus at C$35. Recommendation is $50/mo and $10 per extra staff (D-031 = B). Website at $40/mo is in line with Vagaro MySite at $30 CAD. Do not host client sites on Vercel Hobby. No code, no price change. Request: `docs/requests/2026-12-13-1945-p1-pricing-research-grok.md`.
 
 **Run 144 (2026-12-11, unattended, Claude): T1 smoke check book-chip waits for the page.** `tests/smoke/book-chip.spec.ts` now loads with `networkidle` and waits for the "Pick a time" heading (EN/FR/ES) before clicking a time. Test file only; tsc and lint clean; not run live against bookfront.ca. Notion sync skipped: not attempted (unattended run, tiny test-only change). Request: `docs/requests/2026-12-12-0030-t1-book-chip-smoke-wait-claude.md`.
 

@@ -65,7 +65,7 @@ kanban-plugin: basic
 ## Waiting on You
 - [ ] WEB-131 Cloudflare in front of bookfront.ca (free, DNS-only first) — owner makes the account + adds the domain, no nameserver change yet — spec: docs/specs/WEB-130-131-sentry-cloudflare.md **DNS on Cloudflare 2026-12-10** (NS bristol/miguel; A, Zoho MX, TXT, Resend DKIM verified by HQ).
 
-- [ ] WEB-096 [idea] Booking only plan for a shop that already has a website — research 2026-11-30 (run 77). One price: $500 setup + $80/mo (CHRISTMAS $200 + $32, $584 today; year 2 prepaid $56). Same 500 texts and same extra staff as Website + Booking. Do not build and do not change `/pricing` until D-021 is answered, and not until WEB-089 can save a booking. Note: docs/research/2026-11-30-booking-only-pricing.md
+- [ ] WEB-096 [idea] Booking only plan for a shop that already has a website — research 2026-11-30 (run 77) and 2026-12-13 (run 145). D-030 set booking setup at $400. Monthly fee is D-031 (recommended $50/mo and $10 per extra staff; options $35 or keep $80). Do not change `/pricing` or `lib/pricing.ts` until D-031 is answered, and not until WEB-089 can save a booking. Notes: docs/research/2026-11-30-booking-only-pricing.md · docs/research/2026-12-13-pricing-booking-vs-setmore.md
 
 ## Review
 
