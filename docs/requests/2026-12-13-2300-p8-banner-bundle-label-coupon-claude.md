@@ -1,0 +1,13 @@
+# P8 · Offer bar = live text on one line; label the 10% bundle; coupon box on Start My Order
+- From: owner (terminal), 13 Dec 2026, after looking at the test site:
+  "when I go to the website, or test website, I see that you updated the link and the offer on the top, and now there are two offers. I did not want that change. I want you to go to bookfront.ca. Whatever banner we have there, I just want it to be in one line. I don't want to see it split into two lines."
+  "I want to know when the 10% discount is applied. It needs to be highlighted in a different way. ... I want people to be able to differentiate that the pricing they are seeing is an additional 10% discount because they added two products. The breakdown looks great; maybe it's the color coding."
+  "I wanted to see a coupon option here, on the same page, where people can apply a coupon, and then everything turns greener."
+
+## How to work
+- Files: Read / Grep / Edit / Write only. Shell: only `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build` (exactly).
+
+## Steps
+- [ ] 1. Offer bar: put back the LIVE bookfront.ca wording (check git history before P2 of 13 Dec): desktop "CHRISTMAS50: 50% off setup and 12 months, to Dec 31 or the first 100 businesses. See codes" and phone "Christmas: 50% off with a code. See terms" (and their FR/ES). Remove the new 50%/60% two-offer text. Keep capitals and the P7 show/hide fix. It must be ONE line at every width from 320 px to 1920 px (nowrap; scale font down on small screens; ellipsis only as a last resort). Test.
+- [ ] 2. Start My Order "Your plan" summary: when 2+ products are ticked, show a separate highlighted line "Bundle: 2 products, extra 10% off  −$X" (and −$Y/mo) in its own colour (use the teal #5eead4 family already used for the 60% row, not the code colour), and a short note under the product rows "Extra 10% off because you picked 2 products". The struck-through "Regular price" must not look like a promo code is applied. Same rule wherever the bundle shows (pricing page cards). EN + FR (+ES if the file has it). Tests.
+- [ ] 3. Coupon box on step 1 "Your plan": a "Have a code?" input + Apply button. Valid codes (CHRISTMAS50, CHRISTMAS60, use the same validation the Pay step uses) apply right away: summary recalculates, discounted amounts and the applied-code line turn green, the code is carried to the Pay step (no second entry). Invalid code → friendly message. Order of discounts unchanged: code first, then the 10% bundle. Tests (valid, invalid, carry-over, bundle + code math). Run tsc, lint, vitest, build. Tick; `## Result`. No deploy.
