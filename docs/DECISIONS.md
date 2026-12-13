@@ -16,13 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-031 What is the Booking-only monthly fee? (card WEB-096)
-- Asked: 2026-12-13 by lead
-- Context: Website is now $400 setup + $40/mo and booking setup is $400 (D-030). The monthly booking fee is still open. Setmore Pro is $12 USD/user monthly or $5 yearly, with 500 texts. Square Plus in Canada is C$35 for the location. Our internal price is $80. Study: docs/research/2026-12-13-pricing-booking-vs-setmore.md.
-- Options: A) $35/mo and $10 per extra staff · B) $50/mo and $10 per extra staff · C) Keep $80/mo and $20 per extra staff
-- Recommendation: B, because $35 does not cover 500 texts in a 60% year, and $80 is the number that feels high next to Setmore and Square.
-- Answer:
-
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
 - Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.
@@ -42,6 +35,13 @@ Format (agents copy this exactly):
 - Answer:
 
 ## Decided
+
+### D-031 What is the Booking-only monthly fee? (card WEB-096)
+- Asked: 2026-12-13 by lead
+- Context: Website is now $400 setup + $40/mo and booking setup is $400 (D-030). The monthly booking fee is still open. Setmore Pro is $12 USD/user monthly or $5 yearly, with 500 texts. Square Plus in Canada is C$35 for the location. Our internal price is $80. Study: docs/research/2026-12-13-pricing-booking-vs-setmore.md.
+- Options: A) $35/mo and $10 per extra staff · B) $50/mo and $10 per extra staff · C) Keep $80/mo and $20 per extra staff
+- Recommendation: B, because $35 does not cover 500 texts in a 60% year, and $80 is the number that feels high next to Setmore and Square.
+- Answer: B) $50/month + $10/month per extra staff (setup $400, 500 texts). Owner, terminal, 13 Dec 2026.
 
 ### D-030 New prices: separate Website and Booking, 10% extra off for 2+ products
 - **Answer (owner, terminal, 13 Dec 2026):** Custom Website only = $400 setup + $40/month (was $500 + $50). Booking system setup = $400; its monthly fee is decided after the Setmore/competitor research (P1). Combining 2 or more products (Website, Booking, AI Receptionist, any mix) gives an extra 10% off, stacked on top of the CHRISTMAS50/60 codes. AI Receptionist price unchanged. Start My Order shows the products separately so a single product (e.g. booking only) can be quoted. Test site first, owner releases.
