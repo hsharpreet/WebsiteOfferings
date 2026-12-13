@@ -36,6 +36,9 @@ Format (agents copy this exactly):
 
 ## Decided
 
+### D-030 New prices: separate Website and Booking, 10% extra off for 2+ products
+- **Answer (owner, terminal, 13 Dec 2026):** Custom Website only = $400 setup + $40/month (was $500 + $50). Booking system setup = $400; its monthly fee is decided after the Setmore/competitor research (P1). Combining 2 or more products (Website, Booking, AI Receptionist, any mix) gives an extra 10% off, stacked on top of the CHRISTMAS50/60 codes. AI Receptionist price unchanged. Start My Order shows the products separately so a single product (e.g. booking only) can be quoted. Test site first, owner releases.
+
 ### D-029 What hours may the after-visit review text be sent? (card WEB-138)
 - Asked: 2026-12-10 by lead
 - Context: The request said to use the same quiet hours as reminders, but booking reminders have none. The review text is built to send only 9 a.m. to 9 p.m. shop time.
