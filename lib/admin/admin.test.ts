@@ -52,7 +52,7 @@ describe("admin normalization & plan inference (WEB-081)", () => {
     expect(christmasBooking.teamMembers).toBe(2);
     expect(christmasBooking.prepaidMonths).toBe(12);
     expect(christmasBooking.includedTextsMonthly).toBe(500 + 2 * 300);
-    expect(christmasBooking.setupPaidCad).toBe(PRICING.setupLaunch + 2 * 20); // $400 + $40
+    expect(christmasBooking.setupPaidCad).toBe(PRICING.setupLaunch + 2 * 18); // $288 + 2 x ($50 setup, 60% off, 10% bundle)
 
     const aiOnly = inferPlanSpecs({
       ordered: "Custom AI Receptionist + Phone bookings with text confirmations",
@@ -72,9 +72,9 @@ describe("admin normalization & plan inference (WEB-081)", () => {
     expect(xmas50.promoCode).toBe("CHRISTMAS50");
     expect(xmas50.billingMode).toBe("monthly");
     expect(xmas50.prepaidMonths).toBe(0);
-    expect(xmas50.setupPaidCad).toBe(PRICING.setupMonthlyPromo); // $500
-    expect(xmas50.monthlyPayableCad).toBe(PRICING.monthlyMonthlyPromo); // $65
-    expect(xmas50.monthlyRegularCad).toBe(PRICING.monthlyRegular); // $130
+    expect(xmas50.setupPaidCad).toBe(PRICING.setupMonthlyPromo); // $360
+    expect(xmas50.monthlyPayableCad).toBe(PRICING.monthlyMonthlyPromo); // $40.50
+    expect(xmas50.monthlyRegularCad).toBe(PRICING.monthlyBundled); // $81
 
     const xmas60 = inferPlanSpecs({
       ordered: "Custom Website + Booking + 12 months prepaid",
@@ -85,8 +85,8 @@ describe("admin normalization & plan inference (WEB-081)", () => {
     expect(xmas60.promoCode).toBe("CHRISTMAS60");
     expect(xmas60.billingMode).toBe("prepaid_year");
     expect(xmas60.prepaidMonths).toBe(12);
-    expect(xmas60.setupPaidCad).toBe(PRICING.setupLaunch); // $400
-    expect(xmas60.monthlyPayableCad).toBe(PRICING.monthlyLaunch); // $52
+    expect(xmas60.setupPaidCad).toBe(PRICING.setupLaunch); // $288
+    expect(xmas60.monthlyPayableCad).toBe(PRICING.monthlyLaunch); // $32.40
   });
 
   it("builds safe Stripe Dashboard links and rejects malformed IDs", () => {
@@ -104,7 +104,7 @@ describe("admin normalization & plan inference (WEB-081)", () => {
         date: "2026-11-10",
         ordered: "Custom Website + Booking + Priority delivery",
         delivery: "priority",
-        paid_today: "1379.00 CAD",
+        paid_today: "1050.00 CAD", // $720 setup + $249 priority + $81 first month
         code: "",
       },
       "2026-11-10T18:00:00Z",
@@ -113,9 +113,9 @@ describe("admin normalization & plan inference (WEB-081)", () => {
     );
     expect(defaults.orderDate).toBe("2026-11-10");
     expect(defaults.cancelDate).toBe("2026-11-26");
-    expect(defaults.setupPaid).toBe(1000);
+    expect(defaults.setupPaid).toBe(720);
     expect(defaults.priorityPaid).toBe(249);
-    expect(defaults.prepaidPaid).toBe(130);
+    expect(defaults.prepaidPaid).toBe(81);
     expect(defaults.textsUsed).toBe(42);
   });
 });

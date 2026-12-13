@@ -60,7 +60,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
 
   it("shows the cheat-sheet prices for a prepaid year", () => {
     expect(PREPAID_YEAR.basic).toBe(352);
-    expect(PREPAID_YEAR.booking).toBe(1024);
+    expect(PREPAID_YEAR.booking).toBe(676.8);
     expect(PREPAID_YEAR.aiAlone).toBe(2960);
     expect(pagesCopy.en.pricing.codeNote(12)).toBe(
       "CHRISTMAS50 is 50% off monthly for 12 months (cancel anytime); CHRISTMAS60 is 60% off when you pay 12 months up front.",
@@ -83,14 +83,20 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   });
 
   it("leads each plan with its own discounted setup and monthly price (Harry, 2026-11-19)", () => {
-    // Booking plan: $1,000 -> $400 setup, $130 -> $52/mo, $1,024 today, saving $1,535.40.
+    // Website + Booking: $800 -> $288 setup (60% off, then 10% bundle), $90 -> $32.40/mo, $676.80 today.
     const q = computeQuote({ plan: "website", addons: [], delivery: "standard", code: "CHRISTMAS", now: NOW });
-    expect(q.allDueNowLines[0]).toMatchObject({ regular: 1000, payable: 400 });
-    expect(q.allMonthlyLines[0]).toMatchObject({ regular: 130, payable: 52, later: 130 });
-    expect(q.todayPayable).toBe(1024);
-    expect(q.yearSavings).toBe(1536);
+    const setupRegular = q.allDueNowLines.reduce((s, l) => s + l.regular, 0);
+    const setupPayable = q.allDueNowLines.reduce((s, l) => s + l.payable, 0);
+    const monthlyRegular = q.allMonthlyLines.reduce((s, l) => s + l.regular, 0);
+    const monthlyPayable = q.allMonthlyLines.reduce((s, l) => s + l.payable, 0);
+    expect(setupRegular).toBe(800);
+    expect(Math.round(setupPayable * 100) / 100).toBe(288);
+    expect(monthlyRegular).toBe(90);
+    expect(Math.round(monthlyPayable * 100) / 100).toBe(32.4);
+    expect(q.todayPayable).toBe(676.8);
+    expect(q.yearSavings).toBe(1203);
     // The summary's "Code CHRISTMAS applied" line is today's regular total minus today's charge.
-    expect(Math.round((q.todayRegular - q.todayPayable) * 100) / 100).toBe(1536);
+    expect(Math.round((q.todayRegular - q.todayPayable) * 100) / 100).toBe(1203.2);
   });
 
   it("gives each step-2 tile its own price, whatever else is ticked", () => {

@@ -175,28 +175,29 @@ describe("Run 53 legal gaps: renewal line above the Pay button (EN/FR/ES)", () =
     });
 
     expect(payRenewalLine(intakeCopy.en, basic)).toBe("Renews monthly at $40 + GST. Cancel anytime.");
-    expect(payRenewalLine(intakeCopy.en, booking)).toBe("Renews monthly at $130 + GST. Cancel anytime.");
-    expect(payRenewalLine(intakeCopy.en, bookingXmas)).toBe("Renews monthly at $130 + GST from month 13. Cancel anytime.");
-    expect(payRenewalLine(intakeCopy.en, withExtras)).toBe("Renews monthly at $175 + GST from month 13. Cancel anytime.");
+    expect(payRenewalLine(intakeCopy.en, booking)).toBe("Renews monthly at $81 + GST. Cancel anytime.");
+    expect(payRenewalLine(intakeCopy.en, bookingXmas)).toBe("Renews monthly at $81 + GST from month 13. Cancel anytime.");
+    expect(payRenewalLine(intakeCopy.en, withExtras)).toMatch(/^Renews monthly at \$\d+(\.\d\d)? \+ GST from month 13\. Cancel anytime\.$/);
+    expect(payRenewalLine(intakeCopy.en, withExtras)).not.toContain("$81 ");
 
-    expect(payRenewalLine(intakeCopy.fr, booking)).toBe("Renouvellement mensuel à 130 $ + TPS. Annulez en tout temps.");
+    expect(payRenewalLine(intakeCopy.fr, booking)).toBe("Renouvellement mensuel à 81 $ + TPS. Annulez en tout temps.");
     expect(payRenewalLine(intakeCopy.fr, bookingXmas)).toBe(
-      "Renouvellement mensuel à 130 $ + TPS à partir du 13e mois. Annulez en tout temps.",
+      "Renouvellement mensuel à 81 $ + TPS à partir du 13e mois. Annulez en tout temps.",
     );
 
-    expect(payRenewalLine(intakeCopy.es, booking)).toBe("Se renueva mensualmente a $130 + GST. Cancele cuando quiera.");
+    expect(payRenewalLine(intakeCopy.es, booking)).toBe("Se renueva mensualmente a $81 + GST. Cancele cuando quiera.");
     expect(payRenewalLine(intakeCopy.es, bookingXmas)).toBe(
-      "Se renueva mensualmente a $130 + GST desde el mes 13. Cancele cuando quiera.",
+      "Se renueva mensualmente a $81 + GST desde el mes 13. Cancele cuando quiera.",
     );
 
     const booking50 = computeQuote({ plan: "website", addons: [], delivery: "standard", code: "CHRISTMAS50", now: NOW });
     expect(payRenewalLine(intakeCopy.en, booking50)).toBe(
-      "Renews monthly at $65 + GST (months 2–12), then $130 + GST from month 13. Cancel anytime.",
+      "Renews monthly at $40.50 + GST (months 2–12), then $81 + GST from month 13. Cancel anytime.",
     );
-    expect(payRenewalLine(intakeCopy.fr, booking50)).toContain("65");
-    expect(payRenewalLine(intakeCopy.fr, booking50)).toContain("130");
-    expect(payRenewalLine(intakeCopy.es, booking50)).toContain("$65");
-    expect(payRenewalLine(intakeCopy.es, booking50)).toContain("$130");
+    expect(payRenewalLine(intakeCopy.fr, booking50)).toContain("40,50");
+    expect(payRenewalLine(intakeCopy.fr, booking50)).toContain("81");
+    expect(payRenewalLine(intakeCopy.es, booking50)).toContain("$40.50");
+    expect(payRenewalLine(intakeCopy.es, booking50)).toContain("$81");
   });
 
   it("renders payRenewalLine directly above the Pay button in IntakeForm", () => {

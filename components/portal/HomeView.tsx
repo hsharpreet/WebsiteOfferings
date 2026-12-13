@@ -57,8 +57,8 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
     {
       key: "booking",
       name: p.pricing.websiteTitle,
-      monthly: PRICING.monthlyRegular,
-      setup: PRICING.setupRegular,
+      monthly: PRICING.monthlyBundled,
+      setup: PRICING.setupBundled,
       marked: true,
       items: a.bookingItems,
       choose: a.chooseBooking,

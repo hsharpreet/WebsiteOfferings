@@ -5,6 +5,8 @@
  */
 import type { SiteReport, SiteVerdict } from "@/lib/leads/analyse";
 import {
+  BOOKING_MONTHLY,
+  BOOKING_SETUP,
   AI_RECEPTIONIST as AI,
   AI_TILE,
   CANCEL,
@@ -270,7 +272,8 @@ function bundle(plan: "website_basic" | "website"): { setup: string; monthly: st
 function websitePriceLines(): string[] {
   return [
     `${PLAN_NAMES.basic}: ${money(PRICING.basicSetupRegular)} to set up, then ${money(PRICING.basicMonthlyRegular)} a month.`,
-    `With online booking: ${money(PRICING.setupRegular)} setup, then ${money(PRICING.monthlyRegular)} a month. ${SMS_ALLOWANCE.included} texts included.`,
+    `Booking system on its own: ${money(BOOKING_SETUP)} setup, then ${money(BOOKING_MONTHLY)} a month. ${SMS_ALLOWANCE.included} texts included.`,
+    `Website + Booking: ${money(PRICING.setupRegular)} setup and ${money(PRICING.monthlyRegular)} a month at list, ${money(PRICING.setupBundled)} and ${money(PRICING.monthlyBundled)} with the ${AI.bundleOffPercent}% bundle discount.`,
     `Extra team member: ${money(TEAM_MEMBERS.setupFee)} setup and ${money(TEAM_MEMBERS.monthly)} a month each.`,
     `${PROMO_CODES.monthly} is ${PRICING.monthlyOffPercent}% off setup and monthly for ${PRICING.promoMonths} months, cancel anytime: ${money(PRICING.basicSetupMonthlyPromo)} + ${money(PRICING.basicMonthlyMonthlyPromo)}/mo (${money(MONTHLY_PROMO.basic)} today), or ${money(PRICING.setupMonthlyPromo)} + ${money(PRICING.monthlyMonthlyPromo)}/mo (${money(MONTHLY_PROMO.booking)} today) with booking.`,
     `${PROMO_CODES.prepaid} is ${PRICING.prepaidOffPercent}% off when you pay ${CHRISTMAS_PREPAID_MONTHS} months up front: ${money(PREPAID_YEAR.basic)} today for the website, or ${money(PREPAID_YEAR.booking)} today with booking.`,
@@ -286,8 +289,8 @@ function aiPriceLines(): string[] {
     `Includes phone bookings, ${AI_TILE.texts} texts, and ${AI.baseMinutes} minutes. ${atOnce}.`,
     `${PROMO_CODES.monthly} (monthly, cancel anytime): ${money(launchPrice(AI_TILE.setup, 50))} setup + ${money(launchPrice(AI_TILE.monthly, 50))}/mo (${money(MONTHLY_PROMO.aiAlone)} today), plus ${AI.bonusMinutes} bonus minutes (${AI.christmasMinutes} in all).`,
     `${PROMO_CODES.prepaid} (paid for the year): ${money(PREPAID_YEAR.aiAlone)} today, plus ${AI.bonusMinutes} bonus minutes (${AI.christmasMinutes} in all).`,
-    `With a website the AI monthly is ${AI.bundleOffPercent}% off: ${basic.setup} setup and ${basic.monthly} a month.`,
-    `With online booking: ${booking.setup} setup and ${booking.monthly} a month.`,
+    `Two or more products take an extra ${AI.bundleOffPercent}% off setup and monthly. With the Custom Website: ${basic.setup} setup and ${basic.monthly} a month.`,
+    `With the website and booking: ${booking.setup} setup and ${booking.monthly} a month.`,
     `Same ${CANCEL.days}-day full refund, less use over ${CANCEL.freeMinutes} minutes or ${CANCEL.freeTexts} texts.`,
   ];
 }

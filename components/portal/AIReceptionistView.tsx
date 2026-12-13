@@ -9,7 +9,7 @@ import { usePagesCopy } from "@/lib/i18n/context";
 import {
   AI_RECEPTIONIST as AI,
   AI_TILE,
-  BUNDLE_SETUP,
+  quoteProducts,
   CANCEL,
   PACKS,
   PRICING,
@@ -27,8 +27,8 @@ export function AIReceptionistView() {
   const r = p.pricing;
 
   // The AI monthly fee is 10% off with a website (ADR 0021); totals come from lib/pricing.
-  const bookingMonthly = PRICING.monthlyRegular + AI.bundleMonthly;
-  const basicMonthly = PRICING.basicMonthlyRegular + AI.bundleMonthly;
+  const bookingAi = quoteProducts(["booking", "ai"]);
+  const basicAi = quoteProducts(["website", "ai"]);
 
   const faq = [a.faqOver(AI.extraPackMinutes), ...a.faq(CANCEL.days, CANCEL.freeMinutes, CANCEL.freeTexts)];
 
@@ -115,8 +115,8 @@ export function AIReceptionistView() {
             <h2 id="ah-add-title">{a.addToSiteTitle}</h2>
             <p className="ah-lead">{a.addToSiteLead(AI.bundleOffPercent)}</p>
             <ul className="ah-list ah-when-list">
-              <li>{a.addToSiteBooking(p.price(BUNDLE_SETUP.bookingAi), p.price(bookingMonthly))}</li>
-              <li>{a.addToSiteBasic(p.price(BUNDLE_SETUP.basicAi), p.price(basicMonthly))}</li>
+              <li>{a.addToSiteBooking(p.price(bookingAi.setupPayable), p.price(bookingAi.monthlyPayable))}</li>
+              <li>{a.addToSiteBasic(p.price(basicAi.setupPayable), p.price(basicAi.monthlyPayable))}</li>
             </ul>
             <div className="ah-ai-actions">
               <Link href="/request?plan=ai" className="ah-btn ah-btn-amber">

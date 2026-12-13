@@ -28,19 +28,19 @@ describe("order tiles quote (WEB-039)", () => {
     expect(q("ai_only", ["ai_booking"]).dueNowRegular).toBe(2000);
   });
 
-  it("Website tile is $400 then $40/mo; Online Booking is $1,000 then $130/mo", () => {
+  it("Website tile is $400 then $40/mo; Website + Booking is $800 then $90/mo at list", () => {
     expect(q("website_basic")).toMatchObject({ dueNowRegular: PRICING.basicSetupRegular, monthlyRegular: PRICING.basicMonthlyRegular });
     expect(q("website")).toMatchObject({ dueNowRegular: PRICING.setupRegular, monthlyRegular: PRICING.monthlyRegular });
-    expect([PRICING.basicSetupRegular, PRICING.basicMonthlyRegular, PRICING.setupRegular, PRICING.monthlyRegular]).toEqual([400, 40, 1000, 130]);
+    expect([PRICING.basicSetupRegular, PRICING.basicMonthlyRegular, PRICING.setupRegular, PRICING.monthlyRegular]).toEqual([400, 40, 800, 90]);
   });
 
   it("AI add-on on a website uses the bundle setup and monthly", () => {
     const basic = q("website_basic", ["ai_receptionist"]);
-    expect(basic.dueNowRegular).toBe(PRICING.basicSetupRegular + AI.setupWithBasic);
-    expect(basic.monthlyRegular).toBe(PRICING.basicMonthlyRegular + AI.bundleMonthly);
+    expect(basic.dueNowRegular).toBe(400 + 2000);
+    expect(basic.monthlyRegular).toBe(40 + 450);
     const booking = q("website", ["ai_receptionist"]);
-    expect(booking.dueNowRegular).toBe(PRICING.setupRegular + AI.setupWithBooking);
-    expect(booking.monthlyRegular).toBe(PRICING.monthlyRegular + AI.bundleMonthly);
+    expect(booking.dueNowRegular).toBe(800 + 2000);
+    expect(booking.monthlyRegular).toBe(90 + 450);
   });
 
   it("Premium has no price: the add-on is ignored", () => {
@@ -55,9 +55,11 @@ describe("order tiles quote (WEB-039)", () => {
       const r = q(plan);
       const c = q(plan, [], "christmas");
       expect(c.codeApplied).toBe(true);
-      expect(c.dueNowPayable).toBeCloseTo(launchPrice(r.dueNowRegular), 0);
+      // Website + Booking is a two-product bundle: 10% off after the code.
+      const bundleFactor = plan === "website" ? 0.9 : 1;
+      expect(c.dueNowPayable).toBeCloseTo(launchPrice(r.dueNowRegular) * bundleFactor, 0);
       expect(c.prepaidMonths).toBe(12);
-      expect(c.monthlyLater).toBe(r.monthlyRegular);
+      expect(c.monthlyLater).toBeCloseTo(r.monthlyRegular * bundleFactor, 2);
     }
   });
 

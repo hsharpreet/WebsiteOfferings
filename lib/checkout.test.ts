@@ -10,11 +10,11 @@ const config: CheckoutConfig = {
   priceMonthly: "price_monthly",
   priceMonthlyBasic: "price_basic",
   priceAiReceptionist: "price_ai",
-  priceAiReceptionistBundle: "price_ai_bundle",
   priceManagedDomain: "price_domain",
   priceTeamMember: "price_team",
   priceAiBooking: "price_ai_booking",
   couponChristmas50: "coupon_christmas50_12m",
+  couponBundle10: "coupon_bundle10",
   appUrl: "https://app.bookfront.ca",
 };
 
@@ -75,7 +75,8 @@ describe("buildCheckoutSessionParams: metadata", () => {
   });
 
   it("declines Managed Payments and never shows Stripe's promo field or a coupon", () => {
-    for (const input of [base, xmas]) {
+    // Booking alone is a single product, so no bundle coupon either.
+    for (const input of [{ ...base, plan: "booking_only" as const }, { ...xmas, plan: "booking_only" as const }]) {
       const p = build(input);
       expect((p as unknown as { managed_payments: { enabled: boolean } }).managed_payments.enabled).toBe(false);
       expect(p.allow_promotion_codes).toBeUndefined();
@@ -85,11 +86,13 @@ describe("buildCheckoutSessionParams: metadata", () => {
 });
 
 describe("no code: setup + first month today, then monthly", () => {
-  it("booking website: $1,000 setup inline + the monthly price, no trial", () => {
+  it("Website + Booking: $720 setup inline ($360 each, 10% bundle) + both monthly prices and the bundle coupon, no trial", () => {
     const p = build(base);
     expect(p.mode).toBe("subscription");
-    expect(inline(p)).toEqual([["Custom Website + Booking: setup", 100000, 1]]);
-    expect(recurring(p)).toEqual(["price_monthly"]);
+    expect(inline(p)).toEqual([["Custom Website: setup", 36000, 1], ["Booking system: setup", 36000, 1]]);
+    expect(recurring(p)).toEqual(["price_basic", "price_monthly"]);
+    expect(p.discounts).toEqual([{ coupon: "coupon_bundle10" }]);
+    expect(() => build(base, { ...config, couponBundle10: undefined })).toThrow(/STRIPE_COUPON_BUNDLE10/);
     expect(p.subscription_data?.trial_end).toBeUndefined();
     expect(p.metadata?.christmas).toBe("no");
     expect(p.metadata?.prepaid_months).toBe("0");
@@ -103,29 +106,40 @@ describe("no code: setup + first month today, then monthly", () => {
     expect(() => build({ ...base, plan: "website_basic" }, { ...config, priceMonthlyBasic: undefined })).toThrow(/STRIPE_PRICE_MONTHLY_BASIC/);
   });
 
-  it("with the AI: the AI setup is the bundle difference ($1,300 / $1,250) and the AI monthly is the bundle price", () => {
+  it("Booking alone is one product: $400 setup, no bundle, no discount coupon", () => {
+    const p = build({ ...base, plan: "booking_only" });
+    expect(inline(p)).toEqual([["Booking system: setup", 40000, 1]]);
+    expect(recurring(p)).toEqual(["price_monthly"]);
+    expect(p.discounts).toBeUndefined();
+  });
+
+  it("with the AI: its own $2,000 setup and $450 monthly, each taking the 10% bundle", () => {
     const basic = build({ ...base, plan: "website_basic", addons: ["ai_receptionist"] });
-    expect(inlineTotalCents(basic)).toBe(170000);
+    expect(inlineTotalCents(basic)).toBe(216000);
     const booking = build({ ...base, addons: ["ai_receptionist"] });
     expect(inline(booking)).toEqual([
-      ["Custom Website + Booking: setup", 100000, 1],
-      ["Custom AI Receptionist: setup", 125000, 1],
+      ["Custom Website: setup", 36000, 1],
+      ["Booking system: setup", 36000, 1],
+      ["Custom AI Receptionist: setup", 135000, 1],
+      ["Phone bookings with text confirmations: setup", 45000, 1],
     ]);
-    expect(recurring(booking)).toEqual(["price_monthly", "price_ai_bundle"]);
-    // No silent fallback to the $400 price: a missing bundle price refuses the order (WEB-032).
-    expect(() => build({ ...base, addons: ["ai_receptionist"] }, { ...config, priceAiReceptionistBundle: undefined })).toThrow(/STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE/);
+    expect(inlineTotalCents(booking)).toBe(252000);
+    expect(recurring(booking)).toEqual(["price_basic", "price_monthly", "price_ai", "price_ai_booking"]);
+    // A missing AI price refuses the order rather than leaving a paid item out (WEB-032).
+    expect(() => build({ ...base, addons: ["ai_receptionist"] }, { ...config, priceAiReceptionist: "" })).toThrow(/STRIPE_PRICE_AI_RECEPTIONIST/);
   });
 
   it("adds priority inline and the managed domain as a monthly item; Premium is ignored (no price)", () => {
     const p = build({ ...base, delivery: "priority", addons: ["ai_receptionist", "ai_premium"], domain: "managed", wantedDomain: "northlinebarber.ca" });
     expect(inline(p).map((l) => l[0])).toContain("Priority build (2 business days)");
-    expect(recurring(p)).toEqual(["price_monthly", "price_domain", "price_ai_bundle"]);
+    expect(recurring(p)).toEqual(["price_basic", "price_monthly", "price_domain", "price_ai", "price_ai_booking"]);
     expect(p.metadata?.wanted_domain).toBe("northlinebarber.ca");
   });
 
-  it("extra team members: $50 setup each inline and the $19 monthly with quantity", () => {
+  it("extra team members: $45 setup each (bundle) inline and the $10 monthly price with quantity", () => {
     const p = build({ ...base, teamMembers: 3 });
-    expect(inline(p)).toContainEqual(["Extra team members: setup", 5000, 3]);
+    expect(inline(p)).toContainEqual(["Extra team members: setup", 4500, 3]);
+    expect(inlineTotalCents(build({ ...base, plan: "booking_only", teamMembers: 3 }))).toBe(40000 + 3 * 5000);
     expect(lines(p).find((l) => l.price === "price_team")?.quantity).toBe(3);
     expect(p.metadata?.team_members).toBe("3");
     expect(() => build({ ...base, teamMembers: 1 }, { ...config, priceTeamMember: undefined })).toThrow(/STRIPE_PRICE_TEAM_MEMBER/);
@@ -149,14 +163,16 @@ describe("no code: setup + first month today, then monthly", () => {
 });
 
 describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month 13", () => {
-  it("booking website: 40% setup + 12 x $52 inline, the regular monthly price on a 12-month trial", () => {
+  it("Website + Booking: 60% off then 10% bundle: $288 setup + 12 x $32.40 inline, the regular monthly prices on a 12-month trial", () => {
     const p = build(xmas);
     expect(inline(p)).toEqual([
-      ["Custom Website + Booking: setup", 40000, 1],
-      ["Custom Website + Booking, monthly: 12 months prepaid", 62400, 1],
+      ["Custom Website: setup", 14400, 1],
+      ["Booking system: setup", 14400, 1],
+      ["Custom Website, monthly: 12 months prepaid", 17280, 1],
+      ["Booking system, monthly: 12 months prepaid", 21600, 1],
     ]);
-    expect(inlineTotalCents(p)).toBe(102400);
-    expect(recurring(p)).toEqual(["price_monthly"]);
+    expect(inlineTotalCents(p)).toBe(67680);
+    expect(recurring(p)).toEqual(["price_basic", "price_monthly"]);
     expect(p.subscription_data?.trial_end).toBe(Date.UTC(2027, 10, 19, 18, 0) / 1000);
     expect(p.metadata?.christmas).toBe("yes");
     expect(p.metadata?.prepaid_months).toBe("12");
@@ -168,8 +184,9 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
     const cases: [CheckoutInput, number][] = [
       [{ ...xmas, plan: "website_basic" }, 35200],
       [{ ...xmas, plan: "ai_only" }, 296000],
-      [{ ...xmas, plan: "website_basic", addons: ["ai_receptionist"] }, 68000 + 12 * (1600 + 14400)],
-      [{ ...xmas, addons: ["ai_receptionist"] }, 90000 + 12 * (5200 + 14400)],
+      [{ ...xmas, plan: "website_basic", addons: ["ai_receptionist"] }, 86400 + 12 * (1440 + 14400 + 1800)],
+      [{ ...xmas, addons: ["ai_receptionist"] }, 100800 + 12 * (1440 + 1800 + 14400 + 1800)],
+      [{ ...xmas, plan: "booking_only" }, 16000 + 12 * 2000],
     ];
     for (const [input, cents] of cases) expect(inlineTotalCents(build(input))).toBe(cents);
   });
@@ -183,9 +200,9 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
 
   it("team members and Phone bookings are discounted too", () => {
     const team = build({ ...xmas, teamMembers: 2 });
-    expect(inline(team)).toContainEqual(["Extra team members: setup", 2000, 2]);
+    expect(inline(team)).toContainEqual(["Extra team members: setup", 1800, 2]);
     expect(inline(team).find((l) => String(l[0]).startsWith("Extra team members (")))
-      .toEqual(["Extra team members (300 texts a month each): 12 months prepaid", 9600, 2]);
+      .toEqual(["Extra team members (300 texts a month each): 12 months prepaid", 4320, 2]);
     expect(lines(team).find((l) => l.price === "price_team")?.quantity).toBe(2);
     const booking = build({ ...xmas, plan: "ai_only", addons: ["ai_booking"] });
     expect(inlineTotalCents(booking)).toBe(60000 + 20000 + 12 * (16000 + 2000));
@@ -204,7 +221,7 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
     expect(p.metadata?.christmas).toBe("no");
     expect(p.metadata?.promo_code).toBe("");
     expect(p.metadata?.billing_mode).toBe("monthly");
-    expect(inlineTotalCents(p)).toBe(100000);
+    expect(inlineTotalCents(p)).toBe(72000);
   });
 });
 
@@ -212,16 +229,16 @@ describe("CHRISTMAS50: 50% off setup + 12-month repeating coupon, monthly cancel
   const xmas50: CheckoutInput = { ...base, code: "CHRISTMAS50" };
   const xmas60: CheckoutInput = { ...base, code: "CHRISTMAS60" };
 
-  it("booking website: 50% setup inline + recurring monthly with coupon, no trial, billing_mode monthly", () => {
+  it("Website + Booking: 50% then 10% bundle: $360 setup inline + recurring monthly with both coupons, no trial, billing_mode monthly", () => {
     const built = buildCheckout(xmas50, config, NOW);
     const p = built.params;
     expect(built.promoCode).toBe("CHRISTMAS50");
     expect(built.promoKind).toBe("monthly_50");
-    expect(built.todayCents).toBe(50000 + 6500);
-    expect(inline(p)).toEqual([["Custom Website + Booking: setup", 50000, 1]]);
-    expect(recurring(p)).toEqual(["price_monthly"]);
+    expect(built.todayCents).toBe(36000 + 4050);
+    expect(inline(p)).toEqual([["Custom Website: setup", 18000, 1], ["Booking system: setup", 18000, 1]]);
+    expect(recurring(p)).toEqual(["price_basic", "price_monthly"]);
     expect(p.subscription_data?.trial_end).toBeUndefined();
-    expect(p.discounts).toEqual([{ coupon: "coupon_christmas50_12m" }]);
+    expect(p.discounts).toEqual([{ coupon: "coupon_christmas50_12m" }, { coupon: "coupon_bundle10" }]);
     expect(p.metadata?.christmas).toBe("yes");
     expect(p.metadata?.promo_code).toBe("CHRISTMAS50");
     expect(p.metadata?.billing_mode).toBe("monthly");
@@ -232,18 +249,20 @@ describe("CHRISTMAS50: 50% off setup + 12-month repeating coupon, monthly cancel
 
   it("prefers STRIPE_PROMO_CHRISTMAS50 when configured, and throws when neither coupon nor promo is set", () => {
     const withPromo = build(xmas50, { ...config, promoChristmas50: "promo_christmas50" });
-    expect(withPromo.discounts).toEqual([{ promotion_code: "promo_christmas50" }]);
+    expect(withPromo.discounts).toEqual([{ promotion_code: "promo_christmas50" }, { coupon: "coupon_bundle10" }]);
+    expect(build({ ...xmas50, plan: "booking_only" }, { ...config, promoChristmas50: "promo_christmas50" }).discounts).toEqual([{ promotion_code: "promo_christmas50" }]);
     expect(() => build(xmas50, { ...config, couponChristmas50: undefined, promoChristmas50: undefined })).toThrow(/STRIPE_COUPON_CHRISTMAS50/);
   });
 
   it("CHRISTMAS60 produces the exact same prepaid year session as legacy CHRISTMAS with promo_code CHRISTMAS60", () => {
     const built60 = buildCheckout(xmas60, config, NOW);
     const builtLegacy = buildCheckout(xmas, config, NOW);
-    expect(built60.todayCents).toBe(102400);
+    expect(built60.todayCents).toBe(67680);
     expect(built60.params.metadata?.promo_code).toBe("CHRISTMAS60");
     expect(built60.params.metadata?.billing_mode).toBe("prepaid_year");
     expect(builtLegacy.params.metadata?.promo_code).toBe("CHRISTMAS60");
-    expect(built60.params.discounts).toBeUndefined();
+    // No CHRISTMAS coupon (the year is prepaid inline); only the 10% bundle coupon for the regular monthly prices.
+    expect(built60.params.discounts).toEqual([{ coupon: "coupon_bundle10" }]);
     expect(built60.params).toEqual(builtLegacy.params);
   });
 
@@ -267,8 +286,8 @@ describe("addMonthsUtc", () => {
 /** A Stripe price as the check reads it: the regular CAD monthly amount for each test ID. */
 const STRIPE_PRICES: Record<string, PriceFacts> = Object.fromEntries(
   ([
-    ["price_monthly", 13000], ["price_basic", 5000], ["price_ai", 40000], ["price_ai_bundle", 36000],
-    ["price_domain", 500], ["price_team", 2000], ["price_ai_booking", 5000],
+    ["price_monthly", 5000], ["price_basic", 4000], ["price_ai", 40000],
+    ["price_domain", 500], ["price_team", 1000], ["price_ai_booking", 5000],
   ] as const).map(([id, amount]) => [id, { unit_amount: amount, currency: "cad", recurring: { interval: "month", interval_count: 1 } }]),
 );
 const retrieveFrom = (prices: Record<string, PriceFacts>) => async (id: string) => {
@@ -284,10 +303,12 @@ describe("WEB-032: recurring Stripe prices are checked against lib/pricing.ts", 
     for (const input of [everything, { ...everything, code: "CHRISTMAS" }]) {
       const { expectedRecurring } = buildCheckout(input, config, NOW);
       expect(expectedRecurring).toEqual([
-        { priceId: "price_monthly", env: "STRIPE_PRICE_MONTHLY", unitAmount: 13000 },
-        { priceId: "price_team", env: "STRIPE_PRICE_TEAM_MEMBER", unitAmount: 2000 },
+        { priceId: "price_basic", env: "STRIPE_PRICE_MONTHLY_BASIC", unitAmount: 4000 },
+        { priceId: "price_monthly", env: "STRIPE_PRICE_MONTHLY", unitAmount: 5000 },
+        { priceId: "price_team", env: "STRIPE_PRICE_TEAM_MEMBER", unitAmount: 1000 },
         { priceId: "price_domain", env: "STRIPE_PRICE_MANAGED_DOMAIN", unitAmount: 500 },
-        { priceId: "price_ai_bundle", env: "STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE", unitAmount: 36000 },
+        { priceId: "price_ai", env: "STRIPE_PRICE_AI_RECEPTIONIST", unitAmount: 40000 },
+        { priceId: "price_ai_booking", env: "STRIPE_PRICE_AI_BOOKING", unitAmount: 5000 },
       ]);
     }
   });
@@ -305,9 +326,9 @@ describe("WEB-032: recurring Stripe prices are checked against lib/pricing.ts", 
       price_team: { ...STRIPE_PRICES.price_team, currency: "usd" },
       price_domain: { ...STRIPE_PRICES.price_domain, recurring: { interval: "year" } },
     };
-    delete (bad as Record<string, PriceFacts>).price_ai_bundle;
+    delete (bad as Record<string, PriceFacts>).price_ai;
     expect((await findPriceMismatches(expectedRecurring, retrieveFrom(bad))).sort()).toEqual([
-      "STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE", "STRIPE_PRICE_MANAGED_DOMAIN", "STRIPE_PRICE_MONTHLY", "STRIPE_PRICE_TEAM_MEMBER",
+      "STRIPE_PRICE_AI_RECEPTIONIST", "STRIPE_PRICE_MANAGED_DOMAIN", "STRIPE_PRICE_MONTHLY", "STRIPE_PRICE_TEAM_MEMBER",
     ]);
     const counted = { ...STRIPE_PRICES, price_team: { ...STRIPE_PRICES.price_team, recurring: { interval: "month", interval_count: 3 } }, price_domain: { ...STRIPE_PRICES.price_domain, recurring: null } };
     expect((await findPriceMismatches(expectedRecurring, retrieveFrom(counted))).sort()).toEqual(["STRIPE_PRICE_MANAGED_DOMAIN", "STRIPE_PRICE_TEAM_MEMBER"]);
@@ -315,10 +336,10 @@ describe("WEB-032: recurring Stripe prices are checked against lib/pricing.ts", 
 
   it("gives today's charge in cents and compares a session total to it within one cent", () => {
     const built = buildCheckout(base, config, NOW);
-    expect(built.todayCents).toBe(100000 + 13000);
-    expect(sessionTotalMatches(112999, built.todayCents)).toBe(true);
-    expect(sessionTotalMatches(113000, built.todayCents)).toBe(true);
-    expect(sessionTotalMatches(112997, built.todayCents)).toBe(false);
+    expect(built.todayCents).toBe(72000 + 8100);
+    expect(sessionTotalMatches(80099, built.todayCents)).toBe(true);
+    expect(sessionTotalMatches(80100, built.todayCents)).toBe(true);
+    expect(sessionTotalMatches(80097, built.todayCents)).toBe(false);
     expect(sessionTotalMatches(null, built.todayCents)).toBe(false);
   });
 });
@@ -326,8 +347,8 @@ describe("WEB-032: recurring Stripe prices are checked against lib/pricing.ts", 
 describe("WEB-032: add-ons metadata comes from what was priced", () => {
   it("drops add-ons the plan does not include and unknown strings", () => {
     expect(build({ ...base, addons: ["ai_premium", "animated", "junk", "x".repeat(40)] }).metadata?.addons).toBe("");
-    expect(build({ ...base, plan: "ai_only", addons: ["animated", "ai_premium", "ai_booking"] }).metadata?.addons).toBe("ai_booking");
-    expect(build({ ...base, addons: ["ai_receptionist", "ai_premium", "ai_receptionist"] }).metadata?.addons).toBe("ai_receptionist");
+    expect(build({ ...base, plan: "ai_only", addons: ["animated", "ai_premium", "ai_booking"] }).metadata?.addons).toBe("ai_receptionist,ai_booking");
+    expect(build({ ...base, addons: ["ai_receptionist", "ai_premium", "ai_receptionist"] }).metadata?.addons).toBe("ai_receptionist,ai_booking");
   });
 
   it("keeps every metadata value at 500 characters or less, even with long names", () => {

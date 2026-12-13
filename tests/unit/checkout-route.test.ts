@@ -18,10 +18,12 @@ import { POST } from "@/app/api/checkout/route";
 import { CHRISTMAS_ENDS_MS } from "@/lib/pricing";
 
 const PRICES: Record<string, number> = {
-  STRIPE_PRICE_MONTHLY: 13000, STRIPE_PRICE_MONTHLY_BASIC: 5000, STRIPE_PRICE_AI_RECEPTIONIST: 40000,
-  STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE: 36000, STRIPE_PRICE_AI_PREMIUM: 4900, STRIPE_PRICE_MANAGED_DOMAIN: 500,
-  STRIPE_PRICE_ANIMATED: 1000, STRIPE_PRICE_TEAM_MEMBER: 2000, STRIPE_PRICE_AI_BOOKING: 5000,
+  STRIPE_PRICE_MONTHLY: 5000, STRIPE_PRICE_MONTHLY_BASIC: 4000, STRIPE_PRICE_AI_RECEPTIONIST: 40000,
+  STRIPE_PRICE_AI_PREMIUM: 4900, STRIPE_PRICE_MANAGED_DOMAIN: 500,
+  STRIPE_PRICE_ANIMATED: 1000, STRIPE_PRICE_TEAM_MEMBER: 1000, STRIPE_PRICE_AI_BOOKING: 5000,
 };
+/** Website + Booking, no code: $720 setup + $81 first month (10% bundle). */
+const TODAY = 72000 + 8100;
 /** Each env var holds "price_<ENV>" and Stripe answers with these amounts unless a test overrides one. */
 let stripeAmounts: Record<string, number>;
 
@@ -43,12 +45,13 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   for (const [env] of Object.entries(PRICES)) process.env[env] = `price_${env}`;
   process.env.STRIPE_COUPON_CHRISTMAS50 = "coupon_christmas50_12m";
+  process.env.STRIPE_COUPON_BUNDLE10 = "coupon_bundle10";
   process.env.NEXT_PUBLIC_APP_URL = "https://app.bookfront.ca";
   stripeAmounts = Object.fromEntries(Object.entries(PRICES).map(([env, cents]) => [`price_${env}`, cents]));
   mocks.retrievePriceCached.mockImplementation(async (id: string) => ({
     unit_amount: stripeAmounts[id], currency: "cad", recurring: { interval: "month", interval_count: 1 },
   }));
-  mocks.create.mockImplementation(async () => ({ id: "cs_1", url: "https://checkout.stripe.com/c/cs_1", amount_total: 100000 + 13000 }));
+  mocks.create.mockImplementation(async () => ({ id: "cs_1", url: "https://checkout.stripe.com/c/cs_1", amount_total: TODAY }));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -74,26 +77,26 @@ describe("POST /api/checkout (WEB-032)", () => {
   });
 
   it("checks team members per unit", async () => {
-    mocks.create.mockResolvedValue({ id: "cs_2", url: "u", amount_total: 100000 + 3 * 5000 + 13000 + 3 * 2000 });
+    mocks.create.mockResolvedValue({ id: "cs_2", url: "u", amount_total: TODAY + 3 * 4500 + 3 * 900 });
     expect((await call({ ...order, teamMembers: 3 })).status).toBe(200);
     expect(mocks.retrievePriceCached).toHaveBeenCalledWith("price_STRIPE_PRICE_TEAM_MEMBER");
   });
 
   it("expires the session and answers 501 when Stripe's total differs from the quote", async () => {
-    mocks.create.mockResolvedValue({ id: "cs_3", url: "u", amount_total: 100000 + 13000 + 500 });
+    mocks.create.mockResolvedValue({ id: "cs_3", url: "u", amount_total: TODAY + 500 });
     const res = await call(order);
     expect(res.status).toBe(501);
     expect(mocks.expire).toHaveBeenCalledWith("cs_3");
   });
 
   it("allows a one-cent rounding difference", async () => {
-    mocks.create.mockResolvedValue({ id: "cs_4", url: "u", amount_total: 100000 + 13000 + 1 });
+    mocks.create.mockResolvedValue({ id: "cs_4", url: "u", amount_total: TODAY + 1 });
     expect((await call(order)).status).toBe(200);
     expect(mocks.expire).not.toHaveBeenCalled();
   });
 
-  it("refuses when the AI bundle price is missing instead of using the $400 price", async () => {
-    delete process.env.STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE;
+  it("refuses when the AI price is missing instead of leaving the paid item out", async () => {
+    delete process.env.STRIPE_PRICE_AI_RECEPTIONIST;
     expect((await call({ ...order, addons: ["ai_receptionist"] })).status).toBe(501);
     expect(mocks.create).not.toHaveBeenCalled();
   });
@@ -184,7 +187,7 @@ describe("POST /api/checkout (WEB-032)", () => {
   it("after the end, a code that is not CHRISTMAS still checks out with no discount", async () => {
     vi.useFakeTimers({ now: CHRISTMAS_ENDS_MS, toFake: ["Date"] });
     try {
-      mocks.create.mockResolvedValue({ id: "cs_6", url: "u", amount_total: 100000 + 13000 });
+      mocks.create.mockResolvedValue({ id: "cs_6", url: "u", amount_total: TODAY });
       const res = await call({ ...order, code: "HELLO" });
       expect(res.status).toBe(200);
       expect(mocks.create.mock.calls[0][0].metadata?.christmas).toBe("no");
@@ -196,15 +199,15 @@ describe("POST /api/checkout (WEB-032)", () => {
   it("with CHRISTMAS50: attaches the 50% coupon, checks today's total, and refuses 501 when the coupon env is unset", async () => {
     vi.useFakeTimers({ now: Date.UTC(2026, 10, 19, 18), toFake: ["Date"] });
     try {
-      mocks.create.mockResolvedValue({ id: "cs_50", url: "u50", amount_total: 50000 + 6500 });
+      mocks.create.mockResolvedValue({ id: "cs_50", url: "u50", amount_total: 36000 + 4050 });
       const ok = await call({ ...order, code: "christmas50" });
       expect(ok.status).toBe(200);
-      expect(mocks.create.mock.calls[0][0].discounts).toEqual([{ coupon: "coupon_christmas50_12m" }]);
+      expect(mocks.create.mock.calls[0][0].discounts).toEqual([{ coupon: "coupon_christmas50_12m" }, { coupon: "coupon_bundle10" }]);
       expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe("CHRISTMAS50");
       expect(mocks.create.mock.calls[0][0].metadata?.billing_mode).toBe("monthly");
 
       // Mismatched total (e.g. coupon double-discounted setup) is caught and expired.
-      mocks.create.mockResolvedValue({ id: "cs_50_bad", url: "u50", amount_total: 25000 + 6500 });
+      mocks.create.mockResolvedValue({ id: "cs_50_bad", url: "u50", amount_total: 18000 + 4050 });
       const bad = await call({ ...order, code: "CHRISTMAS50" });
       expect(bad.status).toBe(501);
       expect(mocks.expire).toHaveBeenCalledWith("cs_50_bad");
@@ -224,12 +227,13 @@ describe("POST /api/checkout (WEB-032)", () => {
   it("with CHRISTMAS60: creates the prepaid-year session like legacy CHRISTMAS", async () => {
     vi.useFakeTimers({ now: Date.UTC(2026, 10, 19, 18), toFake: ["Date"] });
     try {
-      mocks.create.mockResolvedValue({ id: "cs_60", url: "u60", amount_total: 102400 });
+      mocks.create.mockResolvedValue({ id: "cs_60", url: "u60", amount_total: 67680 });
       const res = await call({ ...order, code: "christmas60" });
       expect(res.status).toBe(200);
       expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe("CHRISTMAS60");
       expect(mocks.create.mock.calls[0][0].metadata?.prepaid_months).toBe("12");
-      expect(mocks.create.mock.calls[0][0].discounts).toBeUndefined();
+      // Only the 10% bundle coupon (regular monthly prices from month 13); no CHRISTMAS coupon.
+      expect(mocks.create.mock.calls[0][0].discounts).toEqual([{ coupon: "coupon_bundle10" }]);
     } finally {
       vi.useRealTimers();
     }

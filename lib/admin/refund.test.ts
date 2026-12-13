@@ -5,8 +5,8 @@ import { addCalendarMonths, calculateRefund, diffCalendarDays } from "@/lib/admi
 describe("refund calculator (WEB-081)", () => {
   const bookingMonthly = {
     orderDate: "2026-11-01",
-    setupPaid: PRICING.setupRegular, // $1,000
-    prepaidPaid: PRICING.monthlyRegular, // $130
+    setupPaid: PRICING.setupBundled, // $720 (Website + Booking, 10% bundle)
+    prepaidPaid: PRICING.monthlyBundled, // $81
     prepaidMonths: 1,
     includedTextsMonthly: 500,
     includedMinutesMonthly: 0,
@@ -21,13 +21,13 @@ describe("refund calculator (WEB-081)", () => {
     expect(res.valid).toBe(true);
     expect(res.window).toBe("within_7_days");
     expect(res.daysElapsed).toBe(0);
-    expect(res.totalPaid).toBe(1379);
-    expect(res.setupRefunded).toBe(1000);
+    expect(res.totalPaid).toBe(1050);
+    expect(res.setupRefunded).toBe(720);
     expect(res.priorityRefunded).toBe(249);
-    expect(res.prepaidRefunded).toBe(130);
+    expect(res.prepaidRefunded).toBe(81);
     expect(res.overageTotal).toBe(0);
-    expect(res.refundAmount).toBe(1379);
-    expect(res.lines.some((l) => l.kind === "total" && l.amount === 1379)).toBe(true);
+    expect(res.refundAmount).toBe(1050);
+    expect(res.lines.some((l) => l.kind === "total" && l.amount === 1050)).toBe(true);
   });
 
   it("day 6: still within 7-day window, full refund including setup", () => {
@@ -39,8 +39,8 @@ describe("refund calculator (WEB-081)", () => {
     expect(res.valid).toBe(true);
     expect(res.window).toBe("within_7_days");
     expect(res.daysElapsed).toBe(6);
-    expect(res.setupRefunded).toBe(1000);
-    expect(res.refundAmount).toBe(1130);
+    expect(res.setupRefunded).toBe(720);
+    expect(res.refundAmount).toBe(801);
     expect(res.overageTotal).toBe(0);
   });
 
@@ -52,9 +52,9 @@ describe("refund calculator (WEB-081)", () => {
     expect(res.valid).toBe(true);
     expect(res.window).toBe("within_7_days");
     expect(res.daysElapsed).toBe(CANCEL.days);
-    expect(res.setupRefunded).toBe(1000);
+    expect(res.setupRefunded).toBe(720);
     expect(res.setupKept).toBe(0);
-    expect(res.refundAmount).toBe(1130);
+    expect(res.refundAmount).toBe(801);
   });
 
   it("day 8: after 7-day window — setup kept, unused days of 30-day cycle refunded", () => {
@@ -69,11 +69,11 @@ describe("refund calculator (WEB-081)", () => {
     expect(res.usedPeriodDays).toBe(8);
     expect(res.unusedPeriodDays).toBe(22);
     expect(res.setupRefunded).toBe(0);
-    expect(res.setupKept).toBe(1000);
-    // $130 * 22 / 30 = 95.3333 -> $95.33
-    expect(res.prepaidRefunded).toBe(95.33);
-    expect(res.refundAmount).toBe(95.33);
-    expect(res.lines.some((l) => l.kind === "kept" && l.keptAmount === 1000)).toBe(true);
+    expect(res.setupKept).toBe(720);
+    // $81 * 22 / 30 = 59.40
+    expect(res.prepaidRefunded).toBe(59.4);
+    expect(res.refundAmount).toBe(59.4);
+    expect(res.lines.some((l) => l.kind === "kept" && l.keptAmount === 720)).toBe(true);
   });
 
   it("mid-cycle (day 15 of 30): refunds exactly half of monthly fee, keeps setup and started priority", () => {
@@ -87,11 +87,11 @@ describe("refund calculator (WEB-081)", () => {
     expect(res.window).toBe("after_7_days");
     expect(res.usedPeriodDays).toBe(15);
     expect(res.unusedPeriodDays).toBe(15);
-    expect(res.setupKept).toBe(1000);
+    expect(res.setupKept).toBe(720);
     expect(res.priorityKept).toBe(249);
     expect(res.priorityRefunded).toBe(0);
-    expect(res.prepaidRefunded).toBe(65);
-    expect(res.refundAmount).toBe(65);
+    expect(res.prepaidRefunded).toBe(40.5);
+    expect(res.refundAmount).toBe(40.5);
   });
 
   it("after 7 days with priority work NOT started: refunds priority along with unused days", () => {
@@ -103,7 +103,7 @@ describe("refund calculator (WEB-081)", () => {
     });
     expect(res.priorityRefunded).toBe(249);
     expect(res.priorityKept).toBe(0);
-    expect(res.refundAmount).toBe(314);
+    expect(res.refundAmount).toBe(289.5); // $249 priority + $40.50 unused half month
   });
 
   it("usage overage within 7 days: deducts extra AI minutes ($0.35) and extra texts ($0.05) beyond 100 each", () => {
@@ -168,8 +168,8 @@ describe("refund calculator (WEB-081)", () => {
     const res = calculateRefund({
       orderDate: "2026-11-01",
       cancelDate: "2026-12-01", // 30 days elapsed -> 62 of 92 days unused
-      setupPaid: PRICING.setupLaunch, // $400 (60% off $1,000)
-      prepaidPaid: PRICING.monthlyLaunch * 3, // $52 * 3 = $156
+      setupPaid: PRICING.setupLaunch, // $288 (60% off $800, then 10% bundle)
+      prepaidPaid: PRICING.monthlyLaunch * 3, // $32.40 * 3 = $97.20
       prepaidMonths: 3,
       includedTextsMonthly: 500,
     });
@@ -179,30 +179,30 @@ describe("refund calculator (WEB-081)", () => {
     expect(res.totalPeriodDays).toBe(92);
     expect(res.usedPeriodDays).toBe(30);
     expect(res.unusedPeriodDays).toBe(62);
-    expect(res.setupKept).toBe(400);
-    // $156 * 62 / 92 = 105.1304 -> $105.13
-    expect(res.prepaidRefunded).toBe(105.13);
-    expect(res.refundAmount).toBe(105.13);
+    expect(res.setupKept).toBe(288);
+    // $97.20 * 62 / 92 = 65.5043 -> $65.50
+    expect(res.prepaidRefunded).toBe(65.5);
+    expect(res.refundAmount).toBe(65.5);
   });
 
   it("prepaid 12-month CHRISTMAS year: cancel within 7 days vs after 3 months", () => {
     const within = calculateRefund({
       orderDate: "2026-11-01",
       cancelDate: "2026-11-06", // day 5
-      setupPaid: PRICING.setupLaunch, // $400
-      prepaidPaid: PRICING.monthlyLaunch * 12, // $624
+      setupPaid: PRICING.setupLaunch, // $288
+      prepaidPaid: PRICING.monthlyLaunch * 12, // $388.80
       prepaidMonths: 12,
       includedTextsMonthly: 500,
     });
     expect(within.window).toBe("within_7_days");
-    expect(within.refundAmount).toBe(1024);
+    expect(within.refundAmount).toBe(676.8);
 
     // 2026-11-01 to 2027-11-01 = 365 days; cancel 2027-02-01 = 92 days used, 273 unused
     const after = calculateRefund({
       orderDate: "2026-11-01",
       cancelDate: "2027-02-01",
-      setupPaid: PRICING.setupLaunch, // $400
-      prepaidPaid: PRICING.monthlyLaunch * 12, // $624
+      setupPaid: PRICING.setupLaunch, // $288
+      prepaidPaid: PRICING.monthlyLaunch * 12, // $388.80
       prepaidMonths: 12,
       includedTextsMonthly: 500,
     });
@@ -210,10 +210,10 @@ describe("refund calculator (WEB-081)", () => {
     expect(after.totalPeriodDays).toBe(365);
     expect(after.usedPeriodDays).toBe(92);
     expect(after.unusedPeriodDays).toBe(273);
-    expect(after.setupKept).toBe(400);
-    // $624 * 273 / 365 = 466.7178 -> $466.72
-    expect(after.prepaidRefunded).toBe(466.72);
-    expect(after.refundAmount).toBe(466.72);
+    expect(after.setupKept).toBe(288);
+    // $388.80 * 273 / 365 = 290.8011 -> $290.80
+    expect(after.prepaidRefunded).toBe(290.8);
+    expect(after.refundAmount).toBe(290.8);
   });
 
   it("notes managed .ca domain transfer fee within first 12 months and free after", () => {
@@ -255,26 +255,26 @@ describe("refund calculator (WEB-081)", () => {
     const within = calculateRefund({
       orderDate: "2026-12-02",
       cancelDate: "2026-12-07", // day 5
-      setupPaid: PRICING.setupMonthlyPromo, // $500
-      prepaidPaid: PRICING.monthlyMonthlyPromo, // $65 first month
+      setupPaid: PRICING.setupMonthlyPromo, // $360
+      prepaidPaid: PRICING.monthlyMonthlyPromo, // $40.50 first month
       prepaidMonths: 0,
       includedTextsMonthly: 500,
     });
     expect(within.valid).toBe(true);
     expect(within.window).toBe("within_7_days");
-    expect(within.refundAmount).toBe(565);
+    expect(within.refundAmount).toBe(400.5);
 
     const after = calculateRefund({
       orderDate: "2026-12-02",
       cancelDate: "2026-12-15", // day 13
-      setupPaid: PRICING.setupMonthlyPromo, // $500
-      prepaidPaid: PRICING.monthlyMonthlyPromo, // $65
+      setupPaid: PRICING.setupMonthlyPromo, // $360
+      prepaidPaid: PRICING.monthlyMonthlyPromo, // $40.50
       prepaidMonths: 0,
       includedTextsMonthly: 500,
     });
     expect(after.valid).toBe(true);
     expect(after.window).toBe("after_7_days");
-    expect(after.setupKept).toBe(500);
+    expect(after.setupKept).toBe(360);
     expect(after.prepaidRefunded).toBe(0);
     expect(after.refundAmount).toBe(0);
     expect(after.lines.some((l) => /nothing prepaid/i.test(l.label))).toBe(true);
