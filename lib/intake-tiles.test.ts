@@ -28,10 +28,10 @@ describe("order tiles quote (WEB-039)", () => {
     expect(q("ai_only", ["ai_booking"]).dueNowRegular).toBe(2000);
   });
 
-  it("Website tile is $500 then $50/mo; Online Booking is $1,000 then $130/mo", () => {
+  it("Website tile is $400 then $40/mo; Online Booking is $1,000 then $130/mo", () => {
     expect(q("website_basic")).toMatchObject({ dueNowRegular: PRICING.basicSetupRegular, monthlyRegular: PRICING.basicMonthlyRegular });
     expect(q("website")).toMatchObject({ dueNowRegular: PRICING.setupRegular, monthlyRegular: PRICING.monthlyRegular });
-    expect([PRICING.basicSetupRegular, PRICING.basicMonthlyRegular, PRICING.setupRegular, PRICING.monthlyRegular]).toEqual([500, 50, 1000, 130]);
+    expect([PRICING.basicSetupRegular, PRICING.basicMonthlyRegular, PRICING.setupRegular, PRICING.monthlyRegular]).toEqual([400, 40, 1000, 130]);
   });
 
   it("AI add-on on a website uses the bundle setup and monthly", () => {

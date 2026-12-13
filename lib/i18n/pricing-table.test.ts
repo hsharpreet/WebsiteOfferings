@@ -107,7 +107,7 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
   it("shows regular price struck beside the CHRISTMAS price for each plan", () => {
     const money = pagesCopy.en.price;
     const rows = [
-      [PRICING.basicSetupRegular, PRICING.basicMonthlyRegular, "$500", "$200", "$50", "$20"],
+      [PRICING.basicSetupRegular, PRICING.basicMonthlyRegular, "$400", "$160", "$40", "$16"],
       [PRICING.setupRegular, PRICING.monthlyRegular, "$1,000", "$400", "$130", "$52"],
       [AI_TILE.setup, AI_TILE.monthly, "$2,000", "$800", "$450", "$180"],
     ] as const;

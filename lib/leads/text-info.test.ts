@@ -74,7 +74,7 @@ describe("lead info text", () => {
     expect(split.partLimit).toBe(INFO_TEXT_GSM7_PART_LIMIT);
     expect(split.parts).toEqual([
       `(1/3) ${OWNER_APPROVED_EN_ALL_START}`,
-      "(2/3) Christmas deal, first 100 businesses: websites from $20/mo. CHRISTMAS60: 60% off year prepaid. CHRISTMAS50: 50% off monthly, cancel anytime.",
+      "(2/3) Christmas deal, first 100 businesses: websites from $16/mo. CHRISTMAS60: 60% off year prepaid. CHRISTMAS50: 50% off monthly, cancel anytime.",
       "(3/3) 7-day full refund. Pricing: bookfront.ca/pricing Demos: bookfront.ca/demos Call 403-713-1007. Reply STOP to opt out.",
     ]);
     for (const part of split.parts) {

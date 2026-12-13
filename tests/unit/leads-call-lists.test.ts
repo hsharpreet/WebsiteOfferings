@@ -498,7 +498,7 @@ describe("text them the info", () => {
     expect(webChip.getAttribute("aria-pressed")).toBe("true");
     expect(allChip.getAttribute("aria-pressed")).toBe("false");
     expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("Custom website");
-    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("from $20/mo");
+    expect(card.querySelector("[data-role=text-preview]")?.textContent).toContain("from $16/mo");
     expect(card.querySelector("[data-role=text-segments]")?.textContent).toContain("2 texts");
     expect(card.querySelectorAll("[data-role=text-parts] [data-part]")).toHaveLength(2);
     expect(card.querySelector("[data-role=text-parts] [data-part='2']")?.textContent).toContain("Reply STOP to opt out.");

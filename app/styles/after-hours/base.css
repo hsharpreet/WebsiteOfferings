@@ -527,10 +527,18 @@
   border-left: 6px solid var(--ah-night);
   padding: 8px 0 8px 16px;
   font-family: var(--ah-mono);
-  font-size: var(--ah-t-small);
+  /* D-030: always one line, a little bigger, capitals. Never wraps or scrolls sideways. */
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
   margin: 0;
 }
 .ah-offer-line a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-decoration: none;
 }
 .ah-offer-line a:hover {
@@ -545,9 +553,15 @@
 .ah-offer-phone {
   display: inline;
 }
+.ah-offer-phone {
+  display: block;
+}
 @media (min-width: 720px) {
+  .ah-offer-line {
+    font-size: 14px;
+  }
   .ah-offer-desktop {
-    display: inline;
+    display: block;
   }
   .ah-offer-phone {
     display: none;

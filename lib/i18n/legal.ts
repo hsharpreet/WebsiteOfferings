@@ -181,6 +181,10 @@ const en: LegalDocCopy = {
       p: "Bookfront is a service of Tru Agentic AI Inc., a federally incorporated Canadian corporation (BN 759274830). You must be 18 or older and order for a business. You send a short request. We build a one-page website with online booking for your shop and host it. You keep your business name, your photos and your client list. We keep the template and the software.",
     },
     {
+      h: "Providers we use",
+      p: "We choose the hosting, booking and software providers used to deliver your website and booking system, unless you ask in writing for a specific provider. We may change providers at any time without reducing what you receive.",
+    },
+    {
       h: "How the site is drafted",
       p: "Most of the first draft, including the words and the layout, is produced with AI tools that Bookfront does not own. A person reviews the draft before it is published. AI output can be wrong, incomplete, or out of date. You must check the business name, prices, hours, photos, and any claim before we publish, and again after. We do not promise a site designed entirely by hand, a particular search ranking, or a draft with no mistakes.",
     },
@@ -354,6 +358,10 @@ const fr: LegalDocCopy = {
       p: "Bookfront est un service de Tru Agentic AI Inc., une société canadienne constituée sous le régime fédéral (NE 759274830). Vous devez avoir 18 ans ou plus et commander pour une entreprise. Vous envoyez une courte demande. Nous bâtissons un site d'une page avec réservation en ligne pour votre commerce et nous l'hébergeons. Vous gardez votre nom, vos photos et votre liste de clients. Nous gardons le modèle et le logiciel.",
     },
     {
+      h: "Nos fournisseurs",
+      p: "Nous choisissons les fournisseurs d'hébergement, de réservation et de logiciels utilisés pour livrer votre site Web et votre système de réservation, sauf si vous demandez par écrit un fournisseur précis. Nous pouvons changer de fournisseur en tout temps, sans réduire ce que vous recevez.",
+    },
+    {
       h: "Comment le site est rédigé",
       p: "La plus grande partie de la première version, y compris les mots et la mise en page, est produite avec des outils d'IA qui n'appartiennent pas à Bookfront. Une personne relit la version avant la publication. Le résultat d'une IA peut être faux, incomplet ou périmé. Vous devez vérifier le nom du commerce, les prix, les heures, les photos et toute affirmation avant la publication, puis encore après. Nous ne promettons pas un site dessiné entièrement à la main, un rang précis dans les recherches, ni une version sans erreur.",
     },
@@ -525,6 +533,10 @@ const es: LegalDocCopy = {
     {
       h: "El servicio",
       p: "Bookfront es un servicio de Tru Agentic AI Inc., una sociedad canadiense constituida a nivel federal (BN 759274830). Debe tener 18 años o más y hacer el pedido para un negocio. Usted manda un pedido corto. Nosotros armamos un sitio de una página con reservas en línea para su negocio y lo alojamos. Usted se queda con su nombre, sus fotos y su lista de clientes. Nosotros nos quedamos con la plantilla y el software.",
+    },
+    {
+      h: "Proveedores que usamos",
+      p: "Nosotros elegimos los proveedores de alojamiento, reservas y software que se usan para entregar su sitio web y su sistema de reservas, salvo que usted pida por escrito un proveedor concreto. Podemos cambiar de proveedor en cualquier momento sin reducir lo que usted recibe.",
     },
     {
       h: "Cómo se redacta el sitio",

@@ -59,7 +59,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   });
 
   it("shows the cheat-sheet prices for a prepaid year", () => {
-    expect(PREPAID_YEAR.basic).toBe(440);
+    expect(PREPAID_YEAR.basic).toBe(352);
     expect(PREPAID_YEAR.booking).toBe(1024);
     expect(PREPAID_YEAR.aiAlone).toBe(2960);
     expect(pagesCopy.en.pricing.codeNote(12)).toBe(
@@ -116,8 +116,8 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   });
 
   it("adds what the cheat sheet says for each step-2 tile with CHRISTMAS", () => {
-    // Website + AI receptionist $2,687.60; booking website + AI $3,251.60 today.
-    expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2688, 2);
+    // Website + AI receptionist $2,600 (D-030 Website price); booking website + AI $3,251.60 today.
+    expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2600, 2);
     expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeCloseTo(3252, 2);
     // Extra team member +$116 ($20 + 12 × $8); Phone bookings $200 + 12 × $20.
     expect(addedWithCode("website", [], [], 1)).toBe(116);

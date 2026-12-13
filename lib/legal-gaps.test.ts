@@ -174,7 +174,7 @@ describe("Run 53 legal gaps: renewal line above the Pay button (EN/FR/ES)", () =
       now: NOW,
     });
 
-    expect(payRenewalLine(intakeCopy.en, basic)).toBe("Renews monthly at $50 + GST. Cancel anytime.");
+    expect(payRenewalLine(intakeCopy.en, basic)).toBe("Renews monthly at $40 + GST. Cancel anytime.");
     expect(payRenewalLine(intakeCopy.en, booking)).toBe("Renews monthly at $130 + GST. Cancel anytime.");
     expect(payRenewalLine(intakeCopy.en, bookingXmas)).toBe("Renews monthly at $130 + GST from month 13. Cancel anytime.");
     expect(payRenewalLine(intakeCopy.en, withExtras)).toBe("Renews monthly at $175 + GST from month 13. Cancel anytime.");

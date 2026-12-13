@@ -96,16 +96,16 @@ describe("no code: setup + first month today, then monthly", () => {
     expect(p.metadata?.first_monthly_charge).toBe("2026-12-19");
   });
 
-  it("Custom Website: $500 setup + the basic monthly; refuses without the basic price; animated is ignored (no price)", () => {
+  it("Custom Website: $400 setup + the basic monthly; refuses without the basic price; animated is ignored (no price)", () => {
     const p = build({ ...base, plan: "website_basic", addons: ["animated"] });
-    expect(inline(p)).toEqual([["Custom Website: setup", 50000, 1]]);
+    expect(inline(p)).toEqual([["Custom Website: setup", 40000, 1]]);
     expect(recurring(p)).toEqual(["price_basic"]);
     expect(() => build({ ...base, plan: "website_basic" }, { ...config, priceMonthlyBasic: undefined })).toThrow(/STRIPE_PRICE_MONTHLY_BASIC/);
   });
 
   it("with the AI: the AI setup is the bundle difference ($1,300 / $1,250) and the AI monthly is the bundle price", () => {
     const basic = build({ ...base, plan: "website_basic", addons: ["ai_receptionist"] });
-    expect(inlineTotalCents(basic)).toBe(180000);
+    expect(inlineTotalCents(basic)).toBe(170000);
     const booking = build({ ...base, addons: ["ai_receptionist"] });
     expect(inline(booking)).toEqual([
       ["Custom Website + Booking: setup", 100000, 1],
@@ -166,9 +166,9 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
 
   it("charges today exactly what the quote shows, for every plan", () => {
     const cases: [CheckoutInput, number][] = [
-      [{ ...xmas, plan: "website_basic" }, 44000],
+      [{ ...xmas, plan: "website_basic" }, 35200],
       [{ ...xmas, plan: "ai_only" }, 296000],
-      [{ ...xmas, plan: "website_basic", addons: ["ai_receptionist"] }, 72000 + 12 * (2000 + 14400)],
+      [{ ...xmas, plan: "website_basic", addons: ["ai_receptionist"] }, 68000 + 12 * (1600 + 14400)],
       [{ ...xmas, addons: ["ai_receptionist"] }, 90000 + 12 * (5200 + 14400)],
     ];
     for (const [input, cents] of cases) expect(inlineTotalCents(build(input))).toBe(cents);
@@ -195,7 +195,7 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
     const p = build({ ...xmas, plan: "website_basic", delivery: "priority", domain: "managed" });
     expect(inline(p)).toContainEqual(["Priority build (2 business days)", 24900, 1]);
     expect(inline(p)).toContainEqual([".ca domain registered and looked after for you: 12 months prepaid", 6000, 1]);
-    expect(inlineTotalCents(p)).toBe(20000 + 24900 + 12 * (2000 + 500));
+    expect(inlineTotalCents(p)).toBe(16000 + 24900 + 12 * (1600 + 500));
   });
 
   it("is a normal monthly order once the offer has ended", () => {

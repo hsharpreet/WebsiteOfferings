@@ -128,13 +128,13 @@ export const PRICING = {
   monthlyMonthlyPromo: launchPrice(130, 50),
   monthlyLaunch: launchPrice(130, 60),
   /** Custom Website (no booking): one-time setup ($500). */
-  basicSetupRegular: 500,
-  basicSetupMonthlyPromo: launchPrice(500, 50),
-  basicSetupLaunch: launchPrice(500, 60),
-  /** Custom Website: the site, hosting, security and 1 small edit a month (D-014). No booking; larger or extra changes are paid. */
-  basicMonthlyRegular: 50,
-  basicMonthlyMonthlyPromo: launchPrice(50, 50),
-  basicMonthlyLaunch: launchPrice(50, 60),
+  basicSetupRegular: 400,
+  basicSetupMonthlyPromo: launchPrice(400, 50),
+  basicSetupLaunch: launchPrice(400, 60),
+  /** Custom Website: the site, hosting, security and 1 small edit a month (D-014, D-030: $40). No booking; larger or extra changes are paid. */
+  basicMonthlyRegular: 40,
+  basicMonthlyMonthlyPromo: launchPrice(40, 50),
+  basicMonthlyLaunch: launchPrice(40, 60),
   /** Priority build: flat one-time fee, never discounted by promo codes. */
   priorityFee: 249,
   /** Standard delivery is a range, counted from the day we have the customer's details. */
@@ -187,6 +187,85 @@ export const PRICING = {
 export const RENEWAL = {
   offPercent: 30,
 } as const;
+
+/**
+ * D-030: Booking system as its own public product. ONE constant for the monthly price: the owner
+ * sets it after research P1 (currently $80). Same texts and staff rules as the booking plan.
+ */
+export const BOOKING_MONTHLY = 80;
+export const BOOKING_PRODUCT = { setup: 400, monthly: BOOKING_MONTHLY } as const;
+
+/** D-030: ticking 2+ products takes an extra 10% off setup and monthly, AFTER the 50%/60% code. */
+export const BUNDLE_EXTRA_OFF_PERCENT = 10;
+
+export type ProductId = "website" | "booking" | "ai";
+
+/** Regular setup and monthly per product (AI Receptionist is unchanged: $2,000 / $450 with phone bookings). */
+export const PRODUCT_PRICES: Record<ProductId, { setup: number; monthly: number }> = {
+  website: { setup: PRICING.basicSetupRegular, monthly: PRICING.basicMonthlyRegular },
+  booking: { setup: BOOKING_PRODUCT.setup, monthly: BOOKING_PRODUCT.monthly },
+  ai: { setup: 2000, monthly: 450 },
+};
+
+export interface ProductLine {
+  id: ProductId;
+  setupRegular: number;
+  monthlyRegular: number;
+  /** After the code (50% or 60%), before the bundle discount. */
+  setupAfterCode: number;
+  monthlyAfterCode: number;
+  /** After the code and the bundle discount: what is charged. */
+  setupPayable: number;
+  monthlyPayable: number;
+}
+
+export interface ProductsQuote {
+  lines: ProductLine[];
+  bundle: boolean;
+  bundleOffPercent: number;
+  codePercent: number;
+  setupRegular: number;
+  monthlyRegular: number;
+  setupPayable: number;
+  monthlyPayable: number;
+}
+
+/**
+ * Price any mix of the three products. Order of discounts: code (offPercent, 0 / 50 / 60), then the
+ * 10% bundle when two or more are ticked. Every figure rounded to the cent (Website+Booking setup
+ * $800 -> 50% -> $400 -> 10% -> $360).
+ */
+export function quoteProducts(selected: readonly ProductId[], codeOffPercent: 0 | 50 | 60 = 0): ProductsQuote {
+  const ids = (["website", "booking", "ai"] as const).filter((id) => selected.includes(id));
+  const bundle = ids.length >= 2;
+  const bundleOff = bundle ? BUNDLE_EXTRA_OFF_PERCENT : 0;
+  const after = (n: number, off: number) => Math.round(n * (100 - off)) / 100;
+  const lines: ProductLine[] = ids.map((id) => {
+    const p = PRODUCT_PRICES[id];
+    const setupAfterCode = after(p.setup, codeOffPercent);
+    const monthlyAfterCode = after(p.monthly, codeOffPercent);
+    return {
+      id,
+      setupRegular: p.setup,
+      monthlyRegular: p.monthly,
+      setupAfterCode,
+      monthlyAfterCode,
+      setupPayable: after(setupAfterCode, bundleOff),
+      monthlyPayable: after(monthlyAfterCode, bundleOff),
+    };
+  });
+  const sum = (f: (l: ProductLine) => number) => round2(lines.reduce((s, l) => s + f(l), 0));
+  return {
+    lines,
+    bundle,
+    bundleOffPercent: bundleOff,
+    codePercent: codeOffPercent,
+    setupRegular: sum((l) => l.setupRegular),
+    monthlyRegular: sum((l) => l.monthlyRegular),
+    setupPayable: sum((l) => l.setupPayable),
+    monthlyPayable: sum((l) => l.monthlyPayable),
+  };
+}
 
 /** A regular monthly price with the 30% renew-the-year discount (ADR 0022). */
 export function renewalPrice(regular: number): number {
@@ -353,8 +432,8 @@ export const AI_TILE = {
 
 /** Setup totals when the AI receptionist is ordered with a website (ADR 0021). */
 export const BUNDLE_SETUP = {
-  /** Custom Website + AI receptionist: $500 + $1,300. */
-  basicAi: 1800,
+  /** Custom Website + AI receptionist: $400 + $1,300 (D-030: the Website is $400; AI prices unchanged). */
+  basicAi: PRICING.basicSetupRegular + AI_RECEPTIONIST.setupWithBasic,
   /** Custom Website + Booking + AI receptionist: $1,000 + $1,250. */
   bookingAi: 2250,
 } as const;

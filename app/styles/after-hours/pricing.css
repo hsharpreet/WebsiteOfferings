@@ -110,11 +110,18 @@
 .ah .pt-now {
   color: var(--ah-amber);
 }
+/* D-030: three prices read as three choices. 50% = amber (price and label); 60% prepaid year = teal (price and label). */
 .ah .pt-now-alt {
-  color: var(--ah-paper);
+  color: #5eead4;
 }
 .ah .pt-tag {
   color: var(--ah-on-night-soft);
+}
+.ah .pt-price[data-promo-code] .pt-tag {
+  color: var(--ah-amber);
+}
+.ah .pt-price-alt .pt-tag {
+  color: #5eead4;
 }
 .ah .pt-key-list {
   border-top-color: var(--ah-rule-night);
