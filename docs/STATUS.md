@@ -1,6 +1,6 @@
 # Status
 
-**P3 pricing split (13 Dec, UNVERIFIED):** Website $400+$40, Booking $400+$50, AI $2,000+$450, extra staff $10/mo, code first then 10% for 2+ products. Code, order tick boxes and /pricing cards were edited but tsc/lint/vitest/build were NOT run (shell blocked). Next: run all four, fix stale tests listed in `docs/requests/2026-12-13-2030-p3-pricing-split-finish-claude.md`, create Stripe prices/coupon (`STRIPE_COUPON_BUNDLE10`). Notion sync skipped: tools unavailable in this unattended run.
+**P5 pricing (13 Dec, VERIFIED: tsc, lint, 1,284 tests, build all green):** Website $400+$40, Booking $400+$50, AI alone $2,000+$450, AI with a website and/or booking $1,300+$360 (no bundle discount), extra staff $10/mo. The extra 10% is for Website + Booking only (after the code). Stripe to do (test mode first): new recurring price $310/mo for `STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE`; `STRIPE_COUPON_BUNDLE10` restricted to the Website, Booking and team-member products; plus the P4 monthly prices ($50 Booking, $40 Website, $10 staff). Not deployed. Notion sync skipped: unattended run close to its $2 budget cap. Details: `docs/requests/2026-12-13-2035-p5-ai-combo-old-price-claude.md`.
 
 **Next step:** WEB-089 · step 4d: HQ sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once (the spec says 0013 is applied). Before booking texts go on: apply 0015 (`docs/runbooks/apply-0015.md`). Owner picks D-031 (booking monthly: $35, $50, or keep $80) before any price change. WEB-147 spec stays in Backlog until Ready.
 

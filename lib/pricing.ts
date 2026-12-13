@@ -7,8 +7,8 @@
  *     month; extra team members +$50 setup and +$20/mo each (300 more texts each).
  *   AI receptionist (tile, plan `ai_only`): $2,000 setup, then $450/mo, with phone bookings and 500
  *     texts a month always included (= AI $1,500 + $400/mo, plus "Phone bookings" $500 + $50/mo;
- *     D-002). With a website the AI line is $360/mo (10% off). Setup with a website is a combined
- *     total: website + AI $1,800, booking + AI $2,250.
+ *     D-002). With a website and/or booking the AI part is $1,300 setup + $360/mo (P5, owner 2026-12-13),
+ *     never bundle-discounted. The extra 10% is for Website + Booking only.
  *   Packs (flat, never discounted, see PACKS): 100 texts $5, 100 AI minutes $29 (standard AI only).
  *     No per-minute overage price.
  *   NO PRICE (2026-11-24 owner answers): Premium AI model, custom agents and the animated design
@@ -237,16 +237,19 @@ export interface ProductsQuote {
 
 /**
  * Price any mix of the three products. Order of discounts: code (offPercent, 0 / 50 / 60), then the
- * 10% bundle when two or more are ticked. Every figure rounded to the cent (Website+Booking setup
+ * 10% bundle when Website + Booking are both ticked (never on the AI line; AI with either is $1,300 + $360). Every figure rounded to the cent (Website+Booking setup
  * $800 -> 50% -> $400 -> 10% -> $360).
  */
 export function quoteProducts(selected: readonly ProductId[], codeOffPercent: 0 | 50 | 60 = 0): ProductsQuote {
   const ids = (["website", "booking", "ai"] as const).filter((id) => selected.includes(id));
-  const bundle = ids.length >= 2;
+  // P5: the 10% is for Website + Booking only; the AI part never gets it and costs $1,300 + $360/mo with either.
+  const bundle = ids.includes("website") && ids.includes("booking");
   const bundleOff = bundle ? BUNDLE_EXTRA_OFF_PERCENT : 0;
+  const aiCombo = ids.includes("ai") && ids.length >= 2;
   const after = (n: number, off: number) => Math.round(n * (100 - off)) / 100;
   const lines: ProductLine[] = ids.map((id) => {
-    const p = PRODUCT_PRICES[id];
+    const p = id === "ai" && aiCombo ? { setup: AI_COMBO.setup, monthly: AI_COMBO.monthly } : PRODUCT_PRICES[id];
+    const lineBundleOff = id === "ai" ? 0 : bundleOff;
     const setupAfterCode = after(p.setup, codeOffPercent);
     const monthlyAfterCode = after(p.monthly, codeOffPercent);
     return {
@@ -255,8 +258,8 @@ export function quoteProducts(selected: readonly ProductId[], codeOffPercent: 0 
       monthlyRegular: p.monthly,
       setupAfterCode,
       monthlyAfterCode,
-      setupPayable: after(setupAfterCode, bundleOff),
-      monthlyPayable: after(monthlyAfterCode, bundleOff),
+      setupPayable: after(setupAfterCode, lineBundleOff),
+      monthlyPayable: after(monthlyAfterCode, lineBundleOff),
     };
   });
   const sum = (f: (l: ProductLine) => number) => round2(lines.reduce((s, l) => s + f(l), 0));
@@ -433,6 +436,9 @@ export const AI_TILE = {
   monthly: AI_RECEPTIONIST.regularMonthly + AI_BOOKING.monthly, // 450
   texts: AI_BOOKING.texts,
 } as const;
+
+/** P5 (owner 2026-12-13): the AI part when ordered with a website and/or booking, phone bookings included. No bundle discount. */
+export const AI_COMBO = { setup: 1300, monthly: 360 } as const;
 
 /** Setup totals when the AI receptionist is ordered with a website (ADR 0021). */
 export const BUNDLE_SETUP = {
@@ -772,23 +778,27 @@ export function computeQuote(input: QuoteInput): Quote {
   const withBooking = hasBooking(plan);
   const wantsAI = plan === "ai_only" || input.addons.includes("ai_receptionist");
   const teamMembers = withBooking ? clampTeamMembers(input.teamMembers ?? 0) : 0;
-  /** D-030: 2+ products (Website, Booking, AI) = extra 10% off, after the code. */
-  const bundle = [withWebsite, withBooking, wantsAI].filter(Boolean).length >= 2;
+  /** D-032 (P5): the extra 10% is for Website + Booking only, after the code. The AI part never gets it. */
+  const bundle = withWebsite && withBooking;
+  /** The AI is ordered with a website and/or booking: it has its own combined price ($1,300 + $360/mo). */
+  const aiCombo = wantsAI && (withWebsite || withBooking);
   // D-002 = B (2026-11-23): the AI receptionist tile always includes Phone bookings + 500 texts
   // ($2,000 setup, $450/mo). The add-on key is ignored: ai_only cannot be quoted without it.
   const aiBooking = wantsAI;
   const ai = AI_RECEPTIONIST;
   /** `base` is the price before the code, when it differs from the list price (the bundle rate). */
-  const bf = (n: number, discounted: boolean) => (bundle && discounted ? bundled(n) : n);
-  const line = (key: AnyQuoteKey, label: string, regular: number, discounted = true, base = regular, quantity = 1): AnyQuoteLine => ({
+  const line = (key: AnyQuoteKey, label: string, regular: number, discounted = true, base = regular, quantity = 1, noBundle = false): AnyQuoteLine => {
+    const bf = (n: number) => (bundle && discounted && !noBundle ? bundled(n) : n);
+    return {
     key: key as QuoteKey,
     label,
     regular: round2(regular * quantity),
-    payable: round2(bf(promo && discounted ? launchPrice(base, promo.offPercent) : base, discounted) * quantity),
-    later: round2(bf(base, discounted) * quantity),
+    payable: round2(bf(promo && discounted ? launchPrice(base, promo.offPercent) : base) * quantity),
+    later: round2(bf(base) * quantity),
     quantity,
     discounted,
-  });
+    };
+  };
 
   const dueNowLines: AnyQuoteLine[] = [];
   const monthlyLines: AnyQuoteLine[] = [];
@@ -823,15 +833,17 @@ export function computeQuote(input: QuoteInput): Quote {
   const aiMinutes = codeApplied ? ai.baseMinutes + ai.bonusMinutes : ai.baseMinutes;
 
   if (wantsAI) {
-    // D-030: the AI product has its own setup ($1,500 + $500 phone bookings) in every mix.
-    const aiSetup = ai.setupFee;
+    // P5: alone $2,000 + $450 ($1,500 + $500 phone bookings; $400 + $50). With a website and/or booking
+    // the AI part is $1,300 + $360/mo (AI $800 + $310, plus the same phone bookings $500 + $50). Never bundled.
+    const aiSetup = aiCombo ? AI_COMBO.setup - AI_BOOKING.setupFee : ai.setupFee;
+    const aiMonthly = aiCombo ? AI_COMBO.monthly - AI_BOOKING.monthly : ai.regularMonthly;
     const aiMinLabel = codeApplied
       ? `${ai.baseMinutes} + ${ai.bonusMinutes} bonus min a month`
       : `${ai.baseMinutes} min a month`;
-    dueNowLines.push(line("aiSetup", "Custom AI Receptionist: setup", aiSetup));
-    if (aiBooking) dueNowLines.push(line("aiBookingSetup", `${AI_BOOKING.name}: setup`, AI_BOOKING.setupFee));
-    monthlyLines.push(line("aiAlone", `Custom AI Receptionist (${aiMinLabel})`, ai.regularMonthly));
-    if (aiBooking) monthlyLines.push(line("aiBookingMonthly", `${AI_BOOKING.name} (${AI_BOOKING.texts} texts a month)`, AI_BOOKING.monthly));
+    dueNowLines.push(line("aiSetup", "Custom AI Receptionist: setup", aiSetup, true, aiSetup, 1, true));
+    if (aiBooking) dueNowLines.push(line("aiBookingSetup", `${AI_BOOKING.name}: setup`, AI_BOOKING.setupFee, true, AI_BOOKING.setupFee, 1, true));
+    monthlyLines.push(line(aiCombo ? "aiBundle" : "aiAlone", `Custom AI Receptionist (${aiMinLabel})`, aiMonthly, true, aiMonthly, 1, true));
+    if (aiBooking) monthlyLines.push(line("aiBookingMonthly", `${AI_BOOKING.name} (${AI_BOOKING.texts} texts a month)`, AI_BOOKING.monthly, true, AI_BOOKING.monthly, 1, true));
   }
 
   const prepaidMonths = promo?.prepaid ? promo.months : 0;

@@ -10,6 +10,7 @@ import {
   AI_RECEPTIONIST as AI,
   AI_TILE,
   quoteProducts,
+  AI_COMBO,
   CANCEL,
   PACKS,
   PRICING,
@@ -26,7 +27,7 @@ export function AIReceptionistView() {
   const a = p.ai;
   const r = p.pricing;
 
-  // The AI monthly fee is 10% off with a website (ADR 0021); totals come from lib/pricing.
+  // P5: with a website or booking the AI part is $1,300 + $360/mo, no bundle discount; totals come from lib/pricing.
   const bookingAi = quoteProducts(["booking", "ai"]);
   const basicAi = quoteProducts(["website", "ai"]);
 
@@ -113,7 +114,7 @@ export function AIReceptionistView() {
         <div className="ah-wrap ah-grid12 ah-ai-split">
           <div className="ah-ai-split-left" data-reveal>
             <h2 id="ah-add-title">{a.addToSiteTitle}</h2>
-            <p className="ah-lead">{a.addToSiteLead(AI.bundleOffPercent)}</p>
+            <p className="ah-lead">{a.addToSiteLead(p.price(AI_COMBO.setup), p.price(AI_COMBO.monthly))}</p>
             <ul className="ah-list ah-when-list">
               <li>{a.addToSiteBooking(p.price(bookingAi.setupPayable), p.price(bookingAi.monthlyPayable))}</li>
               <li>{a.addToSiteBasic(p.price(basicAi.setupPayable), p.price(basicAi.monthlyPayable))}</li>

@@ -58,8 +58,8 @@ describe("PricingTable two-line coupon layout (r96)", () => {
       expect(promoLines[1].textContent).not.toContain(PROMO_CODES.monthly);
 
       const stacks = [...container.querySelectorAll(".pt-col .pt-price-stack")];
-      // 3 plans x 2 price rows (setup + monthly) = 6 stacked price blocks
-      expect(stacks).toHaveLength(6);
+      // (3 plans + the Website + Booking example card) x 2 price rows (setup + monthly) = 8 stacked price blocks
+      expect(stacks).toHaveLength(8);
       for (const stack of stacks) {
         const rows = [...stack.querySelectorAll("p.pt-price")];
         expect(rows).toHaveLength(2);

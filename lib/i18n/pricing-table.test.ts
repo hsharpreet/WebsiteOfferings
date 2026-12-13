@@ -28,7 +28,7 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     }
     expect(pricingTableCopy.en.plans.map((p) => p.name)).toEqual([
       "Custom Website",
-      "Custom Website + Booking",
+      "Booking system",
       "Custom AI Receptionist",
     ]);
     expect(pricingTableCopy.en.plans.map((p) => p.cta)).toEqual([
@@ -108,7 +108,7 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
     const money = pagesCopy.en.price;
     const rows = [
       [PRICING.basicSetupRegular, PRICING.basicMonthlyRegular, "$400", "$160", "$40", "$16"],
-      [PRICING.setupRegular, PRICING.monthlyRegular, "$1,000", "$400", "$130", "$52"],
+      [PRICING.setupRegular, PRICING.monthlyRegular, "$800", "$320", "$90", "$36"],
       [AI_TILE.setup, AI_TILE.monthly, "$2,000", "$800", "$450", "$180"],
     ] as const;
     for (const [setup, monthly, setupWas, setupNow, monthWas, monthNow] of rows) {

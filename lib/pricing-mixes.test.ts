@@ -44,23 +44,27 @@ describe("product mixes (D-030, D-031)", () => {
     expect(PRICING.monthlyLaunch).toBeCloseTo(q("website", "CHRISTMAS60").monthlyPayable, 2);
   });
 
-  it("Website + AI: the AI keeps its own $2,000 / $450, then 10% off everything", () => {
+  it("Website + AI (P5): the AI part is $1,300 + $360, no 10%", () => {
     const r = q("website_basic", "", { addons: ["ai_receptionist"] });
-    expect(r.bundle).toBe(true);
-    expect(r.dueNowRegular).toBe(2400);
-    expect(r.monthlyRegular).toBe(490);
-    expect(r.dueNowPayable).toBeCloseTo(2160, 2);
-    expect(r.monthlyPayable).toBeCloseTo(441, 2);
+    expect(r.bundle).toBe(false);
+    expect(r.dueNowRegular).toBe(1700);
+    expect(r.monthlyRegular).toBe(400);
+    expect(r.dueNowPayable).toBeCloseTo(1700, 2);
+    expect(r.monthlyPayable).toBeCloseTo(400, 2);
   });
 
-  it("Booking + AI and Website + Booking + AI", () => {
+  it("Booking + AI and Website + Booking + AI (P5): 10% only on Website + Booking", () => {
     const ba = q("booking_only", "", { addons: ["ai_receptionist"] });
-    expect([ba.bundle, ba.dueNowRegular, ba.monthlyRegular]).toEqual([true, 2400, 500]);
-    expect(ba.monthlyPayable).toBeCloseTo(450, 2);
+    expect([ba.bundle, ba.dueNowRegular, ba.monthlyRegular]).toEqual([false, 1700, 410]);
+    expect(ba.monthlyPayable).toBeCloseTo(410, 2);
     const all = q("website", "", { addons: ["ai_receptionist"] });
-    expect([all.dueNowRegular, all.monthlyRegular]).toEqual([2800, 540]);
-    expect(all.dueNowPayable).toBeCloseTo(2520, 2);
-    expect(all.monthlyPayable).toBeCloseTo(486, 2);
+    expect([all.dueNowRegular, all.monthlyRegular]).toEqual([2100, 450]);
+    expect(all.dueNowPayable).toBeCloseTo(2020, 2);
+    expect(all.monthlyPayable).toBeCloseTo(441, 2);
+    // with codes: the AI line takes only the code
+    const half = q("website", "CHRISTMAS50", { addons: ["ai_receptionist"] });
+    expect(half.dueNowPayable).toBeCloseTo(180 + 180 + 650, 2);
+    expect(half.monthlyPayable).toBeCloseTo(18 + 22.5 + 180, 2);
   });
 
   it("AI alone is unchanged", () => {

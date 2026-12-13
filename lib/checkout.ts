@@ -67,7 +67,7 @@ export interface CheckoutConfig {
   priceMonthlyBasic?: string;
   /** Recurring: AI receptionist alone, monthly ($399.99). */
   priceAiReceptionist: string;
-  /** Recurring: AI receptionist with a website ($359.99). Required when the AI is ordered with a website. */
+  /** Recurring: AI receptionist with a website and/or booking ($310; plus the $50 phone bookings price = $360). Required for those orders. */
   priceAiReceptionistBundle?: string;
   /** Recurring: managed .ca domain ($4.99/mo). */
   priceManagedDomain?: string;
@@ -77,7 +77,7 @@ export interface CheckoutConfig {
   priceAiBooking?: string;
   /** Stripe coupon ID for CHRISTMAS50 (50% off, repeating 12 months, applies_to discounted monthly plan products). */
   couponChristmas50?: string;
-  /** Stripe coupon ID for the 10% bundle (percent_off 10, forever, applies_to the recurring monthly products only). Needed when 2+ products are ordered. */
+  /** Stripe coupon ID for the 10% bundle (percent_off 10, forever, applies_to the Website, Booking and extra-team-member products only, never the AI). Needed when Website + Booking are ordered together. */
   couponBundle10?: string;
   /** Optional Stripe Promotion Code ID (promo_...) pointing at the CHRISTMAS50 coupon; preferred over couponChristmas50 when set. */
   promoChristmas50?: string;

@@ -9,6 +9,7 @@ import type { Locale } from "@/lib/i18n/types";
 import { useOfferNow } from "@/components/portal/use-offer-now";
 import {
   AI_RECEPTIONIST as AI,
+  AI_COMBO,
   AI_TILE,
   BOOKING_MONTHLY,
   BOOKING_SETUP,
@@ -51,6 +52,13 @@ const bundleCopy: Record<
     together: (s, m, ws, wm) => `Juntos: ${s} de configuración y ${m}/mes, en vez de ${ws} y ${wm}/mes.`,
     cta: "Empezar con ambos",
   },
+};
+
+/** P5: the AI part when ordered with a website or booking. No bundle discount on it. */
+const aiComboCopy: Record<Locale, (setup: string, monthly: string) => string> = {
+  en: (s, m) => `${s} + ${m}/mo with a website or booking.`,
+  fr: (s, m) => `${s} + ${m}/mois avec un site ou la réservation.`,
+  es: (s, m) => `${s} + ${m}/mes con un sitio o reservas.`,
 };
 
 type PlanKey = "basic" | "booking" | "ai";
@@ -265,6 +273,9 @@ export function PricingTable({
                 <h3 className="pt-name">{c.plans[i].name}</h3>
                 <p className="pt-sub">{c.plans[i].sub}</p>
                 <p className="pt-best"><strong>{c.bestForLabel}</strong> {c.plans[i].bestFor}</p>
+                {plan.key === "ai" && (
+                  <p className="pt-best" data-ai-combo>{aiComboCopy[lang]($(AI_COMBO.setup), $(AI_COMBO.monthly))}</p>
+                )}
               </div>
 
               <div className="pt-row">

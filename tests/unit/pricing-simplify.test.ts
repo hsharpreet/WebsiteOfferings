@@ -65,7 +65,9 @@ describe("Simpler /pricing tiles and /pricing/details (WEB-118 / r99)", () => {
       );
 
       const copy = pricingTableCopy[locale];
-      const cols = [...container.querySelectorAll("article.pt-col")];
+      // 3 plans + the Website + Booking example card (D-030, no key list or toggle of its own)
+      expect(container.querySelectorAll("article.pt-col")).toHaveLength(4);
+      const cols = [...container.querySelectorAll('article.pt-col:not([data-plan="bundle"])')];
       expect(cols).toHaveLength(3);
 
       for (const col of cols) {
@@ -115,7 +117,7 @@ describe("Simpler /pricing tiles and /pricing/details (WEB-118 / r99)", () => {
     );
     expect(container.querySelectorAll(".pt-more-toggle")).toHaveLength(0);
     // 3 plans x (2 price rows + 6 feature rows) = 24 rows
-    expect(container.querySelectorAll(".pt-col .pt-row")).toHaveLength(24);
+    expect(container.querySelectorAll('.pt-col:not([data-plan="bundle"]) .pt-row')).toHaveLength(24);
   });
 
   it.each(["en", "fr", "es"] as const)(
@@ -151,7 +153,7 @@ describe("Simpler /pricing tiles and /pricing/details (WEB-118 / r99)", () => {
       expect(container.textContent).toContain(p.guaranteeTitle);
       // Full comparison table is expanded on /pricing/details
       expect(container.querySelectorAll(".pt-more-toggle")).toHaveLength(0);
-      expect(container.querySelectorAll(".pt-col")).toHaveLength(3);
+      expect(container.querySelectorAll(".pt-col")).toHaveLength(4);
     },
   );
 });

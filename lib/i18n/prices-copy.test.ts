@@ -94,7 +94,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(monthlyRegular).toBe(90);
     expect(Math.round(monthlyPayable * 100) / 100).toBe(32.4);
     expect(q.todayPayable).toBe(676.8);
-    expect(q.yearSavings).toBe(1203);
+    expect(q.yearSavings).toBe(1203.2);
     // The summary's "Code CHRISTMAS applied" line is today's regular total minus today's charge.
     expect(Math.round((q.todayRegular - q.todayPayable) * 100) / 100).toBe(1203.2);
   });
@@ -122,9 +122,10 @@ describe("price copy (WEB-034, ADR 0021)", () => {
   });
 
   it("adds what the cheat sheet says for each step-2 tile with CHRISTMAS", () => {
-    // Website + AI receptionist $2,980.80 today (D-031: 2 products, 60% off, then 10% bundle).
-    expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2980.8, 2);
-    expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeGreaterThan(2980.8);
+    // P5: the AI part is $1,300 + $360/mo + $500/$50 phone bookings, 60% off, never bundled:
+    // Website + AI receptionist $2,600 today; Website + Booking + AI $2,924.80 (the AI adds the same $2,248).
+    expect(PREPAID_YEAR.basic + addedWithCode("website_basic", [], ["ai_receptionist"])).toBeCloseTo(2600, 2);
+    expect(PREPAID_YEAR.booking + addedWithCode("website", [], ["ai_receptionist"])).toBeCloseTo(2924.8, 2);
     // Extra team member (setup $50 + 12 x $10 at list, 60% off, 10% bundle on Website + Booking).
     expect(addedWithCode("website", [], [], 1)).toBeCloseTo(((50 + 12 * 10) * 0.4) * 0.9, 2);
     // On the AI tile Phone bookings are always included (D-002), so the add-on adds nothing more.

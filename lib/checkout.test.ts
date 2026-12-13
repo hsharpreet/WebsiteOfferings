@@ -10,6 +10,7 @@ const config: CheckoutConfig = {
   priceMonthly: "price_monthly",
   priceMonthlyBasic: "price_basic",
   priceAiReceptionist: "price_ai",
+  priceAiReceptionistBundle: "price_ai_bundle",
   priceManagedDomain: "price_domain",
   priceTeamMember: "price_team",
   priceAiBooking: "price_ai_booking",
@@ -113,26 +114,32 @@ describe("no code: setup + first month today, then monthly", () => {
     expect(p.discounts).toBeUndefined();
   });
 
-  it("with the AI: its own $2,000 setup and $450 monthly, each taking the 10% bundle", () => {
+  it("with the AI (P5): AI part $1,300 + $360/mo, never bundled; the 10% only on Website + Booking", () => {
     const basic = build({ ...base, plan: "website_basic", addons: ["ai_receptionist"] });
-    expect(inlineTotalCents(basic)).toBe(216000);
+    expect(inlineTotalCents(basic)).toBe(170000);
+    expect(basic.discounts).toBeUndefined();
+    expect(recurring(basic)).toEqual(["price_basic", "price_ai_bundle", "price_ai_booking"]);
     const booking = build({ ...base, addons: ["ai_receptionist"] });
     expect(inline(booking)).toEqual([
       ["Custom Website: setup", 36000, 1],
       ["Booking system: setup", 36000, 1],
-      ["Custom AI Receptionist: setup", 135000, 1],
-      ["Phone bookings with text confirmations: setup", 45000, 1],
+      ["Custom AI Receptionist: setup", 80000, 1],
+      ["Phone bookings with text confirmations: setup", 50000, 1],
     ]);
-    expect(inlineTotalCents(booking)).toBe(252000);
-    expect(recurring(booking)).toEqual(["price_basic", "price_monthly", "price_ai", "price_ai_booking"]);
+    expect(inlineTotalCents(booking)).toBe(202000);
+    expect(recurring(booking)).toEqual(["price_basic", "price_monthly", "price_ai_bundle", "price_ai_booking"]);
+    expect(booking.discounts).toEqual([{ coupon: "coupon_bundle10" }]);
+    // Booking + AI is not a Website + Booking bundle: no coupon.
+    expect(build({ ...base, plan: "booking_only", addons: ["ai_receptionist"] }).discounts).toBeUndefined();
     // A missing AI price refuses the order rather than leaving a paid item out (WEB-032).
-    expect(() => build({ ...base, addons: ["ai_receptionist"] }, { ...config, priceAiReceptionist: "" })).toThrow(/STRIPE_PRICE_AI_RECEPTIONIST/);
+    expect(() => build({ ...base, addons: ["ai_receptionist"] }, { ...config, priceAiReceptionistBundle: "" })).toThrow(/STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE/);
+    expect(() => build({ ...base, plan: "ai_only" }, { ...config, priceAiReceptionist: "" })).toThrow(/STRIPE_PRICE_AI_RECEPTIONIST/);
   });
 
   it("adds priority inline and the managed domain as a monthly item; Premium is ignored (no price)", () => {
     const p = build({ ...base, delivery: "priority", addons: ["ai_receptionist", "ai_premium"], domain: "managed", wantedDomain: "northlinebarber.ca" });
     expect(inline(p).map((l) => l[0])).toContain("Priority build (2 business days)");
-    expect(recurring(p)).toEqual(["price_basic", "price_monthly", "price_domain", "price_ai", "price_ai_booking"]);
+    expect(recurring(p)).toEqual(["price_basic", "price_monthly", "price_domain", "price_ai_bundle", "price_ai_booking"]);
     expect(p.metadata?.wanted_domain).toBe("northlinebarber.ca");
   });
 
@@ -184,8 +191,8 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
     const cases: [CheckoutInput, number][] = [
       [{ ...xmas, plan: "website_basic" }, 35200],
       [{ ...xmas, plan: "ai_only" }, 296000],
-      [{ ...xmas, plan: "website_basic", addons: ["ai_receptionist"] }, 86400 + 12 * (1440 + 14400 + 1800)],
-      [{ ...xmas, addons: ["ai_receptionist"] }, 100800 + 12 * (1440 + 1800 + 14400 + 1800)],
+      [{ ...xmas, plan: "website_basic", addons: ["ai_receptionist"] }, 68000 + 12 * (1600 + 12400 + 2000)],
+      [{ ...xmas, addons: ["ai_receptionist"] }, 80800 + 12 * (1440 + 1800 + 12400 + 2000)],
       [{ ...xmas, plan: "booking_only" }, 16000 + 12 * 2000],
     ];
     for (const [input, cents] of cases) expect(inlineTotalCents(build(input))).toBe(cents);
@@ -286,7 +293,7 @@ describe("addMonthsUtc", () => {
 /** A Stripe price as the check reads it: the regular CAD monthly amount for each test ID. */
 const STRIPE_PRICES: Record<string, PriceFacts> = Object.fromEntries(
   ([
-    ["price_monthly", 5000], ["price_basic", 4000], ["price_ai", 40000],
+    ["price_monthly", 5000], ["price_basic", 4000], ["price_ai", 40000], ["price_ai_bundle", 31000],
     ["price_domain", 500], ["price_team", 1000], ["price_ai_booking", 5000],
   ] as const).map(([id, amount]) => [id, { unit_amount: amount, currency: "cad", recurring: { interval: "month", interval_count: 1 } }]),
 );
@@ -307,7 +314,7 @@ describe("WEB-032: recurring Stripe prices are checked against lib/pricing.ts", 
         { priceId: "price_monthly", env: "STRIPE_PRICE_MONTHLY", unitAmount: 5000 },
         { priceId: "price_team", env: "STRIPE_PRICE_TEAM_MEMBER", unitAmount: 1000 },
         { priceId: "price_domain", env: "STRIPE_PRICE_MANAGED_DOMAIN", unitAmount: 500 },
-        { priceId: "price_ai", env: "STRIPE_PRICE_AI_RECEPTIONIST", unitAmount: 40000 },
+        { priceId: "price_ai_bundle", env: "STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE", unitAmount: 31000 },
         { priceId: "price_ai_booking", env: "STRIPE_PRICE_AI_BOOKING", unitAmount: 5000 },
       ]);
     }
@@ -326,9 +333,9 @@ describe("WEB-032: recurring Stripe prices are checked against lib/pricing.ts", 
       price_team: { ...STRIPE_PRICES.price_team, currency: "usd" },
       price_domain: { ...STRIPE_PRICES.price_domain, recurring: { interval: "year" } },
     };
-    delete (bad as Record<string, PriceFacts>).price_ai;
+    delete (bad as Record<string, PriceFacts>).price_ai_bundle;
     expect((await findPriceMismatches(expectedRecurring, retrieveFrom(bad))).sort()).toEqual([
-      "STRIPE_PRICE_AI_RECEPTIONIST", "STRIPE_PRICE_MANAGED_DOMAIN", "STRIPE_PRICE_MONTHLY", "STRIPE_PRICE_TEAM_MEMBER",
+      "STRIPE_PRICE_AI_RECEPTIONIST_BUNDLE", "STRIPE_PRICE_MANAGED_DOMAIN", "STRIPE_PRICE_MONTHLY", "STRIPE_PRICE_TEAM_MEMBER",
     ]);
     const counted = { ...STRIPE_PRICES, price_team: { ...STRIPE_PRICES.price_team, recurring: { interval: "month", interval_count: 3 } }, price_domain: { ...STRIPE_PRICES.price_domain, recurring: null } };
     expect((await findPriceMismatches(expectedRecurring, retrieveFrom(counted))).sort()).toEqual(["STRIPE_PRICE_MANAGED_DOMAIN", "STRIPE_PRICE_TEAM_MEMBER"]);

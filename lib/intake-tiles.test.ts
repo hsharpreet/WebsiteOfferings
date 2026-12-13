@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { AI_TILE, PRICING, AI_RECEPTIONIST as AI, computeQuote, launchPrice } from "@/lib/pricing";
+import { AI_TILE, PRICING, computeQuote, launchPrice } from "@/lib/pricing";
 import { intakeCopy } from "@/lib/i18n/intake";
 import { pagesCopy } from "@/lib/i18n/pages";
 import { pricingTableCopy } from "@/lib/i18n/pricing-table";
@@ -34,13 +34,13 @@ describe("order tiles quote (WEB-039)", () => {
     expect([PRICING.basicSetupRegular, PRICING.basicMonthlyRegular, PRICING.setupRegular, PRICING.monthlyRegular]).toEqual([400, 40, 800, 90]);
   });
 
-  it("AI add-on on a website uses the bundle setup and monthly", () => {
+  it("AI add-on on a website uses the combined AI price ($1,300 + $360/mo, P5)", () => {
     const basic = q("website_basic", ["ai_receptionist"]);
-    expect(basic.dueNowRegular).toBe(400 + 2000);
-    expect(basic.monthlyRegular).toBe(40 + 450);
+    expect(basic.dueNowRegular).toBe(400 + 1300);
+    expect(basic.monthlyRegular).toBe(40 + 360);
     const booking = q("website", ["ai_receptionist"]);
-    expect(booking.dueNowRegular).toBe(800 + 2000);
-    expect(booking.monthlyRegular).toBe(90 + 450);
+    expect(booking.dueNowRegular).toBe(800 + 1300);
+    expect(booking.monthlyRegular).toBe(90 + 360);
   });
 
   it("Premium has no price: the add-on is ignored", () => {
