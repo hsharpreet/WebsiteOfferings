@@ -6,6 +6,7 @@ import { initiateCheckoutEvent, leadEvent, trackMeta } from "@/lib/meta-pixel";
 import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { NOTES_MAX } from "@/lib/checkout";
+import { bundleSavings } from "@/lib/bundle-savings";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
 import { BOOKFRONT_SMS_OPT_IN } from "@/lib/sms-templates";
 import { useIntakeCopy } from "@/lib/i18n/context";
@@ -14,10 +15,10 @@ import {
   AI_BOOKING,
   AI_RECEPTIONIST as AI,
   AI_TILE,
+  BUNDLE_EXTRA_OFF_PERCENT,
   BOOKING_MONTHLY,
   BOOKING_SETUP,
   CHRISTMAS_PREPAID_MONTHS,
-  christmasCodeEnded,
   christmasPromoVisible,
   clampTeamMembers,
   computeQuote,
@@ -36,7 +37,6 @@ import {
   type Delivery,
   type DomainChoice,
   type Plan,
-  type PromoCodeId,
 } from "@/lib/pricing";
 
 // ── Types ──────────────────────────────────────────────────────────
@@ -66,6 +66,8 @@ interface IntakeData {
   addons: string[];
   /** Extra team members beyond the one included (booking plan only, 0..TEAM_MEMBERS.maxExtra). */
   teamMembers: number;
+  /** True once the person has chosen their team size on the Booking tile (Continue waits for it). */
+  teamPicked: boolean;
   delivery: Delivery;
   domain: DomainChoice;
   ownDomain: string;
@@ -119,6 +121,7 @@ const defaultData = (): IntakeData => ({
   customRequest: "",
   addons: [],
   teamMembers: 0,
+  teamPicked: false,
   delivery: "standard",
   domain: "subdomain",
   ownDomain: "",
@@ -131,13 +134,24 @@ const defaultData = (): IntakeData => ({
   promoCode: "",
 });
 
+/**
+ * CHRISTMAS50 is pre-applied while the promo is live; step 1 offers the CHRISTMAS60 switch.
+ * Reads the clock, so it runs in the browser only (loadFromStorage), never during prerender.
+ */
+const liveCode = () => (christmasPromoVisible() ? PROMO_CODES.monthly : "");
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ── Step validation ────────────────────────────────────────────────
+/** True when Booking is ticked, so a team size must be chosen before Continue. */
+export function needsTeamPick(data: Pick<IntakeData, "plan">): boolean {
+  return data.plan === "website" || data.plan === "booking_only";
+}
+
 function stepIsValid(step: number, data: IntakeData): boolean {
   switch (step) {
     case 1:
-      return !!data.plan;
+      return !!data.plan && (!needsTeamPick(data) || data.teamPicked);
     case 2:
       return !!(
         data.ownerName.trim() &&
@@ -160,6 +174,9 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     // Never restore a ticked SMS box: consent is given fresh, on this visit (Twilio 30508).
     data.smsOptIn = false;
     data.teamMembers = clampTeamMembers(data.teamMembers);
+    data.teamPicked = data.teamPicked === true || data.teamMembers > 0;
+    // Older drafts saved with no code: the live Christmas code is pre-applied again.
+    if (!data.promoCode) data.promoCode = liveCode();
     data.customRequest = typeof data.customRequest === "string" ? data.customRequest.slice(0, CUSTOM_REQUEST_MAX) : "";
     data.extraLanguageRequested = data.extraLanguageRequested === true;
     data.extraLanguageNote = typeof data.extraLanguageNote === "string" ? data.extraLanguageNote.slice(0, EXTRA_LANG_MAX) : "";
@@ -193,7 +210,7 @@ function loadFromStorage(): { data: IntakeData; step: number } {
     if (step >= 3 && !stepIsValid(2, data)) step = 2;
     return { data, step };
   } catch {
-    return { data: defaultData(), step: 1 };
+    return { data: { ...defaultData(), promoCode: liveCode() }, step: 1 };
   }
 }
 
@@ -459,6 +476,10 @@ function IntakeFormBody() {
             <span className="step-skel-block step-skel-btn" />
           </div>
         ) : (
+          <>
+          {step === 1 && needsTeamPick(data) && !data.teamPicked && (
+            <p className="cfg-team-hint" role="status" data-team-hint>{c.s2.teamPickHint}</p>
+          )}
           <div className="intake-nav">
             {step > 1 ? (
               <button type="button" className="btn btn-glass" onClick={back}>{c.back}</button>
@@ -469,6 +490,7 @@ function IntakeFormBody() {
               {step === TOTAL_STEPS - 1 ? c.reviewPay : c.continue}
             </button>
           </div>
+          </>
         )
       )}
     </div>
@@ -569,8 +591,10 @@ const SELECT_BAR_EASE = [0.22, 1, 0.36, 1] as const;
 function ConfigTile({
   id, on, onClick, tag, name, body, pointsTitle, points, rows, sub,
   detailsTitle, details, detailsOpen, onToggleDetails, demoHref,
-  whatsIncludedLabel, hideDetailsLabel, seeDemosLabel, barLabel,
+  whatsIncludedLabel, hideDetailsLabel, seeDemosLabel, barLabel, extra,
 }: {
+  /** Controls shown right under the tile while it is ticked (the Booking team size). */
+  extra?: ReactNode;
   id: string;
   on: boolean;
   onClick: () => void;
@@ -634,6 +658,8 @@ function ConfigTile({
           </span>
         </button>
       </div>
+
+      {on && extra}
 
       <div
         className="cfg-bar-slot"
@@ -840,6 +866,10 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
   const promo = resolvePromoCode(data.promoCode, now);
   const offerOpen = christmasPromoVisible(now);
   const months = CHRISTMAS_PREPAID_MONTHS;
+  const quote = quoteOf(data);
+  const bundleOff = bundleSavings(quote);
+  // The 10% bundle is for Website + Booking only (D-032), so it counts those two.
+  const productCount = [hasW, hasB].filter(Boolean).length;
 
   const set = (next: { w: boolean; b: boolean; ai: boolean }) => {
     const keep = data.addons.filter((a) => !["animated", "ai_receptionist", "ai_premium", AI_BOOKING.key].includes(a));
@@ -847,9 +877,10 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
     const plan: Plan | "" = next.w && next.b ? "website" : next.w ? "website_basic" : next.b ? "booking_only" : next.ai ? "ai_only" : "";
     const addons = [...keep, ...(plan && plan !== "ai_only" && next.ai ? ["ai_receptionist"] : [])];
     const teamMembers = next.b ? data.teamMembers : 0;
-    if (plan === "ai_only") patch({ plan, addons, teamMembers: 0, delivery: "standard", domain: "subdomain", extraLanguageRequested: false, extraLanguageNote: "" });
-    else if (plan) patch({ plan, addons, teamMembers, ...(next.w ? {} : { domain: "subdomain" as const }) });
-    else patch({ plan: "", addons: [], teamMembers: 0 });
+    const teamPicked = next.b ? data.teamPicked : false;
+    if (plan === "ai_only") patch({ plan, addons, teamMembers: 0, teamPicked: false, delivery: "standard", domain: "subdomain", extraLanguageRequested: false, extraLanguageNote: "" });
+    else if (plan) patch({ plan, addons, teamMembers, teamPicked, ...(next.w ? {} : { domain: "subdomain" as const }) });
+    else patch({ plan: "", addons: [], teamMembers: 0, teamPicked: false });
   };
   const pickTile = (id: TileId) => {
     const next = { w: hasW, b: hasB, ai: wantsAI };
@@ -888,7 +919,26 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
   };
 
   const team = data.teamMembers;
-  const setTeam = (n: number) => patch({ teamMembers: clampTeamMembers(n) });
+  const setTeam = (n: number) => patch({ teamMembers: clampTeamMembers(n), teamPicked: true });
+  // Team size sits on the Booking tile: total people = 1 included + the extras.
+  const teamPicker = (
+    <div className="cfg-team cfg-team-tile" data-team-picker>
+      <div>
+        <p className="cfg-team-title">{t.teamAsk}</p>
+        <p className="cfg-team-body">{t.teamIncluded($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly))}</p>
+      </div>
+      <div className="cfg-stepper" role="group" aria-label={t.teamAsk}>
+        <button type="button" aria-label={t.teamLess} disabled={!data.teamPicked || team <= 0} onClick={() => setTeam(team - 1)}>−</button>
+        <output aria-live="polite">{data.teamPicked ? t.teamTotal(team + 1) : t.teamUnpicked}</output>
+        <button
+          type="button"
+          aria-label={t.teamMore}
+          disabled={data.teamPicked && team >= TEAM_MEMBERS.maxExtra}
+          onClick={() => setTeam(data.teamPicked ? team + 1 : 0)}
+        >+</button>
+      </div>
+    </div>
+  );
   const toggleCustom = () => {
     if (customOpen) patch({ customRequest: "" });
     setCustomOpen(!customOpen);
@@ -942,6 +992,7 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
                 detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#booking"
                 whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
                 barLabel={t.tileBarLabel(t.onlineBookingName)}
+                extra={hasB ? teamPicker : undefined}
                 {...tilePrice(BOOKING_SETUP, BOOKING_MONTHLY)} />
               <ConfigTile id="ai" on={wantsAI} onClick={() => pickTile("ai")}
                 tag={t.tagAlone} name={t.aiTileName} body={t.aiTileBody}
@@ -956,6 +1007,33 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
 
             {data.plan === "ai_only" && aiCustomNote}
 
+            {offerOpen && data.plan && promo && (
+              <div className={`cfg-code-box${promo.prepaid ? " is-prepaid" : ""}`} data-code-applied={promo.code}>
+                <p className="cfg-code-applied" role="status">
+                  {promo.prepaid ? t.code60Applied(promo.offPercent, months) : t.code50Applied(promo.code, promo.offPercent, months)}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-glass cfg-code-switch"
+                  data-promo-choice={promo.prepaid ? PROMO_CODES.monthly : PROMO_CODES.prepaid}
+                  onClick={() => patch({ promoCode: promo.prepaid ? PROMO_CODES.monthly : PROMO_CODES.prepaid })}
+                >
+                  {promo.prepaid
+                    ? t.switchTo50(PROMO_CODES.monthly, PRICING.monthlyOffPercent)
+                    : t.switchTo60(PROMO_CODES.prepaid, PRICING.prepaidOffPercent, months)}
+                </button>
+              </div>
+            )}
+
+            {quote.bundle && (
+              <div className="cfg-bundle" data-bundle="true">
+                <p className="cfg-bundle-line">
+                  {t.bundleLine(productCount, BUNDLE_EXTRA_OFF_PERCENT, $(bundleOff.setup), $(bundleOff.monthly))}
+                </p>
+                <p className="cfg-bundle-note">{t.bundleWhy(BUNDLE_EXTRA_OFF_PERCENT, productCount)}</p>
+              </div>
+            )}
+
             {wantsWebsite && (
               <section className="cfg-addons" aria-label={t.addonsFold}>
                 <details className="cfg-addons-fold">
@@ -965,29 +1043,6 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
                   <div className="cfg-addons-body">
                 <p className="cfg-row-foot">{c.s4.aiLower}</p>
                 {aiCustomNote}
-                {hasB && (
-                  <div className="cfg-team">
-                    <div>
-                      <p className="cfg-team-title">{t.teamTitle}</p>
-                      <p className="cfg-team-body">
-                        {t.teamBody($(TEAM_MEMBERS.setupFee), $(TEAM_MEMBERS.monthly), TEAM_MEMBERS.textsEach, TEAM_MEMBERS.maxExtra)}
-                      </p>
-                      {promo && (
-                        <p className="cfg-team-code">
-                          {t.teamCode}{" "}
-                          <span className="nowrap"><Was>+{$(TEAM_MEMBERS.setupFee)}</Was> <span className="deal-now">+{$(launchPrice(TEAM_MEMBERS.setupFee, promo.offPercent))}</span> {t.setupWord}</span>
-                          {" · "}
-                          <span className="nowrap"><Was>{$(TEAM_MEMBERS.monthly)}{mo}</Was> <span className="deal-now">{$(launchPrice(TEAM_MEMBERS.monthly, promo.offPercent))}{mo}</span></span>
-                        </p>
-                      )}
-                    </div>
-                    <div className="cfg-stepper" role="group" aria-label={t.teamTitle}>
-                      <button type="button" aria-label={t.teamLess} disabled={team <= 0} onClick={() => setTeam(team - 1)}>−</button>
-                      <output aria-live="polite">{t.teamCount(team)}</output>
-                      <button type="button" aria-label={t.teamMore} disabled={team >= TEAM_MEMBERS.maxExtra} onClick={() => setTeam(team + 1)}>+</button>
-                    </div>
-                  </div>
-                )}
                 <label className={`cfg-check${priority ? " is-on" : ""}`}>
                   <input
                     type="checkbox"
@@ -1136,15 +1191,9 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const t = c.s5;
   const $ = c.$;
   const [agreed, setAgreed] = useState(false);
-  const [draftCode, setDraftCode] = useState(data.promoCode);
-  const [codeRejected, setCodeRejected] = useState(false);
-  const [codeEnded, setCodeEnded] = useState(false);
   const website = data.plan !== "ai_only";
   const hasAI = !website || data.addons.includes("ai_receptionist");
-  const offerOpen = christmasPromoVisible();
   const quote = quoteOf(data);
-  const quote50 = quoteOf(data, PROMO_CODES.monthly);
-  const quote60 = quoteOf(data, PROMO_CODES.prepaid);
   const isPrepaid = quote.prepaidMonths > 0;
   const isMonthlyPromo = quote.promoKind === "monthly_50";
   const months = quote.prepaidMonths;
@@ -1164,39 +1213,6 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
       : { label: label(l), regular: l.later, payable: l.later },
   );
 
-  const applyCode = () => {
-    const raw = draftCode.trim();
-    const ended = christmasCodeEnded(raw);
-    const resolved = resolvePromoCode(raw);
-    setCodeEnded(ended);
-    setCodeRejected(raw !== "" && !resolved && !ended);
-    if (resolved) {
-      setDraftCode(resolved.code);
-      patch({ promoCode: resolved.code });
-    } else {
-      patch({ promoCode: "" });
-    }
-  };
-
-  const pickAvailableCode = (code: PromoCodeId) => {
-    setCodeRejected(false);
-    setCodeEnded(false);
-    if (quote.promoCode === code) {
-      setDraftCode("");
-      patch({ promoCode: "" });
-    } else {
-      setDraftCode(code);
-      patch({ promoCode: code });
-    }
-  };
-
-  const clearCode = () => {
-    setDraftCode("");
-    setCodeRejected(false);
-    setCodeEnded(false);
-    patch({ promoCode: "" });
-  };
-
   const discountLabel = quote.promoCode ? c.sum.codeAppliedNamed(quote.promoCode) : c.sum.codeApplied;
 
   return (
@@ -1211,87 +1227,16 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
       </p>
 
       {/* Promo code field + Available codes chooser (WEB-114) */}
-      <div className="intake-field">
-        <label className="intake-label" htmlFor="promo">{t.code}</label>
-        <div className="intake-code-row">
-          <input
-            id="promo"
-            className="intake-input"
-            type="text"
-            placeholder={t.codePlaceholder}
-            value={draftCode}
-            autoCapitalize="characters"
-            onChange={(e) => { setDraftCode(e.target.value); setCodeRejected(false); setCodeEnded(false); }}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
-          />
-          <button type="button" className="btn btn-glass" onClick={applyCode}>{t.apply}</button>
+      {/* Summary only: the code is chosen on step 1 (P8). No code buttons or field here. */}
+      {quote.codeApplied && (
+        <div className="intake-field">
+          <p className="intake-promo is-on m-0" role="status" data-applied-code={quote.promoCode ?? ""}>
+            {isPrepaid
+              ? t.appliedPrepaid(quote.promoCode ?? PROMO_CODES.prepaid, $(quote.yearSavings), months)
+              : t.appliedMonthly(quote.promoCode ?? PROMO_CODES.monthly, $(quote.yearSavings), quote.discountedMonths)}
+          </p>
         </div>
-        {offerOpen && <p className="text-chrome text-xs mt-2 mb-0">{t.codeHelp(CHRISTMAS_PREPAID_MONTHS)}</p>}
-        {quote.codeApplied ? (
-          <div className="intake-promo-row mt-2" role="status">
-            <p className="intake-promo is-on m-0">
-              {isPrepaid
-                ? t.appliedPrepaid(quote.promoCode ?? PROMO_CODES.prepaid, $(quote.yearSavings), months)
-                : t.appliedMonthly(quote.promoCode ?? PROMO_CODES.monthly, $(quote.yearSavings), quote.discountedMonths)}
-            </p>
-            <button type="button" className="intake-promo-clear" onClick={clearCode}>{t.availRemove}</button>
-          </div>
-        ) : codeEnded ? (
-          <span className="text-chrome text-xs mt-2 block" role="status">{t.codeEnded}</span>
-        ) : codeRejected ? (
-          <span className="text-chrome text-xs mt-2 block" role="status">
-            {t.unknown}
-          </span>
-        ) : null}
-
-        {offerOpen && (
-          <div className="intake-avail" role="group" aria-label={t.availHeading}>
-            <p className="intake-avail-head">{t.availHeading}</p>
-            <div className="intake-avail-grid">
-              <button
-                type="button"
-                data-promo-choice={PROMO_CODES.monthly}
-                className={`intake-avail-card${quote.promoCode === PROMO_CODES.monthly ? " is-on" : ""}`}
-                aria-pressed={quote.promoCode === PROMO_CODES.monthly}
-                onClick={() => pickAvailableCode(PROMO_CODES.monthly)}
-              >
-                <span className="intake-avail-top">
-                  <strong className="pt-promo-code">{PROMO_CODES.monthly}</strong>
-                  <span className="intake-avail-pill">
-                    {quote.promoCode === PROMO_CODES.monthly ? `✓ ${t.availSelected}` : t.availTapToApply}
-                  </span>
-                </span>
-                <span className="intake-avail-title">{t.availMonthlyTitle}</span>
-                <span className="intake-avail-desc">
-                  {t.availMonthlyDesc($(quote50.todayPayable), $(quote50.monthlyPayable), $(quote50.yearSavings))}
-                </span>
-              </button>
-              <button
-                type="button"
-                data-promo-choice={PROMO_CODES.prepaid}
-                className={`intake-avail-card${quote.promoCode === PROMO_CODES.prepaid ? " is-on" : ""}`}
-                aria-pressed={quote.promoCode === PROMO_CODES.prepaid}
-                onClick={() => pickAvailableCode(PROMO_CODES.prepaid)}
-              >
-                <span className="intake-avail-top">
-                  <strong className="pt-promo-code">{PROMO_CODES.prepaid}</strong>
-                  <span className="intake-avail-pill">
-                    {quote.promoCode === PROMO_CODES.prepaid ? `✓ ${t.availSelected}` : t.availTapToApply}
-                  </span>
-                </span>
-                <span className="intake-avail-title">{t.availPrepaidTitle}</span>
-                <span className="intake-avail-desc">
-                  {t.availPrepaidDesc(
-                    $(quote60.todayPayable),
-                    $(cents(quote60.todayPayable / CHRISTMAS_PREPAID_MONTHS)),
-                    $(quote60.yearSavings),
-                  )}
-                </span>
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Quote */}
       <div className="pane p-4 mb-4">

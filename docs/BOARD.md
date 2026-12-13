@@ -68,6 +68,7 @@ kanban-plugin: basic
 - [ ] WEB-096 [idea] Booking only plan for a shop that already has a website — research 2026-11-30 (run 77) and 2026-12-13 (run 145). D-030 set booking setup at $400. Monthly fee is D-031 (recommended $50/mo and $10 per extra staff; options $35 or keep $80). Do not change `/pricing` or `lib/pricing.ts` until D-031 is answered, and not until WEB-089 can save a booking. Notes: docs/research/2026-11-30-booking-only-pricing.md · docs/research/2026-12-13-pricing-booking-vs-setmore.md
 
 ## Review
+- [ ] WEB-P8 Offer bar live wording on one line; Start My Order: CHRISTMAS50 pre-applied, 60 switch on step 1, teal 10% bundle line, team size required — spec: docs/requests/2026-12-13-2300-p8-banner-bundle-label-coupon-claude.md (built 13 Dec, tsc/lint/1,295 tests/build green; not deployed)
 
 - [ ] WEB-154 Address off footer and emails; shorter lead panel (R1, owner 11 Dec) — built 2026-12-11 (run 143, Claude): address only on About Contact, /messaging and privacy; emails link to bookfront.ca/about#contact; call script collapsed and price panel removed in lead details. tsc, lint, 1264 tests, build green; not deployed, not seen at 380 px — request: docs/requests/2026-12-11-2210-r1-address-and-leads-panel-claude.md
 - [ ] WEB-153 Lead email wording editable from HQ (API side). Built, not deployed, no migration. HQ dashboard job builds the edit screen; QA due — spec: docs/requests/2026-12-11-2125-e3-lead-email-wording-from-hq-claude.md

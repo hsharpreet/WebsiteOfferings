@@ -20,8 +20,10 @@ describe("WEB-030 promo hides after the end", () => {
   it("hides the offer banner after 31 Dec 2026 23:59:59 Edmonton and shows the demo-4 wording on that second", () => {
     const open = renderToStaticMarkup(createElement(OfferBar, { now: lastSecond }));
     const shut = renderToStaticMarkup(createElement(OfferBar, { now: jan1 }));
-    expect(open).toContain("50% off monthly or 60% off the year");
-    expect(open).toContain("ends Dec 31");
+    // P8: the live wording on one line, no two-offer 50%/60% text.
+    expect(open).toContain("CHRISTMAS50: 50% off setup and 12 months, to Dec 31 or the first 100 businesses. See codes");
+    expect(open).toContain("Christmas: 50% off with a code. See terms");
+    expect(open).not.toContain("60%");
     expect(open).toContain("ah-offer");
     expect(shut).toBe("");
   });

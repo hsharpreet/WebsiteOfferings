@@ -7251,6 +7251,19 @@ body:has(.consent) .home-mobilebar { display: none; }
 .cfg-price-main.is-deal { color: var(--deal); }
 .cfg-price-was { white-space: nowrap; }
 .cfg-price-rownote { width: 100%; color: var(--chrome); font-size: 0.8rem; font-weight: 500; }
+/* P8: code applied on step 1 (green), bundle line (teal, its own colour), team size on the Booking tile. */
+.cfg-code-box { margin: 1rem 0 0; padding: 0.75rem 0.9rem; border: 1px solid var(--deal-edge); background: var(--deal-bg); border-radius: 0.75rem; display: grid; gap: 0.6rem; }
+.cfg-code-applied { margin: 0; color: var(--deal); font-weight: 700; font-size: 0.9rem; line-height: 1.4; }
+.cfg-code-switch { justify-self: start; max-width: 100%; white-space: normal; text-align: left; }
+.cfg-bundle { margin: 0.75rem 0 0; padding: 0.7rem 0.9rem; border: 1px solid #0f766e; background: rgba(15, 118, 110, 0.1); border-radius: 0.75rem; }
+.cfg-bundle-line { margin: 0; color: #0f766e; font-weight: 700; font-size: 0.9rem; line-height: 1.4; }
+.cfg-bundle-note { margin: 0.2rem 0 0; color: #0f766e; font-size: 0.8rem; }
+.cfg-team-tile { margin-top: 0.5rem; }
+.cfg-team-hint { margin: 0.75rem 0 0; color: var(--ice); font-size: 0.85rem; font-weight: 600; text-align: right; }
+@media (prefers-color-scheme: dark) {
+  .cfg-bundle { border-color: #5eead4; }
+  .cfg-bundle-line, .cfg-bundle-note { color: #5eead4; }
+}
 .cfg-team-code { margin: 0.3rem 0 0; color: var(--ice); font-size: 0.833rem; line-height: 1.5; }
 .cfg-team-code .intake-price-was { margin-right: 0.15rem; }
 
