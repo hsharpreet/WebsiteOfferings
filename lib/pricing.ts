@@ -118,15 +118,27 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  */
 export const MAILING_ADDRESS: string = "10 Rue D'Edimbourg, Laval, QC H7M 1M9";
 
+/** D-030/D-031: Booking system product: $400 setup, $50/mo (ONE place to change). */
+export const BOOKING_SETUP = 400;
+export const BOOKING_MONTHLY = 50;
+/** D-030: ticking 2+ products takes an extra 10% off setup and monthly, AFTER the 50%/60% code. */
+export const BUNDLE_EXTRA_OFF_PERCENT = 10;
+const bundled = (n: number) => Math.round(n * (100 - BUNDLE_EXTRA_OFF_PERCENT)) / 100;
+
 export const PRICING = {
-  /** Custom Website + Booking: one-time setup ($1,000). */
-  setupRegular: 1000,
-  setupMonthlyPromo: launchPrice(1000, 50),
-  setupLaunch: launchPrice(1000, 60),
-  /** Custom Website + Booking: booking, reminders, 500 texts a month ($130, ADR 0022: whole dollars). */
-  monthlyRegular: 130,
-  monthlyMonthlyPromo: launchPrice(130, 50),
-  monthlyLaunch: launchPrice(130, 60),
+  /**
+   * Website + Booking is not its own price any more (D-030): Website $400 + Booking $400 = $800 setup,
+   * $40 + $50 = $90/mo at list; the 10% bundle takes it to $720 / $81 (no code). The Promo/Launch
+   * figures below are code first, then the 10% bundle, the way computeQuote charges them.
+   */
+  setupRegular: 800,
+  setupBundled: bundled(800),
+  setupMonthlyPromo: bundled(launchPrice(800, 50)),
+  setupLaunch: bundled(launchPrice(800, 60)),
+  monthlyRegular: 90,
+  monthlyBundled: bundled(90),
+  monthlyMonthlyPromo: bundled(launchPrice(90, 50)),
+  monthlyLaunch: bundled(launchPrice(90, 60)),
   /** Custom Website (no booking): one-time setup ($500). */
   basicSetupRegular: 400,
   basicSetupMonthlyPromo: launchPrice(400, 50),
@@ -188,15 +200,8 @@ export const RENEWAL = {
   offPercent: 30,
 } as const;
 
-/**
- * D-030: Booking system as its own public product. ONE constant for the monthly price: the owner
- * sets it after research P1 (currently $80). Same texts and staff rules as the booking plan.
- */
-export const BOOKING_MONTHLY = 80;
-export const BOOKING_PRODUCT = { setup: 400, monthly: BOOKING_MONTHLY } as const;
-
-/** D-030: ticking 2+ products takes an extra 10% off setup and monthly, AFTER the 50%/60% code. */
-export const BUNDLE_EXTRA_OFF_PERCENT = 10;
+/** D-030/D-031: Booking system as its own public product ($400 + $50/mo, 500 texts, 1 staff). */
+export const BOOKING_PRODUCT = { setup: BOOKING_SETUP, monthly: BOOKING_MONTHLY } as const;
 
 export type ProductId = "website" | "booking" | "ai";
 
@@ -285,7 +290,7 @@ export const FIRST_MONTH = {
    */
   basicLaunch: round2(PRICING.basicSetupLaunch + PRICING.basicMonthlyLaunch), // 219.60
   /** Custom Website + Booking, no code: setup + first month. */
-  booking: round2(PRICING.setupRegular + PRICING.monthlyRegular), // 1130
+  booking: round2(PRICING.setupBundled + PRICING.monthlyBundled), // 801
   /** @deprecated See basicLaunch. Use PREPAID_YEAR.booking. */
   bookingLaunch: round2(PRICING.setupLaunch + PRICING.monthlyLaunch), // 451.60
 } as const;
@@ -305,18 +310,17 @@ export const AI_RECEPTIONIST = {
   launchMonthly: launchPrice(400, 60),
   /** 10% off the AI monthly fee when it is ordered together with a website. */
   bundleOffPercent: 10,
-  /** AI monthly with a website (10% off). */
-  bundleMonthly: 360,
-  bundleMonthlyPromo: launchPrice(360, 50),
-  bundleLaunchMonthly: launchPrice(360, 60),
+  /** AI tile monthly ($450) after the 10% bundle (D-030: any 2+ products). */
+  bundleMonthly: 405,
+  bundleMonthlyPromo: bundled(launchPrice(450, 50)),
+  bundleLaunchMonthly: bundled(launchPrice(450, 60)),
   /** AI setup when ordered alone. */
   setupFee: 1500,
   setupMonthlyPromo: launchPrice(1500, 50),
   setupLaunch: launchPrice(1500, 60),
-  /** AI setup line with the Custom Website: $1,800 combined - $500 website setup. */
-  setupWithBasic: 1300,
-  /** AI setup line with the booking website: $2,250 combined - $1,000 website setup. */
-  setupWithBooking: 1250,
+  /** D-030: the AI product keeps its own setup ($1,500 + $500 phone bookings = $2,000) in every mix. */
+  setupWithBasic: 1500,
+  setupWithBooking: 1500,
   /** AI receptionist tile, no code: setup + first month on the day of the order ($2,000 + $450; booking and 500 texts always included, D-002). */
   firstMonth: round2(1500 + 500 + 400 + 50), // 2450
   /** @deprecated No discounted first month any more (prepaid year only). Use PREPAID_YEAR.aiAlone. */
@@ -394,10 +398,10 @@ export const TEAM_MEMBERS = {
   setupFee: 50,
   setupMonthlyPromo: launchPrice(50, 50),
   setupLaunch: launchPrice(50, 60),
-  /** Monthly fee per extra member. */
-  monthly: 20,
-  monthlyMonthlyPromo: launchPrice(20, 50),
-  monthlyLaunch: launchPrice(20, 60),
+  /** Monthly fee per extra member (D-031: $10). */
+  monthly: 10,
+  monthlyMonthlyPromo: launchPrice(10, 50),
+  monthlyLaunch: launchPrice(10, 60),
   /** Extra texts a month that come with each extra member. */
   textsEach: 300,
 } as const;
@@ -432,10 +436,10 @@ export const AI_TILE = {
 
 /** Setup totals when the AI receptionist is ordered with a website (ADR 0021). */
 export const BUNDLE_SETUP = {
-  /** Custom Website + AI receptionist: $400 + $1,300 (D-030: the Website is $400; AI prices unchanged). */
-  basicAi: PRICING.basicSetupRegular + AI_RECEPTIONIST.setupWithBasic,
-  /** Custom Website + Booking + AI receptionist: $1,000 + $1,250. */
-  bookingAi: 2250,
+  /** Custom Website + AI: $400 + $2,000 at list (the 10% bundle applies on top). */
+  basicAi: PRICING.basicSetupRegular + AI_TILE.setup,
+  /** Booking + AI: $400 + $2,000 at list. */
+  bookingAi: BOOKING_SETUP + AI_TILE.setup,
 } as const;
 
 export const EXTRAS = {
@@ -460,6 +464,7 @@ export const EXTRAS = {
 export const PLAN_NAMES = {
   basic: "Custom Website",
   booking: "Custom Website + Booking",
+  bookingOnly: "Booking system",
   animated: "Animated Custom Website",
   animatedBooking: "Animated Custom Website + Booking",
   ai: "Custom AI Receptionist",
@@ -502,11 +507,15 @@ export type Delivery = "standard" | "priority";
  * "website" = Website with booking; "website_basic" = Website without booking (AI optional on
  * both); "ai_only" = the AI receptionist on its own.
  */
-export type Plan = "website" | "website_basic" | "ai_only";
+export type Plan = "website" | "website_basic" | "ai_only" | "booking_only";
 
 /** True for both website plans. */
 export function hasWebsite(plan: Plan): boolean {
-  return plan !== "ai_only";
+  return plan === "website" || plan === "website_basic";
+}
+/** True when the Booking system product is part of the plan (staff, texts). */
+export function hasBooking(plan: Plan): boolean {
+  return plan === "website" || plan === "booking_only";
 }
 /** Free bookfront.ca subdomain, a domain the customer owns, or one we register and manage. */
 export type DomainChoice = "subdomain" | "own" | "managed";
@@ -581,6 +590,8 @@ export function isBaseQuoteLine(line: AnyQuoteLine): line is QuoteLine {
 
 export interface Quote {
   codeApplied: boolean;
+  /** True when 2+ products are ordered: the extra 10% bundle discount applies (after the code). */
+  bundle: boolean;
   /** Canonical applied promo code ("CHRISTMAS50" or "CHRISTMAS60"), or null when no valid code is applied. */
   promoCode: PromoCodeId | null;
   /** "monthly_50" for CHRISTMAS50, "prepaid_60" for CHRISTMAS60/CHRISTMAS, or null without a code. */
@@ -758,19 +769,23 @@ export function computeQuote(input: QuoteInput): Quote {
   const codeApplied = promo !== null;
   const plan: Plan = input.plan ?? "website";
   const withWebsite = hasWebsite(plan);
-  const wantsAI = !withWebsite || input.addons.includes("ai_receptionist");
-  const teamMembers = plan === "website" ? clampTeamMembers(input.teamMembers ?? 0) : 0;
+  const withBooking = hasBooking(plan);
+  const wantsAI = plan === "ai_only" || input.addons.includes("ai_receptionist");
+  const teamMembers = withBooking ? clampTeamMembers(input.teamMembers ?? 0) : 0;
+  /** D-030: 2+ products (Website, Booking, AI) = extra 10% off, after the code. */
+  const bundle = [withWebsite, withBooking, wantsAI].filter(Boolean).length >= 2;
   // D-002 = B (2026-11-23): the AI receptionist tile always includes Phone bookings + 500 texts
   // ($2,000 setup, $450/mo). The add-on key is ignored: ai_only cannot be quoted without it.
-  const aiBooking = plan === "ai_only";
+  const aiBooking = wantsAI;
   const ai = AI_RECEPTIONIST;
   /** `base` is the price before the code, when it differs from the list price (the bundle rate). */
+  const bf = (n: number, discounted: boolean) => (bundle && discounted ? bundled(n) : n);
   const line = (key: AnyQuoteKey, label: string, regular: number, discounted = true, base = regular, quantity = 1): AnyQuoteLine => ({
     key: key as QuoteKey,
     label,
     regular: round2(regular * quantity),
-    payable: round2((promo && discounted ? launchPrice(base, promo.offPercent) : base) * quantity),
-    later: round2(base * quantity),
+    payable: round2(bf(promo && discounted ? launchPrice(base, promo.offPercent) : base, discounted) * quantity),
+    later: round2(bf(base, discounted) * quantity),
     quantity,
     discounted,
   });
@@ -779,45 +794,43 @@ export function computeQuote(input: QuoteInput): Quote {
   const monthlyLines: AnyQuoteLine[] = [];
 
   if (withWebsite) {
-    dueNowLines.push(
-      plan === "website_basic"
-        ? line("basicSetup", `${PLAN_NAMES.basic}: setup`, PRICING.basicSetupRegular)
-        : line("bookingSetup", `${PLAN_NAMES.booking}: setup`, PRICING.setupRegular),
-    );
+    dueNowLines.push(line("basicSetup", `${PLAN_NAMES.basic}: setup`, PRODUCT_PRICES.website.setup));
+  }
+  if (withBooking) {
+    dueNowLines.push(line("bookingSetup", `${PLAN_NAMES.bookingOnly}: setup`, PRODUCT_PRICES.booking.setup));
+  }
+  if (withWebsite || withBooking) {
     if (input.delivery === "priority") {
       dueNowLines.push(line("priority", "Priority build (2 business days)", PRICING.priorityFee, false));
     }
     if (teamMembers > 0) {
       dueNowLines.push(line("teamSetup", `Extra team member${teamMembers > 1 ? "s" : ""}: setup`, TEAM_MEMBERS.setupFee, true, TEAM_MEMBERS.setupFee, teamMembers));
     }
-    monthlyLines.push(
-      plan === "website_basic"
-        ? line("basicMonthly", `${PLAN_NAMES.basic}, monthly`, PRICING.basicMonthlyRegular)
-        : line("bookingMonthly", `${PLAN_NAMES.booking}, monthly`, PRICING.monthlyRegular),
-    );
+  }
+  if (withWebsite) {
+    monthlyLines.push(line("basicMonthly", `${PLAN_NAMES.basic}, monthly`, PRODUCT_PRICES.website.monthly));
+  }
+  if (withBooking) {
+    monthlyLines.push(line("bookingMonthly", `${PLAN_NAMES.bookingOnly}, monthly`, PRODUCT_PRICES.booking.monthly));
     if (teamMembers > 0) {
       monthlyLines.push(line("teamMonthly", `Extra team member${teamMembers > 1 ? "s" : ""} (${TEAM_MEMBERS.textsEach} texts a month each)`, TEAM_MEMBERS.monthly, true, TEAM_MEMBERS.monthly, teamMembers));
     }
-    if (input.domain === "managed") {
-      monthlyLines.push(line("domain", ".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly, false));
-    }
+  }
+  if (withWebsite && input.domain === "managed") {
+    monthlyLines.push(line("domain", ".ca domain registered and looked after for you", EXTRAS.managedDomainMonthly, false));
   }
 
   const aiMinutes = codeApplied ? ai.baseMinutes + ai.bonusMinutes : ai.baseMinutes;
 
   if (wantsAI) {
-    // With a website the AI setup line is the difference to the combined setup total (BUNDLE_SETUP).
-    const aiSetup = !withWebsite ? ai.setupFee : plan === "website_basic" ? ai.setupWithBasic : ai.setupWithBooking;
+    // D-030: the AI product has its own setup ($1,500 + $500 phone bookings) in every mix.
+    const aiSetup = ai.setupFee;
     const aiMinLabel = codeApplied
       ? `${ai.baseMinutes} + ${ai.bonusMinutes} bonus min a month`
       : `${ai.baseMinutes} min a month`;
     dueNowLines.push(line("aiSetup", "Custom AI Receptionist: setup", aiSetup));
     if (aiBooking) dueNowLines.push(line("aiBookingSetup", `${AI_BOOKING.name}: setup`, AI_BOOKING.setupFee));
-    monthlyLines.push(
-      withWebsite
-        ? line("aiBundle", `Custom AI Receptionist (${aiMinLabel}, ${ai.bundleOffPercent}% off with a website)`, ai.bundleMonthly)
-        : line("aiAlone", `Custom AI Receptionist (${aiMinLabel})`, ai.regularMonthly),
-    );
+    monthlyLines.push(line("aiAlone", `Custom AI Receptionist (${aiMinLabel})`, ai.regularMonthly));
     if (aiBooking) monthlyLines.push(line("aiBookingMonthly", `${AI_BOOKING.name} (${AI_BOOKING.texts} texts a month)`, AI_BOOKING.monthly));
   }
 
@@ -832,9 +845,10 @@ export function computeQuote(input: QuoteInput): Quote {
   const yearRegular = round2(dueNowRegular + monthlyRegular * 12);
   const yearPayable = round2(dueNowPayable + monthlyPayable * 12);
   const textsMonthly =
-    (plan === "website" ? SMS_ALLOWANCE.included + teamMembers * SMS_ALLOWANCE.perMember : 0) + (aiBooking ? AI_BOOKING.texts : 0);
+    withBooking ? SMS_ALLOWANCE.included + teamMembers * SMS_ALLOWANCE.perMember : aiBooking ? AI_BOOKING.texts : 0;
   return {
     codeApplied,
+    bundle,
     promoCode: promo?.code ?? null,
     promoKind: promo?.kind ?? null,
     discountPercent: promo?.offPercent ?? 0,
@@ -909,21 +923,22 @@ export function renewalMonthly(quote: Pick<Quote, "allMonthlyLines">): number {
 export const INTERNAL_PLANS = {
   bookingOnly: {
     key: "booking_only",
-    name: "Booking only",
-    public: false,
-    note: "On request. Not on the website.",
-    setupRegular: 500,
-    monthlyRegular: 80,
-    setupMonthlyPromo: launchPrice(500, 50), // 250
-    monthlyMonthlyPromo: launchPrice(80, 50), // 40
-    /** CHRISTMAS50, paid today: $250 + $40 = $290. */
-    firstMonthPromo: round2(launchPrice(500, 50) + launchPrice(80, 50)),
-    setupLaunch: launchPrice(500, 60), // 200
-    monthlyLaunch: launchPrice(80, 60), // 32
-    /** CHRISTMAS60, paid today: $200 + 12 x $32 = $584. */
-    prepaidYear: round2(launchPrice(500, 60) + CHRISTMAS_PREPAID_MONTHS * launchPrice(80, 60)),
-    /** Year 2, paid up front (30% off): $56/mo. */
-    renewalMonthly: renewalPrice(80),
+    name: "Booking system",
+    // D-030/D-031: now a public, orderable product ($400 + $50/mo). Name kept for /leads and the call sheet.
+    public: true as boolean,
+    note: "Orderable on its own.",
+    setupRegular: BOOKING_SETUP,
+    monthlyRegular: BOOKING_MONTHLY,
+    setupMonthlyPromo: launchPrice(BOOKING_SETUP, 50), // 200
+    monthlyMonthlyPromo: launchPrice(BOOKING_MONTHLY, 50), // 25
+    /** CHRISTMAS50, paid today: $200 + $25 = $225. */
+    firstMonthPromo: round2(launchPrice(BOOKING_SETUP, 50) + launchPrice(BOOKING_MONTHLY, 50)),
+    setupLaunch: launchPrice(BOOKING_SETUP, 60), // 160
+    monthlyLaunch: launchPrice(BOOKING_MONTHLY, 60), // 20
+    /** CHRISTMAS60, paid today: $160 + 12 x $20 = $400. */
+    prepaidYear: round2(launchPrice(BOOKING_SETUP, 60) + CHRISTMAS_PREPAID_MONTHS * launchPrice(BOOKING_MONTHLY, 60)),
+    /** Year 2, paid up front (30% off): $35/mo. */
+    renewalMonthly: renewalPrice(BOOKING_MONTHLY),
     texts: SMS_ALLOWANCE.included,
     staffIncluded: TEAM_MEMBERS.included,
   },

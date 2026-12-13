@@ -14,6 +14,8 @@ import {
   AI_BOOKING,
   AI_RECEPTIONIST as AI,
   AI_TILE,
+  BOOKING_MONTHLY,
+  BOOKING_SETUP,
   CHRISTMAS_PREPAID_MONTHS,
   christmasCodeEnded,
   christmasPromoVisible,
@@ -174,6 +176,10 @@ function loadFromStorage(): { data: IntakeData; step: number } {
       data.plan = "website_basic";
       fromQuery = true;
     } else if (wanted === "booking") {
+      data.plan = "booking_only";
+      fromQuery = true;
+    } else if (wanted === "bundle") {
+      // Website + Booking, both ticked (D-030).
       data.plan = "website";
       fromQuery = true;
     }
@@ -817,7 +823,6 @@ function IncludedGuarantees() {
 }
 
 type TileId = "basic" | "booking" | "ai";
-const TILE_PLAN: Record<TileId, Plan> = { basic: "website_basic", booking: "website", ai: "ai_only" };
 
 function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: number; loading?: boolean }) {
   const c = useIntakeCopy();
@@ -825,31 +830,35 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
   const $ = c.$;
   const [customOpen, setCustomOpen] = useState(() => data.customRequest !== "");
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const site: "" | "website" | "website_basic" = data.plan === "website" || data.plan === "website_basic" ? data.plan : "";
-  const wantsWebsite = site !== "";
-  const wantsAI = data.plan === "ai_only" || (wantsWebsite && data.addons.includes("ai_receptionist"));
+  // D-030: three products ticked in any mix (at least one). Website, Booking system, AI Receptionist.
+  const hasW = data.plan === "website" || data.plan === "website_basic";
+  const hasB = data.plan === "website" || data.plan === "booking_only";
+  const wantsAI = data.plan === "ai_only" || (data.plan !== "" && data.addons.includes("ai_receptionist"));
+  const wantsWebsite = hasW || hasB;
   const priority = wantsWebsite && data.delivery === "priority";
-  const managedDomain = wantsWebsite && data.domain === "managed";
+  const managedDomain = hasW && data.domain === "managed";
   const promo = resolvePromoCode(data.promoCode, now);
   const offerOpen = christmasPromoVisible(now);
   const months = CHRISTMAS_PREPAID_MONTHS;
 
-  const set = (next: { site: "" | "website" | "website_basic"; ai: boolean }) => {
+  const set = (next: { w: boolean; b: boolean; ai: boolean }) => {
     const keep = data.addons.filter((a) => !["animated", "ai_receptionist", "ai_premium", AI_BOOKING.key].includes(a));
-    const addons = [
-      ...keep,
-      ...(next.site && next.ai ? ["ai_receptionist"] : []),
-    ];
-    const teamMembers = next.site === "website" ? data.teamMembers : 0;
-    if (next.site) patch({ plan: next.site, addons, teamMembers });
-    else if (next.ai) patch({ plan: "ai_only", addons, teamMembers: 0, delivery: "standard", domain: "subdomain", extraLanguageRequested: false, extraLanguageNote: "" });
+    // Plan from the ticks: Website + Booking = "website", Website = "website_basic", Booking = "booking_only", AI alone = "ai_only".
+    const plan: Plan | "" = next.w && next.b ? "website" : next.w ? "website_basic" : next.b ? "booking_only" : next.ai ? "ai_only" : "";
+    const addons = [...keep, ...(plan && plan !== "ai_only" && next.ai ? ["ai_receptionist"] : [])];
+    const teamMembers = next.b ? data.teamMembers : 0;
+    if (plan === "ai_only") patch({ plan, addons, teamMembers: 0, delivery: "standard", domain: "subdomain", extraLanguageRequested: false, extraLanguageNote: "" });
+    else if (plan) patch({ plan, addons, teamMembers, ...(next.w ? {} : { domain: "subdomain" as const }) });
     else patch({ plan: "", addons: [], teamMembers: 0 });
   };
   const pickTile = (id: TileId) => {
-    if (data.plan === TILE_PLAN[id]) return;
+    const next = { w: hasW, b: hasB, ai: wantsAI };
+    if (id === "basic") next.w = !next.w;
+    else if (id === "booking") next.b = !next.b;
+    else next.ai = !next.ai;
+    if (!next.w && !next.b && !next.ai) return; // at least one product stays ticked
     setDetailsOpen(false);
-    if (id === "ai") set({ site: "", ai: true });
-    else set({ site: TILE_PLAN[id] as "website" | "website_basic", ai: wantsWebsite && wantsAI });
+    set(next);
   };
 
   const mo = c.perMonth;
@@ -878,10 +887,8 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
         };
   };
 
-  const aiSetup = site === "website_basic" ? AI.setupWithBasic : AI.setupWithBooking;
   const team = data.teamMembers;
   const setTeam = (n: number) => patch({ teamMembers: clampTeamMembers(n) });
-  const addAiPrice = tilePrice(aiSetup, AI.bundleMonthly, true);
   const toggleCustom = () => {
     if (customOpen) patch({ customRequest: "" });
     setCustomOpen(!customOpen);
@@ -898,7 +905,7 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
   // Short names of the add-ons chosen, for the collapsed "Add-ons" summary (WEB-134 step 5).
   const extras: string[] = [
     ...(wantsAI ? [t.addAiShort] : []),
-    ...(site === "website" && team > 0 ? [t.teamShort(team)] : []),
+    ...(hasB && team > 0 ? [t.teamShort(team)] : []),
     ...(priority ? [t.priorityShort] : []),
     ...(managedDomain ? [t.domainShort] : []),
     ...(data.extraLanguageRequested ? [t.langShort] : []),
@@ -922,21 +929,21 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
             <p className="text-chrome mb-5 text-sm">{t.lead}</p>
 
             <div className="cfg-grid cfg-grid-3 cfg-grid-plans" role="group" aria-label={t.title}>
-              <ConfigTile id="basic" on={data.plan === "website_basic"} onClick={() => pickTile("basic")}
+              <ConfigTile id="basic" on={hasW} onClick={() => pickTile("basic")}
                 tag={t.tagBasic} name={t.websiteName} body={t.basicBody} points={t.basicPoints}
                 detailsTitle={c.info.basic.title} details={c.info.basic.items}
                 detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#website"
                 whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
                 barLabel={t.tileBarLabel(t.websiteName)}
                 {...tilePrice(PRICING.basicSetupRegular, PRICING.basicMonthlyRegular)} />
-              <ConfigTile id="booking" on={data.plan === "website"} onClick={() => pickTile("booking")}
+              <ConfigTile id="booking" on={hasB} onClick={() => pickTile("booking")}
                 tag={t.tagBooking} name={t.onlineBookingName} body={t.onlineBookingSub} points={t.bookingPoints}
                 detailsTitle={c.info.booking.title} details={c.info.booking.items}
                 detailsOpen={detailsOpen} onToggleDetails={toggleDetails} demoHref="/demos#booking"
                 whatsIncludedLabel={t.included} hideDetailsLabel={t.hideDetails} seeDemosLabel={t.seeDemos}
                 barLabel={t.tileBarLabel(t.onlineBookingName)}
-                {...tilePrice(PRICING.setupRegular, PRICING.monthlyRegular)} />
-              <ConfigTile id="ai" on={data.plan === "ai_only"} onClick={() => pickTile("ai")}
+                {...tilePrice(BOOKING_SETUP, BOOKING_MONTHLY)} />
+              <ConfigTile id="ai" on={wantsAI} onClick={() => pickTile("ai")}
                 tag={t.tagAlone} name={t.aiTileName} body={t.aiTileBody}
                 pointsTitle={t.aiSetupTitle} points={[...t.aiSetupItems, t.aiTileTexts(AI_TILE.texts)]}
                 detailsTitle={c.info.aiTile.title} details={c.info.aiTile.items}
@@ -956,22 +963,9 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
                     <span className="cfg-addons-fold-title">{t.addonsSummary(extras.join(", "))}</span>
                   </summary>
                   <div className="cfg-addons-body">
-                <label className={`cfg-check${wantsAI ? " is-on" : ""}`}>
-                  <input type="checkbox" checked={wantsAI} onChange={() => set({ site, ai: !wantsAI })} />
-                  <span className="cfg-check-text">
-                    <strong>{t.addAi}</strong>
-                    <span>{t.addAiBody(AI.bundleOffPercent)}</span>
-                    <span className="cfg-check-price">
-                      {addAiPrice.rows.map((row) => (
-                        <span key={row.label} className="nowrap">
-                          {row.label}: {row.was && <Was className="cfg-price-was">{row.was}</Was>} <strong>{row.now}</strong>
-                        </span>
-                      ))}
-                    </span>
-                  </span>
-                </label>
+                <p className="cfg-row-foot">{c.s4.aiLower}</p>
                 {aiCustomNote}
-                {site === "website" && (
+                {hasB && (
                   <div className="cfg-team">
                     <div>
                       <p className="cfg-team-title">{t.teamTitle}</p>
@@ -1301,6 +1295,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 
       {/* Quote */}
       <div className="pane p-4 mb-4">
+        {quote.bundle && <p className="intake-billing-mode is-prepaid" data-bundle="true">{c.s4.bundleLine}</p>}
         <p className={`intake-billing-mode${isPrepaid ? " is-prepaid" : ""}`} data-billing-mode={isPrepaid ? "prepaid_year" : "monthly"}>
           {isPrepaid ? t.billingModePrepaid(months) : t.billingModeMonthly}
         </p>

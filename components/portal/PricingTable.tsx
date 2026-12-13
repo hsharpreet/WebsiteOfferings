@@ -10,6 +10,9 @@ import { useOfferNow } from "@/components/portal/use-offer-now";
 import {
   AI_RECEPTIONIST as AI,
   AI_TILE,
+  BOOKING_MONTHLY,
+  BOOKING_SETUP,
+  BUNDLE_EXTRA_OFF_PERCENT,
   CANCEL,
   CHRISTMAS_ENDS_MS,
   CHRISTMAS_PREPAID_MONTHS,
@@ -24,6 +27,31 @@ import {
 } from "@/lib/pricing";
 
 const DATE_LOCALE: Record<Locale, string> = { en: "en-CA", fr: "fr-CA", es: "es-CA" };
+
+/** The "Website + Booking" example card (D-030): the 10% bundle, shown as an example, not a separate plan. */
+const bundleCopy: Record<
+  Locale,
+  { title: string; sub: (pct: number) => string; together: (setup: string, monthly: string, wasSetup: string, wasMonthly: string) => string; cta: string }
+> = {
+  en: {
+    title: "Website + Booking",
+    sub: (pct) => `Tick both and take an extra ${pct}% off, after any code.`,
+    together: (s, m, ws, wm) => `Together: ${s} setup and ${m}/mo, instead of ${ws} and ${wm}/mo.`,
+    cta: "Start with both",
+  },
+  fr: {
+    title: "Site Web + réservation",
+    sub: (pct) => `Choisissez les deux : ${pct} % de rabais de plus, après le code.`,
+    together: (s, m, ws, wm) => `Ensemble : ${s} de mise en place et ${m}/mois, au lieu de ${ws} et ${wm}/mois.`,
+    cta: "Commencer avec les deux",
+  },
+  es: {
+    title: "Sitio web + reservas",
+    sub: (pct) => `Elija ambos y obtenga un ${pct}% menos, después del código.`,
+    together: (s, m, ws, wm) => `Juntos: ${s} de configuración y ${m}/mes, en vez de ${ws} y ${wm}/mes.`,
+    cta: "Empezar con ambos",
+  },
+};
 
 type PlanKey = "basic" | "booking" | "ai";
 
@@ -88,7 +116,7 @@ export function PricingTable({
 
   const plans = [
     { key: "basic" as const, setup: PRICING.basicSetupRegular, monthly: PRICING.basicMonthlyRegular, href: "/request?plan=basic" },
-    { key: "booking" as const, setup: PRICING.setupRegular, monthly: PRICING.monthlyRegular, href: "/request?plan=booking" },
+    { key: "booking" as const, setup: BOOKING_SETUP, monthly: BOOKING_MONTHLY, href: "/request?plan=booking" },
     { key: "ai" as const, setup: AI_TILE.setup, monthly: AI_TILE.monthly, href: "/request?plan=ai" },
   ];
 
@@ -118,24 +146,32 @@ export function PricingTable({
             extraMinutes: packMinutesVal,
           };
 
-  const price = (regular: number, unit: string) =>
-    promoOn ? (
+  /** `extraOff` is the bundle percent: applied AFTER the code, rounded to the cent (800 -> 400 -> 360). */
+  const price = (regular: number, unit: string, extraOff = 0) => {
+    const b = (n: number) => (extraOff ? Math.round(n * (100 - extraOff)) / 100 : n);
+    return promoOn ? (
       <div className="pt-price-stack">
         <p className="pt-price" data-promo-code={PROMO_CODES.monthly}>
           <s className="pt-was"><span className="sr-only">{c.regularSr} </span>{$(regular)}{unit}</s>
-          <span className="pt-now">{$(launchPrice(regular, 50))}{unit}</span>
+          <span className="pt-now">{$(b(launchPrice(regular, 50)))}{unit}</span>
           <span className="pt-tag">{c.priceTagMonthly(PRICING.monthlyOffPercent)}</span>
         </p>
         <p className="pt-price pt-price-alt" data-promo-code={PROMO_CODES.prepaid}>
-          <span className="pt-now-alt">{$(launchPrice(regular, 60))}{unit}</span>
+          <span className="pt-now-alt">{$(b(launchPrice(regular, 60)))}{unit}</span>
           <span className="pt-tag">{c.priceTagPrepaid(PRICING.prepaidOffPercent)}</span>
         </p>
       </div>
     ) : (
       <p className="pt-price">
-        <span className="pt-now">{$(regular)}{unit}</span>
+        {extraOff > 0 && <s className="pt-was"><span className="sr-only">{c.regularSr} </span>{$(regular)}{unit}</s>}
+        <span className="pt-now">{$(b(regular))}{unit}</span>
       </p>
     );
+  };
+
+  const bundle = bundleCopy[lang];
+  const bundleSetupNow = PRICING.setupBundled;
+  const bundleMonthlyNow = PRICING.monthlyBundled;
 
   return (
     <section className="pt" aria-label={c.title}>
@@ -294,6 +330,24 @@ export function PricingTable({
           );
         })}
       </div>
+
+      {/* D-030: Website + Booking is not a plan of its own; this card is the 10% bundle example. */}
+      <article id="plan-bundle" className="pane pt-col pt-bundle" data-plan="bundle">
+        <div className="pt-head">
+          <h3 className="pt-name">{bundle.title}</h3>
+          <p className="pt-sub">{bundle.sub(BUNDLE_EXTRA_OFF_PERCENT)}</p>
+          <p className="pt-best">{bundle.together($(bundleSetupNow), $(bundleMonthlyNow), $(PRICING.setupRegular), $(PRICING.monthlyRegular))}</p>
+        </div>
+        <div className="pt-row">
+          <p className="pt-label">{c.rows.setup}</p>
+          {price(PRICING.setupRegular, "", BUNDLE_EXTRA_OFF_PERCENT)}
+        </div>
+        <div className="pt-row">
+          <p className="pt-label">{c.rows.monthly}</p>
+          {price(PRICING.monthlyRegular, c.perMonth, BUNDLE_EXTRA_OFF_PERCENT)}
+        </div>
+        <Link href="/request?plan=bundle" className="btn btn-primary w-full">{bundle.cta}</Link>
+      </article>
 
       <p className="pt-fine">
         {c.packsNote} {c.offerEnds(ends)} {c.yearTwo(RENEWAL.offPercent)}

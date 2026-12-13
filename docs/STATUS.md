@@ -1,5 +1,7 @@
 # Status
 
+**P3 pricing split (13 Dec, UNVERIFIED):** Website $400+$40, Booking $400+$50, AI $2,000+$450, extra staff $10/mo, code first then 10% for 2+ products. Code, order tick boxes and /pricing cards were edited but tsc/lint/vitest/build were NOT run (shell blocked). Next: run all four, fix stale tests listed in `docs/requests/2026-12-13-2030-p3-pricing-split-finish-claude.md`, create Stripe prices/coupon (`STRIPE_COUPON_BUNDLE10`). Notion sync skipped: tools unavailable in this unattended run.
+
 **Next step:** WEB-089 · step 4d: HQ sets `BOOKING_SAVE_ENABLED=true` on TEST and books, moves and cancels once (the spec says 0013 is applied). Before booking texts go on: apply 0015 (`docs/runbooks/apply-0015.md`). Owner picks D-031 (booking monthly: $35, $50, or keep $80) before any price change. WEB-147 spec stays in Backlog until Ready.
 
 **Run 146 (2026-12-13, unattended, Claude): P2 pricing split, partly done (D-030).** Website is $400 + $40/mo; `quoteProducts()` + `BOOKING_MONTHLY` ($80) + 10% bundle rule in `lib/pricing.ts`; one-line uppercase offer banner; teal 60% price on /pricing; "Providers we use" clause in /terms (EN/FR/ES, lawyer to review). **Left:** Website+Booking plan is still $1,000/$130 in `computeQuote`/Stripe; Start My Order product ticks; /pricing three product cards; Stripe prices for the new Website. Details in `docs/requests/2026-12-13-2000-p2-pricing-split-claude.md`. Checks: vitest 1271 pass, tsc, lint, build clean. Notion: Build Updates Log entry added.

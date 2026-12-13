@@ -24,7 +24,7 @@ async function christmasIsFull(): Promise<boolean> {
   }
 }
 
-const PLANS = new Set(["website", "website_basic", "ai_only"]);
+const PLANS = new Set(["website", "website_basic", "ai_only", "booking_only"]);
 const DELIVERIES = new Set(["standard", "priority"]);
 const DOMAINS = new Set(["subdomain", "own", "managed"]);
 /** The intake form's language buttons; "Other" arrives as the name they typed (letters only). */
@@ -159,6 +159,7 @@ export async function POST(req: NextRequest) {
     priceTeamMember: process.env.STRIPE_PRICE_TEAM_MEMBER || undefined,
     priceAiBooking: process.env.STRIPE_PRICE_AI_BOOKING || undefined,
     couponChristmas50: process.env.STRIPE_COUPON_CHRISTMAS50 || undefined,
+    couponBundle10: process.env.STRIPE_COUPON_BUNDLE10 || undefined,
     promoChristmas50: process.env.STRIPE_PROMO_CHRISTMAS50 || undefined,
     appUrl: base,
   };

@@ -76,7 +76,7 @@ const en: PricingTableCopy = {
   bestForLabel: "Best for:",
   plans: [
     { name: "Custom Website", sub: "Your business online. No booking.", bestFor: "trades, cleaners, photographers and shops with a few calls a day and no bookings. Busy phone? See the AI Receptionist.", cta: "Start with this plan" },
-    { name: "Custom Website + Booking", sub: "Clients book online and get text reminders.", bestFor: "nail salons, barbers, hairstylists and spas with many short appointments.", cta: "Start with this plan" },
+    { name: "Booking system", sub: "Clients book online and get text reminders. On its own or with a website.", bestFor: "nail salons, barbers, hairstylists and spas with many short appointments.", cta: "Start with this plan" },
     { name: "Custom AI Receptionist", sub: "Answers your calls on the hours you choose, books appointments and texts confirmations.", bestFor: "dentists, clinics, physio and specialty shops where clients call with questions.", cta: "Start with this plan" },
   ],
   rows: {
@@ -137,7 +137,7 @@ const fr: PricingTableCopy = {
   bestForLabel: "Idéal pour :",
   plans: [
     { name: "Site Web sur mesure", sub: "Votre entreprise en ligne. Sans réservation.", bestFor: "les gens de métier, le ménage, les photographes et les commerces qui reçoivent quelques appels par jour, sans réservations. Le téléphone sonne sans arrêt? Voyez la Réceptionniste IA.", cta: "Commencer avec ce forfait" },
-    { name: "Site Web sur mesure + réservation", sub: "Vos clients réservent en ligne et reçoivent des rappels par texto.", bestFor: "les salons d'ongles, barbiers, coiffeurs et spas qui ont beaucoup de rendez-vous courts.", cta: "Commencer avec ce forfait" },
+    { name: "Système de réservation", sub: "Vos clients réservent en ligne et reçoivent des rappels par texto. Seul ou avec un site.", bestFor: "les salons d'ongles, barbiers, coiffeurs et spas qui ont beaucoup de rendez-vous courts.", cta: "Commencer avec ce forfait" },
     { name: "Réceptionniste IA personnalisée", sub: "Répond à vos appels selon les heures que vous choisissez, prend les rendez-vous et envoie des textos de confirmation.", bestFor: "les dentistes, cliniques, physiothérapeutes et commerces spécialisés dont les clients appellent pour poser des questions.", cta: "Commencer avec ce forfait" },
   ],
   rows: {
@@ -198,7 +198,7 @@ const es: PricingTableCopy = {
   bestForLabel: "Ideal para:",
   plans: [
     { name: "Sitio web a medida", sub: "Su negocio en línea. Sin reservas.", bestFor: "oficios, limpieza, fotógrafos y tiendas con pocas llamadas al día y sin reservas. ¿Teléfono muy ocupado? Vea la Recepcionista IA.", cta: "Empezar con este plan" },
-    { name: "Sitio web a medida + reservas", sub: "Sus clientes reservan en línea y reciben recordatorios por mensaje.", bestFor: "salones de uñas, barberías, peluquerías y spas con muchas citas cortas.", cta: "Empezar con este plan" },
+    { name: "Sistema de reservas", sub: "Sus clientes reservan en línea y reciben recordatorios por mensaje. Solo o con un sitio.", bestFor: "salones de uñas, barberías, peluquerías y spas con muchas citas cortas.", cta: "Empezar con este plan" },
     { name: "Recepcionista IA personalizada", sub: "Atiende sus llamadas en el horario que usted elija, agenda citas y envía confirmaciones por mensaje.", bestFor: "dentistas, clínicas, fisioterapeutas y negocios especializados donde los clientes llaman con preguntas.", cta: "Empezar con este plan" },
   ],
   rows: {

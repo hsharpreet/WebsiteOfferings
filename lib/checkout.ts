@@ -77,6 +77,8 @@ export interface CheckoutConfig {
   priceAiBooking?: string;
   /** Stripe coupon ID for CHRISTMAS50 (50% off, repeating 12 months, applies_to discounted monthly plan products). */
   couponChristmas50?: string;
+  /** Stripe coupon ID for the 10% bundle (percent_off 10, forever, applies_to the recurring monthly products only). Needed when 2+ products are ordered. */
+  couponBundle10?: string;
   /** Optional Stripe Promotion Code ID (promo_...) pointing at the CHRISTMAS50 coupon; preferred over couponChristmas50 when set. */
   promoChristmas50?: string;
   appUrl: string;
@@ -169,6 +171,7 @@ export interface BuiltCheckout {
 /** The add-on names (as the sign-up record reads them) for what the quote actually priced. */
 const ADDON_OF_KEY: Partial<Record<AnyQuoteKey, string>> = {
   aiBundle: "ai_receptionist",
+  aiAlone: "ai_receptionist",
   aiBookingMonthly: "ai_booking",
 };
 
@@ -210,7 +213,8 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
   const expectedRecurring: ExpectedRecurringPrice[] = quote.allMonthlyLines.map((l) => ({
     priceId: recurringPrice(l.key, config),
     env: RECURRING[l.key]?.env ?? l.key,
-    unitAmount: cents(l.later / qty(l)),
+    // The fixed Stripe price is the LIST price per unit; the 10% bundle comes from the bundle coupon.
+    unitAmount: cents(l.regular / qty(l)),
   }));
   const recurring: Stripe.Checkout.SessionCreateParams.LineItem[] = quote.allMonthlyLines.map((l, i) => ({
     price: expectedRecurring[i].priceId,
@@ -237,6 +241,11 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
     } else {
       throw new Error("STRIPE_COUPON_CHRISTMAS50 is not set");
     }
+  }
+  if (quote.bundle) {
+    // D-030: extra 10% off the recurring items, on top of any code (Stripe applies discounts one after the other).
+    if (!config.couponBundle10) throw new Error("STRIPE_COUPON_BUNDLE10 is not set");
+    discounts = [...(discounts ?? []), { coupon: config.couponBundle10 }];
   }
   lineItems.push(...recurring);
   const firstMonthlyCharge = albertaDay(trialEnd ?? addMonthsUtc(now, 1));
