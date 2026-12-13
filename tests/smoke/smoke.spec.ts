@@ -42,7 +42,7 @@ for (const route of ROUTES) {
     if (route === "/pricing") {
       const main = page.locator("main");
       await expect(main.getByText("Custom Website", { exact: true }).first()).toBeVisible();
-      await expect(main.getByText("Custom Website + Booking", { exact: true }).first()).toBeVisible();
+      await expect(main.getByText("Booking system", { exact: true }).first()).toBeVisible();
 
       fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
       await page.screenshot({
