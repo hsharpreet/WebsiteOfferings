@@ -556,23 +556,23 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 0.22em;
 }
-.ah-offer-desktop {
+.ah-offer-line .ah-offer-desktop {
   display: none;
 }
-.ah-offer-phone {
-  display: inline;
-}
-.ah-offer-phone {
+.ah-offer-line .ah-offer-phone {
   display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 @media (min-width: 720px) {
   .ah-offer-line {
     font-size: 14px;
   }
-  .ah-offer-desktop {
+  .ah-offer-line .ah-offer-desktop {
     display: block;
   }
-  .ah-offer-phone {
+  .ah-offer-line .ah-offer-phone {
     display: none;
   }
 }
