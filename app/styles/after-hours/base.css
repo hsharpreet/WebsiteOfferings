@@ -72,12 +72,11 @@
 }
 .ah a {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  /* P17 (owner): no underlines on links or buttons; colour/weight carry the hover state, focus keeps its ring. */
+  text-decoration: none;
 }
 .ah a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration: none;
 }
 .ah :focus-visible {
   outline: 3px solid var(--ah-amber);
@@ -258,9 +257,10 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  font-size: 1.4375rem;
+  font-size: 1.65rem; /* P17: capitals, about 15% bigger */
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
   transform-origin: left center;
 }
@@ -274,11 +274,19 @@
   .ah-brand {
     gap: 7px;
     font-size: 1.1875rem;
+    letter-spacing: 0.03em;
   }
   .ah-top-row .ah-btn-small,
   .ah-top-row .ah-menu-btn {
     min-width: 0;
     padding-inline: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .ah-brand {
+    gap: 5px;
+    font-size: 1.0625rem;
+    letter-spacing: 0.02em;
   }
 }
 .ah-nav {
@@ -300,10 +308,8 @@
 .ah-nav-link[aria-expanded="true"],
 .ah-nav-link[data-current="true"],
 .ah-nav-link[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-color: var(--ah-amber);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.5em;
+  text-decoration: none;
+  color: var(--ah-amber);
 }
 .ah-caret {
   width: 7px;
@@ -469,14 +475,14 @@
   .ah-nav {
     display: flex;
     gap: clamp(14px, 2vw, 28px);
-    font-size: 0.9375rem;
+    font-size: 1.0625rem; /* P17: one step up from 0.9375rem */
     min-width: 0;
   }
   .ah-top-row {
     gap: 10px;
   }
   .ah-brand {
-    font-size: 1.25rem;
+    font-size: 1.4375rem;
     gap: 8px;
   }
   .ah-top-actions {
@@ -504,10 +510,10 @@
 @media (min-width: 1100px) {
   .ah-nav {
     gap: clamp(24px, 3.4vw, 56px);
-    font-size: inherit;
+    font-size: 1.1875rem; /* P17: two steps up from inherit (1rem) */
   }
   .ah-brand {
-    font-size: 1.4375rem;
+    font-size: 1.65rem;
     gap: 10px;
   }
   .ah-top-actions {
@@ -602,7 +608,7 @@
   padding: 8px 0 8px 16px;
   font-family: var(--ah-mono);
   /* D-030: always one line, a little bigger, capitals. Never wraps or scrolls sideways. */
-  font-size: 12.5px;
+  font-size: 14.5px; /* P17: two steps up (was 12.5px) */
   letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -621,7 +627,7 @@
 /* P6: the short phone line must fit on one line at 375 px; tighter type, still capitals. */
 @media (max-width: 479px) {
   .ah-offer-line {
-    font-size: 10px;
+    font-size: 12px; /* P17: was 10px; the short line still fits one line at 375 px */
     letter-spacing: 0;
     padding-left: 12px;
     border-left-width: 4px;
@@ -634,10 +640,8 @@
   text-decoration: none;
 }
 .ah-offer-line a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--ah-night);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.22em;
+  text-decoration: none; /* P17: no underlines; hover darkens the weight instead */
+  font-weight: 800;
 }
 .ah-offer-line .ah-offer-desktop {
   display: none;
@@ -648,15 +652,21 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-@media (min-width: 720px) {
+/* P17: the long line needs about 1100 px at the bigger size; below that the short line shows. */
+@media (min-width: 1100px) {
   .ah-offer-line {
-    font-size: 14px;
+    font-size: 15px;
   }
   .ah-offer-line .ah-offer-desktop {
     display: block;
   }
   .ah-offer-line .ah-offer-phone {
     display: none;
+  }
+}
+@media (min-width: 1600px) {
+  .ah-offer-line {
+    font-size: 17px;
   }
 }
 
@@ -699,9 +709,16 @@
 .ah-foot-note {
   max-width: 60ch;
 }
-.ah-foot-flag {
+/* P17: `.ah svg { display: block }` put the flag on its own line; the doubled class wins and keeps it inline. */
+.ah .ah-foot-flag.ah-foot-flag {
   display: inline-block;
   vertical-align: -2px;
+}
+.ah-foot-canada {
+  white-space: nowrap;
+}
+.ah-foot-email {
+  display: block;
 }
 @media (min-width: 820px) {
   .ah-foot-grid {

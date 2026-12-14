@@ -1,5 +1,9 @@
 # Status
 
+**Next step:** none open · P17 is in Review; eyeball the home page at 375/1280/1920 px on a preview, then deploy with the rest.
+
+**P17 (live polish round 3, 14 Dec, unattended, Claude):** bigger banner, BOOKFRONT capitals logo, bigger menu, no underlines anywhere in the portal skin, footer email without dot and a real-looking Canada flag inline with "Canadian business", full-width Custom AI Receptionist tile on Home, hero centred in the page container, scrollable booking phone in the hero, /demos booking tile now opens `/book/royal-fades` with a booking-page picture (the real slug has a hyphen). tsc, lint, 1,331 tests, build green; not deployed; no browser screenshots taken. Details: `docs/requests/2026-12-14-1640-p17-live-polish-round3-claude.md`.
+
 **P16 (Alberta → Canada, 14 Dec, unattended, Claude):** home title is now "Bookfront — Websites, booking and reminders for Canadian shops"; page descriptions and JSON-LD areaServed say Canada; Alberta kept for time zone, addresses, legal. Not deployed (needs deploy + Search Console re-index). tsc, lint, 1,327 tests, build green. Notion sync skipped: Notion tools not used this run (unattended, budget). Details: `docs/requests/2026-12-14-1425-p16-alberta-to-canada-claude.md`.
 
 **P15 (checkout bundle, 14 Dec, unattended, Claude):** Website + Booking now uses three bundled monthly Stripe prices (10% inside), so Stripe gets at most one discount (the Christmas code). `STRIPE_COUPON_BUNDLE10` is retired. **HQ must create the new prices (test + live), set the 3 env vars, and add the 3 bundle products to the CHRISTMAS50 coupon's `applies_to`** (exact list in the request Result). tsc, lint, 1,327 tests, build green; not deployed. Notion sync skipped: Notion tools not used this run (unattended, budget). Details: `docs/requests/2026-12-14-1330-p15-checkout-bundle-one-discount-claude.md`.

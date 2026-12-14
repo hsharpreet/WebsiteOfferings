@@ -29,3 +29,15 @@
 - [ ] 3. Home: AI Receptionist product tile (full width under the two tiles); hero centred at wide widths.
 - [ ] 4. Home phone demo → scrollable /book/royalfades screen.
 - [ ] 5. /demos Product 2: link to /book/royalfades and its picture from that page. Update tests; tsc, lint, vitest, build. Tick; `## Result`. No deploy.
+
+## Result
+All 5 steps done; tsc, lint (0 errors), vitest (1331 pass) and `npm run build` green. No deploy.
+- **Banner/logo/menu:** `app/styles/after-hours/base.css`. Banner 12.5→14.5 px (phone 10→12 px; long line from 1100 px at 15 px, 17 px from 1600; below 1100 the short line shows so it stays on one line). Logo is BOOKFRONT (CSS capitals, 0.04em spacing, 1.44→1.65 rem; smaller at ≤430 and ≤360 px). Menu 1 to 2 steps bigger.
+- **Underlines:** `.ah a` and hover now `text-decoration: none` site-wide in the portal skin (home, header, footer, buttons); nav hover/current turns amber; focus ring kept.
+- **Footer:** `PortalFooter.tsx`, `pages.ts` — email is its own mailto line, no dot; flag + "Canadian business" on one line (cause: `.ah svg {display:block}`); `CanadaFlag.tsx` redrawn with a proper maple leaf, 1:2:1.
+- **AI tile:** `HomeView.tsx`, `home.css`, `pages.ts` (EN/FR; ES block is English like the rest of it) — full-width tile under the two plans, name, CHRISTMAS50 price, 4 points, "See the AI Receptionist" → /ai-receptionist, sample call inside.
+- **Hero:** window no longer runs off the screen edge; right inset matches the page container (checked in CSS only, no browser screenshot).
+- **Phone:** new `PhoneBookingDemo.tsx` — phone frame with a scrollable stacked booking page (services, times, confirm), EN/FR/ES, link "Try the booking demo" → /book/royal-fades. No autoplay, so reduced motion is fine.
+- **/demos:** booking tile → `/book/royal-fades`, picture `public/portal/book-royal-fades.svg`. Tests updated; new `lib/p17-polish-round3.test.ts`.
+
+**Choices / left:** the real route is `/book/royal-fades` (hyphen), not `royalfades`. The tile picture is a drawn illustration of the booking page, not a real screenshot (no browser was available); swap in a screenshot later if wanted. Underlines are also gone from in-text links on other portal pages. Please eyeball 375/1280/1920 px on the preview before going live.

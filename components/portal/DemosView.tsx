@@ -31,11 +31,12 @@ const EXAMPLES = {
     frHref: "/s/paws-pantry-fr",
   },
   booking: {
-    // P12: the booking-only example is Royal Fades (demo data, Bookfront's own phone number).
-    href: "/s/royal-fades",
+    // P17: the booking-system example is the booking page itself (/book/royal-fades), pictured by that page,
+    // not the Royal Fades website (/s/royal-fades), which is a Custom Website + Booking example.
+    href: "/book/royal-fades",
     name: "Royal Fades Barbershop",
     location: "Calgary, AB",
-    art: "/portal/barber.jpg",
+    art: "/portal/book-royal-fades.svg",
     badgeClass: "portal-demo-badge portal-demo-badge-teal",
     frHref: undefined as string | undefined,
   },

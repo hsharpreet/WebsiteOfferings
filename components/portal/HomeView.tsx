@@ -8,6 +8,7 @@ import { Peeker } from "@/components/after-hours/Peeker";
 import { TextsReplay } from "@/components/after-hours/TextsReplay";
 import type { HomeTextsLayout } from "@/lib/site/home-layout";
 import { AddonIcon } from "@/components/portal/AddonIcon";
+import { PhoneBookingDemo } from "@/components/portal/PhoneBookingDemo";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { useOfferNow } from "@/components/portal/use-offer-now";
 import { useLocale, usePagesCopy } from "@/lib/i18n/context";
@@ -15,13 +16,13 @@ import { pricingTableCopy } from "@/lib/i18n/pricing-table";
 import type { Locale } from "@/lib/i18n/types";
 import {
   AI_RECEPTIONIST,
-  AI_TILE,
   CHRISTMAS_ENDS_MS,
   christmasPromoVisible,
   launchPrice,
   longDate,
   PRICING,
   PROMO_CODES,
+  quoteProducts,
 } from "@/lib/pricing";
 
 const DATE_LOCALE: Record<Locale, string> = { en: "en-CA", fr: "fr-CA", es: "es-CA" };
@@ -48,6 +49,8 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
     launchPrice(PRICING.basicSetupRegular, 60) + PRICING.promoMonths * launchPrice(PRICING.basicMonthlyRegular, 60);
   const withCode = pricingTableCopy[locale].withCode;
   const ends = longDate(new Date(CHRISTMAS_ENDS_MS - 1), DATE_LOCALE[locale]);
+
+  const ai = quoteProducts(["ai"], promoOn ? PRICING.monthlyOffPercent : 0).lines[0];
 
   const plans = [
     {
@@ -105,14 +108,7 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
               <HeroDog />
             </Link>
           </div>
-          <Link
-            className="ah-phone-mock"
-            href="/s/paws-pantry"
-            aria-label={a.demoCaption("Paws & Pantry")}
-            data-testid="hero-phone"
-          >
-            <span className="ah-phone-screen" aria-hidden="true" style={{ backgroundImage: "url(/portal/paws-pantry.svg)" }} />
-          </Link>
+          <PhoneBookingDemo />
           <div className="ah-sill" />
           <div className="ah-spill" />
           <figcaption className="ah-soft ah-small">{a.demoCaption("Paws & Pantry")}</figcaption>
@@ -170,28 +166,53 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
                 </Link>
               </article>
             ))}
-          </div>
 
-          <div className="ah-ai-band" data-reveal>
-            <div className="ah-slip">
-              <p className="ah-soft ah-small">{a.sampleCall}</p>
-              <ol>
-                <li className="ah-turn ah-turn-ai">
-                  <b>AI</b>
-                  <span>{a.sampleAi}</span>
-                </li>
-                <li className="ah-turn ah-turn-caller">
-                  <b>Caller</b>
-                  <span>{a.sampleCaller}</span>
-                </li>
-              </ol>
-            </div>
-            <p className="ah-lead ah-ai-lead">
-              {a.aiLead(AI_RECEPTIONIST.simultaneousCalls, p.price(AI_TILE.setup), p.price(AI_TILE.monthly))}
-            </p>
-            <Link href="/ai-receptionist" className="ah-btn ah-btn-line">
-              {a.meetIt}
-            </Link>
+            {/* P17: the AI Receptionist is a product tile like the two above, full width; the sample call is inside it. */}
+            <article className="ah-plan ah-plan-wide" data-reveal data-testid="home-ai-tile">
+              <div className="ah-plan-col">
+                <h3>{a.aiName}</h3>
+                <p className="ah-bigprice" data-promo-code={promoOn ? PROMO_CODES.monthly : undefined}>
+                  <b>
+                    {promoOn && (
+                      <s className="ah-was">
+                        {p.price(ai.monthlyRegular)}
+                        {p.perMonth}
+                      </s>
+                    )}
+                    {p.price(ai.monthlyPayable)}
+                    {p.perMonth}
+                  </b>
+                  <span className="ah-soft">
+                    {promoOn && <s>{p.price(ai.setupRegular)}</s>}{" "}
+                    {a.setupOnce(p.price(ai.setupPayable))}
+                  </span>
+                  {promoOn && <span className="ah-code-tag">{withCode(PROMO_CODES.monthly)}</span>}
+                </p>
+              </div>
+              <div className="ah-plan-col">
+                <ul className="ah-list">
+                  {a.aiItems(AI_RECEPTIONIST.simultaneousCalls).map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <Link href="/ai-receptionist" className="ah-btn ah-btn-line">
+                  {a.aiChoose}
+                </Link>
+              </div>
+              <div className="ah-slip ah-plan-col">
+                <p className="ah-soft ah-small">{a.sampleCall}</p>
+                <ol>
+                  <li className="ah-turn ah-turn-ai">
+                    <b>AI</b>
+                    <span>{a.sampleAi}</span>
+                  </li>
+                  <li className="ah-turn ah-turn-caller">
+                    <b>Caller</b>
+                    <span>{a.sampleCaller}</span>
+                  </li>
+                </ol>
+              </div>
+            </article>
           </div>
 
           <div className="ah-plans-foot">

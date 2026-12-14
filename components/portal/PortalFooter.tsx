@@ -23,8 +23,14 @@ export function PortalFooter() {
         <div className="ah-foot-grid">
           <div>
             <p>{p.footer.operatedBy}</p>
+            <p className="ah-foot-email">
+              <a href="mailto:hello@bookfront.ca">hello@bookfront.ca</a>
+            </p>
             <p>
-              <CanadaFlag className="ah-foot-flag" /> {t.footerCanada} · {t.rights}
+              <span className="ah-foot-canada">
+                <CanadaFlag className="ah-foot-flag" /> {t.footerCanada}
+              </span>{" "}
+              · {t.rights}
             </p>
           </div>
           <nav aria-label="Footer">

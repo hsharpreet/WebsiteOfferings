@@ -75,7 +75,7 @@ describe("DemosView product layout (P10)", () => {
 
     expect(website.querySelector('a.portal-demo-tile[href="/s/paws-pantry"]')).toBeTruthy();
     expect(website.querySelector('a[href="/s/paws-pantry-fr"]')).toBeTruthy();
-    expect(booking.querySelector('a.portal-demo-tile[href="/s/royal-fades"]')).toBeTruthy();
+    expect(booking.querySelector('a.portal-demo-tile[href="/book/royal-fades"]')).toBeTruthy();
     expect(container.querySelector('a[href*="northside-fades"]')).toBeNull();
     expect(combo.querySelector('a.portal-demo-tile[href="/s/stillwater"]')).toBeTruthy();
     expect(animated.querySelectorAll("a.portal-demo-tile").length).toBe(portalCopy.en.demos.length);
@@ -89,7 +89,7 @@ describe("DemosView product layout (P10)", () => {
 
   it("P12: the booking example is Royal Fades as a demo with no real phone number", async () => {
     await renderDemos("en");
-    expect(container.querySelector('a[href="/s/royal-fades"]')).toBeTruthy();
+    expect(container.querySelector('a[href="/book/royal-fades"]')).toBeTruthy();
     expect(container.innerHTML).not.toContain("524-0786");
     const site = await getSite("royal-fades");
     expect(site?.isDemo).toBe(true);

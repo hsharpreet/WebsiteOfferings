@@ -30,7 +30,7 @@ describe("P12 owner review round 2", () => {
     expect(css).toMatch(/\.ah-phone-mock\s*\{\s*display: none;/);
     expect(css).toContain("@media (min-width: 720px)");
     expect(css).toContain("prefers-reduced-motion: reduce");
-    expect(read("components", "portal", "HomeView.tsx")).toContain('data-testid="hero-phone"');
+    expect(read("components", "portal", "PhoneBookingDemo.tsx")).toContain('data-testid="hero-phone"');
   });
 
   it("step 3: three short keyword ticks per plan in every language, matching the allowances", () => {
@@ -56,7 +56,8 @@ describe("P12 owner review round 2", () => {
     expect(royalFades.content.contact.phone).toBe("(403) 713-1007");
     expect(read("lib", "clients", "royal-fades.ts")).not.toContain("524-0786");
     const demos = read("components", "portal", "DemosView.tsx");
-    expect(demos).toContain('href: "/s/royal-fades"');
+    expect(demos).toContain('href: "/book/royal-fades"'); // P17: the booking-system tile opens the booking page
+    expect(demos).toContain("/portal/book-royal-fades.svg");
     expect(demos).not.toContain("northside-fades");
     expect(fs.existsSync(path.join(ROOT, "lib", "demo", "northside-fades.ts"))).toBe(true);
   });

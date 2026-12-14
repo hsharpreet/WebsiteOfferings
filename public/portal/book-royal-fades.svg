@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Royal Fades booking page: pick a service, pick a time, confirm">
+  <rect width="800" height="520" fill="#222a2f"/>
+  <rect x="40" y="30" width="720" height="60" rx="6" fill="#f6f1e8"/>
+  <text x="64" y="68" font-family="Arial, sans-serif" font-size="26" font-weight="800" fill="#222a2f">Royal Fades</text>
+  <rect x="40" y="96" width="720" height="4" fill="#f0a202"/>
+  <text x="40" y="140" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6f1e8">1  Pick a service</text>
+  <rect x="40" y="152" width="170" height="86" rx="8" fill="#f6f1e8" stroke="#f0a202" stroke-width="4"/>
+  <text x="56" y="188" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="#222a2f">Haircut</text>
+  <text x="56" y="216" font-family="Arial, sans-serif" font-size="16" fill="#5b6368">30 min  $35</text>
+  <rect x="226" y="152" width="170" height="86" rx="8" fill="#f6f1e8"/>
+  <text x="242" y="188" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="#222a2f">Beard trim</text>
+  <text x="242" y="216" font-family="Arial, sans-serif" font-size="16" fill="#5b6368">20 min  $20</text>
+  <rect x="412" y="152" width="170" height="86" rx="8" fill="#f6f1e8"/>
+  <text x="428" y="188" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="#222a2f">Cut + beard</text>
+  <text x="428" y="216" font-family="Arial, sans-serif" font-size="16" fill="#5b6368">45 min  $50</text>
+  <rect x="598" y="152" width="162" height="86" rx="8" fill="#f6f1e8"/>
+  <text x="614" y="188" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="#222a2f">Kids cut</text>
+  <text x="614" y="216" font-family="Arial, sans-serif" font-size="16" fill="#5b6368">30 min  $25</text>
+  <text x="40" y="288" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6f1e8">2  Pick a time</text>
+  <g font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle">
+    <rect x="40" y="304" width="108" height="52" rx="8" fill="#f6f1e8"/><text x="94" y="338" fill="#222a2f">9:00</text>
+    <rect x="160" y="304" width="108" height="52" rx="8" fill="#f6f1e8"/><text x="214" y="338" fill="#222a2f">9:30</text>
+    <rect x="280" y="304" width="108" height="52" rx="8" fill="#f0a202"/><text x="334" y="338" fill="#222a2f">10:30</text>
+    <rect x="400" y="304" width="108" height="52" rx="8" fill="#f6f1e8"/><text x="454" y="338" fill="#222a2f">11:00</text>
+    <rect x="520" y="304" width="108" height="52" rx="8" fill="#f6f1e8"/><text x="574" y="338" fill="#222a2f">1:30</text>
+    <rect x="640" y="304" width="120" height="52" rx="8" fill="#f6f1e8"/><text x="700" y="338" fill="#222a2f">2:00</text>
+  </g>
+  <text x="40" y="408" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#f6f1e8">3  Your details</text>
+  <rect x="40" y="420" width="350" height="44" rx="6" fill="#f6f1e8"/>
+  <rect x="410" y="420" width="350" height="44" rx="6" fill="#f6f1e8"/>
+  <rect x="40" y="474" width="720" height="34" rx="6" fill="#f0a202"/>
+  <text x="400" y="498" font-family="Arial, sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#222a2f">Confirm booking</text>
+</svg>
