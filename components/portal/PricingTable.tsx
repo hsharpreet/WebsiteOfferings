@@ -305,8 +305,7 @@ export function PricingTable({
                       aria-controls={panelId}
                       onClick={() => togglePlan(plan.key)}
                     >
-                      <span>{isOpen ? c.hideDetails : c.seeEverything}</span>
-                      <span className="pt-more-chev" aria-hidden>▾</span>
+                      {isOpen ? c.hideDetails : c.seeEverything}
                     </button>
                     {isOpen && (
                       <div id={panelId} className="pt-more-panel">

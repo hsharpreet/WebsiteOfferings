@@ -7412,27 +7412,21 @@ body:has(.consent) .home-mobilebar { display: none; }
 .pt-key-check { flex: none; color: var(--deal); font-weight: 800; line-height: 1.4; }
 .pt-more { display: grid; gap: 0.55rem; }
 .pt-more-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  width: 100%;
-  padding: 0.48rem 0.72rem;
-  border: 1px solid var(--frost-edge);
-  border-radius: 10px;
-  background: var(--surface-subtle);
-  color: var(--ice);
+  justify-self: start;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   text-align: left;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
 }
-.pt-more-toggle:hover { border-color: var(--accent); background: var(--accent-soft); }
-.pt-more-toggle:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.pt-more-chev { display: inline-block; transition: transform 160ms ease; color: var(--chrome); }
-.pt-more-toggle.is-open .pt-more-chev { transform: rotate(180deg); }
+.pt-more-toggle:hover { text-decoration-thickness: 2px; }
+.pt-more-toggle:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
 .pt-more-panel { display: grid; gap: 0.5rem; padding: 0.55rem 0.7rem; border: 1px solid var(--frost-edge); border-radius: 12px; background: var(--surface-subtle); }
 .pt-row-compact { padding-top: 0.45rem; }
 .pt-row-compact:first-child { padding-top: 0; border-top: 0; }
@@ -7442,7 +7436,7 @@ body:has(.consent) .home-mobilebar { display: none; }
 .pt-details-back-wrap { margin: 0.75rem 0 0; }
 .pt-details-bottom-back { margin: 0 0 1rem; }
 @media (prefers-reduced-motion: reduce) {
-  .pt-more-toggle, .pt-more-chev { transition: none !important; }
+  .pt-more-toggle { transition: none !important; }
 }
 .pt-fine { margin: 0; color: var(--chrome); font-size: 0.84rem; line-height: 1.5; }
 .pt-lock { display: grid; gap: 0.2rem; padding: 0.9rem 1.1rem; border: 1px solid var(--deal-edge); border-radius: 16px; background: var(--deal-bg); color: var(--ice); font-size: 0.9rem; line-height: 1.5; }

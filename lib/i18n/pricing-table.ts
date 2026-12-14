@@ -118,13 +118,13 @@ const en: PricingTableCopy = {
   customBody: "Need something else? Premium AI voice, custom agents, animations, a hero video… Tell us and we'll quote it.",
   contact: "Contact us",
   callUs: "Talk to us:",
-  seeEverything: "See everything included",
+  seeEverything: "Details",
   keywords: {
     basic: ["Custom design", "Hosting & security", "1 edit a month"],
     booking: ["Online booking", "Text reminders", "500 texts/mo"],
     ai: ["Answers calls", "Books & moves", "500 texts/mo"],
   },
-  hideDetails: "Hide full details",
+  hideDetails: "Hide details",
   includedExtraLabel: "Also included",
 };
 
@@ -185,7 +185,7 @@ const fr: PricingTableCopy = {
   customBody: "Besoin d'autre chose? Voix IA Premium, agents sur mesure, animations, vidéo d'accueil… Dites-le-nous et nous vous ferons un prix.",
   contact: "Nous joindre",
   callUs: "Parlez-nous au :",
-  seeEverything: "Voir tout ce qui est inclus",
+  seeEverything: "Détails",
   keywords: {
     basic: ["Design sur mesure", "Hébergement et sécurité", "1 modification par mois"],
     booking: ["Réservation en ligne", "Rappels par texto", "500 textos/mois"],
@@ -252,7 +252,7 @@ const es: PricingTableCopy = {
   customBody: "¿Necesita algo más? Voz IA Premium, agentes a medida, animaciones, video de portada… Cuéntenos y le daremos un precio.",
   contact: "Contáctenos",
   callUs: "Hable con nosotros al:",
-  seeEverything: "Ver todo lo incluido",
+  seeEverything: "Detalles",
   keywords: {
     basic: ["Diseño a medida", "Alojamiento y seguridad", "1 cambio al mes"],
     booking: ["Reservas en línea", "Recordatorios por texto", "500 textos/mes"],

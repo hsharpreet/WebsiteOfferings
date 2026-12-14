@@ -139,22 +139,21 @@
   color: var(--ah-amber);
 }
 .ah .pt-more-toggle {
-  background: var(--ah-night-3);
-  border: 1px solid var(--ah-rule-night);
-  border-radius: 3px;
-  color: var(--ah-paper);
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  color: var(--ah-amber);
+  font-weight: 400;
+  text-decoration: underline;
 }
 .ah .pt-more-toggle:hover {
-  border-color: var(--ah-amber);
-  background: var(--ah-night-3);
+  background: none;
+  color: var(--ah-amber);
 }
 .ah .pt-more-panel {
   background: var(--ah-night-3);
   border-color: var(--ah-rule-night);
   border-radius: 3px;
-}
-.ah .pt-more-chev {
-  color: var(--ah-on-night-soft);
 }
 .ah .pt-fine {
   color: var(--ah-on-night-soft);
