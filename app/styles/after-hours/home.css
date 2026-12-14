@@ -559,7 +559,7 @@
     padding: 7px;
     border-radius: 8px;
     background: #fff;
-    border-left: 3px solid #e0b13a;
+    border: 1px solid #ecd493;
   }
   .ah-ph-list li span {
     display: grid;
