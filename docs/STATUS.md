@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** none — M1c flyers are in Review. Look at the Christmas letter, half-page and card in `media/print/` (footer now Canada; bundle line says Website + Booking together). Hold until the pricing release is live. M2c ads stay in Review (WEB-077 spend limit still waits).
+**Next step:** Meta lead ad: owner accepts lead form terms, then HQ builds campaign ($10/day x 7, $70 cap) from media/ads/2026-12-meta-lead (M2c fixed). Small open items: phone covers dog bowl at 1280 px; ES strings for 14 Dec UI.
+
+**14 Dec 2026 (HQ summary):** Live on bookfront.ca: new prices + Stripe live (bundle prices, coupon V2), Alberta→Canada SEO, P17–P23 polish (menu, AI tile, one AI price, Details link, Christmas tree scene, one-line pill), Royal Fades booking demo redesign. 23 call follow-up emails sent (docs/outreach/2026-12-14-call-followup-email.md; Glenmeadow bounced both spellings). Payment research: stay on Stripe, revisit ~Mar 2027.
 
 **M1c (flyer tweaks, 15 Dec, unattended, Grok):** all 6 print files re-rendered. Footer is "bookfront.ca · Canada". Christmas bundle line is "Website + Booking together: $360 setup + $40.50/mo with CHRISTMAS50". No page overflow. Sizes and QR checked. Lint, typecheck, 1,344 tests green. Not a site change. Notion sync skipped: Notion tools were not available. Details: `docs/requests/2026-12-15-0900-m1c-flyer-tweaks.md`.
 
