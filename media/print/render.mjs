@@ -97,7 +97,7 @@ body.card.promo .qr{width:76px;height:76px}
 `;
 
 const phone = `<div class="phone"><img src="${SHOT}"></div>`;
-const contact = `<div class="contact">403-713-1007<br>hello@bookfront.ca<br>bookfront.ca <i>&middot; Alberta</i></div>`;
+const contact = `<div class="contact">403-713-1007<br>hello@bookfront.ca<br>bookfront.ca <i>&middot; Canada</i></div>`;
 const benefits = `<ul>
   <li>We build and publish your site for you. Nothing to learn.</li>
   <li>Clients book online, with text confirmations and reminders.</li>
@@ -114,7 +114,7 @@ const xmasProds = `<div class="prods">
   <div class="prod"><h3>AI Receptionist</h3><div class="was"><s>$2,000</s></div><div class="pr">$1,000 <small>setup</small></div><div class="mo"><s>$450</s> $225/mo</div><div class="d">Answers your phone during the hours you choose and books appointments.</div></div>
 </div>`;
 const xmasNote = `<div class="note">with CHRISTMAS50, first 12 months, until Dec 31</div>`;
-const xmasBoth = `<div class="deal">Both together: <b>$360 setup + $40.50/mo</b> with CHRISTMAS50</div>`;
+const xmasBoth = `<div class="deal">Website + Booking together: <b>$360 setup + $40.50/mo</b> with CHRISTMAS50</div>`;
 
 function page(kind, xmas) {
   let body;

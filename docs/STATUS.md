@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** none — M2c ad images are in Review. HQ to look at the six PNGs in `media/ads/2026-12-meta-lead/` before the ad runs. Instagram and spend still wait (WEB-077 limit). M1b christmas flyers stay on hold until the pricing release is live.
+**Next step:** none — M1c flyers are in Review. Look at the Christmas letter, half-page and card in `media/print/` (footer now Canada; bundle line says Website + Booking together). Hold until the pricing release is live. M2c ads stay in Review (WEB-077 spend limit still waits).
+
+**M1c (flyer tweaks, 15 Dec, unattended, Grok):** all 6 print files re-rendered. Footer is "bookfront.ca · Canada". Christmas bundle line is "Website + Booking together: $360 setup + $40.50/mo with CHRISTMAS50". No page overflow. Sizes and QR checked. Lint, typecheck, 1,344 tests green. Not a site change. Notion sync skipped: Notion tools were not available. Details: `docs/requests/2026-12-15-0900-m1c-flyer-tweaks.md`.
 
 **M2c (ad claim fix, 14 Dec, unattended, Grok):** all 6 Meta lead PNGs now say "CHRISTMAS50: 50% off until Dec 31" and "bookfront.ca · Canada". The free-mock-up line and "Alberta" are gone. Sizes and the 1920 safe zone checked. Square pill is 22px so the line stays one line. Not posted. Notion sync skipped: Notion tools were not available. Details: `docs/requests/2026-12-14-1905-m2c-ad-claim-fix.md`.
 
