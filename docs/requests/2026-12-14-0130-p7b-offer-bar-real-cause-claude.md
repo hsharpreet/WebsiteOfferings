@@ -6,4 +6,10 @@
 - Files: Read / Grep / Edit only. Shell: only `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build`.
 
 ## Steps
-- [ ] 1. In app/styles/after-hours/base.css make the offer bar win: `.ah .ah-offer-line, .ah-offer .ah-offer-line { max-width: none; text-wrap: nowrap; white-space: nowrap; }` (and the same `text-wrap: nowrap` on `.ah-offer-line a`). Add/extend the CSS unit test (tests/unit/r114-polish.test.ts) to assert max-width none + nowrap. Run tsc, lint, vitest, build. Tick; `## Result`. No deploy. Keep it small.
+- [x] 1. In app/styles/after-hours/base.css make the offer bar win: `.ah .ah-offer-line, .ah-offer .ah-offer-line { max-width: none; text-wrap: nowrap; white-space: nowrap; }` (and the same `text-wrap: nowrap` on `.ah-offer-line a`). Add/extend the CSS unit test (tests/unit/r114-polish.test.ts) to assert max-width none + nowrap. Run tsc, lint, vitest, build. Tick; `## Result`. No deploy. Keep it small.
+
+## Result
+- Changed: `app/styles/after-hours/base.css` (new `.ah .ah-offer-line, .ah-offer .ah-offer-line { max-width: none; text-wrap: nowrap; white-space: nowrap }` plus `text-wrap: nowrap` on the link, both beating `.ah p` on specificity); `tests/unit/r114-polish.test.ts` (new P7b test).
+- Checked: tsc, lint, 1,303 vitest tests, and build all green. Not eyeballed in a browser; not deployed.
+- Left: deploy, then HQ to confirm one line at 768–1920 px.
+- Notion sync skipped: no approval surface for further tool use in this run.

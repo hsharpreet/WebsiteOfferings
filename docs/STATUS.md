@@ -1,5 +1,7 @@
 # Status
 
+**P7b offer bar (14 Dec, unattended, Claude):** Fixed the real cause of the desktop wrap: `.ah p { max-width: 62ch; text-wrap: pretty }` beat `.ah-offer-line`. Added a higher-specificity rule (max-width none, text-wrap/white-space nowrap) in `base.css` plus a test. tsc, lint, 1,303 tests, build green. Not deployed; HQ to check 768–1920 px. Notion sync skipped: unattended run, no approval surface for further tools.
+
 **P9 (13 Dec, VERIFIED: tsc, lint, 1,302 tests, build green; not deployed, not eyeballed at 380 px):** /pricing shows CHRISTMAS50 prices only (struck regular, green price, "with CHRISTMAS50"; Website + Booking shows the build and 10% bundle); no 60% on /pricing. Home: "from $20/mo" above the hero button, plan cards struck regular → CHRISTMAS50 price with the code, Year 2/Google chip and Stillwater section removed. Order page: intro says CHRISTMAS50 applied, applied box green, Year 2 line off the tiles. Detail in `docs/requests/2026-12-13-2335-p9-pricing-page-and-home-claude.md`.
 
 **P7 offer bar (13 Dec, unattended, Claude):** Fixed the CSS specificity bug so phones show only the short offer line (one line, nowrap + ellipsis) and desktop only the long one. Files: `app/styles/after-hours/base.css`, `tests/unit/r114-polish.test.ts`. tsc, lint, 1,285 tests and build green. HQ to eyeball at 375 px after deploy. Notion sync skipped: Notion tools not loaded in this run.

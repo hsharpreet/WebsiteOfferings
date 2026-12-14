@@ -535,6 +535,15 @@
   overflow: hidden;
   margin: 0;
 }
+/* P7b: `.ah p { max-width: 62ch; text-wrap: pretty }` (0,1,1) beat the rule above and wrapped the bar on desktop. */
+.ah .ah-offer-line, .ah-offer .ah-offer-line {
+  max-width: none;
+  text-wrap: nowrap;
+  white-space: nowrap;
+}
+.ah .ah-offer-line a, .ah-offer .ah-offer-line a {
+  text-wrap: nowrap;
+}
 /* P6: the short phone line must fit on one line at 375 px; tighter type, still capitals. */
 @media (max-width: 479px) {
   .ah-offer-line {

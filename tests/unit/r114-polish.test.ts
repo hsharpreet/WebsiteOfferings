@@ -45,6 +45,14 @@ describe("r114: sticky header and amber offer line", () => {
     expect(base).not.toMatch(/(^|\n)\.ah-offer-(desktop|phone)\s*\{/);
   });
 
+  it("P7b: the offer line beats `.ah p` (max-width none, no text-wrap) so it never wraps on desktop", () => {
+    const r = rule(base, ".ah .ah-offer-line, .ah-offer .ah-offer-line");
+    expect(r).toMatch(/max-width:\s*none/);
+    expect(r).toMatch(/text-wrap:\s*nowrap/);
+    expect(r).toMatch(/white-space:\s*nowrap/);
+    expect(rule(base, ".ah .ah-offer-line a, .ah-offer .ah-offer-line a")).toMatch(/text-wrap:\s*nowrap/);
+  });
+
   it("the dark button on the amber band keeps light text (link colour no longer wins)", () => {
     expect(rule(base, ".ah a.ah-btn-night")).toMatch(/color:\s*var\(--ah-paper\)/);
   });
