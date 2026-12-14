@@ -113,13 +113,15 @@ const en = {
     after: {
       heroTitleA: "Bookings",
       heroTitleB: "while you sleep.",
-      heroLead: "Web design for local shops: custom websites, with online booking if you want it.",
+      heroLead: "Custom websites, online booking and an AI receptionist that answers your phone.",
       sign: "Closed",
       signOpen: "Open",
       fromSetup: (setup: string, monthly: string) => `From ${setup} setup + ${monthly}/mo`,
       cadNote: "CAD, before GST",
       heroCta: "Build your website",
+      heroCtaAi: "Get an AI receptionist",
       demoCaption: (name: string) => `Demo shop: ${name}.`,
+      demoCaptionBoth: (laptop: string, phone: string) => `Demo shops: ${laptop} on the laptop, ${phone} on the phone.`,
       plansTitle: "Pick your window.",
       ourPick: "Our pick for appointments",
       basicItems: [
@@ -146,7 +148,7 @@ const en = {
       aiItems: (calls: number) => [
         `Answers your phone during the hours you choose, up to ${calls} calls at once`,
         "Books appointments by phone, straight into your calendar",
-        "Phone bookings and 500 texts a month included",
+        "Online booking, 300 AI minutes and 500 texts a month included",
         "Hear a sample call, then see how it works",
       ],
       aiChoose: "See the AI Receptionist",
@@ -670,13 +672,15 @@ const fr: PagesCopy = {
     after: {
       heroTitleA: "Des réservations",
       heroTitleB: "pendant que vous dormez.",
-      heroLead: "Conception web pour les commerces de quartier : des sites sur mesure, avec la réservation en ligne si vous la voulez.",
+      heroLead: "Des sites sur mesure, la réservation en ligne et une réceptionniste IA qui répond à votre téléphone.",
       sign: "Fermé",
       signOpen: "Ouvert",
       fromSetup: (setup, monthly) => `À partir de ${setup} de mise en place + ${monthly}/mois`,
       cadNote: "CAD, avant la TPS",
       heroCta: "Bâtissez votre site",
+      heroCtaAi: "Obtenez une réceptionniste IA",
       demoCaption: (name) => `Boutique démo : ${name}.`,
+      demoCaptionBoth: (laptop, phone) => `Boutiques démo : ${laptop} sur l'ordinateur, ${phone} sur le téléphone.`,
       plansTitle: "Choisissez votre vitrine.",
       ourPick: "Notre choix pour les rendez-vous",
       basicItems: [
@@ -703,7 +707,7 @@ const fr: PagesCopy = {
       aiItems: (calls) => [
         `Répond au téléphone aux heures que vous choisissez, jusqu'à ${calls} appels à la fois`,
         "Prend les rendez-vous par téléphone, directement dans votre calendrier",
-        "Réservations par téléphone et 500 textos par mois inclus",
+        "Réservation en ligne, 300 minutes d'IA et 500 textos par mois inclus",
         "Écoutez un exemple d'appel, puis voyez comment ça marche",
       ],
       aiChoose: "Voir la réceptionniste IA",
@@ -1224,13 +1228,15 @@ const es: PagesCopy = {
     after: {
       heroTitleA: "Bookings",
       heroTitleB: "while you sleep.",
-      heroLead: "Web design for local shops: custom websites, with online booking if you want it.",
+      heroLead: "Custom websites, online booking and an AI receptionist that answers your phone.",
       sign: "Closed",
       signOpen: "Open",
       fromSetup: (setup: string, monthly: string) => `From ${setup} setup + ${monthly}/mo`,
       cadNote: "CAD, before GST",
       heroCta: "Build your website",
+      heroCtaAi: "Get an AI receptionist",
       demoCaption: (name: string) => `Demo shop: ${name}.`,
+      demoCaptionBoth: (laptop: string, phone: string) => `Demo shops: ${laptop} on the laptop, ${phone} on the phone.`,
       plansTitle: "Pick your window.",
       ourPick: "Our pick for appointments",
       basicItems: [
@@ -1257,7 +1263,7 @@ const es: PagesCopy = {
       aiItems: (calls: number) => [
         `Answers your phone during the hours you choose, up to ${calls} calls at once`,
         "Books appointments by phone, straight into your calendar",
-        "Phone bookings and 500 texts a month included",
+        "Online booking, 300 AI minutes and 500 texts a month included",
         "Hear a sample call, then see how it works",
       ],
       aiChoose: "See the AI Receptionist",

@@ -216,7 +216,7 @@ const en = {
     aiTileName: "Custom AI Receptionist",
     aiTileBody: "Answers your calls on the hours you choose, books, moves and cancels appointments, and texts a confirmation and a reminder.",
     aiSetupTitle: "We set it all up for you",
-    aiSetupItems: ["Your services, staff and hours", "Phone bookings (book, move & cancel)", "Text confirmations and reminders"],
+    aiSetupItems: ["Your services, staff and hours", "Online booking, and the AI books, moves and cancels by phone", "Text confirmations and reminders"],
     aiTileTexts: (texts: number) => `${texts} texts a month included`,
     addonsTitle: "Add to your order",
     addAi: "Add the Custom AI Receptionist",

@@ -527,6 +527,26 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  * A quote line's label in this language, with "× 3" for several extra team members. Once the
  * business name is known, the AI lines read "Custom AI Receptionist for {name}" (Harry, 2026-11-19).
  */
+/**
+ * P19: the AI receptionist is shown as ONE price. The quote keeps the "Phone bookings" lines
+ * (Stripe keeps two prices); here they are folded into the Custom AI Receptionist line.
+ */
+function foldAiBooking(lines: readonly AnyQuoteLine[]): AnyQuoteLine[] {
+  const host = (key: string) => (key === "aiBookingSetup" ? ["aiSetup"] : ["aiAlone", "aiBundle"]);
+  const out: AnyQuoteLine[] = lines.filter((l) => l.key !== "aiBookingSetup" && l.key !== "aiBookingMonthly").map((l) => ({ ...l }));
+  for (const extra of lines.filter((l) => l.key === "aiBookingSetup" || l.key === "aiBookingMonthly")) {
+    const target = out.find((l) => host(extra.key).includes(l.key));
+    if (!target) {
+      out.push({ ...extra });
+      continue;
+    }
+    target.regular = cents(target.regular + extra.regular);
+    target.payable = cents(target.payable + extra.payable);
+    if ("later" in target && "later" in extra) (target as { later: number }).later = cents(target.later + extra.later);
+  }
+  return out;
+}
+
 function lineLabel(c: ReturnType<typeof useIntakeCopy>, l: AnyQuoteLine, business: string, codeApplied = false): string {
   const biz = business.trim();
   const base =
@@ -752,8 +772,8 @@ function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
   ].filter(Boolean);
   const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName, q.codeApplied);
   const lines = [
-    ...q.allDueNowLines.map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "" })),
-    ...q.allMonthlyLines.map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "/mo" })),
+    ...foldAiBooking(q.allDueNowLines).map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "" })),
+    ...foldAiBooking(q.allMonthlyLines).map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "/mo" })),
   ];
   const discount = cents(q.todayRegular - q.todayPayable);
   const bundleToday = bundleTodaySavings(q);
@@ -1265,14 +1285,14 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   const nextCharge = longDate(firstMonthlyCharge(quote), c.dateLocale);
   const label = (l: AnyQuoteLine) => lineLabel(c, l, data.businessName, quote.codeApplied);
   const todayLines = [
-    ...quote.allDueNowLines.map((l) => ({ label: label(l), regular: l.regular, payable: l.payable })),
-    ...quote.allMonthlyLines.map((l) =>
+    ...foldAiBooking(quote.allDueNowLines).map((l) => ({ label: label(l), regular: l.regular, payable: l.payable })),
+    ...foldAiBooking(quote.allMonthlyLines).map((l) =>
       isPrepaid
         ? { label: c.prepaidOf(label(l), months), regular: cents(l.regular * months), payable: cents(l.payable * months) }
         : { label: c.firstMonthOf(label(l)), regular: l.regular, payable: l.payable },
     ),
   ];
-  const monthlyLines = quote.allMonthlyLines.map((l) =>
+  const monthlyLines = foldAiBooking(quote.allMonthlyLines).map((l) =>
     isMonthlyPromo
       ? { label: label(l), regular: l.later, payable: l.payable }
       : { label: label(l), regular: l.later, payable: l.later },

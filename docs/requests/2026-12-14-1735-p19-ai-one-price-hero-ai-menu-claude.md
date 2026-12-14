@@ -14,3 +14,14 @@
 
 ## How to work
 - Files: Read / Grep / Glob / Edit / Write only. Shell: only `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npx vitest run <file>`, `npm run build`.
+
+(Steps 1 to 5 above are all done.)
+
+## Result
+Done, not deployed. Prices and Stripe untouched (lib/checkout.ts and lib/pricing.ts unchanged).
+- Step 1: order summary and review/pay now fold the "Phone bookings" lines into one Custom AI Receptionist line ($2,000 + $450/mo; combo $1,300 + $360): `components/intake/IntakeForm.tsx` (`foldAiBooking`). Home AI tile bullet and intake bullets now say "Online booking, 300 AI minutes and 500 texts a month included" (`lib/i18n/pages.ts`, `lib/i18n/intake.ts`, EN + FR; ES strings there are still English placeholders). Pricing page and /ai-receptionist already showed one tile price.
+- Step 2: hero sub-line mentions the AI; second outline button "Get an AI receptionist" to /ai-receptionist, stacked under 600 px (`HomeView.tsx`, `home.css`).
+- Step 3: Pricing is its own top-level item (desktop and phone menu); dropdown items use `font: inherit` to match the top menu (`PortalNav.tsx`, `base.css`); nav gap tightened for 900 px.
+- Step 4: caption names both demo shops; code-tag green darkened to #14532d.
+- Step 5: tsc clean, lint 0 errors, vitest 1335 + 4 new (`tests/unit/p19-hero-nav.test.ts`) pass, build ok.
+- Left: not checked visually at 900 px or 380 px (no browser run). `legal.ts` and `demos-p10.ts` still say "Phone bookings" (legal wording matches the Stripe line items; left on purpose). ES translations needed.

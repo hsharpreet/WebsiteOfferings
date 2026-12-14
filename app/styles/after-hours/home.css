@@ -407,8 +407,8 @@
 }
 .ah-code-tag {
   flex-basis: 100%;
-  color: #15803d;
-  font-size: 0.85rem;
+  color: #14532d; /* P19: darker green, AA on the light Website + Booking card */
+  font-size: 0.9rem;
   font-weight: 700;
 }
 .ah-night .ah-code-tag {
@@ -805,6 +805,23 @@
 /* ---------------- hero words spacing ---------------- */
 .ah-hero-words > * + * {
   margin-top: 1.25rem;
+}
+/* P19: two hero buttons, same height; stacked on a phone, side by side from 600 px. */
+.ah-hero-ctas {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.ah-hero-ctas .ah-btn {
+  min-height: 56px;
+}
+@media (min-width: 600px) {
+  .ah-hero-ctas {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
 }
 
 /* ---------------- AI receptionist band (inside the plans section) ---------------- */

@@ -95,9 +95,14 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
           </h1>
           <p className="ah-lead">{a.heroLead}</p>
           <p className="ah-from ah-from-pill" data-home-from>{h.offer.teaser(from)}</p>
-          <Link href="/request" className="ah-btn ah-btn-amber" data-magnetic>
-            {a.heroCta}
-          </Link>
+          <div className="ah-hero-ctas">
+            <Link href="/request" className="ah-btn ah-btn-amber" data-magnetic>
+              {a.heroCta}
+            </Link>
+            <Link href="/ai-receptionist" className="ah-btn ah-btn-line">
+              {a.heroCtaAi}
+            </Link>
+          </div>
           <p className="ah-soft ah-small">{h.trust(PRICING.standardDaysMin, PRICING.standardDaysMax)}</p>
         </div>
         <figure className="ah-hero-show">
@@ -111,7 +116,7 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
           <PhoneBookingDemo />
           <div className="ah-sill" />
           <div className="ah-spill" />
-          <figcaption className="ah-soft ah-small">{a.demoCaption("Paws & Pantry")}</figcaption>
+          <figcaption className="ah-soft ah-small">{a.demoCaptionBoth("Paws & Pantry", "Royal Fades")}</figcaption>
         </figure>
         {textsLayout === "side" && <div className="ah-hero-texts">{texts}</div>}
       </section>

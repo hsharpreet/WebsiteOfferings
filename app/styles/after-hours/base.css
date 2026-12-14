@@ -372,8 +372,12 @@
   font-size: var(--ah-t-small);
   color: var(--ah-on-night-soft);
 }
+/* P19: dropdown items use exactly the top menu's font (family, size, weight). */
+.ah-drop-item {
+  font: inherit;
+}
 .ah-drop-item b {
-  font-weight: 600;
+  font: inherit;
 }
 .ah-drop-item:hover,
 .ah-drop-item:focus-visible {
@@ -474,7 +478,7 @@
 @media (min-width: 900px) {
   .ah-nav {
     display: flex;
-    gap: clamp(14px, 2vw, 28px);
+    gap: clamp(10px, 1.6vw, 28px); /* P19: four top items now (Plans, Pricing, How it works, Contact us) */
     font-size: 1.0625rem; /* P17: one step up from 0.9375rem */
     min-width: 0;
   }

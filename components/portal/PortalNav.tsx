@@ -40,26 +40,29 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
   const t = usePortalCopy();
   const pathname = usePathname();
 
-  const groups: NavGroup[] = [
-    {
-      id: "plans",
-      label: p.nav.plans,
-      pages: [
-        { href: "/pricing", label: p.nav.pricing },
-        { href: "/ai-receptionist", label: p.nav.ai },
-        { href: "/services", label: p.nav.services },
-      ],
-    },
-    {
-      id: "how",
-      label: p.nav.how,
-      pages: [
-        { href: "/what-you-get", label: p.footer.whatYouGet },
-        { href: "/demos", label: p.nav.demos },
-        { href: "/support", label: p.footer.support },
-      ],
-    },
-  ];
+  const plansGroup: NavGroup = {
+    id: "plans",
+    label: p.nav.plans,
+    pages: [
+      { href: "/ai-receptionist", label: p.nav.ai },
+      { href: "/services", label: p.nav.services },
+    ],
+  };
+  const howGroup: NavGroup = {
+    id: "how",
+    label: p.nav.how,
+    pages: [
+      { href: "/what-you-get", label: p.footer.whatYouGet },
+      { href: "/demos", label: p.nav.demos },
+      { href: "/support", label: p.footer.support },
+    ],
+  };
+  const groups: NavGroup[] = [plansGroup, howGroup];
+  const pricingLink = (
+    <Link key="pricing" href="/pricing" className="ah-nav-link" aria-current={pathname === "/pricing" ? "page" : undefined}>
+      {p.nav.pricing}
+    </Link>
+  );
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -142,7 +145,7 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
         </Link>
 
         <nav className="ah-nav" aria-label="Main">
-          {groups.map((group) => (
+          {groups.flatMap((group) => [
             <div
               key={group.id}
               className="ah-drop"
@@ -177,8 +180,9 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
                   ))}
                 </ul>
               </div>
-            </div>
-          ))}
+            </div>,
+            ...(group.id === "plans" ? [pricingLink] : []),
+          ])}
           <Link href="/about" className="ah-nav-link" aria-current={pathname === "/about" ? "page" : undefined}>
             {p.nav.about}
           </Link>
@@ -225,6 +229,16 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
                   page.href,
                 ),
               ),
+              ...(group.id === "plans"
+                ? [
+                    item(
+                      <Link href="/pricing" className="ah-menu-link ah-menu-top" aria-current={pathname === "/pricing" ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+                        {p.nav.pricing}
+                      </Link>,
+                      "pricing",
+                    ),
+                  ]
+                : []),
             ])}
             {item(
               <Link href="/about" className="ah-menu-link ah-menu-top" aria-current={pathname === "/about" ? "page" : undefined} onClick={() => setMenuOpen(false)}>
