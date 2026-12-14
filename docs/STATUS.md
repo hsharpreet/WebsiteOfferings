@@ -1,5 +1,7 @@
 # Status
 
+**P9 (13 Dec, VERIFIED: tsc, lint, 1,302 tests, build green; not deployed, not eyeballed at 380 px):** /pricing shows CHRISTMAS50 prices only (struck regular, green price, "with CHRISTMAS50"; Website + Booking shows the build and 10% bundle); no 60% on /pricing. Home: "from $20/mo" above the hero button, plan cards struck regular → CHRISTMAS50 price with the code, Year 2/Google chip and Stillwater section removed. Order page: intro says CHRISTMAS50 applied, applied box green, Year 2 line off the tiles. Detail in `docs/requests/2026-12-13-2335-p9-pricing-page-and-home-claude.md`.
+
 **P7 offer bar (13 Dec, unattended, Claude):** Fixed the CSS specificity bug so phones show only the short offer line (one line, nowrap + ellipsis) and desktop only the long one. Files: `app/styles/after-hours/base.css`, `tests/unit/r114-polish.test.ts`. tsc, lint, 1,285 tests and build green. HQ to eyeball at 375 px after deploy. Notion sync skipped: Notion tools not loaded in this run.
 
 **P6 polish (13 Dec, unattended, Claude):** Booking tile on /request is now "Booking system" (EN/FR/ES, matching /pricing); phone offer banner is one short line ("…· ENDS DEC 31", 10px under 480 px); smoke /pricing check expects "Custom Website" + "Booking system". tsc, lint, 1,284 tests, build green. Smoke not run (no server on :3000, 22 connection-refused); HQ to run it and check the banner at 375/390 px. Not deployed. Notion: Build Updates Log entry added. Details: `docs/requests/2026-12-13-2050-p6-pricing-polish-claude.md`.

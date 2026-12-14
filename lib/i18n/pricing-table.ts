@@ -22,6 +22,8 @@ export interface PricingTableCopy {
   promoPricesRise: string;
   priceTagMonthly: (pct: number) => string;
   priceTagPrepaid: (pct: number) => string;
+  /** The green label next to the main price: "with CHRISTMAS50". */
+  withCode: (code: string) => string;
   bestForLabel: string;
   plans: { name: string; sub: string; bestFor: string; cta: string }[];
   rows: {
@@ -73,6 +75,7 @@ const en: PricingTableCopy = {
   promoPricesRise: "Launch prices end December 31. Prices go up on January 1, 2027.",
   priceTagMonthly: (pct) => `${pct}% off monthly`,
   priceTagPrepaid: (pct) => `${pct}% off prepaid yr`,
+  withCode: (code) => `with ${code}`,
   bestForLabel: "Best for:",
   plans: [
     { name: "Custom Website", sub: "Your business online. No booking.", bestFor: "trades, cleaners, photographers and shops with a few calls a day and no bookings. Busy phone? See the AI Receptionist.", cta: "Start with this plan" },
@@ -134,6 +137,7 @@ const fr: PricingTableCopy = {
   promoPricesRise: "Les prix de lancement prennent fin le 31 décembre. Les prix augmentent le 1er janvier 2027.",
   priceTagMonthly: (pct) => `${pct} % mensuel`,
   priceTagPrepaid: (pct) => `${pct} % année prépayée`,
+  withCode: (code) => `avec ${code}`,
   bestForLabel: "Idéal pour :",
   plans: [
     { name: "Site Web sur mesure", sub: "Votre entreprise en ligne. Sans réservation.", bestFor: "les gens de métier, le ménage, les photographes et les commerces qui reçoivent quelques appels par jour, sans réservations. Le téléphone sonne sans arrêt? Voyez la Réceptionniste IA.", cta: "Commencer avec ce forfait" },
@@ -195,6 +199,7 @@ const es: PricingTableCopy = {
   promoPricesRise: "Los precios de lanzamiento terminan el 31 de diciembre. Los precios suben el 1 de enero de 2027.",
   priceTagMonthly: (pct) => `${pct}% mensual`,
   priceTagPrepaid: (pct) => `${pct}% año prepagado`,
+  withCode: (code) => `con ${code}`,
   bestForLabel: "Ideal para:",
   plans: [
     { name: "Sitio web a medida", sub: "Su negocio en línea. Sin reservas.", bestFor: "oficios, limpieza, fotógrafos y tiendas con pocas llamadas al día y sin reservas. ¿Teléfono muy ocupado? Vea la Recepcionista IA.", cta: "Empezar con este plan" },

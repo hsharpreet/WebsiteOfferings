@@ -16,7 +16,6 @@ import {
   BUNDLE_EXTRA_OFF_PERCENT,
   CANCEL,
   CHRISTMAS_ENDS_MS,
-  CHRISTMAS_PREPAID_MONTHS,
   christmasPromoVisible,
   launchPrice,
   longDate,
@@ -32,21 +31,30 @@ const DATE_LOCALE: Record<Locale, string> = { en: "en-CA", fr: "fr-CA", es: "es-
 /** The "Website + Booking" example card (D-030): the 10% bundle, shown as an example, not a separate plan. */
 const bundleCopy: Record<
   Locale,
-  { title: string; sub: (pct: number) => string; together: (setup: string, monthly: string, wasSetup: string, wasMonthly: string) => string; cta: string }
+  {
+    title: string;
+    sub: (pct: number) => string;
+    together: (setup: string, monthly: string, wasSetup: string, wasMonthly: string) => string;
+    build: (website: string, booking: string, pct: number, total: string) => string;
+    cta: string;
+  }
 > = {
   en: {
+    build: (w, b, pct, total) => `Website ${w} + Booking ${b} − ${pct}% bundle = ${total}`,
     title: "Website + Booking",
     sub: (pct) => `Tick both and take an extra ${pct}% off, after any code.`,
     together: (s, m, ws, wm) => `Together: ${s} setup and ${m}/mo, instead of ${ws} and ${wm}/mo.`,
     cta: "Start with both",
   },
   fr: {
+    build: (w, b, pct, total) => `Site Web ${w} + réservation ${b} − ${pct} % forfait = ${total}`,
     title: "Site Web + réservation",
     sub: (pct) => `Choisissez les deux : ${pct} % de rabais de plus, après le code.`,
     together: (s, m, ws, wm) => `Ensemble : ${s} de mise en place et ${m}/mois, au lieu de ${ws} et ${wm}/mois.`,
     cta: "Commencer avec les deux",
   },
   es: {
+    build: (w, b, pct, total) => `Sitio web ${w} + reservas ${b} − ${pct}% paquete = ${total}`,
     title: "Sitio web + reservas",
     sub: (pct) => `Elija ambos y obtenga un ${pct}% menos, después del código.`,
     together: (s, m, ws, wm) => `Juntos: ${s} de configuración y ${m}/mes, en vez de ${ws} y ${wm}/mes.`,
@@ -158,17 +166,11 @@ export function PricingTable({
   const price = (regular: number, unit: string, extraOff = 0) => {
     const b = (n: number) => (extraOff ? Math.round(n * (100 - extraOff)) / 100 : n);
     return promoOn ? (
-      <div className="pt-price-stack">
-        <p className="pt-price" data-promo-code={PROMO_CODES.monthly}>
-          <s className="pt-was"><span className="sr-only">{c.regularSr} </span>{$(regular)}{unit}</s>
-          <span className="pt-now">{$(b(launchPrice(regular, 50)))}{unit}</span>
-          <span className="pt-tag">{c.priceTagMonthly(PRICING.monthlyOffPercent)}</span>
-        </p>
-        <p className="pt-price pt-price-alt" data-promo-code={PROMO_CODES.prepaid}>
-          <span className="pt-now-alt">{$(b(launchPrice(regular, 60)))}{unit}</span>
-          <span className="pt-tag">{c.priceTagPrepaid(PRICING.prepaidOffPercent)}</span>
-        </p>
-      </div>
+      <p className="pt-price" data-promo-code={PROMO_CODES.monthly}>
+        <s className="pt-was"><span className="sr-only">{c.regularSr} </span>{$(regular)}{unit}</s>
+        <span className="pt-now">{$(b(launchPrice(regular, 50)))}{unit}</span>
+        <span className="pt-tag pt-tag-code">{c.withCode(PROMO_CODES.monthly)}</span>
+      </p>
     ) : (
       <p className="pt-price">
         {extraOff > 0 && <s className="pt-was"><span className="sr-only">{c.regularSr} </span>{$(regular)}{unit}</s>}
@@ -178,8 +180,10 @@ export function PricingTable({
   };
 
   const bundle = bundleCopy[lang];
-  const bundleSetupNow = PRICING.setupBundled;
-  const bundleMonthlyNow = PRICING.monthlyBundled;
+  // The build line shows the parts at the price in force: after CHRISTMAS50 while the promo is live, else regular.
+  const buildPart = (regular: number) => (promoOn ? launchPrice(regular, 50) : regular);
+  const bundleSetupNow = promoOn ? PRICING.setupMonthlyPromo : PRICING.setupBundled;
+  const bundleMonthlyNow = promoOn ? PRICING.monthlyMonthlyPromo : PRICING.monthlyBundled;
 
   return (
     <section className="pt" aria-label={c.title}>
@@ -198,11 +202,6 @@ export function PricingTable({
               {c.promoPrefix}
               <strong className="pt-promo-code">{PROMO_CODES.monthly}</strong>{" "}
               {c.promoMonthlyDesc(PRICING.monthlyOffPercent, PRICING.promoMonths)}.
-            </li>
-            <li className="pt-promo-item" data-promo-line={PROMO_CODES.prepaid}>
-              {c.promoPrefixAlt}
-              <strong className="pt-promo-code">{PROMO_CODES.prepaid}</strong>{" "}
-              {c.promoPrepaidDesc(PRICING.prepaidOffPercent, CHRISTMAS_PREPAID_MONTHS)}.
             </li>
           </ul>
           <p className="pt-promo-rise">{c.promoPricesRise}</p>
@@ -347,15 +346,20 @@ export function PricingTable({
         <div className="pt-head">
           <h3 className="pt-name">{bundle.title}</h3>
           <p className="pt-sub">{bundle.sub(BUNDLE_EXTRA_OFF_PERCENT)}</p>
-          <p className="pt-best">{bundle.together($(bundleSetupNow), $(bundleMonthlyNow), $(PRICING.setupRegular), $(PRICING.monthlyRegular))}</p>
         </div>
         <div className="pt-row">
           <p className="pt-label">{c.rows.setup}</p>
           {price(PRICING.setupRegular, "", BUNDLE_EXTRA_OFF_PERCENT)}
+          <p className="pt-best" data-bundle-build="setup">
+            {bundle.build($(buildPart(PRICING.basicSetupRegular)), $(buildPart(BOOKING_SETUP)), BUNDLE_EXTRA_OFF_PERCENT, $(bundleSetupNow))}
+          </p>
         </div>
         <div className="pt-row">
           <p className="pt-label">{c.rows.monthly}</p>
           {price(PRICING.monthlyRegular, c.perMonth, BUNDLE_EXTRA_OFF_PERCENT)}
+          <p className="pt-best" data-bundle-build="monthly">
+            {bundle.build($(buildPart(PRICING.basicMonthlyRegular)), $(buildPart(BOOKING_MONTHLY)), BUNDLE_EXTRA_OFF_PERCENT, $(bundleMonthlyNow))}{c.perMonth}
+          </p>
         </div>
         <Link href="/request?plan=bundle" className="btn btn-primary w-full">{bundle.cta}</Link>
       </article>

@@ -29,7 +29,6 @@ import {
   PROMO_CODES,
   RENEWAL,
   renewalMonthly,
-  renewalPrice,
   resolvePromoCode,
   SMS_ALLOWANCE,
   TEAM_MEMBERS,
@@ -907,7 +906,6 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
               note: promo.prepaid ? t.monthsPaid(months) : t.monthsMonthly(months),
             },
           ],
-          sub: t.laterCode($(renewalPrice(monthly)), RENEWAL.offPercent),
         }
       : {
           rows: [
@@ -976,7 +974,7 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
         ) : (
           <>
             <h2 className="display text-2xl mb-1 text-ice">{t.title}</h2>
-            <p className="text-chrome mb-5 text-sm">{t.lead}</p>
+            <p className="text-chrome mb-5 text-sm">{offerOpen ? t.lead : t.leadRegular}</p>
 
             <div className="cfg-grid cfg-grid-3 cfg-grid-plans" role="group" aria-label={t.title}>
               <ConfigTile id="basic" on={hasW} onClick={() => pickTile("basic")}

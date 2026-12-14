@@ -31,41 +31,51 @@ afterEach(() => {
   localStorage.clear();
 });
 
-async function renderPricing(locale: "en" | "fr" | "es") {
+async function renderPricing(locale: "en" | "fr" | "es", now = "2026-12-02T12:00:00Z") {
   localStorage.setItem("bookfront_locale", locale);
   await act(async () => {
     root.render(
-      createElement(
-        LocaleProvider,
-        null,
-        createElement(PricingTable, { locale, now: Date.parse("2026-12-02T12:00:00Z") }),
-      ),
+      createElement(LocaleProvider, null, createElement(PricingTable, { locale, now: Date.parse(now) })),
     );
   });
 }
 
-describe("PricingTable two-line coupon layout (r96)", () => {
-  it.each(["en", "fr", "es"] as const)(
-    "renders CHRISTMAS50 and CHRISTMAS60 on separate lines in the banner and plan cards (%s)",
-    async (locale) => {
-      await renderPricing(locale);
+describe("PricingTable shows CHRISTMAS50 prices only (P9)", () => {
+  it.each(["en", "fr", "es"] as const)("has one CHRISTMAS50 line, no 60% anywhere, a green code price per row (%s)", async (locale) => {
+    await renderPricing(locale);
 
-      const promoLines = [...container.querySelectorAll(".pt-promo-list > .pt-promo-item")];
-      expect(promoLines).toHaveLength(2);
-      expect(promoLines[0].textContent).toContain(PROMO_CODES.monthly);
-      expect(promoLines[0].textContent).not.toContain(PROMO_CODES.prepaid);
-      expect(promoLines[1].textContent).toContain(PROMO_CODES.prepaid);
-      expect(promoLines[1].textContent).not.toContain(PROMO_CODES.monthly);
+    const promoLines = [...container.querySelectorAll(".pt-promo-list > .pt-promo-item")];
+    expect(promoLines).toHaveLength(1);
+    expect(promoLines[0].textContent).toContain(PROMO_CODES.monthly);
+    expect(container.textContent).not.toContain(PROMO_CODES.prepaid);
+    expect(container.textContent).not.toMatch(/60\s?%/);
 
-      const stacks = [...container.querySelectorAll(".pt-col .pt-price-stack")];
-      // (3 plans + the Website + Booking example card) x 2 price rows (setup + monthly) = 8 stacked price blocks
-      expect(stacks).toHaveLength(8);
-      for (const stack of stacks) {
-        const rows = [...stack.querySelectorAll("p.pt-price")];
-        expect(rows).toHaveLength(2);
-        expect(rows[0].getAttribute("data-promo-code")).toBe(PROMO_CODES.monthly);
-        expect(rows[1].getAttribute("data-promo-code")).toBe(PROMO_CODES.prepaid);
-      }
-    },
-  );
+    const prices = [...container.querySelectorAll(".pt-col p.pt-price")];
+    // (3 plans + the Website + Booking card) x (setup + monthly) = 8 price rows
+    expect(prices).toHaveLength(8);
+    for (const p of prices) {
+      expect(p.getAttribute("data-promo-code")).toBe(PROMO_CODES.monthly);
+      expect(p.querySelector("s.pt-was")).not.toBeNull();
+      expect(p.querySelector(".pt-now")).not.toBeNull();
+      expect(p.querySelector(".pt-tag-code")?.textContent).toContain(PROMO_CODES.monthly);
+    }
+  });
+
+  it("shows the Website + Booking build with the 10% bundle (setup and monthly)", async () => {
+    await renderPricing("en");
+    const setup = container.querySelector('[data-bundle-build="setup"]')?.textContent ?? "";
+    const monthly = container.querySelector('[data-bundle-build="monthly"]')?.textContent ?? "";
+    expect(setup).toBe("Website $200 + Booking $200 − 10% bundle = $360");
+    expect(monthly).toBe("Website $20 + Booking $25 − 10% bundle = $40.50/mo");
+  });
+
+  it("switches back to regular prices after the promo ends", async () => {
+    await renderPricing("en", "2027-01-05T12:00:00Z");
+    expect(container.querySelector(".pt-promo")).toBeNull();
+    expect(container.querySelector("[data-promo-code]")).toBeNull();
+    expect(container.querySelector(".pt-tag-code")).toBeNull();
+    expect(container.querySelector('[data-bundle-build="setup"]')?.textContent).toBe(
+      "Website $400 + Booking $400 − 10% bundle = $720",
+    );
+  });
 });

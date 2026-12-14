@@ -11,6 +11,7 @@ import { AddonIcon } from "@/components/portal/AddonIcon";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { useOfferNow } from "@/components/portal/use-offer-now";
 import { useLocale, usePagesCopy } from "@/lib/i18n/context";
+import { pricingTableCopy } from "@/lib/i18n/pricing-table";
 import type { Locale } from "@/lib/i18n/types";
 import {
   AI_RECEPTIONIST,
@@ -42,14 +43,17 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
   const fromPrepaid = p.price(PRICING.basicMonthlyLaunch);
   const regular = p.price(PRICING.basicMonthlyRegular);
   const from = promoOn ? fromMonthly : regular;
+  const withCode = pricingTableCopy[locale].withCode;
   const ends = longDate(new Date(CHRISTMAS_ENDS_MS - 1), DATE_LOCALE[locale]);
 
   const plans = [
     {
       key: "basic",
       name: p.pricing.basicTitle,
-      monthly: PRICING.basicMonthlyRegular,
-      setup: PRICING.basicSetupRegular,
+      regularMonthly: PRICING.basicMonthlyRegular,
+      regularSetup: PRICING.basicSetupRegular,
+      promoMonthly: PRICING.basicMonthlyMonthlyPromo,
+      promoSetup: PRICING.basicSetupMonthlyPromo,
       marked: false,
       items: a.basicItems,
       choose: a.chooseBasic,
@@ -57,8 +61,10 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
     {
       key: "booking",
       name: p.pricing.websiteTitle,
-      monthly: PRICING.monthlyBundled,
-      setup: PRICING.setupBundled,
+      regularMonthly: PRICING.monthlyRegular,
+      regularSetup: PRICING.setupRegular,
+      promoMonthly: PRICING.monthlyMonthlyPromo,
+      promoSetup: PRICING.setupMonthlyPromo,
       marked: true,
       items: a.bookingItems,
       choose: a.chooseBooking,
@@ -82,6 +88,7 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
             <span>{a.heroTitleA}</span> <span>{a.heroTitleB}</span>
           </h1>
           <p className="ah-lead">{a.heroLead}</p>
+          <p className="ah-from" data-home-from>{h.offer.teaser(from)}</p>
           <Link href="/request" className="ah-btn ah-btn-amber" data-magnetic>
             {a.heroCta}
           </Link>
@@ -125,12 +132,22 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
                 {!plan.marked && <Lamp />}
                 {plan.marked && <p className="ah-mark">{a.ourPick}</p>}
                 <h3>{plan.name}</h3>
-                <p className="ah-bigprice">
+                <p className="ah-bigprice" data-promo-code={promoOn ? PROMO_CODES.monthly : undefined}>
                   <b>
-                    {p.price(plan.monthly)}
+                    {promoOn && (
+                      <s className="ah-was">
+                        {p.price(plan.regularMonthly)}
+                        {p.perMonth}
+                      </s>
+                    )}
+                    {p.price(promoOn ? plan.promoMonthly : plan.regularMonthly)}
                     {p.perMonth}
                   </b>
-                  <span className="ah-soft">{a.setupOnce(p.price(plan.setup))}</span>
+                  <span className="ah-soft">
+                    {promoOn && <s>{p.price(plan.regularSetup)}</s>}{" "}
+                    {a.setupOnce(p.price(promoOn ? plan.promoSetup : plan.regularSetup))}
+                  </span>
+                  {promoOn && <span className="ah-code-tag">{withCode(PROMO_CODES.monthly)}</span>}
                 </p>
                 <ul className="ah-list">
                   {plan.items.map((item) => (
@@ -177,7 +194,6 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
       {/* 3. The two-code Christmas offer (kept from the real home) */}
       <section className="ah-band ah-offer-band" aria-label={h.offer.sectionLabel}>
         <div className="ah-wrap">
-          <p className="ah-offer-teaser">{h.offer.teaser(from)}</p>
           {promoOn && (
             <div className="ah-offer-grid">
               <div className="ah-offer-card">
@@ -210,39 +226,7 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
         </div>
       </section>
 
-      {/* 4. Showcase: the booking page that stays open after hours */}
-      <section className="ah-band ah-day ah-lean-room" aria-labelledby="ah-showcase-title" data-lamp>
-        <Lamp />
-        <div className="ah-wrap">
-          <div className="ah-grid12 ah-showcase-head" data-reveal>
-            <h2 id="ah-showcase-title" className="ah-showcase-title">
-              {a.showcaseTitle}
-            </h2>
-            <p className="ah-lead ah-showcase-lead">{a.showcaseLead}</p>
-          </div>
-          <div className="ah-peek-row">
-            <Peeker slot="showcase" />
-          </div>
-          <div className="ah-showcase-window" data-reveal>
-            <div className="ah-window" data-lean="mid">
-              <Link className="ah-glass" href="/s/stillwater" aria-label={a.demoCaption("Stillwater Massage Studio")}>
-                <span className="ah-shot" aria-hidden="true" style={{ backgroundImage: "url(/portal/stillwater.svg)" }} />
-              </Link>
-            </div>
-            <div className="ah-sill" />
-            <div className="ah-spill" />
-          </div>
-          <div className="ah-showcase-actions">
-            <Link href="/s/stillwater" className="ah-btn ah-btn-night">
-              {a.tryDemo}
-            </Link>
-            <Link href="/demos" className="ah-link">
-              {a.seeDemos}
-            </Link>
-          </div>
-          <p className="ah-soft ah-small ah-showcase-note">{a.sampleNote}</p>
-        </div>
-      </section>
+      {/* (The massage-studio demo showcase was removed from Home on 2026-12-13, P9; its route and files stay.) */}
 
       {/* 5. Three steps */}
       <section className="ah-band ah-night" aria-labelledby="ah-steps-title">

@@ -158,7 +158,8 @@ const en = {
 
   s2: {
     title: "Build your plan",
-    lead: `Pick one option, then add what you like. Regular prices are shown below — apply ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}% off monthly, cancel anytime) or ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% off prepaid year) on the Pay step.`,
+    leadRegular: "Pick one option, then add what you like.",
+    lead: `Pick one option, then add what you like. ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}% off) is already applied. Prefer to pay the year up front? Switch to ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% off) below.`,
     basicNote: "Your business online. No booking.",
     bookingNote: "Clients book online, with text reminders.",
     aiNoteWith: "Optional: add it to your website",
@@ -529,7 +530,8 @@ const fr: IntakeCopy = {
   },
   s2: {
     title: "Composez votre forfait",
-    lead: `Choisissez une option, puis ajoutez ce que vous voulez. Les prix réguliers s'affichent ici — appliquez ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent} % mensuel, sans engagement) ou ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent} % année prépayée) à l'étape du paiement.`,
+    leadRegular: "Choisissez une option, puis ajoutez ce que vous voulez.",
+    lead: `Choisissez une option, puis ajoutez ce que vous voulez. ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent} % de rabais) est déjà appliqué. Vous préférez payer l'année d'avance? Passez à ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent} % de rabais) ci-dessous.`,
     basicNote: "Votre commerce en ligne. Sans réservation.",
     bookingNote: "Les clients réservent en ligne, avec rappels par texto.",
     aiNoteWith: "Facultatif : ajoutez-la à votre site",
@@ -893,7 +895,8 @@ const es: IntakeCopy = {
   },
   s2: {
     title: "Arme su plan",
-    lead: `Elija una opción y agregue lo que quiera. Abajo ve los precios regulares — aplique ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}% mensual, cancele cuando quiera) o ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% año prepagado) en el paso de pago.`,
+    leadRegular: "Elija una opción y agregue lo que quiera.",
+    lead: `Elija una opción y agregue lo que quiera. ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}% de descuento) ya está aplicado. ¿Prefiere pagar el año por adelantado? Cambie a ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% de descuento) abajo.`,
     basicNote: "Su negocio en línea. Sin reservas.",
     bookingNote: "Los clientes reservan en línea, con recordatorios por mensaje.",
     aiNoteWith: "Opcional: agréguela a su sitio",

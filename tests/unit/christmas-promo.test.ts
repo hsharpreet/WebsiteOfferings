@@ -28,12 +28,12 @@ describe("WEB-030 promo hides after the end", () => {
     expect(shut).toBe("");
   });
 
-  it("hides the pricing promo line after the end and keeps both codes until then", () => {
+  it("hides the pricing promo line after the end and keeps CHRISTMAS50 (not 60) until then", () => {
     const open = renderToStaticMarkup(createElement(PricingTable, { now: lastSecond }));
     const shut = renderToStaticMarkup(createElement(PricingTable, { now: jan1 }));
     expect(open).toContain("pt-promo");
     expect(open).toContain("CHRISTMAS50");
-    expect(open).toContain("CHRISTMAS60");
+    expect(open).not.toContain("CHRISTMAS60");
     expect(open).toContain("Launch prices end December 31. Prices go up on January 1, 2027.");
     expect(shut).not.toContain("pt-promo");
     expect(shut).not.toContain("CHRISTMAS");

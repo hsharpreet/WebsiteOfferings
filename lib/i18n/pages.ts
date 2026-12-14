@@ -79,7 +79,6 @@ const en = {
       teaserNoteRegular: (regular: string) => `Regular price from ${regular}/mo, cancel anytime. All prices and the fine print are on the pricing page.`,
       perks: [
         { kind: "check", title: `${CANCEL.days}-day no-questions cancellation` },
-        { kind: "star", title: `Year 2 is ${RENEWAL.offPercent}% off` },
       ],
       cta: "See all prices",
     },
@@ -628,7 +627,6 @@ const fr: PagesCopy = {
       teaserNoteRegular: (regular: string) => `Tarif régulier dès ${regular}/mois, annulez en tout temps. Tous les prix et les détails sont sur la page des tarifs.`,
       perks: [
         { kind: "check", title: `Annulation sans questions sur ${CANCEL.days} jours` },
-        { kind: "star", title: `2e année à ${RENEWAL.offPercent} % de rabais` },
       ],
       cta: "Voir tous les prix",
     },
@@ -1174,7 +1172,6 @@ const es: PagesCopy = {
       teaserNoteRegular: (regular: string) => `Precio regular desde ${regular}/mes, cancele cuando quiera. Todos los precios y la letra pequeña están en la página de precios.`,
       perks: [
         { kind: "check", title: `Cancelación sin preguntas en ${CANCEL.days} días` },
-        { kind: "star", title: `Año 2 con ${RENEWAL.offPercent}% de descuento` },
       ],
       cta: "Ver todos los precios",
     },

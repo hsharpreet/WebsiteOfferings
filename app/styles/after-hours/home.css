@@ -376,6 +376,26 @@
   letter-spacing: -0.035em;
   line-height: 1;
 }
+.ah-was {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.7;
+  margin-right: 6px;
+}
+.ah-code-tag {
+  flex-basis: 100%;
+  color: #15803d;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.ah-night .ah-code-tag {
+  color: #86efac;
+}
+.ah-from {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
 .ah-list {
   display: grid;
   gap: 0;
