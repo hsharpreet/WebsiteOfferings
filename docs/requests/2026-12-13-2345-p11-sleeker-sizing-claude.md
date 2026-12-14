@@ -5,5 +5,6 @@
 - Files: Read / Grep / Glob / Edit / Write only. Shell: only `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build`.
 
 ## Steps
+- [ ] 0. Leftover from P10: the Home mobile bar line (lib/i18n/pages.ts home.mobileBarSub) still names CHRISTMAS60. Owner: do not show 60% next to 50% outside the order page. Change it to the CHRISTMAS50 line only (EN/FR/ES) and update pricing-table.test.ts.
 - [ ] 1. Audit the type scale and spacing tokens (app/styles/after-hours/*, globals). On ≥1024 px use a normal desktop scale: body 16–17 px, h1 ~40–48 px, section padding and card padding reduced, max content width ~1120–1200 px, tiles in a grid instead of stacked. Phone sizes stay as they are. Use rem so browser zoom works. No horizontal overflow 320–1920 px.
 - [ ] 2. Apply to /, /pricing, /request, /demos, /what-you-get. tsc, lint, vitest, build. Tick; `## Result` with before/after notes. No deploy.
