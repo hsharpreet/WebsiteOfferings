@@ -166,14 +166,14 @@ function pageCopy(path: PublicPath): PageCopy {
   switch (path) {
     case "/":
       return {
-        title: "Bookfront — Websites, booking and reminders for Alberta shops",
+        title: "Bookfront — Websites, booking and reminders for Canadian shops",
         description:
-          "Custom websites with online booking, email reminders and an optional Custom AI Receptionist, built for barbers, salons and appointment businesses in Alberta and across Canada.",
+          "Custom websites with online booking, email reminders and an optional Custom AI Receptionist, built for barbers, salons and appointment businesses across Canada.",
       };
     case "/pricing":
       return {
         title: "Pricing — Bookfront",
-        description: `Canadian-dollar prices for Alberta barbers, salons and appointment businesses: a custom website, online booking, and a Custom AI Receptionist. Setup fee, then a monthly fee. ${CANCEL.days}-day full refund.`,
+        description: `Canadian-dollar prices for Canadian barbers, salons and appointment businesses: a custom website, online booking, and a Custom AI Receptionist. Setup fee, then a monthly fee. ${CANCEL.days}-day full refund.`,
       };
     case "/pricing/details":
       return {
@@ -184,25 +184,25 @@ function pageCopy(path: PublicPath): PageCopy {
       return {
         title: "Services — Bookfront",
         description:
-          "What a Bookfront website includes for a barber, salon or appointment business in Alberta: a custom site, Google Maps, online booking, reminders, hosting and security.",
+          "What a Bookfront website includes for a barber, salon or appointment business in Canada: a custom site, Google Maps, online booking, reminders, hosting and security.",
       };
     case "/ai-receptionist":
       return {
         title: "Custom AI Receptionist — Bookfront",
         description:
-          "A Custom AI Receptionist for Alberta shops. It answers on the hours you choose, books the appointment and answers questions, with or without a Bookfront website.",
+          "A Custom AI Receptionist for Canadian shops. It answers on the hours you choose, books the appointment and answers questions, with or without a Bookfront website.",
       };
     case "/what-you-get":
       return {
         title: "What you get and when — Bookfront",
         description:
-          "What each Bookfront plan includes, when your Alberta shop's website or Custom AI Receptionist goes live, when you are charged, and how the refund and cancel-anytime rules work.",
+          "What each Bookfront plan includes, when your shop's website or Custom AI Receptionist goes live, when you are charged, and how the refund and cancel-anytime rules work.",
       };
     case "/about":
       return {
         title: "About and contact — Bookfront",
         description:
-          "Bookfront is a service of Tru Agentic AI Inc., a federally incorporated Canadian corporation. We build booking websites for barbers, salons and local appointment businesses in Alberta.",
+          "Bookfront is a service of Tru Agentic AI Inc., a federally incorporated Canadian corporation. We build booking websites for barbers, salons and local appointment businesses across Canada.",
       };
     case "/offer":
       return {
@@ -213,7 +213,7 @@ function pageCopy(path: PublicPath): PageCopy {
       return {
         title: "Demos — Bookfront",
         description:
-          "Live demo sites for barbershops, salons, nail studios, dental clinics and auto detailers. Try booking an appointment the way an Alberta client would.",
+          "Live demo sites for barbershops, salons, nail studios, dental clinics and auto detailers. Try booking an appointment the way a client would.",
       };
     case "/demo-shop":
       return {
@@ -236,7 +236,7 @@ function pageCopy(path: PublicPath): PageCopy {
     case "/request":
       return {
         title: "Request your website — Bookfront",
-        description: `Order a Bookfront website for your Alberta barber, salon or appointment business. Pay securely by Stripe. Full refund within ${CANCEL.days} days.`,
+        description: `Order a Bookfront website for your barber, salon or appointment business. Pay securely by Stripe. Full refund within ${CANCEL.days} days.`,
       };
     case "/terms":
       return {
@@ -375,10 +375,7 @@ export function homeJsonLd(input: IndexInput = {}) {
         logo: `${origin}${OG_IMAGE_PATH}`,
         email: PRICING.email,
         telephone: PRICING.phoneHref.replace(/^tel:/, ""),
-        areaServed: [
-          { "@type": "AdministrativeArea", name: "Alberta" },
-          { "@type": "Country", name: "Canada" },
-        ],
+        areaServed: { "@type": "Country", name: "Canada" },
         address: {
           "@type": "PostalAddress",
           addressRegion: "AB",
@@ -422,7 +419,7 @@ function cadOffer(origin: string, name: string, price: number, monthly: boolean)
 export function pricingJsonLd(input: IndexInput = {}) {
   const origin = isIndexable(input) ? CANONICAL_ORIGIN : siteOrigin(input);
   const provider = { "@id": organizationId(origin) };
-  const areaServed = { "@type": "AdministrativeArea", name: "Alberta" };
+  const areaServed = { "@type": "Country", name: "Canada" };
   return {
     "@context": "https://schema.org",
     "@graph": [

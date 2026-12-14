@@ -28,7 +28,7 @@ export const DEFAULT_LEAD_EMAIL_TEMPLATE: LeadEmailTemplateFields = {
   intro: [
     "Hi,",
     "We called {business} and were given this email address, so here is the information. Could you pass it on to the owner?",
-    "Bookfront helps small businesses in Alberta get found and booked.",
+    "Bookfront helps small businesses across Canada get found and booked.",
   ].join("\n\n"),
   websiteBlock: [
     "Website or booking system",

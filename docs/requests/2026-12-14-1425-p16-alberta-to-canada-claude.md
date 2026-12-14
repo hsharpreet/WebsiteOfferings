@@ -8,4 +8,15 @@ Change Alberta → Canada (or "Canadian shops", "across Canada") wherever it des
 - Files: Read / Grep / Glob / Edit only. Shell: only `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build`.
 
 ## Steps
-- [ ] 1. Grep every "Alberta"/"Albertan"/"AB" in app, components, lib (not tests), list each with keep/change in the Result, change the market ones. Update tests that assert the old titles. tsc, lint, vitest, build. Tick; `## Result` with the new home <title> and meta description. No deploy.
+- [x] 1. Grep every "Alberta"/"Albertan"/"AB" in app, components, lib (not tests), list each with keep/change in the Result, change the market ones. Update tests that assert the old titles. tsc, lint, vitest, build. Tick; `## Result` with the new home <title> and meta description. No deploy.
+
+## Result
+**New home `<title>`:** Bookfront — Websites, booking and reminders for Canadian shops
+**New home meta description:** Custom websites with online booking, email reminders and an optional Custom AI Receptionist, built for barbers, salons and appointment businesses across Canada.
+
+**Changed (market copy):** `lib/seo.ts`: home, /pricing, /services, /ai-receptionist, /what-you-get, /about, /demos and /request descriptions (these also feed Open Graph/Twitter); Organization and pricing JSON-LD `areaServed` is now Country: Canada (Alberta region removed). `lib/leads/lead-email-template.ts`: outbound email line now "small businesses across Canada".
+
+**Kept (facts):** "Alberta time" labels (support hours, demo-shop booking, reminders, receptionist hours, admin); `/support` meta ("Alberta time, Monday to Friday"); Organization address AB; demo shop addresses and reviews; physiotherapy/dental FAQs (Alberta rules and insurance); site-builder draft copy (client's city); call-brief, playbook and offer call scripts (internal; "here in Alberta" for non-Calgary shops); tests and code comments. There is no "Alberta" text in `app/**`. Google's old title ("Online booking system for Alberta shops") is no longer in the code, so it is probably a stale crawl and should refresh after redeploy and recrawl.
+
+**Checked:** tsc clean, lint 0 errors, vitest 1,327/1,327, build green. No tests asserted the old strings. Not deployed.
+**Left:** deploy, then request re-indexing of the home page in Search Console. SEO metadata is English only, so no FR/ES change was needed.
