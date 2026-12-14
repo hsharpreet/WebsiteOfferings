@@ -11,6 +11,13 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * The quote already has the bundle applied (after any code), so the amount before it is
  * payable / (1 − percent). Returns zeros when there is no bundle.
  */
+export function bundleTodaySavings(
+  quote: Pick<Quote, "bundle" | "allDueNowLines" | "allMonthlyLines" | "prepaidMonths">,
+): number {
+  const s = bundleSavings(quote);
+  return round2(s.setup + s.monthly * (quote.prepaidMonths > 0 ? quote.prepaidMonths : 1));
+}
+
 export function bundleSavings(quote: Pick<Quote, "bundle" | "allDueNowLines" | "allMonthlyLines">): {
   setup: number;
   monthly: number;

@@ -6,7 +6,7 @@ import { initiateCheckoutEvent, leadEvent, trackMeta } from "@/lib/meta-pixel";
 import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { NOTES_MAX } from "@/lib/checkout";
-import { bundleSavings } from "@/lib/bundle-savings";
+import { bundleSavings, bundleTodaySavings } from "@/lib/bundle-savings";
 import { ONBOARDING_SEED_KEY } from "@/lib/onboarding";
 import { BOOKFRONT_SMS_OPT_IN } from "@/lib/sms-templates";
 import { useIntakeCopy } from "@/lib/i18n/context";
@@ -756,6 +756,7 @@ function PlanSummary({ data, now }: StepProps & { now?: number }) {
     ...q.allMonthlyLines.map((l) => ({ key: l.key, label: label(l), regular: l.regular, payable: l.payable, suffix: "/mo" })),
   ];
   const discount = cents(q.todayRegular - q.todayPayable);
+  const bundleToday = bundleTodaySavings(q);
   const yearTwo = c.sum.yearTwoParts($(renewalMonthly(q)), $(q.monthlyLater), RENEWAL.offPercent);
 
   return (
@@ -770,10 +771,16 @@ function PlanSummary({ data, now }: StepProps & { now?: number }) {
         ))}
       </ul>
 
-      {q.codeApplied && discount > 0 && (
+      {q.codeApplied && discount - bundleToday > 0 && (
         <div className="cfg-sum-discount">
           <span>{q.promoCode ? c.sum.codeAppliedNamed(q.promoCode) : c.sum.codeApplied}</span>
-          <span className="deal-now">−{$(discount)}</span>
+          <span className="deal-now">−{$(cents(discount - bundleToday))}</span>
+        </div>
+      )}
+      {bundleToday > 0 && (
+        <div className="cfg-sum-discount cfg-sum-bundle" data-bundle-line="true">
+          <span>{c.sum.bundleOff(2, BUNDLE_EXTRA_OFF_PERCENT)}</span>
+          <span className="deal-now">−{$(bundleToday)}</span>
         </div>
       )}
       <div className="cfg-sum-row cfg-sum-total">
@@ -1212,6 +1219,7 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
   );
 
   const discountLabel = quote.promoCode ? c.sum.codeAppliedNamed(quote.promoCode) : c.sum.codeApplied;
+  const bundleToday = bundleTodaySavings(quote);
 
   return (
     <>
@@ -1248,8 +1256,10 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
           regular={quote.todayRegular}
           payable={quote.todayPayable}
           suffix=""
-          discount={quote.codeApplied ? cents(quote.todayRegular - quote.todayPayable) : 0}
+          discount={quote.codeApplied ? cents(quote.todayRegular - quote.todayPayable - bundleToday) : 0}
           discountLabel={discountLabel}
+          bundleDiscount={bundleToday}
+          bundleLabel={c.sum.bundleOff(2, BUNDLE_EXTRA_OFF_PERCENT)}
         />
         <div className="h-px bg-[var(--frost-edge)] my-3" />
         <QuoteBlock
@@ -1333,8 +1343,10 @@ function StepReviewPay({ data, patch, onSubmit, onBack, submitting }: StepProps 
 }
 
 function QuoteBlock({
-  title, lines, regular, payable, suffix, discount = 0, discountLabel,
+  title, lines, regular, payable, suffix, discount = 0, discountLabel, bundleDiscount = 0, bundleLabel,
 }: {
+  bundleDiscount?: number;
+  bundleLabel?: string;
   title: string;
   lines: { label: string; regular: number; payable: number }[];
   regular: number;
@@ -1363,6 +1375,12 @@ function QuoteBlock({
         <div className="flex justify-between gap-3 mt-2 text-sm">
           <span className="text-ice font-semibold">{discountLabel ?? c.sum.codeApplied}</span>
           <span className="shrink-0 intake-saved">−{c.$(discount)}</span>
+        </div>
+      )}
+      {bundleDiscount > 0 && (
+        <div className="flex justify-between gap-3 mt-2 text-sm" data-bundle-line="true">
+          <span className="font-semibold text-[var(--teal,#2dd4bf)]">{bundleLabel}</span>
+          <span className="shrink-0 intake-saved">−{c.$(bundleDiscount)}</span>
         </div>
       )}
       <div className="flex justify-between mt-2 pt-2 border-t border-[var(--frost-edge)]">

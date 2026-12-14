@@ -40,7 +40,6 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
   const promoOn = christmasPromoVisible(at);
 
   const fromMonthly = p.price(PRICING.basicMonthlyMonthlyPromo);
-  const fromPrepaid = p.price(PRICING.basicMonthlyLaunch);
   const regular = p.price(PRICING.basicMonthlyRegular);
   const from = promoOn ? fromMonthly : regular;
   const withCode = pricingTableCopy[locale].withCode;
@@ -203,13 +202,7 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
                 </div>
                 <p className="ah-offer-card-body">{h.offer.monthlyBody(fromMonthly, regular)}</p>
               </div>
-              <div className="ah-offer-card">
-                <div className="ah-offer-card-head">
-                  <strong className="ah-offer-code">{PROMO_CODES.prepaid}</strong>
-                  <span className="ah-offer-badge">{h.offer.prepaidBadge(PRICING.prepaidOffPercent)}</span>
-                </div>
-                <p className="ah-offer-card-body">{h.offer.prepaidBody(fromPrepaid, regular)}</p>
-              </div>
+              {/* P10: CHRISTMAS60 is not shown on Home (owner: never 50% and 60% together). */}
             </div>
           )}
           <p className="ah-offer-note">{promoOn ? h.offer.teaserNote(regular, ends) : h.offer.teaserNoteRegular(regular)}</p>

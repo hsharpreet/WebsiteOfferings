@@ -11,6 +11,7 @@ import { larkhillChiroFr } from "@/lib/demo/chiropractor-fr";
 import { ridgewayPhysio } from "@/lib/demo/physiotherapy";
 import { ridgewayPhysioFr } from "@/lib/demo/physiotherapy-fr";
 import { stillwater } from "@/lib/demo/stillwater";
+import { northsideFades } from "@/lib/demo/northside-fades";
 import { royalFades } from "@/lib/clients/royal-fades";
 import type { TenantSite } from "@/lib/site/types";
 
@@ -33,6 +34,7 @@ const DEMO_TENANTS: Record<string, TenantSite> = {
   [pawsPantry.slug]: pawsPantry,
   [pawsPantryFr.slug]: pawsPantryFr,
   [stillwater.slug]: stillwater,
+  [northsideFades.slug]: northsideFades,
   [larkhillChiro.slug]: larkhillChiro,
   [larkhillChiroFr.slug]: larkhillChiroFr,
   [ridgewayPhysio.slug]: ridgewayPhysio,
