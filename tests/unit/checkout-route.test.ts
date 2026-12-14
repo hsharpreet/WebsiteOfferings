@@ -21,6 +21,7 @@ const PRICES: Record<string, number> = {
   STRIPE_PRICE_MONTHLY: 5000, STRIPE_PRICE_MONTHLY_BASIC: 4000, STRIPE_PRICE_AI_RECEPTIONIST: 40000,
   STRIPE_PRICE_AI_PREMIUM: 4900, STRIPE_PRICE_MANAGED_DOMAIN: 500,
   STRIPE_PRICE_ANIMATED: 1000, STRIPE_PRICE_TEAM_MEMBER: 1000, STRIPE_PRICE_AI_BOOKING: 5000,
+  STRIPE_PRICE_MONTHLY_BASIC_BUNDLE: 3600, STRIPE_PRICE_MONTHLY_BUNDLE: 4500, STRIPE_PRICE_TEAM_MEMBER_BUNDLE: 900,
 };
 /** Website + Booking, no code: $720 setup + $81 first month (10% bundle). */
 const TODAY = 72000 + 8100;
@@ -45,7 +46,6 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   for (const [env] of Object.entries(PRICES)) process.env[env] = `price_${env}`;
   process.env.STRIPE_COUPON_CHRISTMAS50 = "coupon_christmas50_12m";
-  process.env.STRIPE_COUPON_BUNDLE10 = "coupon_bundle10";
   process.env.NEXT_PUBLIC_APP_URL = "https://app.bookfront.ca";
   stripeAmounts = Object.fromEntries(Object.entries(PRICES).map(([env, cents]) => [`price_${env}`, cents]));
   mocks.retrievePriceCached.mockImplementation(async (id: string) => ({
@@ -67,19 +67,19 @@ describe("POST /api/checkout (WEB-032)", () => {
   });
 
   it("refuses with 501 and names the env var when a Stripe price has the wrong amount, without creating a session", async () => {
-    stripeAmounts.price_STRIPE_PRICE_MONTHLY = 9999;
+    stripeAmounts.price_STRIPE_PRICE_MONTHLY_BUNDLE = 9999;
     const res = await call(order);
     expect(res.status).toBe(501);
     expect(mocks.create).not.toHaveBeenCalled();
     const logged = (console.error as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().join(" ");
-    expect(logged).toContain("STRIPE_PRICE_MONTHLY");
+    expect(logged).toContain("STRIPE_PRICE_MONTHLY_BUNDLE");
     expect(logged).not.toContain("jordan@example.com");
   });
 
   it("checks team members per unit", async () => {
     mocks.create.mockResolvedValue({ id: "cs_2", url: "u", amount_total: TODAY + 3 * 4500 + 3 * 900 });
     expect((await call({ ...order, teamMembers: 3 })).status).toBe(200);
-    expect(mocks.retrievePriceCached).toHaveBeenCalledWith("price_STRIPE_PRICE_TEAM_MEMBER");
+    expect(mocks.retrievePriceCached).toHaveBeenCalledWith("price_STRIPE_PRICE_TEAM_MEMBER_BUNDLE");
   });
 
   it("expires the session and answers 501 when Stripe's total differs from the quote", async () => {
@@ -202,7 +202,7 @@ describe("POST /api/checkout (WEB-032)", () => {
       mocks.create.mockResolvedValue({ id: "cs_50", url: "u50", amount_total: 36000 + 4050 });
       const ok = await call({ ...order, code: "christmas50" });
       expect(ok.status).toBe(200);
-      expect(mocks.create.mock.calls[0][0].discounts).toEqual([{ coupon: "coupon_christmas50_12m" }, { coupon: "coupon_bundle10" }]);
+      expect(mocks.create.mock.calls[0][0].discounts).toEqual([{ coupon: "coupon_christmas50_12m" }]);
       expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe("CHRISTMAS50");
       expect(mocks.create.mock.calls[0][0].metadata?.billing_mode).toBe("monthly");
 
@@ -232,8 +232,8 @@ describe("POST /api/checkout (WEB-032)", () => {
       expect(res.status).toBe(200);
       expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe("CHRISTMAS60");
       expect(mocks.create.mock.calls[0][0].metadata?.prepaid_months).toBe("12");
-      // Only the 10% bundle coupon (regular monthly prices from month 13); no CHRISTMAS coupon.
-      expect(mocks.create.mock.calls[0][0].discounts).toEqual([{ coupon: "coupon_bundle10" }]);
+      // The year is prepaid inline and the bundled prices already carry the 10%: no coupon at all.
+      expect(mocks.create.mock.calls[0][0].discounts).toBeUndefined();
     } finally {
       vi.useRealTimers();
     }

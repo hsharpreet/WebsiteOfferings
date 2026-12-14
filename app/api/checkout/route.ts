@@ -159,7 +159,9 @@ export async function POST(req: NextRequest) {
     priceTeamMember: process.env.STRIPE_PRICE_TEAM_MEMBER || undefined,
     priceAiBooking: process.env.STRIPE_PRICE_AI_BOOKING || undefined,
     couponChristmas50: process.env.STRIPE_COUPON_CHRISTMAS50 || undefined,
-    couponBundle10: process.env.STRIPE_COUPON_BUNDLE10 || undefined,
+    priceMonthlyBasicBundle: process.env.STRIPE_PRICE_MONTHLY_BASIC_BUNDLE || undefined,
+    priceMonthlyBundle: process.env.STRIPE_PRICE_MONTHLY_BUNDLE || undefined,
+    priceTeamMemberBundle: process.env.STRIPE_PRICE_TEAM_MEMBER_BUNDLE || undefined,
     promoChristmas50: process.env.STRIPE_PROMO_CHRISTMAS50 || undefined,
     appUrl: base,
   };

@@ -77,8 +77,12 @@ export interface CheckoutConfig {
   priceAiBooking?: string;
   /** Stripe coupon ID for CHRISTMAS50 (50% off, repeating 12 months, applies_to discounted monthly plan products). */
   couponChristmas50?: string;
-  /** Stripe coupon ID for the 10% bundle (percent_off 10, forever, applies_to the Website, Booking and extra-team-member products only, never the AI). Needed when Website + Booking are ordered together. */
-  couponBundle10?: string;
+  /** Bundled recurring prices (Website + Booking ordered together; the 10% is already in the price, so no bundle coupon exists). Website $36/mo. */
+  priceMonthlyBasicBundle?: string;
+  /** Booking system, bundled: $45/mo. */
+  priceMonthlyBundle?: string;
+  /** Extra team member, bundled: $9/mo each. */
+  priceTeamMemberBundle?: string;
   /** Optional Stripe Promotion Code ID (promo_...) pointing at the CHRISTMAS50 coupon; preferred over couponChristmas50 when set. */
   promoChristmas50?: string;
   appUrl: string;
@@ -95,9 +99,16 @@ const RECURRING: Partial<Record<AnyQuoteKey, { field: keyof CheckoutConfig; env:
   aiBookingMonthly: { field: "priceAiBooking", env: "STRIPE_PRICE_AI_BOOKING" },
 };
 
+/** The same lines when Website + Booking are ordered together: separate Stripe prices that already include the 10%. */
+const RECURRING_BUNDLE: Partial<Record<AnyQuoteKey, { field: keyof CheckoutConfig; env: string }>> = {
+  bookingMonthly: { field: "priceMonthlyBundle", env: "STRIPE_PRICE_MONTHLY_BUNDLE" },
+  basicMonthly: { field: "priceMonthlyBasicBundle", env: "STRIPE_PRICE_MONTHLY_BASIC_BUNDLE" },
+  teamMonthly: { field: "priceTeamMemberBundle", env: "STRIPE_PRICE_TEAM_MEMBER_BUNDLE" },
+};
+
 /** The fixed recurring price of a monthly line. Throws rather than silently leave a paid item out. */
-function recurringPrice(key: AnyQuoteKey, config: CheckoutConfig): string {
-  const r = RECURRING[key];
+function recurringPrice(key: AnyQuoteKey, config: CheckoutConfig, bundle = false): string {
+  const r = (bundle ? RECURRING_BUNDLE[key] : undefined) ?? RECURRING[key];
   const id = r ? (config[r.field] as string | undefined) : undefined;
   if (!id) throw new Error(`${r?.env ?? key} is not set`);
   return id;
@@ -210,12 +221,17 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
 
   // Every monthly item needs its fixed recurring Stripe price, in all paths (it bills from month 1/2 or 13).
   // `later` is the regular monthly price: what the recurring Stripe price must be, per unit.
-  const expectedRecurring: ExpectedRecurringPrice[] = quote.allMonthlyLines.map((l) => ({
-    priceId: recurringPrice(l.key, config),
-    env: RECURRING[l.key]?.env ?? l.key,
-    // The fixed Stripe price is the LIST price per unit; the 10% bundle comes from the bundle coupon.
-    unitAmount: cents(l.regular / qty(l)),
-  }));
+  // Website + Booking: the three bundled lines use their own prices (10% already in), so there is no bundle
+  // coupon and Stripe never gets more than one discount (the Christmas code).
+  const expectedRecurring: ExpectedRecurringPrice[] = quote.allMonthlyLines.map((l) => {
+    const bundled = quote.bundle && RECURRING_BUNDLE[l.key] !== undefined;
+    return {
+      priceId: recurringPrice(l.key, config, bundled),
+      env: (bundled ? RECURRING_BUNDLE[l.key] : RECURRING[l.key])?.env ?? l.key,
+      // `later` is the bundled regular price per unit; `regular` is the list price.
+      unitAmount: cents((bundled ? l.later : l.regular) / qty(l)),
+    };
+  });
   const recurring: Stripe.Checkout.SessionCreateParams.LineItem[] = quote.allMonthlyLines.map((l, i) => ({
     price: expectedRecurring[i].priceId,
     quantity: qty(l),
@@ -241,11 +257,6 @@ export function buildCheckout(input: CheckoutInput, config: CheckoutConfig, now:
     } else {
       throw new Error("STRIPE_COUPON_CHRISTMAS50 is not set");
     }
-  }
-  if (quote.bundle) {
-    // D-030: extra 10% off the recurring items, on top of any code (Stripe applies discounts one after the other).
-    if (!config.couponBundle10) throw new Error("STRIPE_COUPON_BUNDLE10 is not set");
-    discounts = [...(discounts ?? []), { coupon: config.couponBundle10 }];
   }
   lineItems.push(...recurring);
   const firstMonthlyCharge = albertaDay(trialEnd ?? addMonthsUtc(now, 1));
