@@ -70,10 +70,11 @@ describe("P12 owner review round 2", () => {
     expect(form).toContain("cfg-code-apply");
   });
 
-  it("step 6: the full menu shows from 900 px", () => {
+  it("step 6: the full menu shows from 1100 px (P21: moved up from 900 px so items never wrap)", () => {
     const base = read("app", "styles", "after-hours", "base.css");
-    expect(base).toMatch(/@media \(min-width: 900px\)\s*\{\s*\.ah-nav\s*\{\s*display: flex;/);
-    expect(base).toContain("@media (max-width: 899px)");
-    expect(read("components", "portal", "PortalNav.tsx")).toContain("(min-width: 900px)");
+    expect(base).toMatch(/@media \(min-width: 1100px\)\s*\{\s*\.ah-nav\s*\{\s*display: flex;/);
+    expect(base).toContain("@media (max-width: 1099px)");
+    expect(base).toMatch(/\.ah-nav-link\s*\{[^}]*white-space:\s*nowrap/);
+    expect(read("components", "portal", "PortalNav.tsx")).toContain("(min-width: 1100px)");
   });
 });

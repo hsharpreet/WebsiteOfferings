@@ -25,9 +25,9 @@ describe("r110c: phone header keeps Menu on screen", () => {
     expect(navSrc).toContain('className="ah-menu-lang"');
 
     const hide = baseCss.match(
-      /@media \(max-width: 899px\)\s*\{[^}]*\.ah-top-row\s+\.ah-top-lang\s*\{[^}]*display:\s*none[^}]*\}/,
+      /@media \(max-width: 1099px\)\s*\{[^}]*\.ah-top-row\s+\.ah-top-lang\s*\{[^}]*display:\s*none[^}]*\}/,
     );
-    expect(hide, "phone header must hide .ah-top-row .ah-top-lang below 900px (P12)").toBeTruthy();
+    expect(hide, "phone header must hide .ah-top-row .ah-top-lang below 1100px (P21)").toBeTruthy();
   });
 
   it("keeps header buttons on one line (no wrapping)", () => {

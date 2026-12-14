@@ -2,6 +2,8 @@
 
 **Next step:** none open on this research · P18 (Royal Fades booking page, /book/royal-fades) and P17 are in Review; eyeball /book/royal-fades at 375 and 1280 px, the home phone and /demos, then deploy with the rest.
 
+**P21 (hero Christmas scene, phone, menu, 14 Dec, unattended, Claude):** small tree with twinkling lights and tiny snowflakes in the Home hero window (1 Dec to 6 Jan, Alberta date, `lib/season.ts`); phone moved to the laptop's bottom-right; header switches to the Menu button below 1100 px and menu items never wrap. tsc, lint, 1,342 tests, build green; not deployed; NOT eyeballed in a browser: check the phone does not hide the dog at 1280/1440/1920 and the header at 900/1024/1100. Notion sync skipped: Notion tools not used in this unattended run.
+
 **P20 (pricing Details link, 14 Dec, unattended, Claude):** "See everything included" is now a small underlined "Details" / "Hide details" link (EN/FR/ES), no box or chevron. tsc, lint, vitest, build green; not deployed. Notion sync skipped: Notion tools not used in this unattended run.
 
 **P19 (AI one price, hero, menu, 14 Dec, unattended, Claude):** AI shown as one price in the order summary and tile bullets; Home hero mentions the AI with a second "Get an AI receptionist" button; Pricing is its own top menu item and dropdown fonts match; hero caption names both demo shops; darker green code tag. Prices and Stripe untouched. tsc, lint, 1,339 tests, build green; not deployed; not eyeballed at 900/380 px, please check the header at 900 px. Notion: Build Updates Log entry added (Live Status page not refreshed this run). Details: `docs/requests/2026-12-14-1735-p19-ai-one-price-hero-ai-menu-claude.md`.

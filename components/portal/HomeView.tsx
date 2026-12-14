@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { HeroDog } from "@/components/after-hours/HeroDog";
+import { HeroSeason } from "@/components/after-hours/HeroSeason";
 import { HeroSign } from "@/components/after-hours/HeroSign";
 import { Lamp } from "@/components/after-hours/Lamp";
 import { Peeker } from "@/components/after-hours/Peeker";
@@ -110,6 +111,7 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
           <div className="ah-window ah-switch-on" data-lean="hero">
             <Link className="ah-glass" href="/s/paws-pantry" aria-label={a.demoCaption("Paws & Pantry")}>
               <span className="ah-shot" aria-hidden="true" style={{ backgroundImage: "url(/portal/paws-pantry.svg)" }} />
+              <HeroSeason />
               <HeroDog />
             </Link>
           </div>

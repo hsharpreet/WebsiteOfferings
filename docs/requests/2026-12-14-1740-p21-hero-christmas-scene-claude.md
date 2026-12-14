@@ -3,11 +3,23 @@
 - Owner 17:38 UTC: "Yes, that's great. Let's do that now" (after P19/P20, last Bookfront item).
 
 ## Steps
-- [ ] 1. In the hero shop-window scene (laptop with Paws & Pantry): add a small flat-style SVG Christmas tree in the empty LEFT part of the window (same illustration style and palette as the shelves/dog), with 6–10 small lights that twinkle softly (opacity/brightness pulse, staggered, 2–4 s). Add 12–20 tiny snowflakes drifting slowly down INSIDE the window only (clipped to it), a little shimmer. CSS keyframes only, transform/opacity (no layout animation), no JS loop. prefers-reduced-motion: show tree + a few still flakes, no motion.
-- [ ] 2. Season switch: shown only from Dec 1 to Jan 6 (America/Edmonton date), via a small `lib/season.ts` helper (unit-tested), so other seasons can be added later. Outside that window the scene is as today.
-- [ ] 3. Move the phone (Royal Fades booking demo) to overlap the laptop's BOTTOM-RIGHT corner; the "Try the booking demo" link moves with it. Must not cover the dog. Check 1280, 1440, 1920; on phones (where the phone is hidden) the tree/snow still show inside the window.
-- [ ] 4. HQ found on test (P19): at 900 px wide the header wraps: "How it works" and "Contact us" break onto 2 lines and the chevron detaches. Fix: menu items never wrap (white-space:nowrap), and switch to the Menu button below the width where all items fit on one line (likely ~1100 px). Check 900, 1024, 1100, 1280.
-- [ ] 5. Tests; tsc, lint, vitest, build. Tick; `## Result`. No deploy.
+- [x] 1. Christmas tree (8 twinkling lights) + 16 tiny snowflakes in the hero window, CSS only, reduced-motion fallback.
+- [x] 2. Season switch Dec 1 to Jan 6 (America/Edmonton) via `lib/season.ts`, unit-tested.
+- [x] 3. Phone moved to the laptop's bottom-right; link moves with it (not eyeballed, see Result).
+- [x] 4. Header: nav links never wrap; Menu button below 1100 px.
+- [x] 5. Tests; tsc, lint, vitest, build green. No deploy.
 
-## How to work
-- Files: Read / Grep / Glob / Edit / Write only. Shell: only `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npx vitest run <file>`, `npm run build`.
+## Result
+Changed:
+- `components/after-hours/HeroSeason.tsx` (new): tree, 8 twinkling lights, 16 snowflakes in one SVG sharing the dog's 800x520 viewBox. It sits behind the dog and is clipped to the window. CSS transform/opacity only. Reduced motion: tree plus 5 still flakes.
+- `lib/season.ts` + `lib/season.test.ts` (new): Dec 1 to Jan 6, Edmonton calendar day.
+- `components/portal/HomeView.tsx`: renders `HeroSeason`.
+- `app/styles/after-hours/home.css`: scene CSS; phone now anchored right (hangs 16 px, 40 px from 1100 px up, past the window edge).
+- `app/styles/after-hours/base.css`, `components/portal/PortalNav.tsx`: menu breakpoint 900 to 1100 px, nav links `white-space: nowrap`.
+- Two older tests (`lib/p12-review-round2.test.ts`, `tests/unit/phone-header-fit.test.ts`) updated to the 1100 px breakpoint.
+
+Choices: the season is decided in the browser, so the Cloudflare-cached page never shows the wrong season. The "Try the booking demo" link is inside the phone, so it moves with it.
+
+Checked: tsc clean, lint 0 errors, vitest 1,342 pass, build OK. No browser screenshots (shell was limited).
+
+Left: eyeball at 1280/1440/1920 and the header at 900/1024/1100. The dog eats at the bottom-right of the window, so the phone may still partly cover it at some widths; if so, adjust `right` in home.css. No deploy.

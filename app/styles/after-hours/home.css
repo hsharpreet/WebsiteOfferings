@@ -240,6 +240,51 @@
   }
 }
 
+/* ---------------- P21: Christmas tree and snow (HeroSeason), 1 Dec to 6 Jan ----------------
+   Lies behind the dog; the svg clips everything to the window. Transform and opacity only. */
+.ah-window > .ah-glass .ah-season {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ah-season-light {
+  animation: ah-twinkle var(--s, 3s) ease-in-out var(--d, 0s) infinite;
+}
+.ah-flake {
+  animation: ah-snow var(--s, 20s) linear var(--d, 0s) infinite;
+}
+.ah-flake-dot {
+  animation: ah-shimmer var(--sh, 3s) ease-in-out infinite;
+}
+@keyframes ah-twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes ah-snow {
+  from { transform: translate(0, var(--from)); }
+  to { transform: translate(var(--drift), var(--to)); }
+}
+@keyframes ah-shimmer {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ah-season-light,
+  .ah-flake,
+  .ah-flake-dot {
+    animation: none;
+  }
+  .ah-flake-dot {
+    opacity: 0.8;
+  }
+  /* A few still flakes only. */
+  .ah-season g g:nth-child(n + 6) {
+    display: none;
+  }
+}
+
 /* The window's light comes on: a dark pane over the picture flickers away. */
 .ah-switch-on > .ah-glass::after {
   content: "";
@@ -438,8 +483,8 @@
     display: block;
     position: absolute;
     z-index: 4;
-    left: 0;
-    bottom: 64px;
+    right: -16px; /* P21: over the laptop's bottom-right corner, hanging past it so the dog stays visible */
+    bottom: 56px;
     width: 150px;
     aspect-ratio: 9 / 18;
     padding: 8px;
@@ -618,6 +663,7 @@
 @media (min-width: 1100px) {
   .ah-phone-mock {
     width: 176px;
+    right: -40px;
   }
   .ah-phone-screen {
     font-size: 11px;
