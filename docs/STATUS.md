@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** none — M1b christmas flyers are in Review. HQ to look at the three `-christmas` PNGs in `media/print/` before printing. Still hold every flyer until the pricing release is live.
+**Next step:** none — M2c ad images are in Review. HQ to look at the six PNGs in `media/ads/2026-12-meta-lead/` before the ad runs. Instagram and spend still wait (WEB-077 limit). M1b christmas flyers stay on hold until the pricing release is live.
+
+**M2c (ad claim fix, 14 Dec, unattended, Grok):** all 6 Meta lead PNGs now say "CHRISTMAS50: 50% off until Dec 31" and "bookfront.ca · Canada". The free-mock-up line and "Alberta" are gone. Sizes and the 1920 safe zone checked. Square pill is 22px so the line stays one line. Not posted. Notion sync skipped: Notion tools were not available. Details: `docs/requests/2026-12-14-1905-m2c-ad-claim-fix.md`.
 
 **M1b (Christmas flyer prices, 14 Dec, unattended, Grok):** `-christmas` letter, half and card now show the regular price struck through and the CHRISTMAS50 price in amber (Website $200 + $20/mo, Booking $200 + $25/mo, AI $1,000 + $225/mo), plus "with CHRISTMAS50, first 12 months, until Dec 31" and "Both together: $360 setup + $40.50/mo with CHRISTMAS50". Plain flyers stay at regular prices. Sizes and QR checked. Not a site change. Notion sync skipped: Notion tools were not available this run.
 

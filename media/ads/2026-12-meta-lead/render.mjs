@@ -28,12 +28,12 @@ h1{font-family:Unbounded;font-weight:800;line-height:1.12;letter-spacing:-.02em;
 .sub{font-family:Unbounded;font-weight:600;color:var(--amber);font-size:var(--subS);margin-top:var(--gap)}
 .phone{position:relative;width:var(--pw);height:var(--ph);border-radius:56px;border:10px solid #2b343a;background:#000;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 2px #46525a}
 .phone img{width:100%;height:auto;display:block;margin-top:var(--shotY)}
-.badge{display:inline-block;background:var(--amber);color:#14110e;border-radius:999px;font-family:Unbounded;font-weight:800;font-size:var(--badgeS);padding:.55em 1.1em;box-shadow:0 10px 30px rgba(240,162,2,.35)}
+.badge{display:inline-block;background:var(--amber);color:#14110e;border-radius:999px;font-family:Unbounded;font-weight:800;font-size:var(--badgeS);padding:.55em 1.1em;box-shadow:0 10px 30px rgba(240,162,2,.35);white-space:nowrap}
 .offer{font-weight:700;color:var(--cream);font-size:var(--offerS);margin-top:var(--gap2)}
 .offer b{color:var(--amber)}
 .small{color:var(--mute);font-weight:600;font-size:var(--smallS);margin-top:var(--gap2)}
 /* square: two columns */
-body.sq{--w:1080px;--h:1080px;--logoH:64px;--h1:50px;--subS:30px;--gap:22px;--gap2:18px;--badgeS:28px;--offerS:26px;--smallS:24px;--pw:360px;--ph:540px;--shotY:-160px}
+body.sq{--w:1080px;--h:1080px;--logoH:64px;--h1:50px;--subS:30px;--gap:22px;--gap2:18px;--badgeS:22px;--offerS:26px;--smallS:24px;--pw:360px;--ph:540px;--shotY:-160px}
 .sq .left{left:70px;top:90px;width:580px;flex-direction:column;align-items:flex-start;height:900px}
 .sq .left .push{flex:1}
 .sq .right{right:60px;top:250px}
@@ -56,7 +56,7 @@ function page(ver, key) {
     <h1 style="margin-top:34px">Your website + online booking: set up and run for you.</h1>
     <div class="sub">Nothing to learn.</div>`;
   const phone = `<div class="phone"><img src="${SHOT}"></div>`;
-  const foot = `<div class="badge">Free homepage mock-up in 48 hours</div>${offer}<div class="small">bookfront.ca &middot; Alberta</div>`;
+  const foot = `<div class="badge">CHRISTMAS50: 50% off until Dec 31</div>${offer}<div class="small">bookfront.ca &middot; Canada</div>`;
   let body;
   if (cls === "sq") {
     body = `<div class="wrap left">${text()}<div class="push"></div>${foot}</div><div class="wrap right">${phone}</div>`;
