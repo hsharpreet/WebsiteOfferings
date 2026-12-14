@@ -722,7 +722,7 @@ function ConfigTile({
  * code is pre-filled before the Pay step. If a code is applied (CHRISTMAS50 monthly or CHRISTMAS60
  * prepaid year), reflects that mode accurately.
  */
-function PlanSummary({ data, now }: StepProps & { now?: number }) {
+function PlanSummary({ data, patch, now }: StepProps & { now?: number }) {
   const c = useIntakeCopy();
   const $ = c.$;
   const offerOpen = christmasPromoVisible(now);
@@ -805,6 +805,8 @@ function PlanSummary({ data, now }: StepProps & { now?: number }) {
       )}
       {includes.length > 0 && <p className="cfg-sum-includes">{includes.join(" · ")}</p>}
 
+      {offerOpen && <SummaryCodeBox data={data} patch={patch} now={now} />}
+
       {offerOpen && !q.codeApplied && <p className="cfg-sum-note">{c.sum.codePromptPayStep}</p>}
 
       {isPrepaid ? (
@@ -837,11 +839,85 @@ function PlanSummary({ data, now }: StepProps & { now?: number }) {
   );
 }
 
+/**
+ * P12: the promo code box in the "Your plan" summary. A text box shows the applied code (CHRISTMAS50
+ * is pre-filled while the offer runs) with an Apply button for other codes; right under it sits the
+ * switch to the other Christmas code, with the same wording as before.
+ */
+function SummaryCodeBox({ data, patch, now }: StepProps & { now?: number }) {
+  const c = useIntakeCopy();
+  const t = c.s2;
+  const months = CHRISTMAS_PREPAID_MONTHS;
+  const promo = resolvePromoCode(data.promoCode, now);
+  const [typed, setTyped] = useState<string | null>(null);
+  const [unknown, setUnknown] = useState(false);
+  const value = typed ?? (promo ? promo.code : data.promoCode);
+  const apply = () => {
+    const word = value.trim();
+    if (word === "") {
+      patch({ promoCode: "" });
+      setUnknown(false);
+    } else if (resolvePromoCode(word, now)) {
+      patch({ promoCode: word.toUpperCase() });
+      setUnknown(false);
+    } else {
+      setUnknown(true);
+    }
+    setTyped(null);
+  };
+  const other = promo?.prepaid ? PROMO_CODES.monthly : PROMO_CODES.prepaid;
+  return (
+    <div className={`cfg-code-box${promo?.prepaid ? " is-prepaid" : ""}`} data-code-applied={promo?.code ?? ""}>
+      <label className="cfg-sum-label" htmlFor="sum-promo-code">{c.sum.codeBoxLabel}</label>
+      <div className="cfg-code-row">
+        <input
+          id="sum-promo-code"
+          className={`cfg-code-input${promo ? " is-applied" : ""}`}
+          type="text"
+          value={value}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(e) => {
+            setTyped(e.target.value);
+            setUnknown(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              apply();
+            }
+          }}
+        />
+        <button type="button" className="btn btn-glass cfg-code-apply" onClick={apply}>{c.sum.codeApply}</button>
+      </div>
+      {promo && typed === null && (
+        <p className="cfg-code-applied" role="status">
+          {promo.code} {c.sum.codeBoxApplied} ✓ {promo.prepaid ? t.code60Applied(promo.offPercent, months) : t.code50Applied(promo.code, promo.offPercent, months)}
+        </p>
+      )}
+      {unknown && <p className="cfg-code-unknown" role="alert">{c.sum.codeUnknown}</p>}
+      {data.plan && (
+        <button
+          type="button"
+          className="btn btn-glass cfg-code-switch"
+          data-promo-choice={other}
+          onClick={() => patch({ promoCode: other })}
+        >
+          {promo?.prepaid
+            ? t.switchTo50(PROMO_CODES.monthly, PRICING.monthlyOffPercent)
+            : t.switchTo60(PROMO_CODES.prepaid, PRICING.prepaidOffPercent, months)}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** The guarantee box inside PlanSummary. */
 function IncludedGuarantees() {
   const c = useIntakeCopy();
   return (
-    <div className="cfg-included">
+    <div className="cfg-included ah-guarantee-box">
       <p className="cfg-included-title">{c.sum.includedTitle}</p>
       <ul>
         <li>
@@ -1012,23 +1088,7 @@ function StepPlan({ data, patch, now, loading = false }: StepProps & { now?: num
 
             {data.plan === "ai_only" && aiCustomNote}
 
-            {offerOpen && data.plan && promo && (
-              <div className={`cfg-code-box${promo.prepaid ? " is-prepaid" : ""}`} data-code-applied={promo.code}>
-                <p className="cfg-code-applied" role="status">
-                  {promo.prepaid ? t.code60Applied(promo.offPercent, months) : t.code50Applied(promo.code, promo.offPercent, months)}
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-glass cfg-code-switch"
-                  data-promo-choice={promo.prepaid ? PROMO_CODES.monthly : PROMO_CODES.prepaid}
-                  onClick={() => patch({ promoCode: promo.prepaid ? PROMO_CODES.monthly : PROMO_CODES.prepaid })}
-                >
-                  {promo.prepaid
-                    ? t.switchTo50(PROMO_CODES.monthly, PRICING.monthlyOffPercent)
-                    : t.switchTo60(PROMO_CODES.prepaid, PRICING.prepaidOffPercent, months)}
-                </button>
-              </div>
-            )}
+            {/* P12: the applied-code block moved to the "Your plan" summary (SummaryCodeBox). */}
 
             {quote.bundle && (
               <div className="cfg-bundle" data-bundle="true">

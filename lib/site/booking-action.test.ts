@@ -9,12 +9,14 @@ const CAL_URL = "https://cal.com/royal-fades/fresh-fade";
 
 const clientWithBooking: TenantSite = {
   ...royalFades,
+  isDemo: false,
   bookingUrl: CAL_URL,
   phoneE164: "+14035550199",
 };
 
 const clientWithoutBooking: TenantSite = {
   ...royalFades,
+  isDemo: false,
   bookingUrl: undefined,
   phoneE164: "+14035550199",
 };
@@ -35,7 +37,7 @@ describe("safeBookingUrl", () => {
 describe("phoneTelHref and directionsUrl", () => {
   it("prefers phoneE164 and falls back to formatted contact phone", () => {
     expect(phoneTelHref(clientWithoutBooking)).toBe("tel:+14035550199");
-    expect(phoneTelHref({ ...royalFades, phoneE164: undefined })).toBe("tel:+12505240786");
+    expect(phoneTelHref({ ...royalFades, phoneE164: undefined })).toBe("tel:+14037131007");
     expect(
       phoneTelHref({
         phoneE164: undefined,

@@ -55,6 +55,8 @@ export interface PricingTableCopy {
   contact: string;
   callUs: string;
   seeEverything: string;
+  /** P12: three short keyword ticks per plan; the full list sits under "See everything included". */
+  keywords: Record<"basic" | "booking" | "ai", [string, string, string]>;
   hideDetails: string;
   includedExtraLabel: string;
 }
@@ -117,6 +119,11 @@ const en: PricingTableCopy = {
   contact: "Contact us",
   callUs: "Talk to us:",
   seeEverything: "See everything included",
+  keywords: {
+    basic: ["Custom design", "Hosting & security", "1 edit a month"],
+    booking: ["Online booking", "Text reminders", "500 texts/mo"],
+    ai: ["Answers calls", "Books & moves", "500 texts/mo"],
+  },
   hideDetails: "Hide full details",
   includedExtraLabel: "Also included",
 };
@@ -179,6 +186,11 @@ const fr: PricingTableCopy = {
   contact: "Nous joindre",
   callUs: "Parlez-nous au :",
   seeEverything: "Voir tout ce qui est inclus",
+  keywords: {
+    basic: ["Design sur mesure", "Hébergement et sécurité", "1 modification par mois"],
+    booking: ["Réservation en ligne", "Rappels par texto", "500 textos/mois"],
+    ai: ["Répond aux appels", "Réserve et déplace", "500 textos/mois"],
+  },
   hideDetails: "Masquer les détails",
   includedExtraLabel: "Aussi inclus",
 };
@@ -241,6 +253,11 @@ const es: PricingTableCopy = {
   contact: "Contáctenos",
   callUs: "Hable con nosotros al:",
   seeEverything: "Ver todo lo incluido",
+  keywords: {
+    basic: ["Diseño a medida", "Alojamiento y seguridad", "1 cambio al mes"],
+    booking: ["Reservas en línea", "Recordatorios por texto", "500 textos/mes"],
+    ai: ["Contesta llamadas", "Reserva y mueve", "500 textos/mes"],
+  },
   hideDetails: "Ocultar detalles",
   includedExtraLabel: "También incluido",
 };

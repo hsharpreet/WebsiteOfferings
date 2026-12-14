@@ -31,9 +31,9 @@ const EXAMPLES = {
     frHref: "/s/paws-pantry-fr",
   },
   booking: {
-    // A fictional barbershop in the style of a real prospect's design. Never link the real client site here.
-    href: "/s/northside-fades",
-    name: "Northside Fades Barbershop",
+    // P12: the booking-only example is Royal Fades (demo data, Bookfront's own phone number).
+    href: "/s/royal-fades",
+    name: "Royal Fades Barbershop",
     location: "Calgary, AB",
     art: "/portal/barber.jpg",
     badgeClass: "portal-demo-badge portal-demo-badge-teal",

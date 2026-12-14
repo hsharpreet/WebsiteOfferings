@@ -75,6 +75,7 @@ const en = {
       monthlyBody: (from: string, regular: string) => `50% off setup and your first 12 monthly payments (from ${from}/mo, then ${regular}/mo). No annual prepayment.`,
       prepaidBadge: (pct: number) => `${pct}% off · prepaid year`,
       prepaidBody: (from: string, regular: string) => `60% off setup and 12 months paid up front (from ${from}/mo, then ${regular}/mo). Cancel anytime with prorated refund.`,
+      prepaidToday: (today: string, from13: string) => `Prepay the year: you pay ${today} today, then from month 13 it is ${from13}/mo.`,
       teaserNote: (regular: string, ends: string) => `Regular price from ${regular}/mo after 12 months. Offer ends ${ends} (first ${CHRISTMAS_CAP.toLocaleString("en-CA")} businesses). All prices and the fine print are on the pricing page.`,
       teaserNoteRegular: (regular: string) => `Regular price from ${regular}/mo, cancel anytime. All prices and the fine print are on the pricing page.`,
       perks: [
@@ -623,6 +624,7 @@ const fr: PagesCopy = {
       monthlyBody: (from: string, regular: string) => `50 % de rabais sur la mise en place et vos 12 premiers mois (dès ${from}/mois, puis ${regular}/mois). Aucun paiement annuel d'avance.`,
       prepaidBadge: (pct: number) => `${pct} % · année prépayée`,
       prepaidBody: (from: string, regular: string) => `60 % de rabais sur la mise en place et 12 mois payés d'avance (dès ${from}/mois, puis ${regular}/mois). Annulez en tout temps, remboursement au prorata.`,
+      prepaidToday: (today: string, from13: string) => `Payez l'année d'avance : ${today} aujourd'hui, puis dès le mois 13, ${from13}/mois.`,
       teaserNote: (regular: string, ends: string) => `Tarif régulier dès ${regular}/mois après 12 mois. L'offre prend fin le ${ends} (${CHRISTMAS_CAP.toLocaleString("fr-CA")} premières entreprises). Tous les prix et les détails sont sur la page des tarifs.`,
       teaserNoteRegular: (regular: string) => `Tarif régulier dès ${regular}/mois, annulez en tout temps. Tous les prix et les détails sont sur la page des tarifs.`,
       perks: [
@@ -1168,6 +1170,7 @@ const es: PagesCopy = {
       monthlyBody: (from: string, regular: string) => `50% de descuento en la configuración y sus primeros 12 meses (desde ${from}/mes, luego ${regular}/mes). Sin pago anual por adelantado.`,
       prepaidBadge: (pct: number) => `${pct}% · año prepagado`,
       prepaidBody: (from: string, regular: string) => `60% de descuento en la configuración y 12 meses pagados por adelantado (desde ${from}/mes, luego ${regular}/mes). Cancele cuando quiera con reembolso proporcional.`,
+      prepaidToday: (today: string, from13: string) => `Pague el año por adelantado: ${today} hoy, y desde el mes 13, ${from13}/mes.`,
       teaserNote: (regular: string, ends: string) => `Precio regular desde ${regular}/mes después de 12 meses. La oferta termina el ${ends} (primeros ${CHRISTMAS_CAP.toLocaleString("en-CA")} negocios). Todos los precios y la letra pequeña están en la página de precios.`,
       teaserNoteRegular: (regular: string) => `Precio regular desde ${regular}/mes, cancele cuando quiera. Todos los precios y la letra pequeña están en la página de precios.`,
       perks: [

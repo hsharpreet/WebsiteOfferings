@@ -19,7 +19,8 @@ describe("which shops can be booked (M2)", () => {
 
   it("on the live site only a real shop with the flag is bookable", async () => {
     const demo = await site("northline");
-    const shop = await site("royal-fades");
+    // Royal Fades is a demo now (P12), so treat it as a real shop here.
+    const shop = { ...(await site("royal-fades")), isDemo: false };
     expect(bookingOpen(demo, "bookfront.ca", {})).toBe(false);
     expect(bookingOpen({ ...demo, onlineBooking: true }, "bookfront.ca", {})).toBe(false);
     expect(bookingOpen(shop, "bookfront.ca", {})).toBe(false);

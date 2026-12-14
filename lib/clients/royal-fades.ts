@@ -3,14 +3,11 @@ import type { TenantSite } from "@/lib/site/types";
 const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
 /**
- * Royal Fades — a real prospect (barber in Chestermere, AB), prepared as an example
- * site to show the owner what Bookfront would build. NOT linked from the homepage; it
- * lives under /clients and renders at /s/royal-fades.
- *
- * PLACEHOLDERS to confirm with the client: the shop name + wordmark, the barber's name
- * ("Sam"), the exact street address (a dummy in the Chelsea community of Chestermere for
- * now — update when he signs the new location), the hours, and the reviews. The phone is
- * the owner's real number; the map pin is set to Chelsea, Chestermere and can be moved.
+ * Royal Fades — the booking-only example on /demos (P12, owner 14 Dec 2026). The shop name
+ * stays; everything else is demo data. The phone is Bookfront's own number (the same one the
+ * site footer uses), so no real personal number lives here. It is a demo (isDemo), so booking
+ * goes through the demo flow and the visitor gets the confirmation text with the manage link.
+ * Renders at /s/royal-fades.
  */
 export const royalFades: TenantSite = {
   slug: "royal-fades",
@@ -19,7 +16,7 @@ export const royalFades: TenantSite = {
   kind: "barbershop",
   timezone: "America/Edmonton",
   theme: "glass",
-  isDemo: false,
+  isDemo: true,
   hours: [
     { weekday: 2, open: h(10), close: h(19) },
     { weekday: 3, open: h(10), close: h(19) },
@@ -139,7 +136,7 @@ export const royalFades: TenantSite = {
     },
     contact: {
       address: "180 Chelsea Common, Chestermere, AB T1X 1A1",
-      phone: "(250) 524-0786",
+      phone: "(403) 713-1007",
       mapQuery: "Chelsea, Chestermere, AB",
     },
   },

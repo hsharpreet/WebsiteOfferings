@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** HQ to eyeball /, /pricing, /request, /demos, /what-you-get at 1366 and 1920 px (P11 sizing), then /demos and /request at 390 px (P10).
+**Next step:** HQ to eyeball /, /pricing, /request, /demos at 380, 900, 1100 and 1920 px (P12 header from 900 px, hero phone, code box on /request).
+
+**P12 owner review round 2 (14 Dec, unattended, Claude; tsc, lint, 1,316 tests, build green; not deployed, not eyeballed):** Home: wordmark underline gone, "from $20/mo" amber pill, CHRISTMAS60 tile back beside CHRISTMAS50, green 7-day box (Home, /pricing, /request), hero phone mockup (hidden < 720 px). /pricing: 3 keyword ticks per plan, full list under "See everything included". /demos Product 2 = Royal Fades demo (Bookfront number, real phone removed; Northside link removed). /request: code box moved to "Your plan" (CHRISTMAS50 pre-filled, Apply, CHRISTMAS60 switch). Header full menu from 900 px. Details: `docs/requests/2026-12-14-0440-p12-owner-review-round2-claude.md`. Supersedes the P10 notes about Northside and "no CHRISTMAS60 on Home". Notion sync skipped: unattended run near its $2 budget cap.
 
 **P11 sleeker desktop sizing (13 Dec, unattended, Claude; tsc, lint, 1,309 tests, build green; not deployed, not eyeballed in a browser):** From 1024 px up the type and spacing tokens drop to a normal desktop scale (body ~17 px, home h1 ~41–50 px from ~94 px, h2 ~34 px, inner page h1 ~34–40 px, content width 1160 px from 1560, band/section padding 64/56 px). Phones unchanged (rules sit inside `@media (min-width: 1024px)`). All rem, so browser zoom works; no A/A widget (HQ decision). Home mobile bar line now names CHRISTMAS50 only (EN/FR/ES). Details: `docs/requests/2026-12-13-2345-p11-sleeker-sizing-claude.md`. Notion sync skipped: unattended run near its $2 budget cap.
 

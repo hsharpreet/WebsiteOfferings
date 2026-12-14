@@ -19,7 +19,7 @@ function render(node: React.ReactElement): string {
 
 describe("SiteHeader and MobileBookBar bookingUrl rendering (WEB-085 step 14)", () => {
   it("renders external Cal.com link with target=_blank and rel=noopener when bookingUrl is set", () => {
-    const site: TenantSite = { ...royalFades, bookingUrl: CAL_URL };
+    const site: TenantSite = { ...royalFades, isDemo: false, bookingUrl: CAL_URL };
     const headerHtml = render(React.createElement(SiteHeader, { site }));
     const mobileHtml = render(React.createElement(MobileBookBar, { site }));
 
@@ -33,7 +33,7 @@ describe("SiteHeader and MobileBookBar bookingUrl rendering (WEB-085 step 14)", 
   });
 
   it("renders call (header) and call + directions (MobileBookBar) fallback when bookingUrl is absent on a client site", () => {
-    const site: TenantSite = { ...royalFades, bookingUrl: undefined, phoneE164: "+14035550199" };
+    const site: TenantSite = { ...royalFades, isDemo: false, bookingUrl: undefined, phoneE164: "+14035550199" };
     const headerHtml = render(React.createElement(SiteHeader, { site }));
     const mobileHtml = render(React.createElement(MobileBookBar, { site }));
 

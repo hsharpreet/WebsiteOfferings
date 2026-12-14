@@ -18,6 +18,7 @@ import {
   AI_TILE,
   CHRISTMAS_ENDS_MS,
   christmasPromoVisible,
+  launchPrice,
   longDate,
   PRICING,
   PROMO_CODES,
@@ -42,6 +43,9 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
   const fromMonthly = p.price(PRICING.basicMonthlyMonthlyPromo);
   const regular = p.price(PRICING.basicMonthlyRegular);
   const from = promoOn ? fromMonthly : regular;
+  // CHRISTMAS60 on the Website plan: 60% off setup plus 12 months paid up front.
+  const prepaidToday =
+    launchPrice(PRICING.basicSetupRegular, 60) + PRICING.promoMonths * launchPrice(PRICING.basicMonthlyRegular, 60);
   const withCode = pricingTableCopy[locale].withCode;
   const ends = longDate(new Date(CHRISTMAS_ENDS_MS - 1), DATE_LOCALE[locale]);
 
@@ -87,7 +91,7 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
             <span>{a.heroTitleA}</span> <span>{a.heroTitleB}</span>
           </h1>
           <p className="ah-lead">{a.heroLead}</p>
-          <p className="ah-from" data-home-from>{h.offer.teaser(from)}</p>
+          <p className="ah-from ah-from-pill" data-home-from>{h.offer.teaser(from)}</p>
           <Link href="/request" className="ah-btn ah-btn-amber" data-magnetic>
             {a.heroCta}
           </Link>
@@ -101,6 +105,14 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
               <HeroDog />
             </Link>
           </div>
+          <Link
+            className="ah-phone-mock"
+            href="/s/paws-pantry"
+            aria-label={a.demoCaption("Paws & Pantry")}
+            data-testid="hero-phone"
+          >
+            <span className="ah-phone-screen" aria-hidden="true" style={{ backgroundImage: "url(/portal/paws-pantry.svg)" }} />
+          </Link>
           <div className="ah-sill" />
           <div className="ah-spill" />
           <figcaption className="ah-soft ah-small">{a.demoCaption("Paws & Pantry")}</figcaption>
@@ -202,13 +214,21 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
                 </div>
                 <p className="ah-offer-card-body">{h.offer.monthlyBody(fromMonthly, regular)}</p>
               </div>
-              {/* P10: CHRISTMAS60 is not shown on Home (owner: never 50% and 60% together). */}
+              {/* P12: the CHRISTMAS60 tile is back beside CHRISTMAS50 (owner, 14 Dec); it says "prepay the year". */}
+              <div className="ah-offer-card" data-promo-tile={PROMO_CODES.prepaid}>
+                <div className="ah-offer-card-head">
+                  <strong className="ah-offer-code">{PROMO_CODES.prepaid}</strong>
+                  <span className="ah-offer-badge">{h.offer.prepaidBadge(PRICING.prepaidOffPercent)}</span>
+                </div>
+                <p className="ah-offer-card-body">{h.offer.prepaidBody(fromMonthly, regular)}</p>
+                <p className="ah-offer-card-body">{h.offer.prepaidToday(p.price(prepaidToday), regular)}</p>
+              </div>
             </div>
           )}
           <p className="ah-offer-note">{promoOn ? h.offer.teaserNote(regular, ends) : h.offer.teaserNoteRegular(regular)}</p>
           <ul className="ah-offer-chips">
             {h.offer.perks.map((b) => (
-              <li key={b.title} className="ah-offer-chip">
+              <li key={b.title} className="ah-offer-chip ah-guarantee-box">
                 <AddonIcon kind={b.kind} /> {b.title}
               </li>
             ))}

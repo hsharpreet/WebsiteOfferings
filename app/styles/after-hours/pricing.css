@@ -160,13 +160,13 @@
   color: var(--ah-on-night-soft);
 }
 .ah .pt-lock {
-  background: var(--ah-night-2);
-  border: 1px solid var(--ah-amber);
-  border-radius: 3px;
+  background: rgba(134, 239, 172, 0.14);
+  border: 1px solid rgba(134, 239, 172, 0.45);
+  border-radius: 10px;
   color: var(--ah-paper);
 }
 .ah .pt-lock strong {
-  color: var(--ah-amber);
+  color: #86efac;
 }
 .ah .pt-title {
   font-family: var(--ah-sans);

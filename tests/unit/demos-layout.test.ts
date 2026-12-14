@@ -75,7 +75,8 @@ describe("DemosView product layout (P10)", () => {
 
     expect(website.querySelector('a.portal-demo-tile[href="/s/paws-pantry"]')).toBeTruthy();
     expect(website.querySelector('a[href="/s/paws-pantry-fr"]')).toBeTruthy();
-    expect(booking.querySelector('a.portal-demo-tile[href="/s/northside-fades"]')).toBeTruthy();
+    expect(booking.querySelector('a.portal-demo-tile[href="/s/royal-fades"]')).toBeTruthy();
+    expect(container.querySelector('a[href*="northside-fades"]')).toBeNull();
     expect(combo.querySelector('a.portal-demo-tile[href="/s/stillwater"]')).toBeTruthy();
     expect(animated.querySelectorAll("a.portal-demo-tile").length).toBe(portalCopy.en.demos.length);
     expect(ai.querySelector('a[href="/ai-receptionist"]')).toBeTruthy();
@@ -86,13 +87,15 @@ describe("DemosView product layout (P10)", () => {
     expect(ai.querySelector("#sample-call")).toBeTruthy();
   });
 
-  it("never links the real client site publicly", async () => {
+  it("P12: the booking example is Royal Fades as a demo with no real phone number", async () => {
     await renderDemos("en");
-    expect(container.querySelector('a[href*="royal-fades"]')).toBeNull();
+    expect(container.querySelector('a[href="/s/royal-fades"]')).toBeTruthy();
     expect(container.innerHTML).not.toContain("524-0786");
-    const site = await getSite("northside-fades");
+    const site = await getSite("royal-fades");
     expect(site?.isDemo).toBe(true);
-    expect(JSON.stringify(site)).not.toMatch(/Royal|Chestermere|524|Sam\b/);
+    expect(JSON.stringify(site)).not.toContain("524");
+    // The Northside Fades site file stays, only the /demos link is gone.
+    expect((await getSite("northside-fades"))?.isDemo).toBe(true);
   });
 
   it("shows the CHRISTMAS50 price with the regular price struck through, and the combo build", async () => {
@@ -125,10 +128,10 @@ describe("DemosView product layout (P10)", () => {
     expect(container.querySelector("#combo .demo-group-title")?.textContent).toBe(x.combo.name);
   });
 
-  it("Home no longer shows the CHRISTMAS60 box, and the order summary has a separate bundle line", () => {
+  it("Home shows the CHRISTMAS60 tile again (P12), and the order summary has a separate bundle line", () => {
     const home = readFileSync(join(process.cwd(), "components/portal/HomeView.tsx"), "utf8");
-    expect(home).not.toContain("offer.prepaidBody");
-    expect(home).not.toContain("PROMO_CODES.prepaid");
+    expect(home).toContain("offer.prepaidBody");
+    expect(home).toContain("PROMO_CODES.prepaid");
     const form = readFileSync(join(process.cwd(), "components/intake/IntakeForm.tsx"), "utf8");
     expect(form).toContain("data-bundle-line");
   });

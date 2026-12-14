@@ -220,7 +220,8 @@ export function PricingTable({
             [c.rows.extraMinutes, v.extraMinutes],
           ];
           const basicBullets = pPricing.basicPoints("");
-          const keyPoints: string[] =
+          const keyPoints: string[] = c.keywords[plan.key];
+          const fullPoints: string[] =
             plan.key === "basic"
               ? [
                   basicBullets[0],
@@ -309,6 +310,14 @@ export function PricingTable({
                     </button>
                     {isOpen && (
                       <div id={panelId} className="pt-more-panel">
+                        <ul className="pt-key-list pt-full-list">
+                          {fullPoints.map((point) => (
+                            <li key={point} className="pt-key-item">
+                              <span className="pt-key-check" aria-hidden>✓</span>
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
                         {foldedRows.map(([label, value]) => (
                           <div className="pt-row pt-row-compact" key={label}>
                             <p className="pt-label">{label}</p>
@@ -368,7 +377,7 @@ export function PricingTable({
         {c.packsNote} {c.offerEnds(ends)} {c.yearTwo(RENEWAL.offPercent)}
       </p>
 
-      <div className="pt-lock" role="note">
+      <div className="pt-lock ah-guarantee-box" role="note">
         <strong>{c.noLock}</strong>
         <span>{c.noLockBody(CANCEL.days)}</span>
       </div>

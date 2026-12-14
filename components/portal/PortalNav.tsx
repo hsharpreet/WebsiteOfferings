@@ -105,7 +105,7 @@ export function PortalNav({ showRequest = true }: { showRequest?: boolean }) {
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
-    const wide = window.matchMedia("(min-width: 1100px)");
+    const wide = window.matchMedia("(min-width: 900px)");
     const widened = () => wide.matches && setMenuOpen(false);
     window.addEventListener("keydown", escape);
     wide.addEventListener("change", widened);
