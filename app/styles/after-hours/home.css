@@ -461,9 +461,9 @@
     overscroll-behavior: contain;
     scrollbar-width: thin;
     border-radius: 15px;
-    background: #f6f1e8;
-    color: #222a2f;
-    padding: 10px 9px 14px;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 0 0 14px;
     font-size: 10px;
     line-height: 1.25;
   }
@@ -472,62 +472,133 @@
     margin: 0;
     max-width: none;
   }
+  /* P18: Royal Fades brand = navy + gold on white cards. */
+  .ah-ph-cover {
+    height: 70px;
+    background-size: cover;
+    background-position: 50% 30%;
+    border-bottom: 3px solid #e0b13a;
+  }
+  .ah-ph-card {
+    position: relative;
+    margin: -16px 7px 0;
+    padding: 24px 7px 8px;
+    text-align: center;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(11, 31, 75, 0.18);
+  }
+  .ah-ph-logo {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #0b1f4b;
+    color: #e0b13a;
+    font-weight: 800;
+    font-size: 10px;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e0b13a;
+  }
   .ah-ph-shop {
     font-weight: 800;
     font-size: 12px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #f0a202;
+    color: #0b1f4b;
+  }
+  .ah-ph-place {
+    color: #334155;
+    margin-top: 1px !important;
+  }
+  .ah-ph-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 6px !important;
+  }
+  .ah-ph-btns b {
+    padding: 5px 2px;
+    border-radius: 99px;
+    background: #0b1f4b;
+    color: #fff;
+  }
+  .ah-ph-btns b + b {
+    background: #fff;
+    color: #0b1f4b;
+    box-shadow: inset 0 0 0 1.5px #0b1f4b;
   }
   .ah-ph-h {
-    margin-top: 12px !important;
-    margin-bottom: 6px !important;
-    font-weight: 700;
-    color: #5b6368;
+    margin: 10px 9px 5px !important;
+    font-weight: 800;
+    color: #0b1f4b;
   }
+  .ah-ph-rows,
   .ah-ph-list,
-  .ah-ph-times {
+  .ah-ph-team {
     list-style: none;
     padding: 0;
+    margin: 0 7px !important;
     display: grid;
-    gap: 6px;
+    gap: 5px;
   }
-  .ah-ph-list li {
-    display: grid;
-    gap: 1px;
-    padding: 8px;
-    border: 1px solid #d8d0c2;
+  .ah-ph-rows li {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 7px;
     border-radius: 6px;
     background: #fff;
   }
-  .ah-ph-list span {
-    color: #5b6368;
+  .ah-ph-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px;
+    border-radius: 8px;
+    background: #fff;
+    border-left: 3px solid #e0b13a;
   }
-  .ah-ph-times {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ah-ph-list li span {
+    display: grid;
+    gap: 1px;
   }
-  .ah-ph-times li {
-    padding: 7px 4px;
-    text-align: center;
-    border: 1px solid #d8d0c2;
-    border-radius: 6px;
+  .ah-ph-list i {
+    font-style: normal;
+    color: #334155;
+  }
+  .ah-ph-list em {
+    font-style: normal;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 99px;
+    background: #e0b13a;
+    color: #0b1f4b;
+  }
+  .ah-ph-team {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ah-ph-team li {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border-radius: 8px;
     background: #fff;
     font-weight: 700;
   }
-  .ah-phone-screen li[data-on] {
-    border-color: #222a2f;
-    background: #222a2f;
-    color: #f6f1e8;
-  }
-  .ah-phone-screen li[data-on] span {
-    color: #f0a202;
-  }
-  .ah-ph-confirm {
-    margin-top: 14px !important;
-    padding: 9px;
-    text-align: center;
+  .ah-ph-team li span {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #0b1f4b;
+    color: #e0b13a;
+    font-size: 9px;
     font-weight: 800;
-    border-radius: 6px;
-    background: #f0a202;
   }
   .ah-phone-open {
     position: absolute;

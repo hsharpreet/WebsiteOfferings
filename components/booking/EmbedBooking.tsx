@@ -35,8 +35,14 @@ export function EmbedBooking({
   site,
   busy,
   onSubmit,
+  preset,
+  bare,
 }: {
   site: TenantSite;
+  /** Start with this service (and barber) already chosen. Used by the shop page's Book buttons. */
+  preset?: { serviceId: string; staffId?: string };
+  /** Inside the shop page: no title, service list or footer (the page around it has them). */
+  bare?: boolean;
   /** Booked time per date and staff id, read on the server. */
   busy?: BusyByDate;
   onSubmit?: (payload: BookingPayload) => void;
@@ -50,8 +56,8 @@ export function EmbedBooking({
 
   const rootRef = useRef<HTMLDivElement>(null);
   const now = useLocalNow(site.timezone);
-  const [serviceId, setServiceId] = useState<string | null>(null);
-  const [staffId, setStaffId] = useState<string | "any" | null>(null);
+  const [serviceId, setServiceId] = useState<string | null>(preset?.serviceId ?? null);
+  const [staffId, setStaffId] = useState<string | "any" | null>(preset?.staffId ?? null);
   const [date, setDate] = useState<string | null>(null);
   const [start, setStart] = useState<number | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", email: "" });
@@ -146,11 +152,11 @@ export function EmbedBooking({
     <div
       ref={rootRef}
       style={{ ["--bf-accent" as string]: accent }}
-      className="mx-auto w-full max-w-[520px] bg-white p-4 text-slate-900"
+      className={bare ? "w-full text-slate-900" : "mx-auto w-full max-w-[520px] bg-white p-4 text-slate-900"}
     >
-      <h1 className="m-0 mb-4 text-xl font-semibold">{site.name}</h1>
+      {!bare && <h1 className="m-0 mb-4 text-xl font-semibold">{site.name}</h1>}
 
-      <section aria-labelledby="bf-service" className="mb-5">
+      <section aria-labelledby="bf-service" className="mb-5" hidden={bare}>
         <h2 id="bf-service" className="m-0 mb-2 text-sm font-semibold text-slate-600">
           {t.service}
         </h2>
@@ -332,17 +338,19 @@ export function EmbedBooking({
         </form>
       )}
 
-      <footer className="border-t border-slate-200 pt-3 text-sm text-slate-600">
-        {telHref && (
-          <p className="m-0">
-            {t.callUs}{" "}
-            <a href={telHref} className="font-semibold underline">
-              {shopPhone}
-            </a>
-          </p>
-        )}
-        <p className="m-0 mt-1 text-xs">{t.poweredBy}</p>
-      </footer>
+      {!bare && (
+        <footer className="border-t border-slate-200 pt-3 text-sm text-slate-600">
+          {telHref && (
+            <p className="m-0">
+              {t.callUs}{" "}
+              <a href={telHref} className="font-semibold underline">
+                {shopPhone}
+              </a>
+            </p>
+          )}
+          <p className="m-0 mt-1 text-xs">{t.poweredBy}</p>
+        </footer>
+      )}
     </div>
   );
 }

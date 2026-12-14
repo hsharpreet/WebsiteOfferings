@@ -16,6 +16,25 @@
 - Files: Read / Grep / Glob / Edit / Write only. Shell: only `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npx vitest run <file>`, `npm run build`.
 
 ## Steps
-- [ ] 1. Cover + shop card + hours.
-- [ ] 2. Services grouped with Book buttons + team section; colours.
-- [ ] 3. Update demo screenshot assets; tests; tsc, lint, vitest, build. Tick; `## Result` with what HQ should look at. No deploy.
+- [x] 1. Cover + shop card + hours.
+- [x] 2. Services grouped with Book buttons + team section; colours.
+- [x] 3. Update demo screenshot assets; tests; tsc, lint, vitest, build. Tick; `## Result` with what HQ should look at. No deploy.
+
+## Result
+Built 14 Dec. tsc, lint (0 errors), vitest (123 files / 1,335 tests) and `npm run build` all green. Not deployed, and not eyeballed in a browser (no way to run the app this session).
+
+**What changed**
+- `components/booking/ShopBookingPage.tsx` (new): cover photo, overlapping shop card (RF monogram, name, Calgary AB, phone, Open now chip, Call + Directions), hours table with today highlighted, services grouped Cuts / Beard / Kids / Combos with duration, price and a gold Book button, team of 3 with initials and "Book with ...", "Booking by Bookfront" footer. No reviews. EN + FR (`?lang=fr`). Navy `#0b1f4b` + gold `#e0b13a`; gold is only a fill or line (navy text on it), so AA holds.
+- `components/booking/EmbedBooking.tsx`: new optional `preset` and `bare` props (the plain embed is unchanged). Book buttons open the existing booking flow below the page with the service (and barber) already chosen.
+- `app/book/[slug]/page.tsx` + `lib/demo/royal-fades-profile.ts` (new): shops with a profile get the full page; others still get the plain embed. Only royal-fades has one.
+- `lib/clients/royal-fades.ts`: added 2 placeholder barbers (Jay, Theo) so there are 3.
+- Pictures: `public/portal/book-royal-fades.svg` (/demos Product 2 tile) redrawn as this page; the home phone (`PhoneBookingDemo.tsx` + `home.css`) now scrolls through the same layout. Both navy + gold.
+- Test: `tests/unit/p18-royalfades-booking-page.test.ts`.
+
+**Choices made (unattended)**
+- Cover is `public/portal/barber.jpg`, already in the repo (barber trimming a beard). The /demos tile SVG uses a navy gradient + scissors drawing instead of the photo.
+- The request said `/book/royalfades`; the real route is `/book/royal-fades` (the slug), which /demos and the phone link already use.
+- The page shows "Calgary, AB" as asked; the /s/royal-fades website data still says Chestermere.
+- Hours are the existing Royal Fades hours (closed Sun and Mon).
+
+**HQ should look at:** `/book/royal-fades` at 375 and 1280 px (cover crop, card overlap, Book button scrolls to the time picker); `?lang=fr`; the home phone scroll; the /demos Product 2 tile; the Directions link and the Open-now chip.

@@ -1,6 +1,6 @@
 # Status
 
-**Next step:** none open · P17 is in Review; eyeball the home page at 375/1280/1920 px on a preview, then deploy with the rest.
+**Next step:** none open · P18 (Royal Fades booking page, /book/royal-fades) and P17 are in Review; eyeball /book/royal-fades at 375 and 1280 px, the home phone and /demos, then deploy with the rest. Notion sync skipped: the hub page is old (Nov 30) and this run was unattended with a tight budget; nothing was written there.
 
 **P17 (live polish round 3, 14 Dec, unattended, Claude):** bigger banner, BOOKFRONT capitals logo, bigger menu, no underlines anywhere in the portal skin, footer email without dot and a real-looking Canada flag inline with "Canadian business", full-width Custom AI Receptionist tile on Home, hero centred in the page container, scrollable booking phone in the hero, /demos booking tile now opens `/book/royal-fades` with a booking-page picture (the real slug has a hyphen). tsc, lint, 1,331 tests, build green; not deployed; no browser screenshots taken. Details: `docs/requests/2026-12-14-1640-p17-live-polish-round3-claude.md`.
 

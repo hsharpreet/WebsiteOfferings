@@ -83,6 +83,20 @@ export const royalFades: TenantSite = {
       bio: "Fades, beards and straight-razor shaves. Placeholder name — to be set to the owner's.",
       serviceIds: ["fresh-fade", "fade-beard", "beard", "shave", "lineup", "kids"],
     },
+    {
+      id: "jay",
+      name: "Jay",
+      role: "Fade specialist",
+      bio: "Skin and taper fades, crisp line-ups. Demo placeholder name.",
+      serviceIds: ["fresh-fade", "fade-beard", "lineup", "kids"],
+    },
+    {
+      id: "theo",
+      name: "Theo",
+      role: "Beard & shave specialist",
+      bio: "Beard shaping and hot-towel shaves. Demo placeholder name.",
+      serviceIds: ["fade-beard", "beard", "shave", "lineup"],
+    },
   ],
   content: {
     version: 1,
