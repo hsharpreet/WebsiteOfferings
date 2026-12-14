@@ -91,7 +91,7 @@
 /* ---------------- layout helpers ---------------- */
 .ah-wrap {
   width: 100%;
-  max-width: calc(1560px + 2 * var(--ah-gutter));
+  max-width: calc(var(--ah-max, 1560px) + 2 * var(--ah-gutter));
   margin-inline: auto;
   padding-inline: var(--ah-gutter);
 }

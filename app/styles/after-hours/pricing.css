@@ -16,6 +16,12 @@
   --ah-t-page: clamp(1.625rem, 1.15rem + 1.3vw, 2.625rem);
   --ah-t-sub: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
 }
+@media (min-width: 1024px) {
+  .ah.bookfront-portal .portal-section.portal-flow-wrap:has(.pt) {
+    --ah-t-page: 2rem;
+    --ah-t-sub: 1.3rem;
+  }
+}
 .ah .portal-section.portal-flow-wrap:has(.pt) > .portal-flow {
   background: transparent;
   border: 0;
@@ -29,7 +35,7 @@
 }
 .ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow-block {
   padding: clamp(40px, 5vw, 72px) var(--ah-gutter);
-  max-width: calc(1560px + 2 * var(--ah-gutter));
+  max-width: calc(var(--ah-max, 1560px) + 2 * var(--ah-gutter));
   margin-inline: auto;
 }
 .ah .portal-section.portal-flow-wrap:has(.pt) .portal-flow-block + .portal-flow-block {

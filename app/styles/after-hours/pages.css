@@ -84,6 +84,34 @@
   --ah-t-body-inner: 0.9167rem;
   --ah-section-y: clamp(56px, 2.5rem + 4vw, 96px);
   --ah-grid-gap: clamp(24px, 2.6vw, 40px);
+  --ah-max: 1560px;
+}
+/* P11: normal desktop scale from 1024px up (phones unchanged). Root is 18px, so rem values scale with browser zoom.
+   Body about 17px, h1 about 45px, h2 about 34px, content width 1160px, tighter bands and cards. */
+@media (min-width: 1024px) {
+  .ah {
+    --ah-max: 1160px;
+    --ah-gutter: clamp(32px, 4vw, 64px);
+    --ah-t-small: 0.8125rem;
+    --ah-t-body: 0.9444rem;
+    --ah-t-lead: 1.0833rem;
+    --ah-t-h3: 1.3333rem;
+    --ah-t-h2: clamp(1.8rem, 1.3rem + 1vw, 2.1rem);
+    --ah-t-h1: clamp(2.3rem, 1.6rem + 1.2vw, 2.6rem);
+    --ah-t-page: clamp(1.9rem, 1.4rem + 0.9vw, 2.2rem);
+    --ah-t-sub: 1.3rem;
+    --ah-t-card: 1.0833rem;
+    --ah-t-lead-inner: 1rem;
+    --ah-t-body-inner: 0.8889rem;
+    --ah-section-y: 56px;
+    --ah-grid-gap: 24px;
+  }
+  .ah-band {
+    padding-block: 64px;
+  }
+  .ah p {
+    max-width: 66ch;
+  }
 }
 .ah h1.portal-page-title,
 .ah h1.inner-title {
@@ -99,7 +127,7 @@
   overflow-wrap: break-word;
 }
 .ah .portal-page-intro {
-  max-width: calc(1560px + 2 * var(--ah-gutter));
+  max-width: calc(var(--ah-max, 1560px) + 2 * var(--ah-gutter));
   padding: clamp(20px, 2.5vw, 36px) var(--ah-gutter) clamp(8px, 1vw, 16px);
 }
 /* r114b: the intro is plain text on the page background. The extra selector beats
@@ -134,7 +162,7 @@
 }
 /* Wider content: the legal pages and /messaging use the whole page width instead of a 740px column. */
 .ah .legal-wrap {
-  max-width: calc(1560px + 2 * var(--ah-gutter));
+  max-width: calc(var(--ah-max, 1560px) + 2 * var(--ah-gutter));
   padding: clamp(20px, 2.5vw, 36px) var(--ah-gutter) 4rem;
 }
 .ah .legal-wrap .legal-section p,
@@ -189,7 +217,7 @@
 .ah.bookfront-portal .portal-section.portal-spread:not(.ds-duo),
 .ah.bookfront-portal .portal-section.demo-page,
 .ah.bookfront-portal .portal-section.portal-flow-wrap:not(:has(.pt)) {
-  max-width: calc(1560px + 2 * var(--ah-gutter));
+  max-width: calc(var(--ah-max, 1560px) + 2 * var(--ah-gutter));
   padding: var(--ah-section-y) var(--ah-gutter);
 }
 .ah.bookfront-portal .portal-section.portal-flow-wrap:not(:has(.pt)) {

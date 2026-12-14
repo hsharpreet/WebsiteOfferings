@@ -136,7 +136,7 @@ describe("r115a: sleek, spacious inner pages", () => {
       pagesCss,
       ".ah.bookfront-portal .portal-section.portal-spread:not(.ds-duo),\n.ah.bookfront-portal .portal-section.demo-page,\n.ah.bookfront-portal .portal-section.portal-flow-wrap:not(:has(.pt))",
     );
-    expect(r).toMatch(/max-width:\s*calc\(1560px \+ 2 \* var\(--ah-gutter\)\)/);
+    expect(r).toMatch(/max-width:\s*calc\(var\(--ah-max, 1560px\) \+ 2 \* var\(--ah-gutter\)\)/);
     expect(r).toMatch(/var\(--ah-gutter\)/);
   });
 

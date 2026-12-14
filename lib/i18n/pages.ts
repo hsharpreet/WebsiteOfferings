@@ -102,7 +102,7 @@ const en = {
     },
     trust: (min: number, max: number) => `Proudly Canadian · website live in ${min} to ${max} business days · ${CANCEL.days}-day full refund`,
     mobileBar: (price: string) => `Start my order · from ${price}/mo, cancel anytime`,
-    mobileBarSub: (regular: string) => `Code ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}% off) or ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% off yearly); ${regular}/mo after`,
+    mobileBarSub: (regular: string) => `Code ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}% off); ${regular}/mo after`,
     pathTitle: "How it works",
     path: [
       { title: "See an example", body: "Open a working website for a business like yours and try booking.", href: "/demos", cta: "See examples" },
@@ -650,7 +650,7 @@ const fr: PagesCopy = {
     },
     trust: (min: number, max: number) => `Fièrement canadien · site en ligne en ${min} à ${max} jours ouvrables · remboursement complet sur ${CANCEL.days} jours`,
     mobileBar: (price: string) => `Commander · dès ${price}/mois, sans engagement`,
-    mobileBarSub: (regular: string) => `Code ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent} %) ou ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent} % à l'année); ${regular}/mois ensuite`,
+    mobileBarSub: (regular: string) => `Code ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent} %); ${regular}/mois ensuite`,
     pathTitle: "Comment ça marche",
     path: [
       { title: "Voyez un exemple", body: "Ouvrez un site fonctionnel pour un commerce comme le vôtre et essayez de réserver.", href: "/demos", cta: "Voir les exemples" },
@@ -1195,7 +1195,7 @@ const es: PagesCopy = {
     },
     trust: (min: number, max: number) => `Orgullosamente canadiense · sitio en línea en ${min} a ${max} días hábiles · reembolso completo en ${CANCEL.days} días`,
     mobileBar: (price: string) => `Hacer mi pedido · desde ${price}/mes, cancele cuando quiera`,
-    mobileBarSub: (regular: string) => `Código ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}%) o ${PROMO_CODES.prepaid} (${PRICING.prepaidOffPercent}% anual); ${regular}/mes después`,
+    mobileBarSub: (regular: string) => `Código ${PROMO_CODES.monthly} (${PRICING.monthlyOffPercent}%); ${regular}/mes después`,
     pathTitle: "Cómo funciona",
     path: [
       { title: "Vea un ejemplo", body: "Abra un sitio que funciona para un negocio como el suyo y pruebe a reservar.", href: "/demos", cta: "Ver ejemplos" },

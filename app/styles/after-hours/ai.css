@@ -314,7 +314,7 @@
   }
   .ah-hero.ah-hero-side .ah-hero-show {
     align-self: start;
-    padding: 40px 0 24px max(var(--ah-gutter), calc((100vw - 1560px) / 2));
+    padding: 40px 0 24px max(var(--ah-gutter), calc((100vw - var(--ah-max, 1560px)) / 2));
   }
   .ah-hero.ah-hero-side .ah-hero-show .ah-window {
     border-radius: 3px 3px 0 0;
@@ -322,6 +322,6 @@
   }
   .ah-hero-side .ah-hero-texts {
     padding-top: 40px;
-    padding-right: max(0px, calc((100vw - 1560px) / 2));
+    padding-right: max(0px, calc((100vw - var(--ah-max, 1560px)) / 2));
   }
 }

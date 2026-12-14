@@ -228,7 +228,7 @@ describe("no prices outside /pricing (WEB-049 step 8, WEB-071, WEB-114)", () => 
     expect(pagesCopy.en.home.offer.teaserNote("$50", "December 31, 2026")).toContain("$50/mo after 12 months");
     expect(pagesCopy.en.home.mobileBar("$25")).toContain("cancel anytime");
     expect(pagesCopy.en.home.mobileBarSub("$50")).toContain("CHRISTMAS50");
-    expect(pagesCopy.en.home.mobileBarSub("$50")).toContain("CHRISTMAS60");
+    expect(pagesCopy.en.home.mobileBarSub("$50")).not.toContain("CHRISTMAS60");
 
     expect(pagesCopy.fr.home.offer.teaser("25 $")).toBe("Sites web dès 25 $/mois, annulez en tout temps");
     expect(pagesCopy.fr.home.offer.teaserNote("50 $", "31 décembre 2026")).toContain("50 $/mois");

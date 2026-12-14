@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** HQ to eyeball /demos and /request (Website + Booking + CHRISTMAS50) at 390 px and decide on the real barber example (see P10).
+**Next step:** HQ to eyeball /, /pricing, /request, /demos, /what-you-get at 1366 and 1920 px (P11 sizing), then /demos and /request at 390 px (P10).
+
+**P11 sleeker desktop sizing (13 Dec, unattended, Claude; tsc, lint, 1,309 tests, build green; not deployed, not eyeballed in a browser):** From 1024 px up the type and spacing tokens drop to a normal desktop scale (body ~17 px, home h1 ~41–50 px from ~94 px, h2 ~34 px, inner page h1 ~34–40 px, content width 1160 px from 1560, band/section padding 64/56 px). Phones unchanged (rules sit inside `@media (min-width: 1024px)`). All rem, so browser zoom works; no A/A widget (HQ decision). Home mobile bar line now names CHRISTMAS50 only (EN/FR/ES). Details: `docs/requests/2026-12-13-2345-p11-sleeker-sizing-claude.md`. Notion sync skipped: unattended run near its $2 budget cap.
 
 **P10 /demos (13 Dec, unattended, Claude; tsc, lint, 1,309 tests, build green; not deployed, not eyeballed):** /demos = Product 1 Custom Website, Product 2 Booking system, Product 3 Custom AI Receptionist as equal tiles with CHRISTMAS50 price (regular struck) and the setup + monthly build; Combo section with the price build (Website + Booking − 10%); Custom design add-on "quoted on request". No underlines in tiles except "Open this example", focus ring kept. Product 3 plays the /ai-receptionist sample call (reduced motion shows it all at once). Product 2 example is the fictional /s/northside-fades (Royal Fades is NOT linked). Order summary has a separate teal bundle line; Home no longer shows the CHRISTMAS60 box. Details in `docs/requests/2026-12-13-2340-p10-demos-page-claude.md`. Notion sync skipped: unattended run near its $2 budget cap.
 
