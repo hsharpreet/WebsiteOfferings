@@ -1,5 +1,7 @@
 # Status
 
+**M2b ad images (14 Dec, unattended, Claude):** all 6 PNGs in `media/ads/2026-12-meta-lead/` re-rendered in the live site brand (charcoal + amber, real header logo, fresh 2x Royal Fades booking-sheet capture); sizes verified. Details: `docs/requests/2026-12-14-1015-m2b-ad-images-brand-fix.md`.
+
 **Meta lead ad images (M2):** 6 PNGs in `media/ads/2026-12-meta-lead/`, ready for HQ review; B only after the pricing release. Notion sync skipped: Notion tools not used this run (unattended, budget).
 
 **Next step:** HQ to eyeball /, /pricing, /request, /demos at 380, 900, 1100 and 1920 px (P12 header from 900 px, hero phone, code box on /request). P13 (promo box fit) is coded, not yet browser-checked; Notion sync skipped: no Notion sync tools were used this run (unattended, budget).
