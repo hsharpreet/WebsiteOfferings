@@ -2,6 +2,8 @@
 
 **Next step:** none open on this research · P18 (Royal Fades booking page, /book/royal-fades) and P17 are in Review; eyeball /book/royal-fades at 375 and 1280 px, the home phone and /demos, then deploy with the rest.
 
+**P23b (pill nowrap override, 14 Dec, unattended, Claude):** `.ah p` (0,1,1) beat `.ah-from-pill`; added `.ah p.ah-from-pill, .ah .ah-from.ah-from-pill {white-space/text-wrap: nowrap; max-width: none}` in `home.css` + test in `r114-polish.test.ts`. tsc, lint, 1,344 tests, build green; not deployed; not re-checked in a browser (HQ to confirm computed style). Notion sync skipped: not run in this unattended session.
+
 **P23 (hero pill one line, 14 Dec, unattended, Claude):** pill now "From $20/mo · cancel anytime" (EN/FR/ES), inline-flex + nowrap + fit-content, 0.9em at ≤340px (`home.css`, `pages.ts`). tsc, lint, 1,343 tests, build green; not deployed; NOT eyeballed at 320/375/768/1280/1920. P22 order confirmed in markup. Notion sync skipped: not run in this unattended session.
 
 **P22 (header menu right, 14 Dec, unattended, Claude):** desktop menu items (≥1100 px) now sit on the right as one group, gap ~2/3 of before, slightly more room before Language + Start my order (`base.css`). tsc, lint, 1,343 tests, build green; not deployed; NOT eyeballed in a browser: check 1100/1280/1440/1920. Notion sync skipped: Notion tools not used in this unattended run.

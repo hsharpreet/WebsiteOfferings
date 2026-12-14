@@ -478,6 +478,13 @@
   color: var(--ah-amber);
   font-weight: 800;
 }
+/* P23b: `.ah p { max-width: 62ch; text-wrap: pretty }` (0,1,1) outranks `.ah-from-pill` (0,1,0); beat it. */
+.ah p.ah-from-pill,
+.ah .ah-from.ah-from-pill {
+  white-space: nowrap;
+  text-wrap: nowrap;
+  max-width: none;
+}
 /* P23: keep the pill on one line at 320 px by stepping the font down ~1px. */
 @media (max-width: 340px) {
   .ah-from-pill {

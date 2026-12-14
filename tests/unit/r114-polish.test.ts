@@ -53,6 +53,14 @@ describe("r114: sticky header and amber offer line", () => {
     expect(rule(base, ".ah .ah-offer-line a, .ah-offer .ah-offer-line a")).toMatch(/text-wrap:\s*nowrap/);
   });
 
+  it("P23b: the hero pill beats `.ah p` so it never wraps (nowrap, no text-wrap, no max-width)", () => {
+    const home = read("app/styles/after-hours/home.css");
+    const r = rule(home, ".ah p.ah-from-pill,\n.ah .ah-from.ah-from-pill");
+    expect(r).toMatch(/white-space:\s*nowrap/);
+    expect(r).toMatch(/text-wrap:\s*nowrap/);
+    expect(r).toMatch(/max-width:\s*none/);
+  });
+
   it("the dark button on the amber band keeps light text (link colour no longer wins)", () => {
     expect(rule(base, ".ah a.ah-btn-night")).toMatch(/color:\s*var\(--ah-paper\)/);
   });
