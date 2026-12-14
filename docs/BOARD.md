@@ -131,6 +131,7 @@ kanban-plugin: basic
 
 
 ## Done
+- [x] WEB-155 [research] Lower-fee card processors vs Stripe, including two discounts on one order — 2026-12-14 (unattended, Grok). The "F" ad is Stax, formerly Fattmerchant ("0% markup" plus $99/month). Stay on Stripe until card sales are about $10,000 a month and Helcim has sent a written quote. No processor lets the customer type both the 50% code and the 10% bundle on one hosted checkout; the 10% stays inside the price. Nothing switched, no account opened. Note: docs/research/2026-12-14-payment-processors.md — request: docs/requests/2026-12-14-1340-r2-payment-processor-research-grok.md
 - [x] WEB-107 Physiotherapy demo `/s/ridgeway-physio` (+ `-fr`), `/demos` card EN/FR/ES — built and verified 2026-12-01 (unattended run): lint 0, typecheck clean, 823 tests, build green. 380 px not checked in a browser; not deployed — Done 2026-12-01
 - [x] WEB-105 Demo template library umbrella (WEB-106 + WEB-107 done). Next niches listed in docs/specs/demo-library.md — Done 2026-12-01
 - [x] WEB-106 Chiropractor demo (run 86 + QA 2026-12-01, lead ran the checks because qa-tester's shell was denied; TS2769 in the test fixed). Lint 0, typecheck clean, 816 tests, build green. `/s/larkhill-chiro` (+ `-fr`), `/demos` card EN/FR/ES. 380 px not checked in a browser; not deployed — Done 2026-12-01
