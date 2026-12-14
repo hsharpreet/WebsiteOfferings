@@ -5,6 +5,9 @@
   - **website + CHRISTMAS60: today $738**, expected $676.80 (setup 800×0.4×0.9 = $288 + 12 months 90×0.4×0.9×12 = $388.80). Check the math.
   - Cosmetic: the Booking monthly line shows as "Website management monthly" (MONTHLY and MONTHLY_BASIC share one Stripe product). Use inline product names or a clear nickname so the customer sees "Booking system, monthly".
 
+## HQ decision on approach (14 Dec 13:25 UTC)
+Use BUNDLED PRICES, not combined coupons: when Website + Booking are both ordered, the monthly lines use separate "bundled" Stripe prices that already include the 10% (Website $36/mo, Booking $45/mo, extra team member $9/mo) via new env vars STRIPE_PRICE_MONTHLY_BASIC_BUNDLE, STRIPE_PRICE_MONTHLY_BUNDLE, STRIPE_PRICE_TEAM_MEMBER_BUNDLE (product names: "Custom Website, monthly (bundle)", "Booking system, monthly (bundle)"). Then the only coupon ever sent is the Christmas code (or none), so discounts.length ≤ 1, month 13+ stays $81 by itself, and STRIPE_COUPON_BUNDLE10 is no longer used. One-time setup lines stay inline with the 10% applied. The price check (unit_amount match) must accept the bundled prices. List in the Result the exact prices HQ must create in Stripe (test + live).
+
 ## How to work
 - Files: Read / Grep / Glob / Edit / Write only. Shell: only `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npx vitest run <file>`, `npm run build`.
 
