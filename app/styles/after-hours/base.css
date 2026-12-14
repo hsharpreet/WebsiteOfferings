@@ -514,7 +514,11 @@
 }
 @media (min-width: 1100px) {
   .ah-nav {
-    gap: clamp(24px, 3.4vw, 56px);
+    /* P22: items sit on the right as one group, about 2/3 of the old gap, and a
+       slightly larger gap separates "Contact us" from Language + Start my order. */
+    gap: clamp(16px, 2.3vw, 38px);
+    margin-left: auto;
+    margin-right: clamp(22px, 2.2vw, 40px);
     font-size: 1.1875rem; /* P17: two steps up from inherit (1rem) */
   }
   .ah-brand {

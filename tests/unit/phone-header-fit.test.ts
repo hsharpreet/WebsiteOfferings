@@ -30,6 +30,13 @@ describe("r110c: phone header keeps Menu on screen", () => {
     expect(hide, "phone header must hide .ah-top-row .ah-top-lang below 1100px (P21)").toBeTruthy();
   });
 
+  it("P22: desktop menu items sit right, with a tighter gap and room before the actions", () => {
+    const block = baseCss.match(/@media \(min-width: 1100px\)\s*\{\s*\.ah-nav\s*\{[^}]*gap:\s*clamp\(16px[^}]*\}/);
+    expect(block, "second 1100px .ah-nav rule").toBeTruthy();
+    expect(block![0]).toMatch(/margin-left:\s*auto/);
+    expect(block![0]).toMatch(/margin-right:\s*clamp\(/);
+  });
+
   it("keeps header buttons on one line (no wrapping)", () => {
     // Top-level rules only (the compact media-query rules have no white-space).
     const small = baseCss.match(/(?:^|\n)\.ah-btn-small\s*\{[^}]*\}/);
