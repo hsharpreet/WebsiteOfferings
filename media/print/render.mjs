@@ -45,7 +45,12 @@ li::before{content:"";position:absolute;left:0;top:.42em;width:.62em;height:.62e
 .prod h3{font-family:Unbounded;font-weight:700;font-size:var(--pnS);line-height:1.2}
 .prod .pr{white-space:nowrap;font-family:Unbounded;font-weight:800;color:var(--amber);font-size:var(--ppS);margin-top:.5em}
 .prod .pr small{font-family:Onest;font-weight:600;font-size:.5em;color:var(--mute)}
+.prod .was{font-family:Unbounded;font-weight:700;color:var(--mute);font-size:calc(var(--ppS)*.55);line-height:1;margin-top:.35em;text-decoration:line-through}
+.prod .was s,.prod .mo s,.prod .was small{text-decoration:line-through}
+.prod .was small{font-family:Onest;font-weight:600;font-size:.78em}
 .prod .mo{font-weight:700;font-size:var(--pmS);margin-top:.15em}
+.prod .mo s{color:var(--mute);font-weight:600;margin-right:.28em}
+.note{text-align:center;color:var(--mute);font-weight:600;font-size:var(--noteS);line-height:1.3;margin-top:.45em}
 .prod .d{color:var(--mute);font-weight:500;font-size:var(--pdS);line-height:1.3;margin-top:.5em}
 .deal{margin-top:var(--g2);font-weight:700;font-size:var(--dS);text-align:center;line-height:1.35}
 .deal b{color:var(--amber)}
@@ -59,11 +64,13 @@ li::before{content:"";position:absolute;left:0;top:.42em;width:.62em;height:.62e
 .contact i{font-style:normal;color:var(--mute)}
 /* letter */
 body.letter{--w:816px;--h:1056px;--pad:50px;--logoH:46px;--h1:37px;--subS:16px;--g:12px;--g2:22px;--liS:16px;--pw:250px;--ph:385px;--pr:34px;--pb:7px;--shotY:-96px;
- --pp:14px;--pnS:14px;--ppS:30px;--pmS:15px;--pdS:12.5px;--dS:17px;--xS:19px;--qs:150px;--qp:9px;--ctaS:22px;--cS:16px}
+ --pp:14px;--pnS:14px;--ppS:30px;--pmS:15px;--pdS:12.5px;--dS:17px;--xS:19px;--noteS:13px;--qs:150px;--qp:9px;--ctaS:22px;--cS:16px}
+body.letter.promo{--pad:46px;--ph:385px;--shotY:-96px;--g2:18px;--pp:12px;--ppS:28px;--pmS:14px;--pdS:12px;--dS:16px;--qs:146px}
 .letter h1{margin-top:26px}
 /* half */
 body.half{--w:528px;--h:816px;--pad:34px;--logoH:34px;--h1:27px;--subS:12px;--g:9px;--g2:16px;--liS:12.5px;--pw:170px;--ph:290px;--pr:26px;--pb:5px;--shotY:-66px;
- --pp:10px;--pnS:10.5px;--ppS:19px;--pmS:11.5px;--pdS:9.5px;--dS:13px;--xS:14px;--qs:110px;--qp:7px;--ctaS:16px;--cS:12.5px}
+ --pp:10px;--pnS:10.5px;--ppS:19px;--pmS:11.5px;--pdS:9.5px;--dS:13px;--xS:14px;--noteS:10px;--qs:110px;--qp:7px;--ctaS:16px;--cS:12.5px}
+body.half.promo{--pad:28px;--h1:24px;--ph:248px;--shotY:-56px;--g2:11px;--pp:8px;--ppS:16px;--pmS:10.5px;--pdS:8.5px;--dS:11px;--qs:96px;--noteS:9px}
 .half h1{margin-top:18px}
 /* card */
 body.card{--w:336px;--h:192px;--pad:16px;--logoH:20px;--h1:15px;--subS:7.5px;--g:5px;--g2:8px;--liS:7.5px;--pw:70px;--ph:120px;--pr:12px;--pb:3px;--shotY:-27px;--qs:76px;--qp:4px;--ctaS:9px;--cS:8px;--xS:7.5px}
@@ -74,6 +81,19 @@ body.card{--w:336px;--h:192px;--pad:16px;--logoH:20px;--h1:15px;--subS:7.5px;--g
 .card .contact{margin-top:6px;line-height:1.45}
 .card .scan{font-family:Unbounded;font-weight:700;font-size:6.5px;color:var(--amber);text-align:center}
 .card .xmas{margin-top:6px;padding:.45em .8em;font-size:7px}
+body.card.promo{--g:4px;--g2:6px}
+body.card.promo .row{margin-top:6px;gap:8px;align-items:center}
+body.card.promo .prods{margin-top:0;gap:4px}
+body.card.promo .prod{border-radius:6px;padding:4px 4px 5px;border-top-width:2px}
+body.card.promo .prod h3{font-size:6.4px}
+body.card.promo .prod .was{font-size:5.6px;margin-top:2px}
+body.card.promo .prod .pr{font-size:9px;margin-top:1px;white-space:normal;line-height:1.05}
+body.card.promo .prod .mo{font-size:6.2px;margin-top:1px}
+body.card.promo .prod .d{display:none}
+body.card.promo .deal{font-size:6.2px;margin-top:4px;text-align:left;line-height:1.25}
+body.card.promo .note{font-size:5.6px;margin-top:2px;text-align:left}
+body.card.promo .contact{font-size:6.4px;margin-top:3px;line-height:1.3}
+body.card.promo .qr{width:76px;height:76px}
 `;
 
 const phone = `<div class="phone"><img src="${SHOT}"></div>`;
@@ -88,25 +108,41 @@ const prods = `<div class="prods">
   <div class="prod"><h3>Online booking</h3><div class="pr">$400 <small>setup</small></div><div class="mo">+ $50/mo</div><div class="d">Clients book and reschedule themselves. +$10/mo per extra staff.</div></div>
   <div class="prod"><h3>AI Receptionist</h3><div class="pr">$2,000 <small>setup</small></div><div class="mo">+ $450/mo</div><div class="d">Answers your phone during the hours you choose and books appointments.</div></div>
 </div>`;
+const xmasProds = `<div class="prods">
+  <div class="prod"><h3>Website</h3><div class="was"><s>$400</s></div><div class="pr">$200 <small>setup</small></div><div class="mo"><s>$40</s> $20/mo</div><div class="d">Your own site: services, hours, photos and reviews.</div></div>
+  <div class="prod"><h3>Online booking</h3><div class="was"><s>$400</s></div><div class="pr">$200 <small>setup</small></div><div class="mo"><s>$50</s> $25/mo</div><div class="d">Clients book and reschedule themselves. +$10/mo per extra staff.</div></div>
+  <div class="prod"><h3>AI Receptionist</h3><div class="was"><s>$2,000</s></div><div class="pr">$1,000 <small>setup</small></div><div class="mo"><s>$450</s> $225/mo</div><div class="d">Answers your phone during the hours you choose and books appointments.</div></div>
+</div>`;
+const xmasNote = `<div class="note">with CHRISTMAS50, first 12 months, until Dec 31</div>`;
+const xmasBoth = `<div class="deal">Both together: <b>$360 setup + $40.50/mo</b> with CHRISTMAS50</div>`;
 
 function page(kind, xmas) {
-  const x = xmas ? `<div class="xmas">50% off with CHRISTMAS50 until Dec 31</div>` : "";
   let body;
   if (kind === "card") {
-    const xs = xmas ? `<div class="xmas">50% off with CHRISTMAS50 until Dec 31</div>` : "";
-    body = `<img class="logo" src="${LOGO}">
-    <div class="row"><div class="l"><h1>Your website and online booking, set up for you.</h1>${contact}${xs}</div>
+    if (xmas) {
+      body = `<img class="logo" src="${LOGO}">
+    <div class="row"><div class="l">${xmasProds}${xmasBoth}${xmasNote}<div class="contact">403-713-1007 · hello@bookfront.ca · bookfront.ca</div></div>
     <div class="r"><div class="qr"><img src="${QR}"></div><div class="scan">Scan to get started</div></div></div>`;
+    } else {
+      body = `<img class="logo" src="${LOGO}">
+    <div class="row"><div class="l"><h1>Your website and online booking, set up for you.</h1>${contact}</div>
+    <div class="r"><div class="qr"><img src="${QR}"></div><div class="scan">Scan to get started</div></div></div>`;
+    }
   } else {
     const lead = `<img class="logo" src="${LOGO}">
     <div class="top"><div class="copy"><h1>Your website and online booking, set up for you.</h1>
     <div class="sub">For salons, barbershops and spas</div>${benefits}</div>${phone}</div>`;
-    const mid = `<div style="margin-top:${kind === "letter" ? 26 : 16}px;font-family:Unbounded;font-weight:700;font-size:${kind === "letter" ? 13 : 10}px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase">Regular prices, CAD</div>${prods}
-    <div class="deal"><b>Extra 10% off</b> when you take Website + Booking together.</div>${x}`;
+    const labelSize = kind === "letter" ? 13 : 10;
+    const labelGap = kind === "letter" ? 26 : 16;
+    const label = `<div style="margin-top:${labelGap}px;font-family:Unbounded;font-weight:700;font-size:${labelSize}px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase">${xmas ? "With CHRISTMAS50, CAD" : "Regular prices, CAD"}</div>`;
+    const mid = xmas
+      ? `${label}${xmasProds}${xmasNote}${xmasBoth}`
+      : `${label}${prods}
+    <div class="deal"><b>Extra 10% off</b> when you take Website + Booking together.</div>`;
     const foot = `<div class="foot"><div class="qr"><img src="${QR}"></div><div><div class="cta">Scan to get started<span>bookfront.ca/request</span></div>${contact}</div></div>`;
     body = lead + mid + foot;
   }
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Bookfront ${kind}</title><style>${css}</style></head><body class="${kind}">${body}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Bookfront ${kind}</title><style>${css}</style></head><body class="${kind}${xmas ? " promo" : ""}">${body}</body></html>`;
 }
 
 const browser = await chromium.launch();
@@ -119,10 +155,7 @@ for (const [kind, s] of Object.entries(SIZES)) {
     const pg = await browser.newPage({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: 300 / 96 });
     await pg.setContent(html);
     await pg.evaluate(() => document.fonts.ready);
-    const over = await pg.evaluate(() => {
-      const f = document.querySelector(".foot,.row"), b = document.body;
-      return b.scrollHeight - b.clientHeight;
-    });
+    const over = await pg.evaluate(() => document.body.scrollHeight - document.body.clientHeight);
     if (over > 0) console.log("OVERFLOW", name, over, "px");
     await pg.screenshot({ path: path.join(HERE, `${name}.png`) });
     await pg.pdf({ path: path.join(HERE, `${name}.pdf`), width: `${s.inW}in`, height: `${s.inH}in`, printBackground: true, pageRanges: "1" });

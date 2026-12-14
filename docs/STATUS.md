@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** none open on this research · P18 (Royal Fades booking page, /book/royal-fades) and P17 are in Review; eyeball /book/royal-fades at 375 and 1280 px, the home phone and /demos, then deploy with the rest.
+**Next step:** none — M1b christmas flyers are in Review. HQ to look at the three `-christmas` PNGs in `media/print/` before printing. Still hold every flyer until the pricing release is live.
+
+**M1b (Christmas flyer prices, 14 Dec, unattended, Grok):** `-christmas` letter, half and card now show the regular price struck through and the CHRISTMAS50 price in amber (Website $200 + $20/mo, Booking $200 + $25/mo, AI $1,000 + $225/mo), plus "with CHRISTMAS50, first 12 months, until Dec 31" and "Both together: $360 setup + $40.50/mo with CHRISTMAS50". Plain flyers stay at regular prices. Sizes and QR checked. Not a site change. Notion sync skipped: Notion tools were not available this run.
 
 **P23b (pill nowrap override, 14 Dec, unattended, Claude):** `.ah p` (0,1,1) beat `.ah-from-pill`; added `.ah p.ah-from-pill, .ah .ah-from.ah-from-pill {white-space/text-wrap: nowrap; max-width: none}` in `home.css` + test in `r114-polish.test.ts`. tsc, lint, 1,344 tests, build green; not deployed; not re-checked in a browser (HQ to confirm computed style). Notion sync skipped: not run in this unattended session.
 
