@@ -893,7 +893,7 @@ function SummaryCodeBox({ data, patch, now }: StepProps & { now?: number }) {
       </div>
       {promo && typed === null && (
         <p className="cfg-code-applied" role="status">
-          {promo.code} {c.sum.codeBoxApplied} ✓ {promo.prepaid ? t.code60Applied(promo.offPercent, months) : t.code50Applied(promo.code, promo.offPercent, months)}
+          ✓ {promo.prepaid ? `${promo.code} ${c.sum.codeBoxApplied}: ${t.code60Applied(promo.offPercent, months)}` : t.code50Applied(promo.code, promo.offPercent, months)}
         </p>
       )}
       {unknown && <p className="cfg-code-unknown" role="alert">{c.sum.codeUnknown}</p>}

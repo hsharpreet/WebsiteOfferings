@@ -1,6 +1,6 @@
 # Status
 
-**Next step:** HQ to eyeball /, /pricing, /request, /demos at 380, 900, 1100 and 1920 px (P12 header from 900 px, hero phone, code box on /request).
+**Next step:** HQ to eyeball /, /pricing, /request, /demos at 380, 900, 1100 and 1920 px (P12 header from 900 px, hero phone, code box on /request). P13 (promo box fit) is coded, not yet browser-checked; Notion sync skipped: no Notion sync tools were used this run (unattended, budget).
 
 **P12 owner review round 2 (14 Dec, unattended, Claude; tsc, lint, 1,316 tests, build green; not deployed, not eyeballed):** Home: wordmark underline gone, "from $20/mo" amber pill, CHRISTMAS60 tile back beside CHRISTMAS50, green 7-day box (Home, /pricing, /request), hero phone mockup (hidden < 720 px). /pricing: 3 keyword ticks per plan, full list under "See everything included". /demos Product 2 = Royal Fades demo (Bookfront number, real phone removed; Northside link removed). /request: code box moved to "Your plan" (CHRISTMAS50 pre-filled, Apply, CHRISTMAS60 switch). Header full menu from 900 px. Details: `docs/requests/2026-12-14-0440-p12-owner-review-round2-claude.md`. Supersedes the P10 notes about Northside and "no CHRISTMAS60 on Home". Notion sync skipped: unattended run near its $2 budget cap.
 

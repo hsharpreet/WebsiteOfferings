@@ -39,7 +39,7 @@ describe("P8 step 1: code, bundle, team size", () => {
     expect(form).toContain("t.bundleWhy(");
     expect(css).toBeTruthy();
     const en = intakeCopy.en.s2;
-    expect(en.bundleLine(2, 10, "$40", "$4.50")).toBe("Bundle: 2 products, extra 10% off −$40 (and −$4.50/mo)");
+    expect(en.bundleLine(2, 10, "$40", "$4.50")).toBe("Bundle: 2 products, extra 10% off −$40 setup, −$4.50/mo");
     expect(en.bundleWhy(10, 2)).toBe("Extra 10% off because you picked 2 products");
   });
 

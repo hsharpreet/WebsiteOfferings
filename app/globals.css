@@ -7268,19 +7268,19 @@ body:has(.consent) .home-mobilebar { display: none; }
 .cfg-price-was { white-space: nowrap; }
 .cfg-price-rownote { width: 100%; color: var(--chrome); font-size: 0.8rem; font-weight: 500; }
 /* P8: code applied on step 1 (green), bundle line (teal, its own colour), team size on the Booking tile. */
-.cfg-code-box { margin: 1rem 0 0; padding: 0.75rem 0.9rem; border: 1px solid #16a34a; background: rgba(22, 163, 74, 0.1); border-radius: 0.75rem; display: grid; gap: 0.6rem; }
-.cfg-code-applied { margin: 0; color: #166534; font-weight: 700; font-size: 0.9rem; line-height: 1.4; }
+.cfg-code-box { margin: 1rem 0 0; padding: 0.75rem 0.9rem; border: 1px solid #16a34a; background: rgba(22, 163, 74, 0.1); border-radius: 0.75rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; box-sizing: border-box; max-width: 100%; min-width: 0; }
+.cfg-code-box > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.cfg-code-applied { margin: 0; overflow-wrap: anywhere; color: #14532d; font-weight: 700; font-size: 0.9rem; line-height: 1.4; }
 @media (prefers-color-scheme: dark) {
   .cfg-code-box { border-color: #4ade80; background: rgba(74, 222, 128, 0.12); }
   .cfg-code-applied { color: #86efac; }
 }
-.cfg-code-switch { justify-self: start; max-width: 100%; white-space: normal; text-align: left; }
+.cfg-code-switch { justify-self: stretch; width: 100%; max-width: 100%; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; text-align: left; height: auto; }
 /* P12: code text box in the "Your plan" summary. */
-.cfg-code-row { display: flex; gap: 0.5rem; }
-.cfg-code-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 0.75rem; border-radius: 0.5rem; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.cfg-code-input.is-applied { border-color: #16a34a; color: #166534; }
-@media (prefers-color-scheme: dark) { .cfg-code-input.is-applied { border-color: #4ade80; color: #86efac; } }
-.cfg-code-apply { min-height: 44px; }
+.cfg-code-row { display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+.cfg-code-input { flex: 1 1 8rem; width: 0; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 0 0.75rem; border-radius: 0.5rem; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.cfg-code-input.is-applied { border-color: #16a34a; }
+.cfg-code-apply { min-height: 44px; flex: 0 0 auto; width: auto; }
 .cfg-code-unknown { margin: 0; color: #b91c1c; font-size: 0.9rem; }
 .cfg-bundle { margin: 0.75rem 0 0; padding: 0.7rem 0.9rem; border: 1px solid #0f766e; background: rgba(15, 118, 110, 0.1); border-radius: 0.75rem; }
 .cfg-bundle-line { margin: 0; color: #0f766e; font-weight: 700; font-size: 0.9rem; line-height: 1.4; }
