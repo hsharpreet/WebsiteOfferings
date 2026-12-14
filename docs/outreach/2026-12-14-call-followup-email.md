@@ -33,3 +33,8 @@ The Bookfront team
 Not interested? Reply STOP and we won't email again.
 --
 Bookfront (Tru Agentic AI Inc.) · Contact details: https://bookfront.ca/about#contact
+
+## Sent 14 Dec 2026 ~21:20 UTC (owner OK Tg 2227/2228)
+- Final version: line "Here is a short note in case reading is easier." removed; HTML with bold product names and a highlighted Christmas offer box (owner asked for bold/rich text). Test to hello@bookfront.ca first.
+- 23 of 23 accepted by Zoho, one per address from hello@bookfront.ca. The 2 addresses were corrected to @mechanicnet.com (owner confirmed).
+- Watch the inbox for bounces, replies and STOP requests; never email a STOP address again.
