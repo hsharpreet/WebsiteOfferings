@@ -40,3 +40,4 @@ Bookfront (Tru Agentic AI Inc.) · Contact details: https://bookfront.ca/about#c
 - Watch the inbox for bounces, replies and STOP requests; never email a STOP address again.
 - 21:31 UTC: bounce (permanent) glenmeadowauto@mechanicnet.com. Others no bounce yet.
 - 21:40 UTC: owner asked to resend Glenmeadow; resent to original glenmeadowauto@machanicnet.com (no MX, likely bounce).
+- 21:39 UTC: machanicnet.com resend bounced too. Glenmeadow needs a call for the right email.
