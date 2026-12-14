@@ -1,5 +1,7 @@
 # Status
 
+**M1 printable flyer (14 Dec, unattended, Claude):** letter, half-page and card (PDF + 300 dpi PNG, with and without CHRISTMAS50) in `media/print/`; sizes and QR verified. Hold until the pricing release is live. Notion sync skipped: Notion tools not used this run (unattended, budget). Details: `docs/requests/2026-12-13-2310-m1-printable-flyer.md`.
+
 **M2b ad images (14 Dec, unattended, Claude):** all 6 PNGs in `media/ads/2026-12-meta-lead/` re-rendered in the live site brand (charcoal + amber, real header logo, fresh 2x Royal Fades booking-sheet capture); sizes verified. Details: `docs/requests/2026-12-14-1015-m2b-ad-images-brand-fix.md`.
 
 **Meta lead ad images (M2):** 6 PNGs in `media/ads/2026-12-meta-lead/`, ready for HQ review; B only after the pricing release. Notion sync skipped: Notion tools not used this run (unattended, budget).
