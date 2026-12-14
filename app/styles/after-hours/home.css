@@ -465,13 +465,25 @@
 }
 /* P12: "Websites from $20/mo" as an amber-tinted pill. */
 .ah-from-pill {
-  display: inline-block;
-  padding: 6px 16px;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  white-space: nowrap;
+  line-height: 1.2;
+  padding: 6px 14px;
   border-radius: 999px;
   background: rgba(240, 162, 2, 0.2);
   border: 1px solid rgba(240, 162, 2, 0.6);
   color: var(--ah-amber);
   font-weight: 800;
+}
+/* P23: keep the pill on one line at 320 px by stepping the font down ~1px. */
+@media (max-width: 340px) {
+  .ah-from-pill {
+    font-size: 0.9em;
+    padding: 6px 12px;
+  }
 }
 
 /* P12: phone mockup over the bottom-left of the hero window (same demo, phone layout). */

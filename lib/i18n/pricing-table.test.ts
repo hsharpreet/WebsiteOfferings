@@ -224,18 +224,18 @@ describe("no prices outside /pricing (WEB-049 step 8, WEB-071, WEB-114)", () => 
     const home = pagesCopy.en.home as unknown as Record<string, unknown>;
     // Plain-string copy on Home carries no dollar amounts (teaser & note are functions fed from lib/pricing).
     expect(JSON.stringify(home).match(/\$\s?\d/g) ?? []).toEqual([]);
-    expect(pagesCopy.en.home.offer.teaser("$25")).toBe("Websites from $25/mo, cancel anytime");
+    expect(pagesCopy.en.home.offer.teaser("$25")).toBe("From $25/mo · cancel anytime");
     expect(pagesCopy.en.home.offer.teaserNote("$50", "December 31, 2026")).toContain("$50/mo after 12 months");
     expect(pagesCopy.en.home.mobileBar("$25")).toContain("cancel anytime");
     expect(pagesCopy.en.home.mobileBarSub("$50")).toContain("CHRISTMAS50");
     expect(pagesCopy.en.home.mobileBarSub("$50")).not.toContain("CHRISTMAS60");
 
-    expect(pagesCopy.fr.home.offer.teaser("25 $")).toBe("Sites web dès 25 $/mois, annulez en tout temps");
+    expect(pagesCopy.fr.home.offer.teaser("25 $")).toBe("Dès 25 $/mois · annulable en tout temps");
     expect(pagesCopy.fr.home.offer.teaserNote("50 $", "31 décembre 2026")).toContain("50 $/mois");
     expect(pagesCopy.fr.home.mobileBar("25 $")).toContain("25 $/mois");
     expect(pagesCopy.fr.home.mobileBarSub("50 $")).toContain("CHRISTMAS50");
 
-    expect(pagesCopy.es.home.offer.teaser("$25")).toBe("Sitios web desde $25/mes, cancele cuando quiera");
+    expect(pagesCopy.es.home.offer.teaser("$25")).toBe("Desde $25/mes · cancele cuando quiera");
     expect(pagesCopy.es.home.offer.teaserNote("$50", "31 de diciembre de 2026")).toContain("$50/mes");
     expect(pagesCopy.es.home.mobileBar("$25")).toContain("cancele cuando quiera");
     expect(pagesCopy.es.home.mobileBarSub("$50")).toContain("CHRISTMAS50");

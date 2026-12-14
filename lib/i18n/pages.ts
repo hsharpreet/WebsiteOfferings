@@ -70,7 +70,7 @@ const en = {
     offer: {
       sectionLabel: "Christmas offer",
       codesHeading: "Available Christmas codes",
-      teaser: (price: string) => `Websites from ${price}/mo, cancel anytime`,
+      teaser: (price: string) => `From ${price}/mo · cancel anytime`,
       monthlyBadge: (pct: number) => `${pct}% off monthly · cancel anytime`,
       monthlyBody: (from: string, regular: string) => `50% off setup and your first 12 monthly payments (from ${from}/mo, then ${regular}/mo). No annual prepayment.`,
       prepaidBadge: (pct: number) => `${pct}% off · prepaid year`,
@@ -629,7 +629,7 @@ const fr: PagesCopy = {
     offer: {
       sectionLabel: "Offre des Fêtes",
       codesHeading: "Codes des Fêtes offerts",
-      teaser: (price: string) => `Sites web dès ${price}/mois, annulez en tout temps`,
+      teaser: (price: string) => `Dès ${price}/mois · annulable en tout temps`,
       monthlyBadge: (pct: number) => `${pct} % mensuel · sans engagement`,
       monthlyBody: (from: string, regular: string) => `50 % de rabais sur la mise en place et vos 12 premiers mois (dès ${from}/mois, puis ${regular}/mois). Aucun paiement annuel d'avance.`,
       prepaidBadge: (pct: number) => `${pct} % · année prépayée`,
@@ -1185,7 +1185,7 @@ const es: PagesCopy = {
     offer: {
       sectionLabel: "Oferta de Navidad",
       codesHeading: "Códigos de Navidad disponibles",
-      teaser: (price: string) => `Sitios web desde ${price}/mes, cancele cuando quiera`,
+      teaser: (price: string) => `Desde ${price}/mes · cancele cuando quiera`,
       monthlyBadge: (pct: number) => `${pct}% mensual · sin permanencia`,
       monthlyBody: (from: string, regular: string) => `50% de descuento en la configuración y sus primeros 12 meses (desde ${from}/mes, luego ${regular}/mes). Sin pago anual por adelantado.`,
       prepaidBadge: (pct: number) => `${pct}% · año prepagado`,
