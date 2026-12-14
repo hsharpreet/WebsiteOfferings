@@ -1,5 +1,7 @@
 # Status
 
+**Meta lead ad images (M2):** 6 PNGs in `media/ads/2026-12-meta-lead/`, ready for HQ review; B only after the pricing release. Notion sync skipped: Notion tools not used this run (unattended, budget).
+
 **Next step:** HQ to eyeball /, /pricing, /request, /demos at 380, 900, 1100 and 1920 px (P12 header from 900 px, hero phone, code box on /request). P13 (promo box fit) is coded, not yet browser-checked; Notion sync skipped: no Notion sync tools were used this run (unattended, budget).
 
 **P14 (promo box polish, 14 Dec, unattended, Claude):** code input full width with Apply under it; applied line light green on dark (OS and manual theme). tsc, lint, 1,319 tests, build green; not deployed, not eyeballed. Notion sync skipped: unattended run, tools limited.
