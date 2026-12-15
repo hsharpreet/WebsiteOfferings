@@ -68,6 +68,7 @@ kanban-plugin: basic
 - [ ] WEB-096 [idea] Booking only plan for a shop that already has a website — research 2026-11-30 (run 77) and 2026-12-13 (run 145). D-030 set booking setup at $400. Monthly fee is D-031 (recommended $50/mo and $10 per extra staff; options $35 or keep $80). Do not change `/pricing` or `lib/pricing.ts` until D-031 is answered, and not until WEB-089 can save a booking. Notes: docs/research/2026-11-30-booking-only-pricing.md · docs/research/2026-12-13-pricing-booking-vs-setmore.md
 
 ## Review
+- [ ] WEB-P25 Home hero: bowl and dog moved clear of the phone (from 900 px) — spec: docs/requests/2026-12-15-2345-p25-dog-bowl-clear-of-phone-claude.md (built 15 Dec, tsc/lint/1,349 tests/build green; not deployed, not eyeballed)
 - [ ] WEB-M1c [media] Flyer footer says Canada; Christmas line says Website + Booking together — spec: docs/requests/2026-12-15-0900-m1c-flyer-tweaks.md (built 15 Dec; all 6 re-rendered; sizes + QR verified; hold until pricing release is live)
 - [ ] WEB-M2c [media] Meta lead ads: CHRISTMAS50 pill and Canada footer (no free-mock-up claim) — spec: docs/requests/2026-12-14-1905-m2c-ad-claim-fix.md (built 14 Dec; 6 PNGs re-rendered, sizes and 1920 safe zone checked; not posted)
 - [ ] WEB-P21 Hero Christmas tree + snow (1 Dec to 6 Jan), phone to laptop's bottom-right, header Menu below 1100 px — spec: docs/requests/2026-12-14-1740-p21-hero-christmas-scene-claude.md (built 14 Dec, tsc/lint/1,342 tests/build green; not deployed, not eyeballed)
