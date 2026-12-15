@@ -52,7 +52,7 @@ export function EmbedBooking({
   const locale: Locale = langParam === "fr" || langParam === "es" ? langParam : "en";
   const t = BOOK_COPY[locale];
   const accentParam = params.get("accent")?.replace("#", "") ?? "";
-  const accent = HEX.test(accentParam) ? `#${accentParam}` : (site.simple?.accent ?? "#1d4ed8");
+  const accent = HEX.test(accentParam) ? `#${accentParam}` : (site.bookingAccent ?? site.simple?.accent ?? "#1d4ed8");
 
   const rootRef = useRef<HTMLDivElement>(null);
   const now = useLocalNow(site.timezone);
@@ -178,7 +178,7 @@ export function EmbedBooking({
                 }`}
               >
                 <span>
-                  <span className="block font-semibold">{s.name}</span>
+                  <span className="block font-semibold">{locale === "fr" ? (s.nameFr ?? s.name) : s.name}</span>
                   <span className="block text-sm text-slate-600">
                     {s.durationMin} {t.min}
                   </span>

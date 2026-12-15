@@ -3,7 +3,7 @@ import { handleBookingInbound } from "@/lib/booking/inbound";
 import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
 import { getSmsStore, smsStoreAvailable } from "@/lib/booking/sms-store";
 import { bookingTextsEnabled } from "@/lib/booking/texts";
-import { getSite } from "@/lib/site/get-site";
+import { getBookingSiteOrBase } from "@/lib/booking/settings-store";
 import { validTwilioSignature } from "@/lib/twilio-inbound";
 
 /**
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
       {
         repo: getBookingRepo(),
         smsStore: getSmsStore(),
-        getSite,
+        getSite: getBookingSiteOrBase,
         appUrl,
       },
       { from, body, to: params.To },

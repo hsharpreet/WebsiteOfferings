@@ -22,7 +22,12 @@ vi.mock("@/lib/booking/texts", async (load) => ({
   createTwilioBookingSender: () => h.sender,
   bookingTextsEnabled: () => true,
 }));
-vi.mock("@/lib/demo-shop/service", () => ({ runReminders: async () => ({}) }));
+// No saved booking settings (WEB-089 step 6a): the shop is its site config.
+vi.mock("@/lib/booking/settings-store", async () => {
+  const { getSite } = await import("@/lib/site/get-site");
+  return { getBookingSite: getSite, getBookingSiteOrBase: getSite };
+});
+vi.mock("@/lib/demo-shop/service",() => ({ runReminders: async () => ({}) }));
 
 let repo: ReturnType<typeof createMemoryRepo>;
 let sender: ReturnType<typeof createFakeSmsSender>;

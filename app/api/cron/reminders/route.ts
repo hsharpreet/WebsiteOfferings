@@ -7,7 +7,7 @@ import { createBookingSender, pruneCapRows } from "@/lib/booking/sms-cap";
 import { getSmsStore } from "@/lib/booking/sms-store";
 import { bookingTextsEnabled } from "@/lib/booking/texts";
 import { runReminders } from "@/lib/demo-shop/service";
-import { getSite } from "@/lib/site/get-site";
+import { getBookingSiteOrBase } from "@/lib/booking/settings-store";
 
 /**
  * Sends the reminder texts that are due. Called every five minutes by the server's crontab with
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
         repo: getBookingRepo(),
         smsStore: getSmsStore(),
         sender: createBookingSender(),
-        getSite,
+        getSite: getBookingSiteOrBase,
         resolveShop: (site) => reminderShopFromEnv(site),
       });
       return NextResponse.json({ ...demo, booking });

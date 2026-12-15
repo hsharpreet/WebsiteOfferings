@@ -6,7 +6,7 @@ import { getManageView } from "@/lib/booking/manage";
 import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
 import { MANAGE_COPY } from "@/lib/i18n/manage";
 import type { Locale } from "@/lib/i18n/types";
-import { getSite } from "@/lib/site/get-site";
+import { getBookingSite } from "@/lib/booking/settings-store";
 
 /**
  * Customer manage page `/m/<token>` (WEB-089 step 5).
@@ -51,7 +51,7 @@ async function ManageInner({
   if (process.env.NODE_ENV === "production" && !bookingRepoAvailable()) {
     return <NotFoundCard locale={lang ?? "en"} />;
   }
-  const data = await getManageView({ repo: getBookingRepo(), getSite }, token);
+  const data = await getManageView({ repo: getBookingRepo(), getSite: getBookingSite }, token);
   if (!data) return <NotFoundCard locale={lang ?? "en"} />;
   return <ManageBooking initial={data} initialLang={lang} />;
 }

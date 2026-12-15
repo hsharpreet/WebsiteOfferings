@@ -133,7 +133,7 @@ export async function getManageView(
     token: booking.token,
     slug: site.slug,
     shopName: site.name,
-    accent: site.simple?.accent ?? "#1d4ed8",
+    accent: site.bookingAccent ?? site.simple?.accent ?? "#1d4ed8",
     shopPhone: site.content.contact.phone,
     timezone: site.timezone,
     serviceId: booking.serviceId,

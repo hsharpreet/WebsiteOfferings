@@ -6,6 +6,7 @@ import { EmbedBooking } from "@/components/booking/EmbedBooking";
 import { ShopBookingPage } from "@/components/booking/ShopBookingPage";
 import { PROFILE_BY_SLUG } from "@/lib/demo/royal-fades-profile";
 import { readShopBusy } from "@/lib/booking/get-repo";
+import { getBookingSiteOrBase } from "@/lib/booking/settings-store";
 import { getSite, listAllSlugs } from "@/lib/site/get-site";
 import type { TenantSite } from "@/lib/site/types";
 
@@ -26,8 +27,9 @@ export async function generateMetadata({ params }: PageProps<"/book/[slug]">): P
 }
 
 /** Read on every request: availability is never cached. */
-async function LiveBooking({ site }: { site: TenantSite }) {
+async function LiveBooking({ base }: { base: TenantSite }) {
   await connection();
+  const site = (await getBookingSiteOrBase(base.slug)) ?? base;
   const busy = await readShopBusy(site);
   // Shops with a showcase profile (the Royal Fades demo) get the full booking-only product page.
   const profile = PROFILE_BY_SLUG[site.slug];
@@ -41,7 +43,7 @@ export default async function BookPage({ params }: PageProps<"/book/[slug]">) {
   if (!site) notFound();
   return (
     <Suspense fallback={null}>
-      <LiveBooking site={site} />
+      <LiveBooking base={site} />
     </Suspense>
   );
 }

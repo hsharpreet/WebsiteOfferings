@@ -6,6 +6,7 @@ import { claimShopBooking, createBookingSender } from "@/lib/booking/sms-cap";
 import { getSmsStore } from "@/lib/booking/sms-store";
 import { sendBookingText } from "@/lib/booking/texts";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
+import { getBookingSite, getBookingSiteOrBase } from "@/lib/booking/settings-store";
 import { getSite } from "@/lib/site/get-site";
 
 /**
@@ -46,11 +47,11 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await saveBooking({ repo: getBookingRepo(), getSite, claimNewBooking: claimShopBooking }, body);
+    const result = await saveBooking({ repo: getBookingRepo(), getSite: getBookingSite, claimNewBooking: claimShopBooking }, body);
     if (result.ok) {
       const b = result.booking;
       if (!result.duplicate) {
-        const site = await getSite(b.slug);
+        const site = await getBookingSiteOrBase(b.slug);
         if (site) {
           const serviceName = site.services.find((s) => s.id === b.serviceId)?.name ?? "Appointment";
           await sendBookingText(

@@ -5,6 +5,7 @@
  * (0006), /api/retell/inbound plus /api/retell/events (0008, ADR 0025), and `app_settings`
  * from /api/cron/leads plus /api/leads/daily (0009), and /api/leads/text-info (0014).
  * `bookings` (0013, ADR 0030): the booking routes, through lib/booking/get-repo.ts.
+ * `booking_settings` (0017): through lib/booking/settings-store.ts.
  * `app_settings` also holds the booking-text limit counts (lib/booking/sms-cap.ts).
  * `booking_sms_optouts` and `booking_sms_pending` (0015): through lib/booking/sms-store.ts.
  * Throws DbError on a failed request so callers can decide what a database outage means.

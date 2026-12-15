@@ -1,5 +1,7 @@
 # Status
 
+**WEB-089 step 6a done 15 Dec (booking settings, server side; not deployed).** tsc, lint, 1375 tests and build pass. Migration `0017_booking_settings.sql` not applied, so saving answers 503 until it is. Next on this card: 6b admin screen.
+
 **P24 menu rename done (labels only, not deployed; 1100–1920 px fit not eyeballed).** Notion sync skipped: not run in this unattended session.
 
 **Next step:** Meta lead ad: owner accepts lead form terms, then HQ builds campaign ($10/day x 7, $70 cap) from media/ads/2026-12-meta-lead (M2c fixed). P25 (phone covering the dog bowl) built 15 Dec, not deployed: HQ to eyeball 900–1920 px after deploy. ES strings for 14 Dec UI done (home.after in pages.ts, not deployed). P25 run mirrored to Notion 15 Dec.

@@ -4,7 +4,7 @@ import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
 import { createBookingSender } from "@/lib/booking/sms-cap";
 import { getSmsStore } from "@/lib/booking/sms-store";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
-import { getSite } from "@/lib/site/get-site";
+import { getBookingSite } from "@/lib/booking/settings-store";
 
 /**
  * `/api/m/[token]` (WEB-089 step 5): view availability, move (re-checked with `resolveSlot`),
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ token: 
     return NextResponse.json({ error: "too_many" }, { status: 429, headers: NO_STORE });
   }
   const { token } = await context.params;
-  const view = await getManageView({ repo: getBookingRepo(), getSite }, token);
+  const view = await getManageView({ repo: getBookingRepo(), getSite: getBookingSite }, token);
   if (!view) return NextResponse.json({ error: "not_found" }, { status: 404, headers: NO_STORE });
   return NextResponse.json(view, { headers: NO_STORE });
 }
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ token:
     repo: getBookingRepo(),
     smsStore: getSmsStore(),
     sender: createBookingSender(),
-    getSite,
+    getSite: getBookingSite,
   };
 
   const action = typeof body.action === "string" ? body.action : "";

@@ -22,6 +22,8 @@ export interface OpeningWindow {
 export interface Service {
   id: string;
   name: string;
+  /** French name, when the shop has set one (booking settings). */
+  nameFr?: string;
   durationMin: number;
   bufferMin: number;
   priceCents: number | null;
@@ -67,6 +69,8 @@ export interface TenantSite {
   staff: StaffMember[];
   /** Slot grid in minutes (5, 10, 15, 20, 30 or 60). Defaults to 15. Used by the /book page. */
   slotStepMin?: number;
+  /** Accent colour (#rrggbb) saved in the booking settings. `?accent=` on the page still wins. */
+  bookingAccent?: string;
   content: SiteContent;
   /**
    * Set for the plain, lightly-styled template (the $49 "Website" look, no scroll scenes).

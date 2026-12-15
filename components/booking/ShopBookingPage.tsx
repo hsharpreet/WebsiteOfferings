@@ -98,7 +98,7 @@ export function ShopBookingPage({ site, profile, busy }: { site: TenantSite; pro
   const weekOrder: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
   return (
-    <div style={{ ["--bf-accent" as string]: NAVY }} className="min-h-screen bg-slate-100 pb-6 text-slate-900">
+    <div style={{ ["--bf-accent" as string]: site.bookingAccent ?? NAVY }} className="min-h-screen bg-slate-100 pb-6 text-slate-900">
       <div className="mx-auto w-full max-w-[720px] bg-slate-100">
         {/* Cover */}
         <div className="relative h-44 w-full overflow-hidden sm:h-60 sm:rounded-b-3xl">
