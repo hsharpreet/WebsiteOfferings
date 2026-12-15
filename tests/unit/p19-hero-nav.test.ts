@@ -27,6 +27,15 @@ describe("P19 hero, nav and AI one-price copy", () => {
     expect(plans).not.toContain("/pricing");
   });
 
+  it("P24 menu labels: Services dropdown holds Build your website", () => {
+    expect(pagesCopy.en.nav.plans).toBe("Services");
+    expect(pagesCopy.en.nav.services).toBe("Build your website");
+    expect(pagesCopy.fr.nav.plans).toBe("Services");
+    expect(pagesCopy.fr.nav.services).toBe("Créer votre site");
+    expect(pagesCopy.es.nav.plans).toBe("Servicios");
+    expect(pagesCopy.es.nav.services).toBe("Cree su sitio web");
+  });
+
   it("AI tile bullet says online booking, 300 minutes and 500 texts, not phone bookings", () => {
     const items = pagesCopy.en.home.after.aiItems(3).join(" ");
     expect(items).toContain("300 AI minutes");
