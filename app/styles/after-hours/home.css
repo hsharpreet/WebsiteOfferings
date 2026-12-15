@@ -155,6 +155,23 @@
 .ah-dog-sitting {
   display: none;
 }
+/* P25: the hero art. From 900 px the phone sits over the window's right side, so the bowl (in the
+   wide art) and the dog's eating spot move 180 of the 800 art units left. The walk still starts off
+   the right edge, hence the longer way in. */
+.ah-shot-pets {
+  background-image: url(/portal/paws-pantry.svg);
+}
+@media (min-width: 900px) {
+  .ah-shot-pets {
+    background-image: url(/portal/paws-pantry-hero-wide.svg);
+  }
+  .ah-dog-spot {
+    transform: translate(-180px, 0);
+  }
+  .ah-dog {
+    --ah-dog-in: 380px;
+  }
+}
 .ah-dog-walker {
   animation: ah-dog-walk 14s linear infinite both;
 }
@@ -183,7 +200,7 @@
   animation-play-state: paused;
 }
 @keyframes ah-dog-walk {
-  0% { transform: translate(200px, 0); }
+  0% { transform: translate(var(--ah-dog-in, 200px), 0); }
   21%, 57% { transform: translate(0, 0); }
   62% { transform: translate(-60px, 24px); }
   82%, 100% { transform: translate(-860px, 24px); }

@@ -74,6 +74,8 @@ export function HeroDog() {
       aria-hidden="true"
       focusable="false"
     >
+      {/* The eating spot: moved left on wide screens (home.css) so the hero phone does not cover it. */}
+      <g className="ah-dog-spot">
       {/* Extra kibble heaped on the bowl; it disappears while the dog eats. */}
       <g fill={DARK}>
         <circle className="ah-kibble-1" cx="601" cy="401" r="7.5" />
@@ -117,6 +119,7 @@ export function HeroDog() {
           <Head />
           <path d="M-18 6 q14 8 28 -2" stroke={COLLAR} strokeWidth="7" fill="none" strokeLinecap="round" />
         </g>
+      </g>
       </g>
     </svg>
   );

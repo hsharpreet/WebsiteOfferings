@@ -110,7 +110,7 @@ export function HomeView({ now, textsLayout = "off" }: { now?: number; textsLayo
           <HeroSign closed={a.sign} open={a.signOpen} />
           <div className="ah-window ah-switch-on" data-lean="hero">
             <Link className="ah-glass" href="/s/paws-pantry" aria-label={a.demoCaption("Paws & Pantry")}>
-              <span className="ah-shot" aria-hidden="true" style={{ backgroundImage: "url(/portal/paws-pantry.svg)" }} />
+              <span className="ah-shot ah-shot-pets" aria-hidden="true" />
               <HeroSeason />
               <HeroDog />
             </Link>
