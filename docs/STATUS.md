@@ -2,7 +2,7 @@
 
 **P24 menu rename done (labels only, not deployed; 1100–1920 px fit not eyeballed).** Notion sync skipped: not run in this unattended session.
 
-**Next step:** Meta lead ad: owner accepts lead form terms, then HQ builds campaign ($10/day x 7, $70 cap) from media/ads/2026-12-meta-lead (M2c fixed). Small open items: phone covers dog bowl at 1280 px; ES strings for 14 Dec UI.
+**Next step:** Meta lead ad: owner accepts lead form terms, then HQ builds campaign ($10/day x 7, $70 cap) from media/ads/2026-12-meta-lead (M2c fixed). Small open item: phone covers dog bowl at 1280 px. ES strings for 14 Dec UI done (home.after in pages.ts, not deployed). Notion sync skipped: not run in this unattended session.
 
 **14 Dec 2026 (HQ summary):** Live on bookfront.ca: new prices + Stripe live (bundle prices, coupon V2), Alberta→Canada SEO, P17–P23 polish (menu, AI tile, one AI price, Details link, Christmas tree scene, one-line pill), Royal Fades booking demo redesign. 23 call follow-up emails sent (docs/outreach/2026-12-14-call-followup-email.md; Glenmeadow bounced both spellings). Payment research: stay on Stripe, revisit ~Mar 2027.
 
