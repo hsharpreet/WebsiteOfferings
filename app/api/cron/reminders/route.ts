@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { reminderShopFromEnv } from "@/lib/booking/reminder-shop";
+import { selfTestAndAlert } from "@/lib/booking/alerts";
+import { reminderShopFromEnv }from "@/lib/booking/reminder-shop";
 import { runBookingReminders } from "@/lib/booking/reminders";
 import { bookingRepoAvailable, getBookingRepo } from "@/lib/booking/get-repo";
 import { createBookingSender, pruneCapRows } from "@/lib/booking/sms-cap";
@@ -29,6 +30,10 @@ export async function POST(req: NextRequest) {
   }
   // Housekeeping: a failure here must not stop the reminders.
   await pruneCapRows().catch((err) => console.error("[cron] cap cleanup failed", err));
+  // Booking self-test every five minutes, so a fault is noticed without anyone asking.
+  if (process.env.BOOKING_ALERTS_ENABLED === "1") {
+    await selfTestAndAlert().catch(() => console.error("[cron] booking self-test failed"));
+  }
   try {
     const demo = await runReminders();
     if (bookingTextsEnabled() && bookingRepoAvailable()) {

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { BookingOff } from "@/components/booking/BookingOff";
 import { EmbedBooking } from "@/components/booking/EmbedBooking";
+import { inhouseBookingOff } from "@/lib/booking/kill-switch";
+import { safeBookingUrl } from "@/lib/site/booking-action";
 import { ShopBookingPage } from "@/components/booking/ShopBookingPage";
 import { PROFILE_BY_SLUG } from "@/lib/demo/royal-fades-profile";
 import { readShopBusy } from "@/lib/booking/get-repo";
@@ -30,6 +33,11 @@ export async function generateMetadata({ params }: PageProps<"/book/[slug]">): P
 async function LiveBooking({ base }: { base: TenantSite }) {
   await connection();
   const site = (await getBookingSiteOrBase(base.slug)) ?? base;
+  // Kill switch (step 8): the shop's other booking link and phone, no slot grid.
+  if (inhouseBookingOff(site.slug)) {
+    const { slug, name, content, bookingUrl } = site;
+    return <BookingOff slug={slug} name={name} phone={content.contact.phone ?? ""} bookingUrl={safeBookingUrl(bookingUrl)} />;
+  }
   const busy = await readShopBusy(site);
   // Shops with a showcase profile (the Royal Fades demo) get the full booking-only product page.
   const profile = PROFILE_BY_SLUG[site.slug];

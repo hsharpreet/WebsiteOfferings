@@ -1,4 +1,5 @@
-import { normalizeHost } from "@/lib/site/host";
+import { inhouseBookingOff } from "@/lib/booking/kill-switch";
+import { normalizeHost }from "@/lib/site/host";
 import type { TenantSite } from "@/lib/site/types";
 
 /** Hosts where every shop with a booking page can be booked, so the flow can be tried. */
@@ -23,6 +24,7 @@ export function bookingOpen(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
   if (site.simple && !site.simple.booking) return false;
+  if (inhouseBookingOff(site.slug, env)) return false;
   // Bracket access so the value is read at run time, not baked in at build time.
   const appHost = normalizeHost(env["NEXT_PUBLIC_APP_URL"]);
   if (TEST_HOSTS.has(normalizeHost(host)) && !LIVE_HOSTS.has(appHost)) return true;
