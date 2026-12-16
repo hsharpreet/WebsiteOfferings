@@ -22,7 +22,7 @@ import {
  *                              leadEmails: {on, locked, updatedAt, updatedBy},
  *                              leadEmailTemplate: {fields, updatedAt, updatedBy, isDefault} }
  *   POST /api/hq/settings -> { textInfo?: boolean, leadsDaily?: boolean, leadsCount?: 1–50, leadEmails?: boolean,
- *                              leadEmailTemplate?: {all 7 fields}, leadEmailTemplateReset?: true }
+ *                              leadEmailTemplate?: {all 9 fields; reviewLine and generalLine optional},leadEmailTemplateReset?: true }
  *   Bad template -> 400 { error: "bad_template", message, field }.
  * Auth is `Authorization: Bearer <HQ_SETTINGS_SECRET>`; the endpoint is 404 when that env var is
  * unset. Constant-time compare, per-IP rate limit, Cache-Control: no-store. /admin and /leads keep

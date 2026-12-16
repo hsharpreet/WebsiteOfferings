@@ -90,7 +90,7 @@ export function LeadEmailBox({ lead }: { lead: Lead }) {
 
   const noCall = lead.status === "do_not_call";
   const address = cleanLeadEmail(email);
-  const preview = interests.length > 0 ? leadInfoEmail(lead.name, interests) : null;
+  const preview = interests.length > 0 ? leadInfoEmail(lead, interests) : null;
   const blockedNote = noCall ? ERRORS.no_call : !on ? LEAD_EMAILS_OFF_MESSAGE : !ready ? ERRORS.not_ready : "";
 
   const toggle = (interest: LeadEmailInterest) => {

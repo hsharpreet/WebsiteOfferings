@@ -42,8 +42,12 @@ vi.mock("next/server", async () => {
 });
 
 import { GET, POST } from "@/app/api/hq/settings/route";
-import { leadInfoEmail } from "@/lib/leads/info-email";
-import { DEFAULT_LEAD_EMAIL_TEMPLATE, validateLeadEmailTemplate } from "@/lib/leads/lead-email-template";
+import { leadInfoEmail, sampleLeadEmail } from "@/lib/leads/info-email";
+import {
+  DEFAULT_LEAD_EMAIL_TEMPLATE,
+  parseStoredLeadEmailTemplate,
+  validateLeadEmailTemplate,
+} from "@/lib/leads/lead-email-template";
 import { leadEmailTemplateForSend } from "@/lib/leads/lead-email-template-store";
 
 const SECRET = "hq-settings-secret-2026";
@@ -83,11 +87,11 @@ describe("validateLeadEmailTemplate", () => {
 });
 
 describe("leadInfoEmail with a template", () => {
-  it("default output is unchanged", () => {
+  it("default output", () => {
     const { subject, text } = leadInfoEmail("Joe's Barbers", ["website", "ai"]);
     expect(subject).toBe("A website and AI receptionist for Joe's Barbers");
-    expect(text).toContain("We called Joe's Barbers");
-    expect(text).toContain("Thank you,\nThe Bookfront team");
+    expect(text).toContain("We tried calling Joe's Barbers");
+    expect(text).toContain("Thank you,\nKimmi\nBookfront");
     expect(text).toContain("https://bookfront.ca/pricing");
     expect(text).toContain("Reply STOP or unsubscribe");
   });
@@ -97,6 +101,55 @@ describe("leadInfoEmail with a template", () => {
     expect(text).toContain("Thanks,\nHarry");
     expect(text).toContain("https://bookfront.ca/pricing");
     expect(text).toContain("Reply STOP or unsubscribe");
+  });
+});
+
+describe("personal line and placeholders", () => {
+  it("uses the review line for a 4.6 / 120 lead", () => {
+    const { text } = sampleLeadEmail();
+    expect(text).toContain("I saw Maple Barbers has 4.6 stars from 120 Google reviews.");
+    expect(text).not.toContain("I came across");
+  });
+  it.each([
+    { rating: 4.1 },
+    { review_count: 9 },
+    { rating: null, review_count: null },
+  ])("uses the general line, with no numbers, for %o", (patch) => {
+    const { text } = sampleLeadEmail(patch);
+    expect(text).toContain("I came across Maple Barbers while looking at barber businesses in Red Deer.");
+    expect(text).not.toContain("Google reviews");
+  });
+  it("shows one decimal at the exact threshold", () => {
+    expect(sampleLeadEmail({ rating: 5, review_count: 10 }).text).toContain("has 5.0 stars from 10 Google");
+    expect(sampleLeadEmail({ rating: 4.3, review_count: 10 }).text).toContain("has 4.3 stars");
+  });
+  it("reads naturally without a city or category", () => {
+    const { text } = sampleLeadEmail({ city: "", category: "", rating: null });
+    expect(text).toContain("while looking at local businesses in your area.");
+  });
+  it.each(["website", "ai", "both"] as const)("keeps the business name in the %s subject", (kind) => {
+    const interests = kind === "both" ? (["website", "ai"] as const) : [kind];
+    expect(sampleLeadEmail({}, [...interests]).subject).toContain("Maple Barbers");
+  });
+  it("does not expand placeholders found inside a lead's own data", () => {
+    expect(sampleLeadEmail({ name: "The {city} Shop" }).subject).toContain("The {city} Shop");
+  });
+  it("allows {rating} only in reviewLine, needs {business} in subjects, refuses guarantees", () => {
+    const ok = (patch: object) => validateLeadEmailTemplate({ ...DEFAULT_LEAD_EMAIL_TEMPLATE, ...patch }).ok;
+    expect(ok({ reviewLine: "{rating} {reviews} {city} {category}" })).toBe(true);
+    expect(ok({ generalLine: "{rating} stars" })).toBe(false);
+    expect(ok({ subjectAi: "Quick follow-up" })).toBe(false);
+    expect(ok({ aiBlock: "More customers guaranteed." })).toBe(false);
+  });
+  it("an old saved template without the new fields still works", () => {
+    const old: Record<string, string> = { ...edited, subjectWebsite: "Quick follow-up" };
+    delete old.reviewLine;
+    delete old.generalLine;
+    const fields = parseStoredLeadEmailTemplate(old);
+    expect(fields?.closing).toBe("Thanks,\nHarry");
+    expect(fields?.reviewLine).toBe(DEFAULT_LEAD_EMAIL_TEMPLATE.reviewLine);
+    expect(fields?.generalLine).toBe(DEFAULT_LEAD_EMAIL_TEMPLATE.generalLine);
+    expect(fields?.subjectWebsite).toBe(DEFAULT_LEAD_EMAIL_TEMPLATE.subjectWebsite);
   });
 });
 

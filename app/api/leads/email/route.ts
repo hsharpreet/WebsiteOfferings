@@ -14,6 +14,7 @@ import {
 } from "@/lib/leads/info-email";
 import { leadEmailTemplateForSend } from "@/lib/leads/lead-email-template-store";
 import { readLeadEmailsSwitch } from "@/lib/leads/lead-email-switch";
+import type { LeadEmailFacts } from "@/lib/leads/lead-email-template";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 
 /**
@@ -79,7 +80,10 @@ export async function POST(req: NextRequest) {
     return reply({ error: "emails_off", message: LEAD_EMAILS_OFF_MESSAGE }, 503);
   }
 
-  const leads = await dbSelect<{ id: string; name: string; status: string }>("call_list", `id=eq.${id}&select=id,name,status`);
+  const leads = await dbSelect<LeadEmailFacts & { id: string; status: string }>(
+    "call_list",
+    `id=eq.${id}&select=id,name,status,category,city,rating,review_count`,
+  );
   const lead = leads[0];
   if (!lead) return reply({ error: "not_found" }, 404);
   if (lead.status === "do_not_call") return reply({ error: "no_call" }, 409);
@@ -107,7 +111,7 @@ async function addressOptedOut(email: string): Promise<boolean> {
 }
 
 async function checkAndSend(
-  lead: { id: string; name: string },
+  lead: LeadEmailFacts & { id: string },
   email: string,
   interests: LeadEmailInterest[],
   confirmed: boolean,
@@ -151,7 +155,7 @@ async function checkAndSend(
     throw err;
   }
 
-  const message = leadInfoEmail(lead.name, interests, await leadEmailTemplateForSend());
+  const message = leadInfoEmail(lead, interests,await leadEmailTemplateForSend());
   const ok = await sendEmail({
     to: [email],
     bcc: [LEAD_EMAIL_ADDRESS],

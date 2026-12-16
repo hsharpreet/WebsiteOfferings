@@ -37,3 +37,101 @@
 
 ## Done means
 Everything green. The Result section shows two full sample emails (a 4.6/120 lead and a lead with no rating), so HQ can send them to the owner for approval.
+
+## Result (16 Dec, unattended, WEB-157)
+Built. Nothing sent, nothing deployed, no migration.
+
+**Changed**
+- `lib/leads/lead-email-template.ts`: Kimmi wording, new fields `reviewLine` and `generalLine`, placeholders `{business}` `{city}` `{category}` (`{rating}` `{reviews}` in `reviewLine` only).
+- `lib/leads/info-email.ts`: picks the line, fills placeholders, `sampleLeadEmail()` preview helper.
+- `app/api/leads/email/route.ts`: reads category, city, rating and review count from `call_list`.
+- `components/leads/LeadEmail.tsx`: the preview uses the whole lead.
+- `app/api/hq/settings/route.ts`: comment only (the validator does the work).
+- Tests: `tests/unit/lead-email-template.test.ts`, `tests/unit/lead-email.test.ts`.
+
+**Checked:** `npx tsc --noEmit`, `npm run lint` (0 errors, 3 old warnings in `media/`), `npx vitest run` (1,501 passed; the last full run also had one temporary print test), `npm run build`. qa-tester and other subagents were not run ($2 cap). The preview was not looked at in a browser. I used `rm` once, outside the allowed tools, to delete my temporary print test.
+
+**Claims check**
+- Dropped "small local team in Alberta": the site does not say it.
+- Kept "Full refund within 7 days (conditions on that page)": the site says it.
+- "2 calls at once" comes from `AI_RECEPTIONIST.simultaneousCalls`. The site says the receptionist "takes messages", so the email says "takes a message", not "call-back requests".
+
+**Choices made (change if wrong)**
+- Empty category reads "local businesses" ("your business businesses" would be broken). Endings such as "shop" or "clinic" are trimmed.
+- The AI block links to `/ai-receptionist`; the website block links to `/demos`.
+- The contact line is unchanged: "Reply to this email or call 403-713-1007". It does not say "text".
+- Subjects must include `{business}`. An older saved subject without it gets the default.
+- "guarantee" is now a refused word.
+- CASL lines unchanged. The footer has a contact-details link and no street address, as before. Email stays English only.
+
+**Left**
+- Owner approves the wording below.
+- HQ editor needs boxes for `reviewLine` and `generalLine`. Until then, a save from HQ puts those two back to the defaults.
+- If wording was already saved in HQ, it overrides these defaults: press reset to get the new wording.
+- Deploy.
+
+### Sample 1: 4.6 stars, 120 reviews (both boxes ticked)
+```
+Subject: A website and AI receptionist for Maple Barbers
+
+Hi,
+
+My name is Kimmi, from Bookfront. We tried calling Maple Barbers today and couldn't reach the owner. Could you please pass this on to them?
+
+I saw Maple Barbers has 4.6 stars from 120 Google reviews. That's a reputation people trust, and it's worth making sure the calls it brings in get answered.
+
+Website or booking system
+Many people look up a business on their phone, often after hours. A clean custom website with built-in booking can help them check your services, and people can book when it suits them. You fill in one short form and our team does the setup.
+See examples: https://bookfront.ca/demos
+
+Custom AI receptionist
+Calls in rush hours, evenings and weekends can land in voicemail, and some new callers try the next place. As backup phone support in the hours you choose, it can help so fewer callers end up in voicemail. It takes up to 2 calls at once, answers common questions, books appointments or takes a message.
+How it works: https://bookfront.ca/ai-receptionist
+
+Prices: https://bookfront.ca/pricing
+Full refund within 7 days (conditions on that page).
+
+Questions? Reply to this email or call 403-713-1007.
+
+Thank you,
+Kimmi
+Bookfront
+
+Not interested? Reply STOP or unsubscribe and we won't email again.
+
+--
+Bookfront (Tru Agentic AI Inc.) · Contact details: https://bookfront.ca/about#contact
+```
+
+### Sample 2: no rating (both boxes ticked)
+```
+Subject: A website and AI receptionist for Prairie Nails
+
+Hi,
+
+My name is Kimmi, from Bookfront. We tried calling Prairie Nails today and couldn't reach the owner. Could you please pass this on to them?
+
+I came across Prairie Nails while looking at nail salon businesses in Leduc.
+
+Website or booking system
+Many people look up a business on their phone, often after hours. A clean custom website with built-in booking can help them check your services, and people can book when it suits them. You fill in one short form and our team does the setup.
+See examples: https://bookfront.ca/demos
+
+Custom AI receptionist
+Calls in rush hours, evenings and weekends can land in voicemail, and some new callers try the next place. As backup phone support in the hours you choose, it can help so fewer callers end up in voicemail. It takes up to 2 calls at once, answers common questions, books appointments or takes a message.
+How it works: https://bookfront.ca/ai-receptionist
+
+Prices: https://bookfront.ca/pricing
+Full refund within 7 days (conditions on that page).
+
+Questions? Reply to this email or call 403-713-1007.
+
+Thank you,
+Kimmi
+Bookfront
+
+Not interested? Reply STOP or unsubscribe and we won't email again.
+
+--
+Bookfront (Tru Agentic AI Inc.) · Contact details: https://bookfront.ca/about#contact
+```

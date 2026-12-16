@@ -5,7 +5,13 @@
  * added underneath automatically (appendEmailFooter in lib/email.ts); no street address is printed. Safe to import in client components.
  */
 import { CANCEL, PRICING } from "@/lib/pricing";
-import { DEFAULT_LEAD_EMAIL_TEMPLATE, fillBusiness, type LeadEmailTemplateFields } from "@/lib/leads/lead-email-template";
+import {
+  DEFAULT_LEAD_EMAIL_TEMPLATE,
+  fillLeadEmail,
+  leadEmailLine,
+  type LeadEmailFacts,
+  type LeadEmailTemplateFields,
+} from "@/lib/leads/lead-email-template";
 
 export const LEAD_EMAIL_INTERESTS = ["website", "ai"] as const;
 export type LeadEmailInterest = (typeof LEAD_EMAIL_INTERESTS)[number];
@@ -43,23 +49,35 @@ export function cleanLeadEmail(value: unknown): string | null {
 }
 
 export function leadInfoEmail(
-  businessName: string,
+  lead: LeadEmailFacts | string,
   interests: LeadEmailInterest[],
   template: LeadEmailTemplateFields = DEFAULT_LEAD_EMAIL_TEMPLATE,
 ): { subject: string; text: string } {
-  const name = businessName.replace(/\s+/g, " ").trim().slice(0, 100) || "your business";
+  const facts = typeof lead === "string" ? { name: lead } : lead;
+  const fill = (text: string) => fillLeadEmail(text, facts);
   const kind = interests.length > 1 ? "both" : (interests[0] ?? "website");
   const subjectField = { website: template.subjectWebsite, ai: template.subjectAi, both: template.subjectBoth }[kind];
   const blocks: Record<LeadEmailInterest, string> = { website: template.websiteBlock, ai: template.aiBlock };
   const text = [
-    fillBusiness(template.intro, name),
-    ...interests.map((interest) => fillBusiness(blocks[interest], name)),
+    fill(template.intro),
+    fill(leadEmailLine(facts, template)),
+    ...interests.map((interest) => fill(blocks[interest])),
     `Prices: https://bookfront.ca/pricing\nFull refund within ${CANCEL.days} days (conditions on that page).`,
     `Questions? Reply to this email or call ${PRICING.contactPhoneDisplay}.`,
-    fillBusiness(template.closing, name),
+    fill(template.closing),
     UNSUBSCRIBE_LINE,
   ].join("\n\n");
-  return { subject: fillBusiness(subjectField, name), text };
+  return { subject: fill(subjectField), text };
+}
+
+/** Preview with a made-up lead (4.6 stars from 120 reviews unless overridden). */
+export function sampleLeadEmail(
+  overrides: Partial<LeadEmailFacts> = {},
+  interests: LeadEmailInterest[] = ["website", "ai"],
+  template: LeadEmailTemplateFields = DEFAULT_LEAD_EMAIL_TEMPLATE,
+): { subject: string; text: string } {
+  const sample = { name: "Maple Barbers", category: "barber shop", city: "Red Deer", rating: 4.6, review_count: 120 };
+  return leadInfoEmail({ ...sample, ...overrides }, interests, template);
 }
 
 /** "Emailed 10 Dec · Website + AI", dated in Alberta time. */

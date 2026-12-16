@@ -100,8 +100,9 @@ describe("lead info email template", () => {
 
   it("claims only what is true about the AI receptionist (WEB-125, D-025)", () => {
     expect(leadInfoEmail("Joe's Barbers", ["ai"]).text).toContain(
-      "It answers your phone in the hours you choose, handles common questions and books appointments, 2 calls at once.",
+      "It takes up to 2 calls at once, answers common questions, books appointments or takes a message.",
     );
+    expect(leadInfoEmail("Joe's Barbers", ["ai"]).text).toContain("in the hours you choose");
     for (const interests of [["website"], ["ai"], ["website", "ai"]] as const) {
       const { subject, text } = leadInfoEmail("Joe's Barbers", [...interests]);
       expect(`${subject}\n${text}`).not.toMatch(/day or night|24\/7|always on|every call/i);
