@@ -242,7 +242,7 @@ These figures are vendor cost. They are not a customer price. Whether a sold ret
 
 Each step is about 15 to 30 minutes. Do them in order. Do not start until this card is in Ready. Spec run: no box is ticked.
 
-- [ ] 1. Read-only check. On the server, load `RETELL_API_KEY` without printing it and GET `https://api.retellai.com/get-phone-number/%2B18557722650`. Write down, outside the repo, whether a termination URI and an outbound agent are set, and where the call webhook points. Do not change Retell or Twilio. Stop if the only fix would touch Messaging settings.
+- [x] 1. (HQ 16 Dec: termination URI set to the Twilio trunk, outbound allowed CA, no outbound agent on the number; notes in _HQ/HANDOFFS.md) Read-only check. On the server, load `RETELL_API_KEY` without printing it and GET `https://api.retellai.com/get-phone-number/%2B18557722650`. Write down, outside the repo, whether a termination URI and an outbound agent are set, and where the call webhook points. Do not change Retell or Twilio. Stop if the only fix would touch Messaging settings.
 - [x] 2. Pure decision function and unit tests. Inputs: flag, allow-list, direction, to, from, `duration_ms`, metadata, Regina clock. Outputs: call back, or skip with a reason. Cover: flag off, empty list, stranger, outbound, missing duration, 44 seconds, 45 seconds, Saturday 6:01 p.m., Monday 8:59 a.m., our own return call. No network.
 - [x] 3. Idempotency-key helper and tests. Same inbound `call_id` always yields the same legal key. A second id yields a different key.
 - [x] 4. Draft migration `callback_attempts` as specified above (RLS on, no public policies, unique `inbound_call_id`). Unit-test the "second event does not call" rule with a fake store. Do **not** apply the migration to the live database.
