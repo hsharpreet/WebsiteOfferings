@@ -250,7 +250,7 @@ Each step is about 15 to 30 minutes. Do them in order. Do not start until this c
 - [x] 6. Mocked create-phone-call client. Assert `from_number` is the 855, `to_number` is allow-listed, `override_agent_id` is the call-back agent and not `agent_fd22fd061d8e5870533ec8f934`, `honor_internal_dnc` is true, and the metadata is set. No live HTTP.
 
 Note (16 Dec): `CALLBACK_AGENT` in `lib/callback/retell-call.ts` is null, so no call can be placed yet. Step 9 must put the new agent's id and published version there, then commit and deploy before step 10.
-- [ ] 7. Deploy to the **test** site with the flag unset. Confirm the events route still rejects a bad signature and still frees a slot in tests. Place no call.
+- [x] 7. (HQ 16 Dec 20:40Z: on test, flag unset, smoke 22/22, unsigned POST refused) Deploy to the **test** site with the flag unset. Confirm the events route still rejects a bad signature and still frees a slot in tests. Place no call.
 - [ ] 8. Owner says yes to the table. Apply the migration on the live database only then. Confirm a duplicate `inbound_call_id` is rejected.
 - [ ] 9. Owner present. Create the separate call-back agent with the script in this spec (voicemail hangs up, 5-minute cap, same booking tools, Standard voice). Do not publish a new version of the sales agent. If the read-only check found no termination, turn on trunk termination for Retell only. Do not touch Messaging.
 - [ ] 10. Owner present. Set the allow-list to the owner's mobile only. Set `CALLBACK_DEMO_ENABLED=1` on the server that answers the 855. Confirm the account webhook is `https://bookfront.ca/api/retell/events`. If a webhook is already set to a different URL, stop and do not overwrite it.
