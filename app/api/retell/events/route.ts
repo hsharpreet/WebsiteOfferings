@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { handleCallEnded, handleInboundCall } from "@/lib/ai-concurrency/handle";
-import { parseRetellEvent, verifyRetellSignature } from "@/lib/ai-concurrency/logic";
+import { parseRetellEvent, verifyRetellSignature, type ParsedEvent } from "@/lib/ai-concurrency/logic";
 import { fallbackApplier, getLedger } from "@/lib/ai-concurrency/server";
+import { handleCallback } from "@/lib/callback/handle";
 
 /**
  * Retell call events (account or agent webhook). call_started counts a call the inbound
@@ -25,6 +26,13 @@ export async function POST(req: NextRequest) {
   }
   const parsed = parseRetellEvent(payload);
   if (parsed.kind === "ignore") return new NextResponse(null, { status: 204 });
+  const response = await handleSlots(parsed);
+  // WEB-132 demo, off unless CALLBACK_DEMO_ENABLED=1. After the slot work, and it never throws.
+  if (parsed.kind === "ended") await handleCallback(payload);
+  return response;
+}
+
+async function handleSlots(parsed: Exclude<ParsedEvent, { kind: "ignore" }>) {
   try {
     const ledger = getLedger();
     const applyFallback = fallbackApplier();

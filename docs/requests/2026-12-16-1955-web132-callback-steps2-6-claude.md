@@ -16,3 +16,24 @@ Spec: docs/specs/WEB-132-callback-demo.md. Do steps 2, 3, 4, 5 and 6 of its `## 
 
 ## Done means
 Typecheck, lint, all tests and build are green. Steps 2–6 are ticked in the spec. Add a Result section at the end of this file.
+
+## Result (16 Dec 2026)
+Steps 2–6 done and ticked. Flag off, nothing deployed, nothing applied, no Retell or Twilio calls.
+
+**Changed**
+- New: `lib/callback/{logic,retell-call,store,handle}.ts`, `supabase/migrations/0018_callback_attempts.sql`, `tests/unit/callback-demo.test.ts`
+- Edited: `app/api/retell/events/route.ts` (slot code moved into a function, call-back runs after it), `.env.example` (two variables), `lib/db.ts` (comment), `docs/04-data-model.md`, spec, board, status
+
+**Checked:** `npx tsc --noEmit` clean; `npm run lint` 0 errors (3 old warnings in `media/`); `npx vitest run` 1,447 passed; `npm run build` passed.
+
+**Choices made**
+- No call-back agent exists yet and only two variables were allowed, so `CALLBACK_AGENT` is a constant in `retell-call.ts`, set to null. With the flag on it places nothing. Step 9 fills it in, then commit and deploy before step 10.
+- Only allow-listed numbers are ever stored. A quiet-hours skip is stored so a resent event cannot call late.
+- A row starts as `error` and changes to `placed` once Retell answers.
+- 7-day clean-up runs when a new row is written, so the last rows can sit longer on a quiet line.
+- The closing minute (9:30 p.m. weekdays, 6:00 p.m. weekends) counts as outside.
+- The `idempotency_key` field and request body follow the spec; not re-checked against Retell's docs (no network).
+
+**Not done:** qa-tester and security-reviewer agents were not run, to stay under the $2 cap. Run the security review before step 7 (public endpoint and a new table).
+
+**Left:** step 1 (HQ), then steps 7–12 (HQ and owner).

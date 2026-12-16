@@ -1,5 +1,9 @@
 # Status
 
+**Next step:** WEB-132 · step 1: HQ read-only check of the 855 on the server, then a security review and step 7: test site with the flag unset (docs/specs/WEB-132-callback-demo.md).
+
+**WEB-132 steps 2–6 (16 Dec, unattended):** call-back demo code and tests in `lib/callback/`, wired into `/api/retell/events` behind `CALLBACK_DEMO_ENABLED` (off). Draft migration 0018 is not applied. No call can be placed until step 9 sets `CALLBACK_AGENT`. Typecheck, lint, 1,447 tests and build green. qa-tester and security-reviewer not run ($2 cap). Not deployed.
+
 **Next step:** WEB-089 · deploy steps 6 and 8 to the test site, then owner makes a test booking from a phone (docs/specs/WEB-089-inhouse-booking.md). Server needs `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALERT_CHAT_ID`, `BOOKING_ALERTS_ENABLED=1` for alerts.
 
 **ES/FR header fit (WEB-ES-FIT) built 15 Dec, not deployed.** tsc, lint (0 errors), 1,415 tests and build pass. Left: check FR and ES at 1100, 1240 and 1280 px in a browser after deploy. The ES phone button still says "Build".
