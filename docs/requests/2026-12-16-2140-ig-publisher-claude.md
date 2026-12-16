@@ -32,3 +32,19 @@
 
 ## Done means
 Typecheck, lint, tests and build are green. Add a Result section at the end of this file.
+
+## Result (16 Dec, unattended, WEB-156)
+
+**Changed:** `scripts/social/{queue,meta-publish,social}.mjs`, `tests/unit/social-publish.test.ts` (qa-tester), `docs/runbooks/social-publish.md`, `.env.example` (`IG_TOKEN`, `META_PAGE_ID`), `.gitignore` (queue file), board and status. No app routes, site, dependencies or deploy setup touched.
+
+**Checked:** `npx vitest run` 1,489 passed; `npx tsc --noEmit` and `npm run build` clean; `npm run lint` 0 errors (3 old warnings in `media/`). All fetch calls mocked. Nothing posted, no network calls to Meta, no secret files read.
+
+**Choices made (change if wrong):**
+- Editing an item after it was added voids the approval. `approve` records "owner" unless `--by` is given.
+- Instagram images must be JPEG. Facebook gets images only; reels and carousels (images only) go to Instagram.
+- A partly failed item can be re-approved; targets already posted are skipped. A lock file stops two runs at once.
+- With more than one Page linked to Instagram it refuses to guess: set `META_PAGE_ID`.
+- "At most 2" is per run, not per day: schedule one run a day.
+- Public media: `public/social/` on the live site (needs a deploy for each new batch).
+
+**Left:** put the token in `_HQ/private/meta-ig.env`, run `whoami`, then one owner-approved test post. The real Graph API has not been called. If a post times out it is marked failed even though it may be live: check the account before re-approving.

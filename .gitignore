@@ -81,3 +81,6 @@ realcustomer/
 docs/playbook/generated/
 
 test-results/
+
+# social post queue (WEB-156), local state
+media/social-queue.json*

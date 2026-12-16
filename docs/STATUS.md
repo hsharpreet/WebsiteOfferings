@@ -1,5 +1,7 @@
 # Status
 
+**WEB-156 Instagram/Facebook poster (16 Dec, unattended):** built in `scripts/social/`, nothing posted, no network calls. Typecheck, lint (0 errors, 3 old warnings), 1,489 tests and build green. Left: the owner's token in `_HQ/private/meta-ig.env`, `whoami`, one approved test post. Runbook: `docs/runbooks/social-publish.md`.
+
 **Next step:** WEB-132 · step 7: deploy to the test site with `CALLBACK_DEMO_ENABLED` unset and place no call (docs/specs/WEB-132-callback-demo.md).
 
 **WEB-132 security review (16 Dec, unattended):** steps 2–6 reviewed, no high or medium problem, safe for step 7. One low fix: the call-back error log can no longer quote a phone number (`lib/callback/handle.ts`). Typecheck, lint (3 old warnings in `media/`), 1,470 tests and build green. Not deployed, table not applied. Report: `docs/reports/2026-12-16-web132-security-review.md`.
