@@ -144,5 +144,5 @@ export function leadEmailHtml(parts: LeadEmailHtmlParts): string {
     lines(parts.unsubscribe, [], true),
   ].join("");
 
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(parts.subject)}</title></head><body style="margin:0;padding:16px 8px;background-color:${PAPER};font-family:${FONT}"><div style="max-width:600px;margin:0 auto;background-color:#ffffff;border-top:6px solid ${INK};border-radius:8px;padding:24px 20px 8px;overflow-wrap:break-word">${body}</div></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(parts.subject)}</title></head><body style="margin:0;padding:16px 8px;background-color:${PAPER};font-family:${FONT}"><div style="max-width:600px;margin:0 auto;background-color:#ffffff;border-top:6px solid ${INK};padding:24px 20px 8px;overflow-wrap:break-word">${body}</div></body></html>`;
 }
