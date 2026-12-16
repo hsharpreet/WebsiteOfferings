@@ -13,3 +13,17 @@
 
 ## Done means
 Add a Result section at the end of this file.
+
+## Result
+**Changed**
+- `compose.yml`: bookfront router certresolver is now `cfdns`. No other line changed.
+- `docs/16-deploy.md`: new "Releases: Cloudflare and certificates" section with the undo. I used this file because neither `docs/runbooks` nor `docs/17-agent-go-live.md` covers releases.
+- `docs/BOARD.md`, `docs/STATUS.md`: notes added.
+
+**Checked:** `npm run build`, `npm test` (1,501 passed) and `npm run lint` (0 errors, 3 old warnings). None of these exercises Traefik; the server side rests on HQ's report and was not checked here.
+
+**Left**
+- Release from a branch that includes this change (currently `feat/pricing-and-home-redesign`). Not deployed.
+- The comment at the top of `compose.yml` (line 3) still says `mytlschallenge`. Left as is, since only the label was to change.
+- `compose.yml` has no test service, so there was nothing to leave alone there.
+- No subagents or qa-tester: two-file change.
