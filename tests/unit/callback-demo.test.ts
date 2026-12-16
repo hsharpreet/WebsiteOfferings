@@ -10,12 +10,13 @@ import {
   BOOKFRONT_855,
   decideCallback,
   idempotencyKey,
+  insideCallingHours,
   parseAllowList,
   SALES_AGENT_ID,
   type EndedCall,
 } from "@/lib/callback/logic";
 import { CALLBACK_AGENT, placeRetellCall } from "@/lib/callback/retell-call";
-import type { AttemptRow, AttemptStore } from "@/lib/callback/store";
+import { supabaseAttemptStore, type AttemptRow, type AttemptStore } from "@/lib/callback/store";
 
 // Made-up 555 numbers only.
 const OWNER = "+14035550111";
@@ -234,8 +235,92 @@ describe("POST /api/retell/events with the call-back", () => {
   });
 
   it("still rejects a bad signature", async () => {
+    const release = vi.spyOn(ledger, "release");
     expect((await post(ended(), "v=1,d=abcd")).status).toBe(401);
+    expect((await post(ended(), signRetellBody(JSON.stringify(ended()), "wrong-key"))).status).toBe(401);
+    expect(release).not.toHaveBeenCalled();
     expect(place).not.toHaveBeenCalled();
+    expect(store.rows.size).toBe(0);
+  });
+
+  it("places one call when two copies of an event arrive together", async () => {
+    await Promise.all([post(ended()), post(ended())]);
+    expect(place).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["+1 403 555 0111", "+1-403-555-0111", "(403) 555-0111", "4035550111", "14035550111", "*", ""])(
+    "allow-list entry %j calls nobody",
+    async (entry) => {
+      vi.stubEnv("CALLBACK_DEMO_ALLOW_E164", entry);
+      await post(ended());
+      expect(place).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["+1 403 555 0111", "+1-403-555-0111", "4035550111", "14035550111", "+1403555011", "+140355501111", ""])(
+    "caller number %j does not match the list",
+    async (from) => {
+      await post(ended({ from_number: from }));
+      expect(place).not.toHaveBeenCalled();
+    },
+  );
+
+  it("still releases the slot when the store fails, and logs no number or key", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const release = vi.spyOn(ledger, "release");
+    const claim = async (): Promise<boolean> => {
+      throw new SyntaxError(`Unexpected token in "${OWNER} ${KEY}"`);
+    };
+    setCallbackDepsForTests({ store: { ...store.store, claim }, agent: AGENT, place, now: () => now });
+    expect((await post(ended())).status).toBe(204);
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(place).not.toHaveBeenCalled();
+    expect(log.mock.calls).toEqual([["[callback] failed", "SyntaxError"]]);
+    log.mockRestore();
+  });
+});
+
+describe("Alberta clock across the old DST dates", () => {
+  // Alberta no longer changes clocks, so 9:00 a.m. is 15:00 UTC all year.
+  it.each(["2027-03-15", "2027-07-05", "2027-11-08"])("opens at 15:00 UTC on Monday %s", (day) => {
+    expect(insideCallingHours(new Date(`${day}T14:59:00Z`))).toBe(false);
+    expect(insideCallingHours(new Date(`${day}T15:00:00Z`))).toBe(true);
+  });
+
+  it.each(["2027-03-14", "2027-11-07"])("keeps weekend hours on Sunday %s", (day) => {
+    expect(insideCallingHours(new Date(`${day}T15:59:00Z`))).toBe(false);
+    expect(insideCallingHours(new Date(`${day}T16:00:00Z`))).toBe(true);
+  });
+});
+
+describe("Supabase attempt store (mocked)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    [[{ inbound_call_id: "call_in_1" }], true],
+    [[], false],
+  ])("claims with insert-or-ignore: reply %j gives %s", async (reply, won) => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://db.test");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key");
+    const fetchImpl = vi.fn<typeof fetch>(async (_url, init) =>
+      init?.method === "POST" ? Response.json(reply) : new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal("fetch", fetchImpl);
+    const claimed = await supabaseAttemptStore.claim({
+      inbound_call_id: "call_in_1",
+      to_e164: OWNER,
+      from_e164: BOOKFRONT_855,
+      decided_at: WEDNESDAY_NOON.toISOString(),
+      outbound_call_id: null,
+      outcome: "error",
+    });
+    expect(claimed).toBe(won);
+    const [url, init] = fetchImpl.mock.calls[1];
+    expect(String(url)).toContain("callback_attempts?on_conflict=inbound_call_id");
+    expect(new Headers(init?.headers).get("prefer")).toContain("resolution=ignore-duplicates");
   });
 });
 

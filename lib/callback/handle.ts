@@ -52,6 +52,15 @@ export async function handleCallback(payload: unknown): Promise<void> {
     const outboundId = await place({ to: decision.to, inboundCallId: call.callId, agent, allowList });
     await store.finish(call.callId, "placed", outboundId);
   } catch (err) {
-    console.error("[callback] failed", err);
+    console.error("[callback] failed", safeReason(err));
   }
+}
+
+/**
+ * Only our own short error codes are logged. Any other error (a JSON parse error, say) can quote
+ * a reply that holds a phone number, so just its type goes in the log.
+ */
+function safeReason(err: unknown): string {
+  if (!(err instanceof Error)) return "unknown";
+  return /^(db \d|retell_|number_not_allowed|wrong_agent)/.test(err.message) ? err.message : err.name;
 }

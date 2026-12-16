@@ -25,3 +25,9 @@ Fix real problems with tests. Write the findings in `docs/reports/2026-12-16-web
 
 ## Done means
 Everything green. Add a Result section at the end of this file.
+
+## Result
+- **Verdict:** no high or medium problem; safe for step 7 (test site, flag unset). One low problem fixed, three low/info notes left open. Report: `docs/reports/2026-12-16-web132-security-review.md`.
+- **Changed:** `lib/callback/handle.ts` (error log can no longer quote a phone number), `tests/unit/callback-demo.test.ts` (more tests), the report, `docs/STATUS.md`, `docs/BOARD.md`.
+- **Checked:** `npx tsc --noEmit`, `npm run lint` (0 errors, 3 old warnings in `media/`), `npx vitest run` (1,470 passed), `npm run build`. No deploy, migration not applied, no .env read.
+- **Left:** step 7 onward. Done directly without subagents (small change). Beyond the listed commands, read-only `git status`, `grep`/`cut` and output trimming were also run. A `sed` board edit was denied by the permission prompt; the card was updated with the Edit tool instead.
