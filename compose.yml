@@ -30,7 +30,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.bookfront.entrypoints=websecure"
       - "traefik.http.routers.bookfront.rule=Host(`bookfront.ca`) || Host(`www.bookfront.ca`)"
-      - "traefik.http.routers.bookfront.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.bookfront.tls.certresolver=cfdns"
       - "traefik.http.services.bookfront.loadbalancer.server.port=3000"
 
 networks:
