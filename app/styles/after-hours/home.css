@@ -363,6 +363,16 @@
     top: 14px;
   }
 }
+/* P26: on wide screens the words' centring inset (left padding) grew inside the 5fr column and
+   squeezed the text to about 230px at 1920. Size the column as inset + text + gap instead; the
+   scene takes the rest. */
+@media (min-width: 1400px) {
+  .ah-hero {
+    grid-template-columns:
+      calc(max(var(--ah-gutter), (100vw - var(--ah-max, 1560px)) / 2) + clamp(440px, 32vw, 500px) + 32px)
+      minmax(0, 1fr);
+  }
+}
 
 .ah-pricetag {
   display: flex;
