@@ -67,6 +67,7 @@ kanban-plugin: basic
 
 
 ## Review
+- [ ] WEB-158 Lead info email in rich text (HTML) with bold and highlights, plus the plain-text copy. Built 16 Dec, not deployed, nothing sent. Left: owner looks at `docs/review/lead-email-sample.html`, then one test send after deploy — spec: docs/requests/2026-12-16-2205-lead-email-rich-text-claude.md
 - [ ] WEB-157 Lead info email made personal: Kimmi wording, Google review line (4.3+ stars and 10+ reviews) or a general line, `{city}`/`{category}`, business name in every subject. Built 16 Dec, not deployed. Left: owner approves the two samples; HQ editor needs the two new boxes — spec: docs/requests/2026-12-16-2230-lead-email-personal-claude.md
 - [ ] WEB-156 Instagram + Facebook Page poster with owner-approval gate (HQ card bf-ig-autopost). Built 16 Dec with mocked tests, no real calls. Left: owner's token, `whoami`, first approved post — spec: docs/requests/2026-12-16-2140-ig-publisher-claude.md (runbook docs/runbooks/social-publish.md)
 - [ ] WEB-153 Lead email wording editable from HQ (API side). Built, not deployed, no migration. HQ dashboard job builds the edit screen; QA due — spec: docs/requests/2026-12-11-2125-e3-lead-email-wording-from-hq-claude.md

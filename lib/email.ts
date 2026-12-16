@@ -1,5 +1,5 @@
 /**
- * Sends a plain-text email through Resend. Server only.
+ * Sends an email (plain text, plus HTML when given) through Resend. Server only.
  * `EMAIL_FROM` must be an address on a domain verified in Resend (bookfront.ca).
  * Returns false instead of throwing, so callers decide what a failed email means.
  */
@@ -10,6 +10,8 @@ export interface OutgoingEmail {
   to: string[];
   subject: string;
   text: string;
+  /** Optional HTML version; the text part is always sent too. */
+  html?: string;
   replyTo?: string;
   /** Overrides EMAIL_FROM for this message. */
   from?: string;
@@ -31,6 +33,14 @@ export function appendEmailFooter(text: string): string {
   return `${body}\n\n--\nBookfront (${PRICING.legalName}) · Contact details: ${CONTACT_DETAILS_URL}`;
 }
 
+/** The same footer for the HTML part, placed just before </body> when there is one. */
+export function appendEmailFooterHtml(html: string): string {
+  const style = "color:#6b655c";
+  const footer = `<p style="max-width:600px;margin:12px auto 0;padding:0 20px;font-size:12px;line-height:1.5;${style}">Bookfront (${PRICING.legalName}) · Contact details: <a href="${CONTACT_DETAILS_URL}" style="${style}">${CONTACT_DETAILS_URL}</a></p>`;
+  const end = html.lastIndexOf("</body>");
+  return end === -1 ? html + footer : html.slice(0, end) + footer + html.slice(end);
+}
+
 /** Who gets internal notifications (new sign-ups, onboarding details, demo bookings). */
 export function notifyRecipients(): string[] {
   return (process.env.SIGNUP_NOTIFY_TO || "hello@bookfront.ca").split(",").map((s) => s.trim()).filter(Boolean);
@@ -49,6 +59,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
         ...(email.bcc?.length ? { bcc: email.bcc } : {}),
         subject: email.subject,
         text: appendEmailFooter(email.text),
+        ...(email.html ? { html: appendEmailFooterHtml(email.html) } : {}),
         ...(email.replyTo ? { reply_to: email.replyTo } : {}),
         ...(email.attachments?.length ? { attachments: email.attachments } : {}),
       }),

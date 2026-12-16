@@ -24,3 +24,24 @@
 
 ## Done means
 Everything green, and the sample HTML file is written. Add a Result section at the end of this file.
+
+## Result (16 Dec, unattended)
+**Changed**
+- `lib/leads/lead-email-html.ts` (new): the HTML design. `lib/leads/info-email.ts`: returns `html` next to `subject` and `text`.
+- `lib/email.ts`: optional `html` part plus `appendEmailFooterHtml`. `app/api/leads/email/route.ts`: passes it.
+- `scripts/leads/render-sample-email.mjs` (new) writes `docs/review/lead-email-sample.html` (written). `tests/unit/lead-email-html.test.ts` (new, 7 tests).
+
+**Choices made**
+- "Bold the business name in the first line": the first mention in the intro, and the first in the personal line. The line "Hi," has no name.
+- "See examples", "How it works" and "Prices" are brass buttons; the label replaces the visible web address in the HTML part.
+- Sign-off, contact line and unsubscribe line are smaller grey text.
+- If the owner rewords things, matching is by pattern: a heading is a block's short first line with no closing punctuation; benefit phrases are bold only while they keep these words.
+
+**Checked**
+- `npx vitest run`: 1,507 of 1,508 passed; the one failure was a wrong phone number in the new test, fixed, and that file then passed 7 of 7.
+- `npx tsc --noEmit`, `npm run lint` (0 errors, 3 old warnings) and `npm run build` passed.
+- The sample HTML source was read. It was not opened in a browser or a real mail app.
+
+**Left**
+- Owner or HQ opens the sample; send one test to yourself after deploy to check Gmail and phone display.
+- Not deployed, nothing sent. qa-tester not run ($2 cap).

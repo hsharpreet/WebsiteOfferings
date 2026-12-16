@@ -1,5 +1,7 @@
 # Status
 
+**WEB-158 rich-text lead email (16 Dec, unattended):** HTML plus plain text, built; nothing sent, not deployed, no migration. Typecheck, lint (0 errors, 3 old warnings), build and tests green (1,508). qa-tester not run ($2 cap). Left: owner looks at `docs/review/lead-email-sample.html`; one test send after deploy.
+
 **WEB-131 certificate resolver (16 Dec, unattended):** `compose.yml` now uses `cfdns`, matching the server; release note in `docs/16-deploy.md`. Build, 1,501 tests and lint (0 errors, 3 old warnings) green. Not deployed. The next release must include this change, or the server goes back to `mytlschallenge`.
 
 **WEB-157 personal lead email (16 Dec, unattended):** built, nothing sent, not deployed, no migration. Typecheck, lint (0 errors, 3 old warnings), 1,501 tests and build green. qa-tester not run ($2 cap). Left: owner approves the two samples in `docs/requests/2026-12-16-2230-lead-email-personal-claude.md`; HQ editor needs `reviewLine` and `generalLine` boxes. Wording saved in HQ overrides the new defaults until reset.

@@ -163,6 +163,7 @@ async function checkAndSend(
     replyTo: LEAD_EMAIL_ADDRESS,
     subject: message.subject,
     text: message.text,
+    html: message.html,
   });
 
   try {
