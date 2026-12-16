@@ -197,6 +197,12 @@ export function createSupabaseRepo({ timezoneFor, db = serverDb }: SupabaseRepoD
     listActive: (fromDate) =>
       all(fromDate ? `${ACTIVE}&booking_date=gte.${encodeURIComponent(fromDate)}` : ACTIVE),
 
+    listForShop: (slug, from, to, staffId) =>
+      all(
+        `${eq("slug", slug)}&${ACTIVE}&booking_date=gte.${encodeURIComponent(from)}&booking_date=lte.${encodeURIComponent(to)}` +
+          (staffId ? `&${eq("staff_id", staffId)}` : ""),
+      ),
+
     async reschedule(id, patch) {
       try {
         const booking = await patchById(id, {

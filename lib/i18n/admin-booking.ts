@@ -44,6 +44,16 @@ const en = {
   accentHex: "Hex (blank = shop's own look)",
   pick: "Pick a colour",
   phone: "Shop phone",
+  calTitle: "Calendar links",
+  calShop: "Calendar link for the whole shop",
+  calCopy: "Copy",
+  calCopied: "Copied",
+  calPrivate: "Anyone with a link can see client first names and times. Share it only with shop staff.",
+  calGoogle: "Google Calendar (on a computer): Other calendars → From URL, then paste the link.",
+  calApple: "Apple Calendar: File → New Calendar Subscription, then paste the link.",
+  calOutlook: "Outlook: Add calendar → Subscribe from web, then paste the link.",
+  calNoReset: "Resetting links isn't available yet (database step pending).",
+  calOff: "Calendar links aren't switched on yet (server setting pending).",
 };
 
 const fr: typeof en = {
@@ -91,6 +101,16 @@ const fr: typeof en = {
   accentHex: "Hex (vide = style du commerce)",
   pick: "Choisir une couleur",
   phone: "Téléphone du commerce",
+  calTitle: "Liens de calendrier",
+  calShop: "Lien de calendrier pour tout le commerce",
+  calCopy: "Copier",
+  calCopied: "Copié",
+  calPrivate: "Toute personne ayant un lien voit les prénoms des clients et les heures. Partagez-le seulement avec le personnel.",
+  calGoogle: "Google Agenda (sur un ordinateur) : Autres agendas → À partir de l'URL, puis collez le lien.",
+  calApple: "Calendrier d'Apple : Fichier → Nouvel abonnement à un calendrier, puis collez le lien.",
+  calOutlook: "Outlook : Ajouter un calendrier → S'abonner à partir du web, puis collez le lien.",
+  calNoReset: "La réinitialisation des liens n'est pas encore offerte (étape base de données en attente).",
+  calOff: "Les liens de calendrier ne sont pas encore activés (réglage du serveur en attente).",
 };
 
 export type AdminBookingCopy = typeof en;

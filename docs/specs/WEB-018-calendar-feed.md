@@ -21,7 +21,7 @@ A pure, timezone-free RFC 5545 generator in `lib/calendar/ical.ts`.
 - RFC-correct: `BEGIN/END:VCALENDAR`, `VERSION:2.0`, `PRODID`, `CRLF` line endings, text
   escaping (`\ ; , newline`), and line folding at 75 octets with space-prefixed continuations.
 
-### Slice B (next ticket): the feed route  ⛔ needs WEB-010 (Supabase) + security review
+### Slice B: the feed route  ✅ built 15 Dec 2026 (security review and deploy still to do)
 - `GET /api/feed/[token].ics` resolves a tenant/staff from an **unguessable signed token**,
   queries `appointments`, maps them to `CalendarEvent`s, returns `text/calendar`.
 - **Security:** the feed contains personal data (client name, service, time) → URL must be

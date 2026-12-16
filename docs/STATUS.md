@@ -2,6 +2,8 @@
 
 **Next step:** WEB-089 · deploy steps 6 and 8 to the test site, then owner makes a test booking from a phone (docs/specs/WEB-089-inhouse-booking.md). Server needs `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALERT_CHAT_ID`, `BOOKING_ALERTS_ENABLED=1` for alerts.
 
+**WEB-018 slice B built 15 Dec (calendar feed `/api/feed/<token>.ics` + links on `/admin/booking/[shop]`; not deployed).** tsc, lint, 1,413 tests and build pass. Left: set `CALENDAR_FEED_SECRET`, security review, deploy, phone test (request doc 2026-12-16-0045).
+
 **WEB-089 step 8 built 15 Dec (booking self-test `/api/health/booking`, Telegram alert, kill switch `BOOKING_INHOUSE_OFF`; not deployed).** tsc, lint, 1,400 tests and build pass. qa-tester read-through done (two gaps fixed); no security review yet; restore steps in `docs/runbooks/booking-restore.md` not rehearsed.
 
 **WEB-089 step 6b built 15 Dec (`/admin/booking/[shop]` settings screen; not deployed).** tsc, lint, 1391 tests and build pass; not looked at in a browser. Next on this card: security review and deploy, owner looks on a phone, owner OK for migration 0017.

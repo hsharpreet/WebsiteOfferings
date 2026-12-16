@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+import { CalendarLinks, type CalendarLink } from "@/components/admin/CalendarLinks";
 import { ShopSettingsForm } from "@/components/admin/ShopSettingsForm";
 import { ADMIN_COOKIE, adminEnabled, isAdminCookieValid } from "@/lib/admin/auth";
+import { getBookingSiteOrBase } from "@/lib/booking/settings-store";
+import { createFeedToken, feedConfigured, feedVersion } from "@/lib/calendar/feed-token";
 import { PRIVATE_ROBOTS } from "@/lib/seo";
 import { getSite } from "@/lib/site/get-site";
 
@@ -32,9 +35,22 @@ async function Gate({ params }: Props) {
 
   const site = await getSite((await params).shop);
   if (!site) notFound();
+
+  let links: CalendarLink[] | null = null;
+  if (feedConfigured()) {
+    const staff = (await getBookingSiteOrBase(site.slug))?.staff ?? site.staff;
+    const version = await feedVersion(site.slug);
+    links = [{ id: "all", name: "" }, ...staff].map(({ id, name }) => ({
+      id,
+      name,
+      path: `/api/feed/${createFeedToken({ shop: site.slug, staffId: id }, version)}.ics`,
+    }));
+  }
+
   return (
     <main className="leads-wrap">
       <ShopSettingsForm shop={site.slug} shopName={site.name} />
+      <CalendarLinks links={links} />
     </main>
   );
 }
