@@ -1,5 +1,7 @@
 # Status
 
+**WEB-131 certificate resolver (16 Dec, unattended):** `compose.yml` now uses `cfdns`, matching the server; release note in `docs/16-deploy.md`. Build, 1,501 tests and lint (0 errors, 3 old warnings) green. Not deployed. The next release must include this change, or the server goes back to `mytlschallenge`.
+
 **WEB-157 personal lead email (16 Dec, unattended):** built, nothing sent, not deployed, no migration. Typecheck, lint (0 errors, 3 old warnings), 1,501 tests and build green. qa-tester not run ($2 cap). Left: owner approves the two samples in `docs/requests/2026-12-16-2230-lead-email-personal-claude.md`; HQ editor needs `reviewLine` and `generalLine` boxes. Wording saved in HQ overrides the new defaults until reset.
 
 **WEB-156 Instagram/Facebook poster (16 Dec, unattended):** built in `scripts/social/`, nothing posted, no network calls. Typecheck, lint (0 errors, 3 old warnings), 1,489 tests and build green. Left: the owner's token in `_HQ/private/meta-ig.env`, `whoami`, one approved test post. Runbook: `docs/runbooks/social-publish.md`.

@@ -80,6 +80,13 @@ Point the domain at the VPS. Two options:
 5. Verify https://bookfront.ca loads; check the Traefik cert issued.
 6. `security-reviewer` before taking real payments/bookings.
 
+## Releases: Cloudflare and certificates (2026-12-16, WEB-131)
+This replaces the DNS and `mytlschallenge` notes elsewhere in this file.
+- bookfront.ca is behind Cloudflare (orange cloud).
+- Certificates come from the Traefik `cfdns` resolver (DNS challenge), which uses `/root/cloudflare.env` on the server.
+- A live release rsyncs the repo over `/opt/bookfront`, so `compose.yml` here must keep `certresolver=cfdns`.
+- **Undo:** set the records to grey cloud in Cloudflare **and** change the label back to `mytlschallenge`, in the repo and on the server.
+
 ## Confirmed & finalized (2026-10-25)
 Inspected the working TruAgenticAI service (`root_lovable_1`, an nginx container serving
 `truagenticai.com`). Bookfront mirrors its Traefik pattern exactly:

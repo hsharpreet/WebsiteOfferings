@@ -63,7 +63,7 @@ kanban-plugin: basic
 - [ ] WEB-018 Calendar feed (one-way iCal) — ADR 0010. Generator, signed feed route and admin links built 15 Dec; needs security review, `CALENDAR_FEED_SECRET` on the server, deploy and a phone test. spec: docs/specs/WEB-018-calendar-feed.md
 
 ## Waiting on You
-- [ ] WEB-131 Cloudflare in front of bookfront.ca (free, DNS-only first) — owner makes the account + adds the domain, no nameserver change yet — spec: docs/specs/WEB-130-131-sentry-cloudflare.md **DNS on Cloudflare 2026-12-10** (NS bristol/miguel; A, Zoho MX, TXT, Resend DKIM verified by HQ).
+- [ ] WEB-131 Cloudflare in front of bookfront.ca (free, DNS-only first) — owner makes the account + adds the domain, no nameserver change yet — spec: docs/specs/WEB-130-131-sentry-cloudflare.md **DNS on Cloudflare 2026-12-10** (NS bristol/miguel; A, Zoho MX, TXT, Resend DKIM verified by HQ). **Proxy on 2026-12-16** (orange cloud, `cfdns` certificate issued by HQ; repo `compose.yml` label now matches).
 
 - [ ] WEB-096 [idea] Booking only plan for a shop that already has a website — research 2026-11-30 (run 77) and 2026-12-13 (run 145). D-030 set booking setup at $400. Monthly fee is D-031 (recommended $50/mo and $10 per extra staff; options $35 or keep $80). Do not change `/pricing` or `lib/pricing.ts` until D-031 is answered, and not until WEB-089 can save a booking. Notes: docs/research/2026-11-30-booking-only-pricing.md · docs/research/2026-12-13-pricing-booking-vs-setmore.md
 
