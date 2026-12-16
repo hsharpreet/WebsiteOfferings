@@ -6730,6 +6730,29 @@ select.intake-input option:checked { background-color: var(--accent-fill); color
   border: 1px solid var(--frost-edge);
 }
 
+/* /admin/booking/[shop] (WEB-089): one column on a phone, 44px targets, no sideways scroll at 320px. */
+.shopset-links { margin: 0 0 1rem; color: var(--ice); }
+.shopset-links summary { min-height: 44px; cursor: pointer; padding-top: 0.6rem; }
+.shopset-link { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; }
+.shopset, .shopset-section, .shopset-row, .shopset-week, .shopset-day, .shopset-field, .shopset-field label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; min-width: 0; }
+.shopset-section { padding: 1rem; }
+.shopset-row { padding-bottom: 1rem; border-bottom: 1px solid var(--frost-edge); }
+.shopset-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+@media (min-width: 640px) { .shopset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.shopset-day { border: 0; padding: 0; margin: 0; }
+.shopset-day legend { color: var(--ice); font-weight: 600; margin-bottom: 0.3rem; }
+.shopset-window { display: flex; gap: 0.4rem; align-items: center; min-width: 0; }
+.shopset-window input { flex: 1 1 0; }
+.shopset-window .btn { flex: none; min-width: 44px; min-height: 44px; padding-inline: 0.6rem; }
+.shopset-check { display: flex; gap: 0.6rem; align-items: center; min-height: 44px; color: var(--ice); overflow-wrap: anywhere; }
+.shopset-check input { width: 1.35rem; height: 1.35rem; flex: none; }
+.shopset-field span { color: var(--chrome); font-size: 0.88rem; }
+.shopset input:not([type="checkbox"]), .shopset select { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; padding: 0.4rem 0.6rem; border-radius: 0.6rem; border: 1px solid var(--frost-edge); background: transparent; color: var(--ice); }
+.shopset select option { background: Canvas; color: CanvasText; }
+.shopset input[type="color"] { width: 5rem; padding: 0.2rem; }
+.shopset .shopset-err { color: var(--pole-red); font-size: 0.88rem; }
+.shopset-save { min-height: 48px; }
+
 /* Simple template: readable text on and next to the shop's own accent, whatever colour they pick. */
 .ss-brand-mark,
 .ss-avatar { color: var(--ss-on-accent, #fff); }

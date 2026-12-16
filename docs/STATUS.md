@@ -1,5 +1,7 @@
 # Status
 
+**WEB-089 step 6b built 15 Dec (`/admin/booking/[shop]` settings screen; not deployed).** tsc, lint, 1391 tests and build pass; not looked at in a browser. Next on this card: security review and deploy, owner looks on a phone, owner OK for migration 0017.
+
 **WEB-089 step 6a done 15 Dec (booking settings, server side; not deployed).** tsc, lint, 1375 tests and build pass. Migration `0017_booking_settings.sql` not applied, so saving answers 503 until it is. Next on this card: 6b admin screen.
 
 **P24 menu rename done (labels only, not deployed; 1100–1920 px fit not eyeballed).** Notion sync skipped: not run in this unattended session.

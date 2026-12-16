@@ -9,6 +9,7 @@ import { ADMIN_COOKIE, adminEnabled, isAdminCookieValid } from "@/lib/admin/auth
 import { loadAdminOverview } from "@/lib/admin/data";
 import type { AdminOverviewResponse } from "@/lib/admin/types";
 import { PRIVATE_ROBOTS } from "@/lib/seo";
+import { getSite, listClientSites, listDemoSlugs } from "@/lib/site/get-site";
 
 /**
  * Bookfront's private admin portal (WEB-081, Phase 1 view-only).
@@ -47,7 +48,12 @@ export async function AdminGate() {
     initialError = "Could not load admin overview. Try Refresh.";
   }
 
-  return <AdminView initial={initial} initialError={initialError} />;
+  // Client shops first, then demos: each links to its booking settings (WEB-089 step 6b).
+  const clients = listClientSites();
+  const demos = await Promise.all(listDemoSlugs().map((slug) => getSite(slug)));
+  const shops = [...clients, ...demos.filter((s) => s !== null)].map((s) => ({ slug: s.slug, name: s.name }));
+
+  return <AdminView initial={initial} initialError={initialError} shops={shops} />;
 }
 
 export default function AdminPage() {

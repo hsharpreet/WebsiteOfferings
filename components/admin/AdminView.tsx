@@ -311,9 +311,11 @@ function CustomerDetailPanel({
 export function AdminView({
   initial,
   initialError = "",
+  shops = [],
 }: {
   initial: AdminOverviewResponse | null;
   initialError?: string;
+  shops?: { slug: string; name: string }[];
 }) {
   const router = useRouter();
   const [data, setData] = useState<AdminOverviewResponse | null>(initial);
@@ -458,6 +460,19 @@ export function AdminView({
           </button>
         </div>
       </header>
+
+      {shops.length > 0 && (
+        <details className="shopset-links">
+          <summary>Booking settings ({shops.length} shops)</summary>
+          <div className="leads-actions">
+            {shops.map((s) => (
+              <Link key={s.slug} className="btn btn-glass shopset-link" href={`/admin/booking/${s.slug}`}>
+                {s.name}
+              </Link>
+            ))}
+          </div>
+        </details>
+      )}
 
       {overviewError && (
         <p className="onb-problems" role="alert">
