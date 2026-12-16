@@ -2,6 +2,8 @@
 
 **Next step:** WEB-089 · deploy steps 6 and 8 to the test site, then owner makes a test booking from a phone (docs/specs/WEB-089-inhouse-booking.md). Server needs `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALERT_CHAT_ID`, `BOOKING_ALERTS_ENABLED=1` for alerts.
 
+**ES/FR header fit (WEB-ES-FIT) built 15 Dec, not deployed.** tsc, lint (0 errors), 1,415 tests and build pass. Left: check FR and ES at 1100, 1240 and 1280 px in a browser after deploy. The ES phone button still says "Build".
+
 **P26 (WEB-P26, hero text too narrow on wide screens) built 15 Dec, not deployed.** tsc, lint (0 errors), 1,415 tests and build pass. Left: eyeball 1440, 1680 and 1920 px in a browser (with P25), then deploy.
 
 **WEB-018 slice B built 15 Dec (calendar feed `/api/feed/<token>.ics` + links on `/admin/booking/[shop]`; not deployed).** tsc, lint, 1,413 tests and build pass. Left: set `CALENDAR_FEED_SECRET`, security review, deploy, phone test (request doc 2026-12-16-0045).

@@ -705,6 +705,11 @@
   .ah-phone-open:hover {
     color: var(--ah-paper);
   }
+  /* FR/ES: the demo link wraps to two lines, so the caption keeps clear of the phone's column. */
+  .ah-hero-show:lang(fr) figcaption,
+  .ah-hero-show:lang(es) figcaption {
+    padding-right: 150px;
+  }
 }
 @media (min-width: 1100px) {
   .ah-phone-mock {

@@ -69,6 +69,7 @@ kanban-plugin: basic
 
 ## Review
 - [ ] WEB-P26 Home hero on wide screens (from 1400 px): text column 440–500 px — spec: docs/requests/2026-12-16-0100-p26-hero-wide-screen-column-claude.md (built 15 Dec, tsc/lint/1,415 tests/build green; not deployed, not eyeballed)
+- [ ] WEB-ES-FIT Spanish/French header on one line from 1100 px; ES "Cómo funciona"/"Contacto"; hero caption no longer under the demo link — spec: docs/requests/2026-12-16-0435-es-header-fit-claude.md (built 15 Dec, tsc/lint/1,415 tests/build green; not deployed, not eyeballed)
 - [ ] WEB-P25 Home hero: bowl and dog moved clear of the phone (from 900 px) — spec: docs/requests/2026-12-15-2345-p25-dog-bowl-clear-of-phone-claude.md (built 15 Dec, tsc/lint/1,349 tests/build green; not deployed, not eyeballed)
 - [ ] WEB-M1c [media] Flyer footer says Canada; Christmas line says Website + Booking together — spec: docs/requests/2026-12-15-0900-m1c-flyer-tweaks.md (built 15 Dec; all 6 re-rendered; sizes + QR verified; hold until pricing release is live)
 - [ ] WEB-M2c [media] Meta lead ads: CHRISTMAS50 pill and Canada footer (no free-mock-up claim) — spec: docs/requests/2026-12-14-1905-m2c-ad-claim-fix.md (built 14 Dec; 6 PNGs re-rendered, sizes and 1920 safe zone checked; not posted)

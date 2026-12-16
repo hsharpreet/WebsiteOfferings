@@ -536,6 +536,22 @@
   }
 }
 
+/* French and Spanish labels are longer: smaller type and tighter gaps at laptop widths so the
+   header stays on one line. English is untouched. */
+@media (min-width: 1100px) and (max-width: 1239px) {
+  .ah-top:lang(fr) .ah-nav,
+  .ah-top:lang(es) .ah-nav {
+    gap: 16px;
+    margin-right: 14px;
+    font-size: 1rem;
+  }
+  .ah-top:lang(fr) .ah-brand,
+  .ah-top:lang(es) .ah-brand {
+    font-size: 1.4375rem;
+    gap: 8px;
+  }
+}
+
 /* Phone (menu mode, below 1100px): the header keeps just the mark, one short
    amber button and Menu; the language switch lives inside the full-screen menu. */
 @media (max-width: 1099px) {
