@@ -19,3 +19,10 @@
 6. Lint and tests. Commit. Report in Result.
 
 ## Result
+
+## Result
+- **Done:** 8 image drafts in `public/social/wk2-*.jpg` (1080×1350, 108–168 KB), built from live Playwright screenshots of bookfront.ca (booking page, /services, /demos, home, /ai-receptionist, a demo shop) in the dark + orange look. Topics: booking, text reminders, custom website, we run it, demos, CHRISTMAS50 (1 of 8), AI backup phone support, how it works.
+- **Queued, not approved:** 8 posts via `social.mjs add --post-at`, 18 Dec 8:30 AM to 22 Dec 8:30 AM MT (2 a day, skipping 20 Dec 7 PM). Ids and quoted page text for every claim: `docs/review/social-week1.md` (week 2 section). Sheet: `docs/review/social-week2-sheet.jpg`. Scripts: `scripts/social/week2-*.mjs`.
+- **Checked:** lint 0 errors (3 old warnings), 1,521 tests pass. Sheet viewed by eye. No banned words. qa-tester not run (budget cap).
+- **Choices:** used true MST (UTC−7) for times; week 1 rows were saved as 01:00Z (6 PM MST), left unchanged. Only one offer post. No minutes quoted (site says 200 and 300 in different places).
+- **Left:** owner approves; HQ deploys `public/social/`. Notion sync skipped (budget).
