@@ -8,7 +8,9 @@
 
 **WEB-156 Instagram/Facebook poster (16 Dec, unattended):** built in `scripts/social/`, nothing posted, no network calls. Typecheck, lint (0 errors, 3 old warnings), 1,489 tests and build green. Left: the owner's token in `_HQ/private/meta-ig.env`, `whoami`, one approved test post. Runbook: `docs/runbooks/social-publish.md`.
 
-**Next step:** WEB-132 · step 7: deploy to the test site with `CALLBACK_DEMO_ENABLED` unset and place no call (docs/specs/WEB-132-callback-demo.md).
+**Next step:** WEB-132 · step 9: HQ releases the env-reading code (owner's OK), creates the call-back agent with the owner present, sets `CALLBACK_AGENT_ID` on the server (docs/specs/WEB-132-callback-demo.md).
+
+**WEB-132 agent from env (16 Dec, unattended):** `CALLBACK_AGENT_ID` and optional `CALLBACK_AGENT_VERSION` replace the constant in code. Lint (0 errors, 3 old warnings), typecheck and 1,521 tests green; build not run. qa-tester not run (small change). Not deployed; no Retell call.
 
 **WEB-132 security review (16 Dec, unattended):** steps 2–6 reviewed, no high or medium problem, safe for step 7. One low fix: the call-back error log can no longer quote a phone number (`lib/callback/handle.ts`). Typecheck, lint (3 old warnings in `media/`), 1,470 tests and build green. Not deployed, table not applied. Report: `docs/reports/2026-12-16-web132-security-review.md`.
 

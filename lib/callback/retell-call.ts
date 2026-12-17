@@ -1,12 +1,18 @@
 import { BOOKFRONT_855, idempotencyKey, SALES_AGENT_ID } from "@/lib/callback/logic";
 
-export type CallbackAgent = { id: string; version: number };
+export type CallbackAgent = { id: string; version?: number };
 
 /**
- * The separate call-back agent. It does not exist yet: WEB-132 step 9 creates it with the owner
- * present, then its id and published version go here. While null, no call is ever placed.
+ * The separate call-back agent, from the server's env (WEB-132 step 9). Read on every use.
+ * Null when `CALLBACK_AGENT_ID` is unset or badly formed, and then no call is ever placed.
+ * An unset or badly formed `CALLBACK_AGENT_VERSION` leaves the version out of the request.
  */
-export const CALLBACK_AGENT: CallbackAgent | null = null;
+export function callbackAgent(): CallbackAgent | null {
+  const id = process.env.CALLBACK_AGENT_ID?.trim() ?? "";
+  if (!/^agent_[0-9a-f]+$/.test(id)) return null;
+  const version = process.env.CALLBACK_AGENT_VERSION?.trim() ?? "";
+  return /^\d+$/.test(version) ? { id, version: Number(version) } : { id };
+}
 
 export type PlaceCall = (input: {
   to: string;

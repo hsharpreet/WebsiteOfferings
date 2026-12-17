@@ -1,12 +1,11 @@
 import { BOOKFRONT_855, callbackEnabled, decideCallback, parseAllowList, parseEndedCall } from "@/lib/callback/logic";
-import { CALLBACK_AGENT, placeRetellCall, type CallbackAgent, type PlaceCall } from "@/lib/callback/retell-call";
+import { callbackAgent, placeRetellCall,type CallbackAgent, type PlaceCall } from "@/lib/callback/retell-call";
 import { supabaseAttemptStore, type AttemptStore } from "@/lib/callback/store";
 
 type Deps = { store: AttemptStore; agent: CallbackAgent | null; place: PlaceCall; now: () => Date };
 
-const production: Deps = {
+const production: Omit<Deps, "agent"> = {
   store: supabaseAttemptStore,
-  agent: CALLBACK_AGENT,
   place: placeRetellCall,
   now: () => new Date(),
 };
@@ -27,7 +26,7 @@ export async function handleCallback(payload: unknown): Promise<void> {
   try {
     const call = parseEndedCall(payload);
     if (!call) return;
-    const { store, agent, place, now } = { ...production, ...override };
+    const { store, agent, place, now } = { ...production, agent: callbackAgent(), ...override };
     const at = now();
     const allowList = parseAllowList(process.env.CALLBACK_DEMO_ALLOW_E164);
     const decision = decideCallback({ enabled: true, allowList, call, now: at });

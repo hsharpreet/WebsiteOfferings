@@ -15,7 +15,7 @@ import {
   SALES_AGENT_ID,
   type EndedCall,
 } from "@/lib/callback/logic";
-import { CALLBACK_AGENT, placeRetellCall } from "@/lib/callback/retell-call";
+import { callbackAgent, placeRetellCall } from "@/lib/callback/retell-call";
 import { supabaseAttemptStore, type AttemptRow, type AttemptStore } from "@/lib/callback/store";
 
 // Made-up 555 numbers only.
@@ -137,8 +137,40 @@ describe("create-phone-call client (mocked)", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("has no agent yet, so production cannot place a call", () => {
-    expect(CALLBACK_AGENT).toBeNull();
+  it("leaves the version out when the agent has none", async () => {
+    vi.stubEnv("RETELL_API_KEY", KEY);
+    const fetchImpl = vi.fn<typeof fetch>(async () => Response.json({ call_id: "call_out_1" }, { status: 201 }));
+    vi.stubGlobal("fetch", fetchImpl);
+    await placeRetellCall({ ...input, agent: { id: AGENT.id } });
+    const body = JSON.parse(String(fetchImpl.mock.calls[0][1]?.body));
+    expect(body.override_agent_id).toBe(AGENT.id);
+    expect(body).not.toHaveProperty("override_agent_version");
+  });
+});
+
+describe("call-back agent from env", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const agentFor = (id: string | undefined, version?: string) => {
+    vi.stubEnv("CALLBACK_AGENT_ID", id);
+    vi.stubEnv("CALLBACK_AGENT_VERSION", version);
+    return callbackAgent();
+  };
+
+  it.each([undefined, "", "agent_", "agent_xyz", "abc123", "agent_abc 123", "Agent_abc123"])("id %j counts as unset", (id) => {
+    expect(agentFor(id, "2")).toBeNull();
+  });
+
+  it("reads the id with and without a version", () => {
+    expect(agentFor("agent_0a1b2c", "3")).toEqual({ id: "agent_0a1b2c", version: 3 });
+    expect(agentFor(" agent_0a1b2c ", "0")).toEqual({ id: "agent_0a1b2c", version: 0 });
+    expect(agentFor("agent_0a1b2c")).toEqual({ id: "agent_0a1b2c" });
+  });
+
+  it.each(["", "-1", "1.5", "v2", "latest"])("version %j counts as unset", (version) => {
+    expect(agentFor("agent_0a1b2c", version)).toEqual({ id: "agent_0a1b2c" });
   });
 });
 

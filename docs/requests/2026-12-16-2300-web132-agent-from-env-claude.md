@@ -15,3 +15,15 @@ Context: the table (step 8) is applied on live. `CALLBACK_AGENT` in `lib/callbac
 Lint, typecheck, and the full test suite pass. Commit. Do not deploy and do not call Retell. HQ releases it with the owner's OK and creates the agent.
 
 ## Result
+Done 16 Dec (unattended). Committed, not deployed, no Retell call.
+
+**Changed:** `lib/callback/retell-call.ts` (`callbackAgent()` reads the env), `lib/callback/handle.ts`, `tests/unit/callback-demo.test.ts`, `.env.example`, the WEB-132 spec note, `docs/BOARD.md`, `docs/STATUS.md`. Quiet hours, 45-second rule, allow-list and flag logic unchanged.
+
+**Choices made:**
+- A bad or empty version counts as unset: the call still goes out with no version, so Retell picks it (not necessarily the published one you meant). Set the version carefully.
+- The id must be `agent_` + lowercase hex; surrounding spaces are trimmed.
+- `compose.yml` already loads `.env` (`env_file`), so no compose change.
+
+**Checked:** `npm run lint` (0 errors, 3 old warnings in `media/`), `npx tsc --noEmit`, `npm test` (1,521 passed). Build and qa-tester not run.
+
+**Left:** HQ releases with the owner's OK, creates the agent, sets the two variables on the server, restarts the app (steps 9 and 10).
