@@ -249,7 +249,7 @@ Each step is about 15 to 30 minutes. Do them in order. Do not start until this c
 - [x] 5. Wire the decision into `POST /api/retell/events` behind the flag, without changing slot release. Flag off: the route behaves as it does now and does not call Retell. Add the two variables to `.env.example` with a comment. Tests only.
 - [x] 6. Mocked create-phone-call client. Assert `from_number` is the 855, `to_number` is allow-listed, `override_agent_id` is the call-back agent and not `agent_fd22fd061d8e5870533ec8f934`, `honor_internal_dnc` is true, and the metadata is set. No live HTTP.
 
-Note (16 Dec): `CALLBACK_AGENT` in `lib/callback/retell-call.ts` is null, so no call can be placed yet. Step 9 must put the new agent's id and published version there, then commit and deploy before step 10.
+Note (16 Dec): the call-back agent is read from the server's env, not the code. Step 9 puts the new agent's id in `CALLBACK_AGENT_ID` and its published version in `CALLBACK_AGENT_VERSION` (optional) in the server's env, then restarts the app. While the id is unset or badly formed, no call is placed. The code that reads these must be released once before step 10.
 - [x] 7. (HQ 16 Dec 20:40Z: on test, flag unset, smoke 22/22, unsigned POST refused) Deploy to the **test** site with the flag unset. Confirm the events route still rejects a bad signature and still frees a slot in tests. Place no call.
 - [x] 8. Owner says yes to the table. Apply the migration on the live database only then. Confirm a duplicate `inbound_call_id` is rejected.
   - Done 16 Dec 22:58 UTC: owner (terminal) "Apply callback table". Applied 0018 on live; RLS on; duplicate inbound_call_id rejected (tested in a rolled-back transaction).
