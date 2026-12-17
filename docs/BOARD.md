@@ -19,7 +19,6 @@ kanban-plugin: basic
 - [ ] WEB-143 [idea] Chair-renter offer: a site and booking link in the barber's own name, not the shop's Booksy or theCut profile. theCut's free plan charges $10 per new marketplace client. Do not build until this card is Ready — research: docs/research/2026-12-10-scan.md
 - [ ] WEB-144 [idea] Cancellation waitlist text: when a slot opens, text the next opted-in client. Square, GlossGenius Gold and Mangomint already do this. Needs WEB-089. Do not build until this card is Ready — research: docs/research/2026-12-10-scan.md
 - [ ] WEB-145 [idea] Call sheet only: one worked example for a 3-person Calgary shop (Vagaro Canada $35 + $15 a calendar, MySite $30; Booksy $29.99 + $20 a person; Fresha 20% on a new marketplace client; our $130 with the site included) plus the 1 Jan 2027 Fresha rule (the fee follows where they booked). Do not change `/pricing`. Do not build until this card is Ready — research: docs/research/2026-12-10-scan.md
-- [ ] WEB-135 [low] Spanish catch-up for all texts changed since 7 Dec (only in idle slots with spare quota; owner 7 Dec)
 - [ ] WEB-133 [idea] WhatsApp add-on: AI answers and books on WhatsApp (Meta business number, template approval, separate CASL consent) — owner D-004 = D, Tg 1541 — spec: BookfrontRedesign/docs/research/2026-12-05-squirrels-ai-receptionist-study.md
 
 - [ ] WEB-108 [idea] Auto-post the daily pictures at 8:00 and 14:00 Alberta time from the VPS (Meta API; Facebook scheduled, Instagram sent at the time). Do not build until this card is in Ready and the owner has put the system-user token on the server. Bridge until then: batch the week in Meta Business Suite. No app review, no fee — research: docs/research/2026-12-01-auto-posting.md. Owner steps for the bridge: docs/guides/social/daily-posting.md — UPDATE 2026-12-02 (owner Tg 1124): 3 posts a day between 8:00 and 20:00 Alberta time: 1 video (10–30 s, can run a bit longer) + 2 pictures (Bookfront offer, current promotion, contact number). Still needs the owner's Meta system-user token on the server.
@@ -49,6 +48,7 @@ kanban-plugin: basic
 
 
 ## Ready
+- [ ] WEB-135 [low] Spanish catch-up for all texts changed since 7 Dec (only in idle slots with spare quota; owner 7 Dec) — Ready 17 Dec (HQ: idle-slot quota before weekly reset, owner Tg 2412)
 
 
 ## In Progress
