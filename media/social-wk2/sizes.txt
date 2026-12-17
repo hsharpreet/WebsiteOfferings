@@ -1,0 +1,8 @@
+public/social/wk2-1218-am-online-booking.jpg 1080x1350 113511 bytes (q88)
+public/social/wk2-1218-pm-text-reminders.jpg 1080x1350 135627 bytes (q88)
+public/social/wk2-1219-am-custom-website.jpg 1080x1350 126829 bytes (q88)
+public/social/wk2-1219-pm-we-run-it.jpg 1080x1350 129714 bytes (q88)
+public/social/wk2-1220-am-see-examples.jpg 1080x1350 115787 bytes (q88)
+public/social/wk2-1221-am-christmas50.jpg 1080x1350 168077 bytes (q88)
+public/social/wk2-1221-pm-ai-backup.jpg 1080x1350 124046 bytes (q88)
+public/social/wk2-1222-am-how-it-works.jpg 1080x1350 141662 bytes (q88)
