@@ -13,6 +13,7 @@ kanban-plugin: basic
 > Waiting on You → Review → Done.
 
 ## Backlog
+- [ ] WEB-135 [low] Spanish catch-up for all texts changed since 7 Dec (only in idle slots with spare quota; owner 7 Dec) — back to Backlog 17 Dec (owner Tg 2415: low priority)
 - [ ] WEB-147 [idea] Monthly results report for each client shop: texts sent, unique site visitors, bookings received, AI minutes used, bookings the AI confirmed (owner Tg 1939, 10 Dec). Needs per-shop counters (visits, texts, AI calls). Spec written 2026-12-11; stays here until Ready — spec: docs/specs/WEB-147-monthly-client-report.md
 - [ ] WEB-141 [idea] "Already on Square" page: the shop keeps Square as the till; we build the site and point the Google, Instagram and Facebook Book buttons at the shop's own page. Do not change `/pricing` or the home page until this card is Ready — research: docs/research/2026-12-10-scan.md
 - [ ] WEB-142 [idea] Colour processing gap on the booking calendar: a colour service blocks the stylist only for the hands-on time, so another client can book during processing. Square hides this until Plus (C$35). Needs WEB-089. Do not build until this card is Ready — research: docs/research/2026-12-10-scan.md
@@ -48,7 +49,6 @@ kanban-plugin: basic
 
 
 ## Ready
-- [ ] WEB-135 [low] Spanish catch-up for all texts changed since 7 Dec (only in idle slots with spare quota; owner 7 Dec) — Ready 17 Dec (HQ: idle-slot quota before weekly reset, owner Tg 2412)
 
 
 ## In Progress
