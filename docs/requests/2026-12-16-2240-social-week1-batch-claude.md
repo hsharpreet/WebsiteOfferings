@@ -26,3 +26,17 @@ Owner, word for word: "Let's use existing media that we have developed for our p
 - Each `public/social` file is under the size limits.
 
 ## Result
+**3 of 14 posts queued (pending, not approved). 11 missing.** Nothing posted or deployed.
+
+Changed: `public/social/` (3 JPEGs, 93 to 133 KB, 1080×1350 and 1080×1080), `scripts/social/week1-media.mjs` (builds them and the sheet), `docs/review/social-week1.md`, `docs/review/social-week1-sheet.jpg`, BOARD (WEB-159), STATUS. Queue: `media/social-queue.json` on this PC (not in git).
+
+Checked: live `/pricing`, home, `/about`, `/services` read as text (prices match the request); contact sheet viewed; `list` shows all 3 as `waiting`; `npm run lint` 0 errors, 3 old warnings; `npm test` 1,521 passed. Typecheck not run (no TypeScript changed). qa-tester and media-producer not used (small content job).
+
+`node scripts/social/social.mjs run --dry-run`:
+```
+Nothing approved and due
+```
+
+Choices made: versions A and B of the ad count as one piece, so one post every 3 days. Hashtags follow "More:" because the permission check refused caption lines starting with `#`. CLAUDE.md still says $500 / $50; the live site and the request say $400 / $40.
+
+Left: owner review (see "Look at before approving" in the review doc), HQ deploy before 17 Dec 7 PM MT, new media for the other 11.

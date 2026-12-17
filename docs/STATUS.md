@@ -1,5 +1,7 @@
 # Status
 
+**WEB-159 social week 1 (16 Dec, unattended):** 3 of 14 posts queued as `waiting` (17, 20, 23 Dec, 7 PM MT); nothing approved, posted or deployed. Only the Meta lead ad art fits the current look, so 11 are missing. Lint (0 errors, 3 old warnings) and 1,521 tests green; qa-tester not run. Left: owner reviews `docs/review/social-week1.md`; HQ deploys `public/social/` before the 17 Dec post. The queue file `media/social-queue.json` is only on this PC.
+
 **WEB-158 rich-text lead email (16 Dec, unattended):** HTML plus plain text, built; nothing sent, not deployed, no migration. Typecheck, lint (0 errors, 3 old warnings), build and tests green (1,508). qa-tester not run ($2 cap). Left: owner looks at `docs/review/lead-email-sample.html`; one test send after deploy.
 
 **WEB-131 certificate resolver (16 Dec, unattended):** `compose.yml` now uses `cfdns`, matching the server; release note in `docs/16-deploy.md`. Build, 1,501 tests and lint (0 errors, 3 old warnings) green. Not deployed. The next release must include this change, or the server goes back to `mytlschallenge`.
