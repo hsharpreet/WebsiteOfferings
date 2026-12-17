@@ -1,5 +1,7 @@
 # Status
 
+**Competitor scan (17 Dec, unattended, Antigravity):** Refreshed `docs/research/competitors.md` (updated pricing/complaints across 22 rows; added Setmore, Urable/OrbisX, Jobber, Podium/Birdeye, NiceJob, ZeroMiss Canada) and wrote `docs/research/2026-12-17-scan.md`. Added five `[idea]` cards at the top of Backlog (`WEB-160` to `WEB-164`). Docs only; no app code, no price change, no deploy.
+
 **Social week 2 drafts (17 Dec, unattended):** 8 more posts (images 1080×1350, live-site screenshots) queued as `waiting` for 18 Dec 8:30 AM to 22 Dec 8:30 AM MT, 2 a day; nothing approved, posted or deployed. Lint (0 errors, 3 old warnings) and 1,521 tests green; qa-tester not run ($2 cap). Left: owner reviews `docs/review/social-week1.md` (week 2 section) and `social-week2-sheet.jpg`; HQ deploys `public/social/` before 18 Dec 8:30 AM MT. Week 1 times were saved as 6 PM MST, not 7 PM (note in the doc). Notion sync skipped: not run this session (budget).
 
 **WEB-159 social week 1 (16 Dec, unattended):** 3 of 14 posts queued as `waiting` (17, 20, 23 Dec, 7 PM MT); nothing approved, posted or deployed. Only the Meta lead ad art fits the current look, so 11 are missing. Lint (0 errors, 3 old warnings) and 1,521 tests green; qa-tester not run. Left: owner reviews `docs/review/social-week1.md`; HQ deploys `public/social/` before the 17 Dec post. The queue file `media/social-queue.json` is only on this PC.
