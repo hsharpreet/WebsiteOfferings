@@ -34,3 +34,7 @@ Use HTML/CSS animation rendered to MP4 (HyperFrames in `media/ad-vertical` is se
 ## Done means
 - Two MP4s in `media/social-hooks/renders/` (`sampleA-dental-reminder.mp4`, `sampleB-plumber-ai.mp4`) plus a 1-frame PNG thumbnail of each.
 - ffprobe output (size, length, audio) pasted in the Result. Watched start to finish.
+
+## Addendum (owner Tg 2575, 20:40 MT)
+> Also Use blender, free tools if you have to
+- Blender 5.3 is installed on the laptop (free). Use it for the cartoon characters/props if it helps (render stills or short clips, then animate in HTML/ffmpeg). Free tools only.
