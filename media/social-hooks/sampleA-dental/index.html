@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Bookfront Sample A — Dental Text Reminder</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Unbounded";
+        src: url("assets/fonts/unbounded.woff2") format("woff2");
+        font-weight: 200 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Onest";
+        src: url("assets/fonts/onest.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        margin: 0;
+        background: #070d18;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #070d18;
+        color: #eef2f8;
+        font-family: "Onest", sans-serif;
+      }
+      .bg-plate {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 46% 36%, rgba(255, 77, 94, 0.13), transparent 52%),
+          radial-gradient(circle at 48% 62%, rgba(76, 125, 255, 0.11), transparent 56%),
+          #070d18;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      /* Strictly inside safe zones: top >= 250px, bottom >= 400px (and TikTok/Reels y <= 1310, x in 126..830) */
+      .stage {
+        position: absolute;
+        left: 126px;
+        width: 714px;
+        top: 255px;
+        height: 1065px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .display {
+        font-family: "Unbounded", sans-serif;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+      }
+      .red {
+        color: #ff4d5e;
+      }
+      .kicker-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        background: #131f35;
+        border: 2px solid #2b3f66;
+        color: #eef2f8;
+        font-family: "Unbounded", sans-serif;
+        font-weight: 700;
+        font-size: 28px;
+        padding: 14px 28px;
+        border-radius: 999px;
+        margin-bottom: 28px;
+      }
+      .kicker-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ff4d5e;
+        display: inline-block;
+      }
+      .cartoon-card {
+        width: 710px;
+        height: 520px;
+        background: #0c1422;
+        border: 3px solid #223354;
+        border-radius: 36px;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 30px;
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+      }
+      .cartoon-card svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .hook-title {
+        font-size: 48px;
+        width: 100%;
+        color: #eef2f8;
+      }
+      .hook-title span {
+        display: block;
+      }
+
+      /* Scene 2: Phone & Text Bubbles */
+      .cap-heading {
+        font-size: 38px;
+        margin-bottom: 24px;
+        color: #eef2f8;
+      }
+      .phone-frame {
+        width: 704px;
+        background: #0c1422;
+        border: 4px solid #283c63;
+        border-radius: 46px;
+        padding: 28px 30px 34px;
+        box-shadow: 0 32px 70px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        text-align: left;
+      }
+      .phone-notch {
+        width: 160px;
+        height: 12px;
+        border-radius: 999px;
+        background: #1e2d4a;
+        margin: 0 auto 6px;
+      }
+      .phone-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 18px;
+        border-bottom: 2px solid #1b2945;
+      }
+      .phone-sender {
+        font-family: "Unbounded", sans-serif;
+        font-weight: 700;
+        font-size: 28px;
+        color: #eef2f8;
+      }
+      .phone-time {
+        font-size: 28px;
+        font-weight: 700;
+        color: #b8c5dc;
+      }
+      .sms-bubble {
+        background: #16233b;
+        border: 2px solid #2d4470;
+        border-radius: 32px 32px 32px 10px;
+        padding: 28px 32px;
+        color: #eef2f8;
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 1.32;
+      }
+      .sms-link {
+        display: inline-block;
+        margin-top: 12px;
+        color: #ff7a87;
+        font-weight: 800;
+      }
+      .sms-confirm {
+        align-self: flex-end;
+        background: #0f2b24;
+        border: 3px solid #34d399;
+        border-radius: 28px 28px 10px 28px;
+        padding: 20px 28px;
+        color: #eef2f8;
+        font-family: "Unbounded", sans-serif;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+      .check-mark {
+        color: #34d399;
+      }
+
+      /* Scene 3: Value prop */
+      .feature-icons {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        margin-bottom: 44px;
+      }
+      .icon-tile {
+        width: 152px;
+        height: 152px;
+        border-radius: 38px;
+        background: #111c30;
+        border: 3px solid #293e66;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .icon-plus {
+        font-family: "Unbounded", sans-serif;
+        font-size: 54px;
+        font-weight: 800;
+        color: #ff4d5e;
+      }
+      .value-title {
+        font-size: 44px;
+        line-height: 1.25;
+        width: 100%;
+      }
+      .value-title span {
+        display: block;
+      }
+
+      /* Scene 4: End card */
+      #s4 {
+        background: #070d18;
+      }
+      .end-stage {
+        padding: 36px 16px;
+      }
+      .brand-logo {
+        width: 660px;
+        height: auto;
+        display: block;
+        margin-bottom: 30px;
+      }
+      .brand-url {
+        font-size: 56px;
+        color: #eef2f8;
+        margin-bottom: 40px;
+      }
+      .price-pill {
+        display: inline-block;
+        background: #ff4d5e;
+        color: #070d18;
+        font-family: "Unbounded", sans-serif;
+        font-weight: 800;
+        font-size: 42px;
+        padding: 22px 46px;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="10"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div class="bg-plate" data-layout-ignore></div>
+
+      <!-- 0-2 s: Hook — empty dental chair + ticking clock -->
+      <div id="s1" class="clip" data-start="0" data-duration="2" data-track-index="1">
+        <div id="s1Stage" class="stage">
+          <div class="kicker-pill">
+            <span class="kicker-dot"></span>
+            <span>2:05 PM · NO-SHOW</span>
+          </div>
+          <div class="cartoon-card">
+            <svg viewBox="0 0 820 600" width="820" height="600" aria-hidden="true">
+              <!-- Floor & clinic wall accent -->
+              <rect x="0" y="490" width="820" height="110" fill="#09101d" />
+              <line x1="0" y1="490" x2="820" y2="490" stroke="#1f3050" stroke-width="4" />
+
+              <!-- Overhead dental lamp arm -->
+              <path
+                d="M 110 0 L 110 110 L 290 110 L 340 165"
+                fill="none"
+                stroke="#4b628a"
+                stroke-width="16"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <g id="lampGroup">
+                <!-- Light beam onto empty chair -->
+                <polygon
+                  points="325,190 405,190 520,445 220,445"
+                  fill="rgba(255, 212, 130, 0.11)"
+                />
+                <rect x="305" y="160" width="115" height="38" rx="18" fill="#eef2f8" />
+                <rect x="322" y="190" width="80" height="10" rx="5" fill="#ffc978" />
+              </g>
+
+              <!-- Empty flat-cartoon dental chair -->
+              <g id="dentalChair">
+                <!-- Base pedestal -->
+                <rect x="330" y="468" width="170" height="22" rx="10" fill="#374c73" />
+                <polygon points="375,468 455,468 438,392 392,392" fill="#27395c" />
+                <!-- Side instrument tray -->
+                <line x1="395" y1="410" x2="250" y2="345" stroke="#4b628a" stroke-width="10" />
+                <rect x="195" y="333" width="105" height="16" rx="8" fill="#cbd6ea" />
+                <!-- Headrest -->
+                <rect
+                  x="198"
+                  y="214"
+                  width="76"
+                  height="42"
+                  rx="18"
+                  transform="rotate(26 236 235)"
+                  fill="#4c7dff"
+                />
+                <!-- Reclined backrest -->
+                <rect
+                  x="248"
+                  y="256"
+                  width="180"
+                  height="52"
+                  rx="24"
+                  transform="rotate(28 338 282)"
+                  fill="#3b66db"
+                />
+                <!-- Seat + leg rest -->
+                <rect x="372" y="338" width="195" height="48" rx="22" fill="#4c7dff" />
+                <rect
+                  x="548"
+                  y="358"
+                  width="115"
+                  height="42"
+                  rx="20"
+                  transform="rotate(18 605 379)"
+                  fill="#3b66db"
+                />
+                <!-- Armrest -->
+                <rect x="355" y="310" width="115" height="20" rx="10" fill="#eef2f8" />
+              </g>
+
+              <!-- Ticking wall clock (top-right) -->
+              <g id="clockWrap" transform="translate(650, 165)">
+                <!-- Tick pulse ring -->
+                <circle
+                  id="clockPulse"
+                  cx="0"
+                  cy="0"
+                  r="96"
+                  fill="none"
+                  stroke="#ff4d5e"
+                  stroke-width="6"
+                  opacity="0.7"
+                />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="88"
+                  fill="#eef2f8"
+                  stroke="#ff4d5e"
+                  stroke-width="12"
+                />
+                <!-- 12, 3, 6, 9 hour ticks -->
+                <rect x="-4" y="-72" width="8" height="16" rx="4" fill="#0c1422" />
+                <rect x="56" y="-4" width="16" height="8" rx="4" fill="#0c1422" />
+                <rect x="-4" y="56" width="8" height="16" rx="4" fill="#0c1422" />
+                <rect x="-72" y="-4" width="16" height="8" rx="4" fill="#0c1422" />
+                <!-- Hour hand pointing at 2 -->
+                <line
+                  x1="0"
+                  y1="0"
+                  x2="34"
+                  y2="-20"
+                  stroke="#0c1422"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                />
+                <!-- Animated minute hand -->
+                <g id="minuteHand">
+                  <line
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="-56"
+                    stroke="#ff4d5e"
+                    stroke-width="8"
+                    stroke-linecap="round"
+                  />
+                </g>
+                <circle cx="0" cy="0" r="8" fill="#0c1422" />
+              </g>
+            </svg>
+          </div>
+          <h1 id="hookText" class="display hook-title">
+            <span>Your patient forgot</span>
+            <span class="red">their 2 PM cleaning.</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- 2-6 s: Phone slides in, reminder text arrives, then booked bubble -->
+      <div id="s2" class="clip" data-start="2" data-duration="4" data-track-index="1">
+        <div class="stage">
+          <p id="s2Cap" class="display cap-heading">
+            <span>Send a text reminder first</span>
+          </p>
+          <div id="phoneCard" class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-header">
+              <span class="phone-sender">Dental Clinic · SMS</span>
+              <span class="phone-time">Wed · 2:00 PM</span>
+            </div>
+
+            <div id="bubble1" class="sms-bubble">
+              <div>Reminder: your cleaning is</div>
+              <div>tomorrow at 2:00 PM.</div>
+              <div class="sms-link">Tap to change or cancel.</div>
+            </div>
+
+            <div id="bubble2" class="sms-confirm">
+              <span>Booked: Thu 2:00 PM </span><span class="check-mark">✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-8 s: Value proposition -->
+      <div id="s3" class="clip" data-start="6" data-duration="2" data-track-index="1">
+        <div id="s3Stage" class="stage">
+          <div id="s3Icons" class="feature-icons">
+            <div class="icon-tile">
+              <svg viewBox="0 0 64 64" width="80" height="80" aria-hidden="true">
+                <rect x="8" y="12" width="48" height="44" rx="10" fill="#4c7dff" />
+                <rect x="8" y="12" width="48" height="14" rx="6" fill="#eef2f8" />
+                <rect x="18" y="6" width="6" height="12" rx="3" fill="#ff4d5e" />
+                <rect x="40" y="6" width="6" height="12" rx="3" fill="#ff4d5e" />
+                <path
+                  d="M22 38 l7 7 l14 -14"
+                  fill="none"
+                  stroke="#eef2f8"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <span class="icon-plus">+</span>
+            <div class="icon-tile">
+              <svg viewBox="0 0 64 64" width="80" height="80" aria-hidden="true">
+                <path
+                  d="M10 14 h44 a6 6 0 0 1 6 6 v24 a6 6 0 0 1 -6 6 h-26 l-12 10 v-10 h-6 a6 6 0 0 1 -6 -6 v-24 a6 6 0 0 1 6 -6 z"
+                  fill="#ff4d5e"
+                />
+                <rect x="18" y="25" width="28" height="5" rx="2.5" fill="#070d18" />
+                <rect x="18" y="35" width="18" height="5" rx="2.5" fill="#070d18" />
+              </svg>
+            </div>
+          </div>
+          <h2 id="s3Title" class="display value-title">
+            <span>Online booking +</span>
+            <span class="red">text reminders,</span>
+            <span>set up for you.</span>
+          </h2>
+        </div>
+      </div>
+
+      <!-- 8-10 s: End card -->
+      <div id="s4" class="clip" data-start="8" data-duration="2" data-track-index="1">
+        <div id="s4Stage" class="stage end-stage" data-hold>
+          <img
+            id="endLogo"
+            class="brand-logo"
+            src="assets/brand/bookfront-logo-dark.png"
+            alt="Bookfront"
+          />
+          <p id="endUrl" class="display brand-url">bookfront.ca</p>
+          <p id="endPrice" class="price-pill">From $20/mo</p>
+        </div>
+      </div>
+
+      <!-- Audio: low music bed + tick/tock/ping/confirm SFX -->
+      <audio
+        id="bgm"
+        data-start="0"
+        data-duration="10"
+        data-media-start="13"
+        data-volume="0.22"
+        data-fade-in="0.2"
+        data-fade-out="1.0"
+        data-track-index="2"
+        src="assets/music/track.mp3"
+      ></audio>
+      <audio
+        id="sfxTick1"
+        data-start="0.05"
+        data-duration="0.09"
+        data-volume="0.85"
+        data-track-index="3"
+        src="assets/sfx/tick.wav"
+      ></audio>
+      <audio
+        id="sfxTock1"
+        data-start="0.55"
+        data-duration="0.09"
+        data-volume="0.85"
+        data-track-index="3"
+        src="assets/sfx/tock.wav"
+      ></audio>
+      <audio
+        id="sfxTick2"
+        data-start="1.05"
+        data-duration="0.09"
+        data-volume="0.85"
+        data-track-index="3"
+        src="assets/sfx/tick.wav"
+      ></audio>
+      <audio
+        id="sfxTock2"
+        data-start="1.55"
+        data-duration="0.09"
+        data-volume="0.85"
+        data-track-index="3"
+        src="assets/sfx/tock.wav"
+      ></audio>
+      <audio
+        id="sfxPing"
+        data-start="2.3"
+        data-duration="0.42"
+        data-volume="0.95"
+        data-track-index="3"
+        src="assets/sfx/ping.wav"
+      ></audio>
+      <audio
+        id="sfxConfirm"
+        data-start="4.05"
+        data-duration="0.48"
+        data-volume="0.95"
+        data-track-index="3"
+        src="assets/sfx/confirm.wav"
+      ></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1 (0-2 s): Hook is visible on frame 0; clock ticks every 0.5 s & pulse ripples
+      [0.05, 0.55, 1.05, 1.55].forEach((t, idx) => {
+        const startDeg = idx * 18;
+        const endDeg = (idx + 1) * 18;
+        tl.fromTo(
+          "#minuteHand",
+          { rotation: startDeg, svgOrigin: "0 0" },
+          {
+            rotation: endDeg,
+            svgOrigin: "0 0",
+            duration: 0.11,
+            ease: "back.out(2.2)",
+            immediateRender: idx === 0,
+          },
+          t,
+        );
+        tl.fromTo(
+          "#clockPulse",
+          { scale: 1, opacity: 0.85, svgOrigin: "0 0" },
+          {
+            scale: 1.28,
+            opacity: 0,
+            svgOrigin: "0 0",
+            duration: 0.42,
+            ease: "power2.out",
+            immediateRender: idx === 0,
+          },
+          t,
+        );
+      });
+      tl.fromTo(
+        "#lampGroup",
+        { rotation: -2, svgOrigin: "340 165" },
+        { rotation: 2.5, svgOrigin: "340 165", duration: 1.9, ease: "sine.inOut" },
+        0,
+      );
+
+      // Scene 2 (2-6 s): Phone slides up, reminder bubble pops in at 2.3 s, booked bubble at 4.05 s
+      tl.fromTo(
+        "#s2Cap",
+        { opacity: 0, y: -20 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" },
+        2.02,
+      );
+      tl.fromTo(
+        "#phoneCard",
+        { opacity: 0, y: 95 },
+        { opacity: 1, y: 0, duration: 0.36, ease: "expo.out" },
+        2.0,
+      );
+      tl.fromTo(
+        "#bubble1",
+        { opacity: 0, y: 26, scale: 0.95 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(1.4)" },
+        2.3,
+      );
+      tl.fromTo(
+        "#bubble2",
+        { opacity: 0, y: 24, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(1.6)" },
+        4.05,
+      );
+
+      // Scene 3 (6-8 s): Value proposition
+      tl.fromTo(
+        "#s3Icons",
+        { opacity: 0, scale: 0.88 },
+        { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)" },
+        6.02,
+      );
+      tl.fromTo(
+        "#s3Title",
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.32, ease: "power4.out" },
+        6.1,
+      );
+
+      // Scene 4 (8-10 s): End card (immediately legible from 8.0 s for full 2.0 s hold)
+      tl.fromTo(
+        "#endLogo",
+        { scale: 0.94 },
+        { scale: 1, duration: 0.24, ease: "power3.out" },
+        8.0,
+      );
+      tl.fromTo(
+        "#endUrl",
+        { y: 12 },
+        { y: 0, duration: 0.22, ease: "power3.out" },
+        8.0,
+      );
+      tl.fromTo(
+        "#endPrice",
+        { scale: 0.92 },
+        { scale: 1, duration: 0.26, ease: "back.out(1.5)" },
+        8.0,
+      );
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

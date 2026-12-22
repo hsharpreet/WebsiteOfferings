@@ -1,6 +1,8 @@
 # Status
 
-**Next step:** WEB-165 · owner approves the live deploy at the laptop (before 31 Dec). D-033 done: live coupons have no end date.
+**Next step:** WEB-167 · owner reviews the two hook-first social video samples in `media/social-hooks/renders/`; WEB-165 · owner approves the live deploy at the laptop (before 31 Dec; D-033 done: live coupons have no end date).
+
+**WEB-167 hook-first social samples (21 Dec, unattended, Antigravity):** Rendered two 9:16 (1080×1920, 30 fps, H.264 + AAC) cartoon hook-first samples + 1-frame PNG thumbnails in `media/social-hooks/renders/`: `sampleA-dental-reminder.mp4` (10.0 s, dental no-show hook → SMS reminder + booked confirmation → value prop → end card) and `sampleB-plumber-ai.mp4` (12.0 s, plumber under sink + buzzing phone hook → Ridge Plumbing automated assistant call chat + SMS confirmation → value prop → end card), with custom WAV SFX (tick/tock, ping, buzz, pop, confirm) over low music (`track.mp3`, Sascha Ende CC BY 4.0). Safe zones, WCAG AA contrast (23/23 and 27/27), `ffprobe` and full playback checked. Nothing posted; no site code touched. Typecheck clean, lint 0 errors (3 old warnings), 1,522 tests green. Details in `docs/requests/2026-12-21-2145-hook-first-samples-antigravity.md`.
 
 **Christmas end date (21 Dec, unattended, lead):** codes now end 31 Jan 2027 23:59:59 Edmonton (was 31 Dec) in EN/FR/ES site copy, legal, checkout and sales docs; date text comes from `PROMO_END_TEXT` in `lib/pricing.ts`. Typecheck clean, lint 0 errors (3 old warnings), 1,522 tests green. Not deployed; Stripe and env untouched. Done directly, no subagents or qa-tester ($2 cap). ADR 0035; details in `docs/requests/2026-12-21-2015-promo-end-jan31.md`.
 
