@@ -111,3 +111,8 @@ bit_rate=906338
 ## Addendum (owner Tg 2575, 20:40 MT)
 > Also Use blender, free tools if you have to
 - Blender 5.3 is installed on the laptop (free). Use it for the cartoon characters/props if it helps (render stills or short clips, then animate in HTML/ffmpeg). Free tools only.
+
+## HQ review (2026-12-21 21:05 MT)
+- PASS with one fix: sample B end card said "From $20/mo" (AI plan is $1,000 + $225/mo with code). HQ changed it to "See AI receptionist plans" and re-rendered (12.0 s). Sample A unchanged.
+- Music is CC BY 4.0: the caption must credit "Music: Sascha Ende (ende.app), CC BY 4.0".
+- Sent to owner Tg 2580-2582 for 👍. Not queued.
