@@ -24,3 +24,9 @@ Make **all outputs 9:16 1080×1920 30 fps**. Use "-v3" names in `media/social-ho
 ## Rules
 - Do not post or queue anything. Do not change site code. Free tools only (HyperFrames, ffmpeg, Blender 5.3 if useful).
 - Done means: each output ffprobed (size/length/audio), watched start to finish, and a table in the Result with: file, length, what changed, and any line still doubtful.
+
+## HQ review (2026-12-21 22:15 MT)
+The job left no Result; HQ reviewed every output (frames at 1.5 s + ffprobe + whisper on the voiced ones). All 10 are 1080x1920 with AAC audio, and all now end with outro-ca (Canada flag, "Built for Canadian small businesses"). No banned phrases, old prices or Dec 31 seen. The language claim (EN/FR/ES) is on the site (pages.ts).
+- Proposed schedule, 1/day 7 PM MT from Dec 24: daily-12-04, ai-call, daily-12-05, demo-sites, daily-12-06, ad-9x16, brag, then sampleA-v2, sampleB-v2.
+- Spares (near-duplicates): brag-ai-v3, brag-ai-voice-v3, brag-demos-v3.
+- Sent to owner for one batch 👍 (Tg 2591-2600). The video URLs need the site deploy (public/social).
