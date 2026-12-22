@@ -151,7 +151,7 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        object-position: center 32%;
+        object-position: center top;
         display: block;
       }
       .stat {
@@ -187,7 +187,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="22" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="19.2" data-width="1080" data-height="1920">
       <div id="s1" class="clip" data-start="0" data-duration="2" data-track-index="1">
         <div class="stage">
           <div class="ring-wrap">
@@ -203,8 +203,7 @@
 
       <div id="s2" class="clip" data-start="2" data-duration="2.6" data-track-index="1">
         <div class="stage">
-          <p id="k2" class="display" style="font-size: 28px; letter-spacing: 0.12em; text-transform: uppercase; color: #c4a265">Answered on the first ring</p>
-          <h1 id="h2" class="display hook" style="font-size: 72px; margin-top: 16px">Custom AI Receptionist</h1>
+          <h1 id="h2" class="display hook" style="font-size: 72px">Custom AI Receptionist</h1>
           <div id="wave" class="wave">
             <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
           </div>
@@ -236,7 +235,7 @@
 
       <div id="s7" class="clip" data-start="14.4" data-duration="2.4" data-track-index="1">
         <div class="stage">
-          <h1 id="h7" class="display hook" style="font-size: 78px">Text reminders, day or night.</h1>
+          <h1 id="h7" class="display hook" style="font-size: 78px">Text reminders, sent for you.</h1>
         </div>
       </div>
 
@@ -246,15 +245,7 @@
         </div>
       </div>
 
-      <div id="s9" class="clip" data-start="19.2" data-duration="2.8" data-track-index="1">
-        <div class="stage">
-          <p id="e1" class="display mark">BOOK<span class="brass">FRONT</span></p>
-          <p id="e2" class="display url">bookfront.ca</p>
-          <p id="e3" class="cta">Get your booking site</p>
-        </div>
-      </div>
-
-      <audio id="music" data-start="0" data-duration="22" data-media-start="13" data-volume="0.42" data-fade-in="0.15" data-fade-out="1.1" data-track-index="2" src="assets/music/track.mp3"></audio>
+      <audio id="music" data-start="0" data-duration="19.2" data-media-start="13" data-volume="0.42" data-fade-in="0.15" data-fade-out="1.1" data-track-index="2" src="assets/music/track.mp3"></audio>
       <audio id="v-ai" data-start="2.05" data-duration="5.14" data-volume="1" data-track-index="3" src="assets/voice/ai1.wav"></audio>
     </div>
     <script>
@@ -267,8 +258,7 @@
       tl.fromTo("#handset", { rotation: -8 }, { rotation: 8, duration: 0.08, ease: "sine.inOut", repeat: 8, yoyo: true }, 0.05);
       up("#h1", 0.12);
 
-      up("#k2", 2.05);
-      up("#h2", 2.12);
+      up("#h2", 2.08);
       const heights = [0.35, 0.8, 0.5, 1, 0.6, 0.9, 0.45, 0.75, 0.3];
       document.querySelectorAll("#wave .bar").forEach((bar, i) => {
         tl.fromTo(bar, { scaleY: 0.18 }, { scaleY: heights[i], duration: 0.18, ease: "sine.inOut", repeat: 12, yoyo: true }, 2.15 + i * 0.02);
@@ -281,9 +271,6 @@
       up("#p6", 12.35);
       up("#h7", 14.5);
       up("#h8", 16.9);
-      up("#e1", 19.35);
-      up("#e2", 19.5);
-      up("#e3", 19.7);
 
       window.__timelines["main"] = tl;
     </script>

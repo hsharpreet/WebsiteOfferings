@@ -1,7 +1,7 @@
 {
   "version": 1,
   "historyId": "3e038db8-fa7f-45de-81e2-78c55889c9b0",
-  "currentRevision": null,
+  "currentRevision": "f06f9db5-8575-4ac8-b006-6141719d7059",
   "pendingChanges": false,
   "files": {
     "AGENTS.md": {
@@ -61,8 +61,8 @@
       "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\3e038db8-fa7f-45de-81e2-78c55889c9b0\\blobs\\53\\53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
     },
     "index.html": {
-      "hash": "474f009eb61bf3e56d826ce41645aba852b5125bd5842fa774a5dead728c208f",
-      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\3e038db8-fa7f-45de-81e2-78c55889c9b0\\blobs\\47\\474f009eb61bf3e56d826ce41645aba852b5125bd5842fa774a5dead728c208f"
+      "hash": "076a9edf9e8d1c0bfe3a80b30b0904e29ec424aed8be90a3fe5866974d7100fa",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\3e038db8-fa7f-45de-81e2-78c55889c9b0\\blobs\\07\\076a9edf9e8d1c0bfe3a80b30b0904e29ec424aed8be90a3fe5866974d7100fa"
     },
     "meta.json": {
       "hash": "7971f3dd59da0c8cb7f1dd9942d6edf764a839c8045d35b6f1fc26f47e97ac78",
@@ -77,7 +77,23 @@
       "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\3e038db8-fa7f-45de-81e2-78c55889c9b0\\blobs\\aa\\aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f"
     }
   },
-  "revisions": {},
+  "revisions": {
+    "f06f9db5-8575-4ac8-b006-6141719d7059": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797910833399,
+      "endedAt": 1797910833401,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\3e038db8-fa7f-45de-81e2-78c55889c9b0\\blobs\\47\\474f009eb61bf3e56d826ce41645aba852b5125bd5842fa774a5dead728c208f",
+          "after": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\3e038db8-fa7f-45de-81e2-78c55889c9b0\\blobs\\07\\076a9edf9e8d1c0bfe3a80b30b0904e29ec424aed8be90a3fe5866974d7100fa"
+        }
+      }
+    }
+  },
   "checks": {
     "latest": null,
     "revisions": {},
@@ -90,13 +106,14 @@
   },
   "renders": {
     "latest": {
-      "id": "ff327543-9706-49f1-a529-adf6f7b0b280",
-      "completedAt": 1795579886268,
+      "id": "e69ecce3-8e68-45e0-aaf5-399dc7840dcb",
+      "completedAt": 1797910864670,
       "output": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\media\\home-videos\\renders\\demo-sites-1080.mp4",
       "status": "completed",
-      "revision": null
+      "revision": "f06f9db5-8575-4ac8-b006-6141719d7059"
     },
     "retainedRevisions": [
+      "f06f9db5-8575-4ac8-b006-6141719d7059",
       "1ba3d119-848d-4915-b850-248161e75bb2"
     ]
   },

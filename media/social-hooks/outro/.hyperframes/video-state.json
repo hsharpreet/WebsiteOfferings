@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "historyId": "5b7de0d6-c635-4458-8c12-c991991b3b51",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/brand/bookfront-icon-rounded-512.png": {
+      "hash": "6b8bf17464e247e23ed5b145683b5f42538f70c998e33f5e2ced330789b2a443",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\5b7de0d6-c635-4458-8c12-c991991b3b51\\blobs\\6b\\6b8bf17464e247e23ed5b145683b5f42538f70c998e33f5e2ced330789b2a443"
+    },
+    "assets/brand/bookfront-logo-dark.png": {
+      "hash": "6415de9d548f311c90ba76222f4a5af1516dec088eb6371c6d3f94e0f856cd35",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\5b7de0d6-c635-4458-8c12-c991991b3b51\\blobs\\64\\6415de9d548f311c90ba76222f4a5af1516dec088eb6371c6d3f94e0f856cd35"
+    },
+    "assets/fonts/onest.woff2": {
+      "hash": "052df74533250c2e0ca0c4bdd32de594e107d99c1648e63820ef9c6142067828",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\5b7de0d6-c635-4458-8c12-c991991b3b51\\blobs\\05\\052df74533250c2e0ca0c4bdd32de594e107d99c1648e63820ef9c6142067828"
+    },
+    "assets/fonts/unbounded.woff2": {
+      "hash": "22f9b928aa3928a896340422b54d690fbb5875c30eae4c106f029c61f2289fd6",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\5b7de0d6-c635-4458-8c12-c991991b3b51\\blobs\\22\\22f9b928aa3928a896340422b54d690fbb5875c30eae4c106f029c61f2289fd6"
+    },
+    "assets/sfx/chime.wav": {
+      "hash": "b7921f2dbd547a38dc74c1f237d7f6bdbae44721ad83747b326d470ca8fa6ac5",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\5b7de0d6-c635-4458-8c12-c991991b3b51\\blobs\\b7\\b7921f2dbd547a38dc74c1f237d7f6bdbae44721ad83747b326d470ca8fa6ac5"
+    },
+    "assets/sfx/riser.wav": {
+      "hash": "8a794cfa7be8e28d589f6d838ec46160ac4fa14499664ac01995403268a314ce",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\5b7de0d6-c635-4458-8c12-c991991b3b51\\blobs\\8a\\8a794cfa7be8e28d589f6d838ec46160ac4fa14499664ac01995403268a314ce"
+    },
+    "hyperframes.json": {
+      "hash": "e1c23cbb3d96dfb5dff630d9da8fe2b906e6e6c5ba2d7b4b12068529cb9f9c20",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\5b7de0d6-c635-4458-8c12-c991991b3b51\\blobs\\e1\\e1c23cbb3d96dfb5dff630d9da8fe2b906e6e6c5ba2d7b4b12068529cb9f9c20"
+    },
+    "index.html": {
+      "hash": "8ccc1787469c871e7c620c3d6b3d1cd53876fb7dff63732a4ea5669eab325c8b",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\5b7de0d6-c635-4458-8c12-c991991b3b51\\blobs\\8c\\8ccc1787469c871e7c620c3d6b3d1cd53876fb7dff63732a4ea5669eab325c8b"
+    },
+    "make-sfx.mjs": {
+      "hash": "819838a1c3a5f8f8d0c7e34dd1b7b4291824e90da04f26d67eee320f1d6b763c",
+      "content": "C:\\Users\\Harpreet\\.cache\\hyperframes\\history\\5b7de0d6-c635-4458-8c12-c991991b3b51\\blobs\\81\\819838a1c3a5f8f8d0c7e34dd1b7b4291824e90da04f26d67eee320f1d6b763c"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "9e848e81-1c53-4b61-a3cb-e5fc696fb237",
+      "completedAt": 1797908661119,
+      "output": "C:\\Users\\Harpreet\\Coding\\WebsiteOfferings\\media\\social-hooks\\renders\\bookfront-outro.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}
