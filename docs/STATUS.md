@@ -1,6 +1,6 @@
 # Status
 
-**Next step:** WEB-165 · owner checks the Stripe CHRISTMAS50 coupon end date (D-033), then approves the live deploy at the laptop (before 31 Dec).
+**Next step:** WEB-165 · owner approves the live deploy at the laptop (before 31 Dec). D-033 done: live coupons have no end date.
 
 **Christmas end date (21 Dec, unattended, lead):** codes now end 31 Jan 2027 23:59:59 Edmonton (was 31 Dec) in EN/FR/ES site copy, legal, checkout and sales docs; date text comes from `PROMO_END_TEXT` in `lib/pricing.ts`. Typecheck clean, lint 0 errors (3 old warnings), 1,522 tests green. Not deployed; Stripe and env untouched. Done directly, no subagents or qa-tester ($2 cap). ADR 0035; details in `docs/requests/2026-12-21-2015-promo-end-jan31.md`.
 

@@ -16,13 +16,6 @@ Format (agents copy this exactly):
 
 ## Open
 
-### D-033 Does the CHRISTMAS50 coupon in Stripe have its own end date? (card WEB-165)
-- Asked: 2026-12-21 by lead
-- Context: the site now accepts the codes to 31 Jan 2027, but CHRISTMAS50 checkout sends a Stripe coupon or promotion code (STRIPE_COUPON_CHRISTMAS50 / STRIPE_PROMO_CHRISTMAS50). If it has "redeem by" or "expires" on 31 Dec, CHRISTMAS50 checkout fails from 1 Jan. Stripe was not opened or changed. CHRISTMAS60 uses no coupon.
-- Options: A) I check it in the Stripe dashboard (live and test): no end date before 31 Jan, nothing to do · B) It has an end date: I will make a replacement coupon at the laptop (Stripe does not let you edit that date on a coupon)
-- Recommendation: A, check before 31 December; B only if a date is there.
-- Answer:
-
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
 - Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.
@@ -42,6 +35,14 @@ Format (agents copy this exactly):
 - Answer:
 
 ## Decided
+
+### D-033 Does the CHRISTMAS50 coupon in Stripe have its own end date? (card WEB-165)
+- Asked: 2026-12-21 by lead
+- Context: the site now accepts the codes to 31 Jan 2027, but CHRISTMAS50 checkout sends a Stripe coupon or promotion code (STRIPE_COUPON_CHRISTMAS50 / STRIPE_PROMO_CHRISTMAS50). If it has "redeem by" or "expires" on 31 Dec, CHRISTMAS50 checkout fails from 1 Jan. Stripe was not opened or changed. CHRISTMAS60 uses no coupon.
+- Options: A) I check it in the Stripe dashboard (live and test): no end date before 31 Jan, nothing to do · B) It has an end date: I will make a replacement coupon at the laptop (Stripe does not let you edit that date on a coupon)
+- Recommendation: A, check before 31 December; B only if a date is there.
+- Answer: (owner Tg 2570, 2026-12-21) "we need to make sure that stripe coupon works like it should". HQ checked LIVE Stripe read-only via the bookfront container key (rk_live), 2026-12-21 21:35 MT: coupon STRIPE_COUPON_CHRISTMAS50 valid, redeem_by none, max_redemptions none, 50% repeating 12 months; STRIPE_COUPON_CHRISTMAS (60%) valid, redeem_by none. No promotion codes attached. Result = A: nothing to change in Stripe. Re-test a CHRISTMAS50 checkout after 1 Jan as a double check.
+
 
 ### D-031 What is the Booking-only monthly fee? (card WEB-096)
 - Asked: 2026-12-13 by lead

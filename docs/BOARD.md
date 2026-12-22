@@ -72,7 +72,7 @@ kanban-plugin: basic
 
 
 ## Review
-- [ ] WEB-165 Christmas codes end 31 Jan 2027 (was 31 Dec; same codes, no new discount) — spec: docs/requests/2026-12-21-2015-promo-end-jan31.md — done and tested, not deployed; Stripe coupon question D-033
+- [ ] WEB-165 Christmas codes end 31 Jan 2027 (was 31 Dec; same codes, no new discount) — spec: docs/requests/2026-12-21-2015-promo-end-jan31.md — done and tested, not deployed; D-033 answered: live Stripe coupons have no end date (HQ checked 21 Dec); waiting on owner deploy OK
 - [ ] WEB-131 Cloudflare in front of bookfront.ca (free, DNS-only first) — owner makes the account + adds the domain, no nameserver change yet — spec: docs/specs/WEB-130-131-sentry-cloudflare.md **DNS on Cloudflare 2026-12-10** (NS bristol/miguel; A, Zoho MX, TXT, Resend DKIM verified by HQ). **Proxy on 2026-12-16** (orange cloud, `cfdns` certificate issued by HQ; repo `compose.yml` label now matches). — Cloudflare ON 16 Dec (proxied, cert via DNS); compose cfdns change LIVE 16 Dec 22:20
 - [ ] WEB-159 [media] Week 1 Instagram + Facebook posts from existing media. 3 of 14 queued, pending owner OK; not deployed. Left: owner reviews `docs/review/social-week1.md`, HQ deploys `public/social/`; new media needed for the other 11 — spec: docs/requests/2026-12-16-2240-social-week1-batch-claude.md
 - [ ] WEB-158 Lead info email in rich text (HTML) with bold and highlights, plus the plain-text copy. Built 16 Dec, not deployed, nothing sent. Left: owner looks at `docs/review/lead-email-sample.html`, then one test send after deploy — spec: docs/requests/2026-12-16-2205-lead-email-rich-text-claude.md — LIVE 16 Dec 22:20 UTC (owner OK in terminal: "looks great, go ahead"); smoke 20/0
