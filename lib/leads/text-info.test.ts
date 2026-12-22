@@ -287,9 +287,9 @@ describe("lead info text", () => {
     const englishMonths =
       /\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i;
 
-    expect(formatPromoEnds("en", EXTRAS.promoEnds)).toBe("31 December 2026");
-    expect(formatPromoEnds("fr", EXTRAS.promoEnds)).toBe("31 decembre 2026");
-    expect(formatPromoEnds("es", EXTRAS.promoEnds)).toBe("31 de diciembre de 2026");
+    expect(formatPromoEnds("en", EXTRAS.promoEnds)).toBe("31 January 2027");
+    expect(formatPromoEnds("fr", EXTRAS.promoEnds)).toBe("31 janvier 2027");
+    expect(formatPromoEnds("es", EXTRAS.promoEnds)).toBe("31 de enero de 2027");
 
     // All 12 months localize cleanly in FR/ES with plain GSM-7 letters.
     const months = [

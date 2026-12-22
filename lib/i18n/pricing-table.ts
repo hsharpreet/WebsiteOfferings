@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/types";
-import { PROMO_CODES } from "@/lib/pricing";
+import { PROMO_CODES, PROMO_END_TEXT } from "@/lib/pricing";
 
 /**
  * Copy for the shared PricingTable (WEB-049, Run 9b, WEB-114): /pricing and the "Pricing table" tab on /leads.
@@ -74,7 +74,7 @@ const en: PricingTableCopy = {
   promoSuffix: (monthlyPct, prepaidPct, months) => `: ${monthlyPct}% off monthly for ${months} months (cancel anytime), or ${prepaidPct}% off when you pay ${months} months up front.`,
   promoMonthlyDesc: (pct, months) => `(${pct}% off setup & first ${months} monthly payments, cancel anytime)`,
   promoPrepaidDesc: (pct, months) => `(${pct}% off setup & ${months} months paid up front)`,
-  promoPricesRise: "Launch prices end December 31. Prices go up on January 1, 2027.",
+  promoPricesRise: `Launch prices end ${PROMO_END_TEXT.en.monthDay}. Prices go up on ${PROMO_END_TEXT.en.rises}.`,
   priceTagMonthly: (pct) => `${pct}% off monthly`,
   priceTagPrepaid: (pct) => `${pct}% off prepaid yr`,
   withCode: (code) => `with ${code}`,
@@ -141,7 +141,7 @@ const fr: PricingTableCopy = {
   promoSuffix: (monthlyPct, prepaidPct, months) => ` : ${monthlyPct} % de rabais par mois pendant ${months} mois (annulez en tout temps), ou ${prepaidPct} % de rabais en payant ${months} mois d'avance.`,
   promoMonthlyDesc: (pct, months) => `(${pct} % sur la mise en place et les ${months} premiers mois, annulez en tout temps)`,
   promoPrepaidDesc: (pct, months) => `(${pct} % sur la mise en place et ${months} mois payés d'avance)`,
-  promoPricesRise: "Les prix de lancement prennent fin le 31 décembre. Les prix augmentent le 1er janvier 2027.",
+  promoPricesRise: `Les prix de lancement prennent fin le ${PROMO_END_TEXT.fr.monthDay}. Les prix augmentent le ${PROMO_END_TEXT.fr.rises}.`,
   priceTagMonthly: (pct) => `${pct} % mensuel`,
   priceTagPrepaid: (pct) => `${pct} % année prépayée`,
   withCode: (code) => `avec ${code}`,
@@ -208,7 +208,7 @@ const es: PricingTableCopy = {
   promoSuffix: (monthlyPct, prepaidPct, months) => `: ${monthlyPct}% de descuento mensual por ${months} meses (cancele cuando quiera), o ${prepaidPct}% al pagar ${months} meses por adelantado.`,
   promoMonthlyDesc: (pct, months) => `(${pct}% en configuración y primeros ${months} meses, cancele cuando quiera)`,
   promoPrepaidDesc: (pct, months) => `(${pct}% en configuración y ${months} meses pagados por adelantado)`,
-  promoPricesRise: "Los precios de lanzamiento terminan el 31 de diciembre. Los precios suben el 1 de enero de 2027.",
+  promoPricesRise: `Los precios de lanzamiento terminan el ${PROMO_END_TEXT.es.monthDay}. Los precios suben el ${PROMO_END_TEXT.es.rises}.`,
   priceTagMonthly: (pct) => `${pct}% mensual`,
   priceTagPrepaid: (pct) => `${pct}% año prepagado`,
   withCode: (code) => `con ${code}`,

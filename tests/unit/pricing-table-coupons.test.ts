@@ -70,7 +70,7 @@ describe("PricingTable shows CHRISTMAS50 prices only (P9)", () => {
   });
 
   it("switches back to regular prices after the promo ends", async () => {
-    await renderPricing("en", "2027-01-05T12:00:00Z");
+    await renderPricing("en", "2027-02-05T12:00:00Z");
     expect(container.querySelector(".pt-promo")).toBeNull();
     expect(container.querySelector("[data-promo-code]")).toBeNull();
     expect(container.querySelector(".pt-tag-code")).toBeNull();

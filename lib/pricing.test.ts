@@ -29,6 +29,7 @@ import {
   MONTHLY_PROMO,
   monthlyPromoPrice,
   PROMO_CODES,
+  PROMO_END_TEXT,
   PROMO_OFFERS,
   resolvePromoCode,
   zonedLocalToUtcMs,
@@ -65,25 +66,35 @@ describe("isChristmasCode and two Christmas codes (WEB-114 / D-024)", () => {
     expect(matchPromoCodeWord("CHRISTMAS50")?.prepaid).toBe(false);
     expect(matchPromoCodeWord("CHRISTMAS60")?.prepaid).toBe(true);
   });
-  it("accepts 31 Dec 2026 23:59:59 Edmonton and rejects 1 Jan 2027 00:00:00 Edmonton for all codes", () => {
-    const lastSecond = edmonton("2026-12-31T23:59:59");
-    const jan1 = edmonton("2027-01-01T00:00:00");
-    expect(COUPON_ENDS_MS).toBe(jan1);
+  it("accepts 31 Jan 2027 23:59:59 Edmonton and rejects 1 Feb 2027 00:00:00 Edmonton for all codes", () => {
+    const lastSecond = edmonton("2027-01-31T23:59:59");
+    const feb1 = edmonton("2027-02-01T00:00:00");
+    expect(COUPON_ENDS_MS).toBe(feb1);
     expect(CHRISTMAS_ENDS_MS).toBe(COUPON_ENDS_MS);
-    expect(jan1 - lastSecond).toBe(1000);
+    expect(feb1 - lastSecond).toBe(1000);
     for (const word of ["CHRISTMAS", "CHRISTMAS50", "CHRISTMAS60"]) {
-      expect(isChristmasCode(word, edmonton("2026-12-31T23:59:00"))).toBe(true);
+      // The old end (31 Dec 2026) no longer stops the codes.
+      expect(isChristmasCode(word, edmonton("2027-01-01T00:00:00"))).toBe(true);
       expect(isChristmasCode(word, lastSecond)).toBe(true);
-      expect(isChristmasCode(word.toLowerCase(), jan1)).toBe(false);
+      expect(isChristmasCode(word.toLowerCase(), feb1)).toBe(false);
       expect(christmasCodeEnded(word, lastSecond)).toBe(false);
-      expect(christmasCodeEnded(`  ${word.toLowerCase()} `, jan1)).toBe(true);
+      expect(christmasCodeEnded(`  ${word.toLowerCase()} `, feb1)).toBe(true);
     }
-    expect(christmasCodeEnded("XMAS", jan1)).toBe(false);
+    expect(christmasCodeEnded("XMAS", feb1)).toBe(false);
     expect(christmasPromoVisible(lastSecond)).toBe(true);
-    expect(christmasPromoVisible(jan1)).toBe(false);
+    expect(christmasPromoVisible(feb1)).toBe(false);
+  });
+  it("writes the same end date in EN, FR and ES copy as the instant it enforces", () => {
+    const written = (ms: number, locale: string) =>
+      new Intl.DateTimeFormat(locale, { timeZone: COUPON_ZONE, day: "numeric", month: "long", year: "numeric" }).format(ms);
+    expect(PROMO_END_TEXT.en.full).toBe(written(COUPON_ENDS_MS - 1000, "en-GB"));
+    expect(PROMO_END_TEXT.fr.full).toBe(written(COUPON_ENDS_MS - 1000, "fr-CA"));
+    expect(PROMO_END_TEXT.es.full).toBe(written(COUPON_ENDS_MS - 1000, "es-ES"));
+    expect(PROMO_END_TEXT.en.rises).toBe(written(COUPON_ENDS_MS, "en-US"));
+    expect(EXTRAS.promoEnds).toBe(PROMO_END_TEXT.en.full);
   });
   it("lets a later coupon reuse the same end instant", () => {
-    expect(couponOpen(COUPON_ENDS_MS, edmonton("2026-12-31T23:59:59"))).toBe(true);
+    expect(couponOpen(COUPON_ENDS_MS, edmonton("2027-01-31T23:59:59"))).toBe(true);
     expect(couponOpen(COUPON_ENDS_MS, COUPON_ENDS_MS)).toBe(false);
   });
   it("caps CHRISTMAS at the first 100 businesses (D-013)", () => {

@@ -13,7 +13,7 @@ Short answers you can say out loud. For anything not listed here, or anything yo
 "Our Custom Website is $500 to set up, then $50 a month. With code **CHRISTMAS50** it's half off monthly — $250 setup and $25 a month ($275 today), cancel anytime. Or with **CHRISTMAS60** it's 60% off for the year up front — $440 today."
 
 **3. "What is the Christmas offer?"**
-"Two codes: **CHRISTMAS50** is 50% off setup and monthly for 12 months, paid monthly, cancel anytime. **CHRISTMAS60** (or the old code **CHRISTMAS**) is 60% off when you pay the setup and the year up front. Both end 31 December 2026, or after the first 100 businesses combined."
+"Two codes: **CHRISTMAS50** is 50% off setup and monthly for 12 months, paid monthly, cancel anytime. **CHRISTMAS60** (or the old code **CHRISTMAS**) is 60% off when you pay the setup and the year up front. Both end 31 January 2027, or after the first 100 businesses combined."
 
 **4. "What happens after the first year?"**
 "In year 2 you can renew the year up front for 30% off, or pay the regular monthly price. No contract. You can cancel any time."

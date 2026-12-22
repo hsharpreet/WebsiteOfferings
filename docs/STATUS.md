@@ -1,5 +1,9 @@
 # Status
 
+**Next step:** WEB-165 · owner checks the Stripe CHRISTMAS50 coupon end date (D-033), then approves the live deploy at the laptop (before 31 Dec).
+
+**Christmas end date (21 Dec, unattended, lead):** codes now end 31 Jan 2027 23:59:59 Edmonton (was 31 Dec) in EN/FR/ES site copy, legal, checkout and sales docs; date text comes from `PROMO_END_TEXT` in `lib/pricing.ts`. Typecheck clean, lint 0 errors (3 old warnings), 1,522 tests green. Not deployed; Stripe and env untouched. Done directly, no subagents or qa-tester ($2 cap). ADR 0035; details in `docs/requests/2026-12-21-2015-promo-end-jan31.md`.
+
 **Competitor scan (17 Dec, unattended, Antigravity):** Refreshed `docs/research/competitors.md` (updated pricing/complaints across 22 rows; added Setmore, Urable/OrbisX, Jobber, Podium/Birdeye, NiceJob, ZeroMiss Canada) and wrote `docs/research/2026-12-17-scan.md`. Added five `[idea]` cards at the top of Backlog (`WEB-160` to `WEB-164`). Docs only; no app code, no price change, no deploy.
 
 **Social week 2 drafts (17 Dec, unattended):** 8 more posts (images 1080×1350, live-site screenshots) queued as `waiting` for 18 Dec 8:30 AM to 22 Dec 8:30 AM MT, 2 a day; nothing approved, posted or deployed. Lint (0 errors, 3 old warnings) and 1,521 tests green; qa-tester not run ($2 cap). Left: owner reviews `docs/review/social-week1.md` (week 2 section) and `social-week2-sheet.jpg`; HQ deploys `public/social/` before 18 Dec 8:30 AM MT. Week 1 times were saved as 6 PM MST, not 7 PM (note in the doc). Notion sync skipped: not run this session (budget).

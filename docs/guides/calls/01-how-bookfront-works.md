@@ -40,7 +40,7 @@ Extras are on bookfront.ca/pricing. Two that come up a lot: more texts are $5 pe
 - **CHRISTMAS50:** 50% off setup and monthly for the first 12 months, **paid monthly, cancel anytime**.
 - **CHRISTMAS60** (legacy **CHRISTMAS** also works): 60% off setup and monthly when the owner pays the year up front.
 
-Both codes end 31 December 2026, or after the first 100 businesses combined. Prices go up on 1 January 2027. See the call script for the exact words.
+Both codes end 31 January 2027, or after the first 100 businesses combined. Prices go up on 1 February 2027. See the call script for the exact words.
 
 ## What the customer gets after they pay
 

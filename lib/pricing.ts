@@ -17,7 +17,7 @@
  * WITHOUT a code: setup + the first month are paid on the day of the order, then monthly from one
  * month later. Cancel anytime.
  *
- * WITH a Christmas code (to 31 Dec 2026, first 100 businesses; D-024, WEB-114):
+ * WITH a Christmas code (to 31 Jan 2027, first 100 businesses; D-024, WEB-114):
  * - CHRISTMAS50 (monthly, cancel anytime): 50% off setup + 50% off monthly for the first 12 months,
  *   then regular monthly from month 13 (or renew a year up front at 30% off). Today = 50% of setup +
  *   50% of month 1 (+ non-discounted extras like priority build at $249 and .ca domain at $5/mo).
@@ -49,7 +49,7 @@ export const PACKS = {
 
 /**
  * Active promo code names (D-024, WEB-114). Change these strings in one place to rename the offer
- * (for example NEWYEAR50 / NEWYEAR60 after 31 December 2026).
+ * (for example NEWYEAR50 / NEWYEAR60 after 31 January 2027).
  */
 export const PROMO_CODES = {
   /** 50% off setup + first 12 monthly payments, cancel anytime (no annual prepayment). */
@@ -448,6 +448,17 @@ export const BUNDLE_SETUP = {
   bookingAi: BOOKING_SETUP + AI_TILE.setup,
 } as const;
 
+/**
+ * The offer's end date as written in customer copy (`full`/`day`: the last day accepted;
+ * `rises`: the day prices go up). Fixed strings so server and browser render the same text.
+ * Change together with COUPON_ENDS_MS; lib/pricing.test.ts checks they agree.
+ */
+export const PROMO_END_TEXT = {
+  en: { full: "31 January 2027", day: "31 January", short: "Jan 31", monthDay: "January 31", rises: "February 1, 2027" },
+  fr: { full: "31 janvier 2027", day: "31 janvier", short: "31 janvier", monthDay: "31 janvier", rises: "1er février 2027" },
+  es: { full: "31 de enero de 2027", day: "31 de enero", short: "31 de enero", monthDay: "31 de enero", rises: "1 de febrero de 2027" },
+} as const;
+
 export const EXTRAS = {
   /** We register and manage the customer's own .ca domain (from $5/mo, never discounted by CHRISTMAS). */
   managedDomainMonthly: 5,
@@ -463,7 +474,7 @@ export const EXTRAS = {
   liveReviewsRegular: 25,
   liveReviewsLaunch: 10,
   /** The CHRISTMAS code ends; new customers then pay the regular price (Competition Act). */
-  promoEnds: "31 December 2026",
+  promoEnds: PROMO_END_TEXT.en.full,
 } as const;
 
 /** Plan names used everywhere (Harry, 2026-11-17: "Custom Website", never "simple"). */
@@ -706,11 +717,11 @@ export function zonedLocalToUtcMs(local: string, timeZone: string): number {
 }
 
 /**
- * First instant that is rejected: 2027-01-01 00:00:00 America/Edmonton.
- * 2026-12-31 23:59:59 is still accepted. Later coupons reuse this constant,
+ * First instant that is rejected: 2027-02-01 00:00:00 America/Edmonton.
+ * 2027-01-31 23:59:59 is still accepted. Later coupons reuse this constant,
  * or pass their own instant to `couponOpen`.
  */
-export const COUPON_ENDS_MS = zonedLocalToUtcMs("2027-01-01T00:00:00", COUPON_ZONE);
+export const COUPON_ENDS_MS = zonedLocalToUtcMs("2027-02-01T00:00:00", COUPON_ZONE);
 /** Same instant as COUPON_ENDS_MS. Kept so existing imports stay valid. */
 export const CHRISTMAS_ENDS_MS = COUPON_ENDS_MS;
 /** The offer is for the first this-many businesses (D-013, 2026-11-26: lowered from 1,000 to 100); counted at checkout. */

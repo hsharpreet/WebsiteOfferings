@@ -45,7 +45,7 @@ Say "Custom AI Receptionist", not just "AI receptionist".
 
 If they ask for more, you can add:
 
-- Both codes end on 31 December 2026, or after the first 100 businesses combined.
+- Both codes end on 31 January 2027, or after the first 100 businesses combined.
 - Neither code applies to text packs ($5/100), minute packs ($29/100), priority build ($249), or managed `.ca` domains ($5/mo).
 - Both codes include 100 bonus AI minutes a month (300 total) on the Custom AI Receptionist.
 - Year 2: they can renew the year up front for 30% off, or pay the regular monthly price. One year at a time.

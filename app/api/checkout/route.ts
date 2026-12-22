@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
   }
 
   const now = new Date();
-  // After 2026-12-31 23:59:59 America/Edmonton the word is ignored: no Stripe session, no discount.
+  // After 2027-01-31 23:59:59 America/Edmonton the word is ignored: no Stripe session, no discount.
   if (christmasCodeEnded(input.code, now.getTime())) {
     return NextResponse.json({ error: "code_ended" }, { status: 409 });
   }

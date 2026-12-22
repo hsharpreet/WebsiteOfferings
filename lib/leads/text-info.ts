@@ -468,7 +468,7 @@ export interface InfoTextPrices {
   /** First-N businesses cap, from CHRISTMAS_CAP. */
   promoCap: number;
   cancelDays: number;
-  /** From EXTRAS.promoEnds, e.g. "31 December 2026". */
+  /** From EXTRAS.promoEnds, e.g. "31 January 2027". */
   promoEnds: string;
   /** Harry's line, from PRICING.contactPhoneDisplay. */
   phone: string;
@@ -550,8 +550,8 @@ const MONTHS_ES: Record<string, string> = {
 };
 
 /**
- * Localizes an English promo end date (e.g. "31 December 2026") to plain GSM-7 FR or ES
- * without accented letters: FR "31 decembre 2026", ES "31 de diciembre de 2026".
+ * Localizes an English promo end date (e.g. "31 January 2027") to plain GSM-7 FR or ES
+ * without accented letters: FR "31 janvier 2027", ES "31 de enero de 2027".
  * EN stays unchanged.
  */
 export function formatPromoEnds(locale: InfoTextLocale, promoEnds: string): string {

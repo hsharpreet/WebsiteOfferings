@@ -172,7 +172,7 @@ describe("POST /api/checkout (WEB-032)", () => {
     }
   });
 
-  it("after 31 Dec 2026 23:59:59 Edmonton, ignores CHRISTMAS and does not call Stripe", async () => {
+  it("after 31 Jan 2027 23:59:59 Edmonton, ignores CHRISTMAS and does not call Stripe", async () => {
     vi.useFakeTimers({ now: CHRISTMAS_ENDS_MS, toFake: ["Date"] });
     try {
       const res = await call({ ...order, code: "christmas" });

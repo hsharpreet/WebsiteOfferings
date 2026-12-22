@@ -8,6 +8,7 @@ import {
   EXTRAS,
   PRICING,
   PROMO_CODES,
+  PROMO_END_TEXT,
   RENEWAL,
   SMS_ALLOWANCE,
   money,
@@ -1049,7 +1050,7 @@ const fr: PagesCopy = {
       },
       {
         q: "Combien d'entreprises peuvent profiter de l'offre de lancement?",
-        a: `L'offre de lancement vaut pour les ${CHRISTMAS_CAP.toLocaleString("fr-CA")} premières entreprises, ou jusqu'au 31 décembre 2026, selon la première éventualité.`,
+        a: `L'offre de lancement vaut pour les ${CHRISTMAS_CAP.toLocaleString("fr-CA")} premières entreprises, ou jusqu'au ${PROMO_END_TEXT.fr.full}, selon la première éventualité.`,
       },
     ],
     ctaWebsite: "Commander",
@@ -1606,7 +1607,7 @@ const es: PagesCopy = {
       },
       {
         q: "¿Cuántos negocios pueden usar la oferta de lanzamiento?",
-        a: `La oferta de lanzamiento es para los primeros ${CHRISTMAS_CAP.toLocaleString("en-CA")} negocios, o hasta el 31 de diciembre de 2026, lo que ocurra primero.`,
+        a: `La oferta de lanzamiento es para los primeros ${CHRISTMAS_CAP.toLocaleString("en-CA")} negocios, o hasta el ${PROMO_END_TEXT.es.full}, lo que ocurra primero.`,
       },
     ],
     ctaWebsite: "Hacer mi pedido",

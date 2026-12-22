@@ -68,10 +68,10 @@ and `-test.json`. `/root/stripe_setup.py live|test` re-creates anything missing 
 
 Premium AI model and Extra AI minutes are not in the coupons' product lists, so they stay full price.
 There is no customer-facing promotion code in Stripe: the site checks the word CHRISTMAS itself.
-From run 39 (WEB-030, not deployed yet) it stops accepting that word after 31 December 2026,
+From run 39 (WEB-030, not deployed yet) it stops accepting that word after 31 January 2027,
 23:59:59 America/Edmonton, and it never calls the Stripe coupon API.
 
-**On 1 January 2027, in the Dashboard (live and test), expire these coupons if they are still there.**
+**On 1 February 2027, in the Dashboard (live and test), expire these coupons if they are still there.**
 The site will not do this for you.
 
 | Coupon | Why |

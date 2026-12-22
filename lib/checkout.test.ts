@@ -227,7 +227,7 @@ describe("CHRISTMAS: setup + 12 months prepaid today, regular monthly from month
   });
 
   it("is a normal monthly order once the offer has ended", () => {
-    const p = buildCheckoutSessionParams(xmas, config, new Date(Date.UTC(2027, 0, 1, 6, 0)));
+    const p = buildCheckoutSessionParams(xmas, config, new Date(Date.UTC(2027, 1, 1, 6, 0)));
     expect(p.subscription_data?.trial_end).toBeUndefined();
     expect(p.metadata?.christmas).toBe("no");
     expect(p.metadata?.promo_code).toBe("");
