@@ -1,5 +1,7 @@
 # Status
 
+**Promo rename (23 Dec, unattended):** NOT done. The shell was denied, so tsc, lint, vitest and build could not run; no code changed (an early `lib/pricing.ts` edit was reverted). About 60 files need the edit and tests need updating. Plan in `docs/decisions/0036-promo-codes-50ny2027-60ny2027.md`. Re-run from the laptop. Notion sync skipped: no shell checks run and nothing to mirror.
+
 **Next step:** WEB-167 · owner reviews the two hook-first social video samples in `media/social-hooks/renders/`; WEB-165 · owner approves the live deploy at the laptop (before 31 Dec; D-033 done: live coupons have no end date).
 
 **WEB-167 hook-first social samples (21 Dec, unattended, Antigravity):** Rendered two 9:16 (1080×1920, 30 fps, H.264 + AAC) cartoon hook-first samples + 1-frame PNG thumbnails in `media/social-hooks/renders/`: `sampleA-dental-reminder.mp4` (10.0 s, dental no-show hook → SMS reminder + booked confirmation → value prop → end card) and `sampleB-plumber-ai.mp4` (12.0 s, plumber under sink + buzzing phone hook → Ridge Plumbing automated assistant call chat + SMS confirmation → value prop → end card), with custom WAV SFX (tick/tock, ping, buzz, pop, confirm) over low music (`track.mp3`, Sascha Ende CC BY 4.0). Safe zones, WCAG AA contrast (23/23 and 27/27), `ffprobe` and full playback checked. Nothing posted; no site code touched. Typecheck clean, lint 0 errors (3 old warnings), 1,522 tests green. Details in `docs/requests/2026-12-21-2145-hook-first-samples-antigravity.md`.

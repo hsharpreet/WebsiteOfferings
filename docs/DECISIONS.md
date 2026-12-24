@@ -16,6 +16,8 @@ Format (agents copy this exactly):
 
 ## Open
 
+- **2026-12-23 (note only):** Promo rename to `50NY2027` / `60NY2027` was NOT built: the unattended run had no shell for tests or build. Plan in ADR 0036. Re-run it from the laptop.
+
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher
 - Context: Competing AI answering is about US$49 to $79/mo, or C$59 for one Canadian vendor; ours is $2,000 then $450/mo. Research: docs/research/2026-11-30-scan.md.
