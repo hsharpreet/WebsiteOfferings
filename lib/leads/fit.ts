@@ -15,7 +15,8 @@ import type { SiteVerdict } from "@/lib/leads/analyse";
 export const FIT_MIN = 60;
 
 // ── Drop rules (score 0). These are checked on Places data alone where possible. ────────────────
-export const FIT_DROP_MIN_REVIEWS = 40;
+/** Lowered from 40 (WEB-168): the research puts the useful range at roughly 15 to 800 reviews. */
+export const FIT_DROP_MIN_REVIEWS = 15;
 export const FIT_DROP_MIN_RATING = 4.0;
 /** More reviews than this is treated as a chain or a business with its own marketing. */
 export const FIT_DROP_CHAIN_REVIEWS = 800;
@@ -78,6 +79,17 @@ export const KNOWN_BRANDS: readonly RegExp[] = [
   /massage heights/i,
   /massage envy/i,
   /elements massage/i,
+  // Trades chains and franchises (WEB-168 research).
+  /enercare/i,
+  /\batco\b/i,
+  /mr\.?\s*rooter/i,
+  /roto-?\s*rooter/i,
+  /mr\.?\s*electric/i,
+  /aire serv/i,
+  /overhead door/i,
+  /mr\.?\s*appliance/i,
+  /fix auto/i,
+  /canadian tire/i,
 ];
 
 // ── Inputs ───────────────────────────────────────────────────────────────────────────────────────
@@ -109,10 +121,12 @@ export interface FitPlaceInput {
   /** Not scored: Google returns at most 10 photos for every business, so this says nothing (r112b). */
   photoCount?: number | null;
   primaryType?: string | null;
-  /** Review objects from Places; only `publishTime` is read, for the recent-review signal. */
-  reviews?: { publishTime?: string }[] | null;
+  /** Review objects from Places: `publishTime` feeds the recent-review signal, `text` the missed-call signal (ai-likelihood.ts). */
+  reviews?: { publishTime?: string; text?: { text?: string } | string }[] | null;
   /** True when the name matches a known chain brand. */
   knownBrand?: boolean;
+  /** AI-first track (ai-likelihood.ts). These keep a phone-only listing with no website of its own. */
+  aiFirst?: boolean;
 }
 
 /** The website facts, worked out by lib/leads/analyse.ts. */
@@ -200,8 +214,8 @@ function reviewPoints(n: number): number {
 
 /** The drop rules that need only the Places result. A string reason, or null to keep the business. */
 export function placesDrop(p: FitPlaceInput): string | null {
-  if (p.pureServiceAreaBusiness === true) return "No public address (service-area business)";
-  if (!hasStreetNumber(p.address)) return "No street number in the address";
+  // Leads v2 (WEB-168): service-area businesses and listings with no street number are kept. Trades
+  // hide their address, and a phone number is all an AI receptionist call needs (run.ts requires one).
   if (p.businessStatus && p.businessStatus !== "OPERATIONAL") return "Not operational";
   const hours = summarizeOpeningHours(p.openingPeriods ?? null);
   if (!hours || hours.openDays === 0) return "No opening hours listed";
@@ -224,7 +238,7 @@ export function leadFit(p: FitPlaceInput, site?: FitSiteInput, now: Date = new D
   const reviews = p.reviewCount ?? 0;
 
   // A business with no website of its own is worth chasing only if it is already big and has a real storefront.
-  if (site && (site.verdict === "none" || site.verdict === "social_only") && reviews < FIT_NO_WEBSITE_MIN_REVIEWS) {
+  if (!p.aiFirst && site && (site.verdict === "none" || site.verdict === "social_only") && reviews < FIT_NO_WEBSITE_MIN_REVIEWS) {
     return { fit: 0, reasons: [`Dropped: no website and only ${reviews} reviews`] };
   }
 

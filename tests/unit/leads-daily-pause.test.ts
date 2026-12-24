@@ -47,18 +47,18 @@ beforeEach(() => {
 });
 
 describe("leads daily pause flag", () => {
-  it("reads the count from LEADS_DAILY and defaults to 30", () => {
-    expect(leadsDailyCount()).toBe(30);
+  it("reads the count from LEADS_DAILY and defaults to 18", () => {
+    expect(leadsDailyCount()).toBe(18);
     process.env.LEADS_DAILY = "12";
     expect(leadsDailyCount()).toBe(12);
     process.env.LEADS_DAILY = "0";
-    expect(leadsDailyCount()).toBe(30);
+    expect(leadsDailyCount()).toBe(18);
   });
 
   it("is not paused when the database is not configured", async () => {
     mocks.isDbConfigured.mockReturnValue(false);
     const state = await readLeadsDailyPause();
-    expect(state).toMatchObject({ available: false, paused: false, count: 30 });
+    expect(state).toMatchObject({ available: false, paused: false, count: 18 });
     expect(mocks.dbSelect).not.toHaveBeenCalled();
   });
 
@@ -74,7 +74,7 @@ describe("leads daily pause flag", () => {
     expect(state).toEqual({
       available: true,
       paused: true,
-      count: 30,
+      count: 18,
       updatedAt: "2026-11-25T15:00:00.000Z",
       updatedBy: "leads dashboard",
     });
@@ -113,8 +113,8 @@ describe("leads daily count (app_settings.leads_daily_count, r111)", () => {
     expect(clampLeadsCount(0)).toBe(1);
     expect(clampLeadsCount(60)).toBe(50);
     expect(clampLeadsCount(1.5)).toBe(1);
-    expect(clampLeadsCount("abc")).toBe(30);
-    expect(clampLeadsCount(undefined)).toBe(30);
+    expect(clampLeadsCount("abc")).toBe(18);
+    expect(clampLeadsCount(undefined)).toBe(18);
   });
 
   it("reads the stored count and falls back to the default when the row is missing", async () => {
@@ -130,12 +130,12 @@ describe("leads daily count (app_settings.leads_daily_count, r111)", () => {
     });
 
     mocks.dbSelect.mockResolvedValue([]);
-    expect(await readLeadsDailyCount()).toMatchObject({ available: true, count: 30 });
+    expect(await readLeadsDailyCount()).toMatchObject({ available: true, count: 18 });
   });
 
   it("returns unavailable when the database is off", async () => {
     mocks.isDbConfigured.mockReturnValue(false);
-    expect(await readLeadsDailyCount()).toMatchObject({ available: false, count: 30 });
+    expect(await readLeadsDailyCount()).toMatchObject({ available: false, count: 18 });
     expect(mocks.dbSelect).not.toHaveBeenCalled();
   });
 

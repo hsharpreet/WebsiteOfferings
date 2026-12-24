@@ -1,4 +1,4 @@
-import { callBrief, type CallBriefSection } from "@/lib/leads/offer";
+import { AI_FIRST_OPENER, callBrief, type CallBriefSection } from "@/lib/leads/offer";
 import { CHRISTMAS_PREPAID_MONTHS as MONTHS, PROMO_CODES } from "@/lib/pricing";
 
 /**
@@ -17,6 +17,7 @@ function toSection(section: CallBriefSection): PlaybookSection {
   if (section.lines.length) items.push({ lines: section.lines });
   for (const block of section.blocks) items.push({ q: block.label, lines: block.lines });
   if (section.id === "opening") {
+    items.unshift({ q: "AI-first leads (dentists, chiropractors, trades): use this opener", lines: [...AI_FIRST_OPENER, "Say only what the site says. Never say 24/7 or \"never miss a call\"."] });
     items.push({ lines: ["Not a Calgary shop? Say here in Alberta, not here in Calgary."] });
   }
   return { title: section.title, items };

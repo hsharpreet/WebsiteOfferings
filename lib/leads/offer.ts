@@ -203,7 +203,21 @@ export interface CallBriefSection {
   blocks: CallBriefBlock[];
 }
 
+/**
+ * AI-first opener (WEB-168, research 2026-12-23). Site claims only: "during the hours you choose",
+ * the simultaneous-call count from lib/pricing. Never 24/7, never "never miss a call". Online booking comes with the AI receptionist.
+ */
+export const AI_FIRST_OPENER: string[] = [
+  "Hi, is this the owner? I'm Harpreet from Bookfront, calling about a service we offer to local businesses.",
+  "When you're out on a job or with a customer and the phone rings, what happens to that call?",
+  `We set up a Custom AI Receptionist that answers your phone during the hours you choose, takes up to ${AI.simultaneousCalls} calls at once, and books people in.`,
+  "Online booking is included with it, so customers can book on the phone or on your site.",
+  "Would it help if I sent a short sample call?",
+];
+
 export interface CallBriefInput {
+  /** Call track (WEB-168). `ai_first` adds the AI receptionist opener to the Opening part. */
+  track?: "ai_first" | "booking_first";
   name: string;
   city: string;
   verdict: string;
@@ -348,6 +362,7 @@ export function callBrief(input: CallBriefInput): { sections: CallBriefSection[]
     title: "Opening",
     lines: [],
     blocks: [
+      ...(input.track === "ai_first" ? [{ label: "AI receptionist opener (use this first)", lines: AI_FIRST_OPENER }] : []),
       {
         label: "Owner picks up",
         lines: [

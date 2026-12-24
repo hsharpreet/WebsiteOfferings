@@ -10,6 +10,14 @@ Prices come from bookfront.ca/pricing. If you are unsure of anything, say: **"Le
 
 If they are busy: "No problem. When is a better time for a short call?" Write down the time.
 
+### 1b. Opening for AI-first leads (dentists, chiropractors, physio, trades, garages)
+
+The dashboard badge says **AI-first**. Use this opener instead of the one above (WEB-168):
+
+> "Hi, is this the owner? I'm [Your name] from Bookfront, calling about a service we offer to local businesses. When you're out on a job or with a customer and the phone rings, what happens to that call? We set up a Custom AI Receptionist that answers your phone during the hours you choose, takes up to 2 calls at once, and books people in. Online booking is included with it. Would it help if I sent a short sample call?"
+
+Say only what the website says. Never say 24/7 or "never miss a call". Quote only card prices. **Booking-first** leads (barbers, salons, lash, nails, groomers, detailers) use the opening above.
+
 ## 2. Ask these five questions
 
 Listen more than you talk. Write down the answers.

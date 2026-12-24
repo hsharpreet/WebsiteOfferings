@@ -30,6 +30,9 @@ export interface Lead {
     staffNamed?: boolean;
     /** Fit score from lib/leads/fit.ts (0–100; 0 = dropped). Only on rows found after WEB-137. */
     fit?: { value: number; reasons: string[] };
+    /** Leads v2 (WEB-168): call track and 0–100 AI-receptionist likelihood. Older rows have neither; the track is then worked out from the category. */
+    track?: "ai_first" | "booking_first";
+    aiLikelihood?: { value: number; reasons: string[] };
     checkedAt?: string;
     /** The website refused our automatic check, so the yes/no facts are unknown. */
     unchecked?: boolean;

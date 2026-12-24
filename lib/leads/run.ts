@@ -12,6 +12,7 @@ import { LEAD_COLUMNS, type Lead } from "@/lib/leads/types";
 import { judgeSite } from "@/lib/leads/judge";
 import { callScript, leadScores, recommendOffer } from "@/lib/leads/offer";
 import { FIT_MIN, isKnownBrand, leadFit, placesDrop, type FitPlaceInput } from "@/lib/leads/fit";
+import { AI_KEEP_MIN, TRACK_ORDER, aiLikelihood, leadTrack } from "@/lib/leads/ai-likelihood";
 
 // Node gives each address of a website only a quarter of a second before trying the next one. From
 // this server that made working websites look dead ("could not be opened"). Two seconds fixes it.
@@ -69,24 +70,38 @@ export async function assess(listing: Listing, now: Date = new Date()) {
   };
 }
 
-/** Ordered best-first: call-heavy, higher-ticket trades first; often-solo trades last (WEB-137). */
-export const LEAD_TYPES: Record<string, string[]> = {
+/**
+ * AI-first track (WEB-168): phone-driven businesses that fit the Custom AI Receptionist, which
+ * includes online booking. Owner's picks (clinics) first, then the research's trades.
+ */
+export const AI_FIRST_TYPES: Record<string, string[]> = {
   dental: ["dental clinic"],
-  physio: ["physiotherapy clinic"],
   chiro: ["chiropractor"],
+  physio: ["physiotherapy clinic"],
   medspa: ["medical spa"],
-  vet: ["veterinary clinic"],
-  auto: ["auto repair shop", "auto detailing"],
-  salon: ["hair salon", "beauty salon"],
-  barbershop: ["barber shop", "barbershop"],
-  tattoo: ["tattoo shop"],
-  nails: ["nail salon"],
-  spa: ["day spa"],
   massage: ["massage therapist"],
-  lashbrow: ["lash and brow studio"],
-  pets: ["dog groomer"],
-  home: ["cleaning service", "landscaping company"],
+  hvac: ["furnace repair", "hvac company"],
+  plumbing: ["plumber"],
+  electrical: ["electrician"],
+  garagedoor: ["garage door repair"],
+  auto: ["auto repair shop"],
+  appliance: ["appliance repair"],
 };
+
+/** Booking-first track: shops that mostly need a website and online booking. Worked after AI-first. */
+export const BOOKING_FIRST_TYPES: Record<string, string[]> = {
+  barbershop: ["barber shop", "barbershop"],
+  salon: ["hair salon", "beauty salon"],
+  lashbrow: ["lash and brow studio"],
+  nails: ["nail salon"],
+  pets: ["dog groomer"],
+  detailing: ["auto detailing"],
+};
+
+export const LEAD_TYPES: Record<string, string[]> = { ...AI_FIRST_TYPES, ...BOOKING_FIRST_TYPES };
+
+/** About this share of a day's searches go to AI-first types (7 of every 10). */
+const AI_FIRST_SHARE_OF_10 = 7;
 
 /** Parts of town added to a search so one city keeps giving new businesses. */
 const AREAS = ["", "NE", "NW", "SE", "SW", "downtown", "north", "south"];
@@ -112,7 +127,7 @@ interface Place {
   regularOpeningHours?: { periods?: FitPlaceInput["openingPeriods"] };
   photos?: { name?: string }[];
   primaryType?: string;
-  reviews?: { publishTime?: string }[];
+  reviews?: { publishTime?: string; text?: { text?: string } }[];
 }
 
 /** The Places facts the fit model reads, taken from one search result. */
@@ -130,6 +145,7 @@ function toFitPlace(p: Place, category: string): FitPlaceInput {
     primaryType: p.primaryType,
     reviews: p.reviews ?? null,
     knownBrand: isKnownBrand(p.displayName?.text ?? ""),
+    aiFirst: leadTrack(category, p.primaryType) === "ai_first",
   };
 }
 
@@ -221,11 +237,24 @@ export interface RunResult {
 
 /** The searches for a run, rotated by the day so each day starts somewhere new. */
 export function planQueries(city: string, type: string, dayNumber: number): string[] {
-  const types = type === "all" || !LEAD_TYPES[type] ? Object.values(LEAD_TYPES).flat() : LEAD_TYPES[type];
-  const all: string[] = [];
-  for (const area of AREAS) for (const t of types) all.push(`${t} in ${area ? `${area} ` : ""}${city}`);
-  const start = ((dayNumber % all.length) + all.length) % all.length;
-  return [...all.slice(start), ...all.slice(0, start)];
+  const build = (types: string[]) => {
+    const all: string[] = [];
+    for (const area of AREAS) for (const t of types) all.push(`${t} in ${area ? `${area} ` : ""}${city}`);
+    const start = ((dayNumber % all.length) + all.length) % all.length;
+    return [...all.slice(start), ...all.slice(0, start)];
+  };
+  if (type !== "all" && LEAD_TYPES[type]) return build(LEAD_TYPES[type]);
+  // "all": about 70% AI-first searches, 30% booking-first, interleaved so one day covers both tracks.
+  const ai = build(Object.values(AI_FIRST_TYPES).flat());
+  const booking = build(Object.values(BOOKING_FIRST_TYPES).flat());
+  const out: string[] = [];
+  let a = 0, b = 0;
+  for (let i = 0; a < ai.length || b < booking.length; i++) {
+    const wantAi = i % 10 < AI_FIRST_SHARE_OF_10;
+    if ((wantAi && a < ai.length) || b >= booking.length) out.push(ai[a++]);
+    else out.push(booking[b++]);
+  }
+  return out;
 }
 
 export async function findLeads(input: RunInput, now: Date = new Date()): Promise<RunResult> {
@@ -284,6 +313,12 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
       verdict: assessed.site_verdict,
       staffNamed: report.staffNamed === true,
     }, now);
+    // Leads v2 (WEB-168): which track, and how likely they are to buy the AI receptionist.
+    const track = leadTrack(category, place.primaryType);
+    const ai = aiLikelihood(fit, { onlineBooking: report.onlineBooking === true, staffNamed: report.staffNamed === true });
+    // AI-first: keep on the AI score (a trade with few reviews or no site still scores). Booking-first:
+    // keep on the old fit floor, and skip shops that already show an online booking link.
+    const keep = fitResult.fit > 0 && (track === "ai_first" ? ai.value >= AI_KEEP_MIN : fitResult.fit >= FIT_MIN && report.onlineBooking !== true);
     return {
       place_id: place.id,
       name,
@@ -296,21 +331,26 @@ export async function findLeads(input: RunInput, now: Date = new Date()): Promis
       rating,
       review_count: reviews,
       ...assessed,
-      site_report: { ...report, fit: { value: fitResult.fit, reasons: fitResult.reasons } },
+      site_report: { ...report, fit: { value: fitResult.fit, reasons: fitResult.reasons }, track, aiLikelihood: { value: ai.value, reasons: ai.reasons } },
       batch_date: batch,
       __fit: fitResult.fit,
+      __rank: track === "ai_first" ? ai.value : fitResult.fit,
+      __track: TRACK_ORDER[track],
+      __keep: keep,
     };
   });
 
+  // AI-first first, then best score within each track.
   const kept = rows
-    .filter((r) => r.__fit >= FIT_MIN)
-    .sort((a, b) => b.__fit - a.__fit)
+    .filter((r) => r.__keep)
+    .sort((a, b) => a.__track - b.__track || b.__rank - a.__rank)
     .slice(0, count);
 
   let added = 0;
   for (const entry of kept) {
     const row = { ...entry } as Record<string, unknown>;
-    delete row.__fit; // fit is stored inside site_report, not as its own column
+    // Fit, track and AI likelihood are stored inside site_report (no new columns, no migration).
+    delete row.__fit; delete row.__rank; delete row.__track; delete row.__keep;
     try {
       await dbInsertIgnore("call_list", row, "place_id");
       added++;

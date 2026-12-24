@@ -130,8 +130,10 @@ describe("placesDrop", () => {
     expect(placesDrop(base)).toBeNull();
   });
   it("drops each hard rule", () => {
-    expect(placesDrop({ ...base, pureServiceAreaBusiness: true })).toContain("service-area");
-    expect(placesDrop({ ...base, address: "Calgary, AB" })).toContain("street number");
+    // Leads v2 (WEB-168): service-area and no-street-number listings are kept.
+    expect(placesDrop({ ...base, pureServiceAreaBusiness: true })).toBeNull();
+    expect(placesDrop({ ...base, address: "Calgary, AB" })).toBeNull();
+    expect(placesDrop({ ...base, reviewCount: 15 })).toBeNull();
     expect(placesDrop({ ...base, businessStatus: "CLOSED_TEMPORARILY" })).toContain("operational");
     expect(placesDrop({ ...base, openingPeriods: null })).toContain("opening hours");
     expect(placesDrop({ ...base, reviewCount: 12 })).toContain("reviews");

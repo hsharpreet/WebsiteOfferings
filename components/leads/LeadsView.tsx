@@ -26,7 +26,8 @@ import {
   type InfoTextLocale,
   type InfoTextRecipientResult,
 } from "@/lib/leads/text-info";
-import { LEAD_LIST_FILTERS, leadListBucket, matches, sortForFilter, type LeadListBucket, type LeadListFilter } from "@/lib/leads/list-filter";
+import { LEAD_LIST_FILTERS, leadListBucket, matches, matchesTrack, sortCallOrder, sortForFilter, trackOf, type LeadListBucket, type LeadListFilter, type LeadTrackFilter } from "@/lib/leads/list-filter";
+import { TRACK_LABEL } from "@/lib/leads/ai-likelihood";
 import { SEARCH_DEBOUNCE_MS, SEARCH_RESULT_LIMIT, indexLeadsForSearch, searchIndexedLeads } from "@/lib/leads/search";
 import { callBrief, OFFER_LABEL, type CallBriefSection } from "@/lib/leads/offer";
 import { PLAYBOOK } from "@/lib/leads/playbook";
@@ -110,6 +111,7 @@ function openOnce(want: boolean) {
 function CallScriptPanel({ lead }: { lead: Lead }) {
   const report = lead.site_report ?? {};
   const brief = callBrief({
+    track: trackOf(lead),
     name: lead.name,
     city: lead.city,
     verdict: lead.site_verdict,
@@ -685,6 +687,9 @@ function LeadCard({
         </span>
         <span className="leads-head-side">
           <span className="leads-score" title="How good a fit, 0 to 100">{lead.score}</span>
+          <span className="leads-fit" title={report.aiLikelihood ? report.aiLikelihood.reasons.join(", ") : "Call track"}>
+            {TRACK_LABEL[trackOf(lead)]}{report.aiLikelihood ? ` ${report.aiLikelihood.value}` : ""}
+          </span>
           {report.fit && (
             <span className="leads-fit" title={report.fit.reasons.join(", ")}>
               {copy.fit} {report.fit.value}
@@ -861,6 +866,7 @@ export function LeadsView() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showAllSearch, setShowAllSearch] = useState(false);
   const [offer, setOffer] = useState<OfferFilter>("any");
+  const [track, setTrack] = useState<LeadTrackFilter>("any");
   const [find, setFind] = useState({ city: "", type: "all", count: 20 });
   const [finding, setFinding] = useState("");
   // Set when a save removes the card. "" means scroll the list itself (it was the last card).
@@ -904,14 +910,12 @@ export function LeadsView() {
   );
 
   const shown = useMemo(() => {
-    const list = leads.filter((l) => matches(l, filter) && (offer === "any" || l.site_report?.offer === offer));
+    const list = leads.filter((l) => matches(l, filter) && matchesTrack(l, track) && (offer === "any" || l.site_report?.offer === offer));
     const sorted = sortForFilter(list, filter);
-    // The caller works through To call best-first: fit (WEB-137) then the older lead score.
-    if (filter === "to_call" || filter === "all") {
-      return [...sorted].sort((a, b) => (b.site_report?.fit?.value ?? -1) - (a.site_report?.fit?.value ?? -1) || b.score - a.score);
-    }
+    // The caller works through To call AI-first first, then by AI likelihood (or fit, WEB-137), then the older lead score.
+    if (filter === "to_call" || filter === "all") return sortCallOrder(sorted);
     return sorted;
-  }, [leads, filter, offer]);
+  }, [leads, filter, offer, track]);
 
   const visibleSearchResults = showAllSearch ? searchResults : searchResults.slice(0, SEARCH_RESULT_LIMIT);
 
@@ -1032,6 +1036,11 @@ export function LeadsView() {
             ))}
             <select className="intake-input leads-offer-pick" aria-label="What to offer" value={offer} onChange={(e) => setOffer(e.target.value as OfferFilter)}>
               {OFFER_FILTERS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+            <select className="intake-input leads-offer-pick" aria-label="Call track" value={track} onChange={(e) => setTrack(e.target.value as LeadTrackFilter)}>
+              <option value="any">All tracks</option>
+              <option value="ai_first">{TRACK_LABEL.ai_first}</option>
+              <option value="booking_first">{TRACK_LABEL.booking_first}</option>
             </select>
           </div>
 

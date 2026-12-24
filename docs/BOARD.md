@@ -13,7 +13,6 @@ kanban-plugin: basic
 > Waiting on You → Review → Done.
 
 ## Backlog
-- [ ] WEB-168 [idea] Lead targeting v2: AI-receptionist-first categories + likelihood score — spec: docs/research/2026-12-23-lead-targeting-ai-receptionist.md
 - [ ] WEB-166 [media] Replace "Dec 31" with "Jan 31" in print flyers/cards (media/print) and Meta ad images (media/ads/2026-12-meta-lead) before any more are printed or run — spec: docs/requests/2026-12-21-2015-promo-end-jan31.md
 - [ ] WEB-160 [idea] "Already on Jane App" clinic offer: physio, chiro and massage clinics keep Jane for charting and insurer e-claims (Jane ships no website); we build the Custom Website ($400 + $40/mo) with practitioner bios and deep-links into each practitioner's `*.janeapp.com` schedule. Do not change `/pricing` or the home page until this card is Ready — research: docs/research/2026-12-17-scan.md
 - [ ] WEB-161 [idea] Auto detailer / tint / PPF demo + vehicle-size service grouping (Sedan / SUV / Truck prices and durations): Urable (US$70–$120/mo) and OrbisX (US$100/mo + DIY Twilio 10DLC setup) bill in USD and include no brand website. Do not build until this card is Ready — research: docs/research/2026-12-17-scan.md
@@ -74,6 +73,7 @@ kanban-plugin: basic
 
 
 ## Review
+- [ ] WEB-168 Leads v2: AI-first / booking-first tracks + 0–100 `aiLikelihood` score, track filter and badge on /leads, AI-first opener in call guide, daily list default 18 — spec: docs/requests/2026-12-23-2145-leads-v2-build.md — code, tests, tsc and lint on changed files green; `npm run build` not run (blocked this session); no migration, not deployed
 - [ ] WEB-167 [media] Two hook-first social video samples (8–12 s): Sample A dental clinic reminder (10.0 s) + Sample B plumber AI receptionist (12.0 s) in `media/social-hooks/renders/` (plus 1-frame PNG thumbnails) — spec: docs/requests/2026-12-21-2145-hook-first-samples-antigravity.md — rendered (1080×1920, 30 fps, H.264 + AAC, SFX + low music), safe zones/contrast/ffprobe verified and watched start to finish; nothing posted; waiting on owner review
 - [ ] WEB-165 Christmas codes end 31 Jan 2027 (was 31 Dec; same codes, no new discount) — spec: docs/requests/2026-12-21-2015-promo-end-jan31.md — done and tested, not deployed; D-033 answered: live Stripe coupons have no end date (HQ checked 21 Dec); waiting on owner deploy OK
 - [ ] WEB-131 Cloudflare in front of bookfront.ca (free, DNS-only first) — owner makes the account + adds the domain, no nameserver change yet — spec: docs/specs/WEB-130-131-sentry-cloudflare.md **DNS on Cloudflare 2026-12-10** (NS bristol/miguel; A, Zoho MX, TXT, Resend DKIM verified by HQ). **Proxy on 2026-12-16** (orange cloud, `cfdns` certificate issued by HQ; repo `compose.yml` label now matches). — Cloudflare ON 16 Dec (proxied, cert via DNS); compose cfdns change LIVE 16 Dec 22:20

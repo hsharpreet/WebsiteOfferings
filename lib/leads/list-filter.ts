@@ -1,3 +1,4 @@
+import { TRACK_ORDER, leadTrack, type LeadTrack } from "@/lib/leads/ai-likelihood";
 import { type LeadStatus } from "@/lib/leads/types";
 
 /**
@@ -34,6 +35,32 @@ export function leadListBucket(lead: LeadListItem): LeadListBucket {
 export function matches(lead: LeadListItem, filter: LeadListFilter): boolean {
   if (filter === "all") return true;
   return leadListBucket(lead) === filter;
+}
+
+/** Track filter on the To call list (WEB-168). */
+export type LeadTrackFilter = "any" | LeadTrack;
+
+export interface LeadTrackItem {
+  category: string;
+  score?: number;
+  site_report?: { track?: LeadTrack; fit?: { value: number }; aiLikelihood?: { value: number } } | null;
+}
+
+/** The stored track, or one worked out from the category for rows found before leads v2. */
+export function trackOf(lead: LeadTrackItem): LeadTrack {
+  return lead.site_report?.track ?? leadTrack(lead.category);
+}
+
+export function matchesTrack(lead: LeadTrackItem, filter: LeadTrackFilter): boolean {
+  return filter === "any" || trackOf(lead) === filter;
+}
+
+/** Call order: AI-first before booking-first, then the AI likelihood (or the fit score when there is none), then the older lead score. */
+export function sortCallOrder<T extends LeadTrackItem>(list: readonly T[]): T[] {
+  const rank = (l: T) => l.site_report?.aiLikelihood?.value ?? l.site_report?.fit?.value ?? -1;
+  return [...list].sort(
+    (a, b) => TRACK_ORDER[trackOf(a)] - TRACK_ORDER[trackOf(b)] || rank(b) - rank(a) || (b.score ?? 0) - (a.score ?? 0),
+  );
 }
 
 export interface LeadActivityTimes {

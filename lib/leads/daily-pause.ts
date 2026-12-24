@@ -12,6 +12,8 @@ export const LEADS_DAILY_KEY = "leads_daily_paused";
 
 /** app_settings key holding how many businesses one weekday run adds (r111, WEB-136). */
 export const LEADS_DAILY_COUNT_KEY = "leads_daily_count";
+/** Default size of a day's list: about 15–20, what one caller can work in 1–2 hours (WEB-168). */
+export const LEADS_DAILY_DEFAULT = 18;
 export const LEADS_DAILY_COUNT_MIN = 1;
 export const LEADS_DAILY_COUNT_MAX = 50;
 
@@ -36,7 +38,7 @@ interface SettingsRow {
 
 /** Same clamp the cron used before the switch existed. */
 export function leadsDailyCount(): number {
-  return Math.max(1, Math.min(50, Number(process.env.LEADS_DAILY) || 30));
+  return Math.max(1, Math.min(50, Number(process.env.LEADS_DAILY) || LEADS_DAILY_DEFAULT));
 }
 
 /** Clamps a stored count to 1–50; a non-finite value falls back to the env default (30). */
