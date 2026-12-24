@@ -194,6 +194,22 @@ Use Retell's test call first, then the real number. Record pass or fail for each
 
 ---
 
+## Call-back (855 line, WEB-132)
+
+After a quick hang-up on the 855, a separate call-back agent (never the sales agent) rings once.
+Code: `lib/callback/`. Decision: ADR 0037.
+
+- **Who:** `CALLBACK_OPEN=1` rings any caller. Off: only `CALLBACK_DEMO_ALLOW_E164`.
+- **Never:** non-North-American or blocked/anonymous caller ID, toll-free, 900, our own numbers.
+- **When:** the call ended under 15 s (`CALLBACK_MAX_MISSED_MS`), weekdays 9:00 to 21:30, weekends
+  10:00 to 18:00, Alberta clock. Outside those hours it is skipped, not queued.
+- **Limits:** 1 per number and 20 in total per rolling 24 hours.
+- **Master switch:** `CALLBACK_DEMO_ENABLED=1`. Set it to empty to stop all call-backs.
+- **Script check:** the agent should say it is Bookfront's automated assistant, why it is calling,
+  and add anyone who asks not to be called to Retell's do-not-call list (the request honours it).
+
+---
+
 ## Price check 2026-12-23
 
 Prompt/KB figures vs `computeQuote` + `renewalMonthly` in `lib/pricing.ts`, run with node on 2026-12-23 (code accepted that day; 50NY2027 confirmed rejected from 2027-02-01 00:00 Edmonton). "Today" = setup + month 1 (no code, 50NY2027) or setup + 12 months (60NY2027). "Year 2" = renewing the year up front at 30% off. List prices also match the live https://bookfront.ca/pricing and /pricing/details (fetched 2026-12-23).

@@ -5,12 +5,14 @@ import { POST as events } from "@/app/api/retell/events/route";
 import { signRetellBody } from "@/lib/ai-concurrency/logic";
 import { MemoryLedger } from "@/lib/ai-concurrency/memory-ledger";
 import { setLedgerForTests } from "@/lib/ai-concurrency/server";
-import { setCallbackDepsForTests } from "@/lib/callback/handle";
+import { handleCallback, setCallbackDepsForTests } from "@/lib/callback/handle";
 import {
   BOOKFRONT_855,
   decideCallback,
   idempotencyKey,
   insideCallingHours,
+  maxMissedMs,
+  ownNumbers,
   parseAllowList,
   SALES_AGENT_ID,
   type EndedCall,
@@ -47,6 +49,9 @@ function fakeStore() {
       rows.set(row.inbound_call_id, { ...row });
       return true;
     },
+    async recent(since, except) {
+      return [...rows.values()].filter((r) => r.decided_at >= since && r.outcome !== "skipped" && r.inbound_call_id !== except);
+    },
     async finish(id, outcome, outboundId) {
       Object.assign(rows.get(id)!, { outcome, outbound_call_id: outboundId });
     },
@@ -66,7 +71,7 @@ describe("call-back decision", () => {
     ["outbound", decide({ direction: "outbound" }), "not_inbound"],
     ["another line", decide({ toNumber: "+15875550199" }), "wrong_line"],
     ["missing duration", decide({ durationMs: null }), "missing_duration"],
-    ["45 seconds", decide({ durationMs: 45_000 }), "too_long"],
+    ["15 seconds", decide({ durationMs: 15_000 }), "too_long"],
     ["our own return call", decide({ metadata: { callback: "1" } }), "own_return_call"],
     ["from the 855", decide({ fromNumber: BOOKFRONT_855 }), "own_return_call"],
     ["Saturday 6:01 p.m.", decide({}, new Date("2026-12-20T00:01:00Z")), "quiet_hours"],
@@ -77,7 +82,7 @@ describe("call-back decision", () => {
   });
 
   it.each([
-    ["44 seconds", decide({ durationMs: 44_000 })],
+    ["just under 15 seconds", decide({ durationMs: 14_999 })],
     ["Monday 9:00 a.m.", decide({}, new Date("2026-12-14T15:00:00Z"))],
     ["Saturday 10:00 a.m.", decide({}, new Date("2026-12-19T16:00:00Z"))],
   ])("calls: %s", (_name, decision) => {
@@ -364,5 +369,103 @@ describe("migration 0018", () => {
     expect(sql).not.toMatch(/create policy/i);
     expect(sql).toMatch(/revoke all on table callback_attempts from anon/);
     expect(sql).not.toMatch(/grant .* to (anon|authenticated|public)/i);
+  });
+});
+
+describe("open call-back", () => {
+  const open = (from: string, own: string[] = []) =>
+    decideCallback({ enabled: true, open: true, allowList: [], ownNumbers: own, call: call({ fromNumber: from }), now: WEDNESDAY_NOON });
+
+  it("calls any North American caller, and only the list when closed", () => {
+    expect(open(STRANGER)).toEqual({ call: true, to: STRANGER });
+    expect(decide({ fromNumber: STRANGER })).toEqual({ call: false, reason: "not_allowed" });
+  });
+
+  it.each(["800", "833", "844", "855", "866", "877", "888", "900"])("never calls +1 %s", (code) => {
+    expect(open(`+1${code}5550100`)).toEqual({ call: false, reason: "toll_free" });
+  });
+
+  it.each(["", "anonymous", "+17378742833", "+442079460000", "4035550122", "+1403555012", "+10035550122"])(
+    "never calls %j",
+    (from) => {
+      expect(open(from)).toEqual({ call: false, reason: "bad_number" });
+    },
+  );
+
+  it("never calls our own numbers, open or closed", () => {
+    const own = ownNumbers({ VOIPMS_DID: "403-555-0133", TWILIO_FROM_NUMBER: STRANGER, CALLBACK_OWN_NUMBERS: OWNER });
+    for (const n of ["+14035550133", STRANGER, OWNER]) expect(open(n, own)).toEqual({ call: false, reason: "own_number" });
+    expect(ownNumbers({})).toEqual([BOOKFRONT_855]);
+  });
+
+  it("keeps quiet hours", () => {
+    const decision = decideCallback({ enabled: true, open: true, allowList: [], call: call(), now: new Date("2026-12-14T14:59:00Z") });
+    expect(decision).toEqual({ call: false, reason: "quiet_hours" });
+  });
+
+  it("reads the window override", () => {
+    expect(maxMissedMs("20000")).toBe(20_000);
+    for (const v of [undefined, "", "0", "-5", "abc"]) expect(maxMissedMs(v)).toBe(15_000);
+  });
+
+  it("the Retell client follows the same rule", async () => {
+    vi.stubEnv("RETELL_API_KEY", KEY);
+    vi.stubEnv("CALLBACK_OPEN", "1");
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ call_id: "call_out_1" })));
+    const input = { inboundCallId: "c", agent: AGENT, allowList: [] };
+    await expect(placeRetellCall({ ...input, to: STRANGER })).resolves.toBe("call_out_1");
+    await expect(placeRetellCall({ ...input, to: "+18005550100" })).rejects.toThrow("number_not_allowed");
+    vi.stubEnv("CALLBACK_OPEN", "");
+    await expect(placeRetellCall({ ...input, to: STRANGER })).rejects.toThrow("number_not_allowed");
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("call-back limits", () => {
+  const place = vi.fn(async () => "call_out_1");
+  let store: ReturnType<typeof fakeStore>;
+  let now = WEDNESDAY_NOON;
+
+  const ring = (id: string, from: string) =>
+    handleCallback({
+      event: "call_ended",
+      call: { call_id: id, direction: "inbound", to_number: BOOKFRONT_855, from_number: from, duration_ms: 4000 },
+    });
+
+  beforeEach(() => {
+    vi.stubEnv("CALLBACK_DEMO_ENABLED", "1");
+    vi.stubEnv("CALLBACK_OPEN", "1");
+    store = fakeStore();
+    now = WEDNESDAY_NOON;
+    place.mockClear();
+    setCallbackDepsForTests({ store: store.store, agent: AGENT, place, now: () => now });
+  });
+
+  afterEach(() => {
+    setCallbackDepsForTests(null);
+    vi.unstubAllEnvs();
+  });
+
+  it("rings a number once in 24 hours", async () => {
+    await ring("a", STRANGER);
+    now = new Date(WEDNESDAY_NOON.getTime() + 60_000);
+    await ring("b", STRANGER);
+    expect(place).toHaveBeenCalledTimes(1);
+    expect(store.rows.get("b")?.outcome).toBe("skipped");
+    now = new Date(WEDNESDAY_NOON.getTime() + 24 * 60 * 60 * 1000 + 1);
+    await ring("c", STRANGER);
+    expect(place).toHaveBeenCalledTimes(2);
+  });
+
+  it("never rings one number twice when two calls end together", async () => {
+    await Promise.all([ring("a", STRANGER), ring("b", STRANGER)]);
+    expect(place.mock.calls.length).toBeLessThanOrEqual(1);
+  });
+
+  it("stops at 20 call-backs in 24 hours", async () => {
+    for (let i = 0; i < 21; i++) await ring(`call_${i}`, `+140355502${String(i).padStart(2, "0")}`);
+    expect(place).toHaveBeenCalledTimes(20);
+    expect(store.rows.get("call_20")?.outcome).toBe("skipped");
   });
 });

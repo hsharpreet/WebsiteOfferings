@@ -1,4 +1,14 @@
-import { BOOKFRONT_855, callbackEnabled, decideCallback, parseAllowList, parseEndedCall } from "@/lib/callback/logic";
+import {
+  BOOKFRONT_855,
+  callbackEnabled,
+  DAILY_CALL_CAP,
+  decideCallback,
+  LIMIT_WINDOW_MS,
+  maxMissedMs,
+  ownNumbers,
+  parseAllowList,
+  parseEndedCall,
+} from "@/lib/callback/logic";
 import { callbackAgent, placeRetellCall,type CallbackAgent, type PlaceCall } from "@/lib/callback/retell-call";
 import { supabaseAttemptStore, type AttemptStore } from "@/lib/callback/store";
 
@@ -29,7 +39,15 @@ export async function handleCallback(payload: unknown): Promise<void> {
     const { store, agent, place, now } = { ...production, agent: callbackAgent(), ...override };
     const at = now();
     const allowList = parseAllowList(process.env.CALLBACK_DEMO_ALLOW_E164);
-    const decision = decideCallback({ enabled: true, allowList, call, now: at });
+    const decision = decideCallback({
+      enabled: true,
+      allowList,
+      call,
+      now: at,
+      open: callbackEnabled(process.env.CALLBACK_OPEN),
+      ownNumbers: ownNumbers(process.env),
+      maxMs: maxMissedMs(process.env.CALLBACK_MAX_MISSED_MS),
+    });
     const row = {
       inbound_call_id: call.callId,
       from_e164: BOOKFRONT_855,
@@ -37,7 +55,7 @@ export async function handleCallback(payload: unknown): Promise<void> {
       outbound_call_id: null,
     };
     if (!decision.call) {
-      // Only an allow-listed number is ever stored. A quiet-hours skip is kept so a resent
+      // Only a number we would be allowed to ring is ever stored. A quiet-hours skip is kept so a resent
       // event after opening time cannot place the call late.
       if (decision.reason === "quiet_hours") await store.claim({ ...row, to_e164: call.fromNumber, outcome: "skipped" });
       return;
@@ -48,6 +66,12 @@ export async function handleCallback(payload: unknown): Promise<void> {
     }
     // Saved as "error" first: if anything dies before Retell answers, the row does not claim a call.
     if (!(await store.claim({ ...row, to_e164: decision.to, outcome: "error" }))) return;
+    // Limits are read after our own row is saved, so two calls arriving together cannot both pass.
+    const others = await store.recent(new Date(at.getTime() - LIMIT_WINDOW_MS).toISOString(), call.callId);
+    if (others.length >= DAILY_CALL_CAP || others.some((o) => o.to_e164 === decision.to)) {
+      await store.finish(call.callId, "skipped", null);
+      return;
+    }
     const outboundId = await place({ to: decision.to, inboundCallId: call.callId, agent, allowList });
     await store.finish(call.callId, "placed", outboundId);
   } catch (err) {

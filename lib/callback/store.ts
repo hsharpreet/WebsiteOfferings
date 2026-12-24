@@ -1,4 +1,4 @@
-import { dbDelete, dbInsertIgnoreCreated, dbUpdate } from "@/lib/db";
+import { dbDelete, dbInsertIgnoreCreated, dbSelect, dbUpdate } from "@/lib/db";
 
 export type Outcome = "placed" | "skipped" | "error";
 
@@ -15,6 +15,8 @@ export type AttemptStore = {
   /** False when this inbound call already has a row. That is the one-attempt lock. */
   claim(row: AttemptRow): Promise<boolean>;
   finish(inboundCallId: string, outcome: Outcome, outboundCallId: string | null): Promise<void>;
+  /** Other calls placed or being placed since `sinceIso`. Skipped rows do not count. */
+  recent(sinceIso: string, exceptInboundCallId: string): Promise<{ to_e164: string }[]>;
 };
 
 export const KEEP_DAYS = 7;
@@ -34,5 +36,12 @@ export const supabaseAttemptStore: AttemptStore = {
       outcome,
       outbound_call_id: outboundCallId,
     });
+  },
+  recent(sinceIso, exceptInboundCallId) {
+    return dbSelect<{ to_e164: string }>(
+      "callback_attempts",
+      `select=to_e164&decided_at=gte.${encodeURIComponent(sinceIso)}&outcome=neq.skipped` +
+        `&inbound_call_id=neq.${encodeURIComponent(exceptInboundCallId)}&limit=1000`,
+    );
   },
 };

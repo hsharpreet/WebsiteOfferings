@@ -12,3 +12,34 @@
 - `## Result`: files, tests, and the exact env lines HQ should set on live.
 ## How to work
 - Files: Read / Grep / Glob / Edit / Write. Shell: only `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build`, `grep`.
+
+## Result
+Done in code (24 Dec). Not deployed, no server env change, no migration, no Retell call.
+
+**Files:** `lib/callback/{logic,retell-call,handle,store}.ts`, `tests/unit/callback-demo.test.ts`, `.env.example`,
+`docs/retell-bookfront-agent.md`, `docs/decisions/0037-callback-open-to-all-callers.md`, `docs/BOARD.md`, `docs/STATUS.md`.
+
+**Checks:** `npx tsc --noEmit` clean; `npm run lint` 0 errors (4 warnings in `media/`); `npx vitest run` 1,570 pass;
+`npm run build` compiled. Done directly, without subagents or qa-tester ($2 cap).
+
+**Env lines for live** (after the owner's OK and after this code is released):
+```
+CALLBACK_DEMO_ENABLED=1
+CALLBACK_OPEN=1
+```
+Keep the existing `CALLBACK_AGENT_ID`, `CALLBACK_AGENT_VERSION` and `CALLBACK_DEMO_ALLOW_E164`. The window defaults
+to 15 s, so `CALLBACK_MAX_MISSED_MS` is not needed. `CALLBACK_OWN_NUMBERS=` is only for numbers of ours other than
+the 855, `TWILIO_FROM_NUMBER` and `VOIPMS_DID`: add any other Retell or personal lines there. If `compose.yml`
+lists env names one by one, check the three new names are passed through.
+
+**Choices made**
+- "A day" is a rolling 24 hours. Failed attempts count; quiet-hours and limit skips do not.
+- The limits apply with the switch off too, so your own test number rings once per 24 h.
+- Also blocked: 900 numbers and the "RESTRICTED" caller ID.
+- The 15 s is the whole call length; exactly 15.000 s does not ring.
+
+**To look at**
+- Numbers of strangers who qualify are now saved in `callback_attempts` for about 7 days.
+- Caller ID can be faked, and other +1 countries (Caribbean) can cost more per minute. The cap of 20 limits it.
+- Check the call-back agent's script suits a stranger, not just a test by you.
+- CRTC: no legal review; the owner accepted this (ADR 0037).

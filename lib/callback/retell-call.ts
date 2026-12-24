@@ -1,4 +1,4 @@
-import { BOOKFRONT_855, idempotencyKey, SALES_AGENT_ID } from "@/lib/callback/logic";
+import { BOOKFRONT_855, callbackEnabled, idempotencyKey, ownNumbers, refuseNumber, SALES_AGENT_ID } from "@/lib/callback/logic";
 
 export type CallbackAgent = { id: string; version?: number };
 
@@ -25,7 +25,8 @@ export type PlaceCall = (input: {
 export const placeRetellCall: PlaceCall = async ({ to, inboundCallId, agent, allowList }) => {
   const key = process.env.RETELL_API_KEY;
   if (!key) throw new Error("retell_not_configured");
-  if (!allowList.includes(to)) throw new Error("number_not_allowed");
+  const rule = { open: callbackEnabled(process.env.CALLBACK_OPEN), allowList, ownNumbers: ownNumbers(process.env) };
+  if (refuseNumber(to, rule)) throw new Error("number_not_allowed");
   if (!agent.id || agent.id === SALES_AGENT_ID) throw new Error("wrong_agent");
   const res = await fetch("https://api.retellai.com/v2/create-phone-call", {
     method: "POST",
