@@ -59,6 +59,7 @@ kanban-plugin: basic
 
 
 ## In Progress
+- [ ] WEB-169 [media] 10 hook-first short social videos ahead of schedule (5 AI receptionist + 5 online booking & text reminders across HVAC, dental, plumber, salon, electrician, barber, garage door, physio, auto repair, pet groomer) with Canada outro, cover PNGs, captions.md, and contact sheet — spec: docs/requests/2026-12-23-2135-hook-videos-batch10-antigravity.md
 - [ ] WEB-132 Call-back add-on: the AI phones back a missed caller once (Retell + Twilio, about C$0.18/min). First a working demo on Bookfront's own (855) line, owner's phone only (picked A, HQ dashboard 16 Dec); lawyer check of the script before selling (CRTC) — spec: docs/specs/WEB-132-callback-demo.md (research: BookfrontRedesign/docs/research/2026-12-05-squirrels-ai-receptionist-study.md). Steps 2–6 done 16 Dec (code and tests, flag off, not deployed, table not applied). Step 1 (855 check) and the security review done 16 Dec (docs/reports/2026-12-16-web132-security-review.md). Steps 7 and 8 done 16 Dec. Agent id now read from the server's env (committed, not deployed). Next: release it, then (9)–(11) owner present: call-back agent (its id goes into the server's env), flag on, one try, (12) real cents, lawyer before any other number.
 
 
