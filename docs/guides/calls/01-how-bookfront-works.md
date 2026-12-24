@@ -35,10 +35,12 @@ Our best customer is a busy owner who has no real website, or a bad one, and who
 
 Extras are on bookfront.ca/pricing. Two that come up a lot: more texts are $5 per 100, and more AI minutes are $29 per 100.
 
-## The two Christmas codes, in two lines
+## The two New Year codes, in two lines
 
-- **CHRISTMAS50:** 50% off setup and monthly for the first 12 months, **paid monthly, cancel anytime**.
-- **CHRISTMAS60** (legacy **CHRISTMAS** also works): 60% off setup and monthly when the owner pays the year up front.
+The New Year offer ends 31 January 2027, or after the first 100 businesses. The old codes **CHRISTMAS50**, **CHRISTMAS60** and **CHRISTMAS** still work until then, with the same discounts.
+
+- **50NY2027:** 50% off setup and monthly for the first 12 months, **paid monthly, cancel anytime**.
+- **60NY2027:** 60% off setup and monthly when the owner pays the year up front.
 
 Both codes end 31 January 2027, or after the first 100 businesses combined. Prices go up on 1 February 2027. See the call script for the exact words.
 
@@ -59,7 +61,7 @@ The customer has no login. They email hello@bookfront.ca for anything.
 ## Money back
 
 - **First 7 days:** full refund of everything paid, including setup. The only thing we keep is use above 100 AI minutes or 100 texts.
-- **After 7 days:** no contract. They cancel any time. On monthly plans (`CHRISTMAS50` or regular), billing stops at the end of the current month. On a prepaid year (`CHRISTMAS60` / `CHRISTMAS`), we refund the unused time. We keep the setup fee after 7 days.
+- **After 7 days:** no contract. They cancel any time. On monthly plans (`50NY2027` or regular), billing stops at the end of the current month. On a prepaid year (`60NY2027`), we refund the unused time. We keep the setup fee after 7 days.
 
 ## Who to hand to
 

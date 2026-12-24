@@ -13,6 +13,7 @@ kanban-plugin: basic
 > Waiting on You → Review → Done.
 
 ## Backlog
+- [ ] WEB-168 [idea] Lead targeting v2: AI-receptionist-first categories + likelihood score — spec: docs/research/2026-12-23-lead-targeting-ai-receptionist.md
 - [ ] WEB-166 [media] Replace "Dec 31" with "Jan 31" in print flyers/cards (media/print) and Meta ad images (media/ads/2026-12-meta-lead) before any more are printed or run — spec: docs/requests/2026-12-21-2015-promo-end-jan31.md
 - [ ] WEB-160 [idea] "Already on Jane App" clinic offer: physio, chiro and massage clinics keep Jane for charting and insurer e-claims (Jane ships no website); we build the Custom Website ($400 + $40/mo) with practitioner bios and deep-links into each practitioner's `*.janeapp.com` schedule. Do not change `/pricing` or the home page until this card is Ready — research: docs/research/2026-12-17-scan.md
 - [ ] WEB-161 [idea] Auto detailer / tint / PPF demo + vehicle-size service grouping (Sedan / SUV / Truck prices and durations): Urable (US$70–$120/mo) and OrbisX (US$100/mo + DIY Twilio 10DLC setup) bill in USD and include no brand website. Do not build until this card is Ready — research: docs/research/2026-12-17-scan.md

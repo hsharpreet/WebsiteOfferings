@@ -4,7 +4,7 @@ _2026-11-25. Docs only. No ad account was created and no money was spent._
 
 The file to upload is `media/ad-vertical/renders/ad-9x16.mp4` (1080×1920, 22 seconds, "2 calls at once"). Play it once before you upload. The on-screen words must say **2 calls**, not 5 and not 20. The end card says bookfront.ca and "Get your booking site".
 
-Prices in this plan are not typed as ad copy. Dollar amounts stay on [bookfront.ca/pricing](https://bookfront.ca/pricing) and in `lib/pricing.ts`. The code CHRISTMAS runs to 31 December 2026 (WEB-030 still has to turn the code off in software on that date).
+Prices in this plan are not typed as ad copy. Dollar amounts stay on [bookfront.ca/pricing](https://bookfront.ca/pricing) and in `lib/pricing.ts`. The New Year codes 50NY2027 and 60NY2027 run to 31 January 2027, or the first 100 businesses (the software turns them off on that date; the old CHRISTMAS codes stop at the same time).
 
 ## Do this first
 
@@ -14,7 +14,7 @@ Prices in this plan are not typed as ad copy. Dollar amounts stay on [bookfront.
 4. Budget **$20 CAD a day**. Campaign spending limit **$280 CAD**. Run **14 days**, then stop. One ad set. Both captions below sit in that same ad set.
 5. Audience controls: **Calgary** and **Chestermere** only, **English**, **minimum age 25**, age **25–64** set as a limit (not a suggestion). Leave interest exclusions empty. They are gone from the tool.
 6. Placements: **Instagram Reels** and **Facebook Reels** only. Upload the mp4 above. Button: **Learn more**. Link: the home URL in the caption section.
-7. Paste **caption A** (no price, no end date). Add caption B only if you will turn code CHRISTMAS off on 31 December 2026.
+7. Paste **caption A** (no price, no end date). Add caption B only while the New Year offer runs (to 31 January 2027).
 8. Do not edit targeting, the video, or the goal for 7 days. On day 7, use the stop and scale rules below.
 9. Add TikTok only after this test gets a real enquiry inside those rules. YouTube Shorts waits behind TikTok.
 10. Before you pay, read the tax line. In Alberta, GST is 5%. A $280 delivery cap can charge the card a bit more. Keep the card charge under **$300 CAD**.
@@ -143,14 +143,14 @@ Or call (855) 772-2650.
 Music: Sascha Ende (ende.app), CC BY 4.0.
 ```
 
-**Caption B. Optional.** Only while the Christmas codes are active through 31 December 2026. Percentages come from `lib/pricing.ts`. Full prices stay on /pricing.
+**Caption B. Optional.** Only while the New Year codes are active through 31 January 2027. Percentages come from `lib/pricing.ts`. Full prices stay on /pricing.
 
 ```
 Missed another booking while you were with a client?
 
 Bookfront answers the phone for your shop. 2 calls at once. The third call comes to you.
 
-Code CHRISTMAS50: 50% off setup and monthly for 12 months, billed monthly, cancel anytime. Or code CHRISTMAS60: 60% off setup and the monthly fee when you pay 12 months up front. Ends 31 December 2026, or after the first 100 businesses combined. Not on text packs, minute packs, priority build, or the domain. Prices on bookfront.ca/pricing.
+Code 50NY2027: 50% off setup and monthly for 12 months, billed monthly, cancel anytime. Or code 60NY2027: 60% off setup and the monthly fee when you pay 12 months up front. Ends 31 January 2027, or after the first 100 businesses combined. Not on text packs, minute packs, priority build, or the domain. Prices on bookfront.ca/pricing.
 
 Or call (855) 772-2650.
 Music: Sascha Ende (ende.app), CC BY 4.0.

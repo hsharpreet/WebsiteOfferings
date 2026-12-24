@@ -3,6 +3,8 @@
 - Send from: hello@bookfront.ca (Zoho), one email per address, no CC/BCC, spaced out.
 - Address check (DNS, 14 Dec): 21 OK. 2 bounce risk: southwestauto@machanicnet.com, glenmeadowauto@machanicnet.com (machanicnet.com has no mail server; likely mechanicnet.com).
 
+> **Updated 23 Dec 2026 for reuse:** the offer line now uses the New Year offer (code 50NY2027, ends 31 January 2027). The 14 Dec send used the old Christmas wording (code CHRISTMAS50, until December 31); see the log at the end.
+
 ## Subject
 Following up on our call: an AI receptionist for your business
 
@@ -21,7 +23,7 @@ Also available: a website with online booking
 We build your website for you, with online booking if you take appointments.
 See examples: https://bookfront.ca/demos
 
-Christmas offer: code CHRISTMAS50 gives 50% off setup and your first 12 months, until December 31.
+New Year offer: code 50NY2027 gives 50% off setup and your first 12 months, until 31 January 2027.
 Prices: https://bookfront.ca/pricing
 Full refund within 7 days (conditions on that page).
 

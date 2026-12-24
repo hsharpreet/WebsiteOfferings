@@ -14,7 +14,7 @@ phone, what to offer each one, what to say, and where to write down what happene
    **three scores out of 100** with the reason for each (their website today, how likely they are
    to want a new website, how likely they are to want the AI receptionist), what to offer and why,
    **the call script for this business** with the **Prices box** beside it (regular price,
-   Christmas price, what is free, when the card is charged, the price promise), what their
+   New Year price, what is free, when the card is charged, the price promise), what their
    website is like, and things you can mention. A "?" score means we could not read the website.
 4. Tap **Their website** before you dial. The summary is written from the page's words, not its
    pictures, and it can be wrong.

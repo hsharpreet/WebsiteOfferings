@@ -10,7 +10,7 @@ node scripts/media/daily-set.mjs --topic 2 --date 2026-12-05
 
 - **Never type a price.** Use the `{...}` names below. The script fills them from `lib/pricing.ts` and
   stops if it finds a `$` or `%` typed by hand, an unknown name, a post or story headline over 12 words,
-  or a Christmas code on a date after the offer ends.
+  or a New Year code on a date after the offer ends.
 - Names: `{off}` `{monthlyOff}` `{code}` `{codeMonthly}` `{cap}` `{ends}` `{endsFr}` `{webFrom}` `{bookingFrom}`
   `{aiFrom}` `{webMonthly}` `{bookingMonthly}` `{aiMonthly}` `{bookingToday}` `{aiToday}` `{webFromFr}` `{bookingFromFr}` `{aiFromFr}` `{webMonthlyFr}` `{bookingMonthlyFr}`
   `{aiMonthlyFr}` `{webSetup}` `{webSetupPromo}` `{webToday}`
@@ -18,7 +18,7 @@ node scripts/media/daily-set.mjs --topic 2 --date 2026-12-05
 - Screens: `home` `demos` `shop` (Northline demo) `nails` (Velvet Nails demo) `booking` (Northline booking sheet) `ai` `pricing`
 - Say only what is true: the AI line takes `{calls}` calls at once (never "24/7" or "never miss a call" for the AI).
   Online booking and reminders belong to the booking plan, not the website-only plan.
-- The script cannot count sign-ups. If the first `{cap}` places are gone, remove the Christmas lines.
+- The script cannot count sign-ups. If the first `{cap}` places are gone, remove the New Year offer lines.
 
 ## 1. Christmas deal (2026-12-04)
 
@@ -42,10 +42,10 @@ node scripts/media/daily-set.mjs --topic 2 --date 2026-12-05
   "fine": "First {cap} businesses, ends {ends}. Today, setup and 12 months: website {webToday}, with booking {bookingToday}. Then {webMonthly} or {bookingMonthly}/mo. {refundDays}-day full refund, less use over {freeTexts} texts or {freeMinutes} AI minutes.",
   "cta": "Get your booking site",
   "post": { "headline": "{off}% off your new website’s first year", "sub": "Websites from {webFrom}/mo, year paid up front", "pill": "Code {code}", "shot": "shop", "cta": "See the deal" },
-  "story": { "headline": "Christmas deal: {off}% off, first {cap} businesses", "sub": "Online booking sites from {bookingFrom}/mo, year paid up front", "pill": "Code {code}", "shot": "booking", "cta": "Get your booking site" },
-  "captionEn": "Still taking bookings by phone at 9 pm? Christmas deal: {off}% off setup and your first year when you pay 12 months up front, code {code}. Websites from {webFrom}/mo, with online booking from {bookingFrom}/mo. Today, setup included: {webToday} or {bookingToday}; from year two {webMonthly} or {bookingMonthly}/mo. Prefer monthly? {codeMonthly} is {monthlyOff}% off setup and 12 monthly payments, cancel anytime. First {cap} businesses, ends {ends}. {refundDays}-day full refund, less use over {freeTexts} texts or {freeMinutes} AI minutes. bookfront.ca",
+  "story": { "headline": "New Year deal: {off}% off, first {cap} businesses", "sub": "Online booking sites from {bookingFrom}/mo, year paid up front", "pill": "Code {code}", "shot": "booking", "cta": "Get your booking site" },
+  "captionEn": "Still taking bookings by phone at 9 pm? New Year deal: {off}% off setup and your first year when you pay 12 months up front, code {code}. Websites from {webFrom}/mo, with online booking from {bookingFrom}/mo. Today, setup included: {webToday} or {bookingToday}; from year two {webMonthly} or {bookingMonthly}/mo. Prefer monthly? {codeMonthly} is {monthlyOff}% off setup and 12 monthly payments, cancel anytime. First {cap} businesses, ends {ends}. {refundDays}-day full refund, less use over {freeTexts} texts or {freeMinutes} AI minutes. bookfront.ca",
   "captionFr": "Offre de Noël : {off} % de rabais sur l’installation et la première année payée d’avance, code {code}. Pour les {cap} premières entreprises, jusqu’au {endsFr}. bookfront.ca",
-  "hashtags": "#Bookfront #SmallBusiness #Alberta #OnlineBooking #ChristmasDeal"
+  "hashtags": "#Bookfront #SmallBusiness #Alberta #OnlineBooking #NewYearDeal"
 }
 ```
 
@@ -195,7 +195,7 @@ node scripts/media/daily-set.mjs --topic 2 --date 2026-12-05
   "cta": "Try the demos",
   "post": { "headline": "Try a demo site before you decide", "sub": "bookfront.ca/demos", "pill": "Sample businesses", "shot": "demos", "cta": "Try the demos" },
   "story": { "headline": "Could this be your business website?", "sub": "Live demos at bookfront.ca/demos", "pill": "Sample businesses", "shot": "shop", "cta": "Try the demos" },
-  "captionEn": "Curious what your website could look like? Try our demo sites (sample businesses) at bookfront.ca/demos. Christmas deal: {off}% off setup and year one with {code}, 12 months paid up front ({webToday} website, {bookingToday} with booking, then {webMonthly} or {bookingMonthly}/mo), first {cap} businesses, ends {ends}.",
+  "captionEn": "Curious what your website could look like? Try our demo sites (sample businesses) at bookfront.ca/demos. New Year deal: {off}% off setup and year one with {code}, 12 months paid up front ({webToday} website, {bookingToday} with booking, then {webMonthly} or {bookingMonthly}/mo), first {cap} businesses, ends {ends}.",
   "captionFr": "Curieux de voir à quoi pourrait ressembler votre site? Essayez nos démos : bookfront.ca/demos",
   "hashtags": "#Bookfront #WebDesign #SmallBusiness #Alberta"
 }

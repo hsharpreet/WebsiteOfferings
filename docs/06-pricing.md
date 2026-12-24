@@ -1,11 +1,11 @@
 # 6. Pricing and unit economics
 
-> **Current prices (2026-12-02, WEB-114). Source of truth: `lib/pricing.ts`. Do not quote the history below.** Two Christmas codes: **CHRISTMAS50** (50% off setup + monthly for 12 months, paid monthly, cancel anytime) and **CHRISTMAS60** (60% off setup + 12 prepaid months up front; legacy **CHRISTMAS** still works and resolves to CHRISTMAS60).
+> **Current prices (2026-12-02, WEB-114). Source of truth: `lib/pricing.ts`. Do not quote the history below.** Two New Year codes (renamed 23 Dec 2026, ADR 0036): **50NY2027** (50% off setup + monthly for 12 months, paid monthly, cancel anytime) and **60NY2027** (60% off setup + 12 prepaid months up front). The old codes still work quietly until the end date: **CHRISTMAS50** resolves to 50NY2027; **CHRISTMAS60** and **CHRISTMAS** resolve to 60NY2027.
 > Customer-facing prices live on `/pricing` and `/request`. Home shows "Websites from $25/mo, cancel anytime" plus a visible offer block naming both codes. Call sheet: `docs/22-call-cheat-sheet.md`.
 
 ## Quote these (CAD, before GST)
 
-| Plan | Setup | Monthly | CHRISTMAS50 (50% off, paid monthly, 12 mo) | CHRISTMAS60 / CHRISTMAS (60% off, prepaid year) | Year 2, year paid up front (30% off) |
+| Plan | Setup | Monthly | 50NY2027 (50% off, paid monthly, 12 mo) | 60NY2027 (60% off, prepaid year) | Year 2, year paid up front (30% off) |
 |---|---|---|---|---|---|
 | Custom Website | $500 | $50 | **$250 + $25/mo** ($275 today) | **$440 today** | $35/mo |
 | Custom Website + Booking | $1,000 | $130 | **$500 + $65/mo** ($565 today) | **$1,024 today** | $91/mo |
@@ -20,12 +20,12 @@ The Custom AI Receptionist tile is what we quote. Checkout still splits it into 
 - **No listed price:** Premium AI, custom agents, animated design. Say "reach out for custom pricing."
 - **Included on booking plans:** 500 texts a month, plus 300 per extra team member.
 - **Included on the Custom AI Receptionist:** 200 minutes plus 100 bonus (300). 2 calls at once per business. That "2 calls" line is on `/pricing` only. How the cap is enforced, and when to buy more Retell slots: `docs/25-ai-concurrency.md`.
-- **Two Christmas codes** (to 31 Jan 2027, or the first 100 businesses combined — D-024, ADR 0028):
-  - **CHRISTMAS50:** 50% off setup and monthly for the first 12 months, **billed monthly, cancel anytime** (paid today = 50% setup + 50% month 1). Month 13 on: regular monthly, or renew year 2 up front for 30% off.
-  - **CHRISTMAS60** (legacy **CHRISTMAS** still works and resolves to `CHRISTMAS60`): 60% off setup and 12 prepaid months paid up front. Unused prepaid time is refunded if you cancel after 7 days. From year 2, renewing the year up front is 30% off, or pay regular monthly.
+- **Two New Year codes** (New Year offer, to 31 Jan 2027, or the first 100 businesses combined — D-024, ADR 0028):
+  - **50NY2027:** 50% off setup and monthly for the first 12 months, **billed monthly, cancel anytime** (paid today = 50% setup + 50% month 1). Month 13 on: regular monthly, or renew year 2 up front for 30% off.
+  - **60NY2027** (old **CHRISTMAS60** and **CHRISTMAS** still work and resolve to `60NY2027`): 60% off setup and 12 prepaid months paid up front. Unused prepaid time is refunded if you cancel after 7 days. From year 2, renewing the year up front is 30% off, or pay regular monthly.
   - Both codes include the +100 bonus AI call minutes/mo (300 total). Neither code applies to text packs, minute packs, priority build ($249), or managed `.ca` domains ($5/mo). No price lock. Launch prices end January 31; prices go up on February 1, 2027 (D-012, D-013; extended 2026-12-21).
 - **Monthly edits (D-014):** Custom Website ($50/mo) includes 1 small edit a month (text, hours, prices, photo swap, up to ~15 min; does not roll over; larger/extra changes $25). Custom Website + Booking keeps two change requests a month.
-- **Refund:** full refund within 7 days, setup included, less any use over 100 AI minutes or 100 texts. After 7 days, cancel anytime: on monthly plans (`CHRISTMAS50` or no code) billing stops at the end of the current month with nothing prepaid to refund; on prepaid-year plans (`CHRISTMAS60` / `CHRISTMAS`) we charge up to the cancel day and refund the unused prepaid time. Setup is kept after 7 days. The per-minute and per-text deduction rates stay in `CANCEL` in `lib/pricing.ts` and are not printed on the site.
+- **Refund:** full refund within 7 days, setup included, less any use over 100 AI minutes or 100 texts. After 7 days, cancel anytime: on monthly plans (`50NY2027` or no code) billing stops at the end of the current month with nothing prepaid to refund; on prepaid-year plans (`60NY2027`) we charge up to the cancel day and refund the unused prepaid time. Setup is kept after 7 days. The per-minute and per-text deduction rates stay in `CANCEL` in `lib/pricing.ts` and are not printed on the site.
 - **Contact phone** on Contact us: 403-713-1007. The answering line is (855) 772-2650.
 
 ## History (do not quote)

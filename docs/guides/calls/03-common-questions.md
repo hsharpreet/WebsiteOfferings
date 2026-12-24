@@ -10,10 +10,11 @@ Short answers you can say out loud. For anything not listed here, or anything yo
 "Booking apps are usually only a booking page. We build you a website of your own, and online booking is part of it. There is no contract, and you get a full refund in the first 7 days." Do not compare to a named app or its prices.
 
 **2. "Is there a cheaper way to start?"**
-"Our Custom Website is $500 to set up, then $50 a month. With code **CHRISTMAS50** it's half off monthly — $250 setup and $25 a month ($275 today), cancel anytime. Or with **CHRISTMAS60** it's 60% off for the year up front — $440 today."
+"Our Custom Website is $500 to set up, then $50 a month. With code **50NY2027** it's half off monthly — $250 setup and $25 a month ($275 today), cancel anytime. Or with **60NY2027** it's 60% off for the year up front — $440 today."
 
-**3. "What is the Christmas offer?"**
-"Two codes: **CHRISTMAS50** is 50% off setup and monthly for 12 months, paid monthly, cancel anytime. **CHRISTMAS60** (or the old code **CHRISTMAS**) is 60% off when you pay the setup and the year up front. Both end 31 January 2027, or after the first 100 businesses combined."
+**3. "What is the New Year offer?"**
+"Two codes: **50NY2027** is 50% off setup and monthly for 12 months, paid monthly, cancel anytime. **60NY2027** is 60% off when you pay the setup and the year up front. Both end 31 January 2027, or after the first 100 businesses combined."
+(Old codes CHRISTMAS50, CHRISTMAS60 and CHRISTMAS still work until then, with the same discounts. Only say it if they ask about an old code.)
 
 **4. "What happens after the first year?"**
 "In year 2 you can renew the year up front for 30% off, or pay the regular monthly price. No contract. You can cancel any time."
@@ -30,7 +31,7 @@ Short answers you can say out loud. For anything not listed here, or anything yo
 "Great. How is it working for you? If it is old, or clients can't book on it, we can build you a new one." For anything about moving or keeping their current site: "Let me check with Harpreet and call you back."
 
 **7b. "I already have a website. Can I just get booking?"**
-"Yes. That is our Booking only plan: $500 to set up and $80 a month. It includes one staff member and 500 texts a month. You get a booking link or an embed for your own site, and we set it all up. With **CHRISTMAS50** it is $250 setup and $40 a month ($290 today, cancel anytime). With **CHRISTMAS60** it is $584 today for the setup and the first year." Say it only when they ask; it is not on the website.
+"Yes. That is our Booking only plan: $500 to set up and $80 a month. It includes one staff member and 500 texts a month. You get a booking link or an embed for your own site, and we set it all up. With **50NY2027** it is $250 setup and $40 a month ($290 today, cancel anytime). With **60NY2027** it is $584 today for the setup and the first year." Say it only when they ask; it is not on the website.
 
 ## The AI receptionist
 
@@ -65,7 +66,7 @@ Short answers you can say out loud. For anything not listed here, or anything yo
 ## Contracts, cancelling and timing
 
 **16. "Is there a contract? Can I cancel?"**
-"No contract, no minimum term. In the first 7 days you get a full refund, setup included (less any use over 100 AI minutes or 100 texts). After 7 days you can cancel any time: on monthly billing (`CHRISTMAS50` or regular) billing stops at the end of the current month; on a prepaid year (`CHRISTMAS60` / `CHRISTMAS`) we refund the unused prepaid time. We keep the setup fee after 7 days."
+"No contract, no minimum term. In the first 7 days you get a full refund, setup included (less any use over 100 AI minutes or 100 texts). After 7 days you can cancel any time: on monthly billing (`50NY2027` or regular) billing stops at the end of the current month; on a prepaid year (`60NY2027`) we refund the unused prepaid time. We keep the setup fee after 7 days."
 
 **17. "How long until my site is live?"**
 "Usually 5 to 10 business days once we have your services, team and hours. Texting and the AI phone line can take up to about 4 weeks, because the phone companies must approve your business. We do the paperwork."

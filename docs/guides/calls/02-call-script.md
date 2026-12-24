@@ -37,11 +37,11 @@ Say the plan in simple words:
 
 Say "Custom AI Receptionist", not just "AI receptionist".
 
-## 4. The two Christmas codes (say it plainly)
+## 4. The two New Year codes (say it plainly)
 
-> "We have two Christmas codes right now. **CHRISTMAS50** gives you 50% off setup and monthly for 12 months, paid monthly, cancel anytime. Or **CHRISTMAS60** gives you 60% off when you pay the setup and the year up front."
+> "We have two New Year codes right now. **50NY2027** gives you 50% off setup and monthly for 12 months, paid monthly, cancel anytime. Or **60NY2027** gives you 60% off when you pay the setup and the year up front."
 
-(If someone already saw the old code **CHRISTMAS**, it still works and gives the same 60% off prepaid year as **CHRISTMAS60**.)
+(If someone already saw an old code, it still works until 31 January 2027: **CHRISTMAS50** gives the same as **50NY2027**, and **CHRISTMAS60** or **CHRISTMAS** give the same as **60NY2027**.)
 
 If they ask for more, you can add:
 
@@ -54,13 +54,13 @@ If they ask for more, you can add:
 
 Without a code: "You pay the regular setup and the first month today, then monthly."
 
-**Quick prices with CHRISTMAS50 (50% off, paid monthly for 12 months, cancel anytime; taxes extra):**
+**Quick prices with 50NY2027 (50% off, paid monthly for 12 months, cancel anytime; taxes extra):**
 
 - Custom Website: $250 setup + $25/mo ($275 today)
 - Custom Website + Booking: $500 setup + $65/mo ($565 today)
 - Custom AI Receptionist: $1,000 setup + $225/mo ($1,225 today)
 
-**Quick prices with CHRISTMAS60 / CHRISTMAS (60% off, setup + 12 months paid up front; taxes extra):**
+**Quick prices with 60NY2027 (60% off, setup + 12 months paid up front; taxes extra):**
 
 - Custom Website: $440 today
 - Custom Website + Booking: $1,024 today
@@ -87,4 +87,4 @@ If they say no: "No problem at all, thanks for listening. If you change your min
 
 ## After the call
 
-Send the follow-up: the website address, and the Christmas end date if they showed interest.
+Send the follow-up: the website address, and the New Year offer end date if they showed interest.

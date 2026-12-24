@@ -51,7 +51,7 @@ Alberta time. Morning is the feed picture. Afternoon is the story, except Monday
 | --- | --- | --- |
 | Mon | Day 01 feed. "Missed call. Lost client." | The Ryan Reel, once, if it is not already on the Page and on Instagram. After that, the Day 01 story. |
 | Tue | Day 02 feed. "Booked in 60 seconds." | Day 02 story |
-| Wed | Day 03 feed. The Christmas offer. Read the prices against bookfront.ca/pricing before you paste. | Day 03 story |
+| Wed | Day 03 feed. The New Year offer. Read the prices against bookfront.ca/pricing before you paste. | Day 03 story |
 | Thu | Day 04 feed. "Put booking on your mirror." | Day 04 story |
 | Fri | Day 05 feed. Old link vs modern booking. | Day 05 story |
 | Sat | Day 06 feed. Text reminders. | Day 06 story |
