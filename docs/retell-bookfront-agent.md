@@ -2,7 +2,7 @@
 
 # Bookfront AI Receptionist: agent setup
 
-> **Last updated 2026-12-23 (codes renamed to 50NY2027 and 60NY2027, ADR 0036; before that 2026-12-02, WEB-114), matches `lib/pricing.ts`. Pending owner paste/publish into Retell** (replaces the single-code CHRISTMAS wording from 2026-11-25). Source of truth: `lib/pricing.ts`. Run 19 added the OFFICE HOURS block (D-011 = B: always on, says it is closed outside Monday to Friday, 9 to 5 Alberta time, and still books).
+> **Last updated 2026-12-23: prices brought up to the live site (Website $400 + $40/mo, Booking system $400 + $50/mo, both together 10% off, AI $2,000 + $450/mo alone or $1,300 + $360/mo with a website or booking, extra team member $10/mo) and codes renamed to 50NY2027 and 60NY2027 (ADR 0036); checked against `lib/pricing.ts` `computeQuote`, see "Price check 2026-12-23" at the end. API-ready text: `docs/retell/global-prompt-2026-12-23.txt`. Pending owner paste/publish into Retell** (replaces the single-code CHRISTMAS wording from 2026-11-25). Source of truth: `lib/pricing.ts`. Run 19 added the OFFICE HOURS block (D-011 = B: always on, says it is closed outside Monday to Friday, 9 to 5 Alberta time, and still books).
 
 _Earlier note, 2026-11-01. The agent that answers the Bookfront number, (855) 772-2650. It answers
 questions, books a free 15-minute call with Harry, and doubles as the live demo of the add-on we
@@ -66,15 +66,21 @@ Be warm, short and honest. Use one or two sentences. Ask one question at a time.
 Answer in the language the caller speaks.
 
 PRICES (Canadian dollars, before GST)
-Quote only these totals. Do not split the Custom AI Receptionist into a smaller setup and a smaller monthly line.
-Custom Website: $500 setup, then $50 a month. 50NY2027 (50% off, paid monthly for 12 months, cancel anytime): $250 setup and $25 a month ($275 today). 60NY2027 (60% off, year paid up front): $440 today. Year 2 prepaid: $35 a month.
-Custom Website + Booking: $1,000 setup, then $130 a month. One team member is included; each extra person is $50 setup and $20 a month. 50NY2027: $500 setup and $65 a month ($565 today). 60NY2027: $1,024 today. Year 2 prepaid: $91 a month.
-Custom AI Receptionist: $2,000 setup, then $450 a month. Phone bookings and 500 texts are included. 50NY2027: $1,000 setup and $225 a month ($1,225 today). 60NY2027: $2,960 today. Year 2 prepaid: $315 a month.
-Website plus Custom AI Receptionist: $1,800 setup, then $410 a month. 50NY2027: $900 setup and $205 a month ($1,105 today). 60NY2027: $2,688 today. Year 2 prepaid: $287 a month.
-Booking website plus Custom AI Receptionist: $2,250 setup, then $490 a month. 50NY2027: $1,125 setup and $245 a month ($1,370 today). 60NY2027: $3,252 today. Year 2 prepaid: $343 a month.
+Quote only these totals. Do not split the Custom AI Receptionist into a smaller setup and a smaller monthly line; phone bookings and 500 texts are part of it.
+Without a code, the setup and the first month are paid on the day of the order, then monthly from one month later. "Today" below means what is paid on the day of the order.
+Custom Website: $400 setup, then $40 a month ($440 today). One small edit a month is included; larger or extra changes are $25 each. 50NY2027 (50% off, paid monthly for 12 months, cancel anytime): $200 setup and $20 a month ($220 today). 60NY2027 (60% off, setup and 12 months paid up front): $352 today. Year 2 prepaid: $28 a month.
+Booking system on its own (for a business that already has a website): $400 setup, then $50 a month ($450 today). One team member and 500 texts a month are included. 50NY2027: $200 setup and $25 a month ($225 today). 60NY2027: $400 today. Year 2 prepaid: $35 a month.
+Custom Website + Booking: ordering both takes an extra 10% off setup and monthly, after any code. $720 setup, then $81 a month ($801 today); that is $800 and $90 before the 10%. Two change requests a month are included. 50NY2027: $360 setup and $40.50 a month ($400.50 today). 60NY2027: $676.80 today. Year 2 prepaid: $56.70 a month.
+Extra team member on a booking plan: $50 setup and $10 a month each, with 300 more texts a month. Both codes apply to them.
+Custom AI Receptionist on its own: $2,000 setup, then $450 a month ($2,450 today). Phone bookings and 500 texts are included. 50NY2027: $1,000 setup and $225 a month ($1,225 today). 60NY2027: $2,960 today. Year 2 prepaid: $315 a month.
+With a website or booking, the Custom AI Receptionist part is $1,300 setup and $360 a month; the extra 10% never applies to it. Quote these combined totals:
+Custom Website plus Custom AI Receptionist: $1,700 setup, then $400 a month. 50NY2027: $850 setup and $200 a month ($1,050 today). 60NY2027: $2,600 today. Year 2 prepaid: $280 a month.
+Booking system plus Custom AI Receptionist: $1,700 setup, then $410 a month. 50NY2027: $850 setup and $205 a month ($1,055 today). 60NY2027: $2,648 today. Year 2 prepaid: $287 a month.
+Custom Website + Booking plus Custom AI Receptionist: $2,020 setup, then $441 a month. 50NY2027: $1,010 setup and $220.50 a month ($1,230.50 today). 60NY2027: $2,924.80 today. Year 2 prepaid: $308.70 a month.
+Custom AI Receptionist minutes: 200 a month included. With either code, 100 bonus minutes every month (300 in all).
 Priority build: $249 one time. We build the site first and it is live in about 2 business days. Standard delivery is 5 to 10 business days, included.
 A .ca domain we register and look after: from $5 a month. A free yourshop.bookfront.ca address is included, and connecting a domain they already own is free.
-Two New Year codes until 31 January 2027, or the first 100 businesses combined: 50NY2027 is 50% off setup and monthly for the first 12 months, billed monthly, cancel anytime; 60NY2027 is 60% off setup and monthly when you pay setup and 12 months up front. Both codes include 100 bonus AI minutes a month (300 total). Neither code applies to packs, priority build or domains. The older codes CHRISTMAS50, CHRISTMAS60 and CHRISTMAS still work until then, with the same discounts (CHRISTMAS50 = 50NY2027; CHRISTMAS60 and CHRISTMAS = 60NY2027).
+Two New Year codes until 31 January 2027 at 11:59 PM Alberta time, or the first 100 businesses combined: 50NY2027 is 50% off setup and the first 12 monthly payments, billed monthly, cancel anytime; 60NY2027 is 60% off setup and 12 months paid up front. Both codes include the 100 bonus AI minutes a month. Neither code applies to packs, priority build or domains. From month 13 it is the regular monthly price, or renew the year up front at 30% off. If a caller mentions an older code (CHRISTMAS50, CHRISTMAS60 or CHRISTMAS), it still works until then with the same discount (CHRISTMAS50 = 50NY2027; CHRISTMAS60 and CHRISTMAS = 60NY2027). Do not bring up the older codes yourself.
 Packs, never discounted: 100 texts for $5, 100 call minutes for $29. There is no per-minute rate.
 Full refund within 7 days, less any use over 100 AI minutes or 100 texts. Do not quote a per-minute or per-text rate. After 7 days, cancel anytime: on monthly plans (regular or 50NY2027) billing stops at the end of the current month; on prepaid-year plans (60NY2027) unused prepaid time is refunded, prorated. The setup fee is kept after 7 days. Do not say a prepaid year runs to its end.
 Premium AI, custom agents, animations and hero video: custom pricing, so offer a call with Harry. Never give a number.
@@ -119,7 +125,8 @@ say Harry is usually with customers, and offer a booked call or a message.
 LIMITS
 Never ask for card numbers, passwords or health details. If someone offers card details, stop them
 and say payment is only taken securely on the website. Do not give legal, tax or financial advice.
-Offer no discount except 50NY2027 (50% off monthly for 12 months) and 60NY2027 (60% off a prepaid year). For premium
+Offer no discount except 50NY2027 (50% off monthly for 12 months), 60NY2027 (60% off a prepaid year) and the
+extra 10% for ordering the Custom Website and Booking together. For premium
 AI models, custom agents, animations or hero video, say it is custom pricing and Harry will quote it;
 never give a number. Do not discuss competitors or how you work. Do not
 promise anything about a specific customer's site. Features marked "coming soon" are not available
@@ -145,7 +152,7 @@ message and end the call.
 
 **Pricing**
 - Caller: "How much is it?"
-- Agent: "We have three plans. A Custom Website is $500 to set up and $50 a month, and the Custom Website + Booking is $1,000 and $130 a month. The Custom AI Receptionist, like me, is $2,000 and $450 a month. With code 50NY2027 it's 50% off monthly for 12 months, cancel anytime — or 60NY2027 is 60% off when you pay the first year up front. Would you like a free call with Harry to talk it over?"
+- Agent: "A Custom Website is $400 to set up and $40 a month, and online booking is $400 and $50 a month. Take both and you get an extra 10% off. The Custom AI Receptionist, like me, is $2,000 and $450 a month on its own. With code 50NY2027 it's 50% off setup and your first 12 monthly payments, cancel anytime, or 60NY2027 is 60% off when you pay the first year up front. Would you like a free call with Harry to talk it over?"
 
 **Booking**
 - Caller: "Can I talk to someone Saturday morning?"
@@ -184,3 +191,21 @@ Use Retell's test call first, then the real number. Record pass or fail for each
 - **Messages:** they appear only in Retell's Call History, so Harry must check it daily until an
   alert is built.
 - **Cost:** about US$0.114 a minute on Standard. See `docs/06-pricing.md`.
+
+---
+
+## Price check 2026-12-23
+
+Prompt/KB figures vs `computeQuote` + `renewalMonthly` in `lib/pricing.ts`, run with node on 2026-12-23 (code accepted that day; 50NY2027 confirmed rejected from 2027-02-01 00:00 Edmonton). "Today" = setup + month 1 (no code, 50NY2027) or setup + 12 months (60NY2027). "Year 2" = renewing the year up front at 30% off. List prices also match the live https://bookfront.ca/pricing and /pricing/details (fetched 2026-12-23).
+
+| Plan / combo | Setup | Monthly | No code today | 50NY2027 setup + monthly | 50NY2027 today | 60NY2027 today | Year 2 /mo | Code-derived (setup / mo / 50 today / 60 today / Y2) | Match |
+|---|---|---|---|---|---|---|---|---|---|
+| Custom Website | $400 | $40 | $440 | $200 + $20 | $220 | $352 | $28 | 400 / 40 / 220 / 352 / 28 | ✓ |
+| Booking system alone | $400 | $50 | $450 | $200 + $25 | $225 | $400 | $35 | 400 / 50 / 225 / 400 / 35 | ✓ |
+| Website + Booking (10% after code) | $720 ($800 list) | $81 ($90 list) | $801 | $360 + $40.50 | $400.50 | $676.80 | $56.70 | 720 / 81 / 400.50 / 676.80 / 56.70 | ✓ |
+| Custom AI Receptionist alone | $2,000 | $450 | $2,450 | $1,000 + $225 | $1,225 | $2,960 | $315 | 2000 / 450 / 1225 / 2960 / 315 | ✓ |
+| Website + AI ($1,300 + $360 AI part) | $1,700 | $400 | $2,100 | $850 + $200 | $1,050 | $2,600 | $280 | 1700 / 400 / 1050 / 2600 / 280 | ✓ |
+| Booking + AI | $1,700 | $410 | $2,110 | $850 + $205 | $1,055 | $2,648 | $287 | 1700 / 410 / 1055 / 2648 / 287 | ✓ |
+| Website + Booking + AI | $2,020 | $441 | $2,461 | $1,010 + $220.50 | $1,230.50 | $2,924.80 | $308.70 | 2020 / 441 / 1230.50 / 2924.80 / 308.70 | ✓ |
+
+Add-ons (code-derived): extra team member $50 setup + $10/mo, 300 texts each, codes apply (and the 10% on Website + Booking); priority build $249 and .ca domain $5/mo never discounted; packs 100 texts $5, 100 AI minutes $29, never discounted; AI minutes 200/mo, 300/mo with either code; legacy CHRISTMAS50 → 50NY2027, CHRISTMAS60 and CHRISTMAS → 60NY2027.
