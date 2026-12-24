@@ -10,3 +10,8 @@
 5. Ranked recommendation (top 3).
 ## Output
 docs/research/2026-12-23-local-flyers.md + `## Result` with a 6-line summary. No orders, no sign-ups.
+
+## Result
+- Wrote `docs/research/2026-12-23-local-flyers.md` (print prices, Canada Post, Calgary walkers, chambers, BNI, response rates, 30-day plan, top 3). Also one line in `docs/research/README.md`, WEB-172 on the Done list, and a status note.
+- Checked by opening the price and rule pages on 24 Dec 2026. No code, so lint and tests were not re-run. Nothing ordered, printed, or signed up for.
+- Left: owner reads the plan. Do not print until WEB-166 puts `50NY2027` on the art. Confirm BNI's live fee before anyone pays (two pages on their site disagree). Confirm the company is on the National DNCL register before a calling push.
