@@ -10,3 +10,11 @@
 docs/research/2026-12-24-new-number-migration.md + `## Result` with a 6-line summary. No purchases, no code or config changes.
 ## How to work
 - Files: Read / Grep / Glob / Edit / Write. Web search OK.
+
+## Result
+- **Recommendation & pre-check:** Pick **`587-885-3001`** first (**`587-885-3003`** backup; both Calgary `ISP Telecom Inc.`, zero web/directory hits today) after running VoIP.ms availability + Twilio Lookup `caller_name` + Truecaller/Nomorobo/Canada411 checks and 3 live mobile test calls before touching any public setting.
+- **Setup & Retell/SMS rules:** Order on VoIP.ms Pay-Per-Minute (`vancouver1.voip.ms`, `Sales Devices` Ring Group + Voicemail), enable SMS + `/api/sms/voipms` URL Callback, set softphone SIP Display Name `BOOKFRONT` on Canada Premium route + register on Free Caller Registry/Hiya/Truecaller, and import `+15878853001` to Retell via a dedicated `_retell` SIP sub-account for outbound voice (SIP is voice-only; SMS stays on our VoIP.ms REST API via `VOIPMS_DID`).
+- **Costs & 60-day overlap (Dec 2026, 1 USD = 1.4377 CAD):** US$0 setup, US$0.85/mo (C$1.22/mo) DID, US$0.009/min voice, US$0.0075/SMS, $0 Retell SIP import; keep `403-713-1007` forwarding on the same VoIP.ms Ring Group + SMS inbox (+ `CALLBACK_OWN_NUMBERS=+14037131007`) for ≥60 days (~C$2.44 total, CRTC callback rule) and release only after all 27 checklist items are ticked.
+- **What changed (files):** `docs/research/2026-12-24-new-number-migration.md` (new), `docs/research/README.md`, `docs/BOARD.md` (`WEB-170` done, `WEB-171` in Backlog), `docs/STATUS.md`, and this request file (no purchases, no code or server config changes).
+- **How checked:** Full repo audit (`git grep` across code, JSON-LD, emails, SMS, Retell docs, `outro-ca` videos, print flyers, tests), Dec 2026 vendor/CNAC/BoC rate verification, plus `npx tsc --noEmit`, `npm run lint`, and `npm test` green.
+- **What's left:** Owner reviews `docs/research/2026-12-24-new-number-migration.md`, runs the 5-min lookup + orders & ring-tests `587-885-3001` (or `3003`), then moves `WEB-171` to Ready for the atomic code, `outro-ca` video, and flyer swap.
