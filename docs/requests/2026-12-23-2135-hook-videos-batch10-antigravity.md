@@ -40,3 +40,9 @@ Checked: `hyperframes check` on 01 (contrast 40/40, layout clean). `ffprobe` 12.
 | 10-pet-groomer-booking.mp4 | 11.0 s | Soap on the doodle and clients trying to book? |
 
 Left: owner watches with sound and says which to queue. Outro still shows 403-713-1007 (the live number). `npx tsc --noEmit` clean, `npm run lint` 0 errors (4 old warnings in `media/`), `npm test` 1,570 passed. Notion sync skipped: Notion tools were not available.
+
+## HQ review (24 Dec 16:00 MT): RETURN for v2
+- Composition is off-centre: the scene card and headline sit left of centre (card spans about x 135–812 of 1080), and the lower ~40% of every frame is empty dark space. Fill the 9:16 frame: centre everything, scale the scene up to about 900 px wide, put the headline larger (about 1.4× the current size) and a clear caption zone in the lower third.
+- Headline vs body sizes are too close (flat type hierarchy, flagged on all 10).
+- Otherwise good: hooks, claims, outro, lengths, music credit. Re-render all 10 with the same scripts. Don't add to the queue.
+- Engine: Claude, using only the day-1 leftover share after 9 PM MT (owner's rule, 24 Dec).
