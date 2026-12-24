@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALL_PROMO_WORDS,
   INTERNAL_PLANS,
   PLAN_NAMES,
   publicInternalPlanKeys,
@@ -103,6 +104,54 @@ describe("isChristmasCode and two Christmas codes (WEB-114 / D-024)", () => {
   it("rejects anything else", () => {
     expect(isChristmasCode("", DURING)).toBe(false);
     expect(isChristmasCode("XMAS", DURING)).toBe(false);
+  });
+});
+
+describe("renamed promo codes 50NY2027 / 60NY2027 and hidden legacy aliases (ADR 0036)", () => {
+  const lastSecond = edmonton("2027-01-31T23:59:59");
+  const feb1 = edmonton("2027-02-01T00:00:00");
+
+  it("has the canonical words", () => {
+    expect(PROMO_CODES.monthly).toBe("50NY2027");
+    expect(PROMO_CODES.prepaid).toBe("60NY2027");
+  });
+  it("accepts the new codes in any case and with surrounding spaces", () => {
+    for (const w of ["50NY2027", "50ny2027", "  50Ny2027 ", "60NY2027", "60ny2027", "  60nY2027  "]) {
+      expect(isChristmasCode(w, DURING), w).toBe(true);
+    }
+    expect(resolvePromoCode(" 50ny2027 ", DURING)).toEqual(PROMO_OFFERS[PROMO_CODES.monthly]);
+    expect(resolvePromoCode(" 60ny2027 ", DURING)).toEqual(PROMO_OFFERS[PROMO_CODES.prepaid]);
+  });
+  it("maps legacy CHRISTMAS50 to the 50% monthly offer, and CHRISTMAS60 / CHRISTMAS to the 60% prepaid offer", () => {
+    expect(matchPromoCodeWord("CHRISTMAS50")).toEqual(PROMO_OFFERS[PROMO_CODES.monthly]);
+    expect(matchPromoCodeWord("christmas50")?.kind).toBe("monthly_50");
+    expect(matchPromoCodeWord(" CHRISTMAS60 ")).toEqual(PROMO_OFFERS[PROMO_CODES.prepaid]);
+    expect(matchPromoCodeWord("Christmas")).toEqual(PROMO_OFFERS[PROMO_CODES.prepaid]);
+    expect(matchPromoCodeWord("CHRISTMAS60")?.kind).toBe("prepaid_60");
+    expect(matchPromoCodeWord("CHRISTMAS")?.kind).toBe("prepaid_60");
+    expect(q({ plan: "website_basic", code: "CHRISTMAS50" }).promoCode).toBe(PROMO_CODES.monthly);
+    expect(q({ plan: "website_basic", code: "CHRISTMAS60" }).promoCode).toBe(PROMO_CODES.prepaid);
+    expect(q({ plan: "website_basic", code: "CHRISTMAS" }).promoCode).toBe(PROMO_CODES.prepaid);
+  });
+  it("rejects unknown and near-miss codes", () => {
+    for (const w of ["", "NY2027", "50NY2026", "70NY2027", "50NY 2027", "XMAS", "CHRISTMAS70"]) {
+      expect(matchPromoCodeWord(w), w).toBeNull();
+      expect(isChristmasCode(w, DURING), w).toBe(false);
+    }
+  });
+  it("lists all five words so the first-100 cap counts them together", () => {
+    for (const w of ["50NY2027", "60NY2027", "CHRISTMAS50", "CHRISTMAS60", "CHRISTMAS"]) {
+      expect(ALL_PROMO_WORDS).toContain(w);
+    }
+    expect(ALL_PROMO_WORDS).toHaveLength(5);
+  });
+  it("accepts every word at 31 Jan 2027 23:59:59 Edmonton and rejects every word at 1 Feb 2027 00:00", () => {
+    for (const w of ALL_PROMO_WORDS) {
+      expect(isChristmasCode(w, lastSecond), w).toBe(true);
+      expect(resolvePromoCode(w, lastSecond), w).not.toBeNull();
+      expect(isChristmasCode(w, feb1), w).toBe(false);
+      expect(resolvePromoCode(w, feb1), w).toBeNull();
+    }
   });
 });
 
@@ -328,7 +377,7 @@ describe("computeQuote with CHRISTMAS50 (50% off monthly, cancel anytime) and CH
   it("Custom Website: CHRISTMAS50 = $200 setup + $20/mo ($220 today), CHRISTMAS60 = $352 today", () => {
     const m = xmas50({ plan: "website_basic" });
     expect(m.codeApplied).toBe(true);
-    expect(m.promoCode).toBe("CHRISTMAS50");
+    expect(m.promoCode).toBe(PROMO_CODES.monthly);
     expect(m.promoKind).toBe("monthly_50");
     expect(m.discountPercent).toBe(50);
     expect(m.prepaidMonths).toBe(0);
@@ -344,7 +393,7 @@ describe("computeQuote with CHRISTMAS50 (50% off monthly, cancel anytime) and CH
     expect(m.yearSavings).toBe(440);
 
     const p = xmas60({ plan: "website_basic" });
-    expect(p.promoCode).toBe("CHRISTMAS60");
+    expect(p.promoCode).toBe(PROMO_CODES.prepaid);
     expect(p.promoKind).toBe("prepaid_60");
     expect(p.discountPercent).toBe(60);
     expect(p.prepaidMonths).toBe(12);

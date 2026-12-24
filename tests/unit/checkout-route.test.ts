@@ -15,7 +15,7 @@ vi.mock("@/lib/stripe", () => ({
 vi.mock("@/lib/db", () => ({ isDbConfigured: () => false, dbCount: vi.fn() }));
 
 import { POST } from "@/app/api/checkout/route";
-import { CHRISTMAS_ENDS_MS } from "@/lib/pricing";
+import { CHRISTMAS_ENDS_MS, PROMO_CODES } from "@/lib/pricing";
 
 const PRICES: Record<string, number> = {
   STRIPE_PRICE_MONTHLY: 5000, STRIPE_PRICE_MONTHLY_BASIC: 4000, STRIPE_PRICE_AI_RECEPTIONIST: 40000,
@@ -203,7 +203,7 @@ describe("POST /api/checkout (WEB-032)", () => {
       const ok = await call({ ...order, code: "christmas50" });
       expect(ok.status).toBe(200);
       expect(mocks.create.mock.calls[0][0].discounts).toEqual([{ coupon: "coupon_christmas50_12m" }]);
-      expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe("CHRISTMAS50");
+      expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe(PROMO_CODES.monthly);
       expect(mocks.create.mock.calls[0][0].metadata?.billing_mode).toBe("monthly");
 
       // Mismatched total (e.g. coupon double-discounted setup) is caught and expired.
@@ -230,7 +230,7 @@ describe("POST /api/checkout (WEB-032)", () => {
       mocks.create.mockResolvedValue({ id: "cs_60", url: "u60", amount_total: 67680 });
       const res = await call({ ...order, code: "christmas60" });
       expect(res.status).toBe(200);
-      expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe("CHRISTMAS60");
+      expect(mocks.create.mock.calls[0][0].metadata?.promo_code).toBe(PROMO_CODES.prepaid);
       expect(mocks.create.mock.calls[0][0].metadata?.prepaid_months).toBe("12");
       // The year is prepaid inline and the bundled prices already carry the 10%: no coupon at all.
       expect(mocks.create.mock.calls[0][0].discounts).toBeUndefined();

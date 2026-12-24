@@ -625,7 +625,7 @@ export function leadInfoMessage(
     if (locale === "fr") {
       const capLine =
         interest === "website"
-          ? `Offre de Noel, ${p.promoCap} premieres entreprises.`
+          ? `Offre du Nouvel An,${p.promoCap} premieres entreprises.`
           : `${p.promoCap} premieres entreprises.`;
       return [
         `Bonjour, c'est ${name} de Bookfront.`,
@@ -642,7 +642,7 @@ export function leadInfoMessage(
     if (locale === "es") {
       const capLine =
         interest === "website"
-          ? `Oferta de Navidad, primeros ${p.promoCap} negocios.`
+          ? `Oferta de Ano Nuevo, primeros ${p.promoCap} negocios.`
           : `Primeros ${p.promoCap} negocios.`;
       return [
         `Hola, soy ${name} de Bookfront.`,
@@ -658,8 +658,8 @@ export function leadInfoMessage(
     }
     const capLine =
       interest === "website"
-        ? `Christmas deal, first ${p.promoCap} businesses.`
-        : `Christmas: first ${p.promoCap} businesses.`;
+        ? `New Year deal, first ${p.promoCap} businesses.`
+        : `New Year: first ${p.promoCap} businesses.`;
     return [
       `Hi, it's ${name} from Bookfront.`,
       planLine,
@@ -677,7 +677,7 @@ export function leadInfoMessage(
     return [
       `Bonjour, c'est ${name} de Bookfront.`,
       "Sites web sur mesure, reservation en ligne avec textos et receptionniste IA qui repond et reserve a vos heures.",
-      `Offre de Noel, ${p.promoCap} premieres entreprises: sites des ${p.websiteMonthlyPrepaid}/mois.`,
+      `Offre du Nouvel An,${p.promoCap} premieres entreprises: sites des ${p.websiteMonthlyPrepaid}/mois.`,
       `${p.prepaidCode}: ${p.prepaidOffPercent}% de rabais (an prepaye).`,
       `${p.monthlyCode}: ${p.offPercent}% mensuel, annulez en tout temps.`,
       `Remboursement complet ${p.cancelDays} jours.`,
@@ -691,7 +691,7 @@ export function leadInfoMessage(
     return [
       `Hola, soy ${name} de Bookfront.`,
       "Creamos sitios web a medida, reservas en linea con textos y recepcionista IA que contesta y agenda en su horario.",
-      `Oferta de Navidad, primeros ${p.promoCap} negocios: sitios desde ${p.websiteMonthlyPrepaid}/mes.`,
+      `Oferta de Ano Nuevo, primeros ${p.promoCap} negocios: sitios desde ${p.websiteMonthlyPrepaid}/mes.`,
       `${p.prepaidCode}: ${p.prepaidOffPercent}% menos (pago anual).`,
       `${p.monthlyCode}: ${p.offPercent}% mensual, cancele cuando quiera.`,
       `Reembolso total ${p.cancelDays} dias.`,
@@ -704,7 +704,7 @@ export function leadInfoMessage(
   return [
     `Hi, it's ${name} from Bookfront.`,
     "We build custom websites, online booking with text confirmations, and an AI receptionist that books calls in hours you set.",
-    `Christmas deal, first ${p.promoCap} businesses: websites from ${p.websiteMonthlyPrepaid}/mo.`,
+    `New Year deal, first ${p.promoCap} businesses: websites from ${p.websiteMonthlyPrepaid}/mo.`,
     `${p.prepaidCode}: ${p.prepaidOffPercent}% off year prepaid.`,
     `${p.monthlyCode}: ${p.offPercent}% off monthly, cancel anytime.`,
     `${p.cancelDays}-day full refund.`,

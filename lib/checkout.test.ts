@@ -4,7 +4,7 @@ import {
   addMonthsUtc, buildCheckout, buildCheckoutSessionParams, ChristmasEndingError, findPriceMismatches, sessionTotalMatches,
   type CheckoutConfig, type CheckoutInput, type PriceFacts,
 } from "@/lib/checkout";
-import { CHRISTMAS_ENDS_MS } from "@/lib/pricing";
+import { CHRISTMAS_ENDS_MS, PROMO_CODES } from "@/lib/pricing";
 
 const config: CheckoutConfig = {
   priceMonthly: "price_monthly",
@@ -243,7 +243,7 @@ describe("CHRISTMAS50: 50% off setup + 12-month repeating coupon, monthly cancel
   it("Website + Booking: 50% then 10% bundle: $360 setup inline + recurring monthly with both coupons, no trial, billing_mode monthly", () => {
     const built = buildCheckout(xmas50, config, NOW);
     const p = built.params;
-    expect(built.promoCode).toBe("CHRISTMAS50");
+    expect(built.promoCode).toBe(PROMO_CODES.monthly);
     expect(built.promoKind).toBe("monthly_50");
     expect(built.todayCents).toBe(36000 + 4050);
     expect(inline(p)).toEqual([["Custom Website: setup", 18000, 1], ["Booking system: setup", 18000, 1]]);
@@ -251,7 +251,7 @@ describe("CHRISTMAS50: 50% off setup + 12-month repeating coupon, monthly cancel
     expect(p.subscription_data?.trial_end).toBeUndefined();
     expect(p.discounts).toEqual([{ coupon: "coupon_christmas50_12m" }]);
     expect(p.metadata?.christmas).toBe("yes");
-    expect(p.metadata?.promo_code).toBe("CHRISTMAS50");
+    expect(p.metadata?.promo_code).toBe(PROMO_CODES.monthly);
     expect(p.metadata?.billing_mode).toBe("monthly");
     expect(p.metadata?.prepaid_months).toBe("0");
     expect(p.metadata?.first_monthly_charge).toBe("2026-12-19");
@@ -269,9 +269,9 @@ describe("CHRISTMAS50: 50% off setup + 12-month repeating coupon, monthly cancel
     const built60 = buildCheckout(xmas60, config, NOW);
     const builtLegacy = buildCheckout(xmas, config, NOW);
     expect(built60.todayCents).toBe(67680);
-    expect(built60.params.metadata?.promo_code).toBe("CHRISTMAS60");
+    expect(built60.params.metadata?.promo_code).toBe(PROMO_CODES.prepaid);
     expect(built60.params.metadata?.billing_mode).toBe("prepaid_year");
-    expect(builtLegacy.params.metadata?.promo_code).toBe("CHRISTMAS60");
+    expect(builtLegacy.params.metadata?.promo_code).toBe(PROMO_CODES.prepaid);
     // No coupon at all: the year is prepaid inline and the bundled monthly prices already carry the 10%.
     expect(built60.params.discounts).toBeUndefined();
     expect(built60.params).toEqual(builtLegacy.params);
@@ -279,8 +279,8 @@ describe("CHRISTMAS50: 50% off setup + 12-month repeating coupon, monthly cancel
 
   it("checkoutNote explains CHRISTMAS50 monthly clearly", async () => {
     const { checkoutNote } = await import("@/lib/checkout");
-    const note = checkoutNote(null, "https://bookfront.ca", "CHRISTMAS50");
-    expect(note).toContain("50% off setup and your first month with CHRISTMAS50");
+    const note = checkoutNote(null, "https://bookfront.ca", PROMO_CODES.monthly);
+    expect(note).toContain(`50% off setup and your first month with ${PROMO_CODES.monthly}`);
     expect(note).toContain("cancel anytime");
     expect(note).toContain("30% off");
     expect(note).not.toContain("trial");

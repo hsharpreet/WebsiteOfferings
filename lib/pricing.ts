@@ -53,11 +53,15 @@ export const PACKS = {
  */
 export const PROMO_CODES = {
   /** 50% off setup + first 12 monthly payments, cancel anytime (no annual prepayment). */
-  monthly: "CHRISTMAS50",
+  monthly: "50NY2027",
   /** 60% off setup + 12 prepaid months up front, cancel anytime with prorated refund. */
-  prepaid: "CHRISTMAS60",
-  /** Legacy alias kept working so anything already printed or said still applies the 60% prepaid year. */
+  prepaid: "60NY2027",
+  /** Hidden legacy alias (ADR 0036): the old plain word still applies the 60% prepaid year. */
   legacyPrepaid: "CHRISTMAS",
+  /** Hidden legacy alias (ADR 0036): the old monthly word still applies the 50% monthly offer. */
+  legacyMonthly: "CHRISTMAS50",
+  /** Hidden legacy alias (ADR 0036): the old prepaid word still applies the 60% prepaid year. */
+  legacyPrepaid60: "CHRISTMAS60",
 } as const;
 
 export type PromoCodeId = typeof PROMO_CODES.monthly | typeof PROMO_CODES.prepaid;
@@ -97,6 +101,8 @@ export const ALL_PROMO_WORDS: readonly string[] = [
   PROMO_CODES.monthly,
   PROMO_CODES.prepaid,
   PROMO_CODES.legacyPrepaid,
+  PROMO_CODES.legacyMonthly,
+  PROMO_CODES.legacyPrepaid60,
 ];
 
 /** Price with a promo discount (default 60% for CHRISTMAS60; pass 50 for CHRISTMAS50), rounded to the cent the way Stripe rounds it. */
@@ -739,8 +745,14 @@ export function isCouponWord(code: string, word: string): boolean {
 
 /** Matches a known promo word regardless of expiry (CHRISTMAS50, CHRISTMAS60, or legacy CHRISTMAS). */
 export function matchPromoCodeWord(code: string): PromoOffer | null {
-  if (isCouponWord(code, PROMO_CODES.monthly)) return PROMO_OFFERS[PROMO_CODES.monthly];
-  if (isCouponWord(code, PROMO_CODES.prepaid) || isCouponWord(code, PROMO_CODES.legacyPrepaid)) {
+  if (isCouponWord(code, PROMO_CODES.monthly) || isCouponWord(code, PROMO_CODES.legacyMonthly)) {
+    return PROMO_OFFERS[PROMO_CODES.monthly];
+  }
+  if (
+    isCouponWord(code, PROMO_CODES.prepaid) ||
+    isCouponWord(code, PROMO_CODES.legacyPrepaid) ||
+    isCouponWord(code, PROMO_CODES.legacyPrepaid60)
+  ) {
     return PROMO_OFFERS[PROMO_CODES.prepaid];
   }
   return null;

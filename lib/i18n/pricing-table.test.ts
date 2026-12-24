@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { pagesCopy } from "@/lib/i18n/pages";
 import { pricingTableCopy } from "@/lib/i18n/pricing-table";
-import { AI_RECEPTIONIST, AI_TILE, EXTRAS, launchPrice, PACKS, PRICING, SMS_ALLOWANCE } from "@/lib/pricing";
+import { AI_RECEPTIONIST, AI_TILE, EXTRAS, launchPrice, PACKS, PRICING, PROMO_CODES, SMS_ALLOWANCE } from "@/lib/pricing";
 
 const ROOT = process.cwd();
 const LOCALES = ["en", "fr", "es"] as const;
@@ -87,8 +87,8 @@ describe("PricingTable copy and numbers (WEB-049, Run 9b)", () => {
   it("mentions CHRISTMAS50 and CHRISTMAS60 in the /pricing promo line and never in /pricing intro, packs note, or extras", () => {
     for (const l of LOCALES) {
       const c = pricingTableCopy[l];
-      expect(c.promoCodeMonthly).toBe("CHRISTMAS50");
-      expect(c.promoCodePrepaid).toBe("CHRISTMAS60");
+      expect(c.promoCodeMonthly).toBe(PROMO_CODES.monthly);
+      expect(c.promoCodePrepaid).toBe(PROMO_CODES.prepaid);
       expect(c.minutes(AI_RECEPTIONIST.baseMinutes, AI_RECEPTIONIST.bonusMinutes)).not.toMatch(/CHRISTMAS/i);
       expect(c.offerEnds("December 31, 2026")).not.toMatch(/CHRISTMAS/i);
       expect(c.packsNote).not.toMatch(/CHRISTMAS/i);
@@ -227,17 +227,17 @@ describe("no prices outside /pricing (WEB-049 step 8, WEB-071, WEB-114)", () => 
     expect(pagesCopy.en.home.offer.teaser("$25")).toBe("From $25/mo · cancel anytime");
     expect(pagesCopy.en.home.offer.teaserNote("$50", "December 31, 2026")).toContain("$50/mo after 12 months");
     expect(pagesCopy.en.home.mobileBar("$25")).toContain("cancel anytime");
-    expect(pagesCopy.en.home.mobileBarSub("$50")).toContain("CHRISTMAS50");
-    expect(pagesCopy.en.home.mobileBarSub("$50")).not.toContain("CHRISTMAS60");
+    expect(pagesCopy.en.home.mobileBarSub("$50")).toContain(PROMO_CODES.monthly);
+    expect(pagesCopy.en.home.mobileBarSub("$50")).not.toContain(PROMO_CODES.prepaid);
 
     expect(pagesCopy.fr.home.offer.teaser("25 $")).toBe("Dès 25 $/mois · annulable en tout temps");
     expect(pagesCopy.fr.home.offer.teaserNote("50 $", "31 décembre 2026")).toContain("50 $/mois");
     expect(pagesCopy.fr.home.mobileBar("25 $")).toContain("25 $/mois");
-    expect(pagesCopy.fr.home.mobileBarSub("50 $")).toContain("CHRISTMAS50");
+    expect(pagesCopy.fr.home.mobileBarSub("50 $")).toContain(PROMO_CODES.monthly);
 
     expect(pagesCopy.es.home.offer.teaser("$25")).toBe("Desde $25/mes · cancele cuando quiera");
     expect(pagesCopy.es.home.offer.teaserNote("$50", "31 de diciembre de 2026")).toContain("$50/mes");
     expect(pagesCopy.es.home.mobileBar("$25")).toContain("cancele cuando quiera");
-    expect(pagesCopy.es.home.mobileBarSub("$50")).toContain("CHRISTMAS50");
+    expect(pagesCopy.es.home.mobileBarSub("$50")).toContain(PROMO_CODES.monthly);
   });
 });

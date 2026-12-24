@@ -10,7 +10,7 @@ vi.mock("next/link", () => ({
 import { OfferBar } from "@/components/portal/OfferBar";
 import { PricingTable } from "@/components/portal/PricingTable";
 import { intakeCopy } from "@/lib/i18n/intake";
-import { COUPON_ENDS_MS } from "@/lib/pricing";
+import { COUPON_ENDS_MS, PROMO_CODES } from "@/lib/pricing";
 
 /** 2027-01-31 23:59:59 and 2027-02-01 00:00:00 America/Edmonton. */
 const lastSecond = COUPON_ENDS_MS - 1000;
@@ -21,22 +21,24 @@ describe("WEB-030 promo hides after the end", () => {
     const open = renderToStaticMarkup(createElement(OfferBar, { now: lastSecond }));
     const shut = renderToStaticMarkup(createElement(OfferBar, { now: feb1 }));
     // P8: the live wording on one line, no two-offer 50%/60% text.
-    expect(open).toContain("CHRISTMAS50: 50% off setup and 12 months, to Jan 31 or the first 100 businesses. See codes");
-    expect(open).toContain("Christmas: 50% off with a code. See terms");
+    expect(open).toContain(`${PROMO_CODES.monthly}: 50% off setup and 12 months, to Jan 31 or the first 100 businesses. See codes`);
+    expect(open).toContain("New Year: 50% off with a code. See terms");
     expect(open).not.toContain("60%");
     expect(open).toContain("ah-offer");
     expect(shut).toBe("");
   });
 
-  it("hides the pricing promo line after the end and keeps CHRISTMAS50 (not 60) until then", () => {
+  it("hides the pricing promo line after the end and keeps the monthly code (not the prepaid one) until then", () => {
     const open = renderToStaticMarkup(createElement(PricingTable, { now: lastSecond }));
     const shut = renderToStaticMarkup(createElement(PricingTable, { now: feb1 }));
     expect(open).toContain("pt-promo");
-    expect(open).toContain("CHRISTMAS50");
-    expect(open).not.toContain("CHRISTMAS60");
+    expect(open).toContain(PROMO_CODES.monthly);
+    expect(open).not.toContain(PROMO_CODES.prepaid);
+    expect(open).not.toContain("CHRISTMAS");
     expect(open).toContain("Launch prices end January 31. Prices go up on February 1, 2027.");
     expect(shut).not.toContain("pt-promo");
     expect(shut).not.toContain("CHRISTMAS");
+    expect(shut).not.toContain(PROMO_CODES.monthly);
     expect(shut).not.toContain("February 1, 2027");
   });
 

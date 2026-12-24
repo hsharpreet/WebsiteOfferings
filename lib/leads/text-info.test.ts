@@ -74,8 +74,8 @@ describe("lead info text", () => {
     expect(split.partLimit).toBe(INFO_TEXT_GSM7_PART_LIMIT);
     expect(split.parts).toEqual([
       `(1/3) ${OWNER_APPROVED_EN_ALL_START}`,
-      "(2/3) Christmas deal, first 100 businesses: websites from $16/mo. CHRISTMAS60: 60% off year prepaid. CHRISTMAS50: 50% off monthly, cancel anytime.",
-      "(3/3) 7-day full refund. Pricing: bookfront.ca/pricing Demos: bookfront.ca/demos Call 403-713-1007. Reply STOP to opt out.",
+      `(2/3) New Year deal, first 100 businesses: websites from $16/mo. ${PROMO_CODES.prepaid}: 60% off year prepaid. ${PROMO_CODES.monthly}: 50% off monthly, cancel anytime. 7-day full refund.`,
+      "(3/3) Pricing: bookfront.ca/pricing Demos: bookfront.ca/demos Call 403-713-1007. Reply STOP to opt out.",
     ]);
     for (const part of split.parts) {
       expect(infoTextPartUnits(part, "gsm7")).toBeLessThanOrEqual(160);
@@ -511,8 +511,8 @@ describe("lead info text", () => {
         // Never splits inside links, phone number, or promo codes.
         expect(split.parts.some((p) => p.includes(PRICING_LINK)), `${interest}/${locale} pricing link whole`).toBe(true);
         expect(split.parts.some((p) => p.includes(prices.phone)), `${interest}/${locale} phone whole`).toBe(true);
-        expect(split.parts.some((p) => p.includes("CHRISTMAS50")), `${interest}/${locale} CHRISTMAS50 whole`).toBe(true);
-        expect(split.parts.some((p) => p.includes("CHRISTMAS60")), `${interest}/${locale} CHRISTMAS60 whole`).toBe(true);
+        expect(split.parts.some((p) => p.includes(PROMO_CODES.monthly)), `${interest}/${locale} ${PROMO_CODES.monthly} whole`).toBe(true);
+        expect(split.parts.some((p) => p.includes(PROMO_CODES.prepaid)), `${interest}/${locale} ${PROMO_CODES.prepaid} whole`).toBe(true);
       }
     }
   });

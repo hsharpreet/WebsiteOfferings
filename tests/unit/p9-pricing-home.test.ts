@@ -3,18 +3,20 @@ import { describe, expect, it } from "vitest";
 import { intakeCopy } from "@/lib/i18n/intake";
 import { pagesCopy } from "@/lib/i18n/pages";
 import { pricingTableCopy } from "@/lib/i18n/pricing-table";
+import { PROMO_CODES } from "@/lib/pricing";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const LOCALES = ["en", "fr", "es"] as const;
 
 describe("P9 step 0: order page leftovers", () => {
-  it("step 1 intro says CHRISTMAS50 is already applied and points to the CHRISTMAS60 switch (EN/FR/ES)", () => {
+  it("step 1 intro says the monthly code is already applied and points to the prepaid-year switch (EN/FR/ES)", () => {
     for (const l of LOCALES) {
       const t = (intakeCopy[l] as unknown as { step1?: { lead: string; leadRegular: string } }).step1 ?? findStep1(intakeCopy[l]);
-      expect(t.lead).toContain("CHRISTMAS50");
-      expect(t.lead).toContain("CHRISTMAS60");
+      expect(t.lead).toContain(PROMO_CODES.monthly);
+      expect(t.lead).toContain(PROMO_CODES.prepaid);
       expect(t.lead).not.toMatch(/Pay step|étape du paiement|paso de pago/);
       expect(t.leadRegular).not.toMatch(/CHRISTMAS/);
+      expect(t.leadRegular).not.toContain(PROMO_CODES.monthly);
     }
   });
 

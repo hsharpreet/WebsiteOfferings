@@ -8,6 +8,7 @@ import { DemosView } from "@/components/portal/DemosView";
 import { LocaleProvider } from "@/lib/i18n/context";
 import { demosP10Copy } from "@/lib/i18n/demos-p10";
 import { portalCopy } from "@/lib/i18n/portal";
+import { PROMO_CODES } from "@/lib/pricing";
 import { getSite } from "@/lib/site/get-site";
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -104,7 +105,7 @@ describe("DemosView product layout (P10)", () => {
       const price = container.querySelector(`#${id} [data-demo-price]`) as HTMLElement;
       expect(price.querySelector("s.portal-price-was")).toBeTruthy();
       expect(price.querySelector(".deal-now")).toBeTruthy();
-      expect(price.textContent).toContain("CHRISTMAS50");
+      expect(price.textContent).toContain(PROMO_CODES.monthly);
     }
     const build = container.querySelector("#combo [data-combo-build]") as HTMLElement;
     expect(build.textContent).toContain("10%");

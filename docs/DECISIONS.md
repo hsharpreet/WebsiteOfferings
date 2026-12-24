@@ -16,7 +16,7 @@ Format (agents copy this exactly):
 
 ## Open
 
-- **2026-12-23 (note only):** Promo rename to `50NY2027` / `60NY2027` was NOT built: the unattended run had no shell for tests or build. Plan in ADR 0036. Re-run it from the laptop.
+- **2026-12-23 (note only):** Promo rename to `50NY2027` / `60NY2027` is built and verified (tsc, lint, 1529 tests, build). Old CHRISTMAS50/60/CHRISTMAS stay as hidden aliases to 31 Jan 2027; the first-100 cap counts all five. ES SMS says "Ano Nuevo" without the tilde (GSM-7 plain-ASCII rule). Not deployed. ADR 0036.
 
 ### D-023 Offer a cheap AI entry tier (missed-call text-back or after-hours only)? (card WEB-103)
 - Asked: 2026-11-30 by market-researcher

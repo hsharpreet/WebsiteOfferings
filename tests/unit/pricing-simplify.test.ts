@@ -73,7 +73,7 @@ describe("Simpler /pricing tiles and /pricing/details (WEB-118 / r99)", () => {
       for (const col of cols) {
         // P9: one CHRISTMAS50 price per row (setup + monthly), no 60% stack
         expect(col.querySelectorAll(".pt-price-stack")).toHaveLength(0);
-        expect(col.querySelectorAll('p.pt-price[data-promo-code="CHRISTMAS50"]')).toHaveLength(2);
+        expect(col.querySelectorAll(`p.pt-price[data-promo-code="${PROMO_CODES.monthly}"]`)).toHaveLength(2);
         expect(col.textContent).toContain(PROMO_CODES.monthly.slice(0, 0));
 
         // 3-5 key points visible by default

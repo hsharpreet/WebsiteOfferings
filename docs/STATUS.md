@@ -1,6 +1,6 @@
 # Status
 
-**Promo rename (23 Dec, unattended):** NOT done. The shell was denied, so tsc, lint, vitest and build could not run; no code changed (an early `lib/pricing.ts` edit was reverted). About 60 files need the edit and tests need updating. Plan in `docs/decisions/0036-promo-codes-50ny2027-60ny2027.md`. Re-run from the laptop. Notion sync skipped: no shell checks run and nothing to mirror.
+**Promo rename (23 Dec, retry run):** DONE in code, not deployed. Codes are now `50NY2027` / `60NY2027`; `CHRISTMAS50`, `CHRISTMAS60`, `CHRISTMAS` still work as hidden aliases to 31 Jan 2027. Copy says "New Year offer" (EN/FR/ES). tsc, lint (0 errors), vitest (1529 pass) and `npm run build` all green. Stripe and env untouched. HQ to deploy and eyeball /pricing, /request, /terms. ADR 0036. Notion sync skipped: Notion tools not used this run (unattended, budget).
 
 **Next step:** WEB-167 · owner reviews the two hook-first social video samples in `media/social-hooks/renders/`; WEB-165 · owner approves the live deploy at the laptop (before 31 Dec; D-033 done: live coupons have no end date).
 

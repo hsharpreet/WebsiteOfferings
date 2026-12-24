@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type Stripe from "stripe";
-import { PLAN_NAMES, PRICING } from "@/lib/pricing";
+import { PLAN_NAMES, PRICING, PROMO_CODES } from "@/lib/pricing";
 import {
   buildRefundDefaults,
   deriveCustomerStatus,
@@ -69,7 +69,9 @@ describe("admin normalization & plan inference (WEB-081)", () => {
       delivery: "standard",
       domain: "Free bookfront.ca address",
     });
-    expect(xmas50.promoCode).toBe("CHRISTMAS50");
+    // Legacy stored word still resolves; admin shows the new canonical code (ADR 0036).
+    expect(xmas50.christmas).toBe(true);
+    expect(xmas50.promoCode).toBe(PROMO_CODES.monthly);
     expect(xmas50.billingMode).toBe("monthly");
     expect(xmas50.prepaidMonths).toBe(0);
     expect(xmas50.setupPaidCad).toBe(PRICING.setupMonthlyPromo); // $360
@@ -82,11 +84,25 @@ describe("admin normalization & plan inference (WEB-081)", () => {
       delivery: "standard",
       domain: "Free bookfront.ca address",
     });
-    expect(xmas60.promoCode).toBe("CHRISTMAS60");
+    expect(xmas60.christmas).toBe(true);
+    expect(xmas60.promoCode).toBe(PROMO_CODES.prepaid);
     expect(xmas60.billingMode).toBe("prepaid_year");
     expect(xmas60.prepaidMonths).toBe(12);
     expect(xmas60.setupPaidCad).toBe(PRICING.setupLaunch); // $288
     expect(xmas60.monthlyPayableCad).toBe(PRICING.monthlyLaunch); // $32.40
+  });
+
+  it("recognizes new canonical codes too, and an unknown code is not a promo", () => {
+    const base = { delivery: "standard", domain: "Free bookfront.ca address" };
+    const n50 = inferPlanSpecs({ ordered: "Custom Website + Booking", code: PROMO_CODES.monthly, ...base });
+    expect(n50.christmas).toBe(true);
+    expect(n50.billingMode).toBe("monthly");
+    const n60 = inferPlanSpecs({ ordered: "Custom Website + Booking + 12 months prepaid", code: PROMO_CODES.prepaid.toLowerCase(), ...base });
+    expect(n60.christmas).toBe(true);
+    expect(n60.billingMode).toBe("prepaid_year");
+    const none = inferPlanSpecs({ ordered: "Custom Website + Booking", code: "NOPE", ...base });
+    expect(none.christmas).toBe(false);
+    expect(none.promoCode).toBeNull();
   });
 
   it("builds safe Stripe Dashboard links and rejects malformed IDs", () => {

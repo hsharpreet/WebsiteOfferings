@@ -206,8 +206,8 @@ function pageCopy(path: PublicPath): PageCopy {
       };
     case "/offer":
       return {
-        title: "Christmas offer terms — Bookfront",
-        description: "Who can use CHRISTMAS50 (50% off monthly) and CHRISTMAS60 (60% off prepaid year), what they cover, how to apply them, and when the offer ends.",
+        title: "New Year offer terms — Bookfront",
+        description: "Who can use 50NY2027 (50% off monthly) and 60NY2027 (60% off prepaid year), what they cover, how to apply them, and when the offer ends.",
       };
     case "/demos":
       return {

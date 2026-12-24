@@ -42,7 +42,7 @@ import {
   splitInfoText,
 } from "@/lib/leads/text-info";
 import { cookieForPassword, LEADS_COOKIE } from "@/lib/leads/auth";
-import { AI_TILE, CANCEL, CHRISTMAS_CAP, launchPrice, money, PRICING } from "@/lib/pricing";
+import { AI_TILE, CANCEL, CHRISTMAS_CAP, launchPrice, money, PRICING, PROMO_CODES } from "@/lib/pricing";
 
 const PASSWORD = "leads-test-password";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -295,8 +295,8 @@ describe("POST /api/leads/text-info", () => {
     expect(message).not.toContain("24x7");
     expect(message).toContain(`first ${CHRISTMAS_CAP} businesses`);
     expect(message).toContain(`from ${money(PRICING.basicMonthlyLaunch)}/mo`);
-    expect(message).toContain("CHRISTMAS60");
-    expect(message).toContain("CHRISTMAS50");
+    expect(message).toContain(PROMO_CODES.prepaid);
+    expect(message).toContain(PROMO_CODES.monthly);
     expect(message).toContain(`${CANCEL.days}-day full refund`);
     expect(message).toContain("/pricing");
     expect(message).toContain("/demos");
@@ -357,8 +357,8 @@ describe("POST /api/leads/text-info", () => {
       expect(message).toContain(c.phrase);
       expect(message).toContain(c.fromPrice);
       expect(message).toContain(`first ${CHRISTMAS_CAP} businesses`);
-      expect(message).toContain("CHRISTMAS60");
-      expect(message).toContain("CHRISTMAS50");
+      expect(message).toContain(PROMO_CODES.prepaid);
+      expect(message).toContain(PROMO_CODES.monthly);
       expect(message).toContain(`${CANCEL.days}-day full refund`);
       expect(message).toContain("/pricing");
       expect(message).toContain(PRICING.contactPhoneDisplay);

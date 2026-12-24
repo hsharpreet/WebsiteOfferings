@@ -6,7 +6,7 @@ import { pagesCopy } from "@/lib/i18n/pages";
 import { portalCopy } from "@/lib/i18n/portal";
 import { supportCopy } from "@/lib/i18n/support";
 import { whatYouGetCopy } from "@/lib/i18n/what-you-get";
-import { AI_BOOKING, computeQuote, PREPAID_YEAR, type Plan } from "@/lib/pricing";
+import { AI_BOOKING, computeQuote, PREPAID_YEAR, PROMO_CODES, type Plan } from "@/lib/pricing";
 
 /** Every key path in an object (functions count as leaves), so the three languages can be compared. */
 function keyPaths(value: unknown, prefix = ""): string[] {
@@ -63,7 +63,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(PREPAID_YEAR.booking).toBe(676.8);
     expect(PREPAID_YEAR.aiAlone).toBe(2960);
     expect(pagesCopy.en.pricing.codeNote(12)).toBe(
-      "CHRISTMAS50 is 50% off monthly for 12 months (cancel anytime); CHRISTMAS60 is 60% off when you pay 12 months up front.",
+      `${PROMO_CODES.monthly} is 50% off monthly for 12 months (cancel anytime); ${PROMO_CODES.prepaid} is 60% off when you pay 12 months up front.`,
     );
     expect(pagesCopy.en.pricing.fromMonth(30, "$91")).toBe("Year 2: 30% off when you renew the year ($91/mo).");
     // The order summary: "That works out to $85.30 a month for your first year" ($1,024 / 12).
@@ -148,7 +148,7 @@ describe("price copy (WEB-034, ADR 0021)", () => {
     expect(en).toContain("beyond 100 AI call minutes");
     expect(en).toContain("$5 per 100");
     expect(en).toContain("pack of 100 minutes for $29");
-    expect(en).toContain("refund the unused part of anything you prepaid, including a year paid with CHRISTMAS");
+    expect(en).toContain("refund the unused part of anything you prepaid, including a year paid with a prepaid-year code");
     expect(en).toContain("the setup fee is kept");
     expect(en).not.toContain("runs to its end");
     expect(en).not.toContain("runs to the end of the prepaid year");

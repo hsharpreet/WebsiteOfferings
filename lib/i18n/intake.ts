@@ -391,7 +391,7 @@ const en = {
     secure: "Secure payment by Stripe. Cancel the monthly anytime. Questions:",
     bookCall: "Book a free call",
     total: "Total",
-    offerFull: `Sorry, the Christmas offer has reached its first ${CHRISTMAS_CAP.toLocaleString("en-CA")} businesses, so the code no longer applies. Your prices are now the regular ones; check the total and press Pay again.`,
+    offerFull: `Sorry, the New Year offer has reached its first ${CHRISTMAS_CAP.toLocaleString("en-CA")} businesses, so the code no longer applies. Your prices are now the regular ones; check the total and press Pay again.`,
   },
 
   done: {
@@ -761,7 +761,7 @@ const fr: IntakeCopy = {
     secure: "Paiement sécurisé par Stripe. Annulez le mensuel en tout temps. Des questions?",
     bookCall: "Réservez un appel gratuit",
     total: "Total",
-    offerFull: `Désolé, l'offre des Fêtes a atteint ses ${CHRISTMAS_CAP.toLocaleString("fr-CA")} premiers commerces : le code ne s'applique plus. Vos prix sont maintenant les prix courants; vérifiez le total et appuyez de nouveau sur Payer.`,
+    offerFull: `Désolé, l'offre du Nouvel An a atteint ses ${CHRISTMAS_CAP.toLocaleString("fr-CA")} premiers commerces : le code ne s'applique plus. Vos prix sont maintenant les prix courants; vérifiez le total et appuyez de nouveau sur Payer.`,
   },
   done: {
     title: "C'est fait!",
@@ -1128,7 +1128,7 @@ const es: IntakeCopy = {
     secure: "Pago seguro con Stripe. Cancele la mensualidad cuando quiera. ¿Preguntas?",
     bookCall: "Reserve una llamada gratis",
     total: "Total",
-    offerFull: `Lo sentimos, la oferta de Navidad llegó a sus primeros ${CHRISTMAS_CAP.toLocaleString("en-CA")} negocios y el código ya no aplica. Sus precios ahora son los regulares; revise el total y presione Pagar otra vez.`,
+    offerFull: `Lo sentimos, la oferta de Año Nuevo llegó a sus primeros ${CHRISTMAS_CAP.toLocaleString("en-CA")} negocios y el código ya no aplica. Sus precios ahora son los regulares; revise el total y presione Pagar otra vez.`,
   },
   done: {
     title: "¡Listo!",
