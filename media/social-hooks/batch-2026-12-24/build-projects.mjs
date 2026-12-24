@@ -572,7 +572,7 @@ export const VIDEOS = [
     s3Lines: ["Your AI receptionist", "answers and books,", "on the hours you choose."],
     s3AccentIdx: 1,
     caption:
-      "You cannot let go of a wound torsion spring just because the work phone starts ringing. Bookfront's Custom AI Receptionist answers up to 2 calls at once during the hours you choose, books service calls, and takes urgent messages. Visit bookfront.ca",
+      "You cannot let go of a wound torsion spring just because the work phone starts ringing. Bookfront's Custom AI Receptionist answers up to 2 calls at once during the hours you choose, books service calls, and takes messages. Visit bookfront.ca",
     hashtags: ["#GarageDoorRepair", "#HomeServicesCanada", "#AIReceptionist"],
   },
   {
@@ -667,7 +667,7 @@ export const VIDEOS = [
     s3Lines: ["Trained on your shop.", "Answers and books", "in the hours you choose."],
     s3AccentIdx: 1,
     caption:
-      "Wiping down greasy gloves every time the shop phone rings slows the whole bay down. Bookfront trains a Custom AI Receptionist on your auto shop's services, hours, and policies—answering up to 2 calls at once on the hours you choose. Details at bookfront.ca",
+      "Wiping down greasy gloves whenever the shop phone rings slows the whole bay down. Bookfront trains a Custom AI Receptionist on your auto shop's services, hours, and policies—answering up to 2 calls at once on the hours you choose. Details at bookfront.ca",
     hashtags: ["#AutoRepairShop", "#CanadianMechanic", "#AIReceptionist"],
   },
   {

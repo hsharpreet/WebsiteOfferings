@@ -1,0 +1,42 @@
+{
+  "duration": 9.5,
+  "assertions": [
+    {
+      "kind": "appearsBy",
+      "selector": "#hookText",
+      "bySec": 0.2
+    },
+    {
+      "kind": "appearsBy",
+      "selector": "#chat1",
+      "bySec": 2.6
+    },
+    {
+      "kind": "before",
+      "a": "#chat1",
+      "b": "#chat2"
+    },
+    {
+      "kind": "before",
+      "a": "#chat2",
+      "b": "#chat3"
+    },
+    {
+      "kind": "before",
+      "a": "#chat3",
+      "b": "#chat4"
+    },
+    {
+      "kind": "staysInFrame",
+      "selector": "#cartoonCard"
+    },
+    {
+      "kind": "staysInFrame",
+      "selector": "#callCard"
+    },
+    {
+      "kind": "staysInFrame",
+      "selector": "#s3Title"
+    }
+  ]
+}

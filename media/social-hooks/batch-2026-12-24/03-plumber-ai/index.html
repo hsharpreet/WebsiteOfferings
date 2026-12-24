@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Bookfront — 03-plumber-ai</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Unbounded";
+        src: url("assets/fonts/unbounded.woff2") format("woff2");
+        font-weight: 200 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Onest";
+        src: url("assets/fonts/onest.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        margin: 0;
+        background: #070d18;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #070d18;
+        color: #eef2f8;
+        font-family: "Onest", sans-serif;
+      }
+      .bg-plate {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 46% 36%, rgba(255, 77, 94, 0.13), transparent 52%),
+          radial-gradient(circle at 48% 64%, rgba(76, 125, 255, 0.11), transparent 56%),
+          #070d18;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      /* Strictly inside safe zones: top >= 255px, bottom <= 1310px (clears 400+ px bottom & right action rail) */
+      .stage {
+        position: absolute;
+        left: 132px;
+        width: 684px;
+        top: 255px;
+        height: 1055px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .display {
+        font-family: "Unbounded", sans-serif;
+        font-weight: 800;
+        line-height: 1.14;
+        letter-spacing: -0.02em;
+      }
+      .red {
+        color: #ff4d5e;
+      }
+      .kicker-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        background: #131f35;
+        border: 2px solid #2b3f66;
+        color: #eef2f8;
+        font-family: "Unbounded", sans-serif;
+        font-weight: 700;
+        font-size: 28px;
+        padding: 14px 26px;
+        border-radius: 999px;
+        margin-bottom: 26px;
+      }
+      .kicker-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ff4d5e;
+        display: inline-block;
+      }
+      .cartoon-card {
+        width: 678px;
+        height: 485px;
+        background: #0c1422;
+        border: 3px solid #223354;
+        border-radius: 36px;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 28px;
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+      }
+      .cartoon-card svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .hook-title {
+        font-size: 44px;
+        width: 100%;
+        color: #eef2f8;
+      }
+      .hook-title span {
+        display: block;
+      }
+      .cap-heading {
+        font-size: 35px;
+        margin-bottom: 20px;
+        color: #eef2f8;
+      }
+      .phone-frame,
+      .call-card {
+        width: 678px;
+        background: #0c1422;
+        border: 4px solid #283c63;
+        border-radius: 44px;
+        padding: 24px 26px 28px;
+        box-shadow: 0 32px 70px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        text-align: left;
+      }
+      .phone-notch {
+        width: 156px;
+        height: 11px;
+        border-radius: 999px;
+        background: #1e2d4a;
+        margin: 0 auto 4px;
+      }
+      .phone-header,
+      .call-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #1b2945;
+      }
+      .phone-sender,
+      .call-title {
+        font-family: "Unbounded", sans-serif;
+        font-weight: 700;
+        font-size: 28px;
+        color: #eef2f8;
+      }
+      .phone-time {
+        font-size: 28px;
+        font-weight: 700;
+        color: #b8c5dc;
+      }
+      .wave-mini {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+      }
+      .wave-mini span {
+        width: 7px;
+        height: 28px;
+        border-radius: 4px;
+        background: #ff4d5e;
+        display: block;
+      }
+      .sms-bubble {
+        background: #16233b;
+        border: 2px solid #2d4470;
+        border-radius: 30px 30px 30px 10px;
+        padding: 24px 28px;
+        color: #eef2f8;
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1.32;
+      }
+      .sms-link {
+        display: inline-block;
+        margin-top: 10px;
+        color: #ff7a87;
+        font-weight: 800;
+      }
+      .sms-confirm {
+        align-self: flex-end;
+        background: #0f2b24;
+        border: 3px solid #34d399;
+        border-radius: 26px 26px 10px 26px;
+        padding: 18px 24px;
+        color: #eef2f8;
+        font-family: "Unbounded", sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+      .chat-ai {
+        align-self: flex-start;
+        max-width: 95%;
+        background: #15223a;
+        border: 2px solid #2c436e;
+        border-radius: 26px 26px 26px 8px;
+        padding: 16px 22px;
+        color: #eef2f8;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.28;
+      }
+      .chat-caller {
+        align-self: flex-end;
+        max-width: 93%;
+        background: #1f3358;
+        border: 2px solid #4c7dff;
+        border-radius: 26px 26px 8px 26px;
+        padding: 16px 22px;
+        color: #eef2f8;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.28;
+      }
+      .role-tag {
+        display: block;
+        font-family: "Unbounded", sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        color: #ff8591;
+        margin-bottom: 5px;
+      }
+      .role-tag.caller {
+        color: #9cb7ff;
+      }
+      .sms-confirm-bar {
+        background: #0f2b24;
+        border: 3px solid #34d399;
+        border-radius: 24px;
+        padding: 15px 20px;
+        color: #eef2f8;
+        font-family: "Unbounded", sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.28;
+      }
+      .check-mark {
+        color: #34d399;
+      }
+      .feature-icons {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        margin-bottom: 40px;
+      }
+      .icon-tile {
+        width: 152px;
+        height: 152px;
+        border-radius: 38px;
+        background: #111c30;
+        border: 3px solid #293e66;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .icon-plus {
+        font-family: "Unbounded", sans-serif;
+        font-size: 54px;
+        font-weight: 800;
+        color: #ff4d5e;
+      }
+      .value-title {
+        font-size: 39px;
+        line-height: 1.26;
+        width: 100%;
+      }
+      .value-title span {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="9.5"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div class="bg-plate" data-layout-ignore></div>
+
+      <!-- Scene 1 (0-2 s): Hook question + funny/relatable trade cartoon -->
+      <div id="s1" class="clip" data-start="0" data-duration="2" data-track-index="1">
+        <div id="s1Stage" class="stage">
+          <div class="kicker-pill">
+            <span class="kicker-dot"></span>
+            <span>2 CALLERS · HANDS FULL</span>
+          </div>
+          <div id="cartoonCard" class="cartoon-card">
+            <svg viewBox="0 0 820 590" width="820" height="590" aria-hidden="true">
+      <rect x="0" y="485" width="820" height="105" fill="#09101d" />
+      <line x1="0" y1="485" x2="820" y2="485" stroke="#223559" stroke-width="4" />
+      <!-- Horizontal copper pipe & valve -->
+      <rect x="40" y="185" width="430" height="28" rx="10" fill="#d98a5f" />
+      <rect x="230" y="175" width="48" height="48" rx="8" fill="#eef2f8" />
+      <circle cx="254" cy="150" r="24" fill="none" stroke="#ff4d5e" stroke-width="9" />
+      <!-- Spraying water droplets -->
+      <g id="pipeSpray">
+        <circle cx="222" cy="156" r="8" fill="#4c7dff" />
+        <circle cx="202" cy="136" r="6" fill="#7aa2ff" />
+        <circle cx="286" cy="154" r="8" fill="#4c7dff" />
+        <circle cx="306" cy="134" r="6" fill="#7aa2ff" />
+      </g>
+      <!-- Cartoon plumber gripping wrench with both hands -->
+      <g id="plumberStanding">
+        <rect x="155" y="340" width="90" height="145" rx="26" fill="#3b66db" />
+        <circle cx="200" cy="292" r="32" fill="#f4c7a1" />
+        <path d="M 166 286 Q 174 252 214 256 L 238 268 Z" fill="#ff4d5e" />
+        <g id="plumberWrench">
+          <line x1="215" y1="348" x2="250" y2="232" stroke="#f4c7a1" stroke-width="22" stroke-linecap="round" />
+          <line x1="246" y1="242" x2="254" y2="205" stroke="#cbd6ea" stroke-width="12" stroke-linecap="round" />
+        </g>
+      </g>
+      <!-- Upturned bucket + buzzing phone with 2 call dots -->
+      <polygon points="585,485 725,485 708,395 602,395" fill="#223559" stroke="#39548a" stroke-width="4" />
+      
+    <g id="floorPhone" transform="translate(655, 354)">
+      <path class="buzz-ring" d="M -86 -26 Q -104 0 -86 26" fill="none" stroke="#ff4d5e" stroke-width="7" stroke-linecap="round" />
+      <path class="buzz-ring" d="M -106 -38 Q -130 0 -106 38" fill="none" stroke="#ff4d5e" stroke-width="6" stroke-linecap="round" />
+      <path class="buzz-ring" d="M 86 -26 Q 104 0 86 26" fill="none" stroke="#ff4d5e" stroke-width="7" stroke-linecap="round" />
+      <path class="buzz-ring" d="M 106 -38 Q 130 0 106 38" fill="none" stroke="#ff4d5e" stroke-width="6" stroke-linecap="round" />
+      <g id="phoneBody">
+        <rect x="-66" y="-33" width="132" height="66" rx="16" fill="#131f35" stroke="#ff4d5e" stroke-width="6" />
+        <circle cx="-33" cy="0" r="13" fill="#34d399" />
+        <circle cx="33" cy="0" r="13" fill="#ff4d5e" />
+        <rect x="-12" y="-17" width="24" height="6" rx="3" fill="#eef2f8" />
+      </g>
+    </g>
+  
+    </svg>
+          </div>
+          <h1 id="hookText" class="display hook-title">
+            <span>Two calls ringing while</span>
+            <span class="red">you're on a burst pipe?</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Scene 2: AI call chat or online booking + SMS reminder -->
+      
+      <div id="s2" class="clip" data-start="2" data-duration="5.2" data-track-index="1">
+        <div class="stage">
+          <p id="s2Cap" class="display cap-heading"><span>Up to 2 calls at once</span></p>
+          <div id="callCard" class="call-card">
+            <div class="call-header">
+              <span class="call-title">Ridge Plumbing · 2 Lines</span>
+              <div id="waveMini" class="wave-mini">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div id="chat1" class="chat-ai">
+              <span class="role-tag">AI ASSISTANT</span>
+              <div>Ridge Plumbing. I'm an</div><div>automated assistant.</div><div>How can I help?</div>
+            </div>
+            <div id="chat2" class="chat-caller">
+              <span class="role-tag caller">CALLER</span>
+              <div>Kitchen pipe leaking—Thursday?</div>
+            </div>
+            <div id="chat3" class="chat-ai">
+              <span class="role-tag">AI ASSISTANT</span>
+              <div>Line 1: Booked Thu 10 AM</div><div>Line 2: Message taken <span class="check-mark">✓</span></div>
+            </div>
+            <div id="chat4" class="sms-confirm-bar">
+              <div>Both callers helped</div><div>Calendar + text updated <span class="check-mark">✓</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 3: True Bookfront value prop (held cleanly before Canada outro) -->
+      <div id="s3" class="clip" data-start="7.2" data-duration="2.3" data-track-index="1">
+        <div id="s3Stage" class="stage" data-hold>
+          <div id="s3Icons" class="feature-icons">
+            <div class="icon-tile"><svg viewBox="0 0 64 64" width="80" height="80" aria-hidden="true"><path d="M18 14 h8 l4 10 l-5 4 a22 22 0 0 0 11 11 l4 -5 l10 4 v8 a6 6 0 0 1 -6 6 A34 34 0 0 1 12 20 a6 6 0 0 1 6 -6 z" fill="#ff4d5e" /></svg></div>
+            <span class="icon-plus">+</span>
+            <div class="icon-tile"><svg viewBox="0 0 64 64" width="80" height="80" aria-hidden="true"><rect x="8" y="12" width="48" height="44" rx="10" fill="#4c7dff" /><rect x="8" y="12" width="48" height="14" rx="6" fill="#eef2f8" /><rect x="18" y="6" width="6" height="12" rx="3" fill="#ff4d5e" /><rect x="40" y="6" width="6" height="12" rx="3" fill="#ff4d5e" /><path d="M22 38 l7 7 l14 -14" fill="none" stroke="#eef2f8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          </div>
+          <h2 id="s3Title" class="display value-title">
+            <span>Takes up to 2 calls</span>
+            <span class="red">at once and books,</span>
+            <span>on the hours you choose.</span>
+          </h2>
+        </div>
+      </div>
+
+      <!-- Audio: low CC-BY music clip + deterministic WAV SFX -->
+      <audio
+        id="bgm"
+        data-start="0"
+        data-duration="9.5"
+        data-volume="0.22"
+        data-fade-in="0.2"
+        data-fade-out="0.65"
+        data-track-index="2"
+        src="assets/music/track-clip.mp3"
+      ></audio>
+      
+      <audio id="sfxBuzz1" data-start="0.06" data-duration="0.52" data-volume="0.88" data-track-index="3" src="assets/sfx/buzz.wav"></audio>
+      <audio id="sfxBuzz2" data-start="0.98" data-duration="0.52" data-volume="0.88" data-track-index="3" src="assets/sfx/buzz.wav"></audio>
+      
+      <audio id="sfxPop1" data-start="2.16" data-duration="0.09" data-volume="0.85" data-track-index="3" src="assets/sfx/pop.wav"></audio>
+      <audio id="sfxPop2" data-start="3.25" data-duration="0.09" data-volume="0.85" data-track-index="3" src="assets/sfx/pop.wav"></audio>
+      <audio id="sfxPop3" data-start="4.3" data-duration="0.09" data-volume="0.85" data-track-index="3" src="assets/sfx/pop.wav"></audio>
+      <audio id="sfxConfirm" data-start="5.35" data-duration="0.48" data-volume="0.95" data-track-index="3" src="assets/sfx/confirm.wav"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1 hook motion
+      
+      
+  [0.06, 0.98].forEach((t, idx) => {
+    tl.fromTo(
+      "#phoneBody",
+      { rotation: -7, x: -5, svgOrigin: "0 0" },
+      { rotation: 7, x: 5, svgOrigin: "0 0", duration: 0.055, repeat: 7, yoyo: true, ease: "sine.inOut", immediateRender: idx === 0 },
+      t,
+    );
+    tl.fromTo(
+      ".buzz-ring",
+      { opacity: 0.25, scale: 0.92, svgOrigin: "0 0" },
+      { opacity: 1, scale: 1.08, svgOrigin: "0 0", duration: 0.13, repeat: 3, yoyo: true, ease: "sine.inOut", immediateRender: idx === 0 },
+      t,
+    );
+  });
+
+      tl.fromTo("#pipeSpray", { y: 4, scale: 0.82, opacity: 0.95, svgOrigin: "254 175" }, { y: -18, scale: 1.25, opacity: 0.25, svgOrigin: "254 175", duration: 0.48, repeat: 3, ease: "power2.out" }, 0);
+      tl.fromTo("#plumberWrench", { rotation: -6, svgOrigin: "215 348" }, { rotation: 7, svgOrigin: "215 348", duration: 0.45, repeat: 3, yoyo: true, ease: "sine.inOut" }, 0.05);
+    
+
+      // Scene 2 product motion
+      
+      tl.fromTo("#s2Cap", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 2.02);
+      tl.fromTo("#callCard", { opacity: 0, y: 78 }, { opacity: 1, y: 0, duration: 0.32, ease: "expo.out" }, 2.0);
+      const bars = [0.35, 0.9, 0.55, 1.0, 0.45];
+      document.querySelectorAll("#waveMini span").forEach((bar, i) => {
+        tl.fromTo(bar, { scaleY: 0.25 }, { scaleY: bars[i], duration: 0.22, repeat: 20, yoyo: true, ease: "sine.inOut" }, 2.05 + i * 0.04);
+      });
+      tl.fromTo("#chat1", { opacity: 0, y: 20, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "back.out(1.3)" }, 2.16);
+      tl.fromTo("#chat2", { opacity: 0, y: 20, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "back.out(1.3)" }, 3.25);
+      tl.fromTo("#chat3", { opacity: 0, y: 20, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "back.out(1.3)" }, 4.3);
+      tl.fromTo("#chat4", { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.5)" }, 5.35);
+
+      // Scene 3 value prop (immediately legible at 7.2s so final lines hold >= 2.3s)
+      tl.fromTo(
+        "#s3Icons",
+        { scale: 0.9 },
+        { scale: 1, duration: 0.28, ease: "back.out(1.5)" },
+        7.2,
+      );
+      tl.fromTo(
+        "#s3Title",
+        { y: 18, scale: 0.96 },
+        { y: 0, scale: 1, duration: 0.26, ease: "power3.out" },
+        7.2,
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
