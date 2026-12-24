@@ -77,6 +77,11 @@ realcustomer/
 # night-shift scratch file for backup AI tools
 .night-shift-task.md
 
+# HyperFrames local check/render caches (final MP4s stay in renders/)
+**/.hyperframes/
+media/social-hooks/batch-2026-12-24/.bodies/
+media/social-hooks/batch-2026-12-24/.frames/
+
 # generated Retell knowledge bases (a real client's public phone must not be committed)
 docs/playbook/generated/
 

@@ -12,3 +12,31 @@
 - `## Result`: the list with length and the hook line for each.
 ## How to work
 - Files: Read / Grep / Glob / Edit / Write. Shell: node, ffmpeg, ffprobe, the hyperframes CLI.
+
+## Steps
+- [x] Ten HyperFrames projects in `media/social-hooks/batch-2026-12-24/` (5 AI, 5 booking). HVAC check passed (contrast 40/40). Claims match the live site. No prices on screen.
+- [x] Render each body, fade the last 0.4 s of audio, concat `bookfront-outro-ca.mp4`, write cover PNGs (`render-batch.mjs`).
+- [x] Contact sheet `docs/review/hook-batch-2026-12-24.png` and `## Result` with length plus hook line.
+- [x] Do not add these to the social queue or `public/`.
+
+## Result
+Rendered 10 drafts (1080×1920, 30 fps, H.264 + AAC). Each body fades audio for 0.4 s, then `bookfront-outro-ca.mp4` (2.5 s) is concatenated. Nothing added to the social queue or `public/`.
+
+Files: `media/social-hooks/batch-2026-12-24/<slug>/` (projects), `renders/<slug>.mp4`, `renders/<slug>.png`, `renders/captions.md`, `docs/review/hook-batch-2026-12-24.png`. Music: Sascha Ende (ende.app), CC BY 4.0. SFX are code-made.
+
+Checked: `hyperframes check` on 01 (contrast 40/40, layout clean). `ffprobe` 12.0 s / 11.0 s, 1080×1920, 30 fps, AAC 48 kHz stereo. Plumber loudness mean −23.4 dB, max −1.7 dB. Frames looked at: HVAC hook, call, value, Canada outro; salon and groomer hooks; dental reminder text. Contact sheet has 3 frames per video.
+
+| File | Length | Hook |
+|---|---|---|
+| 01-hvac-ai.mp4 | 12.0 s | Head inside a furnace when a call comes in? |
+| 02-dental-booking.mp4 | 11.0 s | Another empty chair at your 10 AM cleaning? |
+| 03-plumber-ai.mp4 | 12.0 s | Two calls ringing while you're on a burst pipe? |
+| 04-salon-booking.mp4 | 11.0 s | Playing phone tag between colour clients? |
+| 05-electrician-ai.mp4 | 12.0 s | Climb down the ladder when your phone rings? |
+| 06-barber-booking.mp4 | 11.0 s | Stop mid-fade just to book Friday's cut? |
+| 07-garage-door-ai.mp4 | 12.0 s | Let go of a torsion bar to grab the phone? |
+| 08-physio-booking.mp4 | 11.0 s | Tired of gap hours from forgotten visits? |
+| 09-auto-repair-ai.mp4 | 12.0 s | Greasy gloves under a lift when a customer calls? |
+| 10-pet-groomer-booking.mp4 | 11.0 s | Soap on the doodle and clients trying to book? |
+
+Left: owner watches with sound and says which to queue. Outro still shows 403-713-1007 (the live number). `npx tsc --noEmit` clean, `npm run lint` 0 errors (4 old warnings in `media/`), `npm test` 1,570 passed. Notion sync skipped: Notion tools were not available.

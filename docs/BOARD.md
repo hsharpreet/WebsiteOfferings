@@ -59,7 +59,6 @@ kanban-plugin: basic
 
 
 ## In Progress
-- [ ] WEB-169 [media] 10 hook-first short social videos ahead of schedule (5 AI receptionist + 5 online booking & text reminders across HVAC, dental, plumber, salon, electrician, barber, garage door, physio, auto repair, pet groomer) with Canada outro, cover PNGs, captions.md, and contact sheet — spec: docs/requests/2026-12-23-2135-hook-videos-batch10-antigravity.md
 - [ ] WEB-132 Call-back add-on: the AI phones back a missed caller once (Retell + Twilio, about C$0.18/min). First a working demo on Bookfront's own (855) line, owner's phone only (picked A, HQ dashboard 16 Dec); lawyer check of the script before selling (CRTC) — spec: docs/specs/WEB-132-callback-demo.md (research: BookfrontRedesign/docs/research/2026-12-05-squirrels-ai-receptionist-study.md). Steps 2–6 done 16 Dec (code and tests, flag off, not deployed, table not applied). Step 1 (855 check) and the security review done 16 Dec (docs/reports/2026-12-16-web132-security-review.md). Steps 7 and 8 done 16 Dec. Agent id now read from the server's env (committed, not deployed). Next: release it, then (9)–(11) owner present: call-back agent (its id goes into the server's env), flag on, one try, (12) real cents, lawyer before any other number. 24 Dec: owner's test call worked; owner chose to open it to every caller (ADR 0037, replaces "lawyer before any other number"). Code done behind `CALLBACK_OPEN` (15 s window, 1 per number and 20 total per 24 h), not deployed: docs/requests/2026-12-24-1310-callback-open-to-all.md.
 
 
@@ -74,6 +73,7 @@ kanban-plugin: basic
 
 
 ## Review
+- [ ] WEB-169 [media] 10 hook-first shorts rendered for review (5 AI + 5 booking, Canada outro, covers, captions, contact sheet). Not queued, not in public/. — spec: docs/requests/2026-12-23-2135-hook-videos-batch10-antigravity.md
 - [ ] WEB-168 Leads v2: AI-first / booking-first tracks + 0–100 `aiLikelihood` score, track filter and badge on /leads, AI-first opener in call guide, daily list default 18 — spec: docs/requests/2026-12-23-2145-leads-v2-build.md — code, tests, tsc and lint on changed files green; `npm run build` not run (blocked this session); no migration, not deployed
 - [ ] WEB-167 [media] Two hook-first social video samples (8–12 s): Sample A dental clinic reminder (10.0 s) + Sample B plumber AI receptionist (12.0 s) in `media/social-hooks/renders/` (plus 1-frame PNG thumbnails) — spec: docs/requests/2026-12-21-2145-hook-first-samples-antigravity.md — rendered (1080×1920, 30 fps, H.264 + AAC, SFX + low music), safe zones/contrast/ffprobe verified and watched start to finish; nothing posted; waiting on owner review
 - [ ] WEB-165 Christmas codes end 31 Jan 2027 (was 31 Dec; same codes, no new discount) — spec: docs/requests/2026-12-21-2015-promo-end-jan31.md — done and tested, not deployed; D-033 answered: live Stripe coupons have no end date (HQ checked 21 Dec); waiting on owner deploy OK

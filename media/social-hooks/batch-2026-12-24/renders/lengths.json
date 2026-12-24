@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "01-hvac-ai",
+    "bodySec": 9.5,
+    "totalSec": 12
+  },
+  {
+    "slug": "02-dental-booking",
+    "bodySec": 8.5,
+    "totalSec": 11
+  },
+  {
+    "slug": "03-plumber-ai",
+    "bodySec": 9.5,
+    "totalSec": 12
+  },
+  {
+    "slug": "04-salon-booking",
+    "bodySec": 8.5,
+    "totalSec": 11
+  },
+  {
+    "slug": "05-electrician-ai",
+    "bodySec": 9.5,
+    "totalSec": 12
+  },
+  {
+    "slug": "06-barber-booking",
+    "bodySec": 8.5,
+    "totalSec": 11
+  },
+  {
+    "slug": "07-garage-door-ai",
+    "bodySec": 9.5,
+    "totalSec": 12
+  },
+  {
+    "slug": "08-physio-booking",
+    "bodySec": 8.5,
+    "totalSec": 11
+  },
+  {
+    "slug": "09-auto-repair-ai",
+    "bodySec": 9.5,
+    "totalSec": 12
+  },
+  {
+    "slug": "10-pet-groomer-booking",
+    "bodySec": 8.5,
+    "totalSec": 11
+  }
+]
